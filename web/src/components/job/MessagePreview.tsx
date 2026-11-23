@@ -33,10 +33,10 @@ export function MessagePreview({
 }: MessagePreviewProps) {
   return (
     <div>
-      <h3 className="text-xs font-semibold tracking-wide text-muted uppercase">
+      <h3 className="text-xs font-semibold tracking-wide text-muted uppercase ml-2.5">
         Vista previa
       </h3>
-      <p className="mt-1 text-xs text-muted">
+      <p className="mt-1 text-xs text-muted ml-2.5">
         Así lo ve quien recibe tu postulación.
       </p>
 
@@ -62,7 +62,7 @@ export function MessagePreview({
           </pre>
         )}
 
-        <div className="flex flex-wrap items-center gap-1.5 border-t border-sky/40 bg-mist/60 px-4 py-2.5">
+        <div className="flex flex-wrap items-center rounded-xl gap-1.5 m-2.5 bg-mist/60 px-4 py-2.5">
           <Paperclip aria-hidden className="size-3.5 shrink-0 text-muted" />
           <span className="sr-only">Adjuntos:</span>
           {attachments.map((name) => (

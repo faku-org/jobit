@@ -194,7 +194,7 @@ function PrepSection({ job }: { job: Job }) {
           className="ml-auto size-4 shrink-0 text-muted transition-transform group-open:rotate-180"
         />
       </summary>
-      <div className="border-t border-sky/40 px-4 py-3">
+      <div className=" px-4 py-3">
         <PrepTips items={prep.items} />
         {roleGuide ? (
           <a

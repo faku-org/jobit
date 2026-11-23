@@ -42,15 +42,12 @@ export function PrepTips({ items }: PrepTipsProps) {
     <div className="space-y-5">
       {exercises.length > 0 ? (
         <div>
-          <Heading icon={<BookOpen className="size-4" />}>
-            Para practicar
-          </Heading>
           <ul className="mt-2 space-y-2">
             {exercises.map((item, index) => (
               <m.li
                 key={item.id}
                 animate={{ opacity: 1, y: 0 }}
-                className="rounded-xl border border-sky/50 bg-surface px-3 py-2.5"
+                className="rounded-xl bg-surface px-3 py-2.5"
                 initial={{ opacity: 0, y: 8 }}
                 transition={{ ...fadeUpTransition, delay: stagger(index) }}
               >

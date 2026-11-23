@@ -82,7 +82,7 @@ export function ComposeForm({
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
           <label
-            className="block text-xs font-medium text-soft"
+            className="block text-xs font-medium text-soft ml-2.5"
             htmlFor={`${id}-name`}
           >
             Tu nombre
@@ -115,7 +115,7 @@ export function ComposeForm({
 
         <div className="space-y-1">
           <label
-            className="block text-xs font-medium text-soft"
+            className="block text-xs font-medium text-soft ml-2.5"
             htmlFor={`${id}-attachments`}
           >
             Qué adjuntás
@@ -125,14 +125,14 @@ export function ComposeForm({
             className={fieldClass}
             id={`${id}-attachments`}
             maxLength={120}
-            placeholder="mi CV"
+            placeholder="Mi CV"
             type="text"
             value={resume.attachments}
             onChange={(event) =>
               onChangeResume({ ...resume, attachments: event.target.value })
             }
           />
-          <p className="text-xs text-muted">
+          <p className="text-xs text-muted ml-2.5">
             Separalos con coma: aparecen como adjuntos a la derecha.
           </p>
         </div>
@@ -140,7 +140,7 @@ export function ComposeForm({
 
       <div className="space-y-1">
         <label
-          className="block text-xs font-medium text-soft"
+          className="block text-xs font-medium text-soft ml-2.5"
           htmlFor={`${id}-template`}
         >
           Plantilla
@@ -153,7 +153,7 @@ export function ComposeForm({
           value={template}
           onChange={(event) => onTemplate(event.target.value)}
         />
-        <p className="text-xs text-muted">
+        <p className="text-xs text-muted ml-2.5">
           Se completa sola: podés usar {'{nombre}'} {'{puesto}'} {'{empresa}'}{' '}
           {'{adjuntos}'} {'{idiomas}'} {'{links}'}.
         </p>
