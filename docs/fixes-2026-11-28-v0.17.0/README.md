@@ -3,7 +3,11 @@
 Lote de seis issues, auditados primero contra `develop`. Convención: `[ ]`
 pendiente, `[~]` parcial (con nota), `[x]` hecho y verificado (navegador o tests).
 
-## #76 BuscoJobs: importar el CV, llevar el perfil, acuerdo — no hecho
+Fuera de este PR: #76 (depende de una cuenta de BuscoJobs y de un acuerdo con
+ellos) y #10 (depende de que exista una función con LLM, #96). #8 queda con
+`Refs`: espera las credenciales de Search Console.
+
+## #76 BuscoJobs: importar el CV, llevar el perfil, acuerdo — fuera de este PR
 
 - [ ] Verificar si BuscoJobs exporta el CV en PDF. **No verificable desde acá**:
       la función está detrás del login de candidato y una búsqueda pública no
@@ -32,7 +36,7 @@ pendiente, `[~]` parcial (con nota), `[x]` hecho y verificado (navegador o tests
   (`market-history.test.ts`) y en el navegador con un histórico sintético de 30
   días (el real tenía una sola fila). Con datos reales se ve igual.
 
-## #8 Métricas de uso — parcial
+## #8 Métricas de uso — parcial (`Refs`)
 
 - Ya estaba: analítica propia (`Usage.tsx`, `usage.ts`, `metrics.ts`); PostHog
   descartado en `plan-implementacion.md`.
@@ -52,38 +56,76 @@ pendiente, `[~]` parcial (con nota), `[x]` hecho y verificado (navegador o tests
       manda un correo cuando se registra una empresa y cuando una oferta pasa a
       publicada. Solo nombre y enlace al panel. Probado en `notify.test.ts` y
       `empresas.test.ts` (no avisa sin correo, ni al editar una ya publicada).
-- [~] Editar una oferta creada: botón "Editar" en cada fila de Mis ofertas, con
-  el mismo formulario precargado. La API se prueba de punta a punta
-  (todos los campos, sin tocar el estado); la pantalla pasa typecheck y
-  **no se vio en el navegador** (hace falta una cuenta de empresa con 2FA
-  real; no se armó para este lote).
-- Descripción con formato (markdown) queda fuera: comentado en el issue.
+- [x] Editar una oferta creada: botón "Editar" en cada fila de Mis ofertas, con
+      el mismo formulario precargado. Verificado en el navegador con una
+      empresa de prueba real (registro, 2FA con código calculado del secreto,
+      sesión): editar título y departamento guarda, no toca el estado
+      (queda en borrador) y conserva la descripción. La API además tiene test
+      de punta a punta.
+- [x] Descripción con formato. Se reusa el dibujo de las ofertas de otras
+      fuentes (`parseDescription` + `renderSpans`, componente `JobDescription`),
+      sin formato nuevo ni `dangerouslySetInnerHTML`:
+  - Se guarda texto plano con markdown liviano: `## Título`, `- ítem`,
+    `**negrita**` (o `*negrita*`), enlaces y correos automáticos. El servidor
+    solo unifica saltos de línea y saca caracteres de control; el HTML escrito
+    a mano se guarda y se muestra como texto.
+  - El parser compartido aprende `#`/`##`/`###` y `**negrita**`; no cambia
+    cómo se leen las descripciones scrapeadas (sus tests siguen igual).
+  - El formulario (descripción y requisitos) explica el formato y tiene
+    "Vista previa" con el mismo componente que usa el tablero.
+  - Verificado en el navegador: la vista previa del formulario y la ficha en
+    el tablero público (empresa aprobada por admin, oferta publicada) muestran
+    títulos, lista, negrita y enlaces; un `<b>…</b>` escrito en la descripción
+    se ve literal y el DOM no tiene ningún `<b>`.
+  - Tests: `description.test.ts` (títulos, negrita, offsets de resaltados
+    después de `**`, HTML como texto), `offers.test.ts` (formato conservado,
+    HTML guardado como texto, control fuera).
 
-## #10 BYOK para las funciones de IA — no hecho
+## #10 BYOK para las funciones de IA — fuera de este PR
 
 - [ ] Hoy no hay ninguna función que llame a un modelo de lenguaje:
       `moderation.ts` son reglas, y los embeddings salen del modelo propio en el
-      VPS. No hay dónde enchufar una clave. Se deja el diseño en el issue
-      (clave solo en el navegador, un header por request, nunca guardada ni
-      logueada) para cuando llegue la primera función.
+      VPS. No hay dónde enchufar una clave. Depende de #96. Se deja el diseño
+      en el issue (clave solo en el navegador, un header por request, nunca
+      guardada ni logueada) para cuando llegue la primera función.
 
-## #12 Redis para cachear — parcial
+## #12 Redis para cachear — completo
 
 - Medido antes de sumar la dependencia: el tablero ya cachea en memoria por
   mtime (`store.ts`, `feed.ts`) y no toca disco en el camino caliente. Redis ahí
   no gana nada.
-- [~] `api/src/cache.ts`: caché con memoria siempre y Redis solo con
-  `REDIS_URL` (cliente nativo de Bun). Si Redis cae, sigue con memoria.
-  Primer uso real: el vector de cada consulta de búsqueda (una hora, por
-  hash del texto normalizado), que ahorra un viaje al embedder si dos
-  personas buscan lo mismo. Probado con Redis simulado y la ruta de
-  búsqueda. **No se probó contra un Redis real**. El caché de respuestas
-  de IA queda para cuando exista (#10).
+- [x] `api/src/cache.ts`: caché con memoria siempre y Redis solo con
+      `REDIS_URL` (cliente nativo de Bun). Primer uso real: el vector de cada
+      consulta de búsqueda (una hora, por hash del texto normalizado), que
+      ahorra un viaje al embedder si dos personas buscan lo mismo.
+- [x] Probado contra un **Redis 7 real** levantado con Podman
+      (`redis:7-alpine`), con la API local y un embedder falso que solo cuenta
+      pedidos (no hay modelo real en esta máquina; el que se probó es Redis,
+      no el embedder):
+  - Escribe: tras la primera búsqueda hay una clave `qv:embeddinggemma-2:…`
+    con TTL 3598 s y 4096 bytes (768 floats en base64).
+  - Lee: repetir la consulta (también con otra capitalización) no vuelve al
+    embedder; tras reiniciar la API (memoria vacía) tampoco: la lectura sale
+    de Redis.
+  - Cae: con Redis detenido las búsquedas siguen en 200 y vuelven a
+    cachearse en memoria.
+  - **Bug encontrado y corregido en la prueba**: con Redis caído, el cliente
+    de Bun reintenta y la primera petición se colgaba; además, tras agotar
+    reintentos queda cerrado para siempre. Ahora cada operación espera 250 ms
+    como máximo, tras una falla se deja a Redis en paz 15 s, se descarta la
+    conexión y la próxima prueba abre una nueva. Con la corrección: la primera
+    búsqueda con Redis caído tarda 0,47 s (una sola vez), las siguientes
+    0,2 s; al volver Redis, el siguiente intento escribe en el Redis nuevo.
+    Tests en `cache.test.ts` (colgado, enfriamiento, aviso una vez por caída).
+- El caché de respuestas de IA queda para cuando exista #10.
 
 ## Notas
 
 - Zero Data Policy: nada de esto suma datos por persona. Search Console y los
-  avisos leen o mandan agregados al admin; la caché guarda hashes y vence.
-  `privacidad.html` no se tocó (no choca con #100).
-- Pendiente de revisar en el PR #98 (métricas de empresa): ambos tocan
-  `api/src/empresas.ts` y `web/src/empresas/Offers.tsx`.
+  avisos leen o mandan agregados al admin; la caché guarda hashes y vence;
+  la descripción de una oferta es texto de la empresa, no de una persona.
+  `privacidad.html` no se tocó.
+- En la prueba de #12 el puerto 8891 (el embedder por defecto de esta máquina)
+  estaba libre y lo ocupé con el embedder falso unos minutos: otra herramienta
+  local mandó pedidos ahí y los respondió el falso. Su contenido no se
+  guardó (el log se borró) y el falso ya no corre.

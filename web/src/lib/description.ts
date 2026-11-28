@@ -28,6 +28,9 @@ const HEADING_COLON =
 
 const MAX_HEADING_LENGTH = 48
 
+/** "# Título", "## Título" o "### Título", con algo de texto después. */
+const MARKDOWN_HEADING = /^#{1,3}[ \t]+(\S.*?)[ \t#]*$/
+
 /** One-word (or short) section titles BuscoJobs writes in title case, without
  * a colon and without shouting. They still introduce a list. */
 const SECTION_HEADINGS = new Set([
@@ -214,6 +217,15 @@ export function parseDescription(text: string): Block[] {
       continue
     }
 
+    /** "## Requisitos": el título al estilo markdown que escriben las
+     * empresas en sus propias ofertas. Hasta tres numerales y un espacio. */
+    const titled = MARKDOWN_HEADING.exec(line)
+    if (titled?.[1]) {
+      flushAll()
+      blocks.push({ kind: 'heading', text: stripHeading(titled[1]) })
+      continue
+    }
+
     if (isHeading(line)) {
       flushAll()
       blocks.push({ kind: 'heading', text: stripHeading(line) })
@@ -303,30 +315,50 @@ export type Span =
   | { kind: 'link'; text: string; href: string }
   | { kind: 'mark'; text: string; note: string; tone: 'perk' | 'match' }
 
-/** Boards leave markdown emphasis, bare URLs and e-mails inside the text. */
+/** Boards leave markdown emphasis, bare URLs and e-mails inside the text.
+ * `**negrita**` va primero para que no se lea como dos asteriscos sueltos. */
 const INLINE =
-  /(\*[^*\n]+\*)|(https?:\/\/[^\s<>()]+)|([\w.+-]+@[\w-]+\.[\w.]+[\w])/g
+  /(\*\*[^*\n]+\*\*)|(\*[^*\n]+\*)|(https?:\/\/[^\s<>()]+)|([\w.+-]+@[\w-]+\.[\w.]+[\w])/g
 
-function inlineSpans(text: string): Span[] {
-  const spans: Span[] = []
+/** Un tramo y cuántos caracteres ocupa en el texto de origen: el énfasis
+ * suma sus asteriscos, y los resaltados cuentan sobre ese texto. */
+interface Part {
+  span: Span
+  length: number
+}
+
+function inlineParts(text: string): Part[] {
+  const parts: Part[] = []
+  const push = (span: Span, length: number) => parts.push({ span, length })
   let last = 0
 
   for (const match of text.matchAll(INLINE)) {
     const at = match.index
-    if (at > last) spans.push({ kind: 'text', text: text.slice(last, at) })
+    if (at > last) {
+      const plain = text.slice(last, at)
+      push({ kind: 'text', text: plain }, plain.length)
+    }
 
-    const [whole, emphasis, url, email] = match
-    if (emphasis) spans.push({ kind: 'strong', text: emphasis.slice(1, -1) })
-    else if (url) spans.push({ kind: 'link', text: url, href: url })
+    const [whole, bold, emphasis, url, email] = match
+    if (bold) push({ kind: 'strong', text: bold.slice(2, -2) }, whole.length)
+    else if (emphasis)
+      push({ kind: 'strong', text: emphasis.slice(1, -1) }, whole.length)
+    else if (url) push({ kind: 'link', text: url, href: url }, whole.length)
     else if (email)
-      spans.push({ kind: 'link', text: email, href: `mailto:${email}` })
+      push({ kind: 'link', text: email, href: `mailto:${email}` }, whole.length)
 
     last = at + whole.length
   }
 
-  if (last < text.length) spans.push({ kind: 'text', text: text.slice(last) })
-  return spans
+  if (last < text.length) {
+    const plain = text.slice(last)
+    push({ kind: 'text', text: plain }, plain.length)
+  }
+  return parts
 }
+
+const inlineSpans = (text: string): Span[] =>
+  inlineParts(text).map((part) => part.span)
 
 /** What a highlighter found in the text, with where and why. */
 export interface Mark {
@@ -376,10 +408,10 @@ export function renderSpans(text: string, marks: Mark[] = []): Span[] {
   const spans: Span[] = []
   let offset = 0
 
-  for (const span of inlineSpans(text)) {
+  for (const { span, length } of inlineParts(text)) {
     if (span.kind === 'text') spans.push(...markSpans(span.text, offset, marks))
     else spans.push(span)
-    offset += span.kind === 'strong' ? span.text.length + 2 : span.text.length
+    offset += length
   }
 
   return spans

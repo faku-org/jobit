@@ -26,6 +26,30 @@ describe('create', () => {
     expect(created.ok && created.value.status).toBe('draft')
   })
 
+  test('la descripción conserva su formato: saltos, listas y negrita', () => {
+    const text =
+      '## Sobre el puesto\r\nAtendés **caja**.\r\n\r\n- Turno tarde\r\n- Sábados'
+    const created = create({
+      company_id: company(),
+      title: 'Cajero',
+      description: text,
+    })
+    expect(created.ok && created.value.description).toBe(
+      '## Sobre el puesto\nAtendés **caja**.\n\n- Turno tarde\n- Sábados',
+    )
+  })
+
+  test('el HTML se guarda como texto y los caracteres de control se van', () => {
+    const created = create({
+      company_id: company(),
+      title: 'Cajero',
+      requirements: 'Saber <b>Excel</b>\u0000\u0007 y <script>x()</script>',
+    })
+    expect(created.ok && created.value.requirements).toBe(
+      'Saber <b>Excel</b> y <script>x()</script>',
+    )
+  })
+
   test('necesita un título', () => {
     expect(create({ company_id: company(), title: '  ' }).ok).toBe(false)
   })

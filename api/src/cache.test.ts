@@ -68,6 +68,90 @@ describe('layered', () => {
   })
 })
 
+describe('layered: un Redis caído o colgado', () => {
+  const hang = (): Promise<never> => new Promise(() => {})
+
+  it('un Redis colgado no frena el pedido: corta por tiempo y suelta la conexión', async () => {
+    const log = spyOn(console, 'error').mockImplementation(() => {})
+    let resets = 0
+    const store = layered(
+      {
+        get: hang,
+        set: hang,
+        expire: hang,
+        reset: () => void (resets += 1),
+      },
+      memoryCache(),
+      { timeoutMs: 20 },
+    )
+    const started = Date.now()
+    expect(await store.get('a')).toBeNull()
+    expect(Date.now() - started).toBeLessThan(500)
+    expect(resets).toBe(1)
+    log.mockRestore()
+  })
+
+  it('después de una falla lo deja en paz hasta que pasa el enfriamiento', async () => {
+    const log = spyOn(console, 'error').mockImplementation(() => {})
+    let now = 0
+    let calls = 0
+    let up = false
+    const store = layered(
+      {
+        get: async () => {
+          calls += 1
+          if (!up) throw new Error('ECONNREFUSED')
+          return 'remoto'
+        },
+        set: async () => {},
+        expire: async () => {},
+      },
+      memoryCache(() => now),
+      { cooldownMs: 1_000, now: () => now },
+    )
+
+    expect(await store.get('k')).toBeNull()
+    expect(calls).toBe(1)
+    expect(await store.get('k')).toBeNull()
+    expect(calls).toBe(1)
+
+    up = true
+    now += 1_001
+    expect(await store.get('k')).toBe('remoto')
+    expect(calls).toBe(2)
+    expect(log).toHaveBeenCalledTimes(1)
+    log.mockRestore()
+  })
+
+  it('cada caída se avisa una vez, aunque Redis vuelva y se caiga de nuevo', async () => {
+    const log = spyOn(console, 'error').mockImplementation(() => {})
+    let now = 0
+    let up = false
+    const store = layered(
+      {
+        get: async () => {
+          if (!up) throw new Error('ECONNREFUSED')
+          return null
+        },
+        set: async () => {},
+        expire: async () => {},
+      },
+      memoryCache(() => now),
+      { cooldownMs: 10, now: () => now },
+    )
+
+    await store.get('a')
+    now += 11
+    up = true
+    await store.get('b')
+    now += 11
+    up = false
+    await store.get('c')
+    expect(log).toHaveBeenCalledTimes(2)
+    log.mockRestore()
+  })
+})
+
 describe('cache()', () => {
   it('sin REDIS_URL queda apagado Redis y anda en memoria', async () => {
     delete process.env.REDIS_URL

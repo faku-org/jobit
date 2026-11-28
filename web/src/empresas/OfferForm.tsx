@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { CATEGORIES, type Offer, type OfferInput } from './api.ts'
+import { DescriptionField } from './DescriptionField.tsx'
 
 const LEVELS = [
   { value: '', label: 'Sin nivel definido' },
@@ -236,17 +237,21 @@ export function OfferForm({ onSubmit, initial, onClose }: Props) {
           placeholder="https://… enlace para postularse"
           {...text('apply_url')}
         />
-        <textarea
-          className={`${field} resize-y sm:col-span-2`}
+        <DescriptionField
+          className={field}
+          label="Descripción del puesto"
           placeholder="Descripción del puesto"
-          rows={4}
-          {...text('description')}
+          rows={5}
+          value={form.description}
+          onChange={(value) => set('description', value)}
         />
-        <textarea
-          className={`${field} resize-y sm:col-span-2`}
+        <DescriptionField
+          className={field}
+          label="Requisitos"
           placeholder="Requisitos (opcional)"
           rows={3}
-          {...text('requirements')}
+          value={form.requirements}
+          onChange={(value) => set('requirements', value)}
         />
       </div>
 
