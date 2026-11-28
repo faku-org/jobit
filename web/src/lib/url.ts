@@ -32,6 +32,7 @@ const VIEWS: View[] = [
   'services',
   'market',
   'news',
+  'analyst',
   'test',
   'settings',
   'help',

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from 'bun:test'
+import { beforeEach, describe, expect, spyOn, test } from 'bun:test'
 
 process.env.DB_FILE = ':memory:'
 process.env.ADMIN_INSECURE_COOKIES = 'true'
@@ -598,6 +598,90 @@ describe('ofertas propias', () => {
     )
     expect(patched.status).toBe(404)
     expect(removed.status).toBe(404)
+  })
+
+  test('edita todos los campos de una oferta ya creada sin tocar su estado', async () => {
+    const { cookie, id } = await registerCompany('Acme', 'rrhh@acme.com')
+    companies.update(id, { status: 'approved' })
+
+    const created = await call(
+      '/api/empresas/offers',
+      withCookie(json(draft('Backend', 'published')), cookie),
+    )
+    const offer = (await created.json()) as { id: string }
+
+    const patched = await call(
+      `/api/empresas/offers/${offer.id}`,
+      withCookie(
+        json(
+          {
+            title: 'Backend senior',
+            description: 'Servicios en Bun',
+            salary_min: 90000,
+            city: 'Pocitos',
+          },
+          'PATCH',
+        ),
+        cookie,
+      ),
+    )
+    const body = (await patched.json()) as {
+      title: string
+      description: string
+      salary_min: number
+      city: string
+      status: string
+    }
+    expect(patched.status).toBe(200)
+    expect(body).toMatchObject({
+      title: 'Backend senior',
+      description: 'Servicios en Bun',
+      salary_min: 90000,
+      city: 'Pocitos',
+      status: 'published',
+    })
+  })
+
+  test('avisa al admin del alta y de la primera publicación, y solo si hay correo', async () => {
+    const lines: string[] = []
+    const log = spyOn(console, 'log').mockImplementation((line: unknown) => {
+      lines.push(String(line))
+    })
+    delete process.env.RESEND_API_KEY
+
+    delete process.env.ADMIN_NOTIFY_EMAIL
+    await registerCompany('Muda', 'rrhh@muda.com')
+    expect(lines.filter((line) => line.includes('[JobIt]'))).toEqual([])
+
+    process.env.ADMIN_NOTIFY_EMAIL = 'admin@example.com'
+    const { cookie, id } = await registerCompany('Acme', 'rrhh@acme.com')
+    expect(
+      lines.some((line) => line.includes('Empresa nueva para aprobar: Acme')),
+    ).toBe(true)
+
+    companies.update(id, { status: 'approved' })
+    const created = await call(
+      '/api/empresas/offers',
+      withCookie(json(draft('Backend', 'draft')), cookie),
+    )
+    const offer = (await created.json()) as { id: string }
+    expect(lines.some((line) => line.includes('Oferta publicada'))).toBe(false)
+
+    await call(
+      `/api/empresas/offers/${offer.id}`,
+      withCookie(json({ status: 'published' }, 'PATCH'), cookie),
+    )
+    /* Editar una ya publicada no vuelve a avisar. */
+    await call(
+      `/api/empresas/offers/${offer.id}`,
+      withCookie(json({ title: 'Backend II' }, 'PATCH'), cookie),
+    )
+    log.mockRestore()
+    delete process.env.ADMIN_NOTIFY_EMAIL
+
+    expect(
+      lines.filter((line) => line.includes('Oferta publicada: Backend')),
+    ).toHaveLength(1)
   })
 
   test('el listado trae solo las de la empresa', async () => {

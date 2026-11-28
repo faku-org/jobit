@@ -156,6 +156,7 @@ export type View =
   | 'services'
   | 'market'
   | 'news'
+  | 'analyst'
   | 'test'
   | 'settings'
   | 'help'

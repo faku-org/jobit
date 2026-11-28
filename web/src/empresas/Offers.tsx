@@ -1,4 +1,4 @@
-import { Archive, Eye, Loader2, Send, Trash2 } from 'lucide-react'
+import { Archive, Eye, Loader2, Pencil, Send, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import {
   CATEGORIES,
@@ -47,16 +47,19 @@ function Row({
   busy,
   canPublish,
   onSetStatus,
+  onSave,
   onRemove,
 }: {
   offer: Offer
   busy: boolean
   canPublish: boolean
   onSetStatus: (status: OfferStatus) => void
+  onSave: (input: OfferInput) => Promise<void>
   onRemove: () => void
 }) {
   /** Un borrado no se deshace, así que el botón pide una segunda vez. */
   const [confirming, setConfirming] = useState(false)
+  const [editing, setEditing] = useState(false)
 
   const meta = [
     label(offer.category),
@@ -64,6 +67,18 @@ function Row({
     salary(offer),
     offer.no_experience ? 'sin experiencia' : '',
   ].filter(Boolean)
+
+  if (editing) {
+    return (
+      <li>
+        <OfferForm
+          initial={offer}
+          onClose={() => setEditing(false)}
+          onSubmit={onSave}
+        />
+      </li>
+    )
+  }
 
   return (
     <li className="rounded-xl border border-sky/60 bg-surface p-4 shadow-[var(--shadow-hairline)]">
@@ -86,6 +101,16 @@ function Row({
       ) : null}
 
       <div className="mt-2.5 flex flex-wrap items-center gap-2">
+        <button
+          className="inline-flex items-center gap-1.5 rounded-lg border border-sky/70 px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-mist"
+          disabled={busy}
+          type="button"
+          onClick={() => setEditing(true)}
+        >
+          <Pencil aria-hidden className="size-3.5" />
+          Editar
+        </button>
+
         {offer.status !== 'published' ? (
           <button
             className="inline-flex items-center gap-1.5 rounded-lg border border-sky/70 px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-mist disabled:opacity-50"
@@ -209,7 +234,7 @@ export function Offers({
       </div>
 
       <div className="mt-4">
-        <OfferForm onCreate={create} />
+        <OfferForm onSubmit={create} />
       </div>
 
       {loading ? (
@@ -227,6 +252,7 @@ export function Offers({
               canPublish={canPublish}
               offer={offer}
               onRemove={() => act(offer.id, () => deleteOffer(offer.id))}
+              onSave={(input) => updateOffer(offer.id, input).then(refresh)}
               onSetStatus={(next) =>
                 act(offer.id, () => updateOffer(offer.id, { status: next }))
               }

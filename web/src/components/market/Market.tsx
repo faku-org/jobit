@@ -3,6 +3,7 @@ import {
   Briefcase,
   Download,
   Gauge,
+  LineChart,
   MapPin,
   Search,
   Sparkles,
@@ -39,6 +40,8 @@ interface MarketProps {
   /** A number is only useful if it can be turned back into the offers behind it. */
   onExploreCategory: (value: string) => void
   onSearch: (term: string) => void
+  /** La vista de quien investiga el mercado: serie, extrapolación y contexto. */
+  onOpenAnalyst: () => void
 }
 
 type SectionId =
@@ -172,9 +175,17 @@ const downloadClass = `${chipClass} border border-sky/60 text-muted transition-c
  * API ya manda el archivo con su nombre y el navegador ya sabe qué hacer con
  * eso, así que no hay estado de descarga que mantener ni error que mostrar.
  */
-function Downloads() {
+function Downloads({ onOpenAnalyst }: { onOpenAnalyst: () => void }) {
   return (
     <div className="flex flex-wrap items-center justify-end gap-2 px-1">
+      <button
+        className={`${downloadClass} mr-auto`}
+        type="button"
+        onClick={onOpenAnalyst}
+      >
+        <LineChart aria-hidden className="size-3.5" />
+        Análisis del mercado
+      </button>
       <span className="text-[0.6875rem] text-faint">Bajar estos datos</span>
       {(['csv', 'xlsx'] as const).map((format) => (
         <a
@@ -211,7 +222,12 @@ const labelled = <T extends string>(
  * long scroll: each one answers a single question, and each chart can be read
  * the way the person prefers — comparing, splitting a whole, or exact numbers.
  */
-export function Market({ report, onExploreCategory, onSearch }: MarketProps) {
+export function Market({
+  report,
+  onExploreCategory,
+  onSearch,
+  onOpenAnalyst,
+}: MarketProps) {
   const [section, setSection] = useState<SectionId>('resumen')
   const [seen, setSeen] = useState<ReadonlySet<SectionId>>(
     () => new Set(['resumen']),
@@ -355,7 +371,7 @@ export function Market({ report, onExploreCategory, onSearch }: MarketProps) {
       </FadeUp>
 
       <FadeUp delay={0.03}>
-        <Downloads />
+        <Downloads onOpenAnalyst={onOpenAnalyst} />
       </FadeUp>
 
       {searchable ? (

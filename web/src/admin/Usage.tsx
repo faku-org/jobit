@@ -7,6 +7,7 @@ import {
   type UsageReport,
   getUsage,
 } from './api.ts'
+import { SearchConsole } from './SearchConsole.tsx'
 
 /**
  * Lo que ya llegó, leído de vuelta. Es la única pantalla del panel que no
@@ -441,6 +442,8 @@ export function Usage({ onFail }: { onFail: (cause: unknown) => void }) {
           />
         </Card>
       </div>
+
+      <SearchConsole days={days} onFail={onFail} />
 
       <p className="mt-4 text-[0.6875rem] text-muted">
         Sale de <code>stats.jsonl</code> y <code>events.jsonl</code>, que se

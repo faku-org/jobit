@@ -8,6 +8,7 @@ import { sign, verifySignature } from './crypto.ts'
 import { publicOrigin, sendMail } from './mail.ts'
 import * as media from './media.ts'
 import * as metrics from './metrics.ts'
+import { companyRegistered, offerPublished } from './notify.ts'
 import * as offers from './offers.ts'
 import { OFFER_STATUSES } from './offers.ts'
 import { generateSecret, otpauthUrl, verifyTotp } from './totp.ts'
@@ -361,6 +362,7 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
         return status(503, { error: 'el segundo paso no está disponible' })
       }
       setChallenge(cookie, challenge)
+      companyRegistered(created.value.name)
       return status(201, {
         status: 'totp_setup_required',
         company: companyView(created.value),
@@ -1089,6 +1091,9 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
       }
 
       const created = offers.create({ ...body, company_id: company.id })
+      if (created.ok && created.value.status === 'published') {
+        offerPublished(company.name, created.value.title)
+      }
       return created.ok
         ? status(201, created.value)
         : status(422, { error: created.error })
@@ -1115,7 +1120,15 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
       }
 
       const updated = offers.update(params.id, body)
-      if (updated.ok) return updated.value
+      if (updated.ok) {
+        if (
+          current.status !== 'published' &&
+          updated.value.status === 'published'
+        ) {
+          offerPublished(company.name, updated.value.title)
+        }
+        return updated.value
+      }
       return updated.error === 'esa oferta no existe'
         ? status(404, { error: updated.error })
         : status(422, { error: updated.error })

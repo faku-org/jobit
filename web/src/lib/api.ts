@@ -1,3 +1,4 @@
+import type { MarketHistory } from './analyst.ts'
 import type { MarketReport } from './market.ts'
 import { type Ranking, isEmptyRanking } from './ranking.ts'
 import type { UsageEvent } from './events.ts'
@@ -194,6 +195,13 @@ export function fetchMeta(signal?: AbortSignal): Promise<Meta> {
 /** The whole board summarised; carries nothing about the person asking. */
 export function fetchMarket(signal?: AbortSignal): Promise<MarketReport> {
   return getJson<MarketReport>('/api/market', signal)
+}
+
+/** La serie diaria del tablero, para la vista del analista: solo agregados. */
+export function fetchMarketHistory(
+  signal?: AbortSignal,
+): Promise<MarketHistory> {
+  return getJson<MarketHistory>('/api/market/history', signal)
 }
 
 /** The one request that carries anything about the person, and it carries no

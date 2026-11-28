@@ -237,6 +237,28 @@ export interface UsageReport {
 export const getUsage = (days: number): Promise<UsageReport> =>
   send(`/usage?days=${days}`)
 
+export interface SearchConsoleRow {
+  query: string
+  clicks: number
+  impressions: number
+  ctr: number
+  position: number
+}
+
+export type SearchConsoleReport =
+  | { enabled: false }
+  | {
+      enabled: true
+      site: string
+      from: string
+      to: string
+      totals: { clicks: number; impressions: number }
+      rows: SearchConsoleRow[]
+    }
+
+export const getSearchConsole = (days: number): Promise<SearchConsoleReport> =>
+  send(`/search-console?days=${days}`)
+
 /** Las mismas del catálogo del worker, que es lo que la API acepta. */
 export const CATEGORIES: { slug: string; label: string }[] = [
   { slug: 'ventas', label: 'Ventas y comercial' },
