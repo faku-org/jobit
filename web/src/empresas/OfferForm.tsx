@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
-import { CATEGORIES, type OfferInput } from './api.ts'
+import { CATEGORIES, type Offer, type OfferInput } from './api.ts'
+import { DescriptionField } from './DescriptionField.tsx'
 
 const LEVELS = [
   { value: '', label: 'Sin nivel definido' },
@@ -38,6 +39,24 @@ const EMPTY = {
   no_experience: false,
 }
 
+/** Los campos de una oferta ya creada, como los muestra el formulario. */
+const formOf = (offer: Offer): typeof EMPTY => ({
+  title: offer.title,
+  category: offer.category,
+  department: offer.department,
+  city: offer.city,
+  level: offer.level,
+  remote: offer.remote,
+  job_type: offer.job_type,
+  salary_min: offer.salary_min === null ? '' : String(offer.salary_min),
+  salary_max: offer.salary_max === null ? '' : String(offer.salary_max),
+  closes_at: offer.closes_at,
+  apply_url: offer.apply_url,
+  description: offer.description,
+  requirements: offer.requirements,
+  no_experience: offer.no_experience,
+})
+
 /** El formulario junta texto; la API pide números y nulos. */
 const amount = (value: string): number | null => {
   const parsed = Number(value.replace(/\D/g, ''))
@@ -48,12 +67,16 @@ const field =
   'w-full rounded-lg border border-sky/70 bg-mist px-2.5 py-2 text-sm text-ink outline-none focus:border-brand'
 
 interface Props {
-  onCreate: (input: OfferInput) => Promise<void>
+  onSubmit: (input: OfferInput) => Promise<void>
+  /** Con una oferta, el formulario la edita: arranca abierto y no toca su estado. */
+  initial?: Offer
+  onClose?: () => void
 }
 
-export function OfferForm({ onCreate }: Props) {
-  const [form, setForm] = useState(EMPTY)
-  const [open, setOpen] = useState(false)
+export function OfferForm({ onSubmit, initial, onClose }: Props) {
+  const editing = initial !== undefined
+  const [form, setForm] = useState(initial ? formOf(initial) : EMPTY)
+  const [open, setOpen] = useState(editing)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
 
@@ -83,7 +106,7 @@ export function OfferForm({ onCreate }: Props) {
 
     setSending(true)
     setError('')
-    onCreate({
+    onSubmit({
       title: form.title.trim(),
       category: form.category,
       department: form.department.trim(),
@@ -98,9 +121,13 @@ export function OfferForm({ onCreate }: Props) {
       apply_url: form.apply_url.trim(),
       description: form.description.trim(),
       requirements: form.requirements.trim(),
-      status: 'draft',
+      ...(editing ? {} : { status: 'draft' as const }),
     })
       .then(() => {
+        if (editing) {
+          onClose?.()
+          return
+        }
         setForm(EMPTY)
         setOpen(false)
       })
@@ -210,17 +237,21 @@ export function OfferForm({ onCreate }: Props) {
           placeholder="https://… enlace para postularse"
           {...text('apply_url')}
         />
-        <textarea
-          className={`${field} resize-y sm:col-span-2`}
+        <DescriptionField
+          className={field}
+          label="Descripción del puesto"
           placeholder="Descripción del puesto"
-          rows={4}
-          {...text('description')}
+          rows={5}
+          value={form.description}
+          onChange={(value) => set('description', value)}
         />
-        <textarea
-          className={`${field} resize-y sm:col-span-2`}
+        <DescriptionField
+          className={field}
+          label="Requisitos"
           placeholder="Requisitos (opcional)"
           rows={3}
-          {...text('requirements')}
+          value={form.requirements}
+          onChange={(value) => set('requirements', value)}
         />
       </div>
 
@@ -232,14 +263,15 @@ export function OfferForm({ onCreate }: Props) {
           disabled={sending || !ready}
           type="submit"
         >
-          Crear borrador
+          {editing ? 'Guardar cambios' : 'Crear borrador'}
         </button>
         <button
           className="rounded-lg px-3 py-1.5 text-xs font-medium text-muted hover:bg-mist"
           type="button"
           onClick={() => {
-            setOpen(false)
             setError('')
+            if (editing) onClose?.()
+            else setOpen(false)
           }}
         >
           Cancelar

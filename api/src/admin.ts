@@ -16,6 +16,7 @@ import { OFFER_STATUSES } from './offers.ts'
 import * as queue from './queue.ts'
 import { DECISIONS } from './queue.ts'
 import { REVIEW_STATUSES, byId as reviewsById } from './reviews.ts'
+import { searchReport } from './searchconsole.ts'
 import { byId as servicesById } from './services.ts'
 import { loadUsage } from './usage.ts'
 
@@ -131,6 +132,21 @@ export const admin = new Elysia({ prefix: '/api/admin' })
       days: t.Optional(t.Numeric({ minimum: 1, maximum: 365 })),
     }),
   })
+  /** Las consultas de Google que llevaron a JobIt. Sin configurar contesta
+   * `enabled: false` y no sale ninguna llamada: es opcional. */
+  .get(
+    '/search-console',
+    async ({ query, status }) => {
+      const report = await searchReport(query.days ?? 28)
+      if (report === null) return { enabled: false as const }
+      return report.ok ? report.value : status(502, { error: report.error })
+    },
+    {
+      query: t.Object({
+        days: t.Optional(t.Numeric({ minimum: 7, maximum: 90 })),
+      }),
+    },
+  )
   .get(
     '/companies',
     ({ query }) => ({

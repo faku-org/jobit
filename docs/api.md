@@ -39,6 +39,10 @@ La configuración va en **`api/.env`** (no en la raíz): la API arranca con
 | `RESEND_API_KEY`           | —                          | Clave de Resend. Sin ella, los correos van al log.          |
 | `MAIL_FROM`                | —                          | Remitente de los correos, con dominio verificado en Resend. |
 | `PUBLIC_ORIGIN`            | `https://jobs.wefaber.net` | Origen de los enlaces en correos y del canonical.           |
+| `ADMIN_NOTIFY_EMAIL`       | —                          | Correo que avisa de empresas nuevas y ofertas publicadas.   |
+| `REDIS_URL`                | —                          | Redis para la caché de consultas. Sin él, memoria.          |
+| `GSC_SITE_URL`             | —                          | Propiedad de Search Console (ver `search-console.md`).      |
+| `GSC_SERVICE_ACCOUNT_FILE` | —                          | JSON de la cuenta de servicio de solo lectura.              |
 
 ## Endpoints
 
@@ -53,6 +57,7 @@ La configuración va en **`api/.env`** (no en la raíz): la API arranca con
 | `GET /api/meta`                 | Conteo, fecha de scrape, fuentes y facetas.              |
 | `GET /api/market`               | El informe del mercado.                                  |
 | `GET /api/market.csv` / `.xlsx` | Ese informe para bajar.                                  |
+| `GET /api/market/history`       | La serie diaria del tablero (agregados), hasta 180 días. |
 | `GET /api/cli`                  | La URL del tablero, en texto, para `curl`.               |
 
 Parámetros de `/api/jobs`: `q`, `category`, `department`, `level`, `remote`,
@@ -79,7 +84,9 @@ completo y el [`README.md`](../README.md) para la tabla de rutas.
 ### Panel de administración
 
 Todo bajo `/api/admin` y apagado entero si falta el hash. Incluye login, listado
-y edición de empresas y ofertas, y `/api/admin/usage` con el uso agregado.
+y edición de empresas y ofertas, `/api/admin/usage` con el uso agregado y
+`/api/admin/search-console` con las consultas de Google (opcional, ver
+[`search-console.md`](search-console.md)).
 
 ### Ingesta y estadísticas
 

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { resetCache } from './cache.ts'
 import { EMPTY_RANKING } from './rank.ts'
 import type { Job } from './types.ts'
 
@@ -158,6 +159,8 @@ describe('la ruta /api/search', () => {
     down.stop()
     process.env.EMBEDDER_URL = url
 
+    /** Sin la caché de consultas: lo que ya se pidió se serviría igual. */
+    resetCache()
     expect((await call('/api/search?q=dise%C3%B1o')).status).toBe(503)
     expect((await call('/health')).status).toBe(200)
   })

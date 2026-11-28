@@ -1,3 +1,4 @@
+import { CONTEXT_ITEMS } from './context.ts'
 import { RESOURCE_ITEMS } from './resources.ts'
 import {
   contentId,
@@ -58,6 +59,7 @@ const exercise = (category: string, title: string, body: string): ContentItem =>
 
 export const SEED_ITEMS: ContentItem[] = [
   ...RESOURCE_ITEMS,
+  ...CONTEXT_ITEMS,
   /* ---------- Tecnología ---------- */
   faq(
     'tecnologia',

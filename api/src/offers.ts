@@ -79,6 +79,21 @@ const MAX_SALARY = 100_000_000
 const trim = (value: string | undefined, max: number): string =>
   (value ?? '').trim().slice(0, max)
 
+/**
+ * Descripción y requisitos: texto plano o markdown liviano (títulos con `##`,
+ * listas con `-`, `**negrita**`). Se guarda tal cual, solo con los saltos de
+ * línea unificados y sin caracteres de control; el tablero lo dibuja como
+ * tramos de texto, nunca como HTML, así que no hay nada que escapar acá.
+ */
+const prose = (value: string | undefined, max: number): string =>
+  trim(
+    (value ?? '')
+      .replace(/\r\n?/g, '\n')
+      // eslint-disable-next-line no-control-regex
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, ''),
+    max,
+  )
+
 const oneOf = (value: string | undefined, allowed: string[]): string =>
   allowed.find((option) => option === value) ?? ''
 
@@ -230,11 +245,11 @@ function normalise(
       description:
         input.description === undefined
           ? (base?.description ?? '')
-          : trim(input.description, MAX_TEXT),
+          : prose(input.description, MAX_TEXT),
       requirements:
         input.requirements === undefined
           ? (base?.requirements ?? '')
-          : trim(input.requirements, MAX_TEXT),
+          : prose(input.requirements, MAX_TEXT),
       category:
         input.category === undefined
           ? (base?.category ?? 'otros')

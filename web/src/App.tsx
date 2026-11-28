@@ -34,6 +34,7 @@ import { useViewLink } from './hooks/useViewLink.ts'
 import { useCustomFeeds } from './hooks/useCustomFeeds.ts'
 import { useEmployers } from './hooks/useEmployers.ts'
 import { prefetchMarket, useMarket } from './hooks/useMarket.ts'
+import { useAnalyst } from './hooks/useAnalyst.ts'
 import { useNews } from './hooks/useNews.ts'
 import { onIdle, usePrefetchViews } from './hooks/usePrefetch.ts'
 import { useStats } from './hooks/useStats.ts'
@@ -102,6 +103,10 @@ const loadNews = () =>
   import('./components/news/News.tsx').then((module) => ({
     default: module.News,
   }))
+const loadAnalyst = () =>
+  import('./components/market/Analyst.tsx').then((module) => ({
+    default: module.Analyst,
+  }))
 const loadSelfTest = () =>
   import('./components/test/SelfTest.tsx').then((module) => ({
     default: module.SelfTest,
@@ -120,6 +125,7 @@ const Market = lazy(loadMarket)
 const JobModal = lazy(loadJobModal)
 const Tracking = lazy(loadTracking)
 const News = lazy(loadNews)
+const Analyst = lazy(loadAnalyst)
 const SelfTest = lazy(loadSelfTest)
 const HelpPage = lazy(loadHelp)
 const SettingsPage = lazy(loadSettings)
@@ -251,11 +257,13 @@ export default function App() {
   const isMarketView = view === 'market'
   const isServicesView = view === 'services'
   const isNewsView = view === 'news'
+  const isAnalystView = view === 'analyst'
   const isTestView = view === 'test'
   const isHelpView = view === 'help'
   const isSettingsView = view === 'settings'
   /** Páginas propias: sin pestañas, con su botón para volver al listado. */
-  const isPageView = isNewsView || isTestView || isHelpView || isSettingsView
+  const isPageView =
+    isNewsView || isAnalystView || isTestView || isHelpView || isSettingsView
   /**
    * The pile is reviewed in one place only. Discarding works anywhere, but the
    * pile is global: offering it inside Estado would show a count of offers most
@@ -264,7 +272,8 @@ export default function App() {
   const canReviewDiscarded = view === 'all'
   const reviewing =
     reviewingDiscarded && canReviewDiscarded && discardedIds.length > 0
-  const market = useMarket(isMarketView || isNewsView)
+  const market = useMarket(isMarketView || isNewsView || isAnalystView)
+  const analyst = useAnalyst(isAnalystView)
   const customFeeds = useCustomFeeds(prefs.feeds)
   const hasPreferences = preferenceCount(prefs.preferences) > 0
   const similarOnly = onlySimilar && hasPreferences
@@ -690,6 +699,7 @@ export default function App() {
               <Suspense fallback={<JobListSkeleton />}>
                 <Market
                   report={market.report}
+                  onOpenAnalyst={() => changeView('analyst')}
                   onExploreCategory={(category) => {
                     setView('all')
                     setFilters({ ...EMPTY_FILTERS, category })
@@ -703,6 +713,18 @@ export default function App() {
             ) : (
               <JobListSkeleton />
             )}
+          </div>
+        ) : isAnalystView ? (
+          <div className="mt-6">
+            <Suspense fallback={<JobListSkeleton />}>
+              <Analyst
+                context={analyst.context}
+                history={analyst.history}
+                market={market.report}
+                status={analyst.status}
+                onBack={() => changeView('all')}
+              />
+            </Suspense>
           </div>
         ) : isNewsView ? (
           <div className="mt-6">

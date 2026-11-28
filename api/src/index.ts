@@ -19,6 +19,7 @@ import { marketCsv, marketSheets } from './export.ts'
 import { categoryFacets, departmentFacets, filterJobs } from './filter.ts'
 import { type Limit, clientKey, take } from './limit.ts'
 import { type MarketReport, buildMarketReport } from './market.ts'
+import { marketHistory } from './market-history.ts'
 import {
   boardView,
   formatMarket,
@@ -596,6 +597,15 @@ export const app = new Elysia()
     const report = await marketReport()
     return report.ok ? report.value : status(503, { error: report.error })
   })
+  /** La serie diaria del tablero (agregados, nunca una oferta ni una persona):
+   * lo que mira la vista del analista para ver tendencia. Sin histórico es
+   * una serie vacía, no un error. */
+  .get(
+    '/api/market/history',
+    async ({ query }) =>
+      marketHistory(clamp(Math.floor(query.days ?? 180), 1, 180)),
+    { query: t.Object({ days: t.Optional(t.Numeric()) }) },
+  )
   /** El mismo informe para bajar: CSV para procesarlo, XLSX para abrirlo. */
   .get('/api/market.csv', async ({ status }) => {
     const report = await marketReport()

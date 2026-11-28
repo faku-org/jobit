@@ -1,3 +1,4 @@
+import { cache } from './cache.ts'
 import {
   EmbedderError,
   embedTexts,
@@ -113,6 +114,37 @@ export interface SearchRequest {
   offset: number
 }
 
+const QUERY_VECTOR_TTL = 60 * 60
+
+const toBase64 = (vector: Float32Array): string =>
+  Buffer.from(vector.buffer, vector.byteOffset, vector.byteLength).toString(
+    'base64',
+  )
+
+/** Copia a un buffer propio: el de `Buffer` puede no estar alineado a 4. */
+const fromBase64 = (value: string): Float32Array =>
+  new Float32Array(Uint8Array.from(Buffer.from(value, 'base64')).buffer)
+
+/**
+ * El vector de una consulta. Dos personas que buscan lo mismo no tienen por qué
+ * pagarle dos veces al embedder: se cachea una hora, por modelo y por hash del
+ * texto normalizado. La clave no guarda el texto y nada liga el vector a quien
+ * lo pidió.
+ */
+export async function queryVectorOf(
+  text: string,
+): Promise<Float32Array | undefined> {
+  const normalized = text.normalize('NFC').toLowerCase().replace(/\s+/g, ' ')
+  const key = `qv:${embedderModel()}:${Bun.hash(normalized).toString(36)}`
+
+  const hit = await cache().get(key)
+  if (hit) return fromBase64(hit)
+
+  const vector = (await embedTexts([text]))[0]
+  if (vector) await cache().set(key, toBase64(vector), QUERY_VECTOR_TTL)
+  return vector
+}
+
 /**
  * Filtra con las reglas del feed (todo menos el texto, que acá lo resuelve el
  * embedder), ordena por parecido y pagina. Tira `EmbedderError` si el embedder
@@ -126,7 +158,7 @@ export async function searchBoard(
   if (!text)
     return { total: 0, offset: request.offset, limit: request.limit, jobs: [] }
 
-  const queryVector = (await embedTexts([text]))[0]
+  const queryVector = await queryVectorOf(text)
   if (!queryVector) {
     throw new EmbedderError(
       'empty',

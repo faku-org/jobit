@@ -10,6 +10,7 @@ una sección y arranca con los pasos para ejecutarla.
 | [`perfil.md`](perfil.md)                                          | El perfil completo: campos, dónde se guarda, import de CV y export JSON.                                                             |
 | [`recomendador.md`](recomendador.md)                              | Cómo puntúa el recomendador: pesos, razones, habilidades y qué nunca sale del navegador.                                             |
 | [`postulacion.md`](postulacion.md)                                | El mensaje de postulación: plantillas, mail de la oferta, `mailto` y copiar.                                                         |
+| [`search-console.md`](search-console.md)                          | Conectar Google Search Console al panel de administración (opcional).                                                                |
 | [`worker.md`](worker.md)                                          | Los scrapers, el egress y la agenda.                                                                                                 |
 | [`database.md`](database.md)                                      | El esquema SQLite, las migraciones y los respaldos.                                                                                  |
 | [`company-panel.md`](company-panel.md)                            | El panel de empresa de punta a punta.                                                                                                |
@@ -25,6 +26,7 @@ una sección y arranca con los pasos para ejecutarla.
 | [`fixes-2026-11-23-v0.12.0/`](fixes-2026-11-23-v0.12.0/README.md) | Lote del 23/11: Preferencias en pestañas y menú en la isla, aura en el modal, localización, treg.to y MCP.                           |
 | [`fixes-2026-11-28-v0.16.0/`](fixes-2026-11-28-v0.16.0/README.md) | Lote del 28/11: auditoría de #3, #4, #13, #14, #32, #37, #45, #47, #73 y cierre de #34 (política, términos, log de nginx).           |
 | [`fixes-2026-11-23-v0.13.0/`](fixes-2026-11-23-v0.13.0/README.md) | Configuración sin scroll: el perfil en la misma barra, sub-secciones y columnas.                                                     |
+| [`fixes-2026-11-28-v0.17.0/`](fixes-2026-11-28-v0.17.0/README.md) | Lote del 28/11: análisis del mercado, Search Console, editar ofertas y avisos al admin, caché opcional.                              |
 
 Para el panorama general ver [`../Architecture.md`](../Architecture.md) y para
 las convenciones de interfaz [`../DESIGN.md`](../DESIGN.md).

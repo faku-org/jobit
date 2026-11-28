@@ -178,6 +178,32 @@ describe('parseDescription', () => {
   })
 })
 
+describe('markdown liviano de las ofertas propias', () => {
+  test('## Título es un título; la lista de abajo se arma sola', () => {
+    const blocks = parseDescription(
+      '## Sobre el puesto\nSomos un equipo chico.\n\n### Requisitos\n- Excel\n- Inglés',
+    )
+    expect(blocks).toEqual([
+      { kind: 'heading', text: 'Sobre el puesto' },
+      { kind: 'paragraph', text: 'Somos un equipo chico.' },
+      { kind: 'heading', text: 'Requisitos' },
+      { kind: 'list', items: ['Excel', 'Inglés'] },
+    ])
+  })
+
+  test('los numerales de cierre y los dos puntos no sobran', () => {
+    expect(parseDescription('## Beneficios: ##')).toEqual([
+      { kind: 'heading', text: 'Beneficios' },
+    ])
+  })
+
+  test('un numeral pegado o un hashtag no son un título', () => {
+    expect(parseDescription('#1 en ventas del país')).toEqual([
+      { kind: 'paragraph', text: '#1 en ventas del país' },
+    ])
+  })
+})
+
 describe('renderSpans', () => {
   test('markdown emphasis becomes a strong run', () => {
     expect(renderSpans('Buscamos *un analista* para el equipo')).toEqual([
@@ -208,6 +234,29 @@ describe('renderSpans', () => {
     const spans = renderSpans(text, findMarks(text, EMPTY_PROFILE))
     expect(spans.some((span) => span.kind === 'mark')).toBe(true)
     expect(spans.map((span) => span.text).join('')).toBe(text)
+  })
+
+  test('**negrita** es un solo tramo, sin asteriscos sueltos', () => {
+    expect(renderSpans('Se valora **inglés** fluido')).toEqual([
+      { kind: 'text', text: 'Se valora ' },
+      { kind: 'strong', text: 'inglés' },
+      { kind: 'text', text: ' fluido' },
+    ])
+  })
+
+  test('un resaltado después de **negrita** cae donde corresponde', () => {
+    const text = 'Es **clave** la capacitación paga'
+    const spans = renderSpans(text, findMarks(text, EMPTY_PROFILE))
+    const mark = spans.find((span) => span.kind === 'mark')
+    expect(mark?.text).toBe('capacitación paga')
+  })
+
+  test('el HTML escrito a mano queda como texto, nunca como marcado', () => {
+    const spans = renderSpans('<img src=x onerror=alert(1)> y <b>hola</b>')
+    expect(spans.every((span) => span.kind === 'text')).toBe(true)
+    expect(spans.map((span) => span.text).join('')).toBe(
+      '<img src=x onerror=alert(1)> y <b>hola</b>',
+    )
   })
 
   test('no run is ever lost, whatever the mix', () => {
