@@ -142,6 +142,11 @@ Lo que el archivo asume del host:
   `~/deploy/wellknown/agents.json`, y la Server Card vive en
   `https://jobit.wefaber.net/.well-known/mcp/server-card.json`.
 - Cloudflare en modo proxy delante: por eso `/admin` no filtra por IP.
+- `/var/log/nginx/jobs.wefaber.net.access.log` con el formato `jobit_anon`: IP
+  truncada, ruta sin query y sin user agent. Es lo que dice el punto 6 de
+  `web/privacidad.html`; si se cambia el formato, se cambia la política. La
+  retención la fija logrotate del host (`/etc/logrotate.d/nginx`): que sea de
+  4 semanas o menos (`rotate 4` con `weekly`), que es lo que la política promete.
 
 Primera instalación en un host nuevo:
 
