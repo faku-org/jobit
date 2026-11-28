@@ -8,11 +8,13 @@ una sección y arranca con los pasos para ejecutarla.
 | [`api.md`](api.md)                                                | La API: correrla, variables de entorno, endpoints, límites.                                                                          |
 | [`web.md`](web.md)                                                | La web: entradas, dev, build, estructura.                                                                                            |
 | [`perfil.md`](perfil.md)                                          | El perfil completo: campos, dónde se guarda, import de CV y export JSON.                                                             |
+| [`recomendador.md`](recomendador.md)                              | Cómo puntúa el recomendador: pesos, razones, habilidades y qué nunca sale del navegador.                                             |
 | [`postulacion.md`](postulacion.md)                                | El mensaje de postulación: plantillas, mail de la oferta, `mailto` y copiar.                                                         |
 | [`search-console.md`](search-console.md)                          | Conectar Google Search Console al panel de administración (opcional).                                                                |
 | [`worker.md`](worker.md)                                          | Los scrapers, el egress y la agenda.                                                                                                 |
 | [`database.md`](database.md)                                      | El esquema SQLite, las migraciones y los respaldos.                                                                                  |
 | [`company-panel.md`](company-panel.md)                            | El panel de empresa de punta a punta.                                                                                                |
+| [`metricas-empresa.md`](metricas-empresa.md)                      | Métricas de empresa: embudo (vistas, clics, postulaciones), ventanas comparables, reporte CSV/XLSX y alertas por correo.             |
 | [`deploy.md`](deploy.md)                                          | Puesta en producción (resumen; el detalle está en `deploy/`).                                                                        |
 | [`autoconocimiento.md`](autoconocimiento.md)                      | El test de autoconocimiento laboral (IPIP-50): puntaje, guardado y privacidad.                                                       |
 | [`i18n.md`](i18n.md)                                              | La localización: diccionarios, `useT`, cómo se agrega un idioma y qué falta migrar.                                                  |
