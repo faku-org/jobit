@@ -86,7 +86,7 @@
                 <path d="m6 9 6 6 6-6" />
               </svg>
               Secciones
-              <span>14</span>
+              <span>15</span>
             </summary>
 
             <nav aria-label="Secciones de la política" data-toc>
@@ -104,8 +104,11 @@
               <a href="#derechos"><span>10</span> Tus derechos</a>
               <a href="#conservacion"><span>11</span> Cuánto se conserva</a>
               <a href="#seguridad"><span>12</span> Seguridad</a>
-              <a href="#cambios"><span>13</span> Cambios</a>
-              <a href="#contacto"><span>14</span> Contacto</a>
+              <a href="#politica"
+                ><span>13</span> La política, punto por punto</a
+              >
+              <a href="#cambios"><span>14</span> Cambios</a>
+              <a href="#contacto"><span>15</span> Contacto</a>
             </nav>
           </details>
         </aside>
@@ -239,9 +242,23 @@
               de la base no alcanza para hacerse pasar por vos.
             </p>
             <p>
+              <strong>La sesión dura 30 días</strong> desde que entrás y se
+              cierra antes si salís de la cuenta: ahí se borra del servidor, no
+              solo de tu navegador.
+            </p>
+            <p>
               <strong>Borrar la cuenta la borra de verdad:</strong> tu usuario,
               tus sesiones, tus códigos y todo lo que hayas publicado. No hay
-              baja lógica ni copia de respaldo.
+              baja lógica ni copia de respaldo. Las reseñas que dejaste en
+              servicios de otras personas
+              <strong>pierden el autor y la nota se queda</strong>: la nota es
+              de quien la recibió, no tuya, así que se conserva sin tu nombre.
+            </p>
+            <p>
+              Tener sesión no cambia lo del punto 5:
+              <strong>los eventos de uso siguen sin identificador</strong>, no
+              llevan tu usuario ni tu sesión, aunque estés con la cuenta
+              abierta.
             </p>
           </section>
 
@@ -310,6 +327,12 @@
                 el id público de la oferta, para sumar los contadores por oferta
                 y por día.
               </li>
+              <li>
+                <strong>En Servicios:</strong> qué rubro se buscó y con qué
+                filtros (los nombres) y cuántos resultados dio; qué servicio se
+                abrió y por qué canal se lo contactó. Se recortan igual contra
+                un vocabulario del servidor y no llevan usuario ni sesión.
+              </li>
             </ul>
 
             <p>
@@ -352,18 +375,21 @@
             <h2>6. Los registros del servidor</h2>
             <p>
               Como cualquier sitio web, el servidor anota las peticiones que
-              recibe: dirección IP, fecha, la dirección pedida, el código de
-              respuesta y el user agent. Sirve para diagnosticar fallas y frenar
-              abusos, se rota y se borra solo a las pocas semanas, y no se cruza
-              con lo del punto 5 ni se usa para armar un perfil de nadie.
+              recibe, pero con lo mínimo: la <strong>fecha</strong>, el
+              <strong>método y la ruta sin la query</strong>, el código de
+              respuesta, el tamaño y la página de origen. La
+              <strong>dirección IP se guarda truncada</strong> (en IPv4 sin el
+              último número, en IPv6 solo los dos primeros grupos), así que no
+              apunta a una persona ni a una conexión.
+              <strong>No se guarda el user agent.</strong>
             </p>
             <p>
-              Un detalle honesto: cuando buscás, el término viaja en la
-              dirección de la consulta a la API, así que
-              <strong>ese texto sí queda en el registro de acceso</strong> junto
-              a la IP de quien lo pidió, mientras ese registro exista. Es la
-              única parte del sistema donde eso pasa, y es la razón por la que
-              el resto está armado como está.
+              Eso incluye lo que escribís en el buscador: ese texto viaja en la
+              query, y la query no se registra, así que
+              <strong>no queda</strong> junto a ninguna IP. El registro sirve
+              para diagnosticar fallas y frenar abusos, se rota y se borra solo
+              a las pocas semanas, y no se cruza con lo del punto 5 ni con tu
+              cuenta.
             </p>
             <p>
               La API también lleva una cuenta de peticiones por dirección IP
@@ -512,8 +538,81 @@
             </p>
           </section>
 
+          <section id="politica">
+            <h2>13. La política, punto por punto</h2>
+            <p>
+              Una política que no se puede chequear contra el código es una
+              declaración de intenciones. Cada punto de la Zero Data Policy de
+              JobIt, con el archivo que lo hace cumplir (el código es público):
+            </p>
+            <ul>
+              <li>
+                <strong>Lo de tu navegador no sale.</strong> Perfil, guardadas y
+                postulaciones se leen y escriben en el navegador:
+                <code>web/src/lib/profile.ts</code> y
+                <code>web/src/hooks/useFollowUp.ts</code>.
+              </li>
+              <li>
+                <strong>El CV se lee en tu máquina.</strong>
+                <code>web/src/lib/cv.ts</code> y
+                <code>web/src/lib/pdf.ts</code>; la API no tiene ninguna ruta
+                que lo reciba.
+              </li>
+              <li>
+                <strong>Lo anónimo es opt-out y se ve entero.</strong>
+                <code>web/src/lib/stats.ts</code> (el resumen diario) y
+                <code>web/src/lib/events.ts</code> (los eventos), con el
+                interruptor <code>shareStats</code> de
+                <code>web/src/lib/profile.ts</code>.
+              </li>
+              <li>
+                <strong>El servidor recorta contra su vocabulario.</strong>
+                <code>api/src/events.ts</code> descarta todo texto libre y
+                estampa el día, nunca la hora; ninguna fila lleva
+                <code>user_id</code>.
+              </li>
+              <li>
+                <strong>Los contadores de quien publica son agregados.</strong>
+                <code>api/src/metrics.ts</code> suma por oferta o servicio y por
+                día, sin leer eventos individuales.
+              </li>
+              <li>
+                <strong
+                  >Lo mínimo de una cuenta, cifrado donde corresponde.</strong
+                >
+                <code>api/src/users.ts</code> (qué se guarda y el borrado real),
+                <code>api/src/password.ts</code> (argon2id) y
+                <code>api/src/crypto.ts</code> (cifrado en reposo).
+              </li>
+              <li>
+                <strong>El sync es opt-in y el servidor no lo lee.</strong>
+                <code>api/src/sync.ts</code>.
+              </li>
+              <li>
+                <strong>Sin IP legible ni user agent en el registro.</strong>
+                <code>deploy/nginx.conf</code> (el formato
+                <code>jobit_anon</code>) y <code>api/src/limit.ts</code> (el
+                contador por IP, solo en memoria).
+              </li>
+              <li>
+                <strong>Nada se manda a terceros para procesarlo.</strong> La
+                moderación y la búsqueda semántica corren en el servidor propio:
+                <code>api/src/moderation.ts</code> y
+                <code>api/src/embeddings.ts</code>.
+              </li>
+            </ul>
+            <div class="legal-note">
+              <p>
+                <strong>Lo que no existe:</strong> relacionar los eventos de uso
+                con una cuenta. Si algún día se ofrece, será un permiso aparte,
+                apagado por defecto y con un identificador seudónimo, nunca el
+                usuario. Hasta entonces no se hace, y esta política lo dice.
+              </p>
+            </div>
+          </section>
+
           <section id="cambios">
-            <h2>13. Cambios</h2>
+            <h2>14. Cambios</h2>
             <p>
               Si esta política cambia, la versión nueva queda publicada acá con
               su fecha arriba. Los cambios que afecten qué sale del navegador se
@@ -522,7 +621,7 @@
           </section>
 
           <section id="contacto">
-            <h2>14. Contacto</h2>
+            <h2>15. Contacto</h2>
             <p>
               <a href="mailto:hola@wefaber.net">hola@wefaber.net</a>. Escribinos
               también si encontrás algo en el sitio que no coincida con lo que
