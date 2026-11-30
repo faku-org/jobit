@@ -112,9 +112,9 @@ describe('páginas indexables', () => {
     expect(html).toContain('rel="canonical" href="https://jobs.test/empleo/s1"')
   })
 
-  test('una oferta que no está da 404 en HTML', async () => {
+  test('una oferta que ya no está da 410 en HTML', async () => {
     const response = await call('/empleo/no-existe')
-    expect(response.status).toBe(404)
+    expect(response.status).toBe(410)
     expect(await response.text()).toContain('No encontramos eso')
   })
 
@@ -279,5 +279,16 @@ describe('listingSitemapEntries', () => {
     expect(paths).toContain('/rubro/ventas')
     expect(paths.filter((path) => path.startsWith('/empleo/'))).toHaveLength(4)
     expect(entries.find((e) => e.path === '/empleo/a')?.lastmod).toBeUndefined()
+  })
+
+  test('una fecha de publicación futura se recorta a hoy', async () => {
+    const { postedDay } = await import('./pages.ts')
+    const today = new Date().toISOString().slice(0, 10)
+    const tomorrow = new Date(Date.now() + 86_400_000)
+      .toISOString()
+      .slice(0, 10)
+    expect(postedDay(`${tomorrow}T00:00:00.000Z`)).toBe(today)
+    expect(postedDay('2026-09-01T00:00:00.000Z')).toBe('2026-09-01')
+    expect(postedDay(undefined)).toBeUndefined()
   })
 })

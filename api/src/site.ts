@@ -49,10 +49,15 @@ export const site = new Elysia()
     if (!feed.ok)
       return status(503, { error: 'las ofertas no están disponibles' })
 
+    /**
+     * Una oferta que ya no está no es una dirección que nunca existió: se
+     * publicó, se indexó y venció. El 410 le dice al buscador que la saque sin
+     * volver, mientras que un 404 la deja dando vueltas meses.
+     */
     const job = lookupJob(feed.value, params.id)
     return job
       ? htmlResponse(jobPageHtml(job))
-      : htmlResponse(notFoundPage(), 404)
+      : htmlResponse(notFoundPage(), 410)
   })
   .get('/mercado', async ({ status }) => {
     const feed = await loadFeed()
