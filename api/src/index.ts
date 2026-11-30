@@ -65,6 +65,16 @@ const HOUR = 60 * MINUTE
 /** Generous for somebody reading the board, which paginates fifty at a time. */
 const READ_LIMIT: Limit = { windowMs: MINUTE, max: 120 }
 /**
+ * Un buscador recorre el sitemap de corrido: cientos de avisos en un par de
+ * minutos y desde unas pocas direcciones. Con el presupuesto de una persona se
+ * corta a la mitad y el resto del tablero queda sin indexar, así que el
+ * rastreador declarado tiene su propio balde. Es más ancho, no infinito: el
+ * user-agent lo escribe cualquiera.
+ */
+const CRAWLER_LIMIT: Limit = { windowMs: MINUTE, max: 1200 }
+const CRAWLER_UA =
+  /(googlebot|bingbot|yandexbot|duckduckbot|applebot|baiduspider|petalbot)\//i
+/**
  * The browser sends this once a day. The ceiling is for the whole carrier NAT
  * behind one address, not for one person, and a refused row costs nothing:
  * the client swallows the failure rather than showing it to somebody job
@@ -318,6 +328,9 @@ export const app = new Elysia()
    * sesión y con su propio límite en el login. */
   .onBeforeHandle(({ request, server, path, set, status }) => {
     const key = clientKey(request, server?.requestIP(request)?.address ?? null)
+    const crawler =
+      request.method === 'GET' &&
+      CRAWLER_UA.test(request.headers.get('user-agent') ?? '')
     const isAuth =
       path.startsWith('/api/auth/') || path.startsWith('/api/empresas/auth/')
     const [bucket, limit] =
@@ -325,11 +338,13 @@ export const app = new Elysia()
         ? (['e', EVENTS_LIMIT] as const)
         : isAuth
           ? (['a', AUTH_LIMIT] as const)
-          : request.method === 'POST' &&
-              !path.startsWith('/api/admin') &&
-              !path.startsWith('/api/empresas')
-            ? (['w', WRITE_LIMIT] as const)
-            : (['r', READ_LIMIT] as const)
+          : crawler
+            ? (['c', CRAWLER_LIMIT] as const)
+            : request.method === 'POST' &&
+                !path.startsWith('/api/admin') &&
+                !path.startsWith('/api/empresas')
+              ? (['w', WRITE_LIMIT] as const)
+              : (['r', READ_LIMIT] as const)
 
     const allowance = take(`${bucket}:${key}`, limit)
     if (allowance.ok) return

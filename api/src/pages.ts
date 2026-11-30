@@ -788,6 +788,18 @@ export const categorySlugs = (): string[] =>
 export const MIN_LISTING_OFFERS = 3
 
 /**
+ * El día de publicación, nunca uno futuro. Una fuente publica con fecha de
+ * mañana y Google, al toparse con una fecha que todavía no pasó, descarta el
+ * lastmod de todo el sitemap y deja de creerle a los siguientes.
+ */
+export function postedDay(value: string | undefined): string | undefined {
+  if (!value) return undefined
+  const day = value.slice(0, 10)
+  const today = new Date().toISOString().slice(0, 10)
+  return day > today ? today : day
+}
+
+/**
  * Lo que alguien busca como "trabajo en Montevideo" o "ofertas de ventas": un
  * listado por rubro, departamento y puesto con ofertas hoy, y la ficha de cada
  * oferta con la fecha en que se publicó.
@@ -817,7 +829,7 @@ export function listingSitemapEntries(feed: JobsFile): SitemapEntry[] {
     ),
     ...feed.jobs.map((job) => ({
       path: `/empleo/${encodeURIComponent(job.id)}`,
-      lastmod: job.date_posted || undefined,
+      lastmod: postedDay(job.date_posted),
       changefreq: 'weekly' as const,
       priority: 0.5,
     })),
