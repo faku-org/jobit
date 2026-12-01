@@ -1,0 +1,61 @@
+# JobIt — instrucciones para agentes
+
+JobIt es un buscador de ofertas de trabajo de Uruguay, pensado para el primer empleo. Buscar, filtrar, guardar y descartar vive en el navegador; lo único que el servidor guarda son las cuentas que publican y las empresas. Producto principal de WeFaber.
+
+Extiende los estándares de la casa: `~/.claude/standards/DESIGN.md` y `~/.claude/standards/ARCHITECTURE.md`. Este archivo solo agrega lo específico de JobIt.
+
+## Leer antes de trabajar
+
+| Si vas a tocar…            | Leé primero                                                                                                |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Cualquier cosa             | [docs/README.md](docs/README.md) (índice), [Architecture.md](Architecture.md)                              |
+| Interfaz, pantallas, copy  | [DESIGN.md](DESIGN.md), luego `~/.claude/standards/DESIGN.md`                                              |
+| Servidor, datos, deploy    | [Architecture.md](Architecture.md), [docs/deploy.md](docs/deploy.md), [deploy/README.md](deploy/README.md) |
+| Base de datos, migraciones | [docs/database.md](docs/database.md)                                                                       |
+| API                        | [docs/api.md](docs/api.md)                                                                                 |
+| Panel de empresa, métricas | [docs/company-panel.md](docs/company-panel.md), [docs/metricas-empresa.md](docs/metricas-empresa.md)       |
+| Scrapers, agenda, egress   | [docs/worker.md](docs/worker.md)                                                                           |
+| Perfil, recomendador       | [docs/perfil.md](docs/perfil.md), [docs/recomendador.md](docs/recomendador.md)                             |
+| Textos / idiomas           | [docs/i18n.md](docs/i18n.md)                                                                               |
+| Prioridades y pendientes   | [docs/roadmap.md](docs/roadmap.md), [docs/plan-implementacion.md](docs/plan-implementacion.md)             |
+
+## Stack y comandos
+
+Bun (nunca npm/npx/yarn/pnpm) · TypeScript `strict` · React 19 + Vite + TailwindCSS v4 (`web/`) · Elysia sobre Bun (`api/`) · SQLite (`api/`, `data/jobit.db`) · scrapers (`worker/`) · servidor MCP (`mcp/`) · oxlint · oxfmt · lucide-react como único set de íconos.
+
+```bash
+bun install
+bun run dev          # api + web + worker, todos los workspaces
+bun run check        # typecheck + lint + format:check + test — debe pasar antes de cada commit
+bun run build        # web
+bun run format       # oxfmt
+```
+
+La API corre con `bun run --cwd api start`.
+
+## Reglas
+
+- **Zero Data Policy.** Buscar trabajo no pide cuenta ni deja nada en el servidor. Nada de IP, user agent ni historial de inicios. El uso va sin identificador, con el día y nunca la hora, recortado contra vocabularios. Ver "Privacidad" en `Architecture.md`.
+- **Tres identidades que no se cruzan** (`jobit_admin`, `jobit_session`, `jobit_company`), cada una con su cookie y su tabla. No mezclar rutas ni sesiones.
+- **Tokens de sesión**: solo se guarda el sha256. Cookies `HttpOnly`; `Secure` salvo en desarrollo.
+- **2FA obligatorio para empresas**; sin `JOBIT_SECRET_KEY_FILE` falla cerrado.
+- **Decisiones cerradas** (no revertir sin una ADR): Better Auth descartado, email opcional en cuentas de usuario, verificación de dominio por DNS TXT, panel de empresa como bundle propio. Ver "Decisiones que conviene no revertir" en `Architecture.md`.
+- **Lo que edita la app va a SQLite**, no a `worker/output/jobs.json` (se reescribe entero y no tiene transacciones).
+- **Migraciones**: tabla nueva en el esquema; columna agregada a una tabla existente también en `migrate()` (ver `docs/database.md`). Nunca editar una migración ya aplicada.
+- **UI**: tokens de `DESIGN.md`, sin colores ad hoc. Solo lucide-react. Todo texto nuevo pasa por el diccionario (`useT`, `docs/i18n.md`), no literales en componentes. Pasar el "Checklist antes de dar una pantalla por terminada" de `DESIGN.md`.
+- **Docs al día**: si el comportamiento cambia, se actualiza el doc en el mismo PR.
+- **Secretos**: nunca en el repo ni en logs. Los del servidor viven en `/srv/jobit/data/` y `/srv/jobit/api/.env`.
+- **Nombre**: la marca es WeFaber. No agregar referencias nuevas a Itica.
+
+## Entrega
+
+- Ramas: `develop` es la rama base y de integración; `main` es producción. Rama → commit → PR contra `develop` → revisión de Faku → merge. Nada llega a `main` sin revisar.
+- Un push a `main` dispara `.github/workflows/deploy.yml` en el runner self-hosted. Nunca desplegar a mano. Verificar el deploy con la página real y `/ready`, no con el estado del workflow.
+- Commits: `<tipo>(<alcance>): <mensaje> [v<versión>]`, la versión sale de `package.json`. Identidad: `user.name "Faku"`, `user.email "hola@facupresa.com"`, trailer `Co-authored-by: Ether <ether@wefaber.net>`.
+- Antes de commitear: `bun run check` en verde, la rama al día con `origin/develop` y la versión de `package.json` no tomada por otro PR abierto.
+- Lotes de correcciones: `docs/fixes-<AAAA-MM-DD>-v<versión>/README.md`, con checkbox por ítem; se tilda solo lo verificado.
+- Ramas paralelas: una rama en la carpeta principal o un worktree dentro de `.claude/worktrees/`. Nunca carpetas hermanas.
+
+## Skills del proyecto
+
+Viven en `.claude/skills/` (hoy: `swiss-apple-motion`). Ninguna debe ser global.
