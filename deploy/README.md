@@ -9,7 +9,7 @@ Todo lo de acá es de una sola vez, en el VPS.
 
 ## Usuario y carpetas
 
-```bash
+````bash
 sudo useradd --system --home /srv/jobit --shell /usr/sbin/nologin jobit
 sudo mkdir -p /srv/jobit/data /srv/jobit/worker/output /var/www/jobs.wefaber.net
 sudo chown -R jobit:jobit /srv/jobit
@@ -19,15 +19,16 @@ fuera de `/home` (el de hermes vive en `~/.bun` y jobit no puede ejecutarlo):
 
 ```bash
 sudo mkdir -p /opt/bun && sudo cp /home/hermes/.bun/bin/bun /opt/bun/bun
-```
-```
+````
+
+````
 
 El usuario del runner necesita poder escribir en las dos rutas que sincroniza:
 
 ```bash
 sudo setfacl -R -m u:<runner>:rwx /srv/jobit /var/www/jobs.wefaber.net
 sudo setfacl -R -d -m u:<runner>:rwx /srv/jobit /var/www/jobs.wefaber.net
-```
+````
 
 ## Servicio
 
@@ -80,31 +81,193 @@ Para cerrar todas las sesiones abiertas, por ejemplo si se cambia la clave:
 sqlite3 /srv/jobit/data/jobit.db 'DELETE FROM admin_sessions;'
 ```
 
-## nginx
+## El panel de empresa
+
+Vive en `https://jobs.wefaber.net/empresas` y es autoservicio. Necesita dos cosas
+más que el resto:
+
+**La clave de cifrado.** El segundo paso de las empresas es obligatorio, así que
+sin `JOBIT_SECRET_KEY_FILE` el alta falla cerrado. La unidad ya la apunta a
+`/srv/jobit/data/secret.key`; hay que generarla una vez:
 
 ```bash
-sudo cp deploy/nginx.conf /etc/nginx/sites-available/jobs.wefaber.net
-sudo ln -s /etc/nginx/sites-available/jobs.wefaber.net /etc/nginx/sites-enabled/
-sudo certbot --nginx -d jobs.wefaber.net
-sudo nginx -t && sudo systemctl reload nginx
+sudo -u jobit /opt/bun/bun -e 'await Bun.write("/srv/jobit/data/secret.key", Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64url"))'
+sudo chmod 600 /srv/jobit/data/secret.key
 ```
 
-El archivo ya apunta a los certificados donde los deja certbot, así que si
-certbot reescribe el bloque conviene revisar que no haya duplicado el
-`ssl_certificate` ni pisado los headers.
+Es la misma clave que cifra el email de las cuentas de usuario: **si se pierde,
+se pierden los secretos TOTP y los correos cifrados**, y esas cuentas no pueden
+entrar. Guardar copia.
+
+**El correo.** Los enlaces de verificación y de recuperación salen por Resend.
+Van en `/srv/jobit/api/.env`, que la unidad carga como `EnvironmentFile`:
+
+```
+RESEND_API_KEY=re_...
+MAIL_FROM=JobIt <no-reply@tudominio.net>
+```
+
+El dominio del remitente tiene que estar verificado en Resend (SPF/DKIM) o los
+correos caen en spam. Sin `RESEND_API_KEY` no se manda nada y los enlaces quedan
+en `journalctl -u jobit-api`, que alcanza para probar.
+
+El logo y el banner se guardan en `/srv/jobit/data/uploads`, dentro de lo que la
+unidad ya deja escribir. En nginx, `/api/empresas/media/` tiene su propio
+`location` con `client_max_body_size 5m`: el bloque general de `/api/` corta en
+16k.
+
+## nginx
+
+El vhost lo instala el deploy (`Install nginx vhost` en
+`.github/workflows/deploy.yml`): copia `deploy/nginx.conf` a
+`/home/hermes/deploy/nginx/jobs.wefaber.net`, que es a donde apunta
+`/etc/nginx/sites-available/jobs.wefaber.net`, corre `nginx -t`, recarga y pide
+`/sitemap.xml` al dominio. Si algo falla vuelve el archivo anterior
+(`jobs.wefaber.net.prev`). No se edita a mano en el server: el próximo deploy lo
+pisa.
+
+Antes de esto el vhost de producción era un archivo manual sin las rutas
+indexables, y `/empleo/`, `/rubro/`, `/sitemap.xml` y el resto caían en la app.
+
+Lo que el archivo asume del host:
+
+- `listen` en `167.114.2.210:443` y la IPv6 pública: todos los vhosts de 443 de
+  este host escuchan con IP explícita, y uno sin IP pierde contra ellos.
+- `/etc/nginx/snippets/jobs-headers.conf` (headers de seguridad y CSP de JobIt).
+- `/var/www/wellknown/jobs.wefaber.net/.well-known/security.txt`, que genera
+  `~/deploy/wellknown/gen.py`. `llms.txt` sale del build, no de ahí.
+- `/var/www/wellknown/jobs.wefaber.net/.well-known/ai-catalog.json`: el catálogo
+  ARD que lista el MCP (`/mcp`) para agentes. Se sirve también como
+  `/.well-known/ard.json`. Lo genera el mismo `gen.py` desde
+  `~/deploy/wellknown/agents.json`, y la Server Card vive en
+  `https://jobit.wefaber.net/.well-known/mcp/server-card.json`.
+- Cloudflare en modo proxy delante: por eso `/admin` no filtra por IP.
+- `/var/log/nginx/jobs.wefaber.net.access.log` con el formato `jobit_anon`: IP
+  truncada, ruta sin query y sin user agent. Es lo que dice el punto 6 de
+  `web/privacidad.html`; si se cambia el formato, se cambia la política. La
+  retención la fija logrotate del host (`/etc/logrotate.d/nginx`): que sea de
+  4 semanas o menos (`rotate 4` con `weekly`), que es lo que la política promete.
+
+Primera instalación en un host nuevo:
+
+```bash
+sudo ln -s /home/hermes/deploy/nginx/jobs.wefaber.net /etc/nginx/sites-available/jobs.wefaber.net
+sudo ln -s /etc/nginx/sites-available/jobs.wefaber.net /etc/nginx/sites-enabled/
+sudo certbot certonly --nginx -d jobs.wefaber.net
+```
+
+El archivo ya apunta a los certificados donde los deja certbot; con
+`certonly` certbot no reescribe el bloque.
+
+`location = /` distingue el navegador de curl: si el User-Agent es curl (o
+pide `text/plain`) nginx manda la query a `/api/cli` y el tablero sale en
+texto. Un cambio de esa lista hay que repetirlo en `web/vite.config.ts`.
 
 ## Las ofertas
 
 La API sirve lo que el worker haya dejado en `worker/output/jobs.json`, y ese
-archivo queda fuera del deploy a propósito. El scrapeo va por cron, con el
-usuario del servicio:
+archivo queda fuera del deploy a propósito. La API relee el archivo cuando le
+cambia el mtime, así que no hay que reiniciarla después de escribirlo.
+
+### Desde dónde sale el scrapeo
+
+BuscoJobs contesta 403 a la IP del VPS (es IP de datacenter). Su sitio es
+Next.js detrás de Istio y el scrapeo pega a `/_next/data/*.json`, que es JSON
+plano: desde una IP limpia entra sin navegador. Así que **el scrapeo corre en el
+VPS y sale a internet por la PC**, que presta su IP con un proxy mínimo
+(`worker/src/egress.ts`, solo CONNECT).
+
+Dos piezas:
+
+**En la PC**, el egress:
+
+```bash
+EGRESS_HOST=<ip-del-tailnet-de-la-pc> EGRESS_PORT=8787 EGRESS_TOKEN=<clave> \
+  bun run egress
+```
+
+Se ata al tailnet para que el VPS lo alcance sin abrir nada a internet, y
+conviene dejarlo arrancando solo (una tarea programada de Windows, o el servicio
+que uses). Si la PC se apaga no se rompe nada: la corrida siguiente igual
+refresca Uruguay Concursa y BuscoJobs conserva lo último que trajo
+(`worker/src/keep.ts`).
+
+**En el VPS**, la salida apunta al egress. Va en `worker/.env`, que es el que
+Bun carga cuando el service corre con `WorkingDirectory=/srv/jobit/worker`:
 
 ```
-15 */6 * * * cd /srv/jobit && PATH=/opt/bun:$PATH /opt/bun/bun run scrape
+JOBIT_SCRAPE_PROXY=http://:<clave>@<ip-del-tailnet-de-la-pc>:8787
+JOBIT_HEARTBEAT_URL=https://hc-ping.com/...
 ```
 
-La API relee el archivo cuando le cambia el mtime, así que no hay que
-reiniciarla después de scrapear.
+`JOBIT_HEARTBEAT_URL` se pinguea **solo cuando BuscoJobs vino fresco**: es el
+canario de que el egress sigue vivo. Si la señal deja de llegar, el monitor
+avisa. Si algún día se contrata un proxy residencial pago, `JOBIT_SCRAPE_PROXY`
+pasa a apuntar ahí y la PC deja de hacer falta: es cambiar una variable.
+
+### La agenda
+
+`deploy/jobit-scrape.timer` corre `jobit-scrape.service` cada seis horas
+(00:15, 06:15, 12:15 y 18:15) y recupera la corrida si el VPS estuvo apagado.
+systemd no solapa dos corridas del mismo unit, así que no hace falta un lock.
+
+```bash
+sudo cp deploy/jobit-scrape.service deploy/jobit-scrape.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now jobit-scrape.timer
+systemctl list-timers jobit-scrape.timer
+journalctl -u jobit-scrape.service -n 50
+```
+
+Con cron sería la misma corrida, con el `cd` a `worker/` para que Bun cargue
+`worker/.env`:
+
+```
+15 */6 * * * cd /srv/jobit/worker && PATH=/opt/bun:$PATH /opt/bun/bun run src/index.ts
+```
+
+### Las alertas a empresas
+
+`deploy/jobit-alerts.timer` corre `jobit-alerts.service` una vez por día
+(09:30) y mira el día de ayer: una oferta con pico de vistas y nadie sale al
+aviso, o una publicada que lleva siete días sin una visita. Manda un correo por
+empresa a sus direcciones verificadas (menos la de recuperación) y anota qué
+mandó, así que correrlo dos veces el mismo día, o cada día con la misma
+situación, no repite nada (enfriamiento de siete días por oferta y clase). La
+empresa las apaga desde Métricas. Usa el mismo `/srv/jobit/api/.env` que la API
+para `RESEND_API_KEY` y `MAIL_FROM`; sin ellos el correo queda en el journal.
+
+```bash
+sudo cp deploy/jobit-alerts.service deploy/jobit-alerts.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now jobit-alerts.timer
+systemctl list-timers jobit-alerts.timer
+journalctl -u jobit-alerts.service -n 50
+# una corrida a mano, sin esperar al timer:
+sudo systemctl start jobit-alerts.service
+```
+
+### La ingesta sigue existiendo
+
+`POST /api/ingest/jobs` queda para corridas sueltas desde otra máquina
+(`bun run scrape:push`). Del lado del servidor la credencial es un token en un
+archivo, por la misma razón que el hash del panel:
+
+```bash
+sudo -u jobit /opt/bun/bun -e 'await Bun.write("/srv/jobit/data/ingest.token", crypto.randomUUID() + crypto.randomUUID())'
+sudo chmod 600 /srv/jobit/data/ingest.token
+```
+
+La unidad ya trae `Environment=INGEST_TOKEN_FILE=/srv/jobit/data/ingest.token`.
+Sin ese archivo la ruta contesta 404, igual que `/api/admin`. Ese mismo valor va
+en el `worker/.env` de la máquina que scrapea, junto con la URL; del otro lado
+el comando es `bun run scrape:push`.
+
+Dos cosas del servicio de la API existen por esto: `ReadWritePaths` incluye
+`/srv/jobit/worker/output`, porque con `ProtectSystem=strict` la API no podría
+escribir ahí, y `MemoryMax` subió a 768M, que es el pico de descomprimir y
+parsear cinco megas de JSON. Y en nginx, `/api/ingest/jobs` tiene su propio
+`location` con `client_max_body_size 4m`: el bloque general corta en 16k.
 
 ## Comprobar
 

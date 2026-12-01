@@ -1,26 +1,47 @@
-import { Bookmark, Building2, EyeOff, MapPin, Target, Undo2 } from "lucide-react";
-import { motion } from "motion/react";
-import { fadeUpTransition } from "../../lib/motion.ts";
-import { formatLocation } from "../../lib/format.ts";
-import { chipClass, iconButtonClass } from "../../lib/styles.ts";
-import type { Job } from "../../lib/types.ts";
-import { ApplyFooter } from "./ApplyFooter.tsx";
-import { JobChips, type TagActions } from "./JobChips.tsx";
-import { ShareMenu } from "../ui/ShareMenu.tsx";
+import {
+  Bookmark,
+  Building2,
+  Check,
+  EyeOff,
+  MapPin,
+  Target,
+  Undo2,
+} from 'lucide-react'
+import { m } from 'motion/react'
+import { fadeUpTransition } from '../../lib/motion.ts'
+import type { Reason } from '../../lib/recommend.ts'
+import { formatLocation } from '../../lib/format.ts'
+import { jobShare } from '../../lib/share.ts'
+import { chipClass, iconButtonClass } from '../../lib/styles.ts'
+import type { Job } from '../../lib/types.ts'
+import { useApplyFlow } from '../../hooks/useApplyFlow.ts'
+import { useT } from '../../hooks/useLocale.ts'
+import { ApplyFooter } from './ApplyFooter.tsx'
+import { WorkedBadge } from './WorkedBadge.tsx'
+import { JobChips, type TagActions } from './JobChips.tsx'
+import { ShareMenu } from '../ui/ShareMenu.tsx'
 
 interface JobCardProps {
-  job: Job;
-  isSaved: boolean;
-  isDismissed: boolean;
+  job: Job
+  isSaved: boolean
+  isDismissed: boolean
   /** Matches the saved preferences, so it gets pulled forward visually. */
-  isMatch: boolean;
-  isApplied: boolean;
+  isMatch: boolean
+  isApplied: boolean
+  /** La empresa es una que la persona cargó como suya; solo una marca. */
+  worked?: boolean
+  /** Por qué la oferta le sirve a esta persona: una o dos razones, no más. */
+  reasons?: Reason[]
   /** What the chips of this card can do to the list. */
-  tagActions: TagActions;
-  onOpen: (job: Job) => void;
-  onToggleSaved: (id: string) => void;
-  onToggleDismissed: (id: string) => void;
-  onApplied: (job: Job) => void;
+  tagActions: TagActions
+  onOpen: (job: Job) => void
+  /** "Armar mensaje": abre la ficha directo en la página de componer. */
+  onCompose: (job: Job) => void
+  /** Abre el stand de la empresa de esta oferta. */
+  onOpenEmployer?: () => void
+  onToggleSaved: (id: string) => void
+  onToggleDismissed: (id: string) => void
+  onApplied: (job: Job) => void
 }
 
 /**
@@ -28,15 +49,16 @@ interface JobCardProps {
  * that containment: the bloom paints outside the box, and paint-containment
  * clips it to a hard rectangle.
  */
-const cardShell = "rounded-2xl [contain-intrinsic-size:auto_260px] [content-visibility:auto]";
+const cardShell =
+  'rounded-2xl [contain-intrinsic-size:auto_260px] [content-visibility:auto]'
 
 const cardBody =
-  "relative z-[1] rounded-2xl border bg-surface p-5 transition-[border-color,box-shadow,opacity]";
+  'relative z-[1] rounded-2xl border bg-surface p-5 transition-[border-color,box-shadow,opacity]'
 
 function bodyClass(isDismissed: boolean, isMatch: boolean): string {
-  if (isDismissed) return "border-sky/40 opacity-55";
-  if (isMatch) return "border-transparent bg-clip-padding";
-  return "border-sky/50 hover:border-brand hover:shadow-[var(--shadow-card)]";
+  if (isDismissed) return 'border-sky/40 opacity-55'
+  if (isMatch) return 'border-transparent bg-clip-padding'
+  return 'border-sky/50 hover:border-brand hover:shadow-[var(--shadow-card)]'
 }
 
 export function JobCard({
@@ -45,19 +67,28 @@ export function JobCard({
   isDismissed,
   isMatch,
   isApplied,
+  worked = false,
+  reasons = [],
   tagActions,
   onOpen,
+  onCompose,
+  onOpenEmployer,
   onToggleSaved,
   onToggleDismissed,
   onApplied,
 }: JobCardProps) {
+  const t = useT()
+  const flow = useApplyFlow(job, isApplied, onApplied)
+
   return (
-    <article className={isMatch && !isDismissed ? "aura-edge rounded-2xl" : cardShell}>
+    <article
+      className={isMatch && !isDismissed ? 'aura-edge rounded-2xl' : cardShell}
+    >
       <div className={`${cardBody} ${bodyClass(isDismissed, isMatch)}`}>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             {isMatch && !isDismissed ? (
-              <motion.span
+              <m.span
                 animate={{ opacity: 1, y: 0 }}
                 className={`${chipClass} mb-2 bg-panel text-onpanel`}
                 initial={{ opacity: 0, y: -4 }}
@@ -65,9 +96,9 @@ export function JobCard({
               >
                 <Target aria-hidden className="size-3.5" />
                 Para vos
-              </motion.span>
+              </m.span>
             ) : null}
-            <h2 className="text-[17px] leading-snug font-medium tracking-tight text-ink">
+            <h2 className="text-[1.0625rem] leading-snug font-medium tracking-tight text-ink">
               <button
                 className="text-left transition-colors hover:text-brand"
                 type="button"
@@ -79,21 +110,26 @@ export function JobCard({
           </div>
 
           <div className="flex shrink-0 gap-1.5">
-            <ShareMenu job={job} />
-            <motion.button
-              aria-label={isSaved ? "Quitar de guardadas" : "Guardar oferta"}
+            <ShareMenu target={jobShare(job)} />
+            <m.button
+              aria-label={isSaved ? 'Quitar de guardadas' : 'Guardar oferta'}
               aria-pressed={isSaved}
               className={`${iconButtonClass} ${
-                isSaved ? "border-panel bg-panel text-onpanel hover:text-onpanel" : ""
+                isSaved
+                  ? 'border-panel bg-panel text-onpanel hover:text-onpanel'
+                  : ''
               }`}
               type="button"
               whileTap={{ scale: 0.9 }}
               onClick={() => onToggleSaved(job.id)}
             >
-              <Bookmark aria-hidden className={`size-4 ${isSaved ? "fill-current" : ""}`} />
-            </motion.button>
-            <motion.button
-              aria-label={isDismissed ? "Recuperar oferta" : "Descartar oferta"}
+              <Bookmark
+                aria-hidden
+                className={`size-4 ${isSaved ? 'fill-current' : ''}`}
+              />
+            </m.button>
+            <m.button
+              aria-label={isDismissed ? 'Recuperar oferta' : 'Descartar oferta'}
               className={iconButtonClass}
               type="button"
               whileTap={{ scale: 0.9 }}
@@ -104,22 +140,44 @@ export function JobCard({
               ) : (
                 <EyeOff aria-hidden className="size-4" />
               )}
-            </motion.button>
+            </m.button>
           </div>
         </div>
 
         <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-soft">
           {job.company ? (
-            <span className="inline-flex items-center gap-1.5">
+            <button
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-ink"
+              type="button"
+              onClick={onOpenEmployer}
+            >
               <Building2 aria-hidden className="size-3.5 shrink-0 text-brand" />
               {job.company}
-            </span>
+            </button>
           ) : null}
           <span className="inline-flex items-center gap-1.5">
             <MapPin aria-hidden className="size-3.5 shrink-0 text-brand" />
             {formatLocation(job.city, job.department)}
           </span>
+          {worked ? <WorkedBadge /> : null}
         </div>
+
+        {reasons.length > 0 && !isDismissed ? (
+          <ul className="mt-3 space-y-1" aria-label={t('recommend.cardLabel')}>
+            {reasons.map((entry) => (
+              <li
+                key={entry.id}
+                className="flex items-start gap-1.5 text-[0.8125rem] leading-snug text-soft"
+              >
+                <Check
+                  aria-hidden
+                  className="mt-0.5 size-3.5 shrink-0 text-brand"
+                />
+                {entry.text}
+              </li>
+            ))}
+          </ul>
+        ) : null}
 
         <div className="mt-4">
           <JobChips actions={tagActions} job={job} />
@@ -127,6 +185,7 @@ export function JobCard({
 
         <div className="mt-4">
           <ApplyFooter
+            flow={flow}
             isApplied={isApplied}
             job={job}
             left={
@@ -138,10 +197,10 @@ export function JobCard({
                 Ver descripción y tips
               </button>
             }
-            onApplied={onApplied}
+            onCompose={() => onCompose(job)}
           />
         </div>
       </div>
     </article>
-  );
+  )
 }

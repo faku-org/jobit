@@ -1,28 +1,48 @@
-import { ArrowUpRight, ClipboardList, Loader2, Maximize2, Trash2 } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
-import { APPLICATION_STATUS_LABEL, formatDay } from "../../lib/format.ts";
-import { fadeUpTransition, stagger } from "../../lib/motion.ts";
-import type { Application, ApplicationStatus } from "../../lib/types.ts";
+import {
+  ArrowUpRight,
+  ClipboardList,
+  GraduationCap,
+  Loader2,
+  Maximize2,
+  NotebookPen,
+  Trash2,
+} from 'lucide-react'
+import { AnimatePresence, m } from 'motion/react'
+import { useState } from 'react'
+import type { FollowUp } from '../../hooks/useFollowUp.ts'
+import { interviewsFor, notesFor } from '../../lib/followup.ts'
+import { APPLICATION_STATUS_LABEL, formatDay } from '../../lib/format.ts'
+import { fadeUpTransition, stagger } from '../../lib/motion.ts'
+import type { Application, ApplicationStatus } from '../../lib/types.ts'
+import { ConfirmDelete } from '../followup/ConfirmDelete.tsx'
+import { FollowUpPanel } from '../followup/FollowUpPanel.tsx'
+
+const pillClass =
+  'inline-flex items-center gap-1.5 rounded-full bg-mist px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:bg-sky/40 hover:text-ink'
 
 interface TrackingProps {
-  applications: Application[];
+  applications: Application[]
   /** The entry whose offer is being fetched, so the row can say so. */
-  openingId: string | null;
+  openingId: string | null
   /** Offers that are no longer published, so the row stops offering to open. */
-  goneIds: Set<string>;
-  onOpen: (application: Application) => void;
-  onSetStatus: (id: string, status: ApplicationStatus) => void;
-  onRemove: (id: string) => void;
+  goneIds: Set<string>
+  onOpen: (application: Application) => void
+  /** Abre el contenido de práctica del rubro de esa postulación. */
+  onPractice: (application: Application) => void
+  /** Notas y entrevistas: solo del navegador, no viajan con la cuenta. */
+  followUp: FollowUp
+  onSetStatus: (id: string, status: ApplicationStatus) => void
+  onRemove: (id: string) => void
 }
 
-const STATUSES: ApplicationStatus[] = ["applied", "interview", "closed"];
+const STATUSES: ApplicationStatus[] = ['applied', 'interview', 'closed']
 
 function StatusPicker({
   status,
   onSetStatus,
 }: {
-  status: ApplicationStatus;
-  onSetStatus: (status: ApplicationStatus) => void;
+  status: ApplicationStatus
+  onSetStatus: (status: ApplicationStatus) => void
 }) {
   return (
     <div className="flex gap-1">
@@ -32,8 +52,8 @@ function StatusPicker({
           aria-pressed={status === option}
           className={`rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
             status === option
-              ? "bg-panel text-onpanel"
-              : "bg-mist text-muted hover:bg-sky/40 hover:text-ink"
+              ? 'bg-panel text-onpanel'
+              : 'bg-mist text-muted hover:bg-sky/40 hover:text-ink'
           }`}
           type="button"
           onClick={() => onSetStatus(option)}
@@ -42,7 +62,7 @@ function StatusPicker({
         </button>
       ))}
     </div>
-  );
+  )
 }
 
 /**
@@ -58,33 +78,45 @@ export function Tracking({
   openingId,
   goneIds,
   onOpen,
+  onPractice,
+  followUp,
   onSetStatus,
   onRemove,
 }: TrackingProps) {
+  /** Una postulación abierta a la vez: el seguimiento no es una pared de
+   * formularios. */
+  const [openId, setOpenId] = useState<string | null>(null)
+  const [removingId, setRemovingId] = useState<string | null>(null)
+  const countFor = (id: string) =>
+    notesFor(followUp.state, id).length +
+    interviewsFor(followUp.state, id).length
+
   if (applications.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-sky bg-surface/60 px-6 py-16 text-center">
         <ClipboardList aria-hidden className="mx-auto size-7 text-brand" />
-        <p className="mt-4 text-[15px] font-medium text-ink">
+        <p className="mt-4 text-[0.9375rem] font-medium text-ink">
           Todavía no seguís ninguna postulación
         </p>
         <p className="mt-1 text-sm text-muted">
-          Cuando le des a “Postularme” te pregunto si finalmente mandaste el CV, y la oferta aparece
-          acá.
+          Cuando le des a “Postularme” te pregunto si finalmente mandaste el CV,
+          y la oferta aparece acá.
         </p>
         <p className="mx-auto mt-4 max-w-sm text-xs leading-relaxed text-muted">
-          <strong className="font-medium text-soft">Guardadas</strong> son las que estás pensando;
-          <strong className="font-medium text-soft"> Seguimiento</strong> son las que ya mandaste,
-          con el estado de cada una. Una oferta pasa sola de una lista a la otra cuando te postulás.
+          <strong className="font-medium text-soft">Guardadas</strong> son las
+          que estás pensando;
+          <strong className="font-medium text-soft"> Seguimiento</strong> son
+          las que ya mandaste, con el estado de cada una. Una oferta pasa sola
+          de una lista a la otra cuando te postulás.
         </p>
       </div>
-    );
+    )
   }
 
   const groups = STATUSES.map((status) => ({
     status,
     entries: applications.filter((entry) => entry.status === status),
-  })).filter((group) => group.entries.length > 0);
+  })).filter((group) => group.entries.length > 0)
 
   return (
     <div className="space-y-8">
@@ -94,13 +126,15 @@ export function Tracking({
             <span className="text-sm font-semibold tracking-tight text-ink">
               {APPLICATION_STATUS_LABEL[group.status]}
             </span>
-            <span className="text-xs text-muted tabular-nums">{group.entries.length}</span>
+            <span className="text-xs text-muted tabular-nums">
+              {group.entries.length}
+            </span>
           </h2>
 
           <div className="space-y-3">
             <AnimatePresence initial={false} mode="popLayout">
               {group.entries.map((entry, index) => (
-                <motion.article
+                <m.article
                   key={entry.id}
                   layout
                   animate={{ opacity: 1, y: 0 }}
@@ -115,7 +149,7 @@ export function Tracking({
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <h3 className="text-[15px] leading-snug font-medium text-ink">
+                      <h3 className="text-[0.9375rem] leading-snug font-medium text-ink">
                         {goneIds.has(entry.id) ? (
                           entry.title
                         ) : (
@@ -129,13 +163,17 @@ export function Tracking({
                         )}
                       </h3>
                       <p className="mt-0.5 truncate text-xs text-muted">
-                        {[entry.company, entry.categoryLabel].filter(Boolean).join(" · ")}
-                        {entry.appliedAt ? ` · postulado el ${formatDay(entry.appliedAt)}` : ""}
+                        {[entry.company, entry.categoryLabel]
+                          .filter(Boolean)
+                          .join(' · ')}
+                        {entry.appliedAt
+                          ? ` · postulado el ${formatDay(entry.appliedAt)}`
+                          : ''}
                       </p>
                       {goneIds.has(entry.id) ? (
-                        <p className="mt-1 text-[11px] text-faint">
-                          El aviso ya no está publicado. Queda acá lo que guardamos cuando te
-                          postulaste.
+                        <p className="mt-1 text-[0.6875rem] text-faint">
+                          El aviso ya no está publicado. Queda acá lo que
+                          guardamos cuando te postulaste.
                         </p>
                       ) : null}
                     </div>
@@ -150,7 +188,10 @@ export function Tracking({
                           onClick={() => onOpen(entry)}
                         >
                           {openingId === entry.id ? (
-                            <Loader2 aria-hidden className="size-4 animate-spin" />
+                            <Loader2
+                              aria-hidden
+                              className="size-4 animate-spin"
+                            />
                           ) : (
                             <Maximize2 aria-hidden className="size-4" />
                           )}
@@ -171,25 +212,79 @@ export function Tracking({
                         aria-label="Quitar del seguimiento"
                         className="inline-flex size-8 items-center justify-center rounded-lg text-faint transition-colors hover:bg-mist hover:text-ink"
                         type="button"
-                        onClick={() => onRemove(entry.id)}
+                        onClick={() =>
+                          countFor(entry.id) > 0
+                            ? setRemovingId(entry.id)
+                            : onRemove(entry.id)
+                        }
                       >
                         <Trash2 aria-hidden className="size-4" />
                       </button>
                     </div>
                   </div>
 
-                  <div className="mt-3">
+                  {removingId === entry.id ? (
+                    <ConfirmDelete
+                      question={`Con la postulación se borran sus ${countFor(entry.id)} notas y entrevistas, y no hay copia. ¿Quitarla?`}
+                      onCancel={() => setRemovingId(null)}
+                      onConfirm={() => {
+                        setRemovingId(null)
+                        onRemove(entry.id)
+                      }}
+                    />
+                  ) : null}
+
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                     <StatusPicker
                       status={entry.status}
                       onSetStatus={(status) => onSetStatus(entry.id, status)}
                     />
+                    <div className="flex flex-wrap gap-1.5">
+                      <button
+                        aria-controls={`followup-${entry.id}`}
+                        aria-expanded={openId === entry.id}
+                        className={`${pillClass} ${
+                          openId === entry.id ? 'bg-sky/40 text-ink' : ''
+                        }`}
+                        type="button"
+                        onClick={() =>
+                          setOpenId((current) =>
+                            current === entry.id ? null : entry.id,
+                          )
+                        }
+                      >
+                        <NotebookPen aria-hidden className="size-3.5" />
+                        Notas y entrevistas
+                        {countFor(entry.id) > 0 ? (
+                          <span className="tabular-nums">
+                            {countFor(entry.id)}
+                          </span>
+                        ) : null}
+                      </button>
+                      <button
+                        className={pillClass}
+                        type="button"
+                        onClick={() => onPractice(entry)}
+                      >
+                        <GraduationCap aria-hidden className="size-3.5" />
+                        Practicar
+                      </button>
+                    </div>
                   </div>
-                </motion.article>
+
+                  {openId === entry.id ? (
+                    <FollowUpPanel
+                      application={entry}
+                      followUp={followUp}
+                      id={`followup-${entry.id}`}
+                    />
+                  ) : null}
+                </m.article>
               ))}
             </AnimatePresence>
           </div>
         </section>
       ))}
     </div>
-  );
+  )
 }

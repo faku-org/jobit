@@ -1,0 +1,204 @@
+# Diseño
+
+Guía de diseño de JobIt: los principios, los tokens reales y las convenciones de
+interfaz. Es lo que mantiene coherente a la app, el panel de empresa y el de
+administración a medida que crecen. Cuando algo no encaje acá, la discusión es
+sobre este documento, no sobre una pantalla suelta.
+
+## Principios
+
+1. **Buscar trabajo no pide nada.** La interfaz que ve quien busca no tiene
+   cuenta, no tiene registro y no tiene nada que aceptar.
+2. **La privacidad se ve en la interfaz.** Cada panel dice qué se guarda y dónde.
+3. **Primero el contenido, después el cromo.** Las ofertas, los datos y las
+   acciones; las decoraciones no compiten.
+4. **Una cosa por pantalla.** Nada de scrolls largos con todo mezclado: las
+   áreas se separan y cada una se guarda sola.
+5. **En español rioplatense**, sin jerga técnica hacia afuera.
+6. **Accesible por defecto**: foco visible, contraste, `aria-*` donde haga falta,
+   y todo funciona con teclado.
+
+## Tokens
+
+Definidos en `web/src/index.css` con `@theme` de Tailwind v4. Los **nombres no
+cambian entre temas**: cambian los valores.
+
+### Color
+
+| Token                      | Claro                 | Rol                                 |
+| -------------------------- | --------------------- | ----------------------------------- |
+| `mist`                     | `#e3f2fd`             | Fondo de la página y de los campos. |
+| `surface`                  | `#ffffff`             | Tarjetas y superficies elevadas.    |
+| `sky`                      | `#90caf9`             | Bordes y acentos suaves.            |
+| `brand`                    | `#2196f3`             | Foco, enlaces, realce.              |
+| `ink`                      | `#0d47a1`             | Texto principal y bordes fuertes.   |
+| `panel` / `onpanel`        | `#0d47a1` / `#ffffff` | La isla y los botones llenos.       |
+| `muted` / `soft` / `faint` | derivados de `ink`    | Jerarquía de texto.                 |
+| `line`                     | `ink` al 10%          | Un pelo, no un recuadro.            |
+
+Reglas:
+
+- **El texto es `ink`** (o un tono derivado). Nunca un relleno `brand`/`sky`
+  usado como color de letra.
+- Sobre el panel azul se usan los tonos `onpanel`, `onpanel-muted`,
+  `onpanel-faint` y `onpanel-wash`; ver `web/src/components/account/controls.ts`.
+- El tema oscuro redefine los valores en `[data-theme="dark"]`. El tema se pinta
+  antes del primer render (script en cada `*.html`).
+
+### Sombras y radios
+
+`--shadow-card`, `--shadow-panel`, `--shadow-hairline`, `--shadow-match` para
+tarjetas, isla, pelos y realce de coincidencia. Radio de tarjeta: `rounded-2xl`;
+campos y botones: `rounded-xl`; chips: `rounded-lg`/`rounded-full`.
+
+### Tipografía
+
+`--font-sans` es la pila del sistema. Los rangos de tamaño se usan en pasos
+chicos y consistentes (text-sm para cuerpo de panel, text-xs para ayudas,
+text-[11px] para notitas). Los números tabulares llevan `tabular-nums`.
+
+## Movimiento
+
+La política vive en `web/src/lib/motion.ts` y `motionFeatures.ts`:
+
+- Transiciones cortas y con propósito; nada que retrase una acción.
+- Se respeta `prefers-reduced-motion`.
+- La isla del tablero y los modales tienen su propia entrada/salida; una
+  animación que no termina no puede dejar contenido invisible.
+
+## Iconografía
+
+- **Lucide** para todo lo de interfaz (`lucide-react`).
+- **Marcas**: Lucide no trae logos. Los de redes sociales están incrustados en
+  `web/src/empresas/SocialIcons.tsx` (SVG de Simple Icons, CC0). No se cargan de
+  un CDN.
+
+## Patrones de interfaz
+
+### Navegación: una view propia antes que un modal
+
+Lo nuevo va como **view propia con su URL** (`?view=settings`,
+`?view=help`, `?view=news`, `?view=test`), no como modal, panel con submenús ni pestaña de más.
+Una página aguanta más contenido, se puede enlazar y el botón Atrás vuelve al
+listado. Reglas:
+
+- Una view propia no lleva las pestañas del tablero: tiene `PageHeader` con "Volver a
+  las ofertas" (`web/src/components/page/PageHeader.tsx`), se carga lazy y se precarga
+  al apuntar. Si es larga, se secciona con sus propias pestañas (`ui/Tabs.tsx`) y la
+  elegida va en el ancla (Preferencias: `?view=settings#accesibilidad`), con
+  `replaceState` para que Atrás siga volviendo al listado.
+- Las pestañas de dentro de una sección (Mercado, Guardadas, Preferencias) son
+  siempre `web/src/components/ui/Tabs.tsx`: un solo componente, mismo aspecto y
+  flechas para recorrerlas.
+- Las secciones largas de una página llevan título visible y ancla (`#preferencias`,
+  `#cv`), sin acordeones anidados.
+- Lo que son dos momentos de lo mismo comparte pestaña y se elige con `&tab=`
+  (Guardadas / Seguimiento). Un criterio de una lista es un filtro con su parámetro
+  (Estado en Ofertas: `source=uruguayconcursa`), no otra pestaña.
+- Las pestañas del tablero son las listas: Ofertas, Servicios, Guardadas, Mercado.
+- Los modales quedan para **confirmar** o para un **vistazo rápido**. La ficha de
+  oferta sigue siendo modal.
+- Una URL vieja que cambió de lugar se lee como lo que es hoy y se reescribe sola
+  (`LEGACY` en `web/src/lib/url.ts`); no se rompen enlaces compartidos.
+  `?view=profile#cv` ahora abre `?view=settings#cv`.
+
+### Configuración: una barra, nada de scroll
+
+- Configuración (`?view=settings`) es una sola view con una barra: **Perfil,
+  Apariencia, Idioma, Accesibilidad**. Perfil lleva una segunda fila con sus
+  sub-secciones (Perfil, CV, Datos, Puesto, Extras, Búsqueda, Fuentes,
+  Autoconocimiento, Cuenta, Agentes, Privacidad; el CV se partió en cuatro para
+  entrar sin scroll). La sección elegida va en el ancla.
+- **Ninguna sección scrollea** desde `md`: la página tiene el alto de la ventana y
+  cada sección es un `ConfigPanel` (`web/src/components/settings/ConfigPanel.tsx`)
+  cuyo cuerpo reparte los bloques en columnas (`.config-columns`). El texto latino
+  corre en horizontal, así que lo que no entra en una columna sigue en la de al
+  lado, no abajo. Los hijos directos del panel son los bloques que se reparten.
+- Si una sección no entra en 1366×768 en columnas, se parte en sub-secciones; no
+  se le agrega scroll.
+- En teléfono (debajo de `md`) las columnas pasan a una sola y la página scrollea:
+  no hay ancho para otra cosa.
+
+### Escala y accesibilidad
+
+- El texto se mide en **rem**, nunca en `text-[Npx]`: la escala de Preferencias
+  cambia el `font-size` de `<html>` y todo lo que se mide con rem la sigue. Un
+  test (`lib/display.test.ts`) falla si vuelve un `text-[Npx]`.
+- Reducir movimiento, alto contraste y subrayar enlaces son atributos de `<html>`
+  (`data-motion`, `data-contrast`, `data-links`); los componentes no se enteran.
+  Suman a lo que pide el sistema, nunca lo quitan.
+- Alto contraste redefine los tokens (tinta, bordes, secundarios) y mantiene AA
+  o más en el tema claro y en el oscuro.
+
+### Áreas, no scroll infinito
+
+Todo panel con varias cosas se divide en **áreas separadas** (por ejemplo,
+Imagen, Identidad, Redes, Correos, Privacidad, Miembros, Seguridad). Se muestra
+una por vez con una navegación de pastillas; cada área es una tarjeta y **tiene
+su propio guardado**. Reglas:
+
+- Un área nunca mezcla temas distintos.
+- Cambiar de área no pierde lo guardado ni arrastra lo a medio editar.
+- Las áreas existen siempre, aunque estén vacías.
+
+Ver `web/src/empresas/settings/Settings.tsx`.
+
+### Formularios
+
+- **Se valida mientras se escribe y al salir del campo**, no recién al enviar.
+  Los errores aparecen en el campo, en rojo, una vez que se tocó.
+- **El botón de enviar nunca se deshabilita.** Un botón deshabilitado no
+  recibe foco y no explica qué falta. En su lugar, arriba del botón, un
+  resumen en vivo (`aria-live="polite"`) dice qué **falta** (vacío y
+  obligatorio) y qué **no cierra** (completo pero inconsistente), y cada ítem
+  lleva el foco a su campo. Si se envía con algo pendiente, el foco va al
+  primer campo con error.
+- Los avisos de "Guardado." son discretos y desaparecen solos.
+- Los campos llevan `label` asociado por `htmlFor`/`id`; `aria-invalid` cuando
+  hay error.
+- El texto de ayuda explica el **porqué**, no repite el nombre del campo.
+- Los formularios largos —como el alta de empresa— se parten en **secciones
+  numeradas** visibles en una navegación horizontal. Se completa una por vez y
+  **se valida al avanzar**: la primera sección con error se muestra con el foco
+  puesto y no se pasa de ahí. En mobile vale igual, de a un paso.
+
+### Listas y estados
+
+- Vacío: un recuadro punteado que dice qué hacer, nunca una caja blanca muda.
+- Cargando: esqueletos o "Cargando…" según el contexto.
+- Error: un mensaje en su idioma, con la acción posible.
+
+### Botones
+
+- **Primario**: relleno `panel` + `onpanel`. Una sola acción primaria por área.
+- **Secundario**: borde `sky`, texto `ink`, hover `mist`.
+- **Destructivo**: en rojo y con confirmación cuando borra de verdad.
+
+### Enlaces externos
+
+Siempre `target="_blank"` con `rel="noopener noreferrer"`. Los enlaces que se
+pagan (sponsored) se rotulan en el código, no en el texto.
+
+## Voz
+
+- Cercana y directa, en rioplatense: "Tocá", "Elegí", "Guardá".
+- Se explica qué pasa con los datos en el lugar donde se piden.
+- Nada de signos de admiración ni de "¡Genial!".
+
+## Accesibilidad
+
+- Foco visible con `focus-visible` y el color `brand`.
+- Contraste suficiente en los cuatro temas de texto (claro y oscuro).
+- Los controles tienen nombre accesible (`aria-label` cuando no hay texto).
+- El QR del 2FA es un SVG con `role="img"` y etiqueta; el menú de país es un
+  `listbox` con `aria-selected`.
+
+## Checklist antes de dar una pantalla por terminada
+
+- [ ] ¿Está dividida en áreas si tiene más de una cosa?
+- [ ] ¿Cada área guarda lo suyo?
+- [ ] ¿Valida al escribir y no al enviar?
+- [ ] ¿Usa los tokens y no colores sueltos?
+- [ ] ¿Funciona en tema claro y oscuro?
+- [ ] ¿Funciona con teclado y lector de pantalla?
+- [ ] ¿Dice qué pasa con los datos si los pide?

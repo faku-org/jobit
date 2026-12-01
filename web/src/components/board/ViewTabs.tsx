@@ -1,47 +1,52 @@
-import { Bookmark, ChartColumn, ClipboardList, Landmark, LayoutList } from "lucide-react";
-import { motion } from "motion/react";
-import { islandTransition } from "../../lib/motion.ts";
-import type { View } from "../../lib/types.ts";
+import { Bookmark, ChartColumn, LayoutList, Wrench } from 'lucide-react'
+import { m } from 'motion/react'
+import { islandTransition } from '../../lib/motion.ts'
+import type { View } from '../../lib/types.ts'
+
+/** Las pestañas son las cuatro listas de trabajo. Perfil, novedades, ayuda y el
+ * test son páginas propias: no viven acá. */
+export type TabView = 'all' | 'services' | 'saved' | 'market'
 
 interface ViewTabsProps {
-  view: View;
-  savedCount: number;
-  trackedCount: number;
-  onChange: (view: View) => void;
+  view: View
+  /** Guardadas y las que están en seguimiento: la pestaña las junta. */
+  savedCount: number
+  onChange: (view: TabView) => void
   /** Apuntar una pestaña ya es intención de abrirla: se avisa para que lo que
    * hay detrás empiece a venir antes del clic. */
-  onPrefetch: (view: View) => void;
+  onPrefetch: (view: TabView) => void
 }
 
-const TABS: { value: View; label: string; icon: typeof LayoutList }[] = [
-  { value: "all", label: "Ofertas", icon: LayoutList },
-  { value: "state", label: "Estado", icon: Landmark },
-  { value: "saved", label: "Guardadas", icon: Bookmark },
-  { value: "tracking", label: "Seguimiento", icon: ClipboardList },
-  { value: "market", label: "Mercado", icon: ChartColumn },
-];
+const TABS: { value: TabView; label: string; icon: typeof LayoutList }[] = [
+  { value: 'all', label: 'Ofertas', icon: LayoutList },
+  { value: 'services', label: 'Servicios', icon: Wrench },
+  { value: 'saved', label: 'Guardadas', icon: Bookmark },
+  { value: 'market', label: 'Mercado', icon: ChartColumn },
+]
 
-/** Switches the main area between the feed, the public-sector calls, the
- * shortlist, the follow-up and the country-wide numbers. */
-export function ViewTabs({ view, savedCount, trackedCount, onChange, onPrefetch }: ViewTabsProps) {
-  const badge = (value: View): number =>
-    value === "saved" ? savedCount : value === "tracking" ? trackedCount : 0;
-
+/** Cambia el área principal entre el listado, los servicios, lo guardado (con
+ * su seguimiento) y los números del país. */
+export function ViewTabs({
+  view,
+  savedCount,
+  onChange,
+  onPrefetch,
+}: ViewTabsProps) {
   return (
     <div
-      className="flex flex-wrap gap-1 rounded-2xl border border-sky/50 bg-surface p-1 shadow-[var(--shadow-hairline)] sm:flex-nowrap"
+      className="grid grid-cols-4 gap-1 rounded-2xl border border-sky/50 bg-surface p-1 shadow-[var(--shadow-hairline)] md:flex"
       role="tablist"
     >
       {TABS.map((tab) => {
-        const active = view === tab.value;
-        const count = badge(tab.value);
+        const active = view === tab.value
+        const count = tab.value === 'saved' ? savedCount : 0
 
         return (
           <button
             key={tab.value}
             aria-selected={active}
-            className={`relative flex min-h-10 grow basis-auto items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-medium whitespace-nowrap transition-colors sm:min-h-0 sm:basis-0 sm:py-2 sm:text-sm ${
-              active ? "text-onpanel" : "text-muted hover:text-ink"
+            className={`relative flex min-h-10 items-center justify-center gap-1 rounded-xl px-0.5 py-2.5 text-[0.6875rem] font-medium whitespace-nowrap transition-colors sm:text-xs md:min-h-0 md:grow md:basis-auto md:gap-1.5 md:px-2.5 md:py-2 md:text-[0.8125rem] ${
+              active ? 'text-onpanel' : 'text-muted hover:text-ink'
             }`}
             role="tab"
             type="button"
@@ -51,20 +56,28 @@ export function ViewTabs({ view, savedCount, trackedCount, onChange, onPrefetch 
             onPointerDown={() => onPrefetch(tab.value)}
           >
             {active ? (
-              <motion.span
+              <m.span
                 className="absolute inset-0 rounded-xl bg-panel"
                 layoutId="view-tab"
                 transition={islandTransition}
               />
             ) : null}
-            <span className="relative inline-flex items-center gap-1.5">
-              <tab.icon aria-hidden className="size-3.5" />
+            {/* En el teléfono la celda da para el nombre o para el ícono, y el
+                nombre es el que dice adónde lleva. El contador se va abajo
+                cuando no entra al lado, que es mejor que cortar la palabra. */}
+            <span className="relative inline-flex flex-wrap items-center justify-center gap-x-1 md:gap-x-1.5">
+              <tab.icon
+                aria-hidden
+                className="hidden size-3.5 shrink-0 md:block"
+              />
               {tab.label}
-              {count > 0 ? <span className="tabular-nums">({count})</span> : null}
+              {count > 0 ? (
+                <span className="tabular-nums">({count})</span>
+              ) : null}
             </span>
           </button>
-        );
+        )
       })}
     </div>
-  );
+  )
 }

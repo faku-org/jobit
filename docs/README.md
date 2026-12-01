@@ -1,0 +1,80 @@
+# Documentación
+
+Todo lo que hace falta para levantar, usar y mantener JobIt. Cada documento es
+una sección y arranca con los pasos para ejecutarla.
+
+| Documento                                                         | Qué cubre                                                                                                                            |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| [`api.md`](api.md)                                                | La API: correrla, variables de entorno, endpoints, límites.                                                                          |
+| [`web.md`](web.md)                                                | La web: entradas, dev, build, estructura.                                                                                            |
+| [`perfil.md`](perfil.md)                                          | El perfil completo: campos, dónde se guarda, import de CV y export JSON.                                                             |
+| [`recomendador.md`](recomendador.md)                              | Cómo puntúa el recomendador: pesos, razones, habilidades y qué nunca sale del navegador.                                             |
+| [`postulacion.md`](postulacion.md)                                | El mensaje de postulación: plantillas, mail de la oferta, `mailto` y copiar.                                                         |
+| [`search-console.md`](search-console.md)                          | Conectar Google Search Console al panel de administración (opcional).                                                                |
+| [`worker.md`](worker.md)                                          | Los scrapers, el egress y la agenda.                                                                                                 |
+| [`database.md`](database.md)                                      | El esquema SQLite, las migraciones y los respaldos.                                                                                  |
+| [`company-panel.md`](company-panel.md)                            | El panel de empresa de punta a punta.                                                                                                |
+| [`metricas-empresa.md`](metricas-empresa.md)                      | Métricas de empresa: embudo (vistas, clics, postulaciones), ventanas comparables, reporte CSV/XLSX y alertas por correo.             |
+| [`deploy.md`](deploy.md)                                          | Puesta en producción (resumen; el detalle está en `deploy/`).                                                                        |
+| [`autoconocimiento.md`](autoconocimiento.md)                      | El test de autoconocimiento laboral (IPIP-50): puntaje, guardado y privacidad.                                                       |
+| [`i18n.md`](i18n.md)                                              | La localización: diccionarios, `useT`, cómo se agrega un idioma y qué falta migrar.                                                  |
+| [`faq.md`](faq.md)                                                | Preguntas frecuentes.                                                                                                                |
+| [`plan-implementacion.md`](plan-implementacion.md)                | Orden de lo pendiente (roadmap, issues, PRs) y la revisión de UX/accesibilidad.                                                      |
+| [`estado-y-expansion.md`](estado-y-expansion.md)                  | Qué está construido hoy, qué fases siguen y qué implica cada una.                                                                    |
+| [`fixes-2026-11-22-v0.1.1/`](fixes-2026-11-22-v0.1.1/README.md)   | Lote de fixes y mejoras del 22/11: PDF del CV, perfil completo, postulación, mail.                                                   |
+| [`fixes-2026-11-22-v0.6.0/`](fixes-2026-11-22-v0.6.0/README.md)   | Segundo lote del 22/11: aura, springs, postular en un solo modal, corregir el import del CV, Preferencias, gráfica y badge del test. |
+| [`fixes-2026-11-23-v0.12.0/`](fixes-2026-11-23-v0.12.0/README.md) | Lote del 23/11: Preferencias en pestañas y menú en la isla, aura en el modal, localización, treg.to y MCP.                           |
+| [`fixes-2026-11-28-v0.16.0/`](fixes-2026-11-28-v0.16.0/README.md) | Lote del 28/11: auditoría de #3, #4, #13, #14, #32, #37, #45, #47, #73 y cierre de #34 (política, términos, log de nginx).           |
+| [`fixes-2026-11-23-v0.13.0/`](fixes-2026-11-23-v0.13.0/README.md) | Configuración sin scroll: el perfil en la misma barra, sub-secciones y columnas.                                                     |
+| [`fixes-2026-11-28-v0.17.0/`](fixes-2026-11-28-v0.17.0/README.md) | Lote del 28/11: análisis del mercado, Search Console, editar ofertas y avisos al admin, caché opcional.                              |
+
+Para el panorama general ver [`../Architecture.md`](../Architecture.md) y para
+las convenciones de interfaz [`../DESIGN.md`](../DESIGN.md).
+
+## Arranque rápido
+
+Requisitos: [Bun](https://bun.sh). Nada más.
+
+```bash
+bun install
+
+# Configuración de la API (opcional para lo básico)
+cp api/.env.example api/.env
+
+# Panel de admin (si lo vas a usar)
+bun -e 'await Bun.write("data/admin.hash", await Bun.password.hash(prompt("clave: ")))'
+# y en api/.env descomentá ADMIN_PASSWORD_HASH_FILE=../data/admin.hash y
+# ADMIN_INSECURE_COOKIES=true para desarrollo sobre http://
+
+# Clave de cifrado (obligatoria para cuentas de empresa)
+bun -e 'await Bun.write("data/secret.key", Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64url"))'
+# y en api/.env descomentá JOBIT_SECRET_KEY_FILE=../data/secret.key
+
+# Ofertas de ejemplo
+bun run scrape        # o poné un jobs.json en worker/output/
+# o bien:
+bun run dev           # API en :3000 y web en :5173
+```
+
+Abrí `http://localhost:5173`. La web proxea `/api` hacia la API.
+
+| URL                              | Qué es                      |
+| -------------------------------- | --------------------------- |
+| `http://localhost:5173/`         | El tablero.                 |
+| `http://localhost:5173/empresas` | El panel de empresa.        |
+| `http://localhost:5173/admin`    | El panel de administración. |
+
+## Comandos de la raíz
+
+```bash
+bun run dev          # API + web
+bun run dev:api      # solo la API
+bun run dev:web      # solo la web
+bun run build        # build de la web
+bun run typecheck    # tipos de api, web y worker
+bun run lint         # oxlint
+bun run fmt          # oxfmt
+bun run scrape       # trae ofertas
+bun run scrape:push  # trae y sube a una API remota
+bun run egress       # proxy de salida para el scraper
+```

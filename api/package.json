@@ -2,13 +2,15 @@
   "name": "@jobit/api",
   "version": "0.0.0",
   "private": true,
+  "license": "Apache-2.0",
   "type": "module",
   "scripts": {
     "dev": "bun run --hot src/index.ts",
     "start": "bun run src/index.ts",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
-    "embed": "bun run src/embed-backfill.ts"
+    "embed": "bun run src/embed-backfill.ts",
+    "alerts": "bun run src/alerts-run.ts"
   },
   "dependencies": {
     "@elysiajs/cors": "^1.4.0",

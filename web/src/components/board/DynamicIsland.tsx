@@ -1,203 +1,163 @@
-import { SlidersHorizontal } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
-import { useScrolledPast } from "../../hooks/useScrolledPast.ts";
-import type { CustomFeed, FeedResult } from "../../lib/feed.ts";
-import { islandTransition } from "../../lib/motion.ts";
-import { type Profile, profileCount } from "../../lib/profile.ts";
-import type { Usage } from "../../lib/stats.ts";
-import {
-  type Facet,
-  type Meta,
-  type Preferences,
-  type Theme,
-  hiddenCount,
-  preferenceCount,
-} from "../../lib/types.ts";
-import { PreferencesPanel } from "../profile/Preferences.tsx";
-import { ProfilePanel } from "../profile/ProfilePanel.tsx";
-import LOGO from "../../../brand/JobIt.png";
+import { Bell, HelpCircle } from 'lucide-react'
+import { AnimatePresence, m } from 'motion/react'
+import { useState } from 'react'
+import { useDismissable } from '../../hooks/useDismissable.ts'
+import { useT } from '../../hooks/useLocale.ts'
+import { useScrolledPast } from '../../hooks/useScrolledPast.ts'
+import type { Display } from '../../lib/display.ts'
+import { islandTransition } from '../../lib/motion.ts'
+import type { Theme, View } from '../../lib/types.ts'
+import { PreferencesButton, PreferencesPopover } from './PreferencesMenu.tsx'
 
 interface DynamicIslandProps {
-  meta: Meta | null;
-  categories: Facet[];
-  departments: Facet[];
-  preferences: Preferences;
-  sources: string[];
-  feeds: CustomFeed[];
-  feedResults: FeedResult[];
-  feedsLoading: boolean;
-  theme: Theme;
-  profile: Profile;
-  usage: Usage;
-  /** What the danger zone would erase, passed through to the profile sheet. */
-  counts: { saved: number; applications: number; dismissed: number };
-  onChangePreferences: (preferences: Preferences) => void;
-  onChangeSources: (sources: string[]) => void;
-  onChangeFeeds: (feeds: CustomFeed[]) => void;
-  onChangeTheme: (theme: Theme) => void;
-  onChangeProfile: (profile: Profile) => void;
-  onEraseEverything: () => void;
-  onImportCv: (profile: Profile, preferences: Preferences) => void;
+  /** La página abierta: su botón se ve encendido y avisa que es la actual. */
+  view: View
+  theme: Theme
+  display: Display
+  onChangeTheme: (theme: Theme) => void
+  onChangeDisplay: (display: Display) => void
+  onOpenNews: () => void
+  onOpenHelp: () => void
+  onOpenSettings: () => void
+  /** Dejan la página cargada antes del clic. */
+  onPrefetchNews: () => void
+  onPrefetchHelp: () => void
+  onPrefetchSettings: () => void
 }
 
-type Tab = "search" | "profile";
+const iconButton = (active: boolean) =>
+  `grid size-8 shrink-0 place-items-center rounded-full transition-colors ${
+    active
+      ? 'bg-sky text-ink hover:bg-sky/80'
+      : 'bg-onpanel-wash text-onpanel/80 hover:bg-onpanel/20 hover:text-onpanel'
+  }`
 
 /**
- * A floating header, detached from the top of the page: wide at rest, shrunk
- * to a pill once the list scrolls, and expanded into a sheet that holds every
- * setting, from the search preferences to the theme and the sources.
+ * Un encabezado flotante, despegado del borde de la página: ancho en reposo y
+ * reducido a una píldora cuando el listado scrollea. Lleva la marca y tres
+ * accesos: novedades y ayuda son páginas con su enlace; Preferencias abre un
+ * menú con tema e idioma a mano y, de ahí, la página de Configuración.
  */
 export function DynamicIsland({
-  meta,
-  categories,
-  departments,
-  preferences,
-  sources,
-  feeds,
-  feedResults,
-  feedsLoading,
+  view,
   theme,
-  profile,
-  usage,
-  counts,
-  onChangePreferences,
-  onChangeSources,
-  onChangeFeeds,
+  display,
   onChangeTheme,
-  onChangeProfile,
-  onEraseEverything,
-  onImportCv,
+  onChangeDisplay,
+  onOpenNews,
+  onOpenHelp,
+  onOpenSettings,
+  onPrefetchNews,
+  onPrefetchHelp,
+  onPrefetchSettings,
 }: DynamicIslandProps) {
-  const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<Tab>("search");
-  const condensed = useScrolledPast(24);
-
-  const count = preferenceCount(preferences) + hiddenCount(preferences);
-  const studies = profileCount(profile);
-  const compact = condensed && !open;
+  const t = useT()
+  const compact = useScrolledPast(24)
+  const [menuOpen, setMenuOpen] = useState(false)
+  // El contenedor abarca la isla y el menú: tocar el menú no cuenta como "afuera".
+  const container = useDismissable<HTMLDivElement>(menuOpen, () =>
+    setMenuOpen(false),
+  )
 
   return (
     <div className="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-4 sm:top-4">
-      <motion.header
-        layout
-        className={`pointer-events-auto w-full overflow-hidden rounded-[26px] bg-panel text-onpanel shadow-[var(--shadow-panel)] ring-1 ring-onpanel/10 backdrop-blur-xl ${
-          compact ? "max-w-md" : "max-w-3xl"
-        }`}
-        initial={{ opacity: 0, y: -16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={islandTransition}
+      <div
+        ref={container}
+        className={`relative w-full ${compact ? 'max-w-md' : 'max-w-3xl'}`}
       >
-        <motion.div layout className="flex items-center gap-3 px-3 py-2.5 sm:px-4">
-          <motion.span
+        {/* El header recorta lo que se sale (overflow-hidden); el menú cuelga
+            del contenedor, fuera de él, para que no quede cortado. */}
+        <m.header
+          layout
+          className="pointer-events-auto w-full overflow-hidden rounded-[26px] bg-panel text-onpanel shadow-[var(--shadow-panel)] ring-1 ring-onpanel/10 backdrop-blur-xl"
+          initial={{ opacity: 0, y: -16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={islandTransition}
+        >
+          <m.div
             layout
-            className="grid size-8 shrink-0 place-items-center rounded-full bg-brand text-white"
+            className="flex items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-4"
           >
-            <picture>
-              <img src={LOGO} alt="JobIt" className="size-full rounded-full" />
-            </picture>
-          </motion.span>
-
-          <motion.div layout className="min-w-0 flex-1">
-            <h1 className="text-[15px] leading-tight font-semibold tracking-tight">JobIt</h1>
-            <AnimatePresence initial={false} mode="popLayout">
-              {compact ? null : (
-                <motion.p
-                  key="full"
-                  animate={{ opacity: 1 }}
-                  className="truncate text-xs text-onpanel/60"
-                  exit={{ opacity: 0 }}
-                  initial={{ opacity: 0 }}
-                >
-                  Ofertas de trabajo en Uruguay
-                </motion.p>
-              )}
-            </AnimatePresence>
-          </motion.div>
-
-          <motion.button
-            layout
-            aria-expanded={open}
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-              open || count > 0
-                ? "bg-sky text-ink hover:bg-sky/80"
-                : "bg-onpanel-wash text-onpanel/80 hover:bg-onpanel/20 hover:text-onpanel"
-            }`}
-            type="button"
-            onClick={() => setOpen((current) => !current)}
-          >
-            <SlidersHorizontal aria-hidden className="size-3.5" />
-            <span className="hidden sm:inline">Preferencias</span>
-            {count > 0 ? <span>({count})</span> : null}
-          </motion.button>
-        </motion.div>
-
-        <AnimatePresence initial={false}>
-          {open ? (
-            <motion.div
-              key="panel"
-              animate={{ height: "auto", opacity: 1 }}
-              className="max-h-[70svh] overflow-y-auto"
-              exit={{ height: 0, opacity: 0 }}
-              initial={{ height: 0, opacity: 0 }}
-              transition={islandTransition}
+            <m.span
+              layout
+              className="grid size-8 shrink-0 place-items-center rounded-full bg-brand text-white"
             >
-              <div className="flex gap-1 px-4 pt-1 pb-2">
-                {(
-                  [
-                    ["search", "Búsqueda", count],
-                    ["profile", "Perfil", studies],
-                  ] as const
-                ).map(([value, label, badge]) => (
-                  <button
-                    key={value}
-                    aria-pressed={tab === value}
-                    className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-                      tab === value
-                        ? "bg-onpanel/15 text-onpanel"
-                        : "text-onpanel/55 hover:text-onpanel"
-                    }`}
-                    type="button"
-                    onClick={() => setTab(value)}
-                  >
-                    {label}
-                    {badge > 0 ? <span className="ml-1 tabular-nums">({badge})</span> : null}
-                  </button>
-                ))}
-              </div>
+              <img
+                alt="JobIt"
+                className="size-full rounded-full"
+                height={32}
+                src="/icon-64.png"
+                width={32}
+              />
+            </m.span>
 
-              {tab === "search" ? (
-                <PreferencesPanel
-                  categories={categories}
-                  departments={departments}
-                  meta={meta}
-                  feedResults={feedResults}
-                  feeds={feeds}
-                  feedsLoading={feedsLoading}
-                  preferences={preferences}
-                  sources={sources}
-                  onChange={onChangePreferences}
-                  onChangeFeeds={onChangeFeeds}
-                  onChangeSources={onChangeSources}
-                />
-              ) : (
-                <ProfilePanel
-                  categories={categories}
-                  counts={counts}
-                  preferences={preferences}
-                  profile={profile}
-                  theme={theme}
-                  usage={usage}
-                  onChange={onChangeProfile}
-                  onChangeTheme={onChangeTheme}
-                  onEraseEverything={onEraseEverything}
-                  onImportCv={onImportCv}
-                />
-              )}
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
-      </motion.header>
+            <m.div layout className="min-w-0 flex-1">
+              <p className="text-[0.9375rem] leading-tight font-semibold tracking-tight">
+                JobIt
+              </p>
+              <AnimatePresence initial={false} mode="popLayout">
+                {compact ? null : (
+                  <m.p
+                    key="full"
+                    animate={{ opacity: 1 }}
+                    className="truncate text-xs text-onpanel/60"
+                    exit={{ opacity: 0 }}
+                    initial={{ opacity: 0 }}
+                  >
+                    {t('island.tagline')}
+                  </m.p>
+                )}
+              </AnimatePresence>
+            </m.div>
+
+            <m.button
+              layout
+              aria-current={view === 'news' ? 'page' : undefined}
+              aria-label={t('island.news')}
+              className={iconButton(view === 'news')}
+              type="button"
+              onClick={onOpenNews}
+              onFocus={onPrefetchNews}
+              onMouseEnter={onPrefetchNews}
+              onPointerDown={onPrefetchNews}
+            >
+              <Bell aria-hidden className="size-4" />
+            </m.button>
+
+            <m.button
+              layout
+              aria-current={view === 'help' ? 'page' : undefined}
+              aria-label={t('island.help')}
+              className={iconButton(view === 'help')}
+              type="button"
+              onClick={onOpenHelp}
+              onFocus={onPrefetchHelp}
+              onMouseEnter={onPrefetchHelp}
+              onPointerDown={onPrefetchHelp}
+            >
+              <HelpCircle aria-hidden className="size-4" />
+            </m.button>
+
+            <PreferencesButton
+              active={view === 'settings'}
+              open={menuOpen}
+              onPrefetch={onPrefetchSettings}
+              onToggle={() => setMenuOpen((current) => !current)}
+            />
+          </m.div>
+        </m.header>
+
+        <PreferencesPopover
+          display={display}
+          open={menuOpen}
+          theme={theme}
+          onChangeDisplay={onChangeDisplay}
+          onChangeTheme={onChangeTheme}
+          onClose={() => setMenuOpen(false)}
+          onOpenSettings={onOpenSettings}
+          onPrefetchSettings={onPrefetchSettings}
+        />
+      </div>
     </div>
-  );
+  )
 }
