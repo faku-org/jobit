@@ -10,6 +10,7 @@
     "content": "bun run src/content/ingest.ts",
     "content:verify": "bun run src/content/verify-resources.ts",
     "push": "bun run src/push.ts",
+    "discover:careers": "bun run src/discovery/exa-careers.ts",
     "egress": "bun run src/egress.ts",
     "typecheck": "tsc --noEmit"
   },
