@@ -49,3 +49,68 @@ bun run --cwd worker discover:careers --max-searches 15 --max-usd 0.5
 - `company` es una heurística sobre el título; revisar antes de usarlo en la UI.
 - Algunas URLs son llamados puntuales o PDF (organismos públicos), no la página
   de empleos. El paso de scraping tendrá que filtrarlas.
+
+## Paso 2: leer las páginas y sumar las ofertas
+
+`careers/` (en `worker/src/`) lee `careers-pages.json` y deja el resultado por
+dominio en `worker/output/careers-state.json`.
+
+```bash
+bun run --cwd worker careers:scrape                       # lo que toque leer
+bun run --cwd worker careers:scrape --max-pages 20 --force
+bun run --cwd worker careers:scrape --only gupy           # una página puntual
+```
+
+Para que las ofertas lleguen a `jobs.json` (y a la API) con el scrapeo normal,
+`JOBIT_CAREERS=1 bun run scrape`. Sin esa variable la fuente `sitio_propio` no
+entra al pipeline (como `treg`). En la UI se rotula "Sitio de la empresa".
+
+Cada página sigue una cascada, de lo barato a lo caro:
+
+1. **API pública del ATS**: Lever, Greenhouse, Workable, Ashby, Recruitee,
+   BambooHR, SmartRecruiters y Gupy. Se filtran las ofertas fuera de Uruguay
+   (los tableros globales listan todas las sedes).
+2. **HTML propio** (`fetch`, respetando `robots.txt`, UA `JobItBot/1.0`): ofertas
+   marcadas como JSON-LD `JobPosting`, descartando las vencidas (`validThrough`).
+3. **Firecrawl**, solo si el HTML no trae ofertas: extracción con esquema. Sin
+   `FIRECRAWL_API_KEY` esta etapa no corre y la página queda marcada
+   `unstructured` (HTML estático) o `needs-render` (la arma JavaScript). Nunca se
+   inventan ofertas.
+
+| Variable / flag                                   | Default | Qué hace                                                                       |
+| ------------------------------------------------- | ------- | ------------------------------------------------------------------------------ |
+| `--max-pages` / `JOBIT_CAREERS_MAX_PAGES`         | `60`    | Páginas leídas por corrida (primero las nunca leídas, después las más viejas). |
+| `FIRECRAWL_API_KEY`                               | vacía   | Enciende Firecrawl.                                                            |
+| `--max-firecrawl-usd` / `JOBIT_FIRECRAWL_MAX_USD` | `0.5`   | Tope de gasto de Firecrawl por corrida.                                        |
+| `JOBIT_FIRECRAWL_COST_USD`                        | `0.02`  | Costo estimado por extracción (Firecrawl cobra créditos).                      |
+
+Concurrencia 3, un pedido por segundo por host, timeout de 15 s. El error de una
+página no corta la corrida. Una página con oferta se vuelve a leer a las 12 h;
+sin ofertas o con error, a las 72 h.
+
+### Estado por dominio
+
+`careers-state.json` guarda, por dominio: `checked_at`, `status`
+(`ok`, `no-offers`, `unstructured`, `needs-render`, `blocked-robots`, `error`),
+`strategy`, `error`, `failures` y las ofertas vigentes con su `first_seen`.
+
+### Duplicados y vencimiento
+
+- La deduplicación contra los portales es la de siempre (título + empresa +
+  lugar); ahora la empresa ignora sufijos legales ("Super S.A." = "Super"). Gana
+  la oferta con la descripción más larga y la otra queda como enlace alternativo.
+- Una oferta que desaparece de la página sale de `jobs.json` en la corrida
+  siguiente. Si la página falla (error, robots, o necesita Firecrawl y no hay),
+  se conservan sus ofertas hasta 3 corridas seguidas fallidas.
+- Sin fecha en el sitio, la oferta se fecha con la primera vez que se vio, no
+  con la fecha de cada corrida.
+
+### Límites
+
+- Gupy: solo se vio el caso vacío (FNC sin búsquedas); los campos se leen según
+  el esquema público de Gupy.
+- Humand, TeamTailor, Factorial y similares renderizan en el navegador: sin
+  Firecrawl quedan `needs-render`.
+- La extracción con Firecrawl (`/v2/scrape`, formato `json` con esquema) no se
+  pudo probar con una clave real al escribir esto: está cubierta con tests y
+  conviene verificarla en la primera corrida con clave.
