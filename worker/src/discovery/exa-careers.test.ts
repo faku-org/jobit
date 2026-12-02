@@ -5,6 +5,7 @@ import {
   guessCompany,
   isBlocked,
   mergePages,
+  pageKey,
   registrableDomain,
   resultsToPages,
   type CareersPage,
@@ -191,5 +192,90 @@ describe('discover', () => {
     })
     expect(waits).toEqual([3000])
     expect(report.searches).toBe(1)
+  })
+})
+
+describe('pageKey', () => {
+  test('keys ATS tenants by subdomain', () => {
+    expect(pageKey('https://fnc.gupy.io/jobs/1')).toBe('fnc.gupy.io')
+    expect(pageKey('https://otra.gupy.io/')).toBe('otra.gupy.io')
+    expect(pageKey('https://paigo.bamboohr.com/careers/150')).toBe(
+      'paigo.bamboohr.com',
+    )
+    expect(pageKey('https://acme.wd3.myworkdayjobs.com/es')).toBe(
+      'acme.myworkdayjobs.com',
+    )
+  })
+  test('keys ATS tenants by first path segment', () => {
+    expect(pageKey('https://jobs.lever.co/acme/123')).toBe('lever.co/acme')
+    expect(pageKey('https://jobs.lever.co/otra')).toBe('lever.co/otra')
+    expect(pageKey('https://jobs.humand.co/interagrovial')).toBe(
+      'humand.co/interagrovial',
+    )
+    expect(pageKey('https://boards.greenhouse.io/foo/jobs/9')).toBe(
+      'greenhouse.io/foo',
+    )
+  })
+  test('drops ATS urls with no tenant', () => {
+    expect(pageKey('https://gupy.io/')).toBeNull()
+    expect(pageKey('https://www.gupy.io/pricing')).toBeNull()
+    expect(pageKey('https://jobs.lever.co/')).toBeNull()
+  })
+  test('drops other-country ccTLDs and the new blocklist entries', () => {
+    expect(pageKey('https://www.witi.cl/vacantes/x')).toBeNull()
+    expect(pageKey('https://empresa.com.ar/empleo')).toBeNull()
+    expect(pageKey('https://layboard.es/jobs')).toBeNull()
+    expect(pageKey('https://cazvid.com/x')).toBeNull()
+    expect(pageKey('https://anda.com.uy/empleo')).toBe('anda.com.uy')
+    expect(pageKey('https://startup.io/careers')).toBe('startup.io')
+    expect(pageKey('https://coca-colafemsa.com/trabaja')).toBe(
+      'coca-colafemsa.com',
+    )
+  })
+})
+
+describe('guessCompany with tenant keys', () => {
+  test('uses the tenant name', () => {
+    expect(guessCompany(null, 'lever.co/acme')).toBe('Acme')
+    expect(guessCompany('Trabajá con nosotros', 'fnc.gupy.io')).toBe('Fnc')
+  })
+})
+
+describe('discover resilience', () => {
+  test('a throwing fetch is retried and does not lose paid results', async () => {
+    let calls = 0
+    const logs: string[] = []
+    const report = await discover({
+      ...base,
+      log: (m) => void logs.push(m),
+      maxSearches: 2,
+      maxUsd: 1,
+      fetchImpl: (async () => {
+        calls++
+        if (calls === 2) throw new Error('timeout')
+        return json({
+          results: [
+            { url: `https://empresa${calls}.com.uy/empleo`, title: 'E' },
+          ],
+          costDollars: { total: 0.007 },
+        })
+      }) as unknown as typeof fetch,
+    })
+    expect(report.searches).toBe(2)
+    expect(report.found.size).toBe(2)
+    expect(logs.some((m) => m.includes('timeout'))).toBe(true)
+  })
+
+  test('stops after three searches in a row that never answer', async () => {
+    const report = await discover({
+      ...base,
+      maxSearches: 50,
+      maxUsd: 1,
+      fetchImpl: (async () => {
+        throw new Error('network down')
+      }) as unknown as typeof fetch,
+    })
+    expect(report.stopped).toBe('network-error')
+    expect(report.searches).toBe(0)
   })
 })

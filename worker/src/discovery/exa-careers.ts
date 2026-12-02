@@ -12,6 +12,7 @@
  */
 import { mkdir } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
+import { ATS_HOSTS, tenantKey } from './ats.ts'
 import { BLOCKED_DOMAINS } from './blocklist.ts'
 
 export interface CareersPage {
@@ -55,6 +56,7 @@ export interface DiscoveryReport {
     | 'usd-cap'
     | 'payment-required'
     | 'rate-limited'
+    | 'network-error'
   found: Map<string, CareersPage>
 }
 
@@ -132,6 +134,40 @@ export function registrableDomain(input: string): string | null {
   return labels.slice(-keep).join('.')
 }
 
+/**
+ * Country ccTLDs that are used worldwide as plain domains (startups, ATS),
+ * so they say nothing about the country.
+ */
+const GENERIC_CCTLDS = new Set(['io', 'ai', 'me', 'tv', 'to'])
+
+/** Foreign sites that are legit for Uruguay (registrable domains). Keep short. */
+export const FOREIGN_ALLOWLIST: readonly string[] = []
+
+/** True for a two-letter ccTLD other than .uy that is not allowlisted. */
+export function isForeignCountry(
+  domain: string,
+  allowlist: readonly string[] = FOREIGN_ALLOWLIST,
+): boolean {
+  const tld = domain.split('.').pop() ?? ''
+  if (tld.length !== 2 || tld === 'uy' || GENERIC_CCTLDS.has(tld)) return false
+  return !allowlist.includes(domain)
+}
+
+/**
+ * Dedupe key for a result URL, or null when it must be dropped. ATS hosts
+ * key on the tenant; everything else on the registrable domain.
+ */
+export function pageKey(
+  input: string,
+  blocklist: readonly string[] = BLOCKED_DOMAINS,
+): string | null {
+  const domain = registrableDomain(input)
+  if (!domain || isBlocked(domain, blocklist)) return null
+  const mode = ATS_HOSTS[domain]
+  if (mode) return tenantKey(new URL(input), domain, mode)
+  return isForeignCountry(domain) ? null : domain
+}
+
 /** True when the domain, or a parent of it, is on the blocklist. */
 export function isBlocked(
   domain: string,
@@ -158,7 +194,7 @@ export function guessCompany(
     (segment) => !GENERIC_SEGMENT.test(segment) && segment.length <= 60,
   )
   if (named) return named
-  const label = domain.split('.')[0] ?? domain
+  const label = (domain.split('/')[1] ?? domain.split('.')[0]) || domain
   return label.charAt(0).toUpperCase() + label.slice(1)
 }
 
@@ -191,9 +227,8 @@ export function resultsToPages(
 ): CareersPage[] {
   const byDomain = new Map<string, CareersPage>()
   for (const result of results) {
-    const domain = registrableDomain(result.url)
-    if (!domain || isBlocked(domain, blocklist) || byDomain.has(domain))
-      continue
+    const domain = pageKey(result.url, blocklist)
+    if (!domain || byDomain.has(domain)) continue
     const title = (result.title ?? '').trim()
     byDomain.set(domain, {
       domain,
@@ -236,6 +271,9 @@ export function mergePages(
   return [...merged.values()].sort((a, b) => a.domain.localeCompare(b.domain))
 }
 
+const errorMessage = (error: unknown): string =>
+  error instanceof Error ? error.message : String(error)
+
 const defaultSleep = (ms: number): Promise<void> =>
   new Promise((r) => setTimeout(r, ms))
 
@@ -254,6 +292,7 @@ export async function discover(
     found: new Map(),
   }
 
+  let failedInRow = 0
   for (const query of buildQueries(options.maxSearches)) {
     if (report.costUsd >= options.maxUsd) {
       report.stopped = 'usd-cap'
@@ -262,20 +301,30 @@ export async function discover(
 
     let results: ExaResult[] | null = null
     for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-      const response = await fetchImpl(EXA_URL, {
-        method: 'POST',
-        headers: {
-          'x-api-key': options.apiKey,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          query,
-          contents: { highlights: true },
-          objective: OBJECTIVE,
-          userLocation: { country: 'UY' },
-        }),
-        signal: AbortSignal.timeout(30_000),
-      })
+      let response: Response
+      try {
+        response = await fetchImpl(EXA_URL, {
+          method: 'POST',
+          headers: {
+            'x-api-key': options.apiKey,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            query,
+            contents: { highlights: true },
+            objective: OBJECTIVE,
+            userLocation: { country: 'UY' },
+          }),
+          signal: AbortSignal.timeout(30_000),
+        })
+      } catch (error) {
+        // Timeout or network error: keep what was already paid for.
+        log(
+          `Exa request failed (${errorMessage(error)}), attempt ${attempt + 1}`,
+        )
+        if (attempt < MAX_RETRIES) await sleep(2000 * 2 ** attempt)
+        continue
+      }
 
       if (response.status === 402) {
         report.stopped = 'payment-required'
@@ -302,16 +351,30 @@ export async function discover(
         break
       }
 
-      const body = (await response.json()) as {
-        results?: ExaResult[]
-        costDollars?: { total?: number }
+      let body: { results?: ExaResult[]; costDollars?: { total?: number } }
+      try {
+        body = (await response.json()) as typeof body
+      } catch (error) {
+        log(
+          `Exa answered an unreadable body (${errorMessage(error)}), skipping`,
+        )
+        break
       }
       report.searches++
       report.costUsd += body.costDollars?.total ?? 0
       results = body.results ?? []
       break
     }
-    if (!results) continue
+    if (!results) {
+      // Three searches in a row that never got an answer: the network is down.
+      if (++failedInRow >= 3) {
+        report.stopped = 'network-error'
+        log('Three searches in a row failed: stopping')
+        break
+      }
+      continue
+    }
+    failedInRow = 0
 
     for (const page of resultsToPages(results, query, now().toISOString())) {
       if (!report.found.has(page.domain)) report.found.set(page.domain, page)
