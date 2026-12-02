@@ -3,7 +3,7 @@
  * Does not touch jobs.json: the offers join it through the normal scrape when
  * JOBIT_CAREERS=1 (see docs/descubrimiento-empleos.md).
  *
- *   bun run careers:scrape [--max-pages 20] [--max-firecrawl-usd 0.5] [--only gupy] [--force]
+ *   bun run careers:scrape [--max-pages 20] [--max-firecrawl-usd 0.5] [--only gupy] [--status unstructured] [--force]
  */
 import { createCtx } from './http.ts'
 import { readOptions } from './options.ts'
@@ -19,5 +19,5 @@ console.log(
   `\n${report.checked} páginas leídas, ${report.skipped} al día, ${report.offers} ofertas en el estado` +
     `\nestados: ${JSON.stringify(report.byStatus)}` +
     `\nestrategias: ${JSON.stringify(report.byStrategy)}` +
-    `\nFirecrawl: ${report.firecrawlCalls} llamadas, ~US$${report.firecrawlUsd.toFixed(3)}`,
+    `\nFirecrawl: ${report.firecrawlCalls} llamadas, ${options.firecrawl?.credits ?? 0} créditos, ~US$${report.firecrawlUsd.toFixed(3)}`,
 )

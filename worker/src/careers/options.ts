@@ -27,7 +27,7 @@ const flag = (argv: string[], name: string): string | undefined => {
  *   JOBIT_CAREERS_MAX_PAGES        pages read per run (default 60)
  *   FIRECRAWL_API_KEY              enables Firecrawl; without it JS pages are only flagged
  *   JOBIT_FIRECRAWL_MAX_USD        USD cap per run (default 0.5)
- *   JOBIT_FIRECRAWL_COST_USD       estimated USD per extraction (default 0.02)
+ *   JOBIT_FIRECRAWL_USD_PER_CREDIT USD per Firecrawl credit (default 0.005; a JSON extraction is 5 credits)
  */
 export function readOptions(
   env: Env = process.env,
@@ -43,10 +43,11 @@ export function readOptions(
     maxFailures: 3,
     force: argv.includes('--force'),
     only: flag(argv, 'only') ?? null,
+    status: (flag(argv, 'status') as ScrapeOptions['status']) ?? null,
     firecrawl: createBudget(
       env.FIRECRAWL_API_KEY,
       num(flag(argv, 'max-firecrawl-usd') ?? env.JOBIT_FIRECRAWL_MAX_USD, 0.5),
-      num(env.JOBIT_FIRECRAWL_COST_USD, 0.02),
+      num(env.JOBIT_FIRECRAWL_USD_PER_CREDIT, 0.005),
     ),
   }
 }

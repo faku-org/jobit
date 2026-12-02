@@ -77,12 +77,12 @@ Cada página sigue una cascada, de lo barato a lo caro:
    `unstructured` (HTML estático) o `needs-render` (la arma JavaScript). Nunca se
    inventan ofertas.
 
-| Variable / flag                                   | Default | Qué hace                                                                       |
-| ------------------------------------------------- | ------- | ------------------------------------------------------------------------------ |
-| `--max-pages` / `JOBIT_CAREERS_MAX_PAGES`         | `60`    | Páginas leídas por corrida (primero las nunca leídas, después las más viejas). |
-| `FIRECRAWL_API_KEY`                               | vacía   | Enciende Firecrawl.                                                            |
-| `--max-firecrawl-usd` / `JOBIT_FIRECRAWL_MAX_USD` | `0.5`   | Tope de gasto de Firecrawl por corrida.                                        |
-| `JOBIT_FIRECRAWL_COST_USD`                        | `0.02`  | Costo estimado por extracción (Firecrawl cobra créditos).                      |
+| Variable / flag                                   | Default | Qué hace                                                                                       |
+| ------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------- |
+| `--max-pages` / `JOBIT_CAREERS_MAX_PAGES`         | `60`    | Páginas leídas por corrida (primero las nunca leídas, después las más viejas).                 |
+| `FIRECRAWL_API_KEY`                               | vacía   | Enciende Firecrawl.                                                                            |
+| `--max-firecrawl-usd` / `JOBIT_FIRECRAWL_MAX_USD` | `0.5`   | Tope de gasto de Firecrawl por corrida.                                                        |
+| `JOBIT_FIRECRAWL_USD_PER_CREDIT`                  | `0.005` | USD por crédito de Firecrawl (la API informa créditos, no dólares; una extracción JSON son 5). |
 
 Concurrencia 3, un pedido por segundo por host, timeout de 15 s. El error de una
 página no corta la corrida. Una página con oferta se vuelve a leer a las 12 h;
@@ -111,6 +111,11 @@ sin ofertas o con error, a las 72 h.
   el esquema público de Gupy.
 - Humand, TeamTailor, Factorial y similares renderizan en el navegador: sin
   Firecrawl quedan `needs-render`.
-- La extracción con Firecrawl (`/v2/scrape`, formato `json` con esquema) no se
-  pudo probar con una clave real al escribir esto: está cubierta con tests y
-  conviene verificarla en la primera corrida con clave.
+- Firecrawl tiene un límite de 12 pedidos por minuto: los pedidos se espacian
+  (5,5 s) y un 429 espera el `Retry-After`. Un 402 o un 429 persistente lo apagan
+  por esa corrida. Una extracción JSON consume 5 créditos (`creditsUsed` en la
+  respuesta); el tope en USD se calcula con esos créditos.
+- Firecrawl a veces devuelve `mailto:` como enlace de postulación: se descarta y
+  la oferta apunta a la página de empleo.
+- Una página que es un PDF (ej. bases de un llamado) da 500 en Firecrawl y queda
+  en `error`.

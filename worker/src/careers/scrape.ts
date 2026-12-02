@@ -35,6 +35,8 @@ export interface ScrapeOptions {
   force: boolean
   /** Only keys containing this text (debugging). */
   only: string | null
+  /** Only pages whose last state has this status (e.g. unstructured). */
+  status: PageStatus | null
   firecrawl: FirecrawlBudget | null
 }
 
@@ -193,12 +195,19 @@ export function selectDue(
   state: Record<string, PageState>,
   options: Pick<
     ScrapeOptions,
-    'recheckOkHours' | 'recheckEmptyHours' | 'maxPages' | 'force' | 'only'
+    | 'recheckOkHours'
+    | 'recheckEmptyHours'
+    | 'maxPages'
+    | 'force'
+    | 'only'
+    | 'status'
   >,
   now: Date,
 ): CareersPage[] {
   const due = pages.filter((page) => {
     if (options.only && !page.domain.includes(options.only)) return false
+    if (options.status && state[page.domain]?.status !== options.status)
+      return false
     const known = state[page.domain]
     if (!known || options.force) return true
     const hours =

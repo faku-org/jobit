@@ -6,7 +6,7 @@ import { dedupe } from '../dedupe.ts'
 import { toJob } from '../normalize.ts'
 import type { Job } from '../types.ts'
 import { adapterFor, fetchAtsOffers, parseTenantKey } from './ats.ts'
-import { createBudget } from './firecrawl.ts'
+import { applyUrl, createBudget } from './firecrawl.ts'
 import { extractJsonLd, looksJsRendered } from './generic.ts'
 import { createCtx, type Ctx } from './http.ts'
 import { isAllowed, parseRobots } from './robots.ts'
@@ -357,6 +357,19 @@ describe('generic extraction', () => {
   })
 })
 
+describe('Firecrawl apply links', () => {
+  const page = 'https://x.com.uy/empleo/'
+  test('relative links resolve against the page', () => {
+    expect(applyUrl('/job/1', page)).toBe('https://x.com.uy/job/1')
+    expect(applyUrl('https://ats.com/a', page)).toBe('https://ats.com/a')
+  })
+  test('mailto, tel and empty fall back to the careers page', () => {
+    expect(applyUrl('mailto:trabajo@x.com.uy', page)).toBe(page)
+    expect(applyUrl('tel:0800', page)).toBe(page)
+    expect(applyUrl('', page)).toBe(page)
+  })
+})
+
 describe('scrapePage cascade', () => {
   test('json-ld on the page is used without Firecrawl', async () => {
     const ctx = ctxFor({
@@ -396,7 +409,7 @@ describe('scrapePage cascade', () => {
   })
 
   test('Firecrawl extracts when HTML has nothing, and "empty" is no-offers', async () => {
-    const budget = createBudget('fc-test', 0.1, 0.02)
+    const budget = createBudget('fc-test', 0.1, 0.005)
     let answer: unknown = {
       offers: [
         {
@@ -432,7 +445,7 @@ describe('scrapePage cascade', () => {
       'https://x.com.uy/robots.txt': () => new Response('', { status: 404 }),
       'https://x.com.uy/empleo': () => html('<html><body>hola</body></html>'),
     }
-    const capped = createBudget('k', 0.03, 0.02)
+    const capped = createBudget('k', 0.03, 0.005)
     const ctx = ctxFor({
       ...ctxBase,
       'https://api.firecrawl.dev/': () =>
@@ -443,7 +456,7 @@ describe('scrapePage cascade', () => {
     expect(capped?.calls).toBe(1)
     expect(second.status).toBe('unstructured')
 
-    const broke = createBudget('k', 1, 0.02)
+    const broke = createBudget('k', 1, 0.005)
     const ctx402 = ctxFor({
       ...ctxBase,
       'https://api.firecrawl.dev/': () => json({}, 402),
@@ -451,6 +464,42 @@ describe('scrapePage cascade', () => {
     const outcome = await scrapePage(page('x.com.uy'), ctx402, broke)
     expect(outcome.status).toBe('error')
     expect(broke?.disabled).toBe(true)
+  })
+
+  test('Firecrawl 429 waits Retry-After and is not billed; credits come from the API', async () => {
+    const budget = createBudget('k', 1, 0.005)
+    const waits: number[] = []
+    let hits = 0
+    const mock = mockFetch({
+      'https://x.com.uy/robots.txt': () => new Response('', { status: 404 }),
+      'https://x.com.uy/empleo': () => html('<html><body>hola</body></html>'),
+      'https://api.firecrawl.dev/': () =>
+        ++hits === 1
+          ? new Response('{}', {
+              status: 429,
+              headers: { 'Retry-After': '14' },
+            })
+          : json({
+              data: {
+                json: {
+                  offers: [{ title: 'Mozo', location: 'Maldonado, Uruguay' }],
+                },
+                metadata: { creditsUsed: 5 },
+              },
+            }),
+    })
+    const ctx = createCtx({
+      fetch: mock.fetch,
+      now: () => NOW,
+      sleep: async (ms) => void waits.push(ms),
+      hostDelayMs: 0,
+    })
+    const outcome = await scrapePage(page('x.com.uy'), ctx, budget)
+    expect(outcome.status).toBe('ok')
+    expect(waits).toContain(14_000)
+    expect(budget?.calls).toBe(1)
+    expect(budget?.credits).toBe(5)
+    expect(budget?.spentUsd).toBeCloseTo(0.025)
   })
 
   test('a network error is an error outcome, not a throw', async () => {
@@ -574,6 +623,7 @@ describe('expiry and state', () => {
       maxPages: 2,
       force: false,
       only: null,
+      status: null,
     }
     const due = selectDue(pages, state, options, NOW)
     expect(due.map((p) => p.domain)).toEqual(['d.com.uy', 'c.com.uy'])
@@ -641,6 +691,7 @@ describe('scrapeCareers run', () => {
       maxFailures: 3,
       force: false,
       only: null,
+      status: null,
       firecrawl: null,
     }
     const { state, report } = await scrapeCareers(options, ctx)
