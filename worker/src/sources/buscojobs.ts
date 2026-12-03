@@ -1,4 +1,5 @@
 import { buscojobsCategory } from '../categories.ts'
+import { checkableUrl } from '../closed.ts'
 import { fetchJson, fetchText } from '../http.ts'
 import type {
   JobDetail,
@@ -268,9 +269,23 @@ function parseDetail(raw: unknown): JobDetail | null {
   }
 }
 
+/** IdModoPostulacion 3 ("Externa Url"): se postula en ReferenciaExterna. */
+const EXTERNAL_URL_MODE = 3
+
+export function externalApplyUrl(raw: unknown): string | null {
+  if (typeof raw !== 'object' || raw === null) return null
+  const offer = raw as {
+    IdModoPostulacion?: unknown
+    ReferenciaExterna?: unknown
+  }
+  if (offer.IdModoPostulacion !== EXTERNAL_URL_MODE) return null
+  return checkableUrl(offer.ReferenciaExterna)
+}
+
 export const buscojobs: Source = {
   id: 'buscojobs',
   collect,
   fetchDetail,
   parseDetail,
+  externalApplyUrl,
 }

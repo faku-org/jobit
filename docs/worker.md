@@ -36,6 +36,24 @@ en `worker/cache/`. Si una fuente vuelve vacía, conserva lo que esa fuente hab�
 dejado en la corrida anterior (`worker/src/keep.ts`): un 403 no puede vaciar el
 tablero.
 
+## Ofertas cerradas en la empresa
+
+BuscoJobs publica algunas ofertas como vigentes pero manda a postular a la página
+de la empresa (`IdModoPostulacion` 3, URL en `ReferenciaExterna`). La empresa
+cierra la búsqueda en su ATS y el portal no se entera. El worker mira esa página
+(`worker/src/closed.ts`) y saca la oferta solo con una señal inequívoca:
+
+- **404 o 410**: el ATS borró el aviso (Teamtailor, Seeker, Marriott...).
+- **meetpia**: `"status":"closed"` en el payload de la página.
+
+Un 401/403, un timeout o una redirección a un login no deciden: la oferta queda.
+Los veredictos se guardan en `worker/cache/external.json`; una cerrada no se
+vuelve a pedir, una abierta o dudosa se vuelve a mirar a las 12 h. Va directo, no
+por `JOBIT_SCRAPE_PROXY`. `JOBIT_EXTERNAL_CHECK=0` lo apaga.
+
+Para sumar otro ATS con estado explícito, agregar su host a `STATUS_HOSTS` (si
+usa el mismo campo) o una regla en `verdictFrom`, con su test.
+
 ## Salida por proxy (egress)
 
 BuscoJobs contesta 403 a la IP del VPS. El scrapeo corre en el VPS pero sale a
