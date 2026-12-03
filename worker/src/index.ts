@@ -6,6 +6,7 @@ import { buildMarketDay, historyFilePath, recordDay } from './history.ts'
 import { keepIfEmpty } from './keep.ts'
 import { toJob } from './normalize.ts'
 import { buscojobs } from './sources/buscojobs.ts'
+import { sitioPropio, sitioPropioEnabled } from './sources/sitio-propio.ts'
 import { treg, tregEnabled } from './sources/treg.ts'
 import { uruguayconcursa } from './sources/uruguayconcursa.ts'
 import type { Job, JobStub, JobsFile, Source } from './types.ts'
@@ -16,6 +17,8 @@ const SOURCES: Source[] = [
   buscojobs,
   uruguayconcursa,
   ...(tregEnabled() ? [treg] : []),
+  /** Páginas de empleo propias de las empresas: solo con JOBIT_CAREERS=1. */
+  ...(sitioPropioEnabled() ? [sitioPropio] : []),
 ]
 
 const DETAIL_CONCURRENCY = 3

@@ -12,7 +12,7 @@ una sección y arranca con los pasos para ejecutarla.
 | [`postulacion.md`](postulacion.md)                                | El mensaje de postulación: plantillas, mail de la oferta, `mailto` y copiar.                                                         |
 | [`search-console.md`](search-console.md)                          | Conectar Google Search Console al panel de administración (opcional).                                                                |
 | [`worker.md`](worker.md)                                          | Los scrapers, el egress y la agenda.                                                                                                 |
-| [`descubrimiento-empleos.md`](descubrimiento-empleos.md)          | Descubrir con Exa las páginas de empleo propias de las empresas: variables, tope de gasto y salida.                                  |
+| [`descubrimiento-empleos.md`](descubrimiento-empleos.md)          | Descubrir con Exa las páginas de empleo propias de las empresas y leerlas (ATS, JSON-LD, Firecrawl): variables, topes y estado.      |
 | [`database.md`](database.md)                                      | El esquema SQLite, las migraciones y los respaldos.                                                                                  |
 | [`company-panel.md`](company-panel.md)                            | El panel de empresa de punta a punta.                                                                                                |
 | [`metricas-empresa.md`](metricas-empresa.md)                      | Métricas de empresa: embudo (vistas, clics, postulaciones), ventanas comparables, reporte CSV/XLSX y alertas por correo.             |

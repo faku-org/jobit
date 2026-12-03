@@ -1,7 +1,12 @@
 export type Level = 'entry' | 'mid' | 'senior'
 export type Remote = 'remote' | 'hybrid'
 export type JobType = 'full_time' | 'part_time' | 'internship'
-export type SourceId = 'buscojobs' | 'gallito' | 'uruguayconcursa' | 'treg'
+export type SourceId =
+  | 'buscojobs'
+  | 'gallito'
+  | 'uruguayconcursa'
+  | 'treg'
+  | 'sitio_propio'
 
 export interface Salary {
   min: number | null

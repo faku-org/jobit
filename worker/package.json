@@ -11,6 +11,7 @@
     "content:verify": "bun run src/content/verify-resources.ts",
     "push": "bun run src/push.ts",
     "discover:careers": "bun run src/discovery/exa-careers.ts",
+    "careers:scrape": "bun run src/careers/cli.ts",
     "egress": "bun run src/egress.ts",
     "typecheck": "tsc --noEmit"
   },
