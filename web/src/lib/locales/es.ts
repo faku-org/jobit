@@ -394,6 +394,14 @@ export const es = {
   'changelog.agent.lead':
     'La misma búsqueda de JobIt, adentro de Claude, Cursor o VS Code: por MCP y sin cuenta.',
 
+  'changelog.v0300.title': 'Tus datos, interruptor por interruptor',
+  'changelog.v0300.summary':
+    'Configuración → Privacidad muestra todo lo opcional que sale de tu navegador, con un interruptor por categoría y lo que perdés al apagarlo. Y un modo ZDR que lo apaga y lo bloquea todo, que también se ofrece al arrancar.',
+  'changelog.v0300.note':
+    'La decisión vive en un solo módulo y la consultan todos los envíos: estadísticas, sincronización, fuentes propias y el perfil en la consulta. Un envío apagado no llega a hacer el pedido.',
+  'changelog.v0300.check':
+    'Abrí Privacidad, prendé el modo ZDR y mirá cómo quedan los interruptores.',
+
   'changelog.v0291.title': 'La pestaña dice JobIt',
   'changelog.v0291.summary':
     'Con la app abierta, la pestaña del navegador ya no arrastra el título largo: dice JobIt. Las páginas que se comparten y se indexan siguen con el título descriptivo.',

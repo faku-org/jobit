@@ -392,6 +392,14 @@ export const en: Partial<Messages> = {
   'changelog.agent.lead':
     'The same JobIt search inside Claude, Cursor or VS Code: over MCP and without an account.',
 
+  'changelog.v0300.title': 'Your data, switch by switch',
+  'changelog.v0300.summary':
+    'Settings → Privacy now shows everything optional that leaves your browser, with one switch per category and what you lose by turning it off. Plus a ZDR mode that turns it all off and locks it, also offered on the way in.',
+  'changelog.v0300.note':
+    'The decision lives in a single module and every send asks it first: statistics, sync, your own feeds and the profile in the query. A switched-off send never makes the request.',
+  'changelog.v0300.check':
+    'Open Privacy, turn on ZDR mode and see what happens to the switches.',
+
   'changelog.v0291.title': 'The tab says JobIt',
   'changelog.v0291.summary':
     'With the app open, the browser tab no longer carries the long title: it says JobIt. The pages people share and search engines index keep the descriptive title.',

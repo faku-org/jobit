@@ -389,12 +389,21 @@ export const pt: Partial<Messages> = {
   'changelog.agent.lead':
     'A mesma busca do JobIt dentro do Claude, Cursor ou VS Code: por MCP e sem conta.',
 
+  'changelog.v0300.title': 'Seus dados, interruptor por interruptor',
+  'changelog.v0300.summary':
+    'Configurações → Privacidade mostra tudo o que é opcional e sai do seu navegador, com um interruptor por categoria e o que você perde ao desligar. E um modo ZDR que desliga e bloqueia tudo, oferecido também na chegada.',
+  'changelog.v0300.note':
+    'A decisão vive em um único módulo e todos os envios consultam antes: estatísticas, sincronização, fontes próprias e o perfil na consulta. Um envio desligado não chega a fazer o pedido.',
+  'changelog.v0300.check':
+    'Abra Privacidade, ative o modo ZDR e veja como ficam os interruptores.',
+
   'changelog.v0291.title': 'A aba diz JobIt',
   'changelog.v0291.summary':
     'Com o app aberto, a aba do navegador não carrega mais o título longo: diz JobIt. As páginas que se compartilham e se indexam seguem com o título descritivo.',
   'changelog.v0291.note':
     'O título longo fica nas páginas que serve a API, que são as que lê um buscador; o casco do app é só para quem já está dentro.',
   'changelog.v0291.check': 'Olhe a aba do navegador: diz JobIt e cabe inteira.',
+
   'changelog.v0290.title': 'O changelog, aqui dentro',
   'changelog.v0290.summary':
     'Cada versão do JobIt fica registrada com o que traz e onde testar. O que chegou depois da sua última visita aparece marcado, e daqui você também conecta um agente.',
