@@ -21,7 +21,7 @@ const finite = (value: unknown): value is number =>
 
 /** Las coordenadas de la oferta, o `null` si no hay o no son de este planeta. */
 export function jobGeo(job: Job): JobGeo | null {
-  const geo = (job as Job & { geo?: unknown }).geo
+  const geo: unknown = (job as Job & { geo?: unknown }).geo
   if (typeof geo !== 'object' || geo === null) return null
   const raw = geo as Record<string, unknown>
   if (!finite(raw.lat) || !finite(raw.lng)) return null
