@@ -26,7 +26,9 @@ export interface ViewState {
   tab: SavedTab
 }
 
-const VIEWS: View[] = [
+/** Las vistas que acepta `?view=`; la prueba del changelog las usa para
+ * comprobar que cada entrada lleva a un lugar que existe. */
+export const VIEWS: View[] = [
   'all',
   'saved',
   'services',
@@ -36,6 +38,7 @@ const VIEWS: View[] = [
   'test',
   'settings',
   'help',
+  'changelog',
 ]
 
 /**

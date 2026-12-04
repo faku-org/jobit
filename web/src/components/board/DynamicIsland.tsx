@@ -19,10 +19,15 @@ interface DynamicIslandProps {
   onOpenNews: () => void
   onOpenHelp: () => void
   onOpenSettings: () => void
+  /** El changelog vive en el menú de Preferencias, con su punto si hay algo
+   * que esta persona todavía no vio. */
+  onOpenChangelog: () => void
+  unseen: boolean
   /** Dejan la página cargada antes del clic. */
   onPrefetchNews: () => void
   onPrefetchHelp: () => void
   onPrefetchSettings: () => void
+  onPrefetchChangelog: () => void
 }
 
 const iconButton = (active: boolean) =>
@@ -47,9 +52,12 @@ export function DynamicIsland({
   onOpenNews,
   onOpenHelp,
   onOpenSettings,
+  onOpenChangelog,
+  unseen,
   onPrefetchNews,
   onPrefetchHelp,
   onPrefetchSettings,
+  onPrefetchChangelog,
 }: DynamicIslandProps) {
   const t = useT()
   const compact = useScrolledPast(24)
@@ -142,8 +150,9 @@ export function DynamicIsland({
             </m.button>
 
             <PreferencesButton
-              active={view === 'settings'}
+              active={view === 'settings' || view === 'changelog'}
               open={menuOpen}
+              unseen={unseen}
               onPrefetch={onPrefetchSettings}
               onToggle={() => setMenuOpen((current) => !current)}
             />
@@ -158,7 +167,10 @@ export function DynamicIsland({
           onChangeTheme={onChangeTheme}
           onClose={() => setMenuOpen(false)}
           onOpenSettings={onOpenSettings}
+          onOpenChangelog={onOpenChangelog}
+          onPrefetchChangelog={onPrefetchChangelog}
           onPrefetchSettings={onPrefetchSettings}
+          unseen={unseen}
         />
       </div>
     </div>

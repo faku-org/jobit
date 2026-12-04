@@ -341,6 +341,61 @@ export const es = {
   'cv.degreesPlaceholder': 'Buscá tu título: bachillerato, UTU, licenciatura…',
   'cv.coursesPlaceholder': 'Buscá: inglés, Excel, libreta, primeros auxilios…',
   'cv.noExperience': 'Sin experiencia',
+  'changelog.title': 'Novedades de JobIt',
+  'changelog.lead': 'Lo que cambió en cada versión y dónde probarlo.',
+  'changelog.where': 'Dónde probarlo',
+  'changelog.try': 'Probar',
+  'changelog.new': 'Nuevo',
+  'changelog.unseen': 'Hay novedades',
+  'changelog.agent.title': 'Llevalo a tu agente',
+  'changelog.agent.lead':
+    'La misma búsqueda de JobIt, adentro de Claude, Cursor o VS Code: por MCP y sin cuenta.',
+
+  'changelog.v0290.title': 'El changelog, acá adentro',
+  'changelog.v0290.summary':
+    'Cada versión de JobIt queda anotada con lo que trae y dónde probarla. Lo que llegó después de tu última visita aparece marcado, y desde acá también conectás un agente.',
+  'changelog.v0290.note':
+    'Las entradas son datos tipados: el check del repo exige que la versión de package.json tenga la suya y que cada destino exista.',
+  'changelog.v0290.check':
+    'Estás en el changelog. En desarrollo, elegí una versión anterior y tocá «Probar».',
+
+  'changelog.v0270.title': 'JobIt en el iPhone',
+  'changelog.v0270.summary':
+    'Instalada como app web respeta la isla y el borde del iPhone. El onboarding arma el perfil y ofrece el test, las redes se cargan con tu usuario y el servidor MCP se agrega en un clic.',
+  'changelog.v0270.note':
+    'Los HTML llevan viewport-fit=cover y la barra y el contenido respetan el safe area; el onboarding y la carga del CV pasaron al diccionario.',
+  'changelog.v0270.check':
+    'Abrí Configuración → Agentes y probá «Agregar a Cursor» o copiar la URL del servidor.',
+
+  'changelog.v0280.title': 'Cada oferta sabe dónde queda',
+  'changelog.v0280.summary':
+    'La ubicación de las ofertas se resuelve con Google Places o Serper, por empresa o por dirección: la zona sale del aviso y no del texto libre.',
+  'changelog.v0280.note':
+    'La clave vive en el servidor y el worker guarda lo que resolvió para no repetir consultas.',
+  'changelog.v0280.check': 'Filtrá Ofertas por zona y mirá cómo se ordenan.',
+
+  'changelog.v0240.title': 'Descripción legible y encaje a la vista',
+  'changelog.v0240.summary':
+    'La ficha y el modal muestran la descripción con formato y suman «En qué encajás», que compara la oferta con tu perfil sin salir de la página.',
+  'changelog.v0240.note':
+    'La isla del encaje se arma con el manifest de Vite; sin él la ficha sale igual, sin la isla.',
+  'changelog.v0240.check':
+    'Abrí una oferta con el perfil cargado y mirá el bloque del encaje.',
+
+  'changelog.v0230.title': 'Dónde se trabaja, cuánto dura y qué leyes aplican',
+  'changelog.v0230.summary':
+    'La dirección y el horario salen del texto de la oferta, el lugar enlaza en OpenStreetMap, el cargo muestra su duración y las leyes citadas llevan a su texto en IMPO.',
+  'changelog.v0230.note':
+    'Las leyes sin año quedan sin enlace: la dirección de IMPO necesita el año.',
+  'changelog.v0230.check':
+    'Abrí una oferta con dirección y mirá el bloque «Dónde se trabaja».',
+
+  'changelog.v0220.title': 'La ficha de la oferta se lee como una página',
+  'changelog.v0220.summary':
+    'Cabecera con empresa, lugar y fecha; los chips del tablero; sueldo y cierre destacados; los requisitos en su propia caja y el botón de postularse fijo abajo.',
+  'changelog.v0220.note':
+    'La portada también bajó de peso en la auditoría de PageSpeed.',
+  'changelog.v0220.check': 'Abrí cualquier oferta desde Ofertas.',
 } as const
 
 export type MessageKey = keyof typeof es

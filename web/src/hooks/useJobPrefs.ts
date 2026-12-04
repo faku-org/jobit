@@ -61,6 +61,9 @@ export interface Stored {
   /** Si ya se pasaron los cursos de idiomas a `resume.languages` (una sola vez,
    * al leer). Sin esto, quitar un idioma de Datos lo volvería a traer. */
   languagesBridged: boolean
+  /** La última versión de JobIt que esta persona ya vio en el changelog; vacía
+   * en una instalación nueva, así la primera visita no anuncia nada. */
+  changelogSeen: string
 }
 
 const EMPTY: Stored = {
@@ -79,6 +82,7 @@ const EMPTY: Stored = {
   introSeenAt: '',
   practiceAlways: true,
   languagesBridged: true,
+  changelogSeen: '',
 }
 
 /** Titles and courses are picked from a list, so the cap is a sanity bound. */
@@ -282,6 +286,7 @@ function parseStored(parsed: Record<string, unknown>): Stored {
     introSeenAt: text(parsed.introSeenAt),
     practiceAlways: parsed.practiceAlways !== false,
     languagesBridged: true,
+    changelogSeen: text(parsed.changelogSeen),
   }
 }
 
@@ -339,6 +344,8 @@ export interface JobPrefs {
   introSeenAt: string
   /** Si al confirmar una postulación se abre el modal para practicar. */
   practiceAlways: boolean
+  /** La última versión del changelog que esta persona ya miró. */
+  changelogSeen: string
   /** Lo que viaja por la cuenta y cómo reemplazarlo al bajar cambios. */
   synced: SyncedState
   applySynced: (state: SyncedState) => void
@@ -367,6 +374,8 @@ export interface JobPrefs {
   /** Records that the welcome was read, so quien vuelve a mitad del alta cae
    * directo en las preguntas. */
   markIntroSeen: () => void
+  /** Records the last version the person read in the changelog. */
+  markChangelogSeen: (version: string) => void
   /** Records that the person did send the application, keeping a snapshot. */
   addApplication: (job: Job) => void
   setApplicationStatus: (id: string, status: ApplicationStatus) => void
@@ -533,6 +542,15 @@ export function useJobPrefs(): JobPrefs {
     setStored((current) => ({ ...current, statsSentAt: at }))
   }, [])
 
+  /** Lo que el changelog ya no tiene que anunciar como nuevo. */
+  const markChangelogSeen = useCallback((version: string) => {
+    setStored((current) =>
+      current.changelogSeen === version
+        ? current
+        : { ...current, changelogSeen: version },
+    )
+  }, [])
+
   const markIntroSeen = useCallback(() => {
     setStored((current) =>
       current.introSeenAt === ''
@@ -587,6 +605,7 @@ export function useJobPrefs(): JobPrefs {
     statsSentAt: stored.statsSentAt,
     introSeenAt: stored.introSeenAt,
     practiceAlways: stored.practiceAlways,
+    changelogSeen: stored.changelogSeen,
     synced,
     applySynced,
     toggleSaved,
@@ -605,6 +624,7 @@ export function useJobPrefs(): JobPrefs {
     eraseEverything,
     markStatsSent,
     markIntroSeen,
+    markChangelogSeen,
     addApplication,
     setApplicationStatus,
     removeApplication,

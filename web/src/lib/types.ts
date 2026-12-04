@@ -169,6 +169,7 @@ export type View =
   | 'test'
   | 'settings'
   | 'help'
+  | 'changelog'
 
 /** Las dos listas que viven bajo Guardadas. */
 export type SavedTab = 'saved' | 'tracking'

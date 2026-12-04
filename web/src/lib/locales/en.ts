@@ -339,4 +339,61 @@ export const en: Partial<Messages> = {
     'Search your degree: high school, UTU, bachelor degree…',
   'cv.coursesPlaceholder': 'Search: English, Excel, licence, first aid…',
   'cv.noExperience': 'No experience',
+  'changelog.title': 'JobIt news',
+  'changelog.lead': 'What changed in each version and where to try it.',
+  'changelog.where': 'Where to try it',
+  'changelog.try': 'Try it',
+  'changelog.new': 'New',
+  'changelog.unseen': 'Something new',
+  'changelog.agent.title': 'Take it to your agent',
+  'changelog.agent.lead':
+    'The same JobIt search inside Claude, Cursor or VS Code: over MCP and without an account.',
+
+  'changelog.v0290.title': 'The changelog, right here',
+  'changelog.v0290.summary':
+    'Every JobIt version is listed with what it brings and where to try it. Whatever landed after your last visit is marked, and you can connect an agent from here too.',
+  'changelog.v0290.note':
+    'Entries are typed data: the repo check requires the package.json version to have its own and every destination to exist.',
+  'changelog.v0290.check':
+    'You are here. In development, pick an earlier version and hit “Try it”.',
+
+  'changelog.v0270.title': 'JobIt on the iPhone',
+  'changelog.v0270.summary':
+    "Installed as a web app it respects the iPhone's notch and edges. Onboarding now builds your profile and offers the test, links load from your handle and the MCP server is added in one click.",
+  'changelog.v0270.note':
+    'Every HTML carries viewport-fit=cover and the bar and content respect the safe area; onboarding and CV import moved into the dictionary.',
+  'changelog.v0270.check':
+    'Open Settings → Agents and try “Add to Cursor” or copy the server URL.',
+
+  'changelog.v0280.title': 'Every offer knows where it is',
+  'changelog.v0280.summary':
+    'Offer locations are resolved with Google Places or Serper, by company or by address: the area comes from the notice and not from free text.',
+  'changelog.v0280.note':
+    "The key lives on the server and the worker keeps what it resolved so it doesn't ask twice.",
+  'changelog.v0280.check':
+    'Filter Offers by area and watch how the offers sort.',
+
+  'changelog.v0240.title': 'Readable description and the fit at a glance',
+  'changelog.v0240.summary':
+    'The offer page and modal format the description and add “Where you fit”, comparing the offer with your profile without leaving the page.',
+  'changelog.v0240.note':
+    "The fit island is built from Vite's manifest; without it the page still renders, just without the island.",
+  'changelog.v0240.check':
+    'Open an offer with your profile filled in and look at the fit block.',
+
+  'changelog.v0230.title':
+    'Where you work, how long it lasts and which laws apply',
+  'changelog.v0230.summary':
+    'Address and hours come out of the offer text, the place links to OpenStreetMap, the role shows its duration and cited laws link to their text at IMPO.',
+  'changelog.v0230.note':
+    "Laws without a year stay unlinked: IMPO's address needs the year.",
+  'changelog.v0230.check':
+    'Open an offer with an address and look at “Where you work”.',
+
+  'changelog.v0220.title': 'The offer page reads like a page',
+  'changelog.v0220.summary':
+    "Header with company, place and date; the board's chips; salary and closing highlighted; requirements in their own box and the apply button pinned at the bottom.",
+  'changelog.v0220.note':
+    'The landing page also got lighter in the PageSpeed audit.',
+  'changelog.v0220.check': 'Open any offer from Offers.',
 }
