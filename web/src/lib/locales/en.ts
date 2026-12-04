@@ -1097,6 +1097,14 @@ export const en: Partial<Messages> = {
   'changelog.agent.lead':
     'The same JobIt search inside Claude, Cursor or VS Code: over MCP and without an account.',
 
+  'changelog.v0470.title': 'The self-knowledge test, in three languages',
+  'changelog.v0470.summary':
+    'The 50-sentence test, its five traits and the reading of each now read in English and Portuguese too, just like the radar and the image you share.',
+  'changelog.v0470.note':
+    'The items are the same in all three languages: the sentence changes, not the order or the score. The translations are our own, from the Spanish text.',
+  'changelog.v0470.check':
+    'Open the test and switch language in Preferences: the sentences, the traits and the result follow the interface.',
+
   'changelog.v0460.title': 'The company and admin panels, in three languages',
   'changelog.v0460.summary':
     'The whole company panel and the admin panel speak English and Portuguese: each panel entry applies the saved language before painting, so the translation actually shows.',

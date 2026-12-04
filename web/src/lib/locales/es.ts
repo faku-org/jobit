@@ -1097,6 +1097,14 @@ export const es = {
   'changelog.agent.lead':
     'La misma búsqueda de JobIt, adentro de Claude, Cursor o VS Code: por MCP y sin cuenta.',
 
+  'changelog.v0470.title': 'El test de autoconocimiento, en tres idiomas',
+  'changelog.v0470.summary':
+    'El test de las 50 frases, sus cinco rasgos y la lectura de cada uno se leen también en inglés y en portugués, igual que el radar y la imagen que se comparte.',
+  'changelog.v0470.note':
+    'Los ítems son los mismos en los tres idiomas: cambia la frase, no el orden ni el puntaje. Las traducciones son propias, desde el texto en español.',
+  'changelog.v0470.check':
+    'Abrí el test y cambiá de idioma en Preferencias: las frases, los rasgos y el resultado siguen a la interfaz.',
+
   'changelog.v0460.title': 'El panel de empresa y el de admin, en tres idiomas',
   'changelog.v0460.summary':
     'El panel completo de la empresa y el de administración hablan inglés y portugués: la entrada de cada panel aplica el idioma guardado antes de pintar, así que lo traducido se ve.',
