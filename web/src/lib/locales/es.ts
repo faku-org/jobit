@@ -943,6 +943,13 @@ export const es = {
   'changelog.agent.lead':
     'La misma búsqueda de JobIt, adentro de Claude, Cursor o VS Code: por MCP y sin cuenta.',
 
+  'changelog.v0440.title': 'La ayuda, en tres idiomas',
+  'changelog.v0440.summary':
+    'La página de ayuda se lee en español, inglés o portugués: qué es JobIt, cómo buscar, los atajos, cada sección y qué se guarda en tu navegador. El «Volver» de las páginas propias también.',
+  'changelog.v0440.note':
+    'Los atajos del buscador se siguen escribiendo en español, porque el prefijo es lo que se tipea; lo que se traduce es su explicación.',
+  'changelog.v0440.check':
+    'Abrí Ayuda y recorré las cuatro tarjetas; después cambiá el idioma en Preferencias.',
   'changelog.v0380.title': 'Los servicios, también en tres idiomas',
   'changelog.v0380.summary':
     'La lista, los filtros, la ficha de cada servicio, sus calificaciones y el formulario de alta se leen en español, inglés o portugués. Los precios y las fechas se formatean con el idioma elegido.',

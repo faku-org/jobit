@@ -938,6 +938,13 @@ export const pt: Partial<Messages> = {
   'changelog.agent.lead':
     'A mesma busca do JobIt dentro do Claude, Cursor ou VS Code: por MCP e sem conta.',
 
+  'changelog.v0440.title': 'A ajuda, em três idiomas',
+  'changelog.v0440.summary':
+    'A página de ajuda se lê em espanhol, inglês ou português: o que é o JobIt, como buscar, os atalhos, cada seção e o que fica guardado no seu navegador. O «Voltar» das páginas próprias também.',
+  'changelog.v0440.note':
+    'Os atalhos da busca continuam sendo escritos em espanhol, porque o prefixo é o que se digita; o que se traduz é a explicação.',
+  'changelog.v0440.check':
+    'Abra Ajuda e percorra os quatro cartões; depois troque o idioma nas Preferências.',
   'changelog.v0380.title': 'Os serviços, também em três idiomas',
   'changelog.v0380.summary':
     'A lista, os filtros, a ficha de cada serviço, suas avaliações e o formulário de publicação se leem em espanhol, inglês ou português. Os preços e as datas são formatados no idioma escolhido.',
