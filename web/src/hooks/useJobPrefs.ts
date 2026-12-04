@@ -12,6 +12,11 @@ import {
 import { EMPTY_RESUME, type Resume, sanitizeResume } from '../lib/resume.ts'
 import { clearTest } from '../lib/selfTest.ts'
 import { MAX_SKILLS, isSkillSlug } from '../lib/skills.ts'
+import {
+  EMPTY_SOURCE_SETTINGS,
+  type SourceSettings,
+  readSourceSettings,
+} from '../lib/sources/index.ts'
 import type { SyncedState } from '../lib/sync.ts'
 import {
   type Application,
@@ -40,6 +45,8 @@ export interface Stored {
   sources: string[]
   /** Extra feeds somebody pointed the app at; read in the browser only. */
   feeds: CustomFeed[]
+  /** Fuentes por API y su clave: de este navegador, nunca del servidor. */
+  apiSources: SourceSettings[]
   /** Empresas donde trabajó la persona, por slug; para "De mi experiencia". */
   companies: string[]
   theme: Theme
@@ -73,6 +80,7 @@ const EMPTY: Stored = {
   applications: [],
   sources: [],
   feeds: [],
+  apiSources: EMPTY_SOURCE_SETTINGS,
   companies: [],
   theme: 'system',
   display: DEFAULT_DISPLAY,
@@ -268,6 +276,7 @@ function parseStored(parsed: Record<string, unknown>): Stored {
     applications: readApplications(parsed.applications),
     sources: strings(parsed.sources),
     feeds: readFeeds(parsed.feeds),
+    apiSources: readSourceSettings(parsed.apiSources),
     companies: unique(parsed.companies),
     theme: oneOf(parsed.theme, THEMES, 'system'),
     display: readDisplay(parsed.display),
@@ -334,6 +343,8 @@ export interface JobPrefs {
   appliedIds: Set<string>
   sources: string[]
   feeds: CustomFeed[]
+  /** Fuentes por API: su clave es de este navegador, no viaja por la cuenta. */
+  apiSources: SourceSettings[]
   /** Empresas donde trabajó la persona, por slug. */
   companies: string[]
   theme: Theme
@@ -355,6 +366,7 @@ export interface JobPrefs {
   setPreferences: (preferences: Preferences) => void
   setSources: (sources: string[]) => void
   setFeeds: (feeds: CustomFeed[]) => void
+  setApiSources: (sources: SourceSettings[]) => void
   setCompanies: (companies: string[]) => void
   setTheme: (theme: Theme) => void
   setDisplay: (display: Display) => void
@@ -474,6 +486,10 @@ export function useJobPrefs(): JobPrefs {
     setStored((current) => ({ ...current, feeds: feeds.slice(0, MAX_FEEDS) }))
   }, [])
 
+  const setApiSources = useCallback((apiSources: SourceSettings[]) => {
+    setStored((current) => ({ ...current, apiSources }))
+  }, [])
+
   const setCompanies = useCallback((companies: string[]) => {
     setStored((current) => ({ ...current, companies }))
   }, [])
@@ -533,6 +549,7 @@ export function useJobPrefs(): JobPrefs {
     setStored({
       ...EMPTY,
       feeds: [],
+      apiSources: EMPTY_SOURCE_SETTINGS.map((source) => ({ ...source })),
       profile: { ...EMPTY_PROFILE },
       resume: { ...EMPTY_RESUME },
     })
@@ -596,6 +613,7 @@ export function useJobPrefs(): JobPrefs {
     applications: stored.applications,
     appliedIds: new Set(stored.applications.map((entry) => entry.id)),
     sources: stored.sources,
+    apiSources: stored.apiSources,
     feeds: stored.feeds,
     companies: stored.companies,
     theme: stored.theme,
@@ -614,6 +632,7 @@ export function useJobPrefs(): JobPrefs {
     setPreferences,
     setSources,
     setFeeds,
+    setApiSources,
     setCompanies,
     setTheme,
     setDisplay,

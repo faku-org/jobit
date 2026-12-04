@@ -36,6 +36,7 @@ import { useMeta } from './hooks/useMeta.ts'
 import { useServiceLink } from './hooks/useServiceLink.ts'
 import { useSession } from './hooks/useSession.ts'
 import { useViewLink } from './hooks/useViewLink.ts'
+import { useApiSources } from './hooks/useApiSources.ts'
 import { useCustomFeeds } from './hooks/useCustomFeeds.ts'
 import { useEmployers } from './hooks/useEmployers.ts'
 import { prefetchMarket, useMarket } from './hooks/useMarket.ts'
@@ -291,6 +292,7 @@ export default function App() {
   const market = useMarket(isMarketView || isNewsView || isAnalystView)
   const analyst = useAnalyst(isAnalystView)
   const customFeeds = useCustomFeeds(prefs.feeds)
+  const apiSources = useApiSources(prefs.apiSources)
   const hasPreferences = preferenceCount(prefs.preferences) > 0
   const similarOnly = onlySimilar && hasPreferences
 
@@ -433,7 +435,7 @@ export default function App() {
   const feedJobs =
     isSavedView || isStateView || isMarketView || isServicesView || reviewing
       ? []
-      : customFeeds.jobs.filter(
+      : [...apiSources.jobs, ...customFeeds.jobs].filter(
           (job) =>
             matchesFilters(job, effectiveFilters) &&
             !prefs.preferences.hiddenCategories.includes(job.category) &&
@@ -666,6 +668,9 @@ export default function App() {
                 dismissed: prefs.dismissed.size,
               }}
               departments={meta?.departments ?? []}
+              apiLoading={apiSources.loading}
+              apiResults={apiSources.results}
+              apiSources={prefs.apiSources}
               feedResults={customFeeds.results}
               feeds={prefs.feeds}
               feedsLoading={customFeeds.loading}
@@ -681,6 +686,7 @@ export default function App() {
               onChangeProfile={prefs.setProfile}
               onChangeResume={prefs.setResume}
               onChangeSources={prefs.setSources}
+              onChangeApiSources={prefs.setApiSources}
               onChangeFeeds={prefs.setFeeds}
               onEraseEverything={() => {
                 prefs.eraseEverything()
