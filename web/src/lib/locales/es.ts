@@ -351,6 +351,39 @@ export const es = {
   'changelog.agent.lead':
     'La misma búsqueda de JobIt, adentro de Claude, Cursor o VS Code: por MCP y sin cuenta.',
 
+  'ai.providerFallback': 'un proveedor de IA',
+  'ai.thirdPartyFallback': 'un tercero',
+  'ai.faq.title': 'Preguntale a {company}',
+  'ai.faq.intro':
+    'Un asistente responde con lo que {company} publicó, sin inventar. Tu pregunta se envía a {who} para generar la respuesta. No se guarda ni se suma a tus datos.',
+  'ai.faq.accept': 'Entiendo que {provider} procesa mi pregunta.',
+  'ai.faq.placeholder': '¿Qué querés saber del puesto?',
+  'ai.faq.send': 'Preguntar',
+  'ai.faq.sources': 'Sale de: {sources}',
+  'ai.faq.credit':
+    'Respuesta automática de {who}. Puede equivocarse: ante la duda, confirmalo con la empresa.',
+  'ai.faq.failed': 'No se pudo responder.',
+  'ai.draft.description': 'Redactar descripción',
+  'ai.draft.requirements': 'Sugerir requisitos',
+  'ai.draft.intro':
+    'Al pedir un borrador, el puesto y los datos que cargaste se envían a {who}. Lo revisás vos antes de usarlo.',
+  'ai.draft.inactive':
+    'Las herramientas de IA son parte del plan de IA de la empresa, que hoy no está vigente.',
+  'ai.draft.needTitle': 'Escribí el puesto primero.',
+  'ai.draft.empty': 'No hay avisos parecidos con requisitos para sugerir.',
+  'ai.draft.truncated':
+    'El texto se cortó por largo: revisalo antes de usarlo.',
+  'ai.draft.sources': 'Sale de: {sources}',
+  'ai.draft.use': 'Usar este texto',
+  'ai.draft.discard': 'Descartar',
+
+  'changelog.v0370.title': 'Borradores y FAQ con IA',
+  'changelog.v0370.summary':
+    'La empresa que publica puede pedir un borrador de la descripción y los requisitos, y una FAQ armada con sus propias publicaciones, citando de dónde sale cada respuesta. Está apagado hasta que haya clave del proveedor.',
+  'changelog.v0370.note':
+    'Una capa de proveedor con Anthropic para el texto y ElevenLabs para la voz, con tope diario por empresa y caché: lo que sale de la caché no gasta. Ningún dato de quien busca trabajo va a un tercero.',
+  'changelog.v0370.check':
+    'En el panel de empresa, abrí una oferta: el botón de borrador con IA aparece solo si el servidor tiene la clave.',
   'changelog.v0290.title': 'El changelog, acá adentro',
   'changelog.v0290.summary':
     'Cada versión de JobIt queda anotada con lo que trae y dónde probarla. Lo que llegó después de tu última visita aparece marcado, y desde acá también conectás un agente.',

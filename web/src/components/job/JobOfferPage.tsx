@@ -35,6 +35,7 @@ import { JobChips, type TagActions } from './JobChips.tsx'
 import { JobDescription } from './JobDescription.tsx'
 import { JobFit } from './JobFit.tsx'
 import type { Recommendation } from '../../lib/recommend.ts'
+import { OfferFaq } from './OfferFaq.tsx'
 import { PrepTips } from './PrepTips.tsx'
 import { WorkedBadge } from './WorkedBadge.tsx'
 
@@ -334,6 +335,8 @@ export function JobOfferPage({
             />
           </Section>
         ) : null}
+
+        <OfferFaq job={job} />
 
         <PrepSection job={job} />
 
