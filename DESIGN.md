@@ -104,6 +104,11 @@ listado. Reglas:
 - Una URL vieja que cambió de lugar se lee como lo que es hoy y se reescribe sola
   (`LEGACY` en `web/src/lib/url.ts`); no se rompen enlaces compartidos.
   `?view=profile#cv` ahora abre `?view=settings#cv`.
+- Novedades de JobIt (`?view=changelog`) se abre desde el menú de Preferencias, no
+  lleva pestañas y lista tarjetas por versión: cada una dice qué cambió, dónde se
+  prueba y a qué issues responde. En desarrollo suma el botón `Probar` que abre la
+  vista y el ancla de la entrada; en producción marca con `Nuevo` lo que llegó
+  desde la última visita (ver `docs/changelog.md`).
 
 ### Configuración: una barra, nada de scroll
 

@@ -53,6 +53,7 @@ La API corre con `bun run --cwd api start`.
 - Un push a `main` dispara `.github/workflows/deploy.yml` en el runner self-hosted. Nunca desplegar a mano. Verificar el deploy con la página real y `/ready`, no con el estado del workflow.
 - Commits: `<tipo>(<alcance>): <mensaje> [v<versión>]`, la versión sale de `package.json`. Identidad: `user.name "Faku"`, `user.email "hola@facupresa.com"`, trailer `Co-authored-by: Ether <ether@wefaber.net>`.
 - Antes de commitear: `bun run check` en verde, la rama al día con `origin/develop` y la versión de `package.json` no tomada por otro PR abierto.
+- Cada PR agrega su entrada al changelog: la versión de `package.json`, la entrada en `web/src/lib/changelog.ts` y sus claves `changelog.*` en los tres diccionarios. El check falla si falta. Ver `docs/changelog.md`.
 - Lotes de correcciones: `docs/fixes-<AAAA-MM-DD>-v<versión>/README.md`, con checkbox por ítem; se tilda solo lo verificado.
 - Ramas paralelas: una rama en la carpeta principal o un worktree dentro de `.claude/worktrees/`. Nunca carpetas hermanas.
 

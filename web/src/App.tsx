@@ -22,6 +22,11 @@ import type { TagActions } from './components/job/JobChips.tsx'
 import { SavedTabs } from './components/board/SavedTabs.tsx'
 import { ViewTabs } from './components/board/ViewTabs.tsx'
 import { useAccountSync } from './hooks/useAccountSync.ts'
+import {
+  type ChangelogWhere,
+  entriesSince,
+  latestVersion,
+} from './lib/changelog.ts'
 import { useFollowUp } from './hooks/useFollowUp.ts'
 import { useDisplay } from './hooks/useDisplay.ts'
 import { useJobPrefs } from './hooks/useJobPrefs.ts'
@@ -119,6 +124,10 @@ const loadSettings = () =>
   import('./components/settings/SettingsPage.tsx').then((module) => ({
     default: module.SettingsPage,
   }))
+const loadChangelog = () =>
+  import('./components/changelog/ChangelogPage.tsx').then((module) => ({
+    default: module.ChangelogPage,
+  }))
 
 const Onboarding = lazy(loadOnboarding)
 const Market = lazy(loadMarket)
@@ -129,6 +138,7 @@ const Analyst = lazy(loadAnalyst)
 const SelfTest = lazy(loadSelfTest)
 const HelpPage = lazy(loadHelp)
 const SettingsPage = lazy(loadSettings)
+const ChangelogPage = lazy(loadChangelog)
 
 /**
  * One line under the tabs saying what each list is for. The shortlist and the
@@ -261,9 +271,15 @@ export default function App() {
   const isTestView = view === 'test'
   const isHelpView = view === 'help'
   const isSettingsView = view === 'settings'
+  const isChangelogView = view === 'changelog'
   /** Páginas propias: sin pestañas, con su botón para volver al listado. */
   const isPageView =
-    isNewsView || isAnalystView || isTestView || isHelpView || isSettingsView
+    isNewsView ||
+    isAnalystView ||
+    isTestView ||
+    isHelpView ||
+    isSettingsView ||
+    isChangelogView
   /**
    * The pile is reviewed in one place only. Discarding works anywhere, but the
    * pile is global: offering it inside Estado would show a count of offers most
@@ -364,6 +380,7 @@ export default function App() {
       prefetchMarket()
       prefetchJobs(jobsQueryKey(newsQuery))
     } else if (next === 'market') prefetchMarket()
+    else if (next === 'changelog') void loadChangelog()
     else if (next === 'all' || next === 'saved') {
       if (worthPrefetching(next))
         prefetchJobs(jobsQueryKey(jobsQuery(next, board)))
@@ -494,6 +511,28 @@ export default function App() {
       setOpenEmployer({ slug: employerSlug(job.company), label: job.company })
   }
 
+  /** "Probar" de una entrada del changelog: la sección va al ancla antes de
+   * cambiar de vista, que es lo que la escribe en la barra de direcciones. */
+  const tryChangelogWhere = (where: ChangelogWhere) => {
+    if (where.section) {
+      const url = new URL(window.location.href)
+      url.hash = where.section
+      window.history.replaceState(window.history.state, '', url)
+    }
+    changeView(where.view)
+  }
+
+  /** Lo que llegó desde la última visita: el punto en Preferencias y el
+   * "nuevo" de cada entrada. */
+  const { changelogSeen, markChangelogSeen } = prefs
+  const unseen = entriesSince(changelogSeen || null)
+
+  /** La primera visita no tiene "antes": se anota la versión que ya está en la
+   * calle para que lo que llegue después sí se anuncie. */
+  useEffect(() => {
+    if (!changelogSeen) markChangelogSeen(latestVersion)
+  }, [changelogSeen, markChangelogSeen])
+
   /** Confirmar una postulación la suma al seguimiento y, si está pedido, abre
    * el modal para practicar. */
   const handleApplied = (job: Job) => {
@@ -548,9 +587,15 @@ export default function App() {
         onOpenHelp={() => changeView('help')}
         onOpenNews={() => changeView('news')}
         onOpenSettings={() => changeView('settings')}
+        onOpenChangelog={() => {
+          changeView('changelog')
+          prefs.markChangelogSeen(latestVersion)
+        }}
         onPrefetchHelp={() => void loadHelp()}
         onPrefetchNews={() => prefetchView('news')}
         onPrefetchSettings={() => void loadSettings()}
+        onPrefetchChangelog={() => void loadChangelog()}
+        unseen={unseen.length > 0}
       />
 
       <main
@@ -649,6 +694,14 @@ export default function App() {
               onBack={() => changeView('all')}
               onChangeDisplay={prefs.setDisplay}
               onChangeTheme={prefs.setTheme}
+            />
+          </Suspense>
+        ) : isChangelogView ? (
+          <Suspense fallback={<JobListSkeleton />}>
+            <ChangelogPage
+              onBack={() => changeView('all')}
+              onTry={tryChangelogWhere}
+              seenVersion={changelogSeen}
             />
           </Suspense>
         ) : isHelpView ? (
