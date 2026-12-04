@@ -33,9 +33,12 @@
 
   /* Lettering: ink aclarado con blanco. No es brand ni sky. wash es fondo
      quieto; line es un pelo, no un recuadro. */
-  --color-muted: color-mix(in srgb, var(--color-ink) 55%, #fff);
-  --color-soft: color-mix(in srgb, var(--color-ink) 72%, #fff);
-  --color-faint: color-mix(in srgb, var(--color-ink) 40%, #fff);
+  --color-muted: color-mix(in srgb, var(--color-ink) 86%, #fff);
+  --color-soft: color-mix(in srgb, var(--color-ink) 94%, #fff);
+  --color-faint: color-mix(in srgb, var(--color-ink) 80%, #fff);
+  /* Brand como letra: el relleno (#2196f3) da 3:1 sobre blanco, no llega a AA.
+     Los enlaces y avisos en texto usan este; los íconos y rellenos, brand. */
+  --color-link: #1565c0;
   --color-wash: #e3f2fd;
   --color-line: color-mix(in srgb, var(--color-ink) 10%, transparent);
   --color-onpanel-muted: color-mix(
@@ -137,6 +140,7 @@
   --color-muted: #c5ced8;
   --color-soft: #d8e0e8;
   --color-faint: #9aa6b4;
+  --color-link: #4c9ffe;
   --color-wash: #133152;
   --color-line: color-mix(in srgb, var(--color-ink) 12%, transparent);
   --color-onpanel-muted: #d5dde6;
@@ -214,6 +218,7 @@ html[data-scale='130'] {
   --color-muted: color-mix(in srgb, var(--color-ink) 88%, #fff);
   --color-soft: color-mix(in srgb, var(--color-ink) 94%, #fff);
   --color-faint: color-mix(in srgb, var(--color-ink) 72%, #fff);
+  --color-link: #0b57c4;
   --color-line: color-mix(in srgb, var(--color-ink) 40%, transparent);
   --color-onpanel-muted: color-mix(
     in srgb,
@@ -241,6 +246,7 @@ html[data-scale='130'] {
   --color-muted: #e6edf5;
   --color-soft: #f0f4f9;
   --color-faint: #cbd5e1;
+  --color-link: #8cc0ff;
   --color-wash: #16304f;
   --color-surface: #0b1626;
   --color-panel: #12233d;

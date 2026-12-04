@@ -109,7 +109,7 @@ export function MyServices({ reload, onEdit, onNew }: MyServicesProps) {
                 {SERVICE_STATUS_LABEL[service.status]}
               </span>
               {service.featured && service.boost_until ? (
-                <span className={`${chipClass} bg-mist text-brand`}>
+                <span className={`${chipClass} bg-mist text-link`}>
                   {FEATURED_LABEL} hasta el{' '}
                   {formatServiceDay(service.boost_until)}
                 </span>

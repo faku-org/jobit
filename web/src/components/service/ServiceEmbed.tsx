@@ -119,7 +119,7 @@ export function ServiceEmbed({ slug, theme }: ServiceEmbedProps) {
           Este servicio ya no está disponible.
         </p>
         <a
-          className="mt-1 inline-block text-sm font-medium text-brand"
+          className="mt-1 inline-block text-sm font-medium text-link"
           href={serviceLink(slug)}
           rel="noreferrer noopener"
           target="_blank"

@@ -51,7 +51,7 @@ export function CompanyRow({
           {company.email ? <span>{company.email}</span> : null}
           {company.website ? (
             <a
-              className="inline-flex items-center gap-1 text-brand hover:underline"
+              className="inline-flex items-center gap-1 text-link hover:underline"
               href={company.website}
               rel="noreferrer noopener"
               target="_blank"

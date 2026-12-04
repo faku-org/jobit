@@ -37,7 +37,7 @@ export function ResourceList({ items }: ResourceListProps) {
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     {item.url ? (
                       <a
-                        className="inline-flex items-center gap-1 text-sm font-medium text-brand transition-colors hover:text-ink"
+                        className="inline-flex items-center gap-1 text-sm font-medium text-link transition-colors hover:text-ink"
                         href={item.url}
                         rel={externalRel(item.sponsored)}
                         target="_blank"
