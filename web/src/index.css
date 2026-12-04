@@ -181,6 +181,25 @@
   ::selection {
     @apply bg-sky/50 text-ink;
   }
+
+  /* Squircle en todos los bordes: la esquina deja de ser un cuarto de círculo
+     y pasa a una superelipse, que es la curva de iOS. `corner-shape` no se
+     hereda y no toca el `border-radius`, así que va en todo (y en los
+     pseudo-elementos, que el aura usa para el filo). Donde el navegador no la
+     soporta, queda el redondeo de siempre. Lo que es círculo o píldora
+     (`rounded-full`) se queda redondo: un squircle con radio máximo deja de
+     ser un círculo. */
+  *,
+  ::before,
+  ::after {
+    corner-shape: squircle;
+  }
+
+  [class*='rounded-full'],
+  [class*='rounded-full']::before,
+  [class*='rounded-full']::after {
+    corner-shape: round;
+  }
 }
 
 /* Preferencias del dispositivo (`lib/display.ts`, `hooks/useDisplay.ts`). Cada
