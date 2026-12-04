@@ -318,7 +318,19 @@ export type Span =
 /** Boards leave markdown emphasis, bare URLs and e-mails inside the text.
  * `**negrita**` va primero para que no se lea como dos asteriscos sueltos. */
 const INLINE =
-  /(\*\*[^*\n]+\*\*)|(\*[^*\n]+\*)|(https?:\/\/[^\s<>()]+)|([\w.+-]+@[\w-]+\.[\w.]+[\w])/g
+  /(\*\*[^*\n]+\*\*)|(\*[^*\n]+\*)|(https?:\/\/[^\s<>()]+)|([\w.+-]+@[\w-]+\.[\w.]+[\w])|(Ley\s+(?:N[°º.]?\s*)?\d{2}\.?\d{3}\s+de\s+\d{1,2}\s+de\s+[a-záéíóúñ]+\s+de\s+\d{4})/gi
+
+/**
+ * "Ley N°19.996 de 3 de noviembre de 2021" → su texto en IMPO, que los
+ * identifica por número y año (`/bases/leyes/19996-2021`). Sin año en el texto
+ * no se enlaza: el número solo no alcanza para armar la dirección.
+ */
+export function lawUrl(text: string): string | null {
+  const number = /(\d{2})\.?(\d{3})/.exec(text)
+  const year = /(\d{4})\s*$/.exec(text.trim())
+  if (!number || !year) return null
+  return `https://www.impo.com.uy/bases/leyes/${number[1]}${number[2]}-${year[1]}`
+}
 
 /** Un tramo y cuántos caracteres ocupa en el texto de origen: el énfasis
  * suma sus asteriscos, y los resaltados cuentan sobre ese texto. */
@@ -339,13 +351,20 @@ function inlineParts(text: string): Part[] {
       push({ kind: 'text', text: plain }, plain.length)
     }
 
-    const [whole, bold, emphasis, url, email] = match
+    const [whole, bold, emphasis, url, email, law] = match
     if (bold) push({ kind: 'strong', text: bold.slice(2, -2) }, whole.length)
     else if (emphasis)
       push({ kind: 'strong', text: emphasis.slice(1, -1) }, whole.length)
     else if (url) push({ kind: 'link', text: url, href: url }, whole.length)
     else if (email)
       push({ kind: 'link', text: email, href: `mailto:${email}` }, whole.length)
+    else if (law) {
+      const href = lawUrl(law)
+      push(
+        href ? { kind: 'link', text: law, href } : { kind: 'text', text: law },
+        whole.length,
+      )
+    }
 
     last = at + whole.length
   }
