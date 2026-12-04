@@ -1,5 +1,6 @@
 import { m } from 'motion/react'
 import { useT } from '../../hooks/useLocale.ts'
+import { rubroLabel } from '../../lib/rubros.ts'
 import type { CategoryGroup } from '../../lib/types.ts'
 
 interface CategoryChipsProps {
@@ -27,7 +28,7 @@ export function CategoryChips({
   ].concat(
     groups.map((group) => ({
       value: group.value,
-      label: group.label,
+      label: rubroLabel(group.value, group.label, t),
       count: group.jobs.length,
     })),
   )

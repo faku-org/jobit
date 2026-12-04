@@ -36,6 +36,7 @@ import { JobChips, type TagActions } from './JobChips.tsx'
 import { JobDescription } from './JobDescription.tsx'
 import { JobFit } from './JobFit.tsx'
 import type { Recommendation } from '../../lib/recommend.ts'
+import { rubroLabel } from '../../lib/rubros.ts'
 import { PrepTips } from './PrepTips.tsx'
 import { WorkedBadge } from './WorkedBadge.tsx'
 
@@ -253,11 +254,11 @@ function RelatedSection({
             <p className="text-sm font-medium text-ink">
               {related.category.length === 1
                 ? t('offer.appliedCategory.one', {
-                    category: job.category_label,
+                    category: rubroLabel(job.category, job.category_label, t),
                   })
                 : t('offer.appliedCategory.other', {
                     n: related.category.length,
-                    category: job.category_label,
+                    category: rubroLabel(job.category, job.category_label, t),
                   })}
             </p>
             <div className="mt-2">

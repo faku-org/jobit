@@ -27,6 +27,7 @@ import {
   relativeDate,
 } from '../../lib/format.ts'
 import { htmlLang } from '../../lib/i18n.ts'
+import { rubroLabel } from '../../lib/rubros.ts'
 import { formatWeeklyHours, jobWeeklyHours } from '../../lib/schedule.ts'
 import { type Profile, meetsEducation } from '../../lib/profile.ts'
 import { fadeUpTransition } from '../../lib/motion.ts'
@@ -194,7 +195,7 @@ export function JobChips({ job, actions }: JobChipsProps) {
         tag={{
           dimension: 'category',
           value: job.category,
-          label: job.category_label,
+          label: rubroLabel(job.category, job.category_label, t),
         }}
       />
 

@@ -69,6 +69,7 @@ import { PriorityList } from './PriorityList.tsx'
 import { SalaryRange } from './SalaryRange.tsx'
 import { PerfilStep } from './onboarding/PerfilStep.tsx'
 import { SelfTestStep } from './onboarding/SelfTestStep.tsx'
+import { rubroLabel } from '../../lib/rubros.ts'
 
 interface OnboardingProps {
   profile: Profile
@@ -175,10 +176,12 @@ function summary(
   const pesos = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
   const lines: string[] = []
   const named = preferences.categories
-    .map(
-      (value) =>
-        categories.find((facet) => facet.value === value)?.label ?? value,
-    )
+    .map((value) => {
+      const facet = categories.find((entry) => entry.value === value)
+      return facet === undefined
+        ? value
+        : rubroLabel(facet.value, facet.label, t)
+    })
     .slice(0, 3)
 
   if (named.length > 0) {

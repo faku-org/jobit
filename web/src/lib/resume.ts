@@ -144,6 +144,29 @@ export const LANGUAGE_SUGGESTIONS = [
   'Lengua de señas uruguaya',
 ] as const
 
+/**
+ * El nombre visible de un idioma del CV. Se guarda como se escribió —es dato de
+ * la persona— y se traduce solo si es uno de los que propone la app: los que
+ * se escribieron a mano se muestran tal cual, en el idioma en que quedaron.
+ */
+export const LANGUAGE_NAME_KEY: Record<string, MessageKey> = {
+  español: 'language.español',
+  inglés: 'language.inglés',
+  portugués: 'language.portugués',
+  francés: 'language.francés',
+  italiano: 'language.italiano',
+  alemán: 'language.alemán',
+  'lengua de señas uruguaya': 'language.lenguaSenas',
+}
+
+export const languageName = (
+  name: string,
+  t: (key: MessageKey, params?: Record<string, string | number>) => string,
+): string => {
+  const key = LANGUAGE_NAME_KEY[name.trim().toLowerCase()]
+  return key === undefined ? name : t(key)
+}
+
 export const MAX_LANGUAGES = 8
 export const MAX_LINKS = 6
 export const MAX_REFERENCES = 4

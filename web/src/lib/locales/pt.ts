@@ -1939,4 +1939,31 @@ export const pt: Partial<Messages> = {
   'selftest.radarSummary': '{trait} {percent} de 100',
   'selftest.erase.body':
     'As {n} respostas e o resultado são apagados deste dispositivo e não podem ser recuperados: o JobIt não guarda uma cópia. Para ver de novo você tem que fazer o teste outra vez.',
+  /* Los datos que la interfaz sí traduce: los rubros del tablero y los idiomas
+     que propone el CV, por slug y por nombre canónico. Lo que se guarda no
+     cambia; esto es solo cómo se lee. Los departamentos y los títulos del
+     catálogo no están acá a propósito: son nombres propios. */
+  'rubro.ventas': 'Vendas e comercial',
+  'rubro.atencionCliente': 'Atendimento ao cliente',
+  'rubro.administracion': 'Administração e gestão',
+  'rubro.oficios': 'Ofícios e construção',
+  'rubro.produccion': 'Produção e indústria',
+  'rubro.logistica': 'Logística e distribuição',
+  'rubro.contabilidadFinanzas': 'Contabilidade e finanças',
+  'rubro.tecnologia': 'Tecnologia',
+  'rubro.datosAnalisis': 'Análise e pesquisa',
+  'rubro.salud': 'Saúde',
+  'rubro.ingenieria': 'Engenharia',
+  'rubro.marketing': 'Marketing e publicidade',
+  'rubro.rrhh': 'Recursos humanos',
+  'rubro.educacion': 'Educação',
+  'rubro.diseno': 'Design e criatividade',
+  'rubro.otros': 'Outros',
+  'language.español': 'Espanhol',
+  'language.inglés': 'Inglês',
+  'language.portugués': 'Português',
+  'language.francés': 'Francês',
+  'language.italiano': 'Italiano',
+  'language.alemán': 'Alemão',
+  'language.lenguaSenas': 'Língua de sinais uruguaia',
 }

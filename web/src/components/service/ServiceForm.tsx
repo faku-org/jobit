@@ -18,6 +18,7 @@ import {
 } from '../../lib/services.ts'
 import { fieldClass } from '../../lib/styles.ts'
 import { type Option, Select } from '../ui/Select.tsx'
+import { rubroLabel } from '../../lib/rubros.ts'
 
 interface ServiceFormProps {
   /** El servicio que se está editando; sin él, es uno nuevo. */
@@ -26,10 +27,11 @@ interface ServiceFormProps {
   onCancel: () => void
 }
 
-const CATEGORY_OPTIONS: Option[] = CATEGORIES.map((category) => ({
-  value: category.slug,
-  label: category.label,
-}))
+const categoryOptions = (t: Translate): Option[] =>
+  CATEGORIES.map((category) => ({
+    value: category.slug,
+    label: rubroLabel(category.slug, category.label, t),
+  }))
 
 const DEPARTMENT_OPTIONS = (t: Translate): Option[] => [
   { value: '', label: t('svc.form.departmentAll') },
@@ -276,7 +278,7 @@ export function ServiceForm({ service, onSaved, onCancel }: ServiceFormProps) {
           <Labelled label={t('svc.form.category')}>
             <Select
               label={t('svc.form.category')}
-              options={CATEGORY_OPTIONS}
+              options={categoryOptions(t)}
               value={category}
               onChange={setCategory}
             />

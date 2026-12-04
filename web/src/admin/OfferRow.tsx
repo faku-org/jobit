@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { type Translate, useT } from '../hooks/useLocale.ts'
+import { rubroLabel } from '../lib/rubros.ts'
 import {
   CATEGORIES,
   type Offer,
@@ -21,8 +22,12 @@ const BADGE: Record<OfferStatus, string> = {
   archived: 'bg-amber-100 text-amber-800',
 }
 
-const label = (slug: string): string =>
-  CATEGORIES.find((category) => category.slug === slug)?.label ?? slug
+const label = (slug: string, t: Translate): string => {
+  const category = CATEGORIES.find((entry) => entry.slug === slug)
+  return category === undefined
+    ? slug
+    : rubroLabel(category.slug, category.label, t)
+}
 
 const money = (value: number | null): string =>
   value === null ? '' : `$ ${value.toLocaleString('es-UY')}`
@@ -59,7 +64,7 @@ export function OfferRow({ offer, busy, onSetStatus, onRemove }: Props) {
     offer.status === 'published' && offer.company_status !== 'approved'
 
   const meta = [
-    label(offer.category),
+    label(offer.category, t),
     [offer.city, offer.department].filter(Boolean).join(', '),
     salary(offer, t),
     offer.no_experience ? t('panel.offers.noExperience') : '',
