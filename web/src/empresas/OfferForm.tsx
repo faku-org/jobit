@@ -1,5 +1,6 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
+import { AiDraftPanel } from './AiDraftPanel.tsx'
 import { CATEGORIES, type OfferInput } from './api.ts'
 
 const LEVELS = [
@@ -221,6 +222,21 @@ export function OfferForm({ onCreate }: Props) {
           placeholder="Requisitos (opcional)"
           rows={3}
           {...text('requirements')}
+        />
+        <AiDraftPanel
+          description={form.description}
+          fields={{
+            title: form.title.trim(),
+            category: form.category,
+            department: form.department.trim(),
+            city: form.city.trim(),
+            level: form.level,
+            remote: form.remote,
+            job_type: form.job_type,
+            no_experience: form.no_experience,
+          }}
+          onDescription={(value) => set('description', value)}
+          onRequirements={(value) => set('requirements', value)}
         />
       </div>
 
