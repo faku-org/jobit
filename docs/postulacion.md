@@ -109,6 +109,70 @@ Zero Data Policy: no llega nada nuevo a la API. El mensaje y la vista previa
 se arman en el dispositivo; `apply=1` es sólo estado de la URL local. El evento
 de postulación es el de siempre, sin `user_id`.
 
+## Postulaciones con preguntas (ofertas de JobIt)
+
+Esto es otra cosa que el mensaje armado de arriba: postularse sin salir de
+JobIt, solo a ofertas propias de empresas aprobadas que cargaron preguntas.
+Buscar ofertas y abrir el aviso original siguen sin pedir cuenta.
+
+### El flujo, punta a punta
+
+1. **La empresa carga las preguntas.** Hasta 10, de tres tipos (`yes_no`,
+   `choice`, `text`). Una pregunta con `discard_on` es un requisito: esa
+   respuesta no cumple. Se cargan al crear la oferta (`OfferForm` +
+   `OfferQuestions`) o después, oferta por oferta (`OfferQuestionsPanel` en
+   el panel). La API valida en `api/src/offer-questions.ts`
+   (`GET/PUT /api/empresas/offers/:id/questions`, solo la empresa dueña).
+2. **Quien busca las ve antes de postularse, sin cuenta.**
+   `GET /api/offers/:id/questions` contesta solo si la oferta está publicada
+   y la empresa aprobada; cualquier otro caso contesta lista vacía.
+   La ficha las muestra (`OfferQuestionsSection`) con el aviso de qué
+   respuesta descarta, sin texto del lado del servidor.
+3. **Postularse pide cuenta de persona.** `ApplyQuestions` junta las
+   respuestas y un mensaje opcional (hasta 1000 caracteres). Las obligatorias
+   hay que responderlas; responder algo que descarta igual deja enviar, y el
+   servidor devuelve los requisitos no cumplidos (`unmet`) para mostrárselo.
+   `POST /api/offers/:id/apply` guarda todo **cifrado** (AES-256-GCM con la
+   clave del servidor, `api/src/crypto.ts`); una sola postulación por persona
+   y oferta. Sin clave de cifrado configurada, no se guarda nada.
+4. **La empresa lee y descarta.** El panel lista las postulaciones de su
+   oferta ya descifradas, con las que no cumplen marcadas, filtro por
+   respuesta y descarte en bloque (las marcadas o todas las que no cumplen):
+   `GET/POST /api/empresas/offers/:id/applications[/discard]` y
+   `DELETE /api/empresas/applications/:id`. Descartar **borra** la
+   postulación del servidor y deja un aviso sin texto a la persona.
+5. **La persona sigue las suyas en `?view=postulaciones`.**
+   `GET /api/me/applications` lista las propias sin respuestas, con hasta
+   cuándo se conservan, más los avisos de descarte. Retirar
+   (`DELETE /api/me/applications/:id`) también borra del servidor.
+6. **Retención y purga.** La postulación vive mientras la oferta está
+   abierta y **30 días después del cierre** (fecha de cierre o archivo, lo
+   primero). Vencido el plazo, `purgeExpired` la borra de verdad
+   (`api/src/purge-applications.ts`, timer en `deploy/jobit-purge.*`), sin
+   copia. Los avisos de descarte se purgan a los 30 días.
+7. **Conversación.** Cada postulación puede abrir un hilo con la empresa
+   (`api/src/conversation.ts`, rutas espejo en
+   `/api/me/applications/:id/conversation*` y
+   `/api/empresas/applications/:id/conversation*`): mensajes cifrados, solo
+   el día de cada uno, hasta 200 por hilo. Conservarlo más allá de la purga
+   pide propuesta de una punta y aceptación de la otra (`kept`); cualquiera
+   puede cortarlo, y cortar borra los mensajes. Reportar un mensaje guarda
+   el motivo y el hash del texto, nunca el texto ni quién es quién.
+
+### Exportar y copia local
+
+- **Exportar (servidor).** `GET /api/me/applications/:id` devuelve el detalle
+  propio con preguntas, respuestas y mensaje. Desde «Mis postulaciones» se
+  baja como Markdown o se imprime (la vista `.jobit-print-area` + el diálogo
+  del navegador, que ofrece «Guardar como PDF»).
+- **Copia local (dispositivo).** Al enviar, `ApplyQuestions` ofrece guardar
+  una copia de lo que se escribió en `jobit.postulaciones.local.v1`, cifrada
+  con una frase que elige la persona (PBKDF2 + AES-GCM, `lib/postulaciones.ts`).
+  **La frase no se guarda en ningún lado** y no es la contraseña de la cuenta
+  (la app solo conserva la cookie de sesión tras el login): si se olvida, la
+  copia no se abre. Una frase que no abre la copia anterior no toca nada: el
+  sobre guardado queda intacto. La copia se abre desde «Mis postulaciones».
+
 ## Pendiente
 
 - El import de CV no completa el nombre.
