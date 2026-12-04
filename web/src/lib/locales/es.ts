@@ -274,6 +274,158 @@ export const es = {
   'reason.skill.manual': 'Pide {skill}, que sumaste a tu perfil',
   'reason.skillMissing': 'Pide {skill} y no lo tenés cargado',
 
+  /* Ficha de la oferta y armado del mensaje. */
+  'offer.close': 'Cerrar',
+  'offer.description': 'Descripción',
+  'offer.requirements': 'Requisitos',
+  'offer.noDescription':
+    'Esta oferta todavía no tiene la descripción descargada. Suele aparecer en la próxima actualización; mientras tanto podés abrir el aviso original.',
+  'offer.prepare': 'Para prepararte',
+  'offer.roleGuide': 'Ver la guía de entrevista para este puesto',
+  'offer.applications': 'Tus postulaciones',
+  'offer.appliedCompany.one': 'Ya te postulaste a 1 puesto en {company}',
+  'offer.appliedCompany.other': 'Ya te postulaste a {n} puestos en {company}',
+  'offer.appliedCategory.one': '1 postulación en {category}',
+  'offer.appliedCategory.other': '{n} postulaciones en {category}',
+  'offer.source': 'Fuente: {source}',
+  'offer.vacancies': '{n} vacantes',
+  'offer.duplicates': '{n} publicación repetida',
+  'offer.inTracking': 'Está en tu lista de seguimiento.',
+  'offer.askOnReturn': 'Te pregunto si te postulaste al volver.',
+  'offer.perks': 'Puntos a favor',
+  'offer.contact': 'Contacto',
+  'offer.matchHint': 'Lo pide y vos lo tenés en tu perfil',
+  'offer.matchHintYou': 'Lo pide y lo tenés en tu perfil',
+  'offer.practice.title': 'Ya la seguís. ¿Practicamos?',
+  'offer.practice.loading': 'Buscando ejercicios y preguntas de tu rubro…',
+  'offer.practice.empty':
+    'Todavía no tenemos preguntas ni ejercicios para este rubro. Cuando los tengamos, van a aparecer acá y en la ficha de la oferta.',
+  'offer.practice.always':
+    'Mostrar ejercicios siempre al postular. También podés practicar cuando quieras desde',
+  'offer.practice.tracking': 'Seguimiento',
+  'offer.tips.heading': 'Antes de postularte',
+  'offer.tips.exercises': 'Para practicar',
+  'offer.tips.openResource': 'Abrir el recurso',
+  'offer.tips.faq': 'Preguntas frecuentes del área',
+
+  'fit.headline.short': 'Te falta algo de lo que pide',
+  'fit.unknownProfile':
+    'Cargá tus estudios y tu experiencia en Perfil y esto pasa a decirte, en cada oferta, si llegás a lo que piden.',
+  'fit.headline.okMatched':
+    'Cumplís lo que se puede verificar, y pide cosas que tenés',
+  'fit.headline.ok': 'Cumplís lo que se puede verificar',
+  'fit.headline.unknownMatched': 'Pide cosas que tenés en tu perfil',
+  'fit.headline.unknown': 'No hay datos para saber si cumplís',
+  'fit.asks.noEducation': 'No cargaste tu nivel educativo',
+  'fit.years.none': 'No cargaste tus años de experiencia',
+  'fit.years.zero': 'No tenés experiencia',
+  'fit.years.some': 'Tenés {years}',
+  'fit.asks.noExperience': 'No pide experiencia previa',
+  'fit.asks.experience': '{years} de experiencia',
+  'fit.gap':
+    'Pide {asks} y cargaste {yours}. Igual podés postularte: muchos avisos lo ponen como deseable.',
+
+  'tips.noExperience':
+    'No piden experiencia previa: contá estudios, cursos y trabajos informales, alcanza para entrar.',
+  'tips.experience.one':
+    'Piden 1 año de experiencia. Si te falta poco, postulate igual y contá lo más parecido que hiciste.',
+  'tips.experience.other':
+    'Piden {n} años de experiencia. Si te falta poco, postulate igual y contá lo más parecido que hiciste.',
+  'tips.requirements':
+    'Repetí en tu CV las mismas palabras que usan en los requisitos: muchos filtros buscan texto exacto.',
+  'tips.fresh':
+    'Se publicó recién. Postularte hoy te deja entre los primeros currículums.',
+  'tips.old':
+    'La oferta es de {when}: puede estar cubierta, no te desanimes si no contestan.',
+  'tips.remote':
+    'Es remoto: aclará tu disponibilidad horaria y que tenés equipo e internet estable.',
+  'tips.hybrid':
+    'Es híbrido: confirmá que podés ir a la oficina los días que pidan.',
+  'tips.schedule':
+    'El horario es {schedule}. Chequeá que te sirva antes de mandar el CV.',
+  'tips.salary':
+    'Publican el sueldo: si te preguntan pretensiones, no pidas menos de ese rango.',
+  'tips.noSalary':
+    'No publican sueldo para esta {jobType}: llevá una pretensión pensada por las dudas.',
+  'tips.vacancies': 'Hay {n} vacantes, así que suelen responder más rápido.',
+  'tips.duplicates':
+    'La misma búsqueda está publicada en otro portal: postulate una sola vez.',
+  'tips.noCompany':
+    'El aviso no dice la empresa: averiguá quién publica antes de dar datos personales.',
+  'tips.generic.pdf':
+    'Mandá el CV en PDF, con el nombre del puesto y el tuyo en el asunto.',
+  'tips.generic.why':
+    'Sumá dos o tres líneas contando por qué te interesa: casi nadie las escribe.',
+
+  'message.kind.formal': 'Formal',
+  'message.kind.short': 'Corta',
+  'message.kind.first': 'Primer empleo',
+  'message.panel.edit': 'Editar',
+  'message.panel.preview': 'Vista previa',
+  'message.panels': 'Qué ver',
+  'message.section.edit': 'Armar el mensaje',
+  'message.section.preview': 'Vista previa del mensaje',
+  'message.copied': 'Mensaje copiado.',
+  'message.copyFailed':
+    'No pude copiarlo: seleccioná el texto y copialo a mano.',
+  'message.savedHere': 'Guardada en este dispositivo.',
+  'message.variant': 'Variante',
+  'message.name': 'Tu nombre',
+  'message.namePlaceholder': 'Como querés firmar',
+  'message.nameMissing': 'Poné tu nombre: es con el que firmás.',
+  'message.attachments': 'Qué adjuntás',
+  'message.attachmentsPlaceholder': 'mi CV',
+  'message.attachmentsHint':
+    'Separalos con coma: aparecen como adjuntos a la derecha.',
+  'message.template': 'Plantilla',
+  'message.templateHint':
+    'Se completa sola: podés usar {nombre} {puesto} {empresa} {adjuntos} {idiomas} {links}.',
+  'message.keep': 'Guardar como mi versión',
+  'message.restore': 'Volver al original',
+  'message.preview': 'Vista previa',
+  'message.previewLead': 'Así lo ve quien recibe tu postulación.',
+  'message.to': 'Para',
+  'message.subject': 'Asunto',
+  'message.noEmail': 'El aviso original: lo pegás ahí',
+  'message.empty': 'El mensaje está vacío: escribilo a la izquierda.',
+  'message.attachmentsLabel': 'Adjuntos:',
+  'message.send.mail': 'Abrir en mi correo',
+  'message.send.copy': 'Copiar y abrir el aviso',
+  'message.send.missingName': 'Falta tu nombre para poder mandarlo.',
+  'message.send.copyButton': 'Copiar',
+  'message.send.copySr': ' mensaje',
+  'message.status.noEmail':
+    'Sin mail en el aviso: se copia y se abre el aviso.',
+  'message.status.long':
+    'Es largo para el correo: copialo y pegalo en un mail.',
+  'message.status.to': 'Va a {email}.',
+  'message.hint.noEmail':
+    'Este aviso no trae un mail: se copia el mensaje y se abre el aviso, donde lo pegás.',
+  'message.hint.long':
+    'Es demasiado largo para abrirlo en el correo. Copialo y pegalo en un mail a {email}.',
+  'message.hint.attachments':
+    'Los adjuntos los sumás vos en tu correo: un enlace de mail no puede llevarlos.',
+  'message.back': 'Volver a la ficha',
+  'message.backShort': 'Volver',
+  'message.close': 'Cerrar',
+
+  'perk.efectivo': 'Contrato efectivo',
+  'perk.capacitacion': 'Capacitación paga',
+  'perk.crecimiento': 'Posibilidad de crecer',
+  'perk.salud': 'Cobertura de salud',
+  'perk.comisiones': 'Comisiones o incentivos',
+  'perk.flexible': 'Horario flexible',
+  'perk.remoto': 'Trabajo remoto o híbrido',
+  'perk.viaticos': 'Viáticos o transporte',
+  'perk.comida': 'Comida o comedor',
+  'perk.beneficios': 'Beneficios adicionales',
+  'perk.estudio': 'Apoyo al estudio',
+  'perk.sin-experiencia': 'No pide experiencia',
+  'perk.capacita-sin-experiencia': 'Te enseñan el puesto',
+  'perk.buen-clima': 'Buen ambiente de trabajo',
+  'perk.estabilidad': 'Puesto estable',
+  'perk.have': 'Lo tenés: {label}',
+
   /* Interfaz: el resto del CV, el perfil y el onboarding. */
   'selftest.time.measured': 'Unos {min} min (promedio de {n} personas)',
   'selftest.time.estimated': 'Unos {min} min, aproximado',

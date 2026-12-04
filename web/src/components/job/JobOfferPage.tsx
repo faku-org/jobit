@@ -17,7 +17,7 @@ import {
   formatDay,
   formatLocation,
 } from '../../lib/format.ts'
-import { useT } from '../../hooks/useLocale.ts'
+import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { islandTransition } from '../../lib/motion.ts'
 import { jobShare } from '../../lib/share.ts'
 import { chipClass, iconButtonClass } from '../../lib/styles.ts'
@@ -51,6 +51,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function ApplicationList({ applications }: { applications: Application[] }) {
+  const locale = useLocale()
   const t = useT()
 
   return (
@@ -63,7 +64,7 @@ function ApplicationList({ applications }: { applications: Application[] }) {
           <span className="min-w-0 truncate text-ink/80">{entry.title}</span>
           <span className="shrink-0 text-xs text-muted">
             {t(APPLICATION_STATUS_KEY[entry.status])}
-            {entry.appliedAt ? ` · ${formatDay(entry.appliedAt)}` : ''}
+            {entry.appliedAt ? ` · ${formatDay(entry.appliedAt, locale)}` : ''}
           </span>
         </li>
       ))}
@@ -97,13 +98,15 @@ function OfferHeader({
   onClose,
   onOpenEmployer,
 }: OfferHeaderProps) {
+  const t = useT()
+
   return (
     <header className="flex flex-col gap-2.5 border-b border-sky/40 px-4 py-3 sm:flex-row sm:items-start sm:gap-3 sm:px-5 sm:py-4">
       <div className="min-w-0 flex-1">
         {isMatch ? (
           <span className={`${chipClass} mb-2 bg-panel text-onpanel`}>
             <Target aria-hidden className="size-3.5" />
-            Para vos
+            {t('card.match')}
           </span>
         ) : null}
         <h2
@@ -135,7 +138,7 @@ function OfferHeader({
       <div className="flex shrink-0 items-center justify-end gap-1.5">
         <ShareMenu target={jobShare(job)} />
         <m.button
-          aria-label={isSaved ? 'Quitar de guardadas' : 'Guardar oferta'}
+          aria-label={isSaved ? t('card.unsave') : t('card.save')}
           aria-pressed={isSaved}
           className={`${iconButtonClass} ${
             isSaved
@@ -152,7 +155,7 @@ function OfferHeader({
           />
         </m.button>
         <m.button
-          aria-label={isDismissed ? 'Recuperar oferta' : 'Descartar oferta'}
+          aria-label={isDismissed ? t('card.restore') : t('card.dismiss')}
           className={iconButtonClass}
           type="button"
           whileTap={{ scale: 0.9 }}
@@ -165,7 +168,7 @@ function OfferHeader({
           )}
         </m.button>
         <m.button
-          aria-label="Cerrar"
+          aria-label={t('offer.close')}
           className={iconButtonClass}
           type="button"
           whileTap={{ scale: 0.9 }}
@@ -180,6 +183,7 @@ function OfferHeader({
 
 /** La preparación del rubro y, si existe, la guía del puesto concreto. */
 function PrepSection({ job }: { job: Job }) {
+  const t = useT()
   /* Se pide siempre, así las preguntas y los ejercicios están a mano aunque
      todavía no te hayas postulado. */
   const prep = usePrep(job.category, true, ALL_PREP_KINDS)
@@ -191,7 +195,7 @@ function PrepSection({ job }: { job: Job }) {
       <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 [&::-webkit-details-marker]:hidden">
         <GraduationCap aria-hidden className="size-4 shrink-0 text-brand" />
         <span className="text-xs font-semibold tracking-wide text-muted uppercase">
-          Para prepararte
+          {t('offer.prepare')}
         </span>
         <ChevronDown
           aria-hidden
@@ -205,7 +209,7 @@ function PrepSection({ job }: { job: Job }) {
             className={`inline-block text-xs font-medium text-link transition-colors hover:text-ink ${prep.items.length > 0 ? 'mt-4' : ''}`}
             href={roleGuide}
           >
-            Ver la guía de entrevista para este puesto
+            {t('offer.roleGuide')}
           </a>
         ) : null}
       </div>
@@ -221,18 +225,22 @@ function RelatedSection({
   job: Job
   applications: Application[]
 }) {
+  const t = useT()
   const related = relatedApplications(job, applications)
   if (related.company.length === 0 && related.category.length === 0) return null
 
   return (
-    <Section title="Tus postulaciones">
+    <Section title={t('offer.applications')}>
       <div className="space-y-4 rounded-xl border border-sky/50 px-3 py-3">
         {related.company.length > 0 ? (
           <div>
             <p className="text-sm font-medium text-ink">
-              Ya te postulaste a {related.company.length}{' '}
-              {related.company.length === 1 ? 'puesto' : 'puestos'} en{' '}
-              {job.company}
+              {related.company.length === 1
+                ? t('offer.appliedCompany.one', { company: job.company ?? '' })
+                : t('offer.appliedCompany.other', {
+                    n: related.company.length,
+                    company: job.company ?? '',
+                  })}
             </p>
             <div className="mt-2">
               <ApplicationList applications={related.company} />
@@ -243,9 +251,14 @@ function RelatedSection({
         {related.category.length > 0 ? (
           <div>
             <p className="text-sm font-medium text-ink">
-              {related.category.length}{' '}
-              {related.category.length === 1 ? 'postulación' : 'postulaciones'}{' '}
-              en {job.category_label}
+              {related.category.length === 1
+                ? t('offer.appliedCategory.one', {
+                    category: job.category_label,
+                  })
+                : t('offer.appliedCategory.other', {
+                    n: related.category.length,
+                    category: job.category_label,
+                  })}
             </p>
             <div className="mt-2">
               <ApplicationList applications={related.category} />
@@ -287,6 +300,7 @@ export function JobOfferPage({
   ...header
 }: JobOfferPageProps) {
   const { job } = header
+  const t = useT()
   const [pillRef, pillHeight] = usePillHeight()
 
   return (
@@ -314,23 +328,19 @@ export function JobOfferPage({
           recommendation={recommendation}
         />
 
-        <Section title="Descripción">
+        <Section title={t('offer.description')}>
           {job.description ? (
             <JobDescription
               profile={tagActions.profile}
               text={job.description}
             />
           ) : (
-            <p className="text-sm text-muted">
-              Esta oferta todavía no tiene la descripción descargada. Suele
-              aparecer en la próxima actualización; mientras tanto podés abrir
-              el aviso original.
-            </p>
+            <p className="text-sm text-muted">{t('offer.noDescription')}</p>
           )}
         </Section>
 
         {job.requirements ? (
-          <Section title="Requisitos">
+          <Section title={t('offer.requirements')}>
             <JobDescription
               profile={tagActions.profile}
               text={job.requirements}
@@ -343,12 +353,14 @@ export function JobOfferPage({
         <RelatedSection applications={applications} job={job} />
 
         <p className="text-xs text-muted">
-          Fuente: {SOURCE_LABEL[job.source] ?? job.source}
+          {t('offer.source', {
+            source: SOURCE_LABEL[job.source] ?? job.source,
+          })}
           {job.vacancies && job.vacancies > 1
-            ? ` · ${job.vacancies} vacantes`
+            ? ` · ${t('offer.vacancies', { n: job.vacancies })}`
             : ''}
           {job.duplicates.length > 0
-            ? ` · ${job.duplicates.length} publicación repetida`
+            ? ` · ${t('offer.duplicates', { n: job.duplicates.length })}`
             : ''}
         </p>
       </div>
@@ -367,9 +379,7 @@ export function JobOfferPage({
           job={job}
           left={
             <p className="hidden text-xs text-muted sm:block">
-              {isApplied
-                ? 'Está en tu lista de seguimiento.'
-                : 'Te pregunto si te postulaste al volver.'}
+              {isApplied ? t('offer.inTracking') : t('offer.askOnReturn')}
             </p>
           }
           onCompose={onCompose}

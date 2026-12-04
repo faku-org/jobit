@@ -7,7 +7,7 @@ import {
   fitHeadline,
   hasFit,
 } from '../../lib/fit.ts'
-import { useT } from '../../hooks/useLocale.ts'
+import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { fadeUpTransition, stagger } from '../../lib/motion.ts'
 import type { Profile } from '../../lib/profile.ts'
 import {
@@ -60,10 +60,11 @@ const HEADLINE_TONE: Record<CheckStatus, string> = {
  * profile, so it wears the same aura as the CV reading.
  */
 export function JobFit({ job, profile, recommendation }: JobFitProps) {
+  const locale = useLocale()
   const t = useT()
-  const fit = assessFit(job, profile)
-  const tips = applyTips(job)
-  const gap = educationGap(job, profile)
+  const fit = assessFit(job, profile, locale)
+  const tips = applyTips(job, locale)
+  const gap = educationGap(job, profile, locale)
   const why = recommendation.reasons.filter(
     (entry) => entry.kind === 'plus' && !CHECKED_ABOVE.has(entry.id),
   )
@@ -83,13 +84,12 @@ export function JobFit({ job, profile, recommendation }: JobFitProps) {
           <>
             <h3 className="flex items-center gap-1.5 text-sm font-semibold tracking-tight text-ink">
               <AuraSpark className="shrink-0" intro={false} />
-              {fitHeadline(fit)}
+              {fitHeadline(fit, locale)}
             </h3>
 
             {fit.unknownProfile ? (
               <p className="mt-1 text-xs leading-relaxed text-muted">
-                Cargá tus estudios y tu experiencia en Perfil y esto pasa a
-                decirte, en cada oferta, si llegás a lo que piden.
+                {t('fit.unknownProfile')}
               </p>
             ) : null}
 
@@ -126,7 +126,7 @@ export function JobFit({ job, profile, recommendation }: JobFitProps) {
                   <span
                     key={label}
                     className="inline-flex items-center gap-1 rounded-full bg-sky px-2.5 py-1 text-xs font-medium text-ink"
-                    title="Lo pide y lo tenés en tu perfil"
+                    title={t('offer.matchHintYou')}
                   >
                     <Check aria-hidden className="size-3" />
                     {label}
@@ -156,7 +156,7 @@ export function JobFit({ job, profile, recommendation }: JobFitProps) {
           >
             <p className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted uppercase">
               <Lightbulb aria-hidden className="size-3.5 text-brand" />
-              Antes de postularte
+              {t('offer.tips.heading')}
             </p>
             <ul className="mt-2 space-y-1.5">
               {tips.map((tip, index) => (

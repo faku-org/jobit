@@ -268,6 +268,160 @@ export const en: Partial<Messages> = {
   'reason.skill.manual': 'It asks for {skill}, which you added to your profile',
   'reason.skillMissing': 'It asks for {skill} and you do not have it listed',
 
+  /* Offer sheet and message composer. */
+  'offer.close': 'Close',
+  'offer.description': 'Description',
+  'offer.requirements': 'Requirements',
+  'offer.noDescription':
+    "This offer doesn't have its description downloaded yet. It usually shows up in the next update; meanwhile you can open the original post.",
+  'offer.prepare': 'To get ready',
+  'offer.roleGuide': 'See the interview guide for this role',
+  'offer.applications': 'Your applications',
+  'offer.appliedCompany.one': 'You already applied to 1 role at {company}',
+  'offer.appliedCompany.other': 'You already applied to {n} roles at {company}',
+  'offer.appliedCategory.one': '1 application in {category}',
+  'offer.appliedCategory.other': '{n} applications in {category}',
+  'offer.source': 'Source: {source}',
+  'offer.vacancies': '{n} openings',
+  'offer.duplicates': '{n} repeated post',
+  'offer.inTracking': "It's in your follow-up list.",
+  'offer.askOnReturn': 'I ask you whether you applied when you come back.',
+  'offer.perks': 'Perks',
+  'offer.contact': 'Contact',
+  'offer.matchHint': 'It asks for it and you have it in your profile',
+  'offer.matchHintYou': 'It asks for it and you have it',
+  'offer.practice.title': "You're already following it. Practise?",
+  'offer.practice.loading':
+    'Looking for exercises and questions for your industry…',
+  'offer.practice.empty':
+    "We don't have questions or exercises for this industry yet. When we do, they'll show up here and on the offer sheet.",
+  'offer.practice.always':
+    'Always show exercises when applying. You can also practise whenever you want from',
+  'offer.practice.tracking': 'Follow-up',
+  'offer.tips.heading': 'Before you apply',
+  'offer.tips.exercises': 'To practise',
+  'offer.tips.openResource': 'Open the resource',
+  'offer.tips.faq': 'Frequently asked questions',
+
+  'fit.headline.short': "You're missing something it asks for",
+  'fit.unknownProfile':
+    'Add your studies and experience in Profile and this starts telling you, on every offer, whether you reach what they ask for.',
+  'fit.headline.okMatched':
+    'You meet what can be checked, and it asks for things you have',
+  'fit.headline.ok': 'You meet what can be checked',
+  'fit.headline.unknownMatched': 'It asks for things you have in your profile',
+  'fit.headline.unknown': 'Not enough data to tell whether you meet it',
+  'fit.asks.noEducation': "You didn't enter your education level",
+  'fit.years.none': "You didn't enter your years of experience",
+  'fit.years.zero': 'You have no experience',
+  'fit.years.some': 'You have {years}',
+  'fit.asks.noExperience': 'It asks for no previous experience',
+  'fit.asks.experience': '{years} of experience',
+  'fit.gap':
+    'It asks for {asks} and you entered {yours}. You can still apply: many posts list it as desirable.',
+
+  'tips.noExperience':
+    'They ask for no previous experience: list studies, courses and informal work, that is enough to get in.',
+  'tips.experience.one':
+    'They ask for 1 year of experience. If you are close, apply anyway and tell them the closest thing you did.',
+  'tips.experience.other':
+    'They ask for {n} years of experience. If you are close, apply anyway and tell them the closest thing you did.',
+  'tips.requirements':
+    'Repeat in your CV the same words they use in the requirements: many filters look for exact text.',
+  'tips.fresh':
+    'It was just posted. Applying today puts you among the first CVs.',
+  'tips.old':
+    'The offer is from {when}: it may be filled, do not get discouraged if they do not answer.',
+  'tips.remote':
+    'It is remote: state your availability and that you have a computer and stable internet.',
+  'tips.hybrid':
+    'It is hybrid: confirm you can be at the office on the days they ask.',
+  'tips.schedule':
+    'The schedule is {schedule}. Check that it works for you before sending your CV.',
+  'tips.salary':
+    'They publish the salary: if they ask what you expect, do not ask for less than that range.',
+  'tips.noSalary':
+    'They do not publish a salary for this {jobType}: go in with an expectation in mind just in case.',
+  'tips.vacancies': 'There are {n} openings, so they usually answer faster.',
+  'tips.duplicates':
+    'The same search is posted on another portal: apply only once.',
+  'tips.noCompany':
+    'The post does not name the company: find out who is posting before giving personal details.',
+  'tips.generic.pdf':
+    'Send your CV as a PDF, with the role and your name in the subject.',
+  'tips.generic.why':
+    'Add two or three lines on why it interests you: almost nobody writes them.',
+
+  'message.kind.formal': 'Formal',
+  'message.kind.short': 'Short',
+  'message.kind.first': 'First job',
+  'message.panel.edit': 'Edit',
+  'message.panel.preview': 'Preview',
+  'message.panels': 'What to show',
+  'message.section.edit': 'Write the message',
+  'message.section.preview': 'Message preview',
+  'message.copied': 'Message copied.',
+  'message.copyFailed':
+    "I couldn't copy it: select the text and copy it by hand.",
+  'message.savedHere': 'Saved on this device.',
+  'message.variant': 'Variant',
+  'message.name': 'Your name',
+  'message.namePlaceholder': 'How you want to sign',
+  'message.nameMissing': 'Enter your name: that is what you sign with.',
+  'message.attachments': 'What you attach',
+  'message.attachmentsPlaceholder': 'my CV',
+  'message.attachmentsHint':
+    'Separate them with commas: they show up as attachments on the right.',
+  'message.template': 'Template',
+  'message.templateHint':
+    'It fills itself in: you can use {nombre} {puesto} {empresa} {adjuntos} {idiomas} {links}.',
+  'message.keep': 'Keep as my version',
+  'message.restore': 'Back to the original',
+  'message.preview': 'Preview',
+  'message.previewLead':
+    'This is how it looks to whoever receives your application.',
+  'message.to': 'To',
+  'message.subject': 'Subject',
+  'message.noEmail': 'The original post: you paste it there',
+  'message.empty': 'The message is empty: write it on the left.',
+  'message.attachmentsLabel': 'Attachments:',
+  'message.send.mail': 'Open in my mail',
+  'message.send.copy': 'Copy and open the post',
+  'message.send.missingName': 'Your name is missing before it can be sent.',
+  'message.send.copyButton': 'Copy',
+  'message.send.copySr': ' message',
+  'message.status.noEmail':
+    'No email on the post: it is copied and the post opens.',
+  'message.status.long':
+    'Too long for mail: copy it and paste it into an email.',
+  'message.status.to': 'Going to {email}.',
+  'message.hint.noEmail':
+    'This post has no email: the message is copied and the post opens, where you paste it.',
+  'message.hint.long':
+    'It is too long to open in your mail app. Copy it and paste it into an email to {email}.',
+  'message.hint.attachments':
+    'You add the attachments in your mail: a mail link cannot carry them.',
+  'message.back': 'Back to the offer',
+  'message.backShort': 'Back',
+  'message.close': 'Close',
+
+  'perk.efectivo': 'Permanent contract',
+  'perk.capacitacion': 'Paid training',
+  'perk.crecimiento': 'Room to grow',
+  'perk.salud': 'Health coverage',
+  'perk.comisiones': 'Commissions or bonuses',
+  'perk.flexible': 'Flexible hours',
+  'perk.remoto': 'Remote or hybrid work',
+  'perk.viaticos': 'Travel or transport',
+  'perk.comida': 'Meals or canteen',
+  'perk.beneficios': 'Extra benefits',
+  'perk.estudio': 'Study support',
+  'perk.sin-experiencia': 'No experience needed',
+  'perk.capacita-sin-experiencia': 'They train you',
+  'perk.buen-clima': 'Good work environment',
+  'perk.estabilidad': 'Stable job',
+  'perk.have': 'You have it: {label}',
+
   /* Interfaz: el resto del CV, el perfil y el onboarding. */
   'selftest.time.measured': 'About {min} min (average of {n} people)',
   'selftest.time.estimated': 'About {min} min, approximate',

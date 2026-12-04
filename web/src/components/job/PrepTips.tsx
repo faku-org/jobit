@@ -1,6 +1,7 @@
 import { BookOpen, ExternalLink, HelpCircle } from 'lucide-react'
 import { m } from 'motion/react'
 import type { ContentItem } from '@jobit/worker/content/types'
+import { useT } from '../../hooks/useLocale.ts'
 import { externalRel } from '../../lib/content.ts'
 import { fadeUpTransition, stagger } from '../../lib/motion.ts'
 
@@ -31,6 +32,7 @@ function Heading({
  * rubro, así que un rubro sin nada no dibuja nada.
  */
 export function PrepTips({ items }: PrepTipsProps) {
+  const t = useT()
   if (items.length === 0) return null
 
   const exercises = items.filter((item) => item.kind === 'exercise')
@@ -43,7 +45,7 @@ export function PrepTips({ items }: PrepTipsProps) {
       {exercises.length > 0 ? (
         <div>
           <Heading icon={<BookOpen className="size-4" />}>
-            Para practicar
+            {t('offer.tips.exercises')}
           </Heading>
           <ul className="mt-2 space-y-2">
             {exercises.map((item, index) => (
@@ -67,7 +69,7 @@ export function PrepTips({ items }: PrepTipsProps) {
                     rel={externalRel(item.sponsored)}
                     target="_blank"
                   >
-                    Abrir el recurso
+                    {t('offer.tips.openResource')}
                     <ExternalLink aria-hidden className="size-3.5" />
                   </a>
                 ) : null}
@@ -80,7 +82,7 @@ export function PrepTips({ items }: PrepTipsProps) {
       {questions.length > 0 ? (
         <div>
           <Heading icon={<HelpCircle className="size-4" />}>
-            Preguntas frecuentes del área
+            {t('offer.tips.faq')}
           </Heading>
           <div className="mt-2 space-y-1.5">
             {questions.map((item) => (
