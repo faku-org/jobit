@@ -27,6 +27,12 @@ y el egress. Acá va el resumen y lo específico del panel de empresa.
 La unidad `deploy/jobit-api.service` ya apunta a los tres archivos y carga
 `/srv/jobit/api/.env` como `EnvironmentFile` opcional.
 
+La clave de Google Places del worker (`GOOGLE_MAPS_API_KEY`, ubicación de las
+ofertas, ver `docs/worker.md`) va en `/srv/jobit/worker/.env`, que Bun carga
+porque `jobit-scrape.service` corre con `WorkingDirectory=/srv/jobit/worker`.
+Sin ella el scrapeo anda igual y las ofertas quedan sin ubicación. La caché
+`worker/cache/geo.json` ya cae dentro de los `ReadWritePaths` de la unidad.
+
 ## nginx y los archivos
 
 `/api/empresas/media/` tiene su propio `location` con `client_max_body_size 5m`:
