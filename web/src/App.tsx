@@ -526,6 +526,11 @@ export default function App() {
    * "nuevo" de cada entrada. */
   const { changelogSeen, markChangelogSeen } = prefs
   const unseen = entriesSince(changelogSeen || null)
+  /** Lo que ya estaba visto cuando se abrió el changelog: sin esto, anotar la
+   * versión al entrar apagaría el chip "Nuevo" antes de pintarlo. */
+  const [changelogSeenAtOpen, setChangelogSeenAtOpen] = useState<string | null>(
+    null,
+  )
 
   /** La primera visita no tiene "antes": se anota la versión que ya está en la
    * calle para que lo que llegue después sí se anuncie. */
@@ -564,6 +569,9 @@ export default function App() {
   }
 
   const changeView = (next: View) => {
+    /* Se anota lo visto al salir del changelog, no al entrar. */
+    if (view === 'changelog' && next !== 'changelog')
+      markChangelogSeen(latestVersion)
     setView(next)
     setSavedTab('saved')
     setSavedCategory('')
@@ -588,8 +596,8 @@ export default function App() {
         onOpenNews={() => changeView('news')}
         onOpenSettings={() => changeView('settings')}
         onOpenChangelog={() => {
+          setChangelogSeenAtOpen(changelogSeen || latestVersion)
           changeView('changelog')
-          prefs.markChangelogSeen(latestVersion)
         }}
         onPrefetchHelp={() => void loadHelp()}
         onPrefetchNews={() => prefetchView('news')}
@@ -701,7 +709,7 @@ export default function App() {
             <ChangelogPage
               onBack={() => changeView('all')}
               onTry={tryChangelogWhere}
-              seenVersion={changelogSeen}
+              seenVersion={changelogSeenAtOpen ?? changelogSeen}
             />
           </Suspense>
         ) : isHelpView ? (
