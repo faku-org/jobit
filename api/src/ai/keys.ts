@@ -1,6 +1,6 @@
 import { decrypt, encrypt } from '../crypto.ts'
 import type { Result } from '../types.ts'
-import { aiDb } from './schema.ts'
+import { db } from '../db.ts'
 
 /**
  * BYOK: la empresa trae su propia clave y reemplaza la de JobIt para sus
@@ -34,7 +34,7 @@ export async function saveKey(
   const sealed = await encrypt(key)
   if (!sealed.ok) return sealed
 
-  aiDb().run(
+  db().run(
     `INSERT INTO company_ai (company_id, ${COLUMN[kind]}, updated_at)
      VALUES (?, ?, ?)
      ON CONFLICT(company_id) DO UPDATE SET
@@ -46,14 +46,14 @@ export async function saveKey(
 }
 
 export const removeKey = (companyId: string, kind: KeyKind): boolean =>
-  aiDb().run(
+  db().run(
     `UPDATE company_ai SET ${COLUMN[kind]} = '', updated_at = ? WHERE company_id = ? AND ${COLUMN[kind]} != ''`,
     [new Date().toISOString(), companyId],
   ).changes > 0
 
 /** Si hay una clave propia cargada, sin descifrarla. */
 export function hasKeys(companyId: string): Record<KeyKind, boolean> {
-  const row = aiDb()
+  const row = db()
     .query<{ text: string; voice: string }, [string]>(
       `SELECT byok_text_enc AS text, byok_voice_enc AS voice
          FROM company_ai WHERE company_id = ?`,
@@ -68,7 +68,7 @@ export async function loadKey(
   companyId: string,
   kind: KeyKind,
 ): Promise<string | null> {
-  const row = aiDb()
+  const row = db()
     .query<{ sealed: string }, [string]>(
       `SELECT ${COLUMN[kind]} AS sealed FROM company_ai WHERE company_id = ?`,
     )

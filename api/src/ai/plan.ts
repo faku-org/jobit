@@ -1,6 +1,6 @@
 import * as companies from '../companies.ts'
 import type { Result } from '../types.ts'
-import { aiDb } from './schema.ts'
+import { db } from '../db.ts'
 
 /**
  * El plan de IA de una empresa: una fecha de vencimiento, igual que los
@@ -26,7 +26,7 @@ const addDays = (from: string, days: number): string =>
 
 export function planUntil(companyId: string): string {
   return (
-    aiDb()
+    db()
       .query<{ plan_until: string }, [string]>(
         'SELECT plan_until FROM company_ai WHERE company_id = ?',
       )
@@ -71,7 +71,7 @@ export function grantPlan(
     }
   }
 
-  aiDb().run(
+  db().run(
     `INSERT INTO company_ai (company_id, plan_until, updated_at)
      VALUES (?, ?, ?)
      ON CONFLICT(company_id) DO UPDATE SET
@@ -84,7 +84,7 @@ export function grantPlan(
 
 /** Apagarlo no toca las claves propias: solo vacía el vencimiento. */
 export const revokePlan = (companyId: string): boolean =>
-  aiDb().run(
+  db().run(
     "UPDATE company_ai SET plan_until = '', updated_at = ? WHERE company_id = ?",
     [new Date().toISOString(), companyId],
   ).changes > 0
@@ -99,7 +99,7 @@ export interface PlanRow {
 /** Las empresas con plan vigente o vencido, para el panel del admin. */
 export function listPlans(now: Date = new Date()): PlanRow[] {
   const today = day(now)
-  return aiDb()
+  return db()
     .query<{ company_id: string; name: string; until: string }, []>(
       `SELECT a.company_id AS company_id, c.name AS name, a.plan_until AS until
          FROM company_ai a JOIN companies c ON c.id = a.company_id

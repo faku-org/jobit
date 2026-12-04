@@ -10,7 +10,7 @@ import { isSafeId, uploadsDir } from '../media.ts'
 import * as offers from '../offers.ts'
 import type { Offer } from '../offers.ts'
 import { offerText, publishedOffer } from './faq.ts'
-import { aiDb } from './schema.ts'
+import { db } from '../db.ts'
 import { type Outcome, generateText, generateVoice } from './service.ts'
 
 /**
@@ -221,7 +221,7 @@ const hydrate = (row: VideoRow): VideoRecord => {
 }
 
 export function getVideo(offerId: string): VideoRecord | null {
-  const row = aiDb()
+  const row = db()
     .query<VideoRow, [string]>('SELECT * FROM offer_video WHERE offer_id = ?')
     .get(offerId)
   return row ? hydrate(row) : null
@@ -321,7 +321,7 @@ export async function generateScript(
 
   const stamp = now()
   clearAudio(offerId)
-  aiDb().run(
+  db().run(
     `INSERT INTO offer_video
        (offer_id, company_id, script, has_audio, published, text_model, voice_model, created_at, updated_at, published_at)
      VALUES (?, ?, ?, 0, 0, ?, '', ?, ?, '')
@@ -364,7 +364,7 @@ export function editScript(
     narration: lines[index] ?? scene.narration,
   }))
   clearAudio(offerId)
-  aiDb().run(
+  db().run(
     `UPDATE offer_video
         SET script = ?, has_audio = 0, published = 0, voice_model = '',
             updated_at = ?, published_at = ''
@@ -397,7 +397,7 @@ export async function generateAudio(
       error: 'el proveedor de voz no devolvió audio',
     }
   }
-  aiDb().run(
+  db().run(
     `UPDATE offer_video
         SET has_audio = 1, published = 0, voice_model = ?, updated_at = ?, published_at = ''
       WHERE offer_id = ?`,
@@ -419,7 +419,7 @@ export function publishVideo(
     return conflict('primero generá el audio y escuchalo')
   }
   const stamp = now()
-  aiDb().run(
+  db().run(
     'UPDATE offer_video SET published = 1, published_at = ?, updated_at = ? WHERE offer_id = ?',
     [stamp, stamp, offerId],
   )
@@ -433,7 +433,7 @@ export function unpublishVideo(
 ): VideoOutcome<VideoRecord> {
   if (!ownOffer(companyId, offerId)) return missing(NO_OFFER)
   if (!getVideo(offerId)) return conflict(NO_VIDEO)
-  aiDb().run(
+  db().run(
     "UPDATE offer_video SET published = 0, published_at = '', updated_at = ? WHERE offer_id = ?",
     [now(), offerId],
   )
@@ -448,7 +448,7 @@ export function removeVideo(
   if (!ownOffer(companyId, offerId)) return missing(NO_OFFER)
   if (!getVideo(offerId)) return conflict(NO_VIDEO)
   clearAudio(offerId)
-  aiDb().run('DELETE FROM offer_video WHERE offer_id = ?', [offerId])
+  db().run('DELETE FROM offer_video WHERE offer_id = ?', [offerId])
   return { ok: true, value: true }
 }
 
