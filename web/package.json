@@ -8,6 +8,7 @@
     "test": "bun test",
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "icons": "bun scripts/icons.ts",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit"
   },
@@ -33,6 +34,7 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.4",
     "babel-plugin-react-compiler": "^1.0.0",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.3",
     "typescript": "~6.0.2",
     "vite": "^8.2.0"

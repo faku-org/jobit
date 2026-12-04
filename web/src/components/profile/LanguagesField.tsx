@@ -1,8 +1,9 @@
 import { Plus, X } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
+import { useT } from '../../hooks/useLocale.ts'
 import {
   LANGUAGE_LEVELS,
-  LANGUAGE_LEVEL_LABEL,
+  LANGUAGE_LEVEL_KEY,
   LANGUAGE_SUGGESTIONS,
   MAX_LANGUAGES,
   type ResumeLanguage,
@@ -26,6 +27,7 @@ interface LanguagesFieldProps {
  */
 export function LanguagesField({ value, onChange }: LanguagesFieldProps) {
   const id = useId()
+  const t = useT()
   const [draft, setDraft] = useState('')
   const full = value.length >= MAX_LANGUAGES
 
@@ -62,7 +64,7 @@ export function LanguagesField({ value, onChange }: LanguagesFieldProps) {
                   {entry.name}
                 </span>
                 <button
-                  aria-label={`Quitar ${entry.name}`}
+                  aria-label={t('languages.remove', { name: entry.name })}
                   className={panelRemoveClass}
                   type="button"
                   onClick={() =>
@@ -73,7 +75,7 @@ export function LanguagesField({ value, onChange }: LanguagesFieldProps) {
                 </button>
               </div>
               <div
-                aria-label={`Nivel de ${entry.name}`}
+                aria-label={t('languages.level', { name: entry.name })}
                 className="flex flex-wrap gap-1.5"
                 role="group"
               >
@@ -83,7 +85,7 @@ export function LanguagesField({ value, onChange }: LanguagesFieldProps) {
                     active={entry.level === level}
                     onClick={() => setLevel(entry.name, level)}
                   >
-                    {LANGUAGE_LEVEL_LABEL[level]}
+                    {t(LANGUAGE_LEVEL_KEY[level])}
                   </PanelChip>
                 ))}
               </div>
@@ -110,23 +112,23 @@ export function LanguagesField({ value, onChange }: LanguagesFieldProps) {
 
       {full ? (
         <p className="text-[0.6875rem] text-onpanel-faint">
-          Ya cargaste {MAX_LANGUAGES} idiomas, que es el máximo.
+          {t('languages.full', { max: MAX_LANGUAGES })}
         </p>
       ) : (
         <form className="flex gap-1.5" onSubmit={submit}>
           <input
-            aria-label="Otro idioma"
+            aria-label={t('languages.other')}
             className={panelInputClass}
             id={`${id}-other`}
             maxLength={40}
-            placeholder="Otro idioma"
+            placeholder={t('languages.other')}
             type="text"
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
           />
           <button className={panelButtonClass} type="submit">
             <Plus aria-hidden className="size-3.5" />
-            Agregar
+            {t('languages.add')}
           </button>
         </form>
       )}

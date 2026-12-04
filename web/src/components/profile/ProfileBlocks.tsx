@@ -1,7 +1,11 @@
 import { ChevronDown, Compass } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { lazy, Suspense, useState } from 'react'
+import { useT } from '../../hooks/useLocale.ts'
+import { useTestDuration } from '../../hooks/useTestDuration.ts'
 import { COURSES, DEGREES } from '../../lib/catalog.ts'
+import { ITEM_COUNT } from '../../lib/selfTest.ts'
+import { testTimeText } from '../../lib/selfTestTime.ts'
 import { fadeUpTransition, revealPresence } from '../../lib/motion.ts'
 import {
   EDUCATION_LABEL,
@@ -176,6 +180,8 @@ export function CvBlock({
 
 /** La entrada al test de autoconocimiento, que es una vista propia. */
 export function TestEntry({ onOpenTest, onPrefetchTest }: TestEntryProps) {
+  const t = useT()
+  const duration = useTestDuration()
   return (
     <button
       className="flex w-full items-start gap-2.5 rounded-xl bg-onpanel-wash px-3 py-2.5 text-left transition-colors hover:bg-onpanel/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
@@ -188,11 +194,13 @@ export function TestEntry({ onOpenTest, onPrefetchTest }: TestEntryProps) {
       <Compass aria-hidden className="mt-0.5 size-4 shrink-0 text-brand" />
       <span>
         <span className="block text-sm font-medium text-onpanel">
-          Test de autoconocimiento laboral
+          {t('selftest.entry.title')}
         </span>
         <span className="mt-0.5 block text-[0.6875rem] leading-relaxed text-onpanel/75">
-          50 frases, unos 10 minutos. Las respuestas quedan en este navegador y
-          no se suben a ningún lado.
+          {t('selftest.entry.lead', {
+            count: ITEM_COUNT,
+            time: testTimeText(duration, t),
+          })}
         </span>
       </span>
     </button>

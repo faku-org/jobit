@@ -79,4 +79,263 @@ export const pt: Partial<Messages> = {
   'map.label': 'Mapa do local de trabalho',
   'map.zoomIn': 'Aumentar',
   'map.zoomOut': 'Diminuir',
+
+  /* Interfaz: el resto del CV, el perfil y el onboarding. */
+  'selftest.time.measured': 'Cerca de {min} min (média de {n} pessoas)',
+  'selftest.time.estimated': 'Cerca de {min} min, aproximado',
+  'selftest.intro.lead':
+    '{count} frases. {time}. Você avalia o quanto cada uma te descreve e, no final, vê cinco traços com uma leitura em linguagem simples e as áreas do painel que costumam combinar com você.',
+  'selftest.entry.title': 'Teste de autoconhecimento profissional',
+  'selftest.entry.lead':
+    '{count} frases. {time}. As respostas ficam neste navegador e não são enviadas para lugar nenhum.',
+  'onboarding.welcome.title': 'Bem-vindo ao JobIt',
+  'onboarding.welcome.lead':
+    'Reunimos em um só lugar as vagas de emprego do Uruguai, de todas as áreas e de todos os portais, com e sem experiência.',
+  'onboarding.welcome.privacyLead': 'O que você fizer aqui',
+  'onboarding.welcome.privacyStrong': 'não é enviado para nenhuma nuvem',
+  'onboarding.welcome.privacyRest':
+    '. Buscar emprego não pede conta nem senha: tudo fica salvo neste navegador e as empresas não veem nada disso. A conta pede uma única coisa, publicar um serviço, e serve para poder editá-lo depois.',
+  'onboarding.welcome.cta': 'Entendi, vamos lá',
+  'onboarding.setup.title': 'Vamos montar sua lista',
+  'onboarding.setup.lead':
+    'Um minuto de perguntas e a lista sai ordenada para você já na primeira vez. Se você tiver o currículo à mão, a gente lê e pula metade das perguntas.',
+  'onboarding.setup.promise1':
+    'Nenhuma resposta é obrigatória: você pode pular e completar depois.',
+  'onboarding.setup.promise2':
+    'Nada é descartado por não combinar: o que se encaixa sobe e o resto desce.',
+  'onboarding.setup.promise3':
+    'Tudo pode ser mudado quando quiser em Preferências.',
+  'onboarding.setup.cvTitle': 'Envie seu currículo e a gente preenche isso',
+  'onboarding.setup.answerMyself': 'Prefiro responder eu mesmo',
+  'onboarding.setup.skip': 'Ver as vagas sem configurar',
+  'onboarding.waiting': 'Carregando as áreas e as regiões do momento…',
+  'onboarding.studies.title': 'O que você estudou?',
+  'onboarding.studies.hint':
+    'Ajuda a baixar as vagas que pedem mais do que você tem e a subir as que combinam com você.',
+  'onboarding.studies.level': 'Nível de escolaridade',
+  'onboarding.studies.degrees': 'Formações',
+  'onboarding.studies.degreesPlaceholder':
+    'Busque sua formação: ensino médio, UTU, graduação…',
+  'onboarding.skills.title': 'E o que você sabe fazer?',
+  'onboarding.skills.hint':
+    'Cursos, certificações e carteiras profissionais contam tanto quanto um diploma em muitos anúncios.',
+  'onboarding.skills.courses': 'Cursos e certificações',
+  'onboarding.skills.coursesPlaceholder':
+    'Busque: inglês, Excel, habilitação de motorista, primeiros socorros…',
+  'onboarding.skills.noExperience':
+    'Perfeito: as vagas marcadas “sem experiência” vão ficar no topo.',
+  'onboarding.profile.title': 'Seu perfil',
+  'onboarding.profile.hint':
+    'Opcional. Nome, região, idiomas e o cargo que você procura; você pode mudar depois em Dados e Cargo.',
+  'onboarding.areas.title': 'Em que você gostaria de trabalhar?',
+  'onboarding.areas.hint':
+    'Toque uma vez para priorizar a área, outra para ocultá-la por completo.',
+  'onboarding.areas.detected': 'Detectamos experiência nestas áreas',
+  'onboarding.areas.stanceHint':
+    'Escolha as que te interessam. As ocultas não voltam a aparecer na lista.',
+  'onboarding.areas.group': 'Áreas',
+  'onboarding.order.title': 'Qual você prefere?',
+  'onboarding.order.hint':
+    'A primeira pesa mais que a segunda, e assim por diante.',
+  'onboarding.order.empty': 'Escolha mais de uma área para poder ordená-las.',
+  'onboarding.order.group': 'Sua ordem de preferência',
+  'onboarding.where.title': 'Onde você pode trabalhar?',
+  'onboarding.where.hint':
+    'A região ordena a lista; só o que você ocultar fica de fora.',
+  'onboarding.where.detected': 'Seu departamento e os vizinhos',
+  'onboarding.where.stanceHint':
+    'Priorize seu departamento e tire os que ficam longe.',
+  'onboarding.where.group': 'Região',
+  'onboarding.pay.title': 'Quanto você precisa ganhar?',
+  'onboarding.pay.hint':
+    'As vagas que não chegam ao valor descem, e as que não informam salário você pode manter ou tirar.',
+  'onboarding.shape.title': 'Como você quer trabalhar?',
+  'onboarding.shape.hint': 'A última antes do resumo.',
+  'onboarding.shape.modes': 'Modalidade',
+  'onboarding.shape.jobTypes': 'Jornada',
+  'onboarding.shape.levels': 'Nível do cargo',
+  'onboarding.mode.onsite': 'Presencial',
+  'onboarding.mode.remote': 'Remoto',
+  'onboarding.mode.hybrid': 'Híbrido',
+  'onboarding.jobType.full': 'Jornada completa',
+  'onboarding.jobType.part': 'Meio período',
+  'onboarding.jobType.internship': 'Estágio',
+  'onboarding.level.entry': 'Júnior',
+  'onboarding.level.mid': 'Pleno',
+  'onboarding.level.senior': 'Sênior',
+  'onboarding.education.none': 'Sem estudos formais',
+  'onboarding.education.primary': 'Fundamental',
+  'onboarding.education.secondaryBasic': 'Fundamental II',
+  'onboarding.education.secondary': 'Ensino médio',
+  'onboarding.education.technical': 'Técnico ou superior curto',
+  'onboarding.education.university': 'Superior',
+  'onboarding.education.postgrad': 'Pós-graduação',
+  'onboarding.test.title': 'Teste de autoconhecimento ({min} min)',
+  'onboarding.test.hint':
+    'Melhora suas recomendações. Você pode fazer agora ou depois.',
+  'onboarding.test.body':
+    '{count} frases. {time}. Com as respostas ajustamos suas recomendações.',
+  'onboarding.test.done':
+    'Você já fez o teste de autoconhecimento. Os resultados já ordenam suas recomendações.',
+  'onboarding.test.now': 'Fazer agora',
+  'onboarding.test.later': 'Mais tarde',
+  'onboarding.summary.title': 'Assim vai ficar sua lista',
+  'onboarding.summary.hint':
+    'Confira se é o que você queria. Dá para mudar quando quiser em Preferências.',
+  'onboarding.summary.empty':
+    'Você não preencheu nada, então vai ver todas as vagas ordenadas por data. Pode completar quando quiser em Preferências.',
+  'onboarding.summary.first': 'Primeiro, vagas de {areas}.',
+  'onboarding.summary.near': 'Perto de {zones}.',
+  'onboarding.summary.salary': 'Mirando em $ {amount} ou mais por mês.',
+  'onboarding.summary.education': 'Compatível com o que pede um nível {level}.',
+  'onboarding.summary.noExperience':
+    'Priorizando as que não pedem experiência.',
+  'onboarding.summary.hiddenOne': 'E sem a área ou a região que você tirou.',
+  'onboarding.summary.hiddenMany':
+    'E sem as {n} áreas e regiões que você tirou.',
+  'onboarding.done.answered': 'Pronto, sua lista está montada',
+  'onboarding.done.empty': 'Pronto, vamos para as vagas',
+  'onboarding.done.allOffers':
+    'Você vai ver todas as vagas, da mais nova para a mais antiga.',
+  'onboarding.step.counter': 'Passo {index} de {total}',
+  'onboarding.step.skip': 'Pular',
+  'onboarding.step.back': 'Voltar',
+  'onboarding.step.next': 'Próximo',
+  'onboarding.step.seeMine': 'Ver minhas vagas',
+  'onboarding.step.seeOffers': 'Ver as vagas',
+  'onboarding.step.more': 'Continue descendo, tem mais',
+  'onboarding.cv.missed':
+    'Do arquivo não saiu nada para a lista, então seguimos com as perguntas. Você pode tentar outro arquivo de novo em Perfil.',
+  'onboarding.cv.answered':
+    'Seu currículo já respondeu {questions}, então pulamos essas. O que foi carregado continua editável em Perfil e em Preferências.',
+  'onboarding.cv.one': 'uma pergunta',
+  'onboarding.cv.many': '{n} perguntas',
+  'onboarding.perfil.name': 'Seu nome',
+  'onboarding.perfil.nameHint':
+    'Como você assina uma candidatura. Pode deixar em branco.',
+  'onboarding.perfil.department': 'Departamento',
+  'onboarding.perfil.city': 'Cidade ou bairro',
+  'onboarding.perfil.cityHint': 'Bairro ou cidade. Não coloque seu endereço.',
+  'onboarding.perfil.role': 'Cargo que você procura',
+  'onboarding.perfil.roleHint': 'Com isso o painel filtra pelo título.',
+  'onboarding.perfil.rolePlaceholder': 'Caixa, desenvolvedora, motorista…',
+  'onboarding.perfil.languages': 'Idiomas',
+  'priority.up': 'Subir {label}',
+  'priority.down': 'Descer {label}',
+  'priority.remove': 'Remover {label}',
+  'salary.title': 'Salário pretendido',
+  'salary.min': 'Salário mínimo',
+  'salary.max': 'Salário máximo',
+  'salary.noCap': 'sem limite',
+  'salary.to': 'a',
+  'salary.includeUnknown':
+    'Incluir vagas sem salário publicado (são a maioria).',
+  'experience.title': 'Anos de experiência',
+  'experience.none': 'Nenhum',
+  'experience.one': '1 ano',
+  'experience.years': '{n} anos',
+  'experience.max': '{n} ou mais',
+  'languages.remove': 'Remover {name}',
+  'languages.level': 'Nível de {name}',
+  'languages.full': 'Você já colocou {max} idiomas, que é o máximo.',
+  'languages.other': 'Outro idioma',
+  'languages.add': 'Adicionar',
+  'language.level.basic': 'Básico',
+  'language.level.intermediate': 'Intermediário',
+  'language.level.advanced': 'Avançado',
+  'language.level.native': 'Nativo',
+  'links.add': 'Adicionar',
+  'links.error.duplicate': 'Esse link já foi adicionado.',
+  'links.error.url':
+    'Esse link não parece um endereço da web. Exemplo: github.com/seu-usuario',
+  'links.error.username':
+    'Esse usuário não é válido. Use letras, números, ponto, hífen ou sublinhado.',
+  'links.full': 'Você já colocou {max} links, que é o máximo.',
+  'links.kind.other': 'Outro',
+  'links.kind.portfolio': 'Portfólio ou site',
+  'links.link': 'Link',
+  'links.linkPlaceholder': 'Cole o link completo',
+  'links.more': 'Mais',
+  'links.moreNetworks': 'Mais redes',
+  'links.network': 'Rede',
+  'links.remove': 'Remover {label} {link}',
+  'links.user': 'Usuário',
+  'links.usernamePlaceholder': 'seu-usuario',
+  'combobox.max': 'Você chegou ao máximo de {max}',
+  'stance.wanted': 'Você quer: toque para ocultar',
+  'stance.hidden': 'Oculta: toque para mostrar de novo',
+  'stance.neutral': 'Toque para priorizar',
+  'stance.others': 'Os demais',
+  'mcp.tool.search': 'Buscar vagas filtradas e paginadas.',
+  'mcp.tool.job': 'Uma vaga completa, com a descrição.',
+  'mcp.tool.market': 'O painel resumido.',
+  'mcp.tool.filters': 'Áreas, departamentos e fontes.',
+  'mcp.intro':
+    'Conecte seu agente ao JobIt pelo MCP para que ele busque vagas, veja uma ficha completa ou peça o resumo do mercado sem abrir a busca.',
+  'mcp.oneClick': 'Conectar com um clique',
+  'mcp.addTo': 'Adicionar ao {client}',
+  'mcp.copied': 'Copiado',
+  'mcp.copy': 'Copiar',
+  'mcp.copyUrl': 'Copiar URL',
+  'mcp.copyConfig': 'Copiar a configuração',
+  'mcp.copyCommand': 'Copiar o comando',
+  'mcp.claudeNote':
+    'O Claude não tem link de instalação: ao tocar em «Claude» a URL é copiada e abre-se Configurações de conectores. Ali, escolha «Adicionar conector personalizado» e cole.',
+  'mcp.claudeCode': 'Para o Claude Code, um comando no terminal.',
+  'mcp.manual': 'Configuração manual',
+  'mcp.byUrl': 'Conectar por URL',
+  'mcp.byUrlHint':
+    'Cole isto na configuração de servidores MCP do seu cliente (Claude, Cursor, …) e reinicie. Não precisa clonar nada.',
+  'mcp.local': 'Rodar na sua máquina',
+  'mcp.localHint':
+    'Para quem prefere o servidor local por stdio. Requer Bun e o repositório clonado; ajuste o caminho. Aponta para esta mesma API.',
+  'mcp.tools': 'O que pode fazer',
+  'mcp.readOnly':
+    'Somente leitura: o agente não escreve nada nem mexe no que está salvo neste navegador.',
+  'mcp.github': 'Ver o servidor MCP no GitHub',
+
+  /* CV: lectura y revisión en el onboarding y en Perfil. */
+  'cv.title': 'Importar seu currículo',
+  'cv.explainBefore': 'Eu leio o arquivo',
+  'cv.explainHere': 'neste navegador',
+  'cv.explainAfter':
+    ' e procuro seus títulos, cursos e anos de experiência{extra}. Não é enviado para lugar nenhum. Seu perfil do LinkedIn também serve: abra-o, “Mais” → “Salvar como PDF”, e envie esse arquivo.',
+  'cv.extraLinks': ', idiomas e links',
+  'cv.pick': 'Escolher arquivo (PDF ou texto)',
+  'cv.addToProfile': 'Adicionar ao meu perfil',
+  'cv.notLeft': 'O arquivo não sai do seu navegador',
+  'cv.found': 'Encontrei {n} coisas',
+  'cv.none': 'Não encontrei nada da lista',
+  'cv.discard': 'Descartar a leitura',
+  'cv.tapHint':
+    'Toque para tirar o que não corresponde, ou “Algo está errado” para corrigir aqui. Soma-se ao seu perfil, não o substitui.',
+  'cv.fixDone': 'Pronto',
+  'cv.fixOpen': 'Algo está errado',
+  'cv.fixAria.open': 'Pronto com {title}',
+  'cv.fixAria.closed': 'Algo está errado em {title}',
+  'cv.corrected': '· corrigido',
+  'cv.fixNote': 'O que você deixar aqui é o que se soma ao seu perfil.',
+  'cv.beat.uploading': 'Enviando arquivo…',
+  'cv.beat.analyzing': 'Analisando o currículo…',
+  'cv.beat.answered': 'Currículo analisado',
+  'cv.error.scanned':
+    'Quase não foi possível ler texto. Se o PDF for uma foto digitalizada, exporte-o de novo como PDF de texto.',
+  'cv.error.nothing':
+    'O arquivo foi lido, mas não reconheci títulos nem cursos da lista. Você pode adicioná-los manualmente.',
+  'cv.error.open':
+    'Não foi possível abrir o arquivo. Tente um PDF de texto ou um .txt.',
+  'cv.error.size':
+    'O arquivo tem mais de 8 MB. Tente só o currículo, sem anexos.',
+  'cv.group.place': 'Localização',
+  'cv.group.education': 'Nível de escolaridade',
+  'cv.group.degrees': 'Formações',
+  'cv.group.courses': 'Cursos e certificações',
+  'cv.group.experience': 'Anos de experiência',
+  'cv.group.languages': 'Idiomas',
+  'cv.group.links': 'Web e redes',
+  'cv.group.categories': 'Áreas sugeridas',
+  'cv.degreesPlaceholder': 'Busque sua formação: ensino médio, UTU, graduação…',
+  'cv.coursesPlaceholder':
+    'Busque: inglês, Excel, habilitação, primeiros socorros…',
+  'cv.noExperience': 'Sem experiência',
 }

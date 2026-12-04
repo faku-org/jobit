@@ -1,4 +1,4 @@
-# Correcciones 2026-12-04 · v0.26.0
+# Correcciones 2026-12-04 · v0.29.0
 
 Cuarta tanda sobre la ficha `/empleo/<id>`: mapa opcional y enlaces de
 traslado en "Dónde se trabaja". Apilada sobre la tanda 3 (v0.24.0); la 0.25.0 es

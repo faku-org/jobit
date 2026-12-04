@@ -32,7 +32,15 @@ Ningún campo nuevo llega a la API (Zero Data Policy).
   caracteres (`lib/photo.ts`).
 - **Ubicación**: departamento de una lista cerrada (el mismo vocabulario del
   tablero) y ciudad o barrio en texto libre.
-- **Idiomas**: hasta 8, con nivel básico, intermedio, avanzado o nativo.
+- **Idiomas**: hasta 8, con nivel básico, intermedio, avanzado o nativo. Un
+  curso de idioma del catálogo (inglés en sus tres niveles, portugués, italiano,
+  francés, alemán, lengua de señas) suma su idioma acá (`lib/languages.ts`):
+  "Inglés intermedio" en Perfil deja "Inglés · Intermedio" en Datos. Nunca pisa
+  un nivel que la persona ya cargó ni vuelve a traer un idioma que quitó en
+  Datos: sólo corre cuando un curso se agrega. Los cursos sin nivel (portugués,
+  italiano, francés, alemán, lengua de señas) entran como básico, y se corrige
+  desde Datos. Los cursos que ya estaban cargados antes de esto se pasan una
+  sola vez al leer (`languagesBridged` en `useJobPrefs`).
 - **Puesto y preferencias**: el puesto va al filtro de título. Jerarquía,
   jornada y modalidad son las mismas `Preferences` que ya ordenan "Para vos";
   no hay un segundo estado. Jefatura es lo único que vive en el `resume`,
@@ -43,6 +51,8 @@ Ningún campo nuevo llega a la API (Zero Data Policy).
   persona antes de cargarla.
 - **Discapacidad**: opcional y apagada por defecto. Sin la marca no se guarda la
   nota.
+- **Nombre**: también se pide en el paso opcional "Tu perfil" del onboarding (ver
+  "Onboarding" abajo). El formulario de Datos no lo tiene.
 - **Nombre, adjuntos y mensajes**: los usa el mensaje de postulación (ver
   [`postulacion.md`](postulacion.md)). Se piden al armar el mensaje, no en el
   formulario del perfil.
@@ -88,6 +98,35 @@ lado, y lo que está "cursando", "en curso", "incompleto" o "trunco". Los
 cursos se siguen leyendo igual, desde su propio bloque. Si la heurística se
 equivoca, se corrige con **Algo está mal**.
 
+## Onboarding
+
+El recorrido de la primera vez (`components/profile/Onboarding.tsx`) tiene,
+en este orden: estudios, habilidades, **Tu perfil**, rubros, orden, zona,
+sueldo, modalidad, **test de autoconocimiento** y resumen.
+
+- **Tu perfil** es opcional. Pide nombre, departamento, ciudad o barrio, puesto
+  buscado e idiomas, y escribe en el mismo `resume` que Datos y Puesto. Es la
+  versión corta de esas secciones (`onboarding/PerfilStep.tsx`).
+- **Test de autoconocimiento (10 min)** también es opcional. "Hacerlo ahora"
+  guarda lo contestado y abre el test (`changeView('test')`); "Más tarde" sigue
+  con el resumen. Si el test ya está hecho en este navegador, el paso lo dice y
+  no lo vuelve a ofrecer (`onboarding/SelfTestStep.tsx`).
+- El paso de rubros y el de zona **muestran primero lo que el perfil sugiere**,
+  bajo el título "Detectamos experiencia en estas áreas" (rubros) y "Tu
+  departamento y sus vecinos" (zona). Lo demás sigue después, como antes. No
+  marca nada solo: sólo cambia el orden.
+
+### Qué sugiere el perfil (`lib/detect.ts`)
+
+- **Rubros**: `detectRubros` cuenta cuántas fuentes nombran cada rubro. Las
+  fuentes son los títulos (peso 3), el puesto buscado (3), los cursos (2) y las
+  habilidades sumadas a mano (2). Las palabras de cada rubro son
+  `CATEGORY_HINTS`, la misma tabla que usa la lectura de CV (`lib/cv.ts`).
+  Ordena por puntaje; empates por el orden de la tabla.
+- **Zona**: `detectDepartments` pone el departamento de la persona primero y
+  después sus vecinos. La tabla de vecinos es a mano, por frontera terrestre,
+  y es simétrica (un test lo cuida). Sin departamento no hay orden que aplicar.
+
 ## Export JSON
 
 "Descargar mis datos (JSON)" arma el archivo en el navegador
@@ -103,3 +142,25 @@ la casilla que aparece cuando está marcada. No incluye `shareStats` ni
   y cómo, por la foto y la discapacidad.
 - Export a PDF.
 - Que CvImport del onboarding también rellene idiomas y links.
+
+## Web y redes
+
+Los links del CV (`web/src/lib/links.ts`, `LinksField.tsx`) se cargan así:
+
+- Se elige la red (LinkedIn, GitHub, Behance, Instagram, X y Portfolio; "Más"
+  suma GitLab, Dribbble, YouTube, TikTok, Medium, Stack Overflow y Otro) y se
+  escribe sólo el usuario. El prefijo (`github.com/`) es fijo.
+- O se pega el link completo: la red se detecta por el dominio y, si es un
+  perfil, el usuario se extrae y el campo pasa a modo usuario.
+- Lo que se guarda es la URL normalizada: https, sin parámetros de seguimiento
+  (`utm_*`, `fbclid`, `gclid`, etc.), sin barra final. Sin usuario o contraseña
+  embebidos.
+- Stack Overflow y Portfolio/Otro no tienen plantilla por usuario: se pega la
+  URL completa.
+- La lista muestra el nombre de la red y el usuario; el link sigue llevando a la
+  URL completa.
+- Los links guardados antes (tipos `linkedin`, `github`, `portfolio`, `other`)
+  siguen siendo válidos. Un tipo desconocido al leer cae al que sugiere la URL.
+
+Para el tipo de link vale esta sección, no el bullet "Web y redes" de Campos:
+hay más redes y el tipo se detecta por dominio (`detectNetwork`).
