@@ -691,6 +691,13 @@ export const en: Partial<Messages> = {
   'changelog.agent.lead':
     'The same JobIt search inside Claude, Cursor or VS Code: over MCP and without an account.',
 
+  'changelog.v0340.title': 'The offer sheet and the message too',
+  'changelog.v0340.summary':
+    'The fit, the tips, the description with its perks and the message composer read in all three languages. The template you send to the company stays in Spanish.',
+  'changelog.v0340.note':
+    'Fit reasons and tips are built already translated, so switching languages never leaves half a sentence behind.',
+  'changelog.v0340.check':
+    'Open an offer and look at “Before you apply”; then hit “Write a message”.',
   'changelog.v0330.title': 'The board, in three languages',
   'changelog.v0330.summary':
     'Tabs, filters, cards and follow-up read in Spanish, English or Portuguese. Switch the language in Preferences: offers stay in the language they were published in.',

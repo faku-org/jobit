@@ -691,6 +691,13 @@ export const es = {
   'changelog.agent.lead':
     'La misma búsqueda de JobIt, adentro de Claude, Cursor o VS Code: por MCP y sin cuenta.',
 
+  'changelog.v0340.title': 'La ficha de la oferta y el mensaje, también',
+  'changelog.v0340.summary':
+    'El encaje, los consejos, la descripción con sus beneficios y el armado del mensaje se leen en los tres idiomas. La plantilla que mandás a la empresa sigue en español.',
+  'changelog.v0340.note':
+    'Las razones del encaje y los consejos se arman ya traducidos, así que cambiar de idioma no deja frases a medio camino.',
+  'changelog.v0340.check':
+    'Abrí una oferta y mirá «Antes de postularte»; después tocá «Armar mensaje».',
   'changelog.v0330.title': 'El tablero, en tres idiomas',
   'changelog.v0330.summary':
     'Las pestañas, los filtros, las tarjetas y el seguimiento se leen en español, inglés o portugués. Cambiá el idioma en Preferencias: las ofertas siguen en el idioma en que se publicaron.',
