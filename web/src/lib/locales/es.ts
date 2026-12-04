@@ -926,6 +926,13 @@ export const es = {
     'Todo el texto del tablero sale del diccionario, y las fechas —«hace 3 días», «cierra mañana»— y los sueldos se formatean con el idioma elegido.',
   'changelog.v0330.check':
     'En Preferencias elegí English y volvé a Ofertas: filtrá por un rubro y prendé «Only similar».',
+  'changelog.v0291.title': 'La pestaña dice JobIt',
+  'changelog.v0291.summary':
+    'Con la app abierta, la pestaña del navegador ya no arrastra el título largo: dice JobIt. Las páginas que se comparten y se indexan siguen con el título descriptivo.',
+  'changelog.v0291.note':
+    'El título largo se queda en las páginas que sirve la API, que son las que lee un buscador; el armazón de la app es solo para quien ya está adentro.',
+  'changelog.v0291.check':
+    'Mirá la pestaña del navegador: dice JobIt y entra entera.',
   'changelog.v0290.title': 'El changelog, acá adentro',
   'changelog.v0290.summary':
     'Cada versión de JobIt queda anotada con lo que trae y dónde probarla. Lo que llegó después de tu última visita aparece marcado, y desde acá también conectás un agente.',

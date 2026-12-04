@@ -927,6 +927,13 @@ export const en: Partial<Messages> = {
     'All the board text comes from the dictionary, and dates —“3 days ago”, “closes tomorrow”— and salaries are formatted in the chosen language.',
   'changelog.v0330.check':
     'In Preferences pick English and come back to Offers: filter by an industry and turn on “Only similar”.',
+  'changelog.v0291.title': 'The tab says JobIt',
+  'changelog.v0291.summary':
+    'With the app open, the browser tab no longer carries the long title: it says JobIt. The pages people share and search engines index keep the descriptive title.',
+  'changelog.v0291.note':
+    'The long title stays on the pages the API serves, which are the ones a crawler reads; the app shell is only for whoever is already inside.',
+  'changelog.v0291.check':
+    'Look at the browser tab: it says JobIt and fits whole.',
   'changelog.v0290.title': 'The changelog, right here',
   'changelog.v0290.summary':
     'Every JobIt version is listed with what it brings and where to try it. Whatever landed after your last visit is marked, and you can connect an agent from here too.',
