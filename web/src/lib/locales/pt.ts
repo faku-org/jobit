@@ -632,6 +632,44 @@ export const pt: Partial<Messages> = {
   'svc.form.draft': 'Guardar rascunho',
   'svc.form.cancel': 'Cancelar',
 
+  /* Ajuda: a página curta e o voltar das páginas próprias. */
+  'page.back': 'Voltar às vagas',
+  'help.title': 'Ajuda',
+  'help.lead':
+    'O JobIt reúne as vagas de emprego do Uruguai em um só lugar e as ordena pelo que você busca. Nada disso precisa ser decorado: está aqui quando você precisar.',
+  'help.search.title': 'Como buscar',
+  'help.search.body':
+    'Escreva o que busca na barra (cargo, empresa, cidade ou uma palavra da descrição) e some filtros com os botões. Os dois se combinam: o filtro limita e o texto busca.',
+  'help.shortcuts.title': 'Atalhos da busca',
+  'help.shortcuts.body':
+    'Para quem os conhece, dá para escrevê-los direto, combinados entre si e com o texto. Por exemplo',
+  'help.sections.title': 'As seções',
+  'help.sections.offers': 'Vagas',
+  'help.sections.offersWhat':
+    'Tudo o que se publica, filtrável por área, região e mais. O filtro “Setor público” deixa só as chamadas públicas do Uruguay Concursa, por encerramento.',
+  'help.sections.services': 'Serviços',
+  'help.sections.servicesWhat':
+    'Trabalhos por projeto, para quem oferece o que sabe fazer.',
+  'help.sections.saved': 'Salvas',
+  'help.sections.savedWhat':
+    'O que você marcou para pensar. Não é se candidatar. A aba “Acompanhamento” traz o que você já mandou, com o estado de cada candidatura.',
+  'help.sections.market': 'Mercado',
+  'help.sections.marketWhat':
+    'O mural inteiro em números: vagas, salários e regiões.',
+  'help.sections.news': 'Novidades',
+  'help.sections.newsWhat':
+    'O sino lá em cima: o que é recente e combina com você, e os encerramentos que vêm.',
+  'help.sections.profile': 'Perfil',
+  'help.sections.profileWhat':
+    'O botão de preferências lá em cima: seus estudos, seu currículo, como a lista se ordena, a conta e o apagamento.',
+  'help.privacy.title': 'O que fica guardado e onde',
+  'help.privacy.body':
+    'Suas preferências, vagas salvas, candidaturas e perfil ficam neste navegador, não nos nossos servidores. Se você criar uma conta e ligar a sincronização, esses dados também viajam cifrados para você tê-los em outro navegador; desligar apaga.',
+  'help.privacy.stats':
+    'O resto que sai são estatísticas anônimas de uso, que não levam nada que identifique você.',
+  'help.privacy.policy': 'Política de privacidade',
+  'help.privacy.terms': 'Termos',
+
   /* Interfaz: el resto del CV, el perfil y el onboarding. */
   'selftest.time.measured': 'Cerca de {min} min (média de {n} pessoas)',
   'selftest.time.estimated': 'Cerca de {min} min, aproximado',

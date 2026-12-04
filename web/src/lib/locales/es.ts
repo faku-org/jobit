@@ -640,6 +640,44 @@ export const es = {
   'svc.form.draft': 'Guardar borrador',
   'svc.form.cancel': 'Cancelar',
 
+  /* Ayuda: la página corta y el volver de las páginas propias. */
+  'page.back': 'Volver a las ofertas',
+  'help.title': 'Ayuda',
+  'help.lead':
+    'JobIt reúne las ofertas de trabajo de Uruguay en un solo lugar y las ordena según lo que buscás. Nada de esto hace falta aprenderlo de memoria: está acá cuando lo necesites.',
+  'help.search.title': 'Cómo buscar',
+  'help.search.body':
+    'Escribí lo que buscás en el buscador (puesto, empresa, ciudad o una palabra de la descripción) y sumá filtros con los botones. Los dos se combinan: el filtro acota y el texto busca.',
+  'help.shortcuts.title': 'Atajos del buscador',
+  'help.shortcuts.body':
+    'Para quien los conozca, se pueden escribir directamente, combinados entre sí y con el texto. Por ejemplo',
+  'help.sections.title': 'Las secciones',
+  'help.sections.offers': 'Ofertas',
+  'help.sections.offersWhat':
+    'Todo lo que se publica, filtrable por rubro, zona y más. El filtro “Estado” deja solo los llamados públicos de Uruguay Concursa, por cierre.',
+  'help.sections.services': 'Servicios',
+  'help.sections.servicesWhat':
+    'Trabajos por proyecto, para quien ofrece lo que sabe hacer.',
+  'help.sections.saved': 'Guardadas',
+  'help.sections.savedWhat':
+    'Lo que marcaste para pensar. No es postularse. La pestaña “Seguimiento” trae lo que ya mandaste, con el estado de cada postulación.',
+  'help.sections.market': 'Mercado',
+  'help.sections.marketWhat':
+    'El tablero entero en números: puestos, sueldos y zonas.',
+  'help.sections.news': 'Novedades',
+  'help.sections.newsWhat':
+    'La campana de arriba: lo reciente que encaja con vos y los cierres que se vienen.',
+  'help.sections.profile': 'Perfil',
+  'help.sections.profileWhat':
+    'El botón de preferencias de arriba: tus estudios, tu CV, cómo se ordena el listado, la cuenta y el borrado.',
+  'help.privacy.title': 'Qué se guarda y dónde',
+  'help.privacy.body':
+    'Tus preferencias, guardadas, postulaciones y perfil viven en este navegador, no en nuestros servidores. Si creás una cuenta y prendés la sincronización, esos datos también viajan cifrados para que los tengas en otro navegador; apagarla los borra.',
+  'help.privacy.stats':
+    'Lo demás que sale son estadísticas anónimas de uso, que no llevan nada que te identifique.',
+  'help.privacy.policy': 'Política de privacidad',
+  'help.privacy.terms': 'Términos',
+
   /* Interfaz: el resto del CV, el perfil y el onboarding. */
   'selftest.time.measured': 'Unos {min} min (promedio de {n} personas)',
   'selftest.time.estimated': 'Unos {min} min, aproximado',

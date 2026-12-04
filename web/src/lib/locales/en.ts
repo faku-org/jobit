@@ -637,6 +637,44 @@ export const en: Partial<Messages> = {
   'svc.form.draft': 'Save draft',
   'svc.form.cancel': 'Cancel',
 
+  /* Help: the short page and the back link of the standalone pages. */
+  'page.back': 'Back to the offers',
+  'help.title': 'Help',
+  'help.lead':
+    'JobIt gathers job offers from Uruguay in one place and sorts them by what you are looking for. None of this needs memorising: it is here when you need it.',
+  'help.search.title': 'How to search',
+  'help.search.body':
+    'Type what you are looking for in the search box (role, company, city or a word from the description) and add filters with the buttons. The two combine: the filter narrows and the text searches.',
+  'help.shortcuts.title': 'Search shortcuts',
+  'help.shortcuts.body':
+    'If you know them, you can type them straight in, mixed with each other and with the text. For example',
+  'help.sections.title': 'The sections',
+  'help.sections.offers': 'Offers',
+  'help.sections.offersWhat':
+    'Everything published, filterable by industry, area and more. The “Public sector” filter leaves only Uruguay Concursa public calls, by closing date.',
+  'help.sections.services': 'Services',
+  'help.sections.servicesWhat':
+    'Work by project, for whoever offers what they know how to do.',
+  'help.sections.saved': 'Saved',
+  'help.sections.savedWhat':
+    'What you marked to think about. It is not applying. The “Follow-up” tab brings what you already sent, with the status of each application.',
+  'help.sections.market': 'Market',
+  'help.sections.marketWhat':
+    'The whole board in numbers: roles, salaries and areas.',
+  'help.sections.news': 'News',
+  'help.sections.newsWhat':
+    'The bell up top: what is recent and fits you, and the closings coming up.',
+  'help.sections.profile': 'Profile',
+  'help.sections.profileWhat':
+    'The preferences button up top: your studies, your CV, how the list is sorted, your account and erasing it all.',
+  'help.privacy.title': 'What is kept and where',
+  'help.privacy.body':
+    'Your preferences, saved offers, applications and profile live in this browser, not on our servers. If you create an account and turn syncing on, that data also travels encrypted so you have it in another browser; turning it off deletes it.',
+  'help.privacy.stats':
+    'The rest that goes out is anonymous usage statistics, carrying nothing that identifies you.',
+  'help.privacy.policy': 'Privacy policy',
+  'help.privacy.terms': 'Terms',
+
   /* Interfaz: el resto del CV, el perfil y el onboarding. */
   'selftest.time.measured': 'About {min} min (average of {n} people)',
   'selftest.time.estimated': 'About {min} min, approximate',

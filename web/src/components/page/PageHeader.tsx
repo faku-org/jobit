@@ -1,5 +1,6 @@
 import { ArrowLeft } from 'lucide-react'
 import { type ReactNode, useEffect, useRef } from 'react'
+import { useT } from '../../hooks/useLocale.ts'
 
 interface PageHeaderProps {
   title: string
@@ -17,6 +18,7 @@ interface PageHeaderProps {
  * en lo que se abrió y no en el menú.
  */
 export function PageHeader({ title, lead, icon, onBack }: PageHeaderProps) {
+  const t = useT()
   const heading = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
@@ -33,7 +35,7 @@ export function PageHeader({ title, lead, icon, onBack }: PageHeaderProps) {
         onClick={onBack}
       >
         <ArrowLeft aria-hidden className="size-3.5" />
-        Volver a las ofertas
+        {t('page.back')}
       </button>
 
       <div className="flex items-start gap-3">
