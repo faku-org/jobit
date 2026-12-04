@@ -406,7 +406,7 @@ export function Login({
                 onChange={(event) => setPassword(event.target.value)}
               />
               <button
-                className="mt-3 text-xs font-medium text-brand underline underline-offset-2 hover:text-ink"
+                className="mt-3 text-xs font-medium text-link underline underline-offset-2 hover:text-ink"
                 type="button"
                 onClick={() => {
                   setRecoverIdentifier(identifier)
@@ -659,7 +659,7 @@ export function Login({
                 onChange={(event) => setRecoverCode(event.target.value)}
               />
               <button
-                className="mt-3 text-xs font-medium text-brand underline underline-offset-2 hover:text-ink disabled:opacity-60"
+                className="mt-3 text-xs font-medium text-link underline underline-offset-2 hover:text-ink disabled:opacity-60"
                 disabled={sending || recoverIdentifier.trim() === ''}
                 type="button"
                 onClick={sendRecoveryLink}

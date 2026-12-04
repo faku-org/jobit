@@ -40,7 +40,7 @@ export function RubroResources({ category, label }: RubroResourcesProps) {
       <div className="border-t border-sky/40 px-4 py-3">
         <ResourceList items={resources.items} />
         <a
-          className="mt-4 inline-block text-xs font-medium text-brand transition-colors hover:text-ink"
+          className="mt-4 inline-block text-xs font-medium text-link transition-colors hover:text-ink"
           href={`/recursos/${encodeURIComponent(category)}`}
         >
           Ver la página de recursos de {label}

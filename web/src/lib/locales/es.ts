@@ -75,6 +75,13 @@ export const es = {
   'recommend.why': 'Por qué te la recomendamos',
   'recommend.missing': 'Lo que te falta',
   'recommend.cardLabel': 'Por qué es para vos',
+  'duration.month': '1 mes',
+  'duration.months': '{n} meses',
+  'duration.year': '1 año',
+  'duration.years': '{n} años',
+  'duration.label': 'Duración: {duration}',
+  'duration.ends': 'Termina en {date} si empezás hoy',
+  'duration.range': 'Terminaría entre {from} y {to}',
 } as const
 
 export type MessageKey = keyof typeof es

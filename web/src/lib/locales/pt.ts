@@ -69,4 +69,11 @@ export const pt: Partial<Messages> = {
   'recommend.why': 'Por que recomendamos',
   'recommend.missing': 'O que falta para você',
   'recommend.cardLabel': 'Por que é para você',
+  'duration.month': '1 mês',
+  'duration.months': '{n} meses',
+  'duration.year': '1 ano',
+  'duration.years': '{n} anos',
+  'duration.label': 'Duração: {duration}',
+  'duration.ends': 'Termina em {date} se você começar hoje',
+  'duration.range': 'Terminaria entre {from} e {to}',
 }

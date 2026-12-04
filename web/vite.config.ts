@@ -119,6 +119,13 @@ export default defineConfig({
    * qué bajarse el código de administrar empresas. Las dos legales son html y
    * nada más, así que tampoco arrastran React. */
   build: {
+    /** Navegadores con módulos ES: ni helpers de transpilado ni el polyfill de
+     * modulepreload (el que Lighthouse cuenta como "JavaScript antiguo"). */
+    target: 'es2022',
+    modulePreload: { polyfill: false },
+    /** La API lee `.vite/manifest.json` para saber el nombre con hash de la
+     * isla que lleva la ficha `/empleo/:id` (api/src/island.ts). */
+    manifest: true,
     rollupOptions: {
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
@@ -126,6 +133,9 @@ export default defineConfig({
         empresas: resolve(import.meta.dirname, 'empresas.html'),
         terminos: resolve(import.meta.dirname, 'terminos.html'),
         privacidad: resolve(import.meta.dirname, 'privacidad.html'),
+        /** La isla de la ficha del servidor: su propia entrada, así la app no
+         * carga nada de esto y la ficha no carga nada de la app. */
+        'job-island': resolve(import.meta.dirname, 'src/islands/job.ts'),
       },
     },
   },

@@ -232,7 +232,7 @@ export function AccountPanel({ reason, onReady, onCancel }: AccountPanelProps) {
         )}
       </div>
 
-      {error ? <p className="mt-3 text-xs text-brand">{error}</p> : null}
+      {error ? <p className="mt-3 text-xs text-link">{error}</p> : null}
 
       <div className="mt-4 flex items-center gap-2">
         <button

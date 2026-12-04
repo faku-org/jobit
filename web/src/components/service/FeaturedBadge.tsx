@@ -9,7 +9,7 @@ import { chipClass } from '../../lib/styles.ts'
  */
 export function FeaturedBadge() {
   return (
-    <span className={`${chipClass} bg-mist text-brand`} title={FEATURED_HINT}>
+    <span className={`${chipClass} bg-mist text-link`} title={FEATURED_HINT}>
       <Megaphone aria-hidden className="size-3.5" />
       {FEATURED_LABEL}
       <span className="sr-only">. {FEATURED_HINT}</span>

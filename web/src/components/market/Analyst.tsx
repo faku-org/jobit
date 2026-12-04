@@ -230,7 +230,7 @@ function Moves({
           </span>
           <span className="shrink-0 text-muted tabular-nums">
             {counter.format(move.from)} → {counter.format(move.to)}{' '}
-            <strong className={move.delta > 0 ? 'text-brand' : 'text-soft'}>
+            <strong className={move.delta > 0 ? 'text-link' : 'text-soft'}>
               {move.delta > 0 ? '+' : '−'}
               {counter.format(Math.abs(move.delta))}
               {move.change === null
@@ -263,7 +263,7 @@ function Context({ items }: { items: ContentItem[] }) {
           </p>
           {item.url ? (
             <a
-              className="mt-1 inline-flex items-center gap-1 text-xs text-brand hover:underline"
+              className="mt-1 inline-flex items-center gap-1 text-xs text-link hover:underline"
               href={item.url}
               rel={
                 item.sponsored

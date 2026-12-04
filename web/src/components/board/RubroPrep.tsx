@@ -32,7 +32,7 @@ export function RubroPrep({ category, label }: RubroPrepProps) {
       <div className="border-t border-sky/40 px-4 py-3">
         <PrepTips items={prep.items} />
         <a
-          className="mt-4 inline-block text-xs font-medium text-brand transition-colors hover:text-ink"
+          className="mt-4 inline-block text-xs font-medium text-link transition-colors hover:text-ink"
           href={`/entrevista/${encodeURIComponent(category)}`}
         >
           Ver la guía completa de {label}
