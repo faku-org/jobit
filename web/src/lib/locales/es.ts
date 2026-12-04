@@ -384,6 +384,13 @@ export const es = {
     'Una capa de proveedor con Anthropic para el texto y ElevenLabs para la voz, con tope diario por empresa y caché: lo que sale de la caché no gasta. Ningún dato de quien busca trabajo va a un tercero.',
   'changelog.v0370.check':
     'En el panel de empresa, abrí una oferta: el botón de borrador con IA aparece solo si el servidor tiene la clave.',
+  'changelog.v0291.title': 'La pestaña dice JobIt',
+  'changelog.v0291.summary':
+    'Con la app abierta, la pestaña del navegador ya no arrastra el título largo: dice JobIt. Las páginas que se comparten y se indexan siguen con el título descriptivo.',
+  'changelog.v0291.note':
+    'El título largo se queda en las páginas que sirve la API, que son las que lee un buscador; el armazón de la app es solo para quien ya está adentro.',
+  'changelog.v0291.check':
+    'Mirá la pestaña del navegador: dice JobIt y entra entera.',
   'changelog.v0290.title': 'El changelog, acá adentro',
   'changelog.v0290.summary':
     'Cada versión de JobIt queda anotada con lo que trae y dónde probarla. Lo que llegó después de tu última visita aparece marcado, y desde acá también conectás un agente.',
