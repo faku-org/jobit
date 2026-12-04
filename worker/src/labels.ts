@@ -33,4 +33,6 @@ export const SOURCE_LABEL: Record<string, string> = {
   buscojobs: 'BuscoJobs',
   gallito: 'Gallito',
   uruguayconcursa: 'Uruguay Concursa',
+  empleo: 'Empleo.com.uy',
+  sitio_propio: 'Sitio de la empresa',
 }

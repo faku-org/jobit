@@ -138,7 +138,7 @@ Parámetros de `/api/jobs`, todos opcionales y combinables:
 | `job_type`         | `full_time`, `part_time`, `internship`.                                         |
 | `no_experience`    | `true` para ofertas que no piden experiencia previa.                            |
 | `days`             | Solo ofertas de los últimos N días.                                             |
-| `source`           | Fuentes separadas por coma (`jobit`, `buscojobs`, `uruguayconcursa`).           |
+| `source`           | Fuentes separadas por coma (`jobit`, `buscojobs`, `uruguayconcursa`, `empleo`). |
 | `sort`             | `recent` (por defecto) o `closing`, que ordena por fecha de cierre.             |
 | `ids`              | Lista de ids separados por coma.                                                |
 | `limit` / `offset` | Paginado. `limit` por defecto 50, máximo 200.                                   |
@@ -686,6 +686,7 @@ herramientas de IA— están en [`docs/roadmap.md`](docs/roadmap.md).
 | ----------------- | --------------------------------------------------------------------------------------- |
 | BuscoJobs Uruguay | Activa. El worker sale por el egress de la PC para que no le conteste 403 (ver abajo).  |
 | Uruguay Concursa  | Activa. Llamados del Estado abiertos y próximos, con fecha de cierre.                   |
+| Empleo.com.uy     | Activa. Se lee por la API REST de WordPress: aviso completo, sin clave y sin proxy.     |
 | Gallito           | Pendiente. El sitio responde 403 detrás de Cloudflare y necesita un navegador headless. |
 
 El worker consulta de a una petición por vez, con pausa entre pedidos, y cachea

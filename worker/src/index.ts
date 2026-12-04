@@ -1,11 +1,19 @@
 import { resolve } from 'node:path'
 import { DetailCache } from './cache.ts'
+import {
+  dropClosed,
+  ExternalCache,
+  externalCheckEnabled,
+  httpChecker,
+} from './closed.ts'
 import { dedupe } from './dedupe.ts'
 import { proxyDescription } from './http.ts'
 import { buildMarketDay, historyFilePath, recordDay } from './history.ts'
 import { keepIfEmpty } from './keep.ts'
 import { toJob } from './normalize.ts'
 import { buscojobs } from './sources/buscojobs.ts'
+import { empleo } from './sources/empleo.ts'
+import { sitioPropio, sitioPropioEnabled } from './sources/sitio-propio.ts'
 import { treg, tregEnabled } from './sources/treg.ts'
 import { uruguayconcursa } from './sources/uruguayconcursa.ts'
 import type { Job, JobStub, JobsFile, Source } from './types.ts'
@@ -15,7 +23,10 @@ const OUTPUT_PATH = resolve(import.meta.dir, '../output/jobs.json')
 const SOURCES: Source[] = [
   buscojobs,
   uruguayconcursa,
+  empleo,
   ...(tregEnabled() ? [treg] : []),
+  /** Páginas de empleo propias de las empresas: solo con JOBIT_CAREERS=1. */
+  ...(sitioPropioEnabled() ? [sitioPropio] : []),
 ]
 
 const DETAIL_CONCURRENCY = 3
@@ -123,6 +134,29 @@ async function saveHistory(jobs: Job[], scrapedAt: string): Promise<void> {
   }
 }
 
+/** Saca las ofertas que la empresa ya cerró en su página de postulación. */
+async function withoutClosed(jobs: Job[], cache: DetailCache): Promise<Job[]> {
+  if (!externalCheckEnabled()) return jobs
+  const bySource = new Map(SOURCES.map((source) => [source.id, source]))
+  const external = await ExternalCache.load()
+  const { kept, closed, checked } = await dropClosed(
+    jobs,
+    (job) =>
+      bySource
+        .get(job.source)
+        ?.externalApplyUrl?.(cache.get(job.source, job.source_id)) ?? null,
+    external,
+    httpChecker(),
+  )
+  await external.save()
+  log(
+    `
+enlaces externos: ${checked} revisados, ${closed.length} ofertas cerradas en la empresa`,
+  )
+  for (const job of closed) log(`  - ${job.title} (${job.apply_url})`)
+  return kept
+}
+
 async function run(): Promise<void> {
   const options = parseArgs(Bun.argv.slice(2))
   const startedAt = Date.now()
@@ -159,11 +193,13 @@ async function run(): Promise<void> {
     jobs.push(...(await enrich(source, stubs, cache, options)))
   }
 
+  const open = await withoutClosed(jobs, cache)
+
   const removed = cache.prune(liveKeys)
   if (removed > 0) log(`\ncache: ${removed} entradas vencidas eliminadas`)
   await cache.save()
 
-  const merged = dedupe(jobs).sort((a, b) =>
+  const merged = dedupe(open).sort((a, b) =>
     b.date_posted.localeCompare(a.date_posted),
   )
 
@@ -189,7 +225,7 @@ async function run(): Promise<void> {
   log(
     `\n${merged.length} ofertas escritas en ${OUTPUT_PATH}` +
       `\n  ${withDescription} con descripción, ${firstJob} sin experiencia requerida` +
-      `\n  ${jobs.length - merged.length} duplicadas fusionadas, ${seconds}s`,
+      `\n  ${open.length - merged.length} duplicadas fusionadas, ${seconds}s`,
   )
 }
 

@@ -1,7 +1,13 @@
 export type Level = 'entry' | 'mid' | 'senior'
 export type Remote = 'remote' | 'hybrid'
 export type JobType = 'full_time' | 'part_time' | 'internship'
-export type SourceId = 'buscojobs' | 'gallito' | 'uruguayconcursa' | 'treg'
+export type SourceId =
+  | 'buscojobs'
+  | 'gallito'
+  | 'uruguayconcursa'
+  | 'empleo'
+  | 'treg'
+  | 'sitio_propio'
 
 export interface Salary {
   min: number | null
@@ -94,4 +100,10 @@ export interface Source {
   fetchDetail: (stub: JobStub) => Promise<unknown | null>
   /** Maps a cached raw payload onto the canonical detail shape. */
   parseDetail: (raw: unknown) => JobDetail | null
+  /**
+   * Where the offer is really applied for, when the source sends applicants to
+   * an external page (the company's ATS). Read from the cached raw detail; the
+   * worker checks that page and drops offers closed there (`closed.ts`).
+   */
+  externalApplyUrl?: (raw: unknown) => string | null
 }

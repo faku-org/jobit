@@ -37,6 +37,7 @@ const SOURCE_LABEL: Record<string, string> = {
   buscojobs: 'BuscoJobs',
   gallito: 'Gallito',
   uruguayconcursa: 'Uruguay Concursa',
+  empleo: 'Empleo.com.uy',
 }
 
 const counter = new Intl.NumberFormat('es-UY')
