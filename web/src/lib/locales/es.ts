@@ -905,6 +905,13 @@ export const es = {
   'changelog.agent.lead':
     'La misma búsqueda de JobIt, adentro de Claude, Cursor o VS Code: por MCP y sin cuenta.',
 
+  'changelog.v0380.title': 'Los servicios, también en tres idiomas',
+  'changelog.v0380.summary':
+    'La lista, los filtros, la ficha de cada servicio, sus calificaciones y el formulario de alta se leen en español, inglés o portugués. Los precios y las fechas se formatean con el idioma elegido.',
+  'changelog.v0380.note':
+    'Los rótulos de un servicio —modalidad, tiempo de respuesta, unidad de precio, días de la semana— salen del diccionario; el aviso de un servicio no cambia.',
+  'changelog.v0380.check':
+    'Abrí Servicios y mirá los filtros; después elegí English en Preferencias y volvé.',
   'changelog.v0340.title': 'La ficha de la oferta y el mensaje, también',
   'changelog.v0340.summary':
     'El encaje, los consejos, la descripción con sus beneficios y el armado del mensaje se leen en los tres idiomas. La plantilla que mandás a la empresa sigue en español.',

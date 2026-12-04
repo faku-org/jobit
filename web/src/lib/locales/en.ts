@@ -906,6 +906,13 @@ export const en: Partial<Messages> = {
   'changelog.agent.lead':
     'The same JobIt search inside Claude, Cursor or VS Code: over MCP and without an account.',
 
+  'changelog.v0380.title': 'Services, in three languages too',
+  'changelog.v0380.summary':
+    'The list, the filters, each service sheet, its ratings and the publishing form read in Spanish, English or Portuguese. Prices and dates are formatted in the chosen language.',
+  'changelog.v0380.note':
+    'The labels of a service —work mode, response time, price unit, weekdays— come from the dictionary; what a service says does not change.',
+  'changelog.v0380.check':
+    'Open Services and look at the filters; then pick English in Preferences and come back.',
   'changelog.v0340.title': 'The offer sheet and the message too',
   'changelog.v0340.summary':
     'The fit, the tips, the description with its perks and the message composer read in all three languages. The template you send to the company stays in Spanish.',
