@@ -1,3 +1,4 @@
+import type { MessageKey } from './i18n.ts'
 import type { Profile } from './profile.ts'
 import {
   LINK_KIND_LABEL,
@@ -122,6 +123,14 @@ export const LANGUAGE_LEVEL_LABEL: Record<LanguageLevel, string> = {
   intermediate: 'Intermedio',
   advanced: 'Avanzado',
   native: 'Nativo',
+}
+
+/** La clave de cada nivel en el diccionario: la etiqueta de arriba es el respaldo. */
+export const LANGUAGE_LEVEL_KEY: Record<LanguageLevel, MessageKey> = {
+  basic: 'language.level.basic',
+  intermediate: 'language.level.intermediate',
+  advanced: 'language.level.advanced',
+  native: 'language.level.native',
 }
 
 /** Idiomas que se ofrecen para elegir; el resto se escribe a mano. */

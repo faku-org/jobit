@@ -1,3 +1,5 @@
+import type { MessageKey } from './i18n.ts'
+
 /**
  * Links del CV: redes conocidas, cada una con su dominio y, cuando tiene un
  * perfil por usuario, la plantilla para armar el link desde un nombre de usuario
@@ -37,6 +39,15 @@ export const LINK_KINDS: LinkKind[] = [
   'portfolio',
   'other',
 ]
+
+/**
+ * Las etiquetas que son palabras y no marcas: van por el diccionario. Las marcas
+ * (LinkedIn, GitHub, …) no se traducen y siguen en `LINK_KIND_LABEL`.
+ */
+export const LINK_KIND_KEY: Partial<Record<LinkKind, MessageKey>> = {
+  portfolio: 'links.kind.portfolio',
+  other: 'links.kind.other',
+}
 
 export const LINK_KIND_LABEL: Record<LinkKind, string> = {
   linkedin: 'LinkedIn',

@@ -1,5 +1,7 @@
 import { Check, EyeOff, Star } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useT } from '../../hooks/useLocale.ts'
+import type { MessageKey } from '../../lib/i18n.ts'
 import type { Facet, Stance, StanceLists } from '../../lib/types.ts'
 import { nextStance, setStance, stanceOf } from '../../lib/types.ts'
 
@@ -102,10 +104,10 @@ const STANCE_STYLE: Record<Stance, string> = {
     'bg-onpanel-wash text-onpanel/75 hover:bg-onpanel/20 hover:text-onpanel',
 }
 
-const STANCE_HINT: Record<Stance, string> = {
-  wanted: 'Lo querés: tocá para ocultarlo',
-  hidden: 'Está oculto: tocá para volver a verlo',
-  neutral: 'Tocá para priorizarlo',
+const STANCE_HINT: Record<Stance, MessageKey> = {
+  wanted: 'stance.wanted',
+  hidden: 'stance.hidden',
+  neutral: 'stance.neutral',
 }
 
 /**
@@ -134,6 +136,7 @@ export function StanceChips({
   detected?: Facet[]
   detectedTitle?: string
 }) {
+  const t = useT()
   const sorted = detected !== undefined && detected.length > 0 && detectedTitle
   const rest = sorted
     ? facets.filter((facet) => !detected.some((d) => d.value === facet.value))
@@ -147,7 +150,7 @@ export function StanceChips({
           <button
             key={facet.value}
             className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium transition-colors sm:min-h-0 sm:px-2.5 sm:py-1 sm:text-xs ${STANCE_STYLE[stance]}`}
-            title={STANCE_HINT[stance]}
+            title={t(STANCE_HINT[stance])}
             type="button"
             onClick={() =>
               onChange(setStance(lists, facet.value, nextStance(stance)))
@@ -185,7 +188,7 @@ export function StanceChips({
           </p>
           {chips(detected)}
           <p className="mt-2.5 text-[0.6875rem] font-medium text-onpanel-faint">
-            Los demás
+            {t('stance.others')}
           </p>
           {chips(rest)}
         </>

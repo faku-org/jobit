@@ -96,6 +96,18 @@ y edición de empresas y ofertas, `/api/admin/usage` con el uso agregado y
 | `POST /api/stats`       | Resumen anónimo de uso.             |
 | `POST /api/events`      | Lote de hasta 20 eventos anónimos.  |
 
+### Test de autoconocimiento
+
+| Ruta                         | Descripción                                                                |
+| ---------------------------- | -------------------------------------------------------------------------- |
+| `GET /api/selftest/duration` | Mediana de minutos que tarda el test, últimos 90 días. Público y cacheado. |
+
+Respuesta: `{ "medianMinutes": 12, "n": 41 }`. `medianMinutes` es `null` hasta
+que hay **20 o más** respuestas en la ventana; `n` cuenta las respuestas que
+entraron. Sale de las filas `test_done` de `events.jsonl` (ver
+[`autoconocimiento.md`](autoconocimiento.md)): solo el día y los minutos, nunca
+quién. El caché es el de `api/src/cache.ts` (una hora).
+
 ## Límites de peticiones
 
 Por dirección y en memoria (`api/src/limit.ts`):

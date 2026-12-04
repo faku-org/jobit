@@ -1,3 +1,5 @@
+import type { MessageKey } from './i18n.ts'
+
 /**
  * El nivel educativo, solo: el tipo, el orden y cómo se escribe cada uno.
  *
@@ -44,4 +46,15 @@ export const EDUCATION_RANK: Record<EducationLevel, number> = {
   technical: 4,
   university: 5,
   postgrad: 6,
+}
+
+/** La clave de cada nivel educativo en el diccionario; el dato guardado no cambia. */
+export const EDUCATION_KEY: Record<EducationLevel, MessageKey> = {
+  none: 'onboarding.education.none',
+  primary: 'onboarding.education.primary',
+  secondary_basic: 'onboarding.education.secondaryBasic',
+  secondary: 'onboarding.education.secondary',
+  technical: 'onboarding.education.technical',
+  university: 'onboarding.education.university',
+  postgrad: 'onboarding.education.postgrad',
 }

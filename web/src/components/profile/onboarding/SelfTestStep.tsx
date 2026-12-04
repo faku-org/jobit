@@ -1,5 +1,8 @@
 import { Check, ClipboardCheck } from 'lucide-react'
-import { isComplete, readTest } from '../../../lib/selfTest.ts'
+import { useT } from '../../../hooks/useLocale.ts'
+import { useTestDuration } from '../../../hooks/useTestDuration.ts'
+import { ITEM_COUNT, isComplete, readTest } from '../../../lib/selfTest.ts'
+import { testTimeText } from '../../../lib/selfTestTime.ts'
 
 interface SelfTestStepProps {
   /** Guarda el onboarding y abre el test. */
@@ -13,14 +16,15 @@ interface SelfTestStepProps {
  * test ya se hizo en este navegador, lo dice en vez de volver a ofrecerlo.
  */
 export function SelfTestStep({ onTakeTest, onLater }: SelfTestStepProps) {
+  const t = useT()
+  const duration = useTestDuration()
   const done = isComplete(readTest().answers)
 
   if (done) {
     return (
       <p className="flex gap-2.5 rounded-xl bg-onpanel-wash px-3 py-3 text-sm leading-relaxed text-onpanel/80">
         <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-sky" />
-        Ya hiciste el test de autoconocimiento. Sus resultados ya ordenan tus
-        recomendaciones.
+        {t('onboarding.test.done')}
       </p>
     )
   }
@@ -32,8 +36,10 @@ export function SelfTestStep({ onTakeTest, onLater }: SelfTestStepProps) {
           aria-hidden
           className="mt-0.5 size-4 shrink-0 text-sky"
         />
-        Son 50 frases, unos 10 minutos, sobre cómo trabajás. Con las respuestas
-        ajustamos tus recomendaciones.
+        {t('onboarding.test.body', {
+          count: ITEM_COUNT,
+          time: testTimeText(duration, t),
+        })}
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <button
@@ -41,14 +47,14 @@ export function SelfTestStep({ onTakeTest, onLater }: SelfTestStepProps) {
           type="button"
           onClick={onTakeTest}
         >
-          Hacerlo ahora
+          {t('onboarding.test.now')}
         </button>
         <button
           className="rounded-xl px-3 py-2 text-sm font-medium text-onpanel/70 transition-colors hover:bg-onpanel-wash hover:text-onpanel"
           type="button"
           onClick={onLater}
         >
-          Más tarde
+          {t('onboarding.test.later')}
         </button>
       </div>
     </div>

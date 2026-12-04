@@ -1,5 +1,7 @@
 import { Check, Copy, ExternalLink, Plug } from 'lucide-react'
 import { useState } from 'react'
+import { useT } from '../../hooks/useLocale.ts'
+import type { MessageKey } from '../../lib/i18n.ts'
 import {
   CLAUDE_CONNECTORS_URL,
   MCP_SERVER_NAME,
@@ -16,11 +18,11 @@ import { accountQuietClass } from './controls.ts'
  * botones de un clic la cargan en cada cliente y la configuración manual queda
  * para quien prefiera copiar el JSON o correrlo en su máquina.
  */
-const TOOLS: { name: string; description: string }[] = [
-  { name: 'search_jobs', description: 'Buscar ofertas filtradas y paginadas.' },
-  { name: 'get_job', description: 'Una oferta completa, con su descripción.' },
-  { name: 'market_overview', description: 'El tablero resumido.' },
-  { name: 'list_filters', description: 'Rubros, departamentos y fuentes.' },
+const TOOLS: { name: string; key: MessageKey }[] = [
+  { name: 'search_jobs', key: 'mcp.tool.search' },
+  { name: 'get_job', key: 'mcp.tool.job' },
+  { name: 'market_overview', key: 'mcp.tool.market' },
+  { name: 'list_filters', key: 'mcp.tool.filters' },
 ]
 
 /** Un botón de copiar que muestra "Copiado" un par de segundos. */
@@ -49,13 +51,14 @@ const chipClass =
 function ConfigBlock({
   hint,
   config,
-  copyLabel = 'Copiar la configuración',
+  copyLabel,
 }: {
   hint: string
   config: string
   copyLabel?: string
 }) {
   const { copied, copy } = useCopy()
+  const t = useT()
 
   return (
     <div>
@@ -67,7 +70,7 @@ function ConfigBlock({
           {config}
         </pre>
         <button
-          aria-label={copyLabel}
+          aria-label={copyLabel ?? t('mcp.copyConfig')}
           className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-lg border border-onpanel/20 bg-panel/80 px-2 py-1 text-[0.625rem] font-medium text-onpanel/80 transition-colors hover:border-sky hover:text-onpanel"
           type="button"
           onClick={() => copy(config)}
@@ -77,7 +80,7 @@ function ConfigBlock({
           ) : (
             <Copy aria-hidden className="size-3" />
           )}
-          {copied ? 'Copiado' : 'Copiar'}
+          {copied ? t('mcp.copied') : t('mcp.copy')}
         </button>
       </div>
     </div>
@@ -85,6 +88,7 @@ function ConfigBlock({
 }
 
 export function McpSection() {
+  const t = useT()
   const origin = window.location.origin
   const hostedUrl = mcpUrl(origin)
   const urlCopy = useCopy()
@@ -114,25 +118,22 @@ export function McpSection() {
       <div className="flex gap-2.5 rounded-xl bg-onpanel-wash px-3 py-2.5">
         <Plug aria-hidden className="mt-0.5 size-4 shrink-0 text-sky" />
         <p className="text-[0.6875rem] leading-relaxed text-onpanel/75">
-          Conectá tu agente a JobIt por{' '}
-          <strong className="font-medium text-onpanel">MCP</strong> para que
-          busque ofertas, vea una ficha entera o pida el resumen del mercado sin
-          abrir el buscador.
+          {t('mcp.intro')}
         </p>
       </div>
 
       <div>
         <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
-          Conectar en un clic
+          {t('mcp.oneClick')}
         </p>
         <div className="mt-2 flex flex-wrap gap-2">
           <a className={chipClass} href={cursorInstallUrl(origin)}>
             <ExternalLink aria-hidden className="size-3" />
-            Agregar a Cursor
+            {t('mcp.addTo', { client: 'Cursor' })}
           </a>
           <a className={chipClass} href={vscodeInstallUrl(origin)}>
             <ExternalLink aria-hidden className="size-3" />
-            Agregar a VS Code
+            {t('mcp.addTo', { client: 'VS Code' })}
           </a>
           <a
             className={chipClass}
@@ -158,51 +159,43 @@ export function McpSection() {
             ) : (
               <Copy aria-hidden className="size-3" />
             )}
-            {urlCopy.copied ? 'Copiado' : 'Copiar URL'}
+            {urlCopy.copied ? t('mcp.copied') : t('mcp.copyUrl')}
           </button>
         </div>
         <p className="mt-2 text-[0.6875rem] leading-relaxed text-onpanel/70">
-          Claude no tiene enlace de instalación: al tocar «Claude» se copia la
-          URL y se abre Configuración de conectores. Ahí, «Agregar conector
-          personalizado» y pegala.
+          {t('mcp.claudeNote')}
         </p>
         <ConfigBlock
-          hint="Para Claude Code, un comando en la terminal."
+          hint={t('mcp.claudeCode')}
           config={claudeCodeCommand(origin)}
-          copyLabel="Copiar el comando"
+          copyLabel={t('mcp.copyCommand')}
         />
       </div>
 
       <details>
         <summary className="cursor-pointer text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase transition-colors hover:text-onpanel">
-          Configuración manual
+          {t('mcp.manual')}
         </summary>
         <div className="mt-2 flex flex-col gap-4">
           <div>
             <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
-              Conectar por URL
+              {t('mcp.byUrl')}
             </p>
-            <ConfigBlock
-              hint="Pegá esto en la configuración de servidores MCP de tu cliente (Claude, Cursor, …) y reinicialo. No hace falta clonar nada."
-              config={hosted}
-            />
+            <ConfigBlock hint={t('mcp.byUrlHint')} config={hosted} />
           </div>
 
           <details>
             <summary className="cursor-pointer text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase transition-colors hover:text-onpanel">
-              Correrlo en tu máquina
+              {t('mcp.local')}
             </summary>
-            <ConfigBlock
-              hint="Para quien prefiera el servidor local por stdio. Requiere Bun y el repo clonado; ajustá la ruta. Apunta a esta misma API."
-              config={local}
-            />
+            <ConfigBlock hint={t('mcp.localHint')} config={local} />
           </details>
         </div>
       </details>
 
       <div>
         <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
-          Qué puede hacer
+          {t('mcp.tools')}
         </p>
         <dl className="mt-2 divide-y divide-onpanel/10 overflow-hidden rounded-xl border border-onpanel/10">
           {TOOLS.map((tool) => (
@@ -214,14 +207,13 @@ export function McpSection() {
                 {tool.name}
               </dt>
               <dd className="min-w-0 text-right text-[0.6875rem] text-onpanel/70">
-                {tool.description}
+                {t(tool.key)}
               </dd>
             </div>
           ))}
         </dl>
         <p className="mt-2 text-[0.6875rem] leading-relaxed text-onpanel-faint">
-          Son de solo lectura: el agente no escribe nada ni toca lo guardado en
-          este navegador.
+          {t('mcp.readOnly')}
         </p>
       </div>
 
@@ -231,7 +223,7 @@ export function McpSection() {
         rel="noopener noreferrer"
         target="_blank"
       >
-        Ver el servidor MCP en GitHub
+        {t('mcp.github')}
       </a>
     </>
   )

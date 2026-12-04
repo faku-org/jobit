@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { useT } from '../../../hooks/useLocale.ts'
 import { DEPARTMENT_NAMES, type Resume } from '../../../lib/resume.ts'
 import { LanguagesField } from '../LanguagesField.tsx'
 import {
@@ -20,14 +21,15 @@ interface PerfilStepProps {
  */
 export function PerfilStep({ resume, onChange }: PerfilStepProps) {
   const id = useId()
+  const t = useT()
   const set = (patch: Partial<Resume>) => onChange({ ...resume, ...patch })
 
   return (
     <div className="space-y-5">
       <PanelField
-        hint="Cómo te firmás en una postulación. Podés dejarlo vacío."
+        hint={t('onboarding.perfil.nameHint')}
         htmlFor={`${id}-name`}
-        label="Tu nombre"
+        label={t('onboarding.perfil.name')}
       >
         <input
           autoComplete="name"
@@ -40,7 +42,7 @@ export function PerfilStep({ resume, onChange }: PerfilStepProps) {
         />
       </PanelField>
 
-      <PanelGroup title="Departamento">
+      <PanelGroup title={t('onboarding.perfil.department')}>
         {DEPARTMENT_NAMES.map((name) => (
           <PanelChip
             key={name}
@@ -55,9 +57,9 @@ export function PerfilStep({ resume, onChange }: PerfilStepProps) {
       </PanelGroup>
 
       <PanelField
-        hint="Barrio o ciudad. No pongas tu dirección."
+        hint={t('onboarding.perfil.cityHint')}
         htmlFor={`${id}-city`}
-        label="Ciudad o barrio"
+        label={t('onboarding.perfil.city')}
       >
         <input
           autoComplete="off"
@@ -71,16 +73,16 @@ export function PerfilStep({ resume, onChange }: PerfilStepProps) {
       </PanelField>
 
       <PanelField
-        hint="Con esto el tablero filtra por título."
+        hint={t('onboarding.perfil.roleHint')}
         htmlFor={`${id}-role`}
-        label="Puesto que buscás"
+        label={t('onboarding.perfil.role')}
       >
         <input
           autoComplete="off"
           className={panelInputClass}
           id={`${id}-role`}
           maxLength={80}
-          placeholder="Cajero, desarrolladora, chofer…"
+          placeholder={t('onboarding.perfil.rolePlaceholder')}
           type="text"
           value={resume.role}
           onChange={(event) => set({ role: event.target.value })}
@@ -89,7 +91,7 @@ export function PerfilStep({ resume, onChange }: PerfilStepProps) {
 
       <div>
         <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
-          Idiomas
+          {t('onboarding.perfil.languages')}
         </p>
         <div className="mt-2">
           <LanguagesField

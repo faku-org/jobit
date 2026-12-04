@@ -1,7 +1,10 @@
 import { ExternalLink, Plus, X } from 'lucide-react'
 import { type ClipboardEvent, type FormEvent, useState } from 'react'
+import { useT } from '../../hooks/useLocale.ts'
 import {
   type LinkKind,
+  LINK_KIND_KEY,
+  LINK_KIND_LABEL,
   MAX_USERNAME_CHARS,
   detectNetwork,
   hasUsername,
@@ -11,11 +14,7 @@ import {
   usernameFromUrl,
   usernamePrefix,
 } from '../../lib/links.ts'
-import {
-  LINK_KIND_LABEL,
-  MAX_LINKS,
-  type ResumeLink,
-} from '../../lib/resume.ts'
+import { MAX_LINKS, type ResumeLink } from '../../lib/resume.ts'
 import {
   PanelChip,
   panelButtonClass,
@@ -59,6 +58,12 @@ export function LinksField({ value, onChange }: LinksFieldProps) {
   const [more, setMore] = useState(false)
   const [error, setError] = useState('')
   const full = value.length >= MAX_LINKS
+  const t = useT()
+  /** Marcas como LinkedIn quedan igual; "Otro" y "Portfolio o web" se traducen. */
+  const labelOf = (kind: LinkKind): string => {
+    const key = LINK_KIND_KEY[kind]
+    return key ? t(key) : LINK_KIND_LABEL[kind]
+  }
 
   /* Con usuario sólo cuando la red tiene perfil y lo escrito no parece un
    * link; si no, el campo es de URL completa. */
@@ -95,17 +100,13 @@ export function LinksField({ value, onChange }: LinksFieldProps) {
       url = urlFromUsername(userKind, raw)
       network = userKind
       if (url === null) {
-        setError(
-          'Ese usuario no es válido. Usá letras, números, punto, guion o guion bajo.',
-        )
+        setError(t('links.error.username'))
         return
       }
     } else {
       const clean = normalizeLinkUrl(raw)
       if (clean === '') {
-        setError(
-          'Ese link no parece una dirección web. Ejemplo: github.com/tu-usuario',
-        )
+        setError(t('links.error.url'))
         return
       }
       url = clean
@@ -114,7 +115,7 @@ export function LinksField({ value, onChange }: LinksFieldProps) {
     }
 
     if (value.some((entry) => entry.url === url)) {
-      setError('Ese link ya está cargado.')
+      setError(t('links.error.duplicate'))
       return
     }
     onChange([...value, { kind: network ?? 'other', url }])
@@ -138,7 +139,7 @@ export function LinksField({ value, onChange }: LinksFieldProps) {
               >
                 <div className="min-w-0 flex-1">
                   <p className="text-[0.625rem] font-semibold tracking-wide text-onpanel-muted uppercase">
-                    {LINK_KIND_LABEL[entry.kind]}
+                    {labelOf(entry.kind)}
                   </p>
                   <a
                     className="flex min-h-8 items-center gap-1 truncate text-xs text-onpanel underline underline-offset-2"
@@ -153,7 +154,10 @@ export function LinksField({ value, onChange }: LinksFieldProps) {
                   </a>
                 </div>
                 <button
-                  aria-label={`Quitar ${LINK_KIND_LABEL[entry.kind]} ${user ?? entry.url}`}
+                  aria-label={t('links.remove', {
+                    label: labelOf(entry.kind),
+                    link: user ?? entry.url,
+                  })}
                   className={panelRemoveClass}
                   type="button"
                   onClick={() =>
@@ -170,27 +174,31 @@ export function LinksField({ value, onChange }: LinksFieldProps) {
 
       {full ? (
         <p className="text-[0.6875rem] text-onpanel-faint">
-          Ya cargaste {MAX_LINKS} links, que es el máximo.
+          {t('links.full', { max: MAX_LINKS })}
         </p>
       ) : (
         <form className="space-y-2" onSubmit={submit}>
-          <div aria-label="Red" className="flex flex-wrap gap-1.5" role="group">
+          <div
+            aria-label={t('links.network')}
+            className="flex flex-wrap gap-1.5"
+            role="group"
+          >
             {MAIN_KINDS.map((option) => (
               <PanelChip
                 key={option}
                 active={kind === option}
                 onClick={() => choose(option)}
               >
-                {LINK_KIND_LABEL[option]}
+                {labelOf(option)}
               </PanelChip>
             ))}
             <PanelChip active={moreOpen} onClick={() => setMore(!moreOpen)}>
-              Más
+              {t('links.more')}
             </PanelChip>
           </div>
           {moreOpen ? (
             <div
-              aria-label="Más redes"
+              aria-label={t('links.moreNetworks')}
               className="flex flex-wrap gap-1.5"
               role="group"
             >
@@ -200,7 +208,7 @@ export function LinksField({ value, onChange }: LinksFieldProps) {
                   active={kind === option}
                   onClick={() => choose(option)}
                 >
-                  {LINK_KIND_LABEL[option]}
+                  {labelOf(option)}
                 </PanelChip>
               ))}
             </div>
@@ -215,14 +223,18 @@ export function LinksField({ value, onChange }: LinksFieldProps) {
               <input
                 aria-describedby={error ? 'link-error' : undefined}
                 aria-invalid={error !== ''}
-                aria-label={userKind !== null ? 'Usuario' : 'Link'}
+                aria-label={
+                  userKind !== null ? t('links.user') : t('links.link')
+                }
                 autoCapitalize="none"
                 autoComplete="off"
                 className={`${panelInputClass} min-w-0 flex-1 ${prefix !== '' ? 'rounded-l-none border-l-0' : ''}`}
                 inputMode={userKind !== null ? 'text' : 'url'}
                 maxLength={userKind !== null ? MAX_USERNAME_CHARS + 1 : 200}
                 placeholder={
-                  userKind !== null ? 'tu-usuario' : 'Pegá el link completo'
+                  userKind !== null
+                    ? t('links.usernamePlaceholder')
+                    : t('links.linkPlaceholder')
                 }
                 spellCheck={false}
                 type="text"
@@ -239,7 +251,7 @@ export function LinksField({ value, onChange }: LinksFieldProps) {
             </div>
             <button className={panelButtonClass} type="submit">
               <Plus aria-hidden className="size-3.5" />
-              Agregar
+              {t('links.add')}
             </button>
           </div>
           {error ? (
