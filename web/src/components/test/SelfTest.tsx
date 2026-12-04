@@ -9,7 +9,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useT } from '../../hooks/useLocale.ts'
+import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { useTestDuration } from '../../hooks/useTestDuration.ts'
 import { badgeModel } from '../../lib/badge.ts'
 import { testDoneEvent } from '../../lib/events.ts'
@@ -25,8 +25,8 @@ import {
   answeredCount,
   clearTest,
   firstOpenPage,
-  levelPhrase,
   pageItems,
+  phraseText,
   readTest,
   scoreTest,
   standouts,
@@ -66,16 +66,15 @@ const linkButton =
 
 /** El aviso que va antes de empezar y de nuevo en el resultado. */
 function Notice() {
+  const t = useT()
   return (
     <div className="flex gap-2.5 rounded-xl bg-mist px-3.5 py-3">
       <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-brand" />
       <p className="text-xs leading-relaxed text-soft">
         <strong className="font-semibold text-ink">
-          No es un psicotécnico ni un diagnóstico.
+          {t('selftest.notice.strong')}
         </strong>{' '}
-        Es una guía para conocerte mejor y pensar qué tipo de trabajo te queda
-        cómodo. Ninguna empresa lo ve ni lo pide, y no reemplaza la opinión de
-        una persona profesional.
+        {t('selftest.notice.body')}
       </p>
     </div>
   )
@@ -210,7 +209,7 @@ export function SelfTest({
       <div className="mt-6 space-y-4">
         <button className={linkButton} type="button" onClick={onBack}>
           <ArrowLeft aria-hidden className="size-3.5" />
-          Volver a las ofertas
+          {t('page.back')}
         </button>
 
         <Card>
@@ -220,7 +219,7 @@ export function SelfTest({
             </span>
             <div>
               <h1 ref={heading} className={titleClass} tabIndex={-1}>
-                Test de autoconocimiento laboral
+                {t('selftest.entry.title')}
               </h1>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">
                 {t('selftest.intro.lead', {
@@ -234,21 +233,23 @@ export function SelfTest({
           <div className="mt-4 space-y-4">
             <Notice />
             <p className="text-xs leading-relaxed text-muted">
-              Tus respuestas se guardan{' '}
-              <strong>solo en este dispositivo</strong>, para que puedas pausar
-              y seguir otro día. No se suben a ningún servidor, y si borrás los
-              datos del navegador se van con ellos.
+              {t('selftest.intro.saved.before')}{' '}
+              <strong>{t('selftest.intro.saved.strong')}</strong>
+              {t('selftest.intro.saved.after')}
             </p>
 
             <div className="flex flex-wrap items-center gap-2">
               <button className={primaryButton} type="button" onClick={start}>
-                {resuming ? 'Seguir donde dejé' : 'Empezar'}
+                {resuming ? t('selftest.resume') : t('selftest.start')}
                 <ArrowRight aria-hidden className="size-4" />
               </button>
               {resuming ? (
                 <>
                   <span className="text-xs text-muted tabular-nums">
-                    {answered} de {ITEM_COUNT} respondidas
+                    {t('selftest.answered', {
+                      n: answered,
+                      total: ITEM_COUNT,
+                    })}
                   </span>
                   <button
                     className={linkButton}
@@ -256,7 +257,7 @@ export function SelfTest({
                     onClick={restart}
                   >
                     <RotateCcw aria-hidden className="size-3.5" />
-                    Empezar de cero
+                    {t('selftest.restart')}
                   </button>
                 </>
               ) : null}
@@ -275,19 +276,21 @@ export function SelfTest({
       <div className="mt-6 space-y-4">
         <Card>
           <h1 ref={heading} className={titleClass} tabIndex={-1}>
-            Parte {page + 1} de {PAGE_COUNT}
+            {t('selftest.part', { n: page + 1, total: PAGE_COUNT })}
           </h1>
           <p className="mt-1 text-xs text-muted">
-            Contestá qué tanto te describe cada frase, pensando en cómo sos en
-            general y no en un día puntual. No hay respuestas correctas.
+            {t('selftest.questions.hint')}
           </p>
 
           <div
-            aria-label="Avance del test"
+            aria-label={t('selftest.progress')}
             aria-valuemax={ITEM_COUNT}
             aria-valuemin={0}
             aria-valuenow={answered}
-            aria-valuetext={`${answered} de ${ITEM_COUNT} respondidas`}
+            aria-valuetext={t('selftest.answered', {
+              n: answered,
+              total: ITEM_COUNT,
+            })}
             className="mt-3 h-1.5 overflow-hidden rounded-full bg-mist"
             role="progressbar"
           >
@@ -297,7 +300,7 @@ export function SelfTest({
             />
           </div>
           <p className="mt-1.5 text-[0.6875rem] text-muted tabular-nums">
-            {answered} de {ITEM_COUNT} respondidas
+            {t('selftest.answered', { n: answered, total: ITEM_COUNT })}
           </p>
         </Card>
 
@@ -313,7 +316,11 @@ export function SelfTest({
               }`}
             >
               <legend className="sr-only">
-                Frase {firstIndex + index + 1} de {ITEM_COUNT}: {entry.text}
+                {t('selftest.itemOf', {
+                  n: firstIndex + index + 1,
+                  total: ITEM_COUNT,
+                  text: t(entry.key),
+                })}
               </legend>
               <p
                 aria-hidden
@@ -322,7 +329,7 @@ export function SelfTest({
                 <span className="mr-1.5 text-xs text-muted tabular-nums">
                   {firstIndex + index + 1}.
                 </span>
-                {entry.text}
+                {t(entry.key)}
               </p>
 
               <div className="mt-3 grid grid-cols-5 gap-1.5">
@@ -349,7 +356,7 @@ export function SelfTest({
                         {option.value}
                       </span>
                       <span className="text-[0.625rem] leading-tight sm:text-[0.6875rem]">
-                        {option.label}
+                        {t(option.key)}
                       </span>
                     </label>
                   )
@@ -358,7 +365,7 @@ export function SelfTest({
 
               {isMissing ? (
                 <p className="mt-2 text-xs font-medium text-red-600 dark:text-red-400">
-                  Esta falta contestar.
+                  {t('selftest.missing.one')}
                 </p>
               ) : null}
             </fieldset>
@@ -368,8 +375,9 @@ export function SelfTest({
         <div aria-live="polite" className="px-1">
           {attempted && missing.length > 0 ? (
             <p className="text-xs leading-relaxed text-ink">
-              Todavía falta{missing.length === 1 ? '' : 'n'} {missing.length}{' '}
-              por contestar en esta parte:{' '}
+              {missing.length === 1
+                ? t('selftest.missing.prefixOne', { n: missing.length })
+                : t('selftest.missing.prefixOther', { n: missing.length })}{' '}
               {missing.map((entry, position) => {
                 const number = firstIndex + items.indexOf(entry) + 1
                 return (
@@ -380,7 +388,7 @@ export function SelfTest({
                       type="button"
                       onClick={() => focusItem(entry.id)}
                     >
-                      la {number}
+                      {t('selftest.missing.item', { n: number })}
                     </button>
                   </span>
                 )
@@ -399,21 +407,23 @@ export function SelfTest({
                 onClick={previous}
               >
                 <ArrowLeft aria-hidden className="size-4" />
-                Anterior
+                {t('selftest.previous')}
               </button>
             ) : null}
             <button className={secondaryButton} type="button" onClick={onBack}>
               <Pause aria-hidden className="size-4" />
-              Pausar y seguir después
+              {t('selftest.pause')}
             </button>
           </div>
           <button className={primaryButton} type="button" onClick={next}>
-            {page < PAGE_COUNT - 1 ? 'Siguiente' : 'Ver mi resultado'}
+            {page < PAGE_COUNT - 1
+              ? t('selftest.next')
+              : t('selftest.seeResult')}
             <ArrowRight aria-hidden className="size-4" />
           </button>
         </div>
         <p className="px-1 text-[0.6875rem] text-muted">
-          Al pausar, lo que contestaste queda guardado en este dispositivo.
+          {t('selftest.pauseHint')}
         </p>
       </div>
     )
@@ -461,48 +471,47 @@ function Result({
   onCancelErase: () => void
   onConfirmErase: () => void
 }) {
+  const t = useT()
+  const locale = useLocale()
   const labelOf = (slug: string): string =>
     categories.find((facet) => facet.value === slug)?.label ?? slug
   const rubros = suggestRubros(scores)
   const top = standouts(scores)
-  const badge = badgeModel(scores)
+  const badge = badgeModel(scores, locale)
   const eraseButton = useRef<HTMLButtonElement>(null)
 
   return (
     <div className="mt-6 space-y-4">
       <button className={linkButton} type="button" onClick={onBack}>
         <ArrowLeft aria-hidden className="size-3.5" />
-        Volver a las ofertas
+        {t('page.back')}
       </button>
 
       <Card>
         <h1 ref={headingRef} className={titleClass} tabIndex={-1}>
-          Tu resultado
+          {t('selftest.result.title')}
         </h1>
         <p className="mt-1.5 text-sm leading-relaxed text-muted">
-          Cinco rasgos, cada uno de 0 a 100 sobre la escala del propio test. No
-          hay uno mejor que otro: cada punto del medio o de los extremos le
-          queda cómodo a trabajos distintos.
+          {t('selftest.result.lead')}
         </p>
         <div className="mt-4">
           <Notice />
         </div>
       </Card>
 
-      <Card label="Tu perfil en un gráfico">
+      <Card label={t('selftest.chart.card')}>
         <h2 className="text-sm font-semibold tracking-tight text-ink">
-          Tu perfil de un vistazo
+          {t('selftest.chart.title')}
         </h2>
         <p className="mt-0.5 text-xs leading-relaxed text-muted">
-          Cuanto más lejos del centro, más cerca del extremo que nombra el
-          rasgo. No hay una forma mejor que otra.
+          {t('selftest.chart.hint')}
         </p>
         <div className="mt-3">
           <Radar scores={scores} />
         </div>
       </Card>
 
-      <Card label="Los cinco rasgos">
+      <Card label={t('selftest.traits.card')}>
         <ul className="space-y-5">
           {TRAITS.map((trait) => {
             const score = scores.find((entry) => entry.key === trait.key)
@@ -512,10 +521,10 @@ function Result({
               <li key={trait.key}>
                 <div className="flex items-baseline justify-between gap-3">
                   <h2 className="text-sm font-semibold text-ink">
-                    {trait.label}
+                    {t(trait.label)}
                     {highlighted ? (
                       <span className="ml-2 rounded-full bg-mist px-2 py-0.5 text-[0.625rem] font-medium text-soft">
-                        Se nota más
+                        {t('selftest.traits.highlight')}
                       </span>
                     ) : null}
                   </h2>
@@ -525,7 +534,11 @@ function Result({
                 </div>
 
                 <div
-                  aria-label={`${trait.label}: ${score.percent} de 100. ${levelPhrase(score)}`}
+                  aria-label={t('selftest.traitAria', {
+                    trait: t(trait.label),
+                    percent: score.percent,
+                    phrase: phraseText(score, t),
+                  })}
                   aria-valuemax={100}
                   aria-valuemin={0}
                   aria-valuenow={score.percent}
@@ -538,15 +551,15 @@ function Result({
                   />
                 </div>
                 <div className="mt-1 flex justify-between text-[0.6875rem] text-muted">
-                  <span>{trait.low}</span>
-                  <span>{trait.high}</span>
+                  <span>{t(trait.low)}</span>
+                  <span>{t(trait.high)}</span>
                 </div>
 
                 <p className="mt-2 text-xs font-semibold text-ink">
-                  {levelPhrase(score)}
+                  {phraseText(score, t)}
                 </p>
                 <p className="mt-0.5 text-sm leading-relaxed text-soft">
-                  {READING[trait.key][score.level]}
+                  {t(READING[trait.key][score.level])}
                 </p>
               </li>
             )
@@ -554,13 +567,12 @@ function Result({
         </ul>
       </Card>
 
-      <Card label="Rubros sugeridos">
+      <Card label={t('selftest.rubros.card')}>
         <h2 className="text-sm font-semibold tracking-tight text-ink">
-          Rubros que suelen encajar con este perfil
+          {t('selftest.rubros.title')}
         </h2>
         <p className="mt-0.5 text-xs leading-relaxed text-muted">
-          Son orientaciones de sentido común, no una lista de lo que podés o no
-          podés hacer. Tocá uno para ver sus ofertas.
+          {t('selftest.rubros.hint')}
         </p>
         {rubros.length > 0 ? (
           <div className="mt-3 flex flex-wrap gap-2">
@@ -578,21 +590,18 @@ function Result({
           </div>
         ) : (
           <p className="mt-3 rounded-xl border border-dashed border-sky/60 px-3.5 py-3 text-xs leading-relaxed text-muted">
-            Tu perfil queda parejo y ningún rubro se despega de los demás. Mirá
-            todas las ofertas y elegí por lo que más te interese.
+            {t('selftest.rubros.empty')}
           </p>
         )}
       </Card>
 
       {badge ? (
-        <Card label="Tu badge">
+        <Card label={t('selftest.badge.card')}>
           <h2 className="text-sm font-semibold tracking-tight text-ink">
-            Tu badge
+            {t('selftest.badge.card')}
           </h2>
           <p className="mt-0.5 text-xs leading-relaxed text-muted">
-            Una imagen con tu rasgo más marcado, para guardarla o mandarla. Se
-            arma en tu navegador: no se sube a ningún lado y JobIt no se entera.
-            Lo que muestra lo ve quien la reciba, así que compartila si querés.
+            {t('selftest.badge.hint')}
           </p>
           <div className="mt-4">
             <Badge model={badge} />
@@ -602,11 +611,11 @@ function Result({
 
       <div className="flex flex-wrap items-center gap-2">
         <button className={primaryButton} type="button" onClick={onBack}>
-          Volver a las ofertas
+          {t('page.back')}
         </button>
         <button className={secondaryButton} type="button" onClick={onRestart}>
           <RotateCcw aria-hidden className="size-4" />
-          Repetir el test
+          {t('selftest.repeat')}
         </button>
         <button
           ref={eraseButton}
@@ -615,21 +624,19 @@ function Result({
           onClick={onStartErase}
         >
           <Trash2 aria-hidden className="size-4" />
-          Borrar mis respuestas
+          {t('selftest.erase')}
         </button>
       </div>
 
       <ConfirmDialog
-        confirmLabel="Sí, borrar"
+        confirmLabel={t('selftest.erase.confirm')}
         open={confirmingErase}
         returnFocusTo={eraseButton}
-        title="¿Borrar tus respuestas?"
+        title={t('selftest.erase.title')}
         onCancel={onCancelErase}
         onConfirm={onConfirmErase}
       >
-        Se borran las {ITEM_COUNT} respuestas y el resultado de este
-        dispositivo, y no se pueden recuperar: JobIt no guarda una copia. Para
-        volver a verlo tenés que hacer el test de nuevo.
+        {t('selftest.erase.body', { n: ITEM_COUNT })}
       </ConfirmDialog>
     </div>
   )

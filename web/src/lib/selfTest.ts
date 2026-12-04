@@ -3,14 +3,18 @@
  * (Big Five) medidos con el IPIP-50 de Goldberg.
  *
  * Los ítems del IPIP (International Personality Item Pool, ipip.ori.org) son de
- * dominio público: se pueden usar, traducir y adaptar sin permiso. Esta
- * traducción es propia, en español neutro y sin adjetivos con género, para que
- * la frase sirva igual a cualquiera.
+ * dominio público: se pueden usar, traducir y adaptar sin permiso. Las tres
+ * versiones son traducciones propias: la española, en neutro y sin adjetivos con
+ * género para que la frase sirva igual a cualquiera, y las de inglés y portugués
+ * desde ella, con los mismos ítems y la misma inversión. Las frases viven en el
+ * diccionario (`selftest.item.*`), así cada idioma dice lo mismo del mismo ítem.
  *
  * Todo lo de este módulo corre en el navegador. Las respuestas no tienen
  * ningún camino hacia la API: lo único que sale, si la persona tiene prendida la
  * casilla de estadísticas, es el aviso de "test completado" sin contenido.
  */
+
+import type { MessageKey } from './i18n.ts'
 
 export type TraitKey =
   | 'extroversion'
@@ -22,18 +26,20 @@ export type TraitKey =
 /** 1 a 5: qué tanto describe la frase a quien responde. */
 export type Answer = 1 | 2 | 3 | 4 | 5
 
-export const ANSWER_SCALE: { value: Answer; label: string }[] = [
-  { value: 1, label: 'Nada' },
-  { value: 2, label: 'Poco' },
-  { value: 3, label: 'Más o menos' },
-  { value: 4, label: 'Bastante' },
-  { value: 5, label: 'Del todo' },
+export const ANSWER_SCALE: { value: Answer; key: MessageKey }[] = [
+  { value: 1, key: 'selftest.answer.1' },
+  { value: 2, key: 'selftest.answer.2' },
+  { value: 3, key: 'selftest.answer.3' },
+  { value: 4, key: 'selftest.answer.4' },
+  { value: 5, key: 'selftest.answer.5' },
 ]
 
 export interface Item {
   id: string
   trait: TraitKey
-  text: string
+  /** La frase, en el diccionario (`selftest.item.<id>`): la misma escala en los
+   * tres idiomas, traducida cada frase por su cuenta. */
+  key: MessageKey
   /** Las frases invertidas puntúan al revés: estar de acuerdo baja el rasgo. */
   reversed: boolean
 }
@@ -44,101 +50,77 @@ export interface Item {
  * suman, así los cinco rasgos se leen igual: más puntos, más de lo que dice el
  * nombre.
  */
-const item = (
-  id: string,
-  trait: TraitKey,
-  text: string,
-  reversed = false,
-): Item => ({ id, trait, text, reversed })
+const item = (id: string, trait: TraitKey, reversed = false): Item => ({
+  id,
+  trait,
+  key: `selftest.item.${id}` as MessageKey,
+  reversed,
+})
 
 /**
  * El orden es el del cuestionario: un ítem de cada rasgo por vez, para que no
  * se sienta como diez preguntas seguidas sobre lo mismo.
  */
 export const ITEMS: Item[] = [
-  item('e1', 'extroversion', 'Soy el alma de la fiesta.'),
-  item('n1', 'estabilidad', 'Me estreso con facilidad.', true),
-  item('a1', 'amabilidad', 'Me preocupo poco por los demás.', true),
-  item('c1', 'responsabilidad', 'Siempre llego con todo preparado.'),
-  item('o1', 'apertura', 'Tengo un vocabulario amplio.'),
+  item('e1', 'extroversion'),
+  item('n1', 'estabilidad', true),
+  item('a1', 'amabilidad', true),
+  item('c1', 'responsabilidad'),
+  item('o1', 'apertura'),
 
-  item('e2', 'extroversion', 'No soy de hablar mucho.', true),
-  item('n2', 'estabilidad', 'Casi siempre me siento en calma.'),
-  item('a2', 'amabilidad', 'Me interesan las personas.'),
-  item(
-    'c2',
-    'responsabilidad',
-    'Dejo mis cosas tiradas por cualquier lado.',
-    true,
-  ),
-  item('o2', 'apertura', 'Me cuesta entender ideas abstractas.', true),
+  item('e2', 'extroversion', true),
+  item('n2', 'estabilidad'),
+  item('a2', 'amabilidad'),
+  item('c2', 'responsabilidad', true),
+  item('o2', 'apertura', true),
 
-  item('e3', 'extroversion', 'Me siento a gusto entre la gente.'),
-  item('n3', 'estabilidad', 'Me preocupo por las cosas.', true),
-  item('a3', 'amabilidad', 'Digo cosas que ofenden a las personas.', true),
-  item('c3', 'responsabilidad', 'Presto atención a los detalles.'),
-  item('o3', 'apertura', 'Tengo una imaginación vívida.'),
+  item('e3', 'extroversion'),
+  item('n3', 'estabilidad', true),
+  item('a3', 'amabilidad', true),
+  item('c3', 'responsabilidad'),
+  item('o3', 'apertura'),
 
-  item('e4', 'extroversion', 'Prefiero quedarme en un segundo plano.', true),
-  item('n4', 'estabilidad', 'Rara vez me siento triste.'),
-  item('a4', 'amabilidad', 'Me pongo en el lugar de los demás.'),
-  item('c4', 'responsabilidad', 'Desordeno todo lo que toco.', true),
-  item('o4', 'apertura', 'No me interesan las ideas abstractas.', true),
+  item('e4', 'extroversion', true),
+  item('n4', 'estabilidad'),
+  item('a4', 'amabilidad'),
+  item('c4', 'responsabilidad', true),
+  item('o4', 'apertura', true),
 
-  item('e5', 'extroversion', 'Suelo iniciar las conversaciones.'),
-  item('n5', 'estabilidad', 'Me inquieto con facilidad.', true),
-  item(
-    'a5',
-    'amabilidad',
-    'No me interesan los problemas de otras personas.',
-    true,
-  ),
-  item('c5', 'responsabilidad', 'Hago las tareas enseguida.'),
-  item('o5', 'apertura', 'Tengo muy buenas ideas.'),
+  item('e5', 'extroversion'),
+  item('n5', 'estabilidad', true),
+  item('a5', 'amabilidad', true),
+  item('c5', 'responsabilidad'),
+  item('o5', 'apertura'),
 
-  item('e6', 'extroversion', 'Tengo poco para decir.', true),
-  item('n6', 'estabilidad', 'Me disgusto con facilidad.', true),
-  item('a6', 'amabilidad', 'Tengo buen corazón.'),
-  item(
-    'c6',
-    'responsabilidad',
-    'Me olvido seguido de guardar las cosas en su lugar.',
-    true,
-  ),
-  item('o6', 'apertura', 'No tengo buena imaginación.', true),
+  item('e6', 'extroversion', true),
+  item('n6', 'estabilidad', true),
+  item('a6', 'amabilidad'),
+  item('c6', 'responsabilidad', true),
+  item('o6', 'apertura', true),
 
-  item(
-    'e7',
-    'extroversion',
-    'En las fiestas hablo con muchas personas distintas.',
-  ),
-  item('n7', 'estabilidad', 'Mi estado de ánimo cambia mucho.', true),
-  item('a7', 'amabilidad', 'En realidad no me interesan los demás.', true),
-  item('c7', 'responsabilidad', 'Me gusta el orden.'),
-  item('o7', 'apertura', 'Entiendo las cosas rápido.'),
+  item('e7', 'extroversion'),
+  item('n7', 'estabilidad', true),
+  item('a7', 'amabilidad', true),
+  item('c7', 'responsabilidad'),
+  item('o7', 'apertura'),
 
-  item('e8', 'extroversion', 'No me gusta llamar la atención.', true),
-  item('n8', 'estabilidad', 'Tengo cambios de humor frecuentes.', true),
-  item('a8', 'amabilidad', 'Dedico tiempo a los demás.'),
-  item('c8', 'responsabilidad', 'Esquivo mis obligaciones.', true),
-  item('o8', 'apertura', 'Uso palabras difíciles.'),
+  item('e8', 'extroversion', true),
+  item('n8', 'estabilidad', true),
+  item('a8', 'amabilidad'),
+  item('c8', 'responsabilidad', true),
+  item('o8', 'apertura'),
 
-  item('e9', 'extroversion', 'No me molesta ser el centro de atención.'),
-  item('n9', 'estabilidad', 'Me irrito con facilidad.', true),
-  item('a9', 'amabilidad', 'Percibo lo que sienten los demás.'),
-  item('c9', 'responsabilidad', 'Sigo un horario.'),
-  item('o9', 'apertura', 'Me tomo tiempo para reflexionar sobre las cosas.'),
+  item('e9', 'extroversion'),
+  item('n9', 'estabilidad', true),
+  item('a9', 'amabilidad'),
+  item('c9', 'responsabilidad'),
+  item('o9', 'apertura'),
 
-  item(
-    'e10',
-    'extroversion',
-    'Me quedo en silencio frente a personas desconocidas.',
-    true,
-  ),
-  item('n10', 'estabilidad', 'A menudo me siento triste.', true),
-  item('a10', 'amabilidad', 'Hago que la gente se sienta cómoda.'),
-  item('c10', 'responsabilidad', 'Soy exigente con mi trabajo.'),
-  item('o10', 'apertura', 'Se me ocurren muchas ideas.'),
+  item('e10', 'extroversion', true),
+  item('n10', 'estabilidad', true),
+  item('a10', 'amabilidad'),
+  item('c10', 'responsabilidad'),
+  item('o10', 'apertura'),
 ]
 
 export const ITEM_COUNT = ITEMS.length
@@ -154,40 +136,40 @@ export type Answers = Record<string, Answer>
 
 export const TRAITS: {
   key: TraitKey
-  label: string
+  label: MessageKey
   /** Los dos extremos de la escala, para que "bajo" no suene a "malo". */
-  low: string
-  high: string
+  low: MessageKey
+  high: MessageKey
 }[] = [
   {
     key: 'extroversion',
-    label: 'Extroversión',
-    low: 'Reserva',
-    high: 'Sociabilidad',
+    label: 'selftest.trait.extroversion',
+    low: 'selftest.trait.extroversion.low',
+    high: 'selftest.trait.extroversion.high',
   },
   {
     key: 'amabilidad',
-    label: 'Amabilidad',
-    low: 'Franqueza',
-    high: 'Cooperación',
+    label: 'selftest.trait.amabilidad',
+    low: 'selftest.trait.amabilidad.low',
+    high: 'selftest.trait.amabilidad.high',
   },
   {
     key: 'responsabilidad',
-    label: 'Responsabilidad',
-    low: 'Flexibilidad',
-    high: 'Método',
+    label: 'selftest.trait.responsabilidad',
+    low: 'selftest.trait.responsabilidad.low',
+    high: 'selftest.trait.responsabilidad.high',
   },
   {
     key: 'estabilidad',
-    label: 'Estabilidad emocional',
-    low: 'Sensibilidad',
-    high: 'Serenidad',
+    label: 'selftest.trait.estabilidad',
+    low: 'selftest.trait.estabilidad.low',
+    high: 'selftest.trait.estabilidad.high',
   },
   {
     key: 'apertura',
-    label: 'Apertura a lo nuevo',
-    low: 'Practicidad',
-    high: 'Curiosidad',
+    label: 'selftest.trait.apertura',
+    low: 'selftest.trait.apertura.low',
+    high: 'selftest.trait.apertura.high',
   },
 ]
 
@@ -231,11 +213,30 @@ export function levelOf(percent: number): Level {
   return 'mid'
 }
 
-/** Cómo se lee un puntaje: hacia qué extremo del rasgo se acerca. */
-export function levelPhrase(score: TraitScore): string {
+/** Cómo se lee un puntaje: hacia qué extremo del rasgo se acerca, por clave y
+ * con el extremo que le toca. El texto lo pone quien traduce. */
+export function levelPhrase(score: TraitScore): {
+  key: MessageKey
+  trait?: MessageKey
+} {
   const trait = TRAITS.find((entry) => entry.key === score.key)
-  if (!trait || score.level === 'mid') return 'En el medio'
-  return `Más cerca de ${score.level === 'high' ? trait.high : trait.low}`
+  if (!trait || score.level === 'mid') return { key: 'selftest.phrase.mid' }
+  return {
+    key: 'selftest.phrase.side',
+    trait: score.level === 'high' ? trait.high : trait.low,
+  }
+}
+
+/** La frase de un puntaje, ya en texto: el extremo se traduce con la misma
+ * función que el resto, así el conjunto nunca mezcla idiomas. */
+export const phraseText = (
+  score: TraitScore,
+  t: (key: MessageKey, params?: Record<string, string | number>) => string,
+): string => {
+  const phrase = levelPhrase(score)
+  return t(phrase.key, {
+    trait: phrase.trait === undefined ? '' : t(phrase.trait),
+  })
 }
 
 /**
@@ -263,31 +264,31 @@ export function scoreTest(answers: Answers): TraitScore[] | null {
  * trabajar, no de quién es la persona. Ninguno de los tres niveles es mejor que
  * otro: cada uno encaja en cosas distintas.
  */
-export const READING: Record<TraitKey, Record<Level, string>> = {
+export const READING: Record<TraitKey, Record<Level, MessageKey>> = {
   extroversion: {
-    low: 'Rendís mejor con calma y de a pocos. Te cuesta menos trabajar solo o con un grupo chico, y la entrevista suele pedirte un poco más de energía de la que ponés a diario.',
-    mid: 'Te movés bien tanto con gente como a solas. Podés adaptarte a un trabajo de mucho trato o a uno más tranquilo sin que te pese.',
-    high: 'Ganás energía con el trato con otras personas. Te resulta natural hablar, presentarte y tomar la iniciativa en un equipo.',
+    low: 'selftest.reading.extroversion.low',
+    mid: 'selftest.reading.extroversion.mid',
+    high: 'selftest.reading.extroversion.high',
   },
   amabilidad: {
-    low: 'Decís las cosas como son y ponés el resultado por delante. Sirve donde hay que decidir, negociar o marcar un límite; conviene cuidar el tono con el equipo.',
-    mid: 'Sabés ceder cuando hace falta y también defender tu postura. Tenés un punto medio entre colaborar y marcar tu opinión.',
-    high: 'Te importa cómo está la gente y tendés a colaborar y ayudar. Es una ventaja donde hay que cuidar, escuchar o sostener un buen clima de trabajo.',
+    low: 'selftest.reading.amabilidad.low',
+    mid: 'selftest.reading.amabilidad.mid',
+    high: 'selftest.reading.amabilidad.high',
   },
   responsabilidad: {
-    low: 'Te manejás con flexibilidad y te adaptás rápido a los cambios. Te cuesta más sostener rutinas y papeles muy estrictos; ayudan las listas y los recordatorios.',
-    mid: 'Combinás orden con margen para improvisar. Cumplís con lo importante sin necesitar que todo esté planificado al detalle.',
-    high: 'Tendés al método: planificás, cumplís con los plazos y cuidás los detalles. Los trabajos con procedimientos claros y que piden constancia te van a resultar naturales.',
+    low: 'selftest.reading.responsabilidad.low',
+    mid: 'selftest.reading.responsabilidad.mid',
+    high: 'selftest.reading.responsabilidad.high',
   },
   estabilidad: {
-    low: 'Sentís las cosas con intensidad y los imprevistos te mueven. Eso también te vuelve atento a lo que puede salir mal; ayuda elegir ambientes con apoyo y ritmos previsibles.',
-    mid: 'Llevás bien la presión del día a día, aunque hay situaciones que te pesan más que otras. Es una base pareja para casi cualquier trabajo.',
-    high: 'Mantenés la calma bajo presión y te recuperás rápido de un mal día. Es útil en trabajos con apuro, reclamos o mucha incertidumbre.',
+    low: 'selftest.reading.estabilidad.low',
+    mid: 'selftest.reading.estabilidad.mid',
+    high: 'selftest.reading.estabilidad.high',
   },
   apertura: {
-    low: 'Preferís lo conocido y lo concreto: lo que ya se probó y funciona. Rendís bien donde hay que hacer las cosas con método y sin vueltas.',
-    mid: 'Te interesan las ideas nuevas sin dejar de lado lo práctico. Podés aprender algo distinto o seguir un procedimiento, según lo que pida el trabajo.',
-    high: 'Te atrae aprender, imaginar y probar formas distintas de hacer las cosas. Te vas a aburrir antes en un trabajo siempre igual que en uno que cambia.',
+    low: 'selftest.reading.apertura.low',
+    mid: 'selftest.reading.apertura.mid',
+    high: 'selftest.reading.apertura.high',
   },
 }
 

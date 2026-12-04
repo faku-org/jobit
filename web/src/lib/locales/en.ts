@@ -1720,4 +1720,221 @@ export const en: Partial<Messages> = {
   'admin.usage.unmetEmpty': 'Every searched category has services.',
   'admin.usage.unmetNote':
     'They were searched and there is not one published service.',
+  /* El test de autoconocimiento: las 50 frases del IPIP-50 en su propio
+     idioma, los cinco rasgos con sus dos extremos y la lectura de cada nivel.
+     Los ítems son los mismos en los tres idiomas: cambia la frase, no el orden
+     ni la inversión. */
+  'selftest.answer.1': 'Not at all',
+  'selftest.answer.2': 'A little',
+  'selftest.answer.3': 'More or less',
+  'selftest.answer.4': 'Quite a lot',
+  'selftest.answer.5': 'Completely',
+
+  'selftest.item.e1': 'I am the life of the party.',
+  'selftest.item.n1': 'I get stressed out easily.',
+  'selftest.item.a1': 'I care little about other people.',
+  'selftest.item.c1': 'I am always prepared.',
+  'selftest.item.o1': 'I have a rich vocabulary.',
+  'selftest.item.e2': "I don't talk a lot.",
+  'selftest.item.n2': 'I feel calm most of the time.',
+  'selftest.item.a2': 'I am interested in people.',
+  'selftest.item.c2': 'I leave my things lying around.',
+  'selftest.item.o2': 'I have trouble understanding abstract ideas.',
+  'selftest.item.e3': 'I feel comfortable around people.',
+  'selftest.item.n3': 'I worry about things.',
+  'selftest.item.a3': 'I say things that offend people.',
+  'selftest.item.c3': 'I pay attention to details.',
+  'selftest.item.o3': 'I have a vivid imagination.',
+  'selftest.item.e4': 'I prefer to stay in the background.',
+  'selftest.item.n4': 'I rarely feel sad.',
+  'selftest.item.a4': "I put myself in other people's shoes.",
+  'selftest.item.c4': 'I make a mess of everything I touch.',
+  'selftest.item.o4': 'I am not interested in abstract ideas.',
+  'selftest.item.e5': 'I usually start conversations.',
+  'selftest.item.n5': 'I get unsettled easily.',
+  'selftest.item.a5': "I'm not interested in other people's problems.",
+  'selftest.item.c5': 'I get chores done right away.',
+  'selftest.item.o5': 'I have excellent ideas.',
+  'selftest.item.e6': 'I have little to say.',
+  'selftest.item.n6': 'I get upset easily.',
+  'selftest.item.a6': 'I have a soft heart.',
+  'selftest.item.c6': 'I often forget to put things back in place.',
+  'selftest.item.o6': "I don't have a good imagination.",
+  'selftest.item.e7': 'At parties I talk to many different people.',
+  'selftest.item.n7': 'My mood changes a lot.',
+  'selftest.item.a7': "I'm not really interested in others.",
+  'selftest.item.c7': 'I like order.',
+  'selftest.item.o7': 'I am quick to understand things.',
+  'selftest.item.e8': "I don't like to draw attention to myself.",
+  'selftest.item.n8': 'I have frequent mood swings.',
+  'selftest.item.a8': 'I take time out for others.',
+  'selftest.item.c8': 'I shirk my duties.',
+  'selftest.item.o8': 'I use difficult words.',
+  'selftest.item.e9': "I don't mind being the center of attention.",
+  'selftest.item.n9': 'I get irritated easily.',
+  'selftest.item.a9': "I feel other people's emotions.",
+  'selftest.item.c9': 'I follow a schedule.',
+  'selftest.item.o9': 'I spend time reflecting on things.',
+  'selftest.item.e10': 'I am quiet around strangers.',
+  'selftest.item.n10': 'I often feel sad.',
+  'selftest.item.a10': 'I make people feel at ease.',
+  'selftest.item.c10': 'I am exacting in my work.',
+  'selftest.item.o10': 'I am full of ideas.',
+
+  'selftest.trait.extroversion': 'Extraversion',
+
+  'selftest.trait.extroversion.low': 'Reserve',
+  'selftest.trait.extroversion.high': 'Sociability',
+
+  'selftest.trait.amabilidad': 'Agreeableness',
+
+  'selftest.trait.amabilidad.low': 'Frankness',
+  'selftest.trait.amabilidad.high': 'Cooperation',
+
+  'selftest.trait.responsabilidad': 'Conscientiousness',
+
+  'selftest.trait.responsabilidad.low': 'Flexibility',
+  'selftest.trait.responsabilidad.high': 'Method',
+
+  'selftest.trait.estabilidad': 'Emotional stability',
+
+  'selftest.trait.estabilidad.low': 'Sensitivity',
+  'selftest.trait.estabilidad.high': 'Serenity',
+
+  'selftest.trait.apertura': 'Openness to new things',
+
+  'selftest.trait.apertura.low': 'Practicality',
+  'selftest.trait.apertura.high': 'Curiosity',
+
+  'selftest.phrase.mid': 'In the middle',
+  'selftest.phrase.side': 'Closer to {trait}',
+
+  'selftest.reading.extroversion.low':
+    'You do better with calm and small steps. Working alone or in a small group costs you less, and an interview usually asks for a bit more energy than you spend day to day.',
+  'selftest.reading.extroversion.mid':
+    'You move well both with people and on your own. You can adapt to a job with a lot of contact or a quieter one without it weighing on you.',
+  'selftest.reading.extroversion.high':
+    'You gain energy from dealing with people. Talking, introducing yourself and taking the lead in a team come naturally to you.',
+
+  'selftest.reading.amabilidad.low':
+    'You say things as they are and put the result first. That helps where you have to decide, negotiate or set a limit; it is worth looking after the tone with the team.',
+  'selftest.reading.amabilidad.mid':
+    'You know how to give way when needed and also to defend your position. You sit halfway between cooperating and stating your view.',
+  'selftest.reading.amabilidad.high':
+    'You care how people are doing and tend to cooperate and help. That is an advantage where you have to look after people, listen or keep a good working atmosphere.',
+
+  'selftest.reading.responsabilidad.low':
+    'You work flexibly and adapt quickly to change. Holding very strict routines and paperwork is harder for you; lists and reminders help.',
+  'selftest.reading.responsabilidad.mid':
+    'You combine order with room to improvise. You do what matters without needing everything planned down to the detail.',
+  'selftest.reading.responsabilidad.high':
+    'You lean towards method: you plan, you meet deadlines and you look after details. Jobs with clear procedures that ask for consistency will feel natural to you.',
+
+  'selftest.reading.estabilidad.low':
+    'You feel things intensely and surprises move you. That also makes you alert to what can go wrong; choosing environments with support and predictable rhythms helps.',
+  'selftest.reading.estabilidad.mid':
+    'You handle everyday pressure well, though some situations weigh on you more than others. It is an even base for almost any job.',
+  'selftest.reading.estabilidad.high':
+    'You stay calm under pressure and bounce back quickly from a bad day. That is useful in jobs with rush, complaints or a lot of uncertainty.',
+
+  'selftest.reading.apertura.low':
+    'You prefer what is known and concrete: what has already been tried and works. You do well where things have to be done with method and no detours.',
+  'selftest.reading.apertura.mid':
+    'New ideas interest you without losing sight of the practical. You can learn something different or follow a procedure, depending on what the job asks for.',
+  'selftest.reading.apertura.high':
+    'You are drawn to learning, imagining and trying different ways of doing things. You will get bored sooner in a job that never changes than in one that does.',
+
+  'selftest.notice.strong': "It isn't a psychometric test or a diagnosis.",
+  'selftest.notice.body':
+    'It is a guide to know yourself better and think about what kind of work feels comfortable to you. No company sees it or asks for it, and it does not replace the opinion of a professional.',
+
+  'selftest.intro.saved.before': 'Your answers are saved',
+  'selftest.intro.saved.strong': 'only on this device',
+  'selftest.intro.saved.after':
+    ', so you can pause and pick it up another day. They are not uploaded to any server, and if you clear your browser data they go with it.',
+
+  'selftest.start': 'Start',
+  'selftest.resume': 'Pick up where I left off',
+  'selftest.restart': 'Start over',
+  'selftest.repeat': 'Take the test again',
+  'selftest.answered': '{n} of {total} answered',
+  'selftest.part': 'Part {n} of {total}',
+
+  'selftest.questions.hint':
+    'Answer how much each sentence describes you, thinking about how you are in general and not on a particular day. There are no right answers.',
+
+  'selftest.progress': 'Test progress',
+
+  'selftest.missing.one': 'This one is still unanswered.',
+  'selftest.missing.prefixOne': 'Still {n} unanswered in this part:',
+  'selftest.missing.prefixOther': 'Still {n} unanswered in this part:',
+  'selftest.missing.item': 'number {n}',
+
+  'selftest.previous': 'Previous',
+  'selftest.next': 'Next',
+  'selftest.seeResult': 'See my result',
+  'selftest.pause': 'Pause and continue later',
+  'selftest.pauseHint':
+    'When you pause, what you answered stays saved on this device.',
+
+  'selftest.result.title': 'Your result',
+  'selftest.result.lead':
+    'Five traits, each from 0 to 100 on the scale of the test itself. None is better than another: every point in the middle or at the ends suits different jobs.',
+
+  'selftest.chart.card': 'Your profile in a chart',
+  'selftest.chart.title': 'Your profile at a glance',
+  'selftest.chart.hint':
+    'The farther from the center, the closer to the end the trait names. There is no better shape than another.',
+  'selftest.chart.caption':
+    'Your five traits from 0 to 100 in a radar chart. The same content, as a table.',
+  'selftest.chart.trait': 'Trait',
+  'selftest.chart.score': 'Score from 0 to 100',
+  'selftest.chart.reading': 'Reading',
+
+  'selftest.traits.card': 'The five traits',
+  'selftest.traits.highlight': 'Most noticeable',
+
+  'selftest.rubros.card': 'Suggested categories',
+  'selftest.rubros.title': 'Categories that usually fit this profile',
+  'selftest.rubros.hint':
+    'These are common-sense hints, not a list of what you can or cannot do. Tap one to see its offers.',
+  'selftest.rubros.empty':
+    'Your profile comes out even and no category stands out from the rest. Look at all the offers and pick what interests you most.',
+
+  'selftest.badge.card': 'Your badge',
+  'selftest.badge.hint':
+    'An image with your most marked trait, to save or send. It is built in your browser: it is not uploaded anywhere and JobIt never finds out. Whoever receives it sees what it shows, so share it if you want.',
+  'selftest.badge.alt':
+    'My work profile on JobIt. What shows most in me: {trait}, {percent} of 100. {phrase}.',
+
+  'selftest.erase': 'Delete my answers',
+
+  'selftest.erase.confirm': 'Yes, delete',
+  'selftest.erase.title': 'Delete your answers?',
+  'selftest.short.extroversion': 'Extraversion',
+  'selftest.short.amabilidad': 'Agreeableness',
+  'selftest.short.responsabilidad': 'Conscientiousness',
+  'selftest.short.estabilidad': 'Stability',
+  'selftest.short.apertura': 'Openness',
+  'selftest.badge.test': 'Self-knowledge test',
+  'selftest.badge.top': 'What shows most in me',
+  'selftest.badge.score': '{phrase} · {n} of 100',
+  'selftest.badge.footer': 'A guide to knowing myself better.',
+  'selftest.badge.share': "My work profile, from JobIt's self-knowledge test.",
+  'selftest.badge.shareTitle': 'My work profile',
+  'selftest.badge.shared': 'Done, the share menu opened.',
+  'selftest.badge.copied':
+    'Image copied. Paste it wherever you want to share it.',
+  'selftest.badge.downloaded':
+    "Your browser doesn't allow sharing or copying: the image was downloaded.",
+  'selftest.badge.failed': "Couldn't build the image. Try again.",
+  'selftest.badge.downloadedNow': 'The image was downloaded to your device.',
+  'selftest.badge.shareButton': 'Share',
+  'selftest.badge.download': 'Download PNG',
+  'selftest.badge.cancelled': '',
+  'selftest.itemOf': 'Sentence {n} of {total}: {text}',
+  'selftest.traitAria': '{trait}: {percent} of 100. {phrase}',
+  'selftest.radarSummary': '{trait} {percent} of 100',
+  'selftest.erase.body':
+    'The {n} answers and the result are deleted from this device and cannot be recovered: JobIt keeps no copy. To see it again you have to take the test again.',
 }
