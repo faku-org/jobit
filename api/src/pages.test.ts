@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import type { ContentItem } from '@jobit/worker/content/types'
 import type { Job } from './types.ts'
 import {
+  closingLabel,
   escapeHtml,
   faqPageLd,
   interviewPageHtml,
@@ -14,6 +15,7 @@ import {
   publishPageHtml,
   serviceJsonLd,
   servicePageHtml,
+  similarJobs,
 } from './pages.ts'
 import type { JobsFile } from './types.ts'
 import type { Service } from './services.ts'
@@ -243,6 +245,111 @@ describe('jobPageHtml', () => {
     )
     expect(html).not.toContain('"@type":"JobPosting"')
     expect(html).toContain('https://x.test/aviso')
+  })
+
+  test('los requisitos son una sección marcada, con un ítem por línea', () => {
+    const html = jobPageHtml(
+      job({ requirements: '- Secundaria completa\n- Atención al cliente' }),
+    )
+    expect(html).toContain('class="sec req"')
+    expect(html).toContain('>Requisitos<')
+    expect(html.match(/class="tick"/g)?.length).toBe(2)
+    expect(html).toContain('Atención al cliente')
+  })
+
+  test('sin requisitos no hay sección', () => {
+    expect(jobPageHtml(job())).not.toContain('class="sec req"')
+  })
+
+  test('la descripción conserva viñetas y títulos', () => {
+    const html = jobPageHtml(
+      job({ description: 'RESPONSABILIDADES:\n- Caja\n- Stock\n\nNos gusta.' }),
+    )
+    expect(html).toContain('<h3>RESPONSABILIDADES</h3>')
+    expect(html).toContain('<ul class="bullets"><li>Caja</li><li>Stock</li>')
+  })
+
+  test('el sueldo y el cierre salen destacados', () => {
+    const html = jobPageHtml(job({ closes_at: '2999-01-01' }))
+    expect(html).toContain('class="fact"')
+    expect(html).toContain('25.000 – 30.000 UYU por mes')
+    expect(html).toContain('Cierra el')
+  })
+
+  test('invita a seguir en JobIt con la búsqueda y los listados', () => {
+    const html = jobPageHtml(job())
+    expect(html).toContain('Seguí buscando en JobIt')
+    expect(html).toContain(
+      'href="https://jobs.test/?category=ventas&amp;department=Montevideo"',
+    )
+    expect(html).toContain('href="https://jobs.test/rubro/ventas"')
+    expect(html).toContain('href="https://jobs.test/departamento/Montevideo"')
+    expect(html).toContain('href="https://jobs.test/puesto/vendedor"')
+  })
+
+  test('lista ofertas parecidas y deja afuera la misma', () => {
+    const html = jobPageHtml(job(), [
+      job({ id: 'otra', title: 'Cajero de supermercado' }),
+    ])
+    expect(html).toContain('Ofertas parecidas')
+    expect(html).toContain('https://jobs.test/empleo/otra')
+    expect(jobPageHtml(job())).not.toContain('Ofertas parecidas')
+  })
+
+  test('escapa el HTML en cada campo y lleva <main>', () => {
+    const html = jobPageHtml(
+      job({
+        title: '<img src=x>',
+        company: '<b>Co</b>',
+        description: '<script>alert(1)</script>',
+        requirements: '- <i>x</i>',
+      }),
+    )
+    expect(html).not.toContain('<img src=x>')
+    expect(html).not.toContain('<b>Co</b>')
+    expect(html).not.toContain('<script>alert(1)')
+    expect(html).not.toContain('<i>x</i>')
+    expect(html).toContain('<main')
+  })
+})
+
+describe('similarJobs', () => {
+  const feed = (jobs: Job[]): JobsFile => ({
+    scraped_at: '2026-09-01T00:00:00.000Z',
+    sources: [],
+    count: jobs.length,
+    jobs,
+  })
+
+  test('mismo puesto antes que mismo rubro, sin la propia ni lo ajeno', () => {
+    const base = job()
+    const found = similarJobs(
+      feed([
+        base,
+        job({ id: 'rubro', title: 'Cajero', department: 'Salto' }),
+        job({ id: 'puesto', title: 'Vendedor de salón', department: 'Salto' }),
+        job({ id: 'ajena', title: 'Chofer', category: 'transporte' }),
+      ]),
+      base,
+    )
+    expect(found.map((entry) => entry.id)).toEqual(['puesto', 'rubro'])
+  })
+})
+
+describe('closingLabel', () => {
+  const now = Date.parse('2026-09-10T12:00:00Z')
+  test('cuenta regresiva y fecha', () => {
+    expect(closingLabel(null, now)).toBeNull()
+    expect(closingLabel('2026-09-01', now)).toEqual({
+      text: 'Cerrada',
+      urgent: true,
+    })
+    expect(closingLabel('2026-09-10', now)?.text).toBe('Cierra hoy')
+    expect(closingLabel('2026-09-11', now)?.text).toBe('Cierra mañana')
+    expect(closingLabel('2026-09-20', now)).toEqual({
+      text: 'Cierra en 10 días',
+      urgent: false,
+    })
   })
 })
 

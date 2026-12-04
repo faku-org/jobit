@@ -25,6 +25,26 @@ hace hoy; si el panel cambia, cambia esta página.
 
 Todas las páginas llevan en el pie un enlace a `/publicar`.
 
+## La ficha `/empleo/<id>`
+
+Es HTML sin JS (`jobPageHtml` en `api/src/pages.ts`) con el mismo orden que el
+modal de la app: cabecera (título, empresa, lugar, fecha), chips (`JobChips`),
+sueldo y cierre destacados, **Descripción** con sus viñetas y títulos
+(`parseBlocks`, versión corta de `web/src/lib/description.ts`), una sección
+**Requisitos** aparte (un ítem con tilde por línea) y el botón de postularse
+fijo abajo. Los íconos son SVG de Lucide en línea.
+
+Debajo, el bloque **Seguí buscando en JobIt**: "Buscar en JobIt" lleva a
+`/?category=<rubro>&department=<depto>`, y enlaces a `/puesto/`, `/rubro/` y
+`/departamento/` de la oferta. Si el feed tiene ofertas parecidas
+(`similarJobs`: mismo puesto pesa más que mismo rubro, el departamento
+desempata) salen hasta 4 como tarjetas; se arman con el feed ya cargado, sin
+consultas nuevas.
+
+Los estilos copian los tokens de `DESIGN.md` como propiedades CSS, claro y
+oscuro con `prefers-color-scheme`. Texto en AA: los secundarios usan `ink` con
+menos blanco que en la app y los enlaces van en `ink` y subrayados.
+
 ## `JobPosting`
 
 - Solo se marca una oferta que vive acá: fuente propia (`jobit`) y sin enlace

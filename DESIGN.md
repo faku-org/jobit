@@ -34,12 +34,15 @@ cambian entre temas**: cambian los valores.
 | `ink`                      | `#0d47a1`             | Texto principal y bordes fuertes.   |
 | `panel` / `onpanel`        | `#0d47a1` / `#ffffff` | La isla y los botones llenos.       |
 | `muted` / `soft` / `faint` | derivados de `ink`    | Jerarquía de texto.                 |
+| `link`                     | `#1565c0`             | Enlaces y avisos en texto (AA).     |
 | `line`                     | `ink` al 10%          | Un pelo, no un recuadro.            |
 
 Reglas:
 
 - **El texto es `ink`** (o un tono derivado). Nunca un relleno `brand`/`sky`
-  usado como color de letra.
+  usado como color de letra. Un enlace o aviso en texto usa `text-link`
+  (`brand` sobre blanco da 3:1, no llega a AA); `brand` queda para rellenos,
+  foco e íconos. `muted`, `soft` y `faint` pasan 4,5:1 sobre `mist` y `surface`.
 - Sobre el panel azul se usan los tonos `onpanel`, `onpanel-muted`,
   `onpanel-faint` y `onpanel-wash`; ver `web/src/components/account/controls.ts`.
 - El tema oscuro redefine los valores en `[data-theme="dark"]`. El tema se pinta

@@ -25,6 +25,7 @@ import {
   publishPageHtml,
   rolePageHtml,
   servicePageHtml,
+  similarJobs,
   sitemapXml,
 } from './pages.ts'
 import * as services from './services.ts'
@@ -56,7 +57,7 @@ export const site = new Elysia()
      */
     const job = lookupJob(feed.value, params.id)
     return job
-      ? htmlResponse(jobPageHtml(job))
+      ? htmlResponse(jobPageHtml(job, similarJobs(feed.value, job)))
       : htmlResponse(notFoundPage(), 410)
   })
   .get('/mercado', async ({ status }) => {

@@ -119,6 +119,10 @@ export default defineConfig({
    * qué bajarse el código de administrar empresas. Las dos legales son html y
    * nada más, así que tampoco arrastran React. */
   build: {
+    /** Navegadores con módulos ES: ni helpers de transpilado ni el polyfill de
+     * modulepreload (el que Lighthouse cuenta como "JavaScript antiguo"). */
+    target: 'es2022',
+    modulePreload: { polyfill: false },
     rollupOptions: {
       input: {
         main: resolve(import.meta.dirname, 'index.html'),

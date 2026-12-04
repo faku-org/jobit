@@ -78,7 +78,7 @@ export function HelpPage({ onBack }: { onBack: () => void }) {
               key={shortcut.syntax}
               className="flex items-baseline gap-3 px-3 py-2"
             >
-              <dt className="shrink-0 font-mono text-xs font-medium text-brand">
+              <dt className="shrink-0 font-mono text-xs font-medium text-link">
                 {shortcut.syntax}
               </dt>
               <dd className="min-w-0 flex-1 text-right text-xs text-soft">
@@ -118,14 +118,14 @@ export function HelpPage({ onBack }: { onBack: () => void }) {
           Lo demás que sale son estadísticas anónimas de uso, que no llevan nada
           que te identifique.{' '}
           <a
-            className="font-medium text-brand hover:opacity-80"
+            className="font-medium text-link hover:opacity-80"
             href="/privacidad"
           >
             Política de privacidad
           </a>{' '}
           ·{' '}
           <a
-            className="font-medium text-brand hover:opacity-80"
+            className="font-medium text-link hover:opacity-80"
             href="/terminos"
           >
             Términos

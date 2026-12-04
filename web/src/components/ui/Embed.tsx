@@ -146,7 +146,7 @@ export function Embed({ id, theme }: EmbedProps) {
       <Frame>
         <p className="text-sm text-soft">Esta oferta ya no está disponible.</p>
         <a
-          className="mt-1 inline-block text-sm font-medium text-brand"
+          className="mt-1 inline-block text-sm font-medium text-link"
           href={jobLink(id)}
           rel="noreferrer noopener"
           target="_blank"

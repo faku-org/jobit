@@ -223,7 +223,7 @@ export function EmployerModal({
               </p>
 
               <a
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-brand hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-link hover:underline"
                 href={employerPagePath(slug)}
                 rel="noopener"
                 target="_blank"

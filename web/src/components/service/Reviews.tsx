@@ -179,7 +179,7 @@ function ReviewForm({
         />
       </label>
 
-      {error ? <p className="text-xs text-brand">{error}</p> : null}
+      {error ? <p className="text-xs text-link">{error}</p> : null}
 
       <div className="flex flex-wrap items-center gap-2">
         <button
@@ -427,7 +427,7 @@ export function Reviews({ slug, average, count, ownerName }: ReviewsProps) {
 
       {note ? <p className="text-xs text-soft">{note}</p> : null}
       {error && panel === 'none' && !editing ? (
-        <p className="text-xs text-brand">{error}</p>
+        <p className="text-xs text-link">{error}</p>
       ) : null}
 
       {panel === 'account' ? (
