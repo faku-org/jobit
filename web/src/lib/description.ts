@@ -5,7 +5,10 @@
  * reads the shape back out so the sheet can show headings as headings and
  * lists as lists.
  */
+import { lawUrl, normalizeDescription } from '@jobit/worker/description-text'
 import { fold } from './catalog.ts'
+
+export { lawUrl }
 
 export type Block =
   | { kind: 'heading'; text: string }
@@ -164,7 +167,10 @@ function bulletText(line: string): string | null {
   return match?.[1]?.trim() ?? null
 }
 
-export function parseDescription(text: string): Block[] {
+export function parseDescription(source: string): Block[] {
+  /* Párrafos largos cortados por oración, listas sin viñetas y líneas repetidas
+   * se resuelven antes, con la misma regla que usa la ficha del servidor. */
+  const text = normalizeDescription(source).text
   const blocks: Block[] = []
   /** The paragraph and list being built: consecutive lines join into one. */
   let paragraph: string[] = []
@@ -318,7 +324,7 @@ export type Span =
 /** Boards leave markdown emphasis, bare URLs and e-mails inside the text.
  * `**negrita**` va primero para que no se lea como dos asteriscos sueltos. */
 const INLINE =
-  /(\*\*[^*\n]+\*\*)|(\*[^*\n]+\*)|(https?:\/\/[^\s<>()]+)|([\w.+-]+@[\w-]+\.[\w.]+[\w])/g
+  /(\*\*[^*\n]+\*\*)|(\*[^*\n]+\*)|(https?:\/\/[^\s<>()]+)|([\w.+-]+@[\w-]+\.[\w.]+[\w])|(Ley\s+(?:N[°º.]?\s*)?\d{2}\.?\d{3}\s+de\s+\d{1,2}\s+de\s+[a-záéíóúñ]+\s+de\s+\d{4})/gi
 
 /** Un tramo y cuántos caracteres ocupa en el texto de origen: el énfasis
  * suma sus asteriscos, y los resaltados cuentan sobre ese texto. */
@@ -339,13 +345,20 @@ function inlineParts(text: string): Part[] {
       push({ kind: 'text', text: plain }, plain.length)
     }
 
-    const [whole, bold, emphasis, url, email] = match
+    const [whole, bold, emphasis, url, email, law] = match
     if (bold) push({ kind: 'strong', text: bold.slice(2, -2) }, whole.length)
     else if (emphasis)
       push({ kind: 'strong', text: emphasis.slice(1, -1) }, whole.length)
     else if (url) push({ kind: 'link', text: url, href: url }, whole.length)
     else if (email)
       push({ kind: 'link', text: email, href: `mailto:${email}` }, whole.length)
+    else if (law) {
+      const href = lawUrl(law)
+      push(
+        href ? { kind: 'link', text: law, href } : { kind: 'text', text: law },
+        whole.length,
+      )
+    }
 
     last = at + whole.length
   }

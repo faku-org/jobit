@@ -460,7 +460,7 @@ export function AccountDialog({
                   onChange={(event) => setPassword(event.target.value)}
                 />
                 <button
-                  className="self-start text-[0.6875rem] font-medium text-brand underline underline-offset-2 transition-colors hover:text-ink"
+                  className="self-start text-[0.6875rem] font-medium text-link underline underline-offset-2 transition-colors hover:text-ink"
                   type="button"
                   onClick={() => {
                     setError('')

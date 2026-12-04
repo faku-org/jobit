@@ -68,7 +68,7 @@ function Spans({ text, marks }: { text: string; marks: Mark[] }) {
           return (
             <a
               key={key}
-              className="font-medium text-brand underline decoration-brand/40 underline-offset-2 hover:decoration-brand"
+              className="font-medium text-link underline decoration-brand/40 underline-offset-2 hover:decoration-brand"
               href={span.href}
               rel="noreferrer noopener"
               target="_blank"

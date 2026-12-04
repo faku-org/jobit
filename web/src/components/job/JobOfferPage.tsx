@@ -199,7 +199,7 @@ function PrepSection({ job }: { job: Job }) {
         <PrepTips items={prep.items} />
         {roleGuide ? (
           <a
-            className={`inline-block text-xs font-medium text-brand transition-colors hover:text-ink ${prep.items.length > 0 ? 'mt-4' : ''}`}
+            className={`inline-block text-xs font-medium text-link transition-colors hover:text-ink ${prep.items.length > 0 ? 'mt-4' : ''}`}
             href={roleGuide}
           >
             Ver la guía de entrevista para este puesto

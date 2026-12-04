@@ -71,7 +71,7 @@ function ShortcutHelp({ onClose }: { onClose: () => void }) {
                 key={shortcut.syntax}
                 className="flex items-baseline gap-3 px-3 py-2"
               >
-                <dt className="shrink-0 font-mono text-xs font-medium text-brand">
+                <dt className="shrink-0 font-mono text-xs font-medium text-link">
                   {shortcut.syntax}
                 </dt>
                 <dd className="min-w-0 text-right text-xs text-soft">

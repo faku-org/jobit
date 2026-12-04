@@ -140,7 +140,7 @@ function ClosingRow({
       </span>
       <span
         className={`shrink-0 text-xs font-medium tabular-nums ${
-          daysLeft <= 3 ? 'text-brand' : 'text-muted'
+          daysLeft <= 3 ? 'text-link' : 'text-muted'
         }`}
       >
         {closesIn(job.closes_at)}
@@ -325,7 +325,7 @@ export function News({
                       {formatShare(category.count, marketNews.total)}
                     </span>
                     <button
-                      className="shrink-0 text-xs font-medium text-brand transition-opacity hover:opacity-80"
+                      className="shrink-0 text-xs font-medium text-link transition-opacity hover:opacity-80"
                       type="button"
                       onClick={() => onExplore(category.value)}
                     >

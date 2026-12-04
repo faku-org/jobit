@@ -159,7 +159,7 @@ function SalaryBand({ salary }: { salary: SalarySummary }) {
 
       <div className="mt-2 flex justify-between text-[0.6875rem] text-faint tabular-nums">
         <span>{formatPesos(salary.min)}</span>
-        <span className="font-medium text-brand">
+        <span className="font-medium text-link">
           mediana {formatPesos(salary.median)}
         </span>
         <span>{formatPesos(salary.max)}</span>

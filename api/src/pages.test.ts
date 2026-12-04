@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import type { ContentItem } from '@jobit/worker/content/types'
 import type { Job } from './types.ts'
 import {
+  closingLabel,
   escapeHtml,
   faqPageLd,
   interviewPageHtml,
@@ -14,6 +15,7 @@ import {
   publishPageHtml,
   serviceJsonLd,
   servicePageHtml,
+  similarJobs,
 } from './pages.ts'
 import type { JobsFile } from './types.ts'
 import type { Service } from './services.ts'
@@ -224,6 +226,27 @@ describe('jobPostingLd', () => {
 })
 
 describe('jobPageHtml', () => {
+  test('con isla trae el hueco, los datos y el script; sin ella, nada de eso', () => {
+    const withIsland = jobPageHtml(
+      job({ title: 'Cadete </script><b>' }),
+      [],
+      '/assets/job-island-abc.js',
+    )
+    expect(withIsland).toContain('<div id="job-fit"></div>')
+    expect(withIsland).toContain(
+      '<script type="module" src="/assets/job-island-abc.js"></script>',
+    )
+    expect(withIsland).toContain('id="job-data"')
+    /* El título con `</script>` no cierra el bloque de datos. */
+    const data = /id="job-data">([^]*?)<\/script>/.exec(withIsland)?.[1] ?? ''
+    expect(JSON.parse(data).title).toBe('Cadete </script><b>')
+
+    const bare = jobPageHtml(job())
+    expect(bare).not.toContain('id="job-fit"')
+    expect(bare).not.toContain('id="job-data"')
+    expect(bare).not.toContain('type="module"')
+  })
+
   test('trae el contenido y su canonical', () => {
     const html = jobPageHtml(job())
     expect(html).toContain('<h1>Vendedor de mostrador</h1>')
@@ -243,6 +266,193 @@ describe('jobPageHtml', () => {
     )
     expect(html).not.toContain('"@type":"JobPosting"')
     expect(html).toContain('https://x.test/aviso')
+  })
+
+  test('los requisitos son una sección marcada, con un ítem por línea', () => {
+    const html = jobPageHtml(
+      job({ requirements: '- Secundaria completa\n- Atención al cliente' }),
+    )
+    expect(html).toContain('class="sec req"')
+    expect(html).toContain('>Requisitos<')
+    expect(html.match(/class="tick"/g)?.length).toBe(2)
+    expect(html).toContain('Atención al cliente')
+  })
+
+  test('el botón de postular va sobre un desenfoque escalonado de 5 capas', () => {
+    const html = jobPageHtml(job())
+    expect(html).toContain(
+      '<div class="apply-zone"><i></i><i></i><i></i><i></i><i></i>',
+    )
+    expect(html).toContain('backdrop-filter:blur(16px)')
+  })
+
+  test('sin requisitos no hay sección', () => {
+    expect(jobPageHtml(job())).not.toContain('class="sec req"')
+  })
+
+  test('la descripción conserva viñetas y títulos', () => {
+    const html = jobPageHtml(
+      job({ description: 'RESPONSABILIDADES:\n- Caja\n- Stock\n\nNos gusta.' }),
+    )
+    expect(html).toContain('<h3>RESPONSABILIDADES</h3>')
+    expect(html).toContain('<ul class="bullets"><li>Caja</li><li>Stock</li>')
+  })
+
+  test('el lugar sale como zona de trabajo con enlace al mapa', () => {
+    const html = jobPageHtml(
+      job({
+        description:
+          'Atender.\n\nLugar: Sede Central, sito en Garzón 456.\nCaja.',
+      }),
+    )
+    expect(html).toContain('class="fact place"')
+    expect(html).toContain('Dónde se trabaja')
+    expect(html).toContain('Sede Central, sito en Garzón 456<')
+    expect(html).toContain('openstreetmap.org/search?query=')
+    /* La meta y el JSON-LD llevan el texto original; el cuerpo, no. */
+    expect(html).toContain(
+      '<div class="rich"><p>Atender.</p><p>Caja.</p></div>',
+    )
+    expect(jobPageHtml(job())).not.toContain('class="fact place"')
+  })
+
+  test('lugar y cierre van juntos en .facts y el horario sale una sola vez', () => {
+    const html = jobPageHtml(
+      job({
+        salary: null,
+        closes_at: '2999-01-01',
+        description:
+          'Detalle.\n\nFacultad de Artes\nDirección: 18 de julio 1772 Planta Baja\nDe Lunes a Viernes de 11.00 a 15.00 h\n\nFacultad de Artes\nDirección: 18 de julio 1772 Planta Baja\nDe Lunes a Viernes de 11.00 a 15.00 h',
+      }),
+    )
+    const facts = html.slice(html.indexOf('<div class="facts">'))
+    expect(facts.indexOf('Cierre')).toBeLessThan(
+      facts.indexOf('Dónde se trabaja'),
+    )
+    expect(html).toContain('Facultad de Artes, 18 de julio 1772 Planta Baja')
+    expect(html).toContain('Atención: De Lunes a Viernes de 11.00 a 15.00 h')
+    /* La meta y el JSON-LD llevan el texto original; se cuenta solo el cuerpo. */
+    const body = html.slice(html.indexOf('<main'))
+    expect(body.match(/Lunes a Viernes/g)?.length).toBe(1)
+    expect(body.match(/18 de julio 1772/g)?.length).toBe(1)
+    expect(body).toContain('Ver en el mapa')
+  })
+
+  test('una línea con ":" y líneas cortas es una lista, y el enlace no se come el paréntesis', () => {
+    const html = jobPageHtml(
+      job({
+        description:
+          'Ingresar al Sistema (https://www.concursos.udelar.edu.uy/)\nPodrán descargar la documentación:\nBases del llamado\nCartelera del llamado\nFormulario',
+      }),
+    )
+    expect(html).toContain(
+      '<ul class="bullets"><li>Bases del llamado</li><li>Cartelera del llamado</li><li>Formulario</li></ul>',
+    )
+    expect(html).toContain('href="https://www.concursos.udelar.edu.uy/"')
+    expect(html).toContain('rel="noopener noreferrer nofollow"')
+  })
+
+  test('los párrafos largos se parten por oraciones', () => {
+    const long =
+      'Tal como establece el Estatuto en el artículo 13, inciso c) se requiere idoneidad moral y capacidad probada que corresponda al nivel de conocimientos de acuerdo a los requerimientos del cargo. Se distingue de los grados precedentes en que el desempeño del cargo implica el ejercicio autónomo de las funciones establecidas en los artículos 1° y 2° de este Estatuto. Se le puede encomendar la orientación de otros docentes.'
+    const html = jobPageHtml(job({ description: long }))
+    expect(html).toContain(
+      'requerimientos del cargo.</p><p>Se distingue de los grados',
+    )
+  })
+
+  test('el enlace a una ley va a IMPO', () => {
+    const html = jobPageHtml(
+      job({
+        description: 'Según la Ley N°19.996 de 3 de noviembre de 2021 aplica.',
+      }),
+    )
+    expect(html).toContain(
+      'href="https://www.impo.com.uy/bases/leyes/19996-2021"',
+    )
+  })
+
+  test('el sueldo y el cierre salen destacados', () => {
+    const html = jobPageHtml(job({ closes_at: '2999-01-01' }))
+    expect(html).toContain('class="fact"')
+    expect(html).toContain('25.000 – 30.000 UYU por mes')
+    expect(html).toContain('Cierra el')
+  })
+
+  test('invita a seguir en JobIt con la búsqueda y los listados', () => {
+    const html = jobPageHtml(job())
+    expect(html).toContain('Seguí buscando en JobIt')
+    expect(html).toContain(
+      'href="https://jobs.test/?category=ventas&amp;department=Montevideo"',
+    )
+    expect(html).toContain('href="https://jobs.test/rubro/ventas"')
+    expect(html).toContain('href="https://jobs.test/departamento/Montevideo"')
+    expect(html).toContain('href="https://jobs.test/puesto/vendedor"')
+  })
+
+  test('lista ofertas parecidas y deja afuera la misma', () => {
+    const html = jobPageHtml(job(), [
+      job({ id: 'otra', title: 'Cajero de supermercado' }),
+    ])
+    expect(html).toContain('Ofertas parecidas')
+    expect(html).toContain('https://jobs.test/empleo/otra')
+    expect(jobPageHtml(job())).not.toContain('Ofertas parecidas')
+  })
+
+  test('escapa el HTML en cada campo y lleva <main>', () => {
+    const html = jobPageHtml(
+      job({
+        title: '<img src=x>',
+        company: '<b>Co</b>',
+        description: '<script>alert(1)</script>',
+        requirements: '- <i>x</i>',
+      }),
+    )
+    expect(html).not.toContain('<img src=x>')
+    expect(html).not.toContain('<b>Co</b>')
+    expect(html).not.toContain('<script>alert(1)')
+    expect(html).not.toContain('<i>x</i>')
+    expect(html).toContain('<main')
+  })
+})
+
+describe('similarJobs', () => {
+  const feed = (jobs: Job[]): JobsFile => ({
+    scraped_at: '2026-09-01T00:00:00.000Z',
+    sources: [],
+    count: jobs.length,
+    jobs,
+  })
+
+  test('mismo puesto antes que mismo rubro, sin la propia ni lo ajeno', () => {
+    const base = job()
+    const found = similarJobs(
+      feed([
+        base,
+        job({ id: 'rubro', title: 'Cajero', department: 'Salto' }),
+        job({ id: 'puesto', title: 'Vendedor de salón', department: 'Salto' }),
+        job({ id: 'ajena', title: 'Chofer', category: 'transporte' }),
+      ]),
+      base,
+    )
+    expect(found.map((entry) => entry.id)).toEqual(['puesto', 'rubro'])
+  })
+})
+
+describe('closingLabel', () => {
+  const now = Date.parse('2026-09-10T12:00:00Z')
+  test('cuenta regresiva y fecha', () => {
+    expect(closingLabel(null, now)).toBeNull()
+    expect(closingLabel('2026-09-01', now)).toEqual({
+      text: 'Cerrada',
+      urgent: true,
+    })
+    expect(closingLabel('2026-09-10', now)?.text).toBe('Cierra hoy')
+    expect(closingLabel('2026-09-11', now)?.text).toBe('Cierra mañana')
+    expect(closingLabel('2026-09-20', now)).toEqual({
+      text: 'Cierra en 10 días',
+      urgent: false,
+    })
   })
 })
 

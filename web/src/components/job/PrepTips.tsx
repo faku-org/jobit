@@ -17,7 +17,7 @@ function Heading({
 }) {
   return (
     <p className="flex items-center gap-1.5 text-sm font-medium text-ink">
-      <span aria-hidden className="text-brand">
+      <span aria-hidden className="text-link">
         {icon}
       </span>
       {children}
@@ -62,7 +62,7 @@ export function PrepTips({ items }: PrepTipsProps) {
                 ) : null}
                 {item.url ? (
                   <a
-                    className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-brand transition-colors hover:text-ink"
+                    className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-link transition-colors hover:text-ink"
                     href={item.url}
                     rel={externalRel(item.sponsored)}
                     target="_blank"
@@ -92,7 +92,7 @@ export function PrepTips({ items }: PrepTipsProps) {
                   {item.title}
                   <span
                     aria-hidden
-                    className="shrink-0 text-brand transition-transform group-open:rotate-45"
+                    className="shrink-0 text-link transition-transform group-open:rotate-45"
                   >
                     +
                   </span>
