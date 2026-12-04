@@ -7,6 +7,7 @@ import {
 } from './employer-page.ts'
 import { employerJobs, employerProfile } from './employers.ts'
 import { loadFeed, lookupJob } from './feed.ts'
+import { islandSrc } from './island.ts'
 import { buildMarketReport } from './market.ts'
 import {
   type SitemapEntry,
@@ -57,7 +58,9 @@ export const site = new Elysia()
      */
     const job = lookupJob(feed.value, params.id)
     return job
-      ? htmlResponse(jobPageHtml(job, similarJobs(feed.value, job)))
+      ? htmlResponse(
+          jobPageHtml(job, similarJobs(feed.value, job), islandSrc()),
+        )
       : htmlResponse(notFoundPage(), 410)
   })
   .get('/mercado', async ({ status }) => {

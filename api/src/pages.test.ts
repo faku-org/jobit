@@ -226,6 +226,27 @@ describe('jobPostingLd', () => {
 })
 
 describe('jobPageHtml', () => {
+  test('con isla trae el hueco, los datos y el script; sin ella, nada de eso', () => {
+    const withIsland = jobPageHtml(
+      job({ title: 'Cadete </script><b>' }),
+      [],
+      '/assets/job-island-abc.js',
+    )
+    expect(withIsland).toContain('<div id="job-fit"></div>')
+    expect(withIsland).toContain(
+      '<script type="module" src="/assets/job-island-abc.js"></script>',
+    )
+    expect(withIsland).toContain('id="job-data"')
+    /* El título con `</script>` no cierra el bloque de datos. */
+    const data = /id="job-data">([^]*?)<\/script>/.exec(withIsland)?.[1] ?? ''
+    expect(JSON.parse(data).title).toBe('Cadete </script><b>')
+
+    const bare = jobPageHtml(job())
+    expect(bare).not.toContain('id="job-fit"')
+    expect(bare).not.toContain('id="job-data"')
+    expect(bare).not.toContain('type="module"')
+  })
+
   test('trae el contenido y su canonical', () => {
     const html = jobPageHtml(job())
     expect(html).toContain('<h1>Vendedor de mostrador</h1>')
@@ -284,7 +305,7 @@ describe('jobPageHtml', () => {
           'Atender.\n\nLugar: Sede Central, sito en Garzón 456.\nCaja.',
       }),
     )
-    expect(html).toContain('class="place"')
+    expect(html).toContain('class="fact place"')
     expect(html).toContain('Dónde se trabaja')
     expect(html).toContain('Sede Central, sito en Garzón 456<')
     expect(html).toContain('openstreetmap.org/search?query=')
@@ -292,7 +313,63 @@ describe('jobPageHtml', () => {
     expect(html).toContain(
       '<div class="rich"><p>Atender.</p><p>Caja.</p></div>',
     )
-    expect(jobPageHtml(job())).not.toContain('class="place"')
+    expect(jobPageHtml(job())).not.toContain('class="fact place"')
+  })
+
+  test('lugar y cierre van juntos en .facts y el horario sale una sola vez', () => {
+    const html = jobPageHtml(
+      job({
+        salary: null,
+        closes_at: '2999-01-01',
+        description:
+          'Detalle.\n\nFacultad de Artes\nDirección: 18 de julio 1772 Planta Baja\nDe Lunes a Viernes de 11.00 a 15.00 h\n\nFacultad de Artes\nDirección: 18 de julio 1772 Planta Baja\nDe Lunes a Viernes de 11.00 a 15.00 h',
+      }),
+    )
+    const facts = html.slice(html.indexOf('<div class="facts">'))
+    expect(facts.indexOf('Cierre')).toBeLessThan(
+      facts.indexOf('Dónde se trabaja'),
+    )
+    expect(html).toContain('Facultad de Artes, 18 de julio 1772 Planta Baja')
+    expect(html).toContain('Atención: De Lunes a Viernes de 11.00 a 15.00 h')
+    /* La meta y el JSON-LD llevan el texto original; se cuenta solo el cuerpo. */
+    const body = html.slice(html.indexOf('<main'))
+    expect(body.match(/Lunes a Viernes/g)?.length).toBe(1)
+    expect(body.match(/18 de julio 1772/g)?.length).toBe(1)
+    expect(body).toContain('Ver en el mapa')
+  })
+
+  test('una línea con ":" y líneas cortas es una lista, y el enlace no se come el paréntesis', () => {
+    const html = jobPageHtml(
+      job({
+        description:
+          'Ingresar al Sistema (https://www.concursos.udelar.edu.uy/)\nPodrán descargar la documentación:\nBases del llamado\nCartelera del llamado\nFormulario',
+      }),
+    )
+    expect(html).toContain(
+      '<ul class="bullets"><li>Bases del llamado</li><li>Cartelera del llamado</li><li>Formulario</li></ul>',
+    )
+    expect(html).toContain('href="https://www.concursos.udelar.edu.uy/"')
+    expect(html).toContain('rel="noopener noreferrer nofollow"')
+  })
+
+  test('los párrafos largos se parten por oraciones', () => {
+    const long =
+      'Tal como establece el Estatuto en el artículo 13, inciso c) se requiere idoneidad moral y capacidad probada que corresponda al nivel de conocimientos de acuerdo a los requerimientos del cargo. Se distingue de los grados precedentes en que el desempeño del cargo implica el ejercicio autónomo de las funciones establecidas en los artículos 1° y 2° de este Estatuto. Se le puede encomendar la orientación de otros docentes.'
+    const html = jobPageHtml(job({ description: long }))
+    expect(html).toContain(
+      'requerimientos del cargo.</p><p>Se distingue de los grados',
+    )
+  })
+
+  test('el enlace a una ley va a IMPO', () => {
+    const html = jobPageHtml(
+      job({
+        description: 'Según la Ley N°19.996 de 3 de noviembre de 2021 aplica.',
+      }),
+    )
+    expect(html).toContain(
+      'href="https://www.impo.com.uy/bases/leyes/19996-2021"',
+    )
   })
 
   test('el sueldo y el cierre salen destacados', () => {

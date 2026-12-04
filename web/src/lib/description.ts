@@ -5,7 +5,10 @@
  * reads the shape back out so the sheet can show headings as headings and
  * lists as lists.
  */
+import { lawUrl, normalizeDescription } from '@jobit/worker/description-text'
 import { fold } from './catalog.ts'
+
+export { lawUrl }
 
 export type Block =
   | { kind: 'heading'; text: string }
@@ -164,7 +167,10 @@ function bulletText(line: string): string | null {
   return match?.[1]?.trim() ?? null
 }
 
-export function parseDescription(text: string): Block[] {
+export function parseDescription(source: string): Block[] {
+  /* Párrafos largos cortados por oración, listas sin viñetas y líneas repetidas
+   * se resuelven antes, con la misma regla que usa la ficha del servidor. */
+  const text = normalizeDescription(source).text
   const blocks: Block[] = []
   /** The paragraph and list being built: consecutive lines join into one. */
   let paragraph: string[] = []
@@ -319,18 +325,6 @@ export type Span =
  * `**negrita**` va primero para que no se lea como dos asteriscos sueltos. */
 const INLINE =
   /(\*\*[^*\n]+\*\*)|(\*[^*\n]+\*)|(https?:\/\/[^\s<>()]+)|([\w.+-]+@[\w-]+\.[\w.]+[\w])|(Ley\s+(?:N[°º.]?\s*)?\d{2}\.?\d{3}\s+de\s+\d{1,2}\s+de\s+[a-záéíóúñ]+\s+de\s+\d{4})/gi
-
-/**
- * "Ley N°19.996 de 3 de noviembre de 2021" → su texto en IMPO, que los
- * identifica por número y año (`/bases/leyes/19996-2021`). Sin año en el texto
- * no se enlaza: el número solo no alcanza para armar la dirección.
- */
-export function lawUrl(text: string): string | null {
-  const number = /(\d{2})\.?(\d{3})/.exec(text)
-  const year = /(\d{4})\s*$/.exec(text.trim())
-  if (!number || !year) return null
-  return `https://www.impo.com.uy/bases/leyes/${number[1]}${number[2]}-${year[1]}`
-}
 
 /** Un tramo y cuántos caracteres ocupa en el texto de origen: el énfasis
  * suma sus asteriscos, y los resaltados cuentan sobre ese texto. */

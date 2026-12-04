@@ -41,6 +41,33 @@ Debajo, el bloque **Seguí buscando en JobIt**: "Buscar en JobIt" lleva a
 desempata) salen hasta 4 como tarjetas; se arman con el feed ya cargado, sin
 consultas nuevas.
 
+**Texto de la descripción.** Antes de darle forma, `normalizeDescription`
+(`worker/src/description-text.ts`, compartido con `web/src/lib/description.ts`)
+la limpia: corta los párrafos largos por oración (cada 2 o 3 oraciones o ~280
+caracteres, sin cortar en "art.", "Nº", "Prof.", iniciales ni horas como
+"11.00"), convierte en lista una línea que termina en ":" seguida de líneas
+cortas sin punto, saca las líneas repetidas exactas y separa el lugar y el
+horario de atención. Las direcciones web van enlazadas (sin el `)` que cierra
+un paréntesis) y las leyes con su fecha apuntan a IMPO.
+
+**Lugar y cierre** van juntos en `.facts` (una grilla `auto-fit`: lado a lado si
+caben, apilados si no). El bloque "Dónde se trabaja" lleva la dirección, el
+horario de atención una sola vez ("Atención: …") y el enlace al mapa.
+
+**Isla "En qué encajás".** La ficha no corre JS propio, salvo una isla de
+`web/src/islands/job.ts` (entrada de Vite `job-island`). El servidor deja un
+`<div id="job-fit">` y los datos de la oferta en `<script type="application/json"
+id="job-data">`. La entrada mide un par de KB: mira `jobit.prefs.v1` en
+`localStorage` y, solo si hay perfil, trae `job-fit.tsx` (React, motion, el
+aura) y monta `JobFit` con el perfil local. Sin perfil no baja nada más.
+Nada se manda al servidor: el cálculo es en el navegador, igual que en la app.
+El script lo resuelve la API leyendo `.vite/manifest.json` del build
+(`api/src/island.ts`: `WEB_ROOT`, `/var/www/jobs.wefaber.net` o `web/dist`); sin
+manifest la ficha sale sin isla, ni hueco ni datos. Sigue al sistema en claro y
+oscuro (`prefers-color-scheme`), no al tema de la app, para no desentonar con
+la ficha. Su CSS (`islands/job.css`) no trae el reset de Tailwind ni el `body`:
+solo los tokens y el aura (`web/src/theme.css`, que la app también importa).
+
 Los estilos copian los tokens de `DESIGN.md` como propiedades CSS, claro y
 oscuro con `prefers-color-scheme`. Texto en AA: los secundarios usan `ink` con
 menos blanco que en la app y los enlaces van en `ink` y subrayados.
