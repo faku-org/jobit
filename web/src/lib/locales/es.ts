@@ -351,6 +351,13 @@ export const es = {
   'changelog.agent.lead':
     'La misma búsqueda de JobIt, adentro de Claude, Cursor o VS Code: por MCP y sin cuenta.',
 
+  'changelog.v0360.title': 'Esquinas de iOS',
+  'changelog.v0360.summary':
+    'Los bordes redondeados de toda la app pasan de cuarto de círculo a squircle, la curva de iOS: la esquina empieza más derecha y dobla antes de llegar al borde. Lo que es círculo o píldora sigue redondo.',
+  'changelog.v0360.note':
+    'Sale de `corner-shape` en `web/src/index.css`, que no se hereda ni toca el `border-radius`: donde el navegador no lo entiende, queda el redondeo de siempre. Los selectores de `rounded-full` se excluyen porque un squircle con radio máximo deja de ser un círculo.',
+  'changelog.v0360.check':
+    'Mirá una tarjeta de oferta y la isla: la esquina dobla distinto y las píldoras siguen redondas.',
   'changelog.v0290.title': 'El changelog, acá adentro',
   'changelog.v0290.summary':
     'Cada versión de JobIt queda anotada con lo que trae y dónde probarla. Lo que llegó después de tu última visita aparece marcado, y desde acá también conectás un agente.',

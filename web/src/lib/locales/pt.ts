@@ -348,6 +348,13 @@ export const pt: Partial<Messages> = {
   'changelog.agent.lead':
     'A mesma busca do JobIt dentro do Claude, Cursor ou VS Code: por MCP e sem conta.',
 
+  'changelog.v0360.title': 'Cantos de iOS',
+  'changelog.v0360.summary':
+    'Todos os cantos arredondados do app passam de quarto de círculo a squircle, a curva do iOS: o canto começa mais reto e dobra antes de chegar à borda. O que é círculo ou pílula continua redondo.',
+  'changelog.v0360.note':
+    'Vem de `corner-shape` em `web/src/index.css`, que não se herda e não mexe no `border-radius`: onde o navegador não entende, fica o arredondamento de sempre. Os seletores de `rounded-full` ficam de fora porque um squircle com raio máximo deixa de ser um círculo.',
+  'changelog.v0360.check':
+    'Olhe um cartão de oferta e a ilha: o canto dobra diferente e as pílulas continuam redondas.',
   'changelog.v0290.title': 'O changelog, aqui dentro',
   'changelog.v0290.summary':
     'Cada versão do JobIt fica registrada com o que traz e onde testar. O que chegou depois da sua última visita aparece marcado, e daqui você também conecta um agente.',

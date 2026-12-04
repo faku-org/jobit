@@ -349,6 +349,13 @@ export const en: Partial<Messages> = {
   'changelog.agent.lead':
     'The same JobIt search inside Claude, Cursor or VS Code: over MCP and without an account.',
 
+  'changelog.v0360.title': 'iOS corners',
+  'changelog.v0360.summary':
+    'Every rounded corner in the app goes from a quarter circle to a squircle, the iOS curve: the corner starts straighter and turns before it reaches the edge. Anything that is a circle or a pill stays round.',
+  'changelog.v0360.note':
+    'It comes from `corner-shape` in `web/src/index.css`, which is not inherited and leaves `border-radius` alone: where the browser does not understand it, the usual rounding stays. `rounded-full` selectors are excluded because a squircle at maximum radius stops being a circle.',
+  'changelog.v0360.check':
+    'Look at a job card and the island: the corner turns differently and pills stay round.',
   'changelog.v0290.title': 'The changelog, right here',
   'changelog.v0290.summary':
     'Every JobIt version is listed with what it brings and where to try it. Whatever landed after your last visit is marked, and you can connect an agent from here too.',
