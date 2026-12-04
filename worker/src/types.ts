@@ -20,6 +20,21 @@ export interface DuplicateRef {
   apply_url: string
 }
 
+/**
+ * Dónde queda el local de la oferta. `null` o ausente = sin ubicación: empresa
+ * sin nombre, sin resultado confiable o fuera de Uruguay. Nunca aproximada.
+ */
+export interface Geo {
+  lat: number
+  lng: number
+  /** Lo que se muestra: la dirección del aviso, o "empresa, ciudad". */
+  label: string
+  /** `address`: el aviso publica la dirección; `places`: salió de la empresa. */
+  source: 'places' | 'address'
+  /** Identificador de Google Places (se puede guardar sin límite). */
+  place_id: string
+}
+
 export interface Job {
   id: string
   source: SourceId
@@ -47,6 +62,8 @@ export interface Job {
   requirements: string | null
   apply_url: string
   duplicates: DuplicateRef[]
+  /** Ubicación del local; la completa `geo.ts` al final de la corrida. */
+  geo?: Geo | null
 }
 
 export interface JobsFile {
