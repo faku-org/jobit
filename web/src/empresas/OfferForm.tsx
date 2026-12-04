@@ -1,25 +1,27 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
+import { useT } from '../hooks/useLocale.ts'
+import type { MessageKey } from '../lib/i18n.ts'
 import { CATEGORIES, type Offer, type OfferInput } from './api.ts'
 import { DescriptionField } from './DescriptionField.tsx'
 
-const LEVELS = [
-  { value: '', label: 'Sin nivel definido' },
-  { value: 'entry', label: 'Junior' },
-  { value: 'mid', label: 'Semi senior' },
-  { value: 'senior', label: 'Senior' },
+const LEVELS: { value: string; label: MessageKey }[] = [
+  { value: '', label: 'panel.level.none' },
+  { value: 'entry', label: 'panel.level.entry' },
+  { value: 'mid', label: 'panel.level.mid' },
+  { value: 'senior', label: 'panel.level.senior' },
 ]
 
-const REMOTES = [
-  { value: '', label: 'Presencial' },
-  { value: 'hybrid', label: 'Híbrido' },
-  { value: 'remote', label: 'Remoto' },
+const REMOTES: { value: string; label: MessageKey }[] = [
+  { value: '', label: 'panel.remote.onSite' },
+  { value: 'hybrid', label: 'panel.remote.hybrid' },
+  { value: 'remote', label: 'panel.remote.remote' },
 ]
 
-const JOB_TYPES = [
-  { value: 'full_time', label: 'Jornada completa' },
-  { value: 'part_time', label: 'Medio horario' },
-  { value: 'internship', label: 'Pasantía' },
+const JOB_TYPES: { value: string; label: MessageKey }[] = [
+  { value: 'full_time', label: 'panel.jobType.fullTime' },
+  { value: 'part_time', label: 'panel.jobType.partTime' },
+  { value: 'internship', label: 'panel.jobType.internship' },
 ]
 
 const EMPTY = {
@@ -74,6 +76,7 @@ interface Props {
 }
 
 export function OfferForm({ onSubmit, initial, onClose }: Props) {
+  const t = useT()
   const editing = initial !== undefined
   const [form, setForm] = useState(initial ? formOf(initial) : EMPTY)
   const [open, setOpen] = useState(editing)
@@ -132,7 +135,7 @@ export function OfferForm({ onSubmit, initial, onClose }: Props) {
         setOpen(false)
       })
       .catch((cause: unknown) =>
-        setError(cause instanceof Error ? cause.message : 'no se pudo'),
+        setError(cause instanceof Error ? cause.message : t('panel.failed')),
       )
       .finally(() => setSending(false))
   }
@@ -145,7 +148,7 @@ export function OfferForm({ onSubmit, initial, onClose }: Props) {
         onClick={() => setOpen(true)}
       >
         <Plus aria-hidden className="size-4" />
-        Nueva publicación
+        {t('panel.form.new')}
       </button>
     )
   }
@@ -159,7 +162,7 @@ export function OfferForm({ onSubmit, initial, onClose }: Props) {
         <input
           autoFocus
           className={`${field} sm:col-span-2`}
-          placeholder="Puesto"
+          placeholder={t('panel.form.title')}
           required
           {...text('title')}
         />
@@ -181,12 +184,12 @@ export function OfferForm({ onSubmit, initial, onClose }: Props) {
 
         <input
           className={field}
-          placeholder="Departamento"
+          placeholder={t('panel.form.department')}
           {...text('department')}
         />
         <input
           className={field}
-          placeholder="Ciudad o barrio"
+          placeholder={t('panel.form.city')}
           {...text('city')}
         />
 
@@ -208,13 +211,13 @@ export function OfferForm({ onSubmit, initial, onClose }: Props) {
         <input
           className={field}
           inputMode="numeric"
-          placeholder="Sueldo desde"
+          placeholder={t('panel.form.salaryMin')}
           {...text('salary_min')}
         />
         <input
           className={field}
           inputMode="numeric"
-          placeholder="Sueldo hasta"
+          placeholder={t('panel.form.salaryMax')}
           {...text('salary_max')}
         />
 
@@ -225,30 +228,30 @@ export function OfferForm({ onSubmit, initial, onClose }: Props) {
             type="checkbox"
             onChange={(event) => set('no_experience', event.target.checked)}
           />
-          No pide experiencia
+          {t('panel.form.noExperience')}
         </label>
         <label className="flex items-center gap-2 text-xs text-muted">
-          Cierra
+          {t('panel.form.closes')}
           <input className={field} type="date" {...text('closes_at')} />
         </label>
 
         <input
           className={`${field} sm:col-span-2`}
-          placeholder="https://… enlace para postularse"
+          placeholder={t('panel.form.applyUrl')}
           {...text('apply_url')}
         />
         <DescriptionField
           className={field}
-          label="Descripción del puesto"
-          placeholder="Descripción del puesto"
+          label={t('panel.form.description')}
+          placeholder={t('panel.form.description')}
           rows={5}
           value={form.description}
           onChange={(value) => set('description', value)}
         />
         <DescriptionField
           className={field}
-          label="Requisitos"
-          placeholder="Requisitos (opcional)"
+          label={t('panel.form.requirements')}
+          placeholder={t('panel.form.requirementsHint')}
           rows={3}
           value={form.requirements}
           onChange={(value) => set('requirements', value)}
@@ -263,7 +266,7 @@ export function OfferForm({ onSubmit, initial, onClose }: Props) {
           disabled={sending || !ready}
           type="submit"
         >
-          {editing ? 'Guardar cambios' : 'Crear borrador'}
+          {editing ? t('panel.form.save') : t('panel.form.create')}
         </button>
         <button
           className="rounded-lg px-3 py-1.5 text-xs font-medium text-muted hover:bg-mist"
@@ -274,7 +277,7 @@ export function OfferForm({ onSubmit, initial, onClose }: Props) {
             else setOpen(false)
           }}
         >
-          Cancelar
+          {t('panel.cancel')}
         </button>
       </div>
     </form>

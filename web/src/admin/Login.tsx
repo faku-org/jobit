@@ -1,8 +1,10 @@
 import { Loader2, LockKeyhole } from 'lucide-react'
 import { useState } from 'react'
+import { useT } from '../hooks/useLocale.ts'
 import { login } from './api.ts'
 
 export function Login({ onEntered }: { onEntered: () => void }) {
+  const t = useT()
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
@@ -16,7 +18,9 @@ export function Login({ onEntered }: { onEntered: () => void }) {
     login(password)
       .then(onEntered)
       .catch((cause: unknown) => {
-        setError(cause instanceof Error ? cause.message : 'no se pudo entrar')
+        setError(
+          cause instanceof Error ? cause.message : t('admin.login.failed'),
+        )
         setPassword('')
       })
       .finally(() => setSending(false))
@@ -33,17 +37,17 @@ export function Login({ onEntered }: { onEntered: () => void }) {
         </span>
 
         <h1 className="mt-4 text-xl font-semibold tracking-tight text-ink">
-          Panel de JobIt
+          {t('admin.login.title')}
         </h1>
         <p className="mt-1.5 text-sm leading-relaxed text-muted">
-          Administración de empresas. Nada de acá es público.
+          {t('admin.login.hint')}
         </p>
 
         <label
           className="mt-5 block text-xs font-medium text-soft"
           htmlFor="password"
         >
-          Clave
+          {t('admin.login.password')}
         </label>
         <input
           autoComplete="current-password"
@@ -67,7 +71,7 @@ export function Login({ onEntered }: { onEntered: () => void }) {
           {sending ? (
             <Loader2 aria-hidden className="size-4 animate-spin" />
           ) : null}
-          Entrar
+          {t('admin.login.submit')}
         </button>
       </form>
     </div>

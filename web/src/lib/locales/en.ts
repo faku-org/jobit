@@ -1186,4 +1186,530 @@ export const en: Partial<Messages> = {
   'changelog.v0220.note':
     'The landing page also got lighter in the PageSpeed audit.',
   'changelog.v0220.check': 'Open any offer from Offers.',
+  /* El panel de empresa y el de admin, que son bundles aparte y leen el
+     idioma de `<html data-locale>` con `applyStoredLocale`. */
+
+  'panel.area.emails': 'Emails',
+  'panel.area.identity': 'Identity',
+  'panel.area.image': 'Branding',
+  'panel.area.members': 'Members',
+  'panel.area.privacy': 'Privacy',
+  'panel.area.security': 'Security',
+  'panel.area.socials': 'Social',
+
+  'panel.areas': 'Company sections',
+  'panel.cancel': 'Cancel',
+
+  'panel.company.approved': 'Approved',
+  'panel.company.pending': 'Pending approval',
+  'panel.company.pendingShort': 'Pending',
+  'panel.company.suspended': 'Suspended',
+
+  'panel.confirm': 'Confirm',
+  'panel.continue': 'Continue',
+  'panel.delete': 'Delete',
+
+  'panel.desc.bold': '**bold**',
+  'panel.desc.empty': "You haven't written anything yet.",
+  'panel.desc.forLists': 'for lists,',
+  'panel.desc.format': 'Format:',
+  'panel.desc.heading': '## Heading',
+  'panel.desc.item': '- item',
+  'panel.desc.keepWriting': 'Keep writing',
+  'panel.desc.links': 'Links are made automatically.',
+  'panel.desc.preview': 'Preview',
+  'panel.desc.previewOf': 'Preview: {label}',
+
+  'panel.done': 'Done',
+
+  'panel.email.billing': 'Billing',
+  'panel.email.billingHint': 'Where invoices reach you.',
+  'panel.email.contact': 'Contact',
+  'panel.email.contactHint':
+    'The first one people see. It can be the same as at signup.',
+  'panel.email.recovery': 'Recovery',
+  'panel.email.recoveryHint':
+    'The backup one to recover the account if you lose access.',
+  'panel.email.support': 'Support',
+  'panel.email.supportHint': 'The one people write to when they need help.',
+
+  'panel.emails.hint':
+    'Each one has a different job. They are confirmed by email: until verified, the panel flags it.',
+  'panel.emails.placeholder': 'email@company.com',
+  'panel.emails.remove': 'Remove {kind}',
+  'panel.emails.resend': 'Resend',
+  'panel.emails.sent': 'Done. Check that inbox.',
+  'panel.emails.title': 'Emails',
+  'panel.emails.unverified': 'Unverified',
+  'panel.emails.verified': 'Verified',
+
+  'panel.failed': 'something went wrong',
+
+  'panel.form.applyUrl': 'https://… link to apply',
+  'panel.form.city': 'City or neighborhood',
+  'panel.form.closes': 'Closes',
+  'panel.form.create': 'Create draft',
+  'panel.form.department': 'Department',
+  'panel.form.description': 'Job description',
+  'panel.form.new': 'New posting',
+  'panel.form.noExperience': 'No experience required',
+  'panel.form.requirements': 'Requirements',
+  'panel.form.requirementsHint': 'Requirements (optional)',
+  'panel.form.salaryMax': 'Salary up to',
+  'panel.form.salaryMin': 'Salary from',
+  'panel.form.save': 'Save changes',
+  'panel.form.title': 'Role',
+
+  'panel.identity.description':
+    'The name, the phone with its country and the site. The site is verified by DNS so it is really yours.',
+  'panel.identity.name': 'Name',
+  'panel.identity.nameError': "Enter the company's name.",
+  'panel.identity.phoneError': 'The number only takes digits and separators.',
+  'panel.identity.websiteError': 'It has to be a full address, with https://.',
+
+  'panel.image.banner': 'Banner',
+  'panel.image.change': 'Change',
+  'panel.image.description':
+    "The company's logo and banner. They are saved on upload. PNG, JPG, WEBP or GIF.",
+  'panel.image.logo': 'Logo',
+  'panel.image.logoAt': 'Logo at {size} pixels',
+  'panel.image.removeBanner': 'Remove the banner',
+  'panel.image.removeLogo': 'Remove the logo',
+  'panel.image.sizes': 'This is how it looks at each size:',
+  'panel.image.upload': 'Upload',
+
+  'panel.jobType.fullTime': 'Full time',
+  'panel.jobType.internship': 'Internship',
+  'panel.jobType.partTime': 'Part time',
+
+  'panel.leave': 'Sign out',
+
+  'panel.level.entry': 'Junior',
+  'panel.level.mid': 'Mid level',
+  'panel.level.none': 'No level set',
+  'panel.level.senior': 'Senior',
+
+  'panel.loading': 'Loading…',
+
+  'panel.login.back': 'Back',
+  'panel.login.badEmail': "That email doesn't look valid.",
+  'panel.login.code': 'Code',
+  'panel.login.codes':
+    'Save these recovery codes: they let you sign in once if you lose your phone. They are not shown again.',
+  'panel.login.codesSaved': "I've saved them, enter",
+  'panel.login.companyName': 'Company name',
+  'panel.login.create': 'Create the account',
+  'panel.login.forgot': 'I forgot my password or lost my second step',
+  'panel.login.generating': 'Generating your key…',
+  'panel.login.goBack': 'Go back',
+  'panel.login.hasAccount': 'I already have an account',
+
+  'panel.login.hint.codes': 'Your recovery codes.',
+  'panel.login.hint.login':
+    'Sign in to manage your postings and see how they do.',
+  'panel.login.hint.recover':
+    'With a recovery code, or we send you a link to the recovery email.',
+  'panel.login.hint.register':
+    "Create your company's account. The signup stays pending until we approve it.",
+  'panel.login.hint.sent': 'Check your inbox.',
+  'panel.login.hint.setup':
+    'Turn on the second step. It is required for company accounts.',
+  'panel.login.hint.totp':
+    'Your account has a second step: besides the password you need this code.',
+
+  'panel.login.identifier': 'Email or name in the URL',
+  'panel.login.linkSent':
+    'If that company has a verified recovery email, a link to choose a new password will arrive. It expires in 30 minutes.',
+  'panel.login.minimum': 'At least {n} characters.',
+  'panel.login.next': 'Next',
+  'panel.login.noAccount': 'No account yet? Sign up',
+  'panel.login.phone': 'Phone (optional)',
+  'panel.login.recovery': 'Recovery email (optional)',
+  'panel.login.recoveryCode': 'Recovery code',
+  'panel.login.recoveryHint':
+    'A backup for the contact one. We send you a link to confirm it.',
+  'panel.login.sendLink': 'Send me a link to the recovery email',
+  'panel.login.stepOf': 'Step {n} of {total}: {section}',
+  'panel.login.steps': 'Signup steps',
+
+  'panel.login.submit.close': 'Close',
+  'panel.login.submit.codes': 'Enter',
+  'panel.login.submit.login': 'Sign in',
+  'panel.login.submit.recover': 'Recover with the code',
+  'panel.login.submit.setup': 'Turn on and enter',
+  'panel.login.submit.totp': 'Confirm',
+
+  'panel.login.title': 'Company panel',
+  'panel.login.totpCode':
+    'Enter the six-digit code from your authenticator app.',
+  'panel.login.totpRequired':
+    'The second step is required. Scan the code with your authenticator app.',
+  'panel.login.weakPassword': "The password doesn't meet the minimums.",
+  'panel.login.website': 'Website (optional)',
+
+  'panel.members.add': 'Assign',
+  'panel.members.empty': 'Nobody assigned yet.',
+  'panel.members.hint':
+    'Which JobIt people are part of your company. They show on the profile; being here does not let them into the panel or let them post.',
+  'panel.members.placeholder': 'JobIt @handle',
+  'panel.members.remove': 'Remove {name}',
+  'panel.members.title': 'Members',
+
+  'panel.metrics.alerts':
+    'Email alerts: we tell you if an offer spikes in views and nobody leaves for the original posting, or if it goes a week without a visit.',
+  'panel.metrics.alertsNoEmail':
+    'You have no verified email: without one we cannot reach you.',
+  'panel.metrics.alertsOff': 'Turn alerts off',
+  'panel.metrics.alertsOn': 'Turn alerts on',
+  'panel.metrics.applies': 'Applications',
+  'panel.metrics.appliesHint': 'Confirmed applications',
+  'panel.metrics.before': 'Before: {n} · nothing to compare against',
+  'panel.metrics.byCategory': 'By category',
+  'panel.metrics.byOffer': 'By posting',
+  'panel.metrics.chart': 'Views, clicks and applications per day',
+  'panel.metrics.clicks': 'Clicks out',
+  'panel.metrics.clicksHint': 'Clicks to the original posting',
+  'panel.metrics.days': '{n} days',
+  'panel.metrics.emptyActivity': 'No activity in this window.',
+  'panel.metrics.emptyWindow': 'No activity in this window yet.',
+  'panel.metrics.funnel': 'Funnel: views → clicks out → applications',
+  'panel.metrics.funnelHint':
+    'The percentage is the share that moved to the next step. A click is leaving for the original posting; an application counts only if the person confirms they sent it, so it is a floor and not a total.',
+  'panel.metrics.keywords': 'Keywords from your postings',
+  'panel.metrics.keywordsHint':
+    'The skills your postings name. They are what the recommender uses to bring you people looking for what you offer.',
+  'panel.metrics.mostApplied': 'Most applications',
+  'panel.metrics.mostViewed': 'Your most viewed roles',
+  'panel.metrics.noApplies': 'No applications in this window yet.',
+  'panel.metrics.noBefore': 'No data for the previous period',
+  'panel.metrics.noBeforeRange':
+    'There is no recorded activity between {from} and {to}, so there is no change to show.',
+  'panel.metrics.noSearches': 'No searches recorded in this window yet.',
+  'panel.metrics.noViews': 'No views in this window yet.',
+  'panel.metrics.offersOne': '{n} offer',
+  'panel.metrics.offersOther': '{n} offers',
+  'panel.metrics.perDay': 'Activity per day',
+  'panel.metrics.previousValue': '(before {n})',
+  'panel.metrics.privacy':
+    'These numbers are aggregate counters —per offer and per day— and anonymous searches: they say how many times, never who. They come from the same anonymous stats send the person can turn off, so they are a sample of whoever keeps it on.',
+  'panel.metrics.published': 'Published',
+  'panel.metrics.searched': 'Most searched roles on JobIt',
+  'panel.metrics.views': 'Views',
+  'panel.metrics.viewsBefore': 'views before',
+  'panel.metrics.viewsHint': 'Views of the listing',
+
+  'panel.offer.archived': 'Archived',
+  'panel.offer.draft': 'Draft',
+  'panel.offer.published': 'Published',
+
+  'panel.offers.all': 'All',
+  'panel.offers.archive': 'Archive',
+  'panel.offers.backToDraft': 'Back to draft',
+  'panel.offers.edit': 'Edit',
+  'panel.offers.empty': "You haven't posted anything yet.",
+  'panel.offers.emptyFilter': 'Nothing in that state.',
+  'panel.offers.noExperience': 'no experience',
+  'panel.offers.notApproved': "Your company isn't approved yet",
+  'panel.offers.publish': 'Publish',
+  'panel.offers.salaryFrom': 'from {value}',
+  'panel.offers.salaryRange': '{from} to {to}',
+  'panel.offers.salaryUpTo': 'up to {value}',
+
+  'panel.pending':
+    'Your account is pending approval. You can load your offers as drafts and they will go to the board as soon as we approve it.',
+
+  'panel.phone.country': 'Phone country',
+  'panel.phone.noMatch': 'No country by that name.',
+  'panel.phone.search': 'Search country',
+  'panel.phone.searchPlaceholder': 'Search country…',
+
+  'panel.privacy.description':
+    "What shows on the company's public profile. What you turn off is not published, even if it is loaded.",
+  'panel.privacy.email': 'Contact email',
+  'panel.privacy.emailHint': "The company's public email.",
+  'panel.privacy.members': 'Members',
+  'panel.privacy.membersHint': 'Which JobIt people are part of the company.',
+  'panel.privacy.phone': 'Phone',
+  'panel.privacy.phoneHint': 'The contact number.',
+  'panel.privacy.website': 'Website',
+  'panel.privacy.websiteHint': 'Only if the domain is verified.',
+
+  'panel.qr.expand': 'Enlarge the QR code',
+  'panel.qr.expanded': 'Enlarged QR code',
+  'panel.qr.label': 'QR code for the authenticator app',
+
+  'panel.register.contacto': 'Contact',
+  'panel.register.contactoHint':
+    'Where we write to you to let you know when the signup is approved.',
+  'panel.register.empresa': 'Company',
+  'panel.register.empresaHint': "Your company's name and where to find it.",
+  'panel.register.seguridad': 'Security',
+  'panel.register.seguridadHint':
+    'The password you will use to enter the panel.',
+
+  'panel.remote.hybrid': 'Hybrid',
+  'panel.remote.onSite': 'On site',
+  'panel.remote.remote': 'Remote',
+
+  'panel.reset.failed': 'could not be changed',
+  'panel.reset.hint':
+    'With the new password you will have to turn on the second step again.',
+  'panel.reset.submit': 'Save and enter',
+  'panel.reset.title': 'Choose a new password',
+
+  'panel.url': 'https://…',
+  'panel.save': 'Save',
+  'panel.saved': 'Saved.',
+
+  'panel.security.appCode': 'App code (2FA)',
+  'panel.security.codes':
+    'Save these recovery codes. They are not shown again.',
+  'panel.security.confirmPassword': 'Confirm with your password',
+
+  'panel.security.deactivate.after':
+    ' to choose a new password and sign back in. It expires in 30 minutes.',
+  'panel.security.deactivate.afterEmails': ': it is the only door back.',
+  'panel.security.deactivate.before':
+    'The account is deactivated. We sent a link to',
+  'panel.security.deactivate.beforeEmails':
+    'To deactivate the account first load and verify a recovery email in the section',
+  'panel.security.deactivate.description':
+    'Turns off the account and its postings until you recover it through the backup email. It deletes nothing: you can come back whenever you want.',
+  'panel.security.deactivate.submit': 'Deactivate the account',
+  'panel.security.deactivate.title': 'Deactivate account',
+  'panel.security.deactivate.warning':
+    'Your postings stop showing and you will not be able to enter until you recover the account.',
+
+  'panel.security.enterAgain': 'Sign in again',
+
+  'panel.security.lockdown.description':
+    'If you think someone else has access, sign out on every device and renew your recovery codes.',
+  'panel.security.lockdown.done':
+    'The session was closed on every device, this one included. Sign back in with your password and your second step.',
+  'panel.security.lockdown.open': 'Sign out on every device',
+  'panel.security.lockdown.submit': 'Close everything and renew codes',
+  'panel.security.lockdown.title': 'Sessions and emergency (lockdown)',
+
+  'panel.security.password.change': 'Change password',
+  'panel.security.password.current': 'Current password',
+  'panel.security.password.description':
+    'To change it you need your current password, the code from your authenticator app and a code we send to the verified email.',
+  'panel.security.password.done': 'Password changed.',
+  'panel.security.password.emailCode': 'Email code',
+  'panel.security.password.mismatch': "The passwords don't match.",
+  'panel.security.password.next': 'New password',
+  'panel.security.password.repeat': 'Repeat the new password',
+  'panel.security.password.resend': 'Resend',
+  'panel.security.password.sendCode': 'Send code',
+  'panel.security.password.sentHint':
+    "It goes to the company's first verified email.",
+  'panel.security.password.sentTo': 'Code sent to {email}.',
+  'panel.security.password.title': 'Password',
+
+  'panel.security.passwordLabel': 'Password',
+
+  'panel.security.totp.active': 'second step is on',
+  'panel.security.totp.after':
+    'and it is required. You have {n} unused recovery codes left.',
+  'panel.security.totp.before': 'The',
+  'panel.security.totp.change': 'Change 2FA',
+  'panel.security.totp.confirm': 'Confirm change',
+  'panel.security.totp.description':
+    'The code from your authenticator app. Change it if you want to move it to another phone or think someone else has it.',
+  'panel.security.totp.done':
+    'Second step changed. Sessions on the other devices were closed and your recovery codes were renewed.',
+  'panel.security.totp.manual': "Can't scan? Enter this key by hand:",
+  'panel.security.totp.newCode': 'Code from the new app',
+  'panel.security.totp.off': 'The second step is not on for this account yet.',
+  'panel.security.totp.scan':
+    'Scan the code with your authenticator app and enter the six digits to confirm the change. The old code keeps working until you confirm.',
+  'panel.security.totp.title': 'Second step (2FA)',
+
+  'panel.service.draft': 'Draft',
+  'panel.service.pending': 'Waiting',
+  'panel.service.published': 'Published',
+  'panel.service.suspended': 'Suspended',
+
+  'panel.socials.description':
+    'Enter the username or the full link, it makes no difference: we work out which one it is and build the address.',
+  'panel.socials.placeholder': '{network}: username or link',
+  'panel.socials.title': 'Social networks',
+
+  'panel.tab.account': 'Company',
+  'panel.tab.metrics': 'Summary',
+  'panel.tab.offers': 'Postings',
+
+  'panel.verify.billing': 'Billing email verified.',
+  'panel.verify.contact': 'Contact email verified.',
+  'panel.verify.error':
+    "We couldn't verify the email: the link expired or is not valid.",
+  'panel.verify.ok': 'Email verified.',
+  'panel.verify.recovery': 'Recovery email verified.',
+  'panel.verify.support': 'Support email verified.',
+
+  'panel.verifyDomain.after':
+    '. The site stays verified as long as the record exists; it is checked again every 24 hours.',
+  'panel.verifyDomain.before': 'Load this TXT record in the DNS of',
+  'panel.verifyDomain.check': 'Verify now',
+  'panel.verifyDomain.name': 'Name',
+  'panel.verifyDomain.notFound': "We didn't find the record.",
+  'panel.verifyDomain.ok': 'Done: the domain is verified.',
+  'panel.verifyDomain.value': 'Value',
+  'panel.verifyDomain.verified': 'Domain verified',
+
+  'admin.company.add': 'Add company',
+  'admin.company.approve': 'Approve',
+  'admin.company.create': 'Create',
+  'admin.company.email': 'Email',
+  'admin.company.name': 'Name',
+  'admin.company.notes': 'Internal notes',
+  'admin.company.pendingHint': 'It enters as pending',
+  'admin.company.saveNote': 'Save note',
+  'admin.company.site': 'Site',
+  'admin.company.website': 'https://company.com',
+  'admin.company.suspend': 'Suspend',
+
+  'admin.count': '{n} companies',
+  'admin.countOne': '1 company',
+  'admin.empty': 'No companies yet. Add the first one.',
+  'admin.emptyFilter': 'Nothing matches that.',
+
+  'admin.gsc.clicks': 'Clicks',
+  'admin.gsc.empty': 'Google has not returned queries for {from} to {to} yet.',
+  'admin.gsc.failed': 'could not be read',
+  'admin.gsc.hint':
+    'Queries that led to JobIt from Google Search Console. Optional.',
+  'admin.gsc.impressions': 'Impr.',
+  'admin.gsc.off':
+    'Off. It is turned on with GSC_SITE_URL and GSC_SERVICE_ACCOUNT_FILE in api/.env; the guide is in docs/search-console.md.',
+  'admin.gsc.position': 'Pos.',
+  'admin.gsc.ctr': 'CTR',
+  'admin.gsc.query': 'Query',
+  'admin.gsc.title': 'Google searches',
+  'admin.gsc.totals':
+    '{from} to {to} · {clicks} clicks and {impressions} impressions across the {rows} queries above.',
+
+  'admin.login.failed': 'could not sign in',
+  'admin.login.hint': 'Company administration. Nothing here is public.',
+  'admin.login.password': 'Password',
+  'admin.login.submit': 'Sign in',
+  'admin.login.title': 'JobIt panel',
+
+  'admin.offer.stuck':
+    "The company isn't approved, so this does not go to the board.",
+
+  'admin.offers.approveFirst': 'Approve a company first',
+  'admin.offers.company': 'Company…',
+  'admin.offers.create': 'Create',
+  'admin.offers.draftHint': 'It is born as a draft',
+  'admin.offers.empty': 'No own offers yet.',
+  'admin.offers.noCompany':
+    'Approve a company and you will be able to post offers for it.',
+  'admin.offers.publish': 'Post an offer',
+
+  'admin.search': 'Search',
+
+  'admin.services.approve': 'Approve',
+  'admin.services.autoRejected':
+    'The filter sent it back to draft on its own. It can still be approved.',
+  'admin.services.deleted': 'deleted account',
+  'admin.services.demote': 'Take down',
+  'admin.services.edited': ' · edited',
+  'admin.services.empty': 'There is nothing to review.',
+  'admin.services.extra': 'Extra: ',
+  'admin.services.flagged': '{n} reported ratings',
+  'admin.services.flaggedOne': 'One reported rating',
+  'admin.services.keep': 'Keep it',
+  'admin.services.noText': 'No text: it is just the score.',
+  'admin.services.reject': 'Reject',
+  'admin.services.reply': 'Replied: {text}',
+  'admin.services.reported': '{n} with reports',
+  'admin.services.reviewHint':
+    'Taking it down removes it from the average. Keeping it only closes the report.',
+  'admin.services.waiting': '{n} services waiting',
+  'admin.services.waitingOne': '1 service waiting',
+
+  'admin.tab.companies': 'Companies',
+  'admin.tab.offers': 'Offers',
+  'admin.tab.services': 'Services',
+  'admin.tab.usage': 'Usage',
+
+  'admin.title': 'JobIt · Panel',
+
+  'admin.usage.activity': 'Activity',
+  'admin.usage.activityNote': 'Each bar is a day in the range.',
+  'admin.usage.applications': 'Applications',
+  'admin.usage.applies': 'Apply clicks',
+  'admin.usage.categories': 'Categories applied to',
+  'admin.usage.categoriesNote': 'The category of the offer that was clicked.',
+  'admin.usage.channels': 'Contact channels',
+  'admin.usage.channelsEmpty': 'No contacts.',
+  'admin.usage.channelsNote': 'How people get in touch, never who.',
+  'admin.usage.closed': 'Closed',
+  'admin.usage.dayTitle':
+    '{day} · {summaries} summaries · {searches} searches · {applies} apply',
+  'admin.usage.demand': 'Categories in most demand',
+  'admin.usage.demandNote': 'Searches, views and contacts per category.',
+  'admin.usage.education': 'Education level',
+  'admin.usage.educationEmpty': 'Nobody loaded their level.',
+  'admin.usage.educationNote': 'What whoever sent the summary loaded.',
+  'admin.usage.empty': 'No results',
+  'admin.usage.emptyRoles': 'Searches without results',
+  'admin.usage.emptyRolesEmpty': 'Every search returned something.',
+  'admin.usage.emptyRolesNote':
+    "What is searched for and the board doesn't have.",
+
+  'admin.usage.filter.category': 'Category',
+  'admin.usage.filter.days': 'Age',
+  'admin.usage.filter.department': 'Department',
+  'admin.usage.filter.jobType': 'Schedule',
+  'admin.usage.filter.level': 'Level',
+  'admin.usage.filter.noExperience': 'No experience',
+  'admin.usage.filter.q': 'Text',
+  'admin.usage.filter.remote': 'Work mode',
+  'admin.usage.filter.salary': 'Salary',
+  'admin.usage.filter.sort': 'Order',
+  'admin.usage.filter.source': 'Source',
+
+  'admin.usage.filters': 'Filters used',
+  'admin.usage.filtersEmpty': 'Nobody filtered yet.',
+  'admin.usage.filtersNote': 'Which ones are used, never with what value.',
+  'admin.usage.interviews': 'Interviews',
+  'admin.usage.jobs': 'Most clicked offers',
+  'admin.usage.jobsEmpty': 'No apply clicks.',
+  'admin.usage.jobsNote': 'How many times the original posting was opened.',
+  'admin.usage.notLoaded': 'Not loaded',
+  'admin.usage.nothing': 'Nothing yet.',
+  'admin.usage.ofTotal': 'of {n}',
+  'admin.usage.privacy':
+    'It comes from stats.jsonl and events.jsonl, written without an identifier and with the day and never the time: they are counted rows, not people.',
+  'admin.usage.quiet':
+    'Nothing has arrived in this window yet. It fills by itself when someone uses the app with the stats switch on.',
+  'admin.usage.refresh': 'Refresh',
+  'admin.usage.roles': 'What people search for',
+  'admin.usage.rolesEmpty': 'Nobody searched yet.',
+  'admin.usage.rolesNote': 'The role that names what was typed.',
+  'admin.usage.saved': 'Saved',
+  'admin.usage.searches': 'Searches',
+  'admin.usage.serviceContacted': 'Contacted',
+  'admin.usage.serviceContacts': '{n} contacts',
+  'admin.usage.servicePublished': 'Published',
+  'admin.usage.serviceSearches': 'Service searches',
+  'admin.usage.serviceViewed': 'Viewed',
+  'admin.usage.serviceViews': '{n} views',
+  'admin.usage.sources': 'Sources',
+  'admin.usage.sourcesEmpty': 'Nobody saved offers yet.',
+  'admin.usage.sourcesNote': 'The sources of what was saved.',
+  'admin.usage.summaries': 'Daily summaries',
+  'admin.usage.summariesNote': 'one per browser per day',
+  'admin.usage.top': 'Most viewed services',
+  'admin.usage.topEmpty': 'None got visits.',
+  'admin.usage.topNote': 'By contacts and then by views.',
+
+  'admin.usage.tracking.apply': 'Apply',
+
+  'admin.usage.unmet': 'Categories without services',
+  'admin.usage.unmetEmpty': 'Every searched category has services.',
+  'admin.usage.unmetNote':
+    'They were searched and there is not one published service.',
 }

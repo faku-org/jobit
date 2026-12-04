@@ -1,5 +1,6 @@
 import { Eye, Pencil } from 'lucide-react'
 import { Suspense, lazy, useState } from 'react'
+import { useT } from '../hooks/useLocale.ts'
 import { EMPTY_PROFILE } from '../lib/profile.ts'
 
 /** El mismo dibujo que ve quien busca trabajo, cargado solo si se pide. */
@@ -32,14 +33,16 @@ export function DescriptionField({
   className,
   label,
 }: Props) {
+  const t = useT()
   const [preview, setPreview] = useState(false)
 
   return (
     <div className="sm:col-span-2">
       <div className="mb-1 flex items-center justify-between gap-2">
         <p className="text-[0.6875rem] text-muted">
-          Formato: <code>## Título</code>, <code>- ítem</code> para listas,{' '}
-          <code>**negrita**</code>. Los enlaces se arman solos.
+          {t('panel.desc.format')} <code>{t('panel.desc.heading')}</code>,{' '}
+          <code>{t('panel.desc.item')}</code> {t('panel.desc.forLists')}{' '}
+          <code>{t('panel.desc.bold')}</code>. {t('panel.desc.links')}
         </p>
         <button
           aria-pressed={preview}
@@ -52,20 +55,22 @@ export function DescriptionField({
           ) : (
             <Eye aria-hidden className="size-3.5" />
           )}
-          {preview ? 'Seguir escribiendo' : 'Vista previa'}
+          {preview ? t('panel.desc.keepWriting') : t('panel.desc.preview')}
         </button>
       </div>
 
       {preview ? (
         <div
-          aria-label={`Vista previa: ${label}`}
+          aria-label={t('panel.desc.previewOf', { label })}
           className="min-h-24 rounded-lg border border-sky/70 bg-surface px-3 py-2.5"
         >
           {value.trim() === '' ? (
-            <p className="text-sm text-muted">Todavía no escribiste nada.</p>
+            <p className="text-sm text-muted">{t('panel.desc.empty')}</p>
           ) : (
             <Suspense
-              fallback={<p className="text-sm text-muted">Cargando…</p>}
+              fallback={
+                <p className="text-sm text-muted">{t('panel.loading')}</p>
+              }
             >
               <JobDescription profile={EMPTY_PROFILE} text={value} />
             </Suspense>

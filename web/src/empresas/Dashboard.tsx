@@ -1,5 +1,7 @@
 import { LogOut } from 'lucide-react'
 import { useCallback, useState } from 'react'
+import { useT } from '../hooks/useLocale.ts'
+import type { MessageKey } from '../lib/i18n.ts'
 import {
   type Company,
   COMPANY_STATUS_LABEL,
@@ -11,10 +13,10 @@ import { Offers } from './Offers.tsx'
 import { Settings } from './settings/Settings.tsx'
 
 const TABS = [
-  { id: 'metrics', label: 'Resumen' },
-  { id: 'offers', label: 'Publicaciones' },
-  { id: 'account', label: 'Empresa' },
-] as const
+  { id: 'metrics', label: 'panel.tab.metrics' },
+  { id: 'offers', label: 'panel.tab.offers' },
+  { id: 'account', label: 'panel.tab.account' },
+] as const satisfies readonly { id: string; label: MessageKey }[]
 
 type Tab = (typeof TABS)[number]['id']
 
@@ -31,6 +33,7 @@ export function Dashboard({
   company: Company
   onLeft: () => void
 }) {
+  const t = useT()
   const [company, setCompany] = useState(initialCompany)
   const [tab, setTab] = useState<Tab>('metrics')
   const [error, setError] = useState('')
@@ -39,9 +42,9 @@ export function Dashboard({
   const handle = useCallback(
     (cause: unknown) => {
       if (cause instanceof Unauthorized) return onLeft()
-      setError(cause instanceof Error ? cause.message : 'algo falló')
+      setError(cause instanceof Error ? cause.message : t('panel.failed'))
     },
-    [onLeft],
+    [onLeft, t],
   )
 
   return (
@@ -54,7 +57,7 @@ export function Dashboard({
           <span
             className={`rounded-md px-1.5 py-0.5 text-[11px] font-medium ${STATUS_BADGE[company.status]}`}
           >
-            {COMPANY_STATUS_LABEL[company.status]}
+            {t(COMPANY_STATUS_LABEL[company.status])}
           </span>
           <button
             className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted hover:bg-mist hover:text-ink"
@@ -66,7 +69,7 @@ export function Dashboard({
             }
           >
             <LogOut aria-hidden className="size-3.5" />
-            Salir
+            {t('panel.leave')}
           </button>
         </div>
 
@@ -82,7 +85,7 @@ export function Dashboard({
                 setError('')
               }}
             >
-              {item.label}
+              {t(item.label)}
             </button>
           ))}
         </nav>
@@ -91,8 +94,7 @@ export function Dashboard({
       <main className="mx-auto max-w-3xl px-5 py-6">
         {company.status === 'pending' ? (
           <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs leading-relaxed text-amber-800">
-            Tu cuenta está pendiente de aprobación. Podés cargar tus ofertas
-            como borrador y van a salir al tablero en cuanto la aprobemos.
+            {t('panel.pending')}
           </p>
         ) : null}
 
