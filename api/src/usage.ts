@@ -445,7 +445,7 @@ interface FileCache {
 
 const caches = new Map<string, FileCache>()
 
-async function readRows(path: string): Promise<unknown[]> {
+export async function readRows(path: string): Promise<unknown[]> {
   let info: { mtimeMs: number; size: number }
   try {
     info = await stat(path)

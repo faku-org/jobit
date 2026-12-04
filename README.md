@@ -291,7 +291,9 @@ navegador y viajan por el sync de la cuenta, cifradas.
 `mcp/` es un servidor MCP que expone la búsqueda para que un agente encuentre
 ofertas contra su propia memoria y de forma automatizada. Está **hosteado** en
 `https://jobs.wefaber.net/mcp` (Streamable HTTP, sin sesión), así que en un
-cliente se agrega con la URL y listo:
+cliente se agrega con la URL y listo. En la cuenta, la sección **Agentes** tiene
+botones para Cursor y VS Code (enlace de instalación), copia la URL para el
+conector de Claude y el comando de Claude Code:
 
 ```json
 { "mcpServers": { "jobit": { "url": "https://jobs.wefaber.net/mcp" } } }

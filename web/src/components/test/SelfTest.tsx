@@ -9,6 +9,8 @@ import {
   Trash2,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useT } from '../../hooks/useLocale.ts'
+import { useTestDuration } from '../../hooks/useTestDuration.ts'
 import { badgeModel } from '../../lib/badge.ts'
 import { testDoneEvent } from '../../lib/events.ts'
 import {
@@ -31,6 +33,12 @@ import {
   suggestRubros,
   writeTest,
 } from '../../lib/selfTest.ts'
+import {
+  paceMinutes,
+  startPace,
+  testTimeText,
+  tickPace,
+} from '../../lib/selfTestTime.ts'
 import { track } from '../../lib/track.ts'
 import type { Facet } from '../../lib/types.ts'
 import { ConfirmDialog } from '../ui/ConfirmDialog.tsx'
@@ -107,6 +115,11 @@ export function SelfTest({
   const [attempted, setAttempted] = useState(false)
   const [confirmingErase, setConfirmingErase] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
+  const t = useT()
+  const duration = useTestDuration()
+  /** Cronómetro de esta sesión: si había respuestas guardadas, el tiempo no
+   * está completo y no se informa. */
+  const pace = useRef(startPace(answeredCount(stored.answers) > 0))
 
   const items = pageItems(page)
   const missing = items.filter((entry) => answers[entry.id] === undefined)
@@ -125,8 +138,10 @@ export function SelfTest({
     writeTest({ answers: next, reported: nextReported })
   }
 
-  const choose = (id: string, value: Answer) =>
+  const choose = (id: string, value: Answer) => {
+    pace.current = tickPace(pace.current, Date.now())
     save({ ...answers, [id]: value })
+  }
 
   const focusItem = (id: string) => {
     document
@@ -155,7 +170,7 @@ export function SelfTest({
     /* El aviso de "completado" sale una vez por tanda y sin contenido: ni las
        respuestas ni los puntajes tienen camino hacia la API. */
     if (!reported) {
-      track(testDoneEvent())
+      track(testDoneEvent(paceMinutes(pace.current) ?? undefined))
       setReported(true)
       writeTest({ answers, reported: true })
     }
@@ -172,6 +187,7 @@ export function SelfTest({
     setAttempted(false)
     setReported(false)
     setAnswers({})
+    pace.current = startPace(false)
     clearTest()
     setPage(0)
     setPhase('intro')
@@ -207,9 +223,10 @@ export function SelfTest({
                 Test de autoconocimiento laboral
               </h1>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">
-                {ITEM_COUNT} frases, unos 10 minutos. Contestás qué tanto te
-                describe cada una y al final ves cinco rasgos con una lectura en
-                criollo y los rubros del tablero que suelen encajar.
+                {t('selftest.intro.lead', {
+                  count: ITEM_COUNT,
+                  time: testTimeText(duration, t),
+                })}
               </p>
             </div>
           </div>

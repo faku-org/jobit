@@ -60,7 +60,10 @@ export function DynamicIsland({
   )
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-4 sm:top-4">
+    /* Safe area: en el iPhone instalado (standalone, viewport-fit=cover) la
+       barra de estado y la isla no pueden tapar la marca; a la izquierda y a
+       la derecha respeta el notch en landscape. Sin inset vale 0.75rem / 1rem. */
+    <div className="pointer-events-none fixed inset-x-0 top-[calc(0.75rem+env(safe-area-inset-top))] z-50 flex justify-center pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] sm:top-[calc(1rem+env(safe-area-inset-top))]">
       <div
         ref={container}
         className={`relative w-full ${compact ? 'max-w-md' : 'max-w-3xl'}`}

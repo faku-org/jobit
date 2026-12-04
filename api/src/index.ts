@@ -30,6 +30,7 @@ import { formatJob, formatJobs } from './raw.ts'
 import { XLSX_MIME, toXlsx } from './xlsx.ts'
 import { type Ranking, isEmptyRanking, isMix } from './rank.ts'
 import { appendEvents, eventsFilePath, eventsSchema } from './events.ts'
+import { testDuration } from './selftest.ts'
 import { appendStats, statsFilePath, statsSchema } from './stats.ts'
 import { loadFeed, lookupJob } from './feed.ts'
 import { searchBoard, similarBoard } from './search.ts'
@@ -670,6 +671,9 @@ export const app = new Elysia()
     },
     { body: eventsSchema },
   )
+  /** Cuánto tarda la gente en el test de autoconocimiento: mediana de los últimos
+   * 90 días, solo con muestra suficiente. Agregado y cacheado; nada por persona. */
+  .get('/api/selftest/duration', () => testDuration())
 
 if (import.meta.main) {
   app.listen({ port: PORT, hostname: HOST })

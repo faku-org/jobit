@@ -62,10 +62,12 @@ export const eventsSchema = t.Object({
         id: t.String({ maxLength: 100 }),
         category: t.String({ maxLength: 60 }),
       }),
-      /* El test de autoconocimiento terminado: solo el aviso. Ni respuestas
-         ni puntajes viajan, y el servidor no los acepta aunque lleguen. */
+      /* El test de autoconocimiento terminado: el aviso y, si se pudo medir, los
+         minutos que llevó (se recortan abajo). Ni respuestas ni puntajes viajan,
+         y el servidor no los acepta aunque lleguen. */
       t.Object({
         kind: t.Literal('test_done'),
+        minutes: t.Optional(t.Number()),
       }),
       t.Object({
         kind: t.Literal('service_contact'),
@@ -130,6 +132,15 @@ export const CONTACT_CHANNELS = [
 ] as const
 const CHANNELS = new Set<string>(CONTACT_CHANNELS)
 
+/** Cuánto tardó una persona en el test, en minutos enteros. Es el único dato
+ * numérico que sube con el aviso y su vocabulario es fijo: 1 a 60, sin decimales
+ * ni valores raros. Lo que no es un número finito se descarta. */
+export const TEST_MINUTES_MAX = 60
+export function testMinutesOf(value: unknown): number | null {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return null
+  return Math.min(Math.max(Math.round(value), 1), TEST_MINUTES_MAX)
+}
+
 const known = (
   value: string,
   vocabulary: Set<string>,
@@ -159,7 +170,12 @@ function normalise(event: UsageEvent): Record<string, unknown> | null {
     return null
   }
 
-  if (event.kind === 'test_done') return { kind: 'test_done' }
+  if (event.kind === 'test_done') {
+    const minutes = testMinutesOf(event.minutes)
+    return minutes === null
+      ? { kind: 'test_done' }
+      : { kind: 'test_done', minutes }
+  }
 
   if (event.kind === 'service_search') {
     return {

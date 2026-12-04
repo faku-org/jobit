@@ -98,15 +98,36 @@ diagnóstico" (va en la imagen, no solo en la pantalla). Código en
 - Un storage ilegible o editado a mano no rompe nada: `parseStored` solo acepta
   ítems que existen y valores del 1 al 5.
 
-## Contador "test completado por día"
+## Contador "test completado por día" y tiempo
 
 Hecho, sobre el canal anónimo que ya existía (`/api/events`, ver
-`docs/destacados-y-apoyo.md`): el evento `test_done` no lleva ningún campo. El
-servidor guarda `{ day, kind: 'test_done' }`, sin hora ni identificador, y no
-escribe nada más aunque el cuerpo traiga respuestas o puntajes (hay un test que
-lo comprueba). Solo se manda si la persona tiene prendida la casilla de
-estadísticas anónimas, una vez por tanda de respuestas, y aparece en "Ver
-exactamente qué se envía" del perfil.
+`docs/api.md`): el evento `test_done` no lleva respuestas ni puntajes. El
+servidor guarda `{ day, kind: 'test_done' }` y, si el cliente pudo medirlo,
+`minutes`. No hay hora ni identificador, y no escribe nada más aunque el cuerpo
+traiga respuestas o puntajes (hay un test que lo comprueba). Solo se manda si la
+persona tiene prendida la casilla de estadísticas anónimas, una vez por tanda de
+respuestas, y aparece en "Ver exactamente qué se envía" del perfil.
+
+### Cuánto tarda
+
+- **Medición.** `web/src/lib/selfTestTime.ts` (`startPace`, `tickPace`,
+  `paceMinutes`): suma el tiempo entre respuestas consecutivas, desde la primera
+  hasta la última. Una pausa de más de 5 minutos no cuenta. Si el test tenía
+  respuestas guardadas de otra sesión, el tramo medido no es completo y no se
+  informa `minutes`. La medición vive en memoria: no se guarda en el navegador.
+- **Vocabulario.** Minutos enteros, recortados a 1..60 en el servidor
+  (`testMinutesOf` en `api/src/events.ts`). Un valor que no es número se descarta.
+- **Promedio.** `GET /api/selftest/duration` (`api/src/selftest.ts`) toma las
+  filas con minutos de los últimos 90 días y devuelve la mediana redondeada.
+  Con menos de **20** filas devuelve `medianMinutes: null`. Cacheado una hora.
+- **Lo que se muestra.** Con promedio: "Unos 12 min (promedio de 41 personas)".
+  Sin promedio: "Unos 10 min, aproximado". La estimación sale de
+  `ITEM_COUNT × ESTIMATE_SECONDS_PER_ITEM` (50 frases × 12 s = 10 min); el 12 es
+  una suposición de sentido común, no una medición, y el texto lo dice. El hook
+  `useTestDuration` consulta una vez por sesión y muestra la estimación hasta
+  que llega un dato real.
+- Se usa en el paso "Test de autoconocimiento" del onboarding, en la entrada del
+  perfil y en la introducción del test.
 
 ## Pendiente
 

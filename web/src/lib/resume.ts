@@ -1,5 +1,16 @@
+import type { MessageKey } from './i18n.ts'
 import type { Profile } from './profile.ts'
+import {
+  LINK_KIND_LABEL,
+  LINK_KINDS,
+  type LinkKind,
+  linkKindOf,
+  normalizeLinkUrl as normalizeUrl,
+} from './links.ts'
 import { EMPTY_FILTERS, type Filters, type Preferences } from './types.ts'
+
+/* Los links viven en links.ts; se re-exportan acá para quien ya los importa. */
+export { LINK_KIND_LABEL, LINK_KINDS, type LinkKind, linkKindOf, normalizeUrl }
 
 /**
  * Lo que va en un CV y no en el ranking: foto, dónde vive, idiomas, links,
@@ -44,8 +55,6 @@ export interface ResumeLanguage {
   name: string
   level: LanguageLevel
 }
-
-export type LinkKind = 'linkedin' | 'github' | 'portfolio' | 'other'
 
 export interface ResumeLink {
   kind: LinkKind
@@ -116,6 +125,14 @@ export const LANGUAGE_LEVEL_LABEL: Record<LanguageLevel, string> = {
   native: 'Nativo',
 }
 
+/** La clave de cada nivel en el diccionario: la etiqueta de arriba es el respaldo. */
+export const LANGUAGE_LEVEL_KEY: Record<LanguageLevel, MessageKey> = {
+  basic: 'language.level.basic',
+  intermediate: 'language.level.intermediate',
+  advanced: 'language.level.advanced',
+  native: 'language.level.native',
+}
+
 /** Idiomas que se ofrecen para elegir; el resto se escribe a mano. */
 export const LANGUAGE_SUGGESTIONS = [
   'Español',
@@ -126,20 +143,6 @@ export const LANGUAGE_SUGGESTIONS = [
   'Alemán',
   'Lengua de señas uruguaya',
 ] as const
-
-export const LINK_KINDS: LinkKind[] = [
-  'linkedin',
-  'github',
-  'portfolio',
-  'other',
-]
-
-export const LINK_KIND_LABEL: Record<LinkKind, string> = {
-  linkedin: 'LinkedIn',
-  github: 'GitHub',
-  portfolio: 'Portfolio o web',
-  other: 'Otro',
-}
 
 export const MAX_LANGUAGES = 8
 export const MAX_LINKS = 6
@@ -152,34 +155,6 @@ export const MAX_MESSAGE_CHARS = 1500
 export const MAX_PHOTO_CHARS = 250_000
 
 const PHOTO_PREFIX = /^data:image\/(?:jpeg|webp);base64,[A-Za-z0-9+/=]+$/
-
-/**
- * Deja una URL lista para usar o vacío. Agrega https:// si falta y sólo acepta
- * http(s): un `javascript:` pegado en el campo no llega nunca a un href.
- */
-export function normalizeUrl(input: string): string {
-  const text = input.trim()
-  if (text === '' || /\s/.test(text)) return ''
-  const candidate = /^[a-z][a-z0-9+.-]*:/i.test(text) ? text : `https://${text}`
-  try {
-    const url = new URL(candidate)
-    if (url.protocol !== 'https:' && url.protocol !== 'http:') return ''
-    if (!url.hostname.includes('.')) return ''
-    return url.toString().replace(/\/$/, '')
-  } catch {
-    return ''
-  }
-}
-
-/** El tipo que sugiere la URL, para que pegar un link de LinkedIn no obligue
- * a elegirlo aparte. */
-export function linkKindOf(url: string): LinkKind {
-  if (/(?:^|\.)linkedin\.com\//i.test(url.replace(/^https?:\/\//i, '')))
-    return 'linkedin'
-  if (/(?:^|\.)github\.com\//i.test(url.replace(/^https?:\/\//i, '')))
-    return 'github'
-  return 'other'
-}
 
 const clip = (value: unknown, max: number): string =>
   typeof value === 'string' ? value.trim().slice(0, max) : ''

@@ -76,4 +76,264 @@ export const en: Partial<Messages> = {
   'duration.label': 'Duration: {duration}',
   'duration.ends': 'Ends in {date} if you start today',
   'duration.range': 'Would end between {from} and {to}',
+
+  /* Interfaz: el resto del CV, el perfil y el onboarding. */
+  'selftest.time.measured': 'About {min} min (average of {n} people)',
+  'selftest.time.estimated': 'About {min} min, approximate',
+  'selftest.intro.lead':
+    '{count} statements. {time}. You rate how much each one describes you, and at the end you see five traits with a plain-language reading and the board categories that tend to fit.',
+  'selftest.entry.title': 'Work self-assessment test',
+  'selftest.entry.lead':
+    '{count} statements. {time}. Answers stay in this browser and are not uploaded anywhere.',
+  'onboarding.welcome.title': 'Welcome to JobIt',
+  'onboarding.welcome.lead':
+    'We gather the job offers in Uruguay in one place, from every field and every job site, with and without experience.',
+  'onboarding.welcome.privacyLead': 'What you do here',
+  'onboarding.welcome.privacyStrong': 'is not uploaded to any cloud',
+  'onboarding.welcome.privacyRest':
+    '. Searching for jobs requires no account or password: everything stays saved in this browser and companies see none of it. Account asks for only one thing, publishing a service, and it is so you can edit it later.',
+  'onboarding.welcome.cta': 'Got it, continue',
+  'onboarding.setup.title': 'Set up your list',
+  'onboarding.setup.lead':
+    'A minute of questions and the list comes out sorted for you the first time. If you have your CV at hand, we read it and skip half of the questions.',
+  'onboarding.setup.promise1':
+    'No answer is required: you can skip and finish later.',
+  'onboarding.setup.promise2':
+    'Nothing is discarded for not matching: what fits you goes up and the rest goes down.',
+  'onboarding.setup.promise3':
+    'Everything can be changed anytime from Preferences.',
+  'onboarding.setup.cvTitle': 'Upload your CV and we fill this in for you',
+  'onboarding.setup.answerMyself': 'I prefer to answer myself',
+  'onboarding.setup.skip': 'See offers without setting up',
+  'onboarding.waiting': 'Loading the current fields and areas…',
+  'onboarding.studies.title': 'What did you study?',
+  'onboarding.studies.hint':
+    'It helps lower offers that ask for more than you have and raise the ones that fit you.',
+  'onboarding.studies.level': 'Education level',
+  'onboarding.studies.degrees': 'Degrees',
+  'onboarding.studies.degreesPlaceholder':
+    'Search your degree: high school, UTU, bachelor degree…',
+  'onboarding.skills.title': 'And what can you do?',
+  'onboarding.skills.hint':
+    'Courses, certifications and licences count as much as a degree in many listings.',
+  'onboarding.skills.courses': 'Courses and certifications',
+  'onboarding.skills.coursesPlaceholder':
+    'Search: English, Excel, driving licence, first aid…',
+  'onboarding.skills.noExperience':
+    'Great: offers marked “no experience” will be placed at the top.',
+  'onboarding.profile.title': 'Your profile',
+  'onboarding.profile.hint':
+    'Optional. Name, area, languages and the job you want; you can change them later under Details and Role.',
+  'onboarding.areas.title': 'What would you like to work in?',
+  'onboarding.areas.hint':
+    'Tap once to prioritize a field, again to hide it completely.',
+  'onboarding.areas.detected': 'We detected experience in these areas',
+  'onboarding.areas.stanceHint':
+    'Choose the ones you are interested in. Hidden ones will not appear in the list again.',
+  'onboarding.areas.group': 'Fields',
+  'onboarding.order.title': 'Which do you prefer?',
+  'onboarding.order.hint':
+    'The first one weighs more than the second, and so on.',
+  'onboarding.order.empty':
+    'Choose more than one field to be able to sort them.',
+  'onboarding.order.group': 'Your order of preference',
+  'onboarding.where.title': 'Where can you work?',
+  'onboarding.where.hint':
+    'The area sorts the list; only what you hide is left out.',
+  'onboarding.where.detected': 'Your department and its neighbors',
+  'onboarding.where.stanceHint':
+    'Prioritize your department and remove the ones far from you.',
+  'onboarding.where.group': 'Area',
+  'onboarding.pay.title': 'How much do you need to earn?',
+  'onboarding.pay.hint':
+    'Offers below that drop down, and offers without a published salary you can keep or remove.',
+  'onboarding.shape.title': 'How do you want to work?',
+  'onboarding.shape.hint': 'The last thing before the summary.',
+  'onboarding.shape.modes': 'Work mode',
+  'onboarding.shape.jobTypes': 'Schedule',
+  'onboarding.shape.levels': 'Position level',
+  'onboarding.mode.onsite': 'On-site',
+  'onboarding.mode.remote': 'Remote',
+  'onboarding.mode.hybrid': 'Hybrid',
+  'onboarding.jobType.full': 'Full time',
+  'onboarding.jobType.part': 'Part time',
+  'onboarding.jobType.internship': 'Internship',
+  'onboarding.level.entry': 'Junior',
+  'onboarding.level.mid': 'Mid-level',
+  'onboarding.level.senior': 'Senior',
+  'onboarding.education.none': 'No formal education',
+  'onboarding.education.primary': 'Primary school',
+  'onboarding.education.secondaryBasic': 'Lower secondary',
+  'onboarding.education.secondary': 'High school',
+  'onboarding.education.technical': 'Technical or tertiary',
+  'onboarding.education.university': 'University',
+  'onboarding.education.postgrad': 'Postgraduate',
+  'onboarding.test.title': 'Self-assessment test ({min} min)',
+  'onboarding.test.hint':
+    'Improves your recommendations. You can do it now or later.',
+  'onboarding.test.body':
+    '{count} statements. {time}. Your answers tune your recommendations.',
+  'onboarding.test.done':
+    'You already took the self-assessment test. Its results already sort your recommendations.',
+  'onboarding.test.now': 'Take it now',
+  'onboarding.test.later': 'Later',
+  'onboarding.summary.title': 'This is how your list will look',
+  'onboarding.summary.hint':
+    'Check it is what you wanted. You can change it anytime from Preferences.',
+  'onboarding.summary.empty':
+    'You did not enter anything, so you will see all offers sorted by date. You can complete it anytime from Preferences.',
+  'onboarding.summary.first': 'First, offers in {areas}.',
+  'onboarding.summary.near': 'Near {zones}.',
+  'onboarding.summary.salary': 'Aiming at $ {amount} or more per month.',
+  'onboarding.summary.education': 'Matching what a {level} level asks for.',
+  'onboarding.summary.noExperience':
+    'Prioritizing those that do not ask for experience.',
+  'onboarding.summary.hiddenOne': 'And without the field or area you removed.',
+  'onboarding.summary.hiddenMany':
+    'And without the {n} fields and areas you removed.',
+  'onboarding.done.answered': 'Done, your list is ready',
+  'onboarding.done.empty': 'Done, on to the offers',
+  'onboarding.done.allOffers':
+    'You will see all offers, from newest to oldest.',
+  'onboarding.step.counter': 'Step {index} of {total}',
+  'onboarding.step.skip': 'Skip',
+  'onboarding.step.back': 'Back',
+  'onboarding.step.next': 'Next',
+  'onboarding.step.seeMine': 'See my offers',
+  'onboarding.step.seeOffers': 'See offers',
+  'onboarding.step.more': 'Keep scrolling, there is more',
+  'onboarding.cv.missed':
+    'Nothing useful came out of the file, so we go on with the questions. You can try another file again from Profile.',
+  'onboarding.cv.answered':
+    'Your CV already answered {questions}, so we skipped them. What it loaded stays editable in Profile and Preferences.',
+  'onboarding.cv.one': 'one question',
+  'onboarding.cv.many': '{n} questions',
+  'onboarding.perfil.name': 'Your name',
+  'onboarding.perfil.nameHint':
+    'How you sign a job application. You can leave it empty.',
+  'onboarding.perfil.department': 'Department',
+  'onboarding.perfil.city': 'City or neighborhood',
+  'onboarding.perfil.cityHint':
+    'Neighborhood or city. Do not put your address.',
+  'onboarding.perfil.role': 'Job you are looking for',
+  'onboarding.perfil.roleHint': 'With this the board filters by title.',
+  'onboarding.perfil.rolePlaceholder': 'Cashier, developer, driver…',
+  'onboarding.perfil.languages': 'Languages',
+  'priority.up': 'Move {label} up',
+  'priority.down': 'Move {label} down',
+  'priority.remove': 'Remove {label}',
+  'salary.title': 'Expected salary',
+  'salary.min': 'Minimum salary',
+  'salary.max': 'Maximum salary',
+  'salary.noCap': 'no cap',
+  'salary.to': 'to',
+  'salary.includeUnknown':
+    'Include offers without a published salary (most of them).',
+  'experience.title': 'Years of experience',
+  'experience.none': 'None',
+  'experience.one': '1 year',
+  'experience.years': '{n} years',
+  'experience.max': '{n} or more',
+  'languages.remove': 'Remove {name}',
+  'languages.level': 'Level of {name}',
+  'languages.full': 'You already added {max} languages, which is the maximum.',
+  'languages.other': 'Other language',
+  'languages.add': 'Add',
+  'language.level.basic': 'Basic',
+  'language.level.intermediate': 'Intermediate',
+  'language.level.advanced': 'Advanced',
+  'language.level.native': 'Native',
+  'links.add': 'Add',
+  'links.error.duplicate': 'That link is already added.',
+  'links.error.url':
+    'That link does not look like a web address. Example: github.com/your-username',
+  'links.error.username':
+    'That username is not valid. Use letters, numbers, dot, hyphen or underscore.',
+  'links.full': 'You already added {max} links, which is the maximum.',
+  'links.kind.other': 'Other',
+  'links.kind.portfolio': 'Portfolio or website',
+  'links.link': 'Link',
+  'links.linkPlaceholder': 'Paste the full link',
+  'links.more': 'More',
+  'links.moreNetworks': 'More networks',
+  'links.network': 'Network',
+  'links.remove': 'Remove {label} {link}',
+  'links.user': 'Username',
+  'links.usernamePlaceholder': 'your-username',
+  'combobox.max': 'You reached the maximum of {max}',
+  'stance.wanted': 'You want it: tap to hide it',
+  'stance.hidden': 'Hidden: tap to show it again',
+  'stance.neutral': 'Tap to prioritize it',
+  'stance.others': 'The others',
+  'mcp.tool.search': 'Search filtered and paginated offers.',
+  'mcp.tool.job': 'A full offer, with its description.',
+  'mcp.tool.market': 'The board summary.',
+  'mcp.tool.filters': 'Fields, departments and sources.',
+  'mcp.intro':
+    'Connect your agent to JobIt through MCP so it can search offers, see a full listing or get the market summary without opening the search.',
+  'mcp.oneClick': 'Connect in one click',
+  'mcp.addTo': 'Add to {client}',
+  'mcp.copied': 'Copied',
+  'mcp.copy': 'Copy',
+  'mcp.copyUrl': 'Copy URL',
+  'mcp.copyConfig': 'Copy the configuration',
+  'mcp.copyCommand': 'Copy the command',
+  'mcp.claudeNote':
+    'Claude has no install link: tapping “Claude” copies the URL and opens Connector settings. There, choose “Add custom connector” and paste it.',
+  'mcp.claudeCode': 'For Claude Code, a command in the terminal.',
+  'mcp.manual': 'Manual setup',
+  'mcp.byUrl': 'Connect by URL',
+  'mcp.byUrlHint':
+    'Paste this into the MCP server settings of your client (Claude, Cursor, …) and restart it. No need to clone anything.',
+  'mcp.local': 'Run it on your machine',
+  'mcp.localHint':
+    'For those who prefer the local server over stdio. Requires Bun and the cloned repo; adjust the path. It points to this same API.',
+  'mcp.tools': 'What it can do',
+  'mcp.readOnly':
+    'Read only: the agent writes nothing and does not touch what is saved in this browser.',
+  'mcp.github': 'See the MCP server on GitHub',
+
+  /* CV: lectura y revisión en el onboarding y en Perfil. */
+  'cv.title': 'Import your CV',
+  'cv.explainBefore': 'I read the file',
+  'cv.explainHere': 'in this browser',
+  'cv.explainAfter':
+    ' and look for your degrees, courses and years of experience{extra}. It is not uploaded anywhere. Your LinkedIn profile works too: open it, “More” → “Save as PDF”, and upload that file.',
+  'cv.extraLinks': ', languages and links',
+  'cv.pick': 'Choose a file (PDF or text)',
+  'cv.addToProfile': 'Add to my profile',
+  'cv.notLeft': 'The file does not leave your browser',
+  'cv.found': 'I found {n} things',
+  'cv.none': 'I found nothing from the list',
+  'cv.discard': 'Discard the reading',
+  'cv.tapHint':
+    'Tap to remove what does not apply, or “Something is wrong” to fix it here. It is added to your profile, it does not replace it.',
+  'cv.fixDone': 'Done',
+  'cv.fixOpen': 'Something is wrong',
+  'cv.fixAria.open': 'Done with {title}',
+  'cv.fixAria.closed': 'Something is wrong with {title}',
+  'cv.corrected': '· corrected',
+  'cv.fixNote': 'What you leave here is what gets added to your profile.',
+  'cv.beat.uploading': 'Uploading file…',
+  'cv.beat.analyzing': 'Analyzing CV…',
+  'cv.beat.answered': 'CV analyzed',
+  'cv.error.scanned':
+    'Almost no text could be read. If the PDF is a scanned photo, export it again as a text PDF.',
+  'cv.error.nothing':
+    'The file was read but no degrees or courses from the list were recognized. You can add them by hand.',
+  'cv.error.open': 'The file could not be opened. Try a text PDF or a .txt.',
+  'cv.error.size':
+    'The file is over 8 MB. Try the CV alone, without attachments.',
+  'cv.group.place': 'Location',
+  'cv.group.education': 'Education level',
+  'cv.group.degrees': 'Degrees',
+  'cv.group.courses': 'Courses and certifications',
+  'cv.group.experience': 'Years of experience',
+  'cv.group.languages': 'Languages',
+  'cv.group.links': 'Web and networks',
+  'cv.group.categories': 'Suggested fields',
+  'cv.degreesPlaceholder':
+    'Search your degree: high school, UTU, bachelor degree…',
+  'cv.coursesPlaceholder': 'Search: English, Excel, licence, first aid…',
+  'cv.noExperience': 'No experience',
 }

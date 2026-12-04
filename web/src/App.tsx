@@ -554,7 +554,10 @@ export default function App() {
       />
 
       <main
-        className={`mx-auto px-5 pt-24 sm:pt-28 ${
+        /* Con viewport-fit=cover el contenido llega al borde: el padding de
+            arriba suma el safe area para no quedar bajo la isla; los costados
+            respetan el notch en landscape. Sin inset es lo de siempre. */
+        className={`mx-auto pt-[calc(6rem+env(safe-area-inset-top))] pr-[max(1.25rem,env(safe-area-inset-right))] pl-[max(1.25rem,env(safe-area-inset-left))] sm:pt-[calc(7rem+env(safe-area-inset-top))] ${
           /* Configuración usa el ancho para repartir en columnas lo que en
              una sola no entra, y el alto de la ventana: no scrollea. */
           isSettingsView ? 'max-w-6xl pb-4' : 'max-w-3xl pb-16'
@@ -1033,11 +1036,13 @@ export default function App() {
             departments={meta?.departments ?? []}
             preferences={prefs.preferences}
             profile={prefs.profile}
+            resume={prefs.resume}
             showWelcome={prefs.introSeenAt === '' || replayingIntro}
-            onFinish={(profile, preferences) => {
+            onFinish={(profile, preferences, resume) => {
               setReplayingIntro(false)
-              prefs.completeOnboarding(profile, preferences)
+              prefs.completeOnboarding(profile, preferences, resume)
             }}
+            onOpenTest={() => changeView('test')}
             onWelcomeSeen={prefs.markIntroSeen}
           />
         </Suspense>

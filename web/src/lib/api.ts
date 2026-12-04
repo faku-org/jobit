@@ -2,6 +2,7 @@ import type { MarketHistory } from './analyst.ts'
 import type { MarketReport } from './market.ts'
 import { type Ranking, isEmptyRanking } from './ranking.ts'
 import type { UsageEvent } from './events.ts'
+import type { TestDuration } from './selfTestTime.ts'
 import type { AnonymousStats } from './stats.ts'
 import type {
   Filters,
@@ -202,6 +203,12 @@ export function fetchMarketHistory(
   signal?: AbortSignal,
 ): Promise<MarketHistory> {
   return getJson<MarketHistory>('/api/market/history', signal)
+}
+
+/** Cuánto tarda la gente en el test de autoconocimiento (mediana, o null sin
+ * muestra). Público y agregado: nada de la persona que pregunta. */
+export function fetchTestDuration(signal?: AbortSignal): Promise<TestDuration> {
+  return getJson<TestDuration>('/api/selftest/duration', signal)
 }
 
 /** The one request that carries anything about the person, and it carries no

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { isCourseId, isDegreeId } from '../lib/catalog.ts'
 import { DEFAULT_DISPLAY, type Display, readDisplay } from '../lib/display.ts'
 import { type CustomFeed, MAX_FEEDS, isFeedUrl } from '../lib/feed.ts'
+import { addedCourses, bridgeCourses } from '../lib/languages.ts'
 import {
   EDUCATION_LEVELS,
   EMPTY_PROFILE,
@@ -57,6 +58,9 @@ export interface Stored {
   /** Si al confirmar una postulación se abre el modal para practicar. Es de
    * este navegador, como el tema: no viaja por la cuenta. */
   practiceAlways: boolean
+  /** Si ya se pasaron los cursos de idiomas a `resume.languages` (una sola vez,
+   * al leer). Sin esto, quitar un idioma de Datos lo volvería a traer. */
+  languagesBridged: boolean
 }
 
 const EMPTY: Stored = {
@@ -74,6 +78,7 @@ const EMPTY: Stored = {
   statsSentAt: '',
   introSeenAt: '',
   practiceAlways: true,
+  languagesBridged: true,
 }
 
 /** Titles and courses are picked from a list, so the cap is a sanity bound. */
@@ -266,10 +271,17 @@ function parseStored(parsed: Record<string, unknown>): Stored {
       readProfile(parsed.profile),
       parsed.preferences,
     ),
-    resume: sanitizeResume(parsed.resume),
+    resume:
+      parsed.languagesBridged === true
+        ? sanitizeResume(parsed.resume)
+        : bridgeCourses(
+            sanitizeResume(parsed.resume),
+            readProfile(parsed.profile).courses,
+          ),
     statsSentAt: text(parsed.statsSentAt),
     introSeenAt: text(parsed.introSeenAt),
     practiceAlways: parsed.practiceAlways !== false,
+    languagesBridged: true,
   }
 }
 
@@ -344,7 +356,11 @@ export interface JobPrefs {
   setPracticeAlways: (value: boolean) => void
   /** Saves what the onboarding collected in one write, so the list is not
    * refetched once per step of it. */
-  completeOnboarding: (profile: Profile, preferences: Preferences) => void
+  completeOnboarding: (
+    profile: Profile,
+    preferences: Preferences,
+    resume: Resume,
+  ) => void
   /** Wipes everything this browser holds and starts over from nothing. */
   eraseEverything: () => void
   markStatsSent: (at: string) => void
@@ -461,8 +477,16 @@ export function useJobPrefs(): JobPrefs {
     setStored((current) => ({ ...current, display }))
   }, [])
 
+  /** Un curso de idiomas nuevo en Perfil suma su idioma al CV, sin pisar nada. */
   const setProfile = useCallback((profile: Profile) => {
-    setStored((current) => ({ ...current, profile }))
+    setStored((current) => ({
+      ...current,
+      profile,
+      resume: bridgeCourses(
+        current.resume,
+        addedCourses(current.profile.courses, profile.courses),
+      ),
+    }))
   }, [])
 
   const setResume = useCallback((resume: Resume) => {
@@ -474,11 +498,15 @@ export function useJobPrefs(): JobPrefs {
   }, [])
 
   const completeOnboarding = useCallback(
-    (profile: Profile, preferences: Preferences) => {
+    (profile: Profile, preferences: Preferences, resume: Resume) => {
       setStored((current) => ({
         ...current,
         preferences,
         profile: { ...profile, onboardedAt: new Date().toISOString() },
+        resume: bridgeCourses(
+          resume,
+          addedCourses(current.profile.courses, profile.courses),
+        ),
       }))
     },
     [],
