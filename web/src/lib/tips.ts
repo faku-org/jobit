@@ -47,7 +47,7 @@ export function applyTips(job: Job, now: number = Date.now()): string[] {
     )
   } else if (age !== null && age >= 21) {
     tips.push(
-      `La oferta es de ${relativeDate(job.date_posted, now)}: puede estar cubierta, no te desanimes si no contestan.`,
+      `La oferta es de ${relativeDate(job.date_posted, 'es', now)}: puede estar cubierta, no te desanimes si no contestan.`,
     )
   }
 

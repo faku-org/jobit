@@ -1,4 +1,12 @@
-import type { ApplicationStatus, Salary } from './types.ts'
+import { EDUCATION_KEY, type EducationLevel } from './education.ts'
+import { type Locale, type MessageKey, htmlLang, translate } from './i18n.ts'
+import type {
+  ApplicationStatus,
+  JobType,
+  Level,
+  Remote,
+  Salary,
+} from './types.ts'
 
 const DAY_MS = 86_400_000
 
@@ -12,56 +20,119 @@ export {
   WORK_MODE_LABEL,
 } from '@jobit/worker/labels'
 
-/** Este no: el seguimiento de una postulación solo existe en el navegador. */
-export const APPLICATION_STATUS_LABEL: Record<ApplicationStatus, string> = {
-  applied: 'Postulado',
-  interview: 'En proceso',
-  closed: 'Cerrada',
+/**
+ * Los mismos valores cerrados, por clave del diccionario (las que ya usa el
+ * onboarding para el perfil): el idioma es de la pantalla, el dato guardado en
+ * la oferta no cambia.
+ */
+export const JOB_TYPE_KEY: Record<JobType, MessageKey> = {
+  full_time: 'onboarding.jobType.full',
+  part_time: 'onboarding.jobType.part',
+  internship: 'onboarding.jobType.internship',
 }
 
+export const LEVEL_KEY: Record<Level, MessageKey> = {
+  entry: 'onboarding.level.entry',
+  mid: 'onboarding.level.mid',
+  senior: 'onboarding.level.senior',
+}
+
+export const WORK_MODE_KEY: Record<Remote | 'onsite', MessageKey> = {
+  onsite: 'onboarding.mode.onsite',
+  remote: 'onboarding.mode.remote',
+  hybrid: 'onboarding.mode.hybrid',
+}
+
+export { EDUCATION_KEY, type EducationLevel }
+
+/** Este no: el seguimiento de una postulación solo existe en el navegador. */
+export const APPLICATION_STATUS_KEY: Record<ApplicationStatus, MessageKey> = {
+  applied: 'status.applied',
+  interview: 'status.interview',
+  closed: 'status.closed',
+}
+
+export const applicationStatusLabel = (
+  status: ApplicationStatus,
+  locale: Locale = 'es',
+): string => translate(locale, APPLICATION_STATUS_KEY[status])
+
 /** "hoy", "ayer", "hace 5 días", "hace 3 semanas". */
-export function relativeDate(iso: string, now: number = Date.now()): string {
+export function relativeDate(
+  iso: string,
+  locale: Locale = 'es',
+  now: number = Date.now(),
+): string {
   const posted = Date.parse(iso)
   if (Number.isNaN(posted)) return ''
 
   const days = Math.max(Math.floor((now - posted) / DAY_MS), 0)
-  if (days === 0) return 'hoy'
-  if (days === 1) return 'ayer'
-  if (days < 7) return `hace ${days} días`
+  if (days === 0) return translate(locale, 'dates.today')
+  if (days === 1) return translate(locale, 'dates.yesterday')
+  if (days < 7) return translate(locale, 'dates.daysAgo', { n: days })
 
   const weeks = Math.floor(days / 7)
-  if (weeks === 1) return 'hace 1 semana'
-  if (days < 30) return `hace ${weeks} semanas`
+  if (weeks === 1) return translate(locale, 'dates.weekAgo')
+  if (days < 30) return translate(locale, 'dates.weeksAgo', { n: weeks })
 
   const months = Math.floor(days / 30)
-  return months === 1 ? 'hace 1 mes' : `hace ${months} meses`
+  return months === 1
+    ? translate(locale, 'dates.monthAgo')
+    : translate(locale, 'dates.monthsAgo', { n: months })
 }
 
-/** Building a formatter costs more than using one, and a card can ask for
- * several: they are built once and reused. */
-const stamp = new Intl.DateTimeFormat('es-UY', {
-  day: 'numeric',
-  month: 'long',
-  hour: '2-digit',
-  minute: '2-digit',
-})
+/** Armar un formateador cuesta más que usarlo, y una tarjeta pide varios: se
+ * arman una vez por idioma y se reusan. */
+const CACHE = new Map<string, unknown>()
 
-const day = new Intl.DateTimeFormat('es-UY', { day: 'numeric', month: 'long' })
+const memo = <T>(key: string, make: () => T): T => {
+  const cached = CACHE.get(key)
+  if (cached !== undefined) return cached as T
+  const value = make()
+  CACHE.set(key, value)
+  return value
+}
 
-export function formatScrapedAt(iso: string): string {
+const dateFormat = (
+  locale: Locale,
+  kind: string,
+  options: Intl.DateTimeFormatOptions,
+): Intl.DateTimeFormat =>
+  memo(`date:${kind}:${locale}`, () => {
+    return new Intl.DateTimeFormat(htmlLang(locale), options)
+  })
+
+const numberFormat = (locale: Locale, digits: number): Intl.NumberFormat =>
+  memo(`number:${locale}:${digits}`, () => {
+    return new Intl.NumberFormat(htmlLang(locale), {
+      maximumFractionDigits: digits,
+    })
+  })
+
+export function formatScrapedAt(iso: string, locale: Locale = 'es'): string {
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return ''
-  return stamp.format(date)
+  return dateFormat(locale, 'stamp', {
+    day: 'numeric',
+    month: 'long',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date)
 }
 
-const money = new Intl.NumberFormat('es-UY', { maximumFractionDigits: 0 })
-const counter = new Intl.NumberFormat('es-UY')
-
-export function formatSalary(salary: Salary | null): string | null {
+export function formatSalary(
+  salary: Salary | null,
+  locale: Locale = 'es',
+): string | null {
   if (!salary) return null
   const symbol = salary.currency === 'USD' ? 'US$' : '$'
+  const money = numberFormat(locale, 0)
   if (salary.min && salary.max) {
-    return `${symbol} ${money.format(salary.min)} a ${money.format(salary.max)}`
+    return translate(locale, 'salary.range', {
+      symbol,
+      min: money.format(salary.min),
+      max: money.format(salary.max),
+    })
   }
   const single = salary.min ?? salary.max
   return single ? `${symbol} ${money.format(single)}` : null
@@ -75,31 +146,38 @@ export function formatLocation(
   return city ?? department ?? 'Uruguay'
 }
 
-const interviewDay = new Intl.DateTimeFormat('es-UY', {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-})
-
 /** "martes 1 de diciembre · 15:30" para un día `YYYY-MM-DD` y una hora `HH:MM`
  * que no pasan por zona horaria: son los que escribió la persona. */
-export function formatInterviewWhen(date: string, time: string): string {
+export function formatInterviewWhen(
+  date: string,
+  time: string,
+  locale: Locale = 'es',
+): string {
   const [year = 0, month = 1, dayOfMonth = 1] = date.split('-').map(Number)
   const when = new Date(year, month - 1, dayOfMonth)
   if (Number.isNaN(when.getTime())) return time
-  return `${interviewDay.format(when)} · ${time}`
+  const format = dateFormat(locale, 'interview', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  })
+  return `${format.format(when)} · ${time}`
 }
 
 /** "el 3 de setiembre". */
-export function formatDay(iso: string): string {
+export function formatDay(iso: string, locale: Locale = 'es'): string {
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return ''
-  return day.format(date)
+  return dateFormat(locale, 'day', {
+    day: 'numeric',
+    month: 'long',
+  }).format(date)
 }
 
 /** "cierra hoy", "cierra mañana", "cierra en 5 días", "cerrada". */
 export function closesIn(
   iso: string | null,
+  locale: Locale = 'es',
   now: number = Date.now(),
 ): string | null {
   if (!iso) return null
@@ -107,13 +185,28 @@ export function closesIn(
   if (Number.isNaN(closes)) return null
 
   const days = Math.ceil((closes - now) / DAY_MS)
-  if (days < 0) return 'cerrada'
-  if (days === 0) return 'cierra hoy'
-  if (days === 1) return 'cierra mañana'
-  if (days < 30) return `cierra en ${days} días`
+  if (days < 0) return translate(locale, 'dates.closed')
+  if (days === 0) return translate(locale, 'dates.closesToday')
+  if (days === 1) return translate(locale, 'dates.closesTomorrow')
+  if (days < 30) return translate(locale, 'dates.closesInDays', { n: days })
 
-  return `cierra ${formatDay(iso)}`
+  return translate(locale, 'dates.closesOn', { date: formatDay(iso, locale) })
 }
 
-export const pluralOffers = (total: number): string =>
-  total === 1 ? '1 oferta' : `${counter.format(total)} ofertas`
+/** Si el aviso cierra hoy, mañana o ya cerró: el chip se marca. */
+export function closingSoon(
+  iso: string | null,
+  now: number = Date.now(),
+): boolean {
+  if (!iso) return false
+  const closes = Date.parse(iso)
+  if (Number.isNaN(closes)) return false
+  return Math.ceil((closes - now) / DAY_MS) <= 1
+}
+
+export const pluralOffers = (total: number, locale: Locale = 'es'): string =>
+  total === 1
+    ? translate(locale, 'dates.offers.one')
+    : translate(locale, 'dates.offers.other', {
+        n: numberFormat(locale, 20).format(total),
+      })

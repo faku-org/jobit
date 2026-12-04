@@ -12,11 +12,12 @@ import {
 import { m } from 'motion/react'
 import type { CSSProperties, ReactNode } from 'react'
 import {
-  APPLICATION_STATUS_LABEL,
+  APPLICATION_STATUS_KEY,
   SOURCE_LABEL,
   formatDay,
   formatLocation,
 } from '../../lib/format.ts'
+import { useT } from '../../hooks/useLocale.ts'
 import { islandTransition } from '../../lib/motion.ts'
 import { jobShare } from '../../lib/share.ts'
 import { chipClass, iconButtonClass } from '../../lib/styles.ts'
@@ -50,6 +51,8 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function ApplicationList({ applications }: { applications: Application[] }) {
+  const t = useT()
+
   return (
     <ul className="space-y-1.5">
       {applications.map((entry) => (
@@ -59,7 +62,7 @@ function ApplicationList({ applications }: { applications: Application[] }) {
         >
           <span className="min-w-0 truncate text-ink/80">{entry.title}</span>
           <span className="shrink-0 text-xs text-muted">
-            {APPLICATION_STATUS_LABEL[entry.status]}
+            {t(APPLICATION_STATUS_KEY[entry.status])}
             {entry.appliedAt ? ` · ${formatDay(entry.appliedAt)}` : ''}
           </span>
         </li>
