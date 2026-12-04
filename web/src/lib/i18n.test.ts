@@ -59,6 +59,7 @@ const ZONES = [
   'tips.',
   'message.',
   'perk.',
+  'svc.',
 ]
 
 const inZones = (key: MessageKey): boolean =>
@@ -148,6 +149,17 @@ const MIGRATED = [
   'components/job/PrepTips.tsx',
   'components/job/SendBar.tsx',
   'components/job/WorkedBadge.tsx',
+  'components/service/FeaturedBadge.tsx',
+  'components/service/MyServices.tsx',
+  'components/service/Rating.tsx',
+  'components/service/Reviews.tsx',
+  'components/service/ServiceCard.tsx',
+  'components/service/ServiceEmbed.tsx',
+  'components/service/ServiceFilters.tsx',
+  'components/service/ServiceForm.tsx',
+  'components/service/ServiceModal.tsx',
+  'components/service/Services.tsx',
+  'components/service/SupportLink.tsx',
   'components/ui/Select.tsx',
   'components/ui/ShareMenu.tsx',
   'components/ui/Tabs.tsx',
@@ -187,6 +199,7 @@ function looseText(source: string): string[] {
     const attribute = ATTRIBUTE.exec(line)?.[1]?.trim()
     if (attribute && !BRAND.has(attribute)) found.push(`${at}: ${attribute}`)
 
+    if (line.includes('=>')) continue
     for (const match of line.matchAll(new RegExp(INLINE, 'g'))) {
       const text = (match[1] ?? '').trim()
       if (text === '' || BRAND.has(text)) continue

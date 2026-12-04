@@ -1,7 +1,8 @@
 import { Clock3, Laptop, MapPin, UserRound, Wallet } from 'lucide-react'
+import { useLocale, useT } from '../../hooks/useLocale.ts'
 import {
   type Service,
-  RESPONSE_TIME_LABEL,
+  RESPONSE_TIME_KEY,
   basePrice,
   formatPrice,
   serviceCategoryLabel,
@@ -22,9 +23,12 @@ interface ServiceCardProps {
 /** Lo justo para decidir si vale la pena abrir la ficha: qué hace, dónde, a
  * cuánto y cómo le fue con quienes lo contrataron. */
 export function ServiceCard({ service, onOpen }: ServiceCardProps) {
+  const locale = useLocale()
+  const t = useT()
   const price = basePrice(service)
   const skills = service.skills.slice(0, 3)
-  const response = RESPONSE_TIME_LABEL[service.response_time]
+  const responseKey = RESPONSE_TIME_KEY[service.response_time]
+  const response = responseKey ? t(responseKey) : null
 
   return (
     <article className="rounded-2xl [contain-intrinsic-size:auto_260px] [content-visibility:auto]">
@@ -59,7 +63,7 @@ export function ServiceCard({ service, onOpen }: ServiceCardProps) {
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <MapPin aria-hidden className="size-3.5 shrink-0 text-brand" />
-                {serviceLocation(service)}
+                {serviceLocation(service, locale)}
               </span>
             </div>
           </div>
@@ -79,7 +83,7 @@ export function ServiceCard({ service, onOpen }: ServiceCardProps) {
           <span className={mutedChip}>{serviceCategoryLabel(service)}</span>
           <span className={`${chipClass} bg-sky/40 text-ink`}>
             <Laptop aria-hidden className="size-3.5" />
-            {serviceModeLabel(service)}
+            {serviceModeLabel(service, locale)}
           </span>
           {price ? (
             <span className={`${chipClass} bg-wash text-ink`}>
@@ -87,11 +91,11 @@ export function ServiceCard({ service, onOpen }: ServiceCardProps) {
               {/* Un precio que no es cerrado es una referencia, y "desde" lo
                   dice sin contradecir al número que está al lado. */}
               {service.fixed_price
-                ? formatPrice(price)
-                : `desde ${formatPrice(price)}`}
+                ? formatPrice(price, locale)
+                : t('svc.price.from', { price: formatPrice(price, locale) })}
             </span>
           ) : (
-            <span className={mutedChip}>Precio a convenir</span>
+            <span className={mutedChip}>{t('svc.price.agree')}</span>
           )}
           {response ? (
             <span className={mutedChip}>
@@ -118,7 +122,7 @@ export function ServiceCard({ service, onOpen }: ServiceCardProps) {
             type="button"
             onClick={() => onOpen(service)}
           >
-            Ver el servicio
+            {t('svc.card.open')}
           </button>
         </div>
       </div>
