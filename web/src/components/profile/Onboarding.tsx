@@ -1,6 +1,7 @@
 import {
   ArrowLeft,
   ArrowRight,
+  Brain,
   Briefcase,
   Check,
   ChevronDown,
@@ -11,6 +12,7 @@ import {
   ShieldCheck,
   Sparkles,
   Target,
+  UserRound,
   Wallet,
 } from 'lucide-react'
 import { m } from 'motion/react'
@@ -23,6 +25,11 @@ import {
 } from 'react'
 import { COURSES, DEGREES } from '../../lib/catalog.ts'
 import {
+  detectRubros,
+  splitDepartments,
+  splitRubros,
+} from '../../lib/detect.ts'
+import {
   fadeUpTransition,
   islandTransition,
   stagger,
@@ -34,6 +41,7 @@ import {
   type Profile,
   withDegrees,
 } from '../../lib/profile.ts'
+import type { Resume } from '../../lib/resume.ts'
 import type {
   Facet,
   JobType,
@@ -55,17 +63,24 @@ import { ExperienceField } from './ExperienceField.tsx'
 import { PanelChip, PanelGroup, StanceChips } from './PanelControls.tsx'
 import { PriorityList } from './PriorityList.tsx'
 import { SalaryRange } from './SalaryRange.tsx'
+import { PerfilStep } from './onboarding/PerfilStep.tsx'
+import { SelfTestStep } from './onboarding/SelfTestStep.tsx'
 
 interface OnboardingProps {
   profile: Profile
   preferences: Preferences
+  /** Datos del CV que el paso "Tu perfil" edita: nombre, zona, idiomas, puesto. */
+  resume: Resume
   categories: Facet[]
   departments: Facet[]
   /** False for a browser that already got the welcome and volvió antes de
    * terminar el alta: ya sabe qué es JobIt. */
   showWelcome: boolean
   onWelcomeSeen: () => void
-  onFinish: (profile: Profile, preferences: Preferences) => void
+  /** Guarda lo contestado. Los cambios del CV viajan con el tercer argumento. */
+  onFinish: (profile: Profile, preferences: Preferences, resume: Resume) => void
+  /** Abre el test de autoconocimiento, ya con el onboarding guardado. */
+  onOpenTest: () => void
 }
 
 const MODE_OPTIONS: { value: WorkMode; label: string }[] = [
@@ -258,15 +273,18 @@ function StepBody({ children, step }: { children: ReactNode; step: string }) {
 export function Onboarding({
   profile,
   preferences,
+  resume,
   categories,
   departments,
   showWelcome,
   onWelcomeSeen,
   onFinish,
+  onOpenTest,
 }: OnboardingProps) {
   const [draftProfile, setDraftProfile] = useState<Profile>(profile)
   const [draftPreferences, setDraftPreferences] =
     useState<Preferences>(preferences)
+  const [draftResume, setDraftResume] = useState<Resume>(resume)
   const [phase, setPhase] = useState<Phase>(showWelcome ? 'welcome' : 'setup')
   const [leaving, setLeaving] = useState(false)
   const [index, setIndex] = useState(0)
@@ -283,7 +301,9 @@ export function Onboarding({
    * dependiera de esto, cada render del padre le rearmaba los dos relojes y la
    * despedida podía no llegar nunca.
    */
-  const finish = useEffectEvent(() => onFinish(draftProfile, draftPreferences))
+  const finish = useEffectEvent(() =>
+    onFinish(draftProfile, draftPreferences, draftResume),
+  )
 
   /** The handover is a beat, not a gate: it runs itself out and leaves. */
   useEffect(() => {
@@ -311,6 +331,13 @@ export function Onboarding({
       ...current,
       education: current.education === level ? '' : level,
     }))
+
+  /** Lo que sugiere el perfil: va primero en los pasos de rubros y de zona. */
+  const rubros = splitRubros(
+    categories,
+    detectRubros(draftProfile, draftResume),
+  )
+  const zones = splitDepartments(departments.slice(0, 19), draftResume)
 
   /**
    * One question per screen. Two of the old steps hid a control below the fold
@@ -384,6 +411,13 @@ export function Onboarding({
       ),
     },
     {
+      id: 'perfil',
+      icon: UserRound,
+      title: 'Tu perfil',
+      hint: 'Opcional. Nombre, zona, idiomas y el puesto que buscás; lo podés cambiar después en Datos y Puesto.',
+      body: <PerfilStep onChange={setDraftResume} resume={draftResume} />,
+    },
+    {
       id: 'areas',
       icon: Target,
       title: '¿En qué te gustaría trabajar?',
@@ -392,7 +426,9 @@ export function Onboarding({
         <WaitingForBoard />
       ) : (
         <StanceChips
-          facets={categories}
+          detected={rubros.detected}
+          detectedTitle="Detectamos experiencia en estas áreas"
+          facets={[...rubros.detected, ...rubros.rest]}
           hint="Elegí los que te interesan. Los que ocultes no vuelven a aparecer en la lista."
           lists={categoryStances(draftPreferences)}
           title="Rubros"
@@ -440,7 +476,9 @@ export function Onboarding({
         <WaitingForBoard />
       ) : (
         <StanceChips
-          facets={departments.slice(0, 19)}
+          detected={zones.detected}
+          detectedTitle="Tu departamento y sus vecinos"
+          facets={[...zones.detected, ...zones.rest]}
           hint="Priorizá tu departamento y sacá los que te quedan lejos."
           lists={departmentStances(draftPreferences)}
           title="Zona"
@@ -527,6 +565,15 @@ export function Onboarding({
       ),
     },
     {
+      id: 'test',
+      icon: Brain,
+      title: 'Test de autoconocimiento (10 min)',
+      hint: 'Mejora tus recomendaciones. Podés hacerlo ahora o después.',
+      body: (
+        <SelfTestStep onLater={() => goNext()} onTakeTest={() => takeTest()} />
+      ),
+    },
+    {
       id: 'summary',
       icon: ClipboardCheck,
       title: 'Así va a quedar tu lista',
@@ -562,7 +609,15 @@ export function Onboarding({
   /** Skipping is finishing without the answers of this run, not postponing the
    * question: on a first visit that leaves everything empty, and on a rerun it
    * leaves what was already saved exactly as it was. */
-  const skip = () => onFinish(profile, preferences)
+  const skip = () => onFinish(profile, preferences, resume)
+  /** Avanza, o cierra el recorrido si era el último paso. */
+  const goNext = () =>
+    isLast ? setPhase('done') : setIndex((current) => current + 1)
+  /** Guarda lo contestado y abre el test; el onboarding no vuelve a mostrarse. */
+  const takeTest = () => {
+    onFinish(draftProfile, draftPreferences, draftResume)
+    onOpenTest()
+  }
   const back = () =>
     index === 0 ? setPhase('setup') : setIndex((current) => current - 1)
 

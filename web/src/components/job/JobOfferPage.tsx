@@ -355,10 +355,11 @@ export function JobOfferPage({
           su alto (--apply-pill) para que nada quede tapado. */}
       <div
         ref={pillRef}
-        className="absolute inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-10 rounded-2xl border border-sky/50 bg-surface/90 px-3 py-2.5 shadow-[var(--shadow-panel)] backdrop-blur-md sm:inset-x-4 sm:bottom-4 sm:px-4"
+        className="absolute bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] z-10 float-pill border border-sky/50 bg-surface/90 px-3 py-2.5 shadow-[var(--shadow-panel)] backdrop-blur-md sm:bottom-4 sm:left-[max(1rem,env(safe-area-inset-left))] sm:right-[max(1rem,env(safe-area-inset-right))] sm:px-4"
       >
         <ApplyFooter
           flow={flow}
+          inPill
           isApplied={isApplied}
           job={job}
           left={

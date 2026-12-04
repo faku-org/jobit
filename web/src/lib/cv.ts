@@ -1,4 +1,5 @@
 import { COURSES, DEGREES, catalogPattern, fold } from './catalog.ts'
+import { CATEGORY_HINTS } from './detect.ts'
 import {
   EDUCATION_RANK,
   type EducationLevel,
@@ -150,72 +151,6 @@ const EDUCATION_PHRASES: [RegExp, EducationLevel][] = [
   ],
   [/ciclo basico/, 'secondary_basic'],
   [/primaria completa|escuela primaria/, 'primary'],
-]
-
-/** The rubros a CV points at, from the words it uses for the work itself. */
-const CATEGORY_HINTS: [RegExp, string][] = [
-  [
-    /desarroll\w*\s+(?:de\s+)?(?:software|web|movil|aplicaciones|sistemas)|full ?stack|programaci|javascript|typescript|python\b|\bjava\b|\breact\b|backend|frontend|devops|\bqa\b|base de datos|\bsql\b|soporte tecnico|help ?desk|redes y|ciberseguridad/,
-    'tecnologia',
-  ],
-  [
-    /analisis de datos|power ?bi|data science|ciencia de datos|\bestadistica\b|analisis estadistico|investigacion de mercado/,
-    'datos-analisis',
-  ],
-  [
-    /contabilidad|contador|auditoria (?:contable|interna|externa|financiera|de gestion)|liquidacion de sueldos|conciliaci|balance (?:general|contable)|impuestos|finanzas/,
-    'contabilidad-finanzas',
-  ],
-  [
-    /marketing|publicidad|community manager|redes sociales|\bseo\b|comunicacion institucional/,
-    'marketing',
-  ],
-  [
-    /recursos humanos|\brrhh\b|seleccion de personal|reclutamiento|capacitacion de personal/,
-    'rrhh',
-  ],
-  [
-    /diseno grafico|diseno ux|ilustracion|photoshop|illustrator|figma|audiovisual|fotografia/,
-    'diseno',
-  ],
-  [
-    /ventas|vendedor|comercial|atencion al cliente|cajer|telemarketing|call ?center|mostrador/,
-    'ventas',
-  ],
-  [
-    /recepcion|secretari|administrativ|back ?office|asistente de gerencia|archivo/,
-    'administracion',
-  ],
-  [
-    /logistic|deposito|\balmacen(?:es|ero|era)?\b|distribucion|reparto|chofer|autoelevador|inventario|picking/,
-    'logistica',
-  ],
-  /** Not a bare "producción": a CV that puts an API "en producción" is talking
-   * about deploying software, not about a planta. */
-  [
-    /planta industrial|manufactura|operari[oa]|linea de produccion|control de calidad|envasado|produccion industrial|produccion en planta/,
-    'produccion',
-  ],
-  [
-    /electricista|sanitaria|plomer|soldadura|carpinter|albanil|construccion|obra|refrigeracion|mecanic/,
-    'oficios',
-  ],
-  [
-    /enfermer|medic|farmac|odontolog|nutricion|fisioterap|laboratorio clinico|paciente|cuidado de adultos/,
-    'salud',
-  ],
-  [
-    /docente|profesor|maestr|educacion inicial|dictado de clases|tallerista/,
-    'educacion',
-  ],
-  [
-    /ingenieria (?:civil|industrial|electrica|mecanica|quimica)|calculo estructural|proyecto de obra/,
-    'ingenieria',
-  ],
-  [
-    /atencion al publico|servicio al cliente|mesa de ayuda|postventa/,
-    'atencion-cliente',
-  ],
 ]
 
 /** The 19 departments, written as a CV writes them. */

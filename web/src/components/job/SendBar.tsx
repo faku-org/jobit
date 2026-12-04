@@ -2,8 +2,10 @@ import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react'
 import type { Ref } from 'react'
 import type { Job } from '../../lib/types.ts'
 
+/* `float-pill-action`: el radio de los botones sigue al de la pastilla con
+   inset (ver index.css); sin inset es el mismo rounded-xl de siempre. */
 const actionClass =
-  'inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors sm:flex-none sm:py-2'
+  'float-pill-action inline-flex flex-1 items-center justify-center gap-1.5 px-3.5 py-2.5 text-sm font-medium transition-colors sm:flex-none sm:py-2'
 
 const primaryClass = `${actionClass} bg-panel text-onpanel hover:bg-brand focus:ring-4 focus:ring-brand/25 focus:outline-none`
 
@@ -94,10 +96,12 @@ export function SendBar({
   onSend,
   pillRef,
 }: SendBarProps) {
+  /* Pastilla con radio concéntrico a la esquina del iPhone (float-pill) y
+     márgenes laterales que respetan el safe area en landscape. */
   return (
     <div
       ref={pillRef}
-      className="absolute inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-10 flex flex-col gap-2 rounded-2xl border border-sky/50 bg-surface/90 px-3 py-2.5 shadow-[var(--shadow-panel)] backdrop-blur-md sm:inset-x-4 sm:bottom-4 sm:flex-row sm:items-center sm:gap-3 sm:px-4"
+      className="absolute bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] z-10 flex flex-col gap-2 float-pill border border-sky/50 bg-surface/90 px-3 py-2.5 shadow-[var(--shadow-panel)] backdrop-blur-md sm:bottom-4 sm:left-[max(1rem,env(safe-area-inset-left))] sm:right-[max(1rem,env(safe-area-inset-right))] sm:flex-row sm:items-center sm:gap-3 sm:px-4"
     >
       <p
         aria-live="polite"

@@ -15,6 +15,11 @@ interface ApplyFooterProps {
   onCompose: () => void
   /** Slot for whatever the host wants on the left of the row. */
   left?: ReactNode
+  /**
+   * Va dentro de la pastilla flotante de la ficha: los botones toman el radio
+   * concéntrico (`float-pill-action`). Fuera de ella, rounded-xl de siempre.
+   */
+  inPill?: boolean
 }
 
 const answerClass =
@@ -32,7 +37,9 @@ export function ApplyFooter({
   flow,
   onCompose,
   left,
+  inPill = false,
 }: ApplyFooterProps) {
+  const radius = inPill ? 'float-pill-action' : 'rounded-xl'
   return (
     <div className="space-y-3">
       <AnimatePresence initial={false}>
@@ -43,7 +50,9 @@ export function ApplyFooter({
             initial={{ opacity: 0, y: -4 }}
             transition={fadeUpTransition}
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand/50 bg-mist px-3 py-2.5">
+            <div
+              className={`flex flex-wrap items-center justify-between gap-2 ${radius} border border-brand/50 bg-mist px-3 py-2.5`}
+            >
               <p className="text-xs text-soft">¿Te postulaste finalmente?</p>
               <div className="flex gap-1.5">
                 <button
@@ -79,7 +88,7 @@ export function ApplyFooter({
 
           {isApplied ? null : (
             <button
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-sky/70 bg-surface px-3.5 py-2.5 text-sm font-medium text-ink transition-colors hover:border-brand hover:bg-mist sm:py-2 focus:ring-4 focus:ring-brand/25 focus:outline-none"
+              className={`inline-flex shrink-0 items-center justify-center gap-1.5 ${radius} border border-sky/70 bg-surface px-3.5 py-2.5 text-sm font-medium text-ink transition-colors hover:border-brand hover:bg-mist sm:py-2 focus:ring-4 focus:ring-brand/25 focus:outline-none`}
               type="button"
               onClick={onCompose}
             >
@@ -89,7 +98,7 @@ export function ApplyFooter({
           )}
 
           <m.a
-            className="inline-flex flex-1 shrink-0 items-center justify-center gap-1 rounded-xl bg-panel px-3.5 py-2.5 text-sm font-medium text-onpanel transition-colors hover:bg-brand sm:flex-none sm:py-2 focus:ring-4 focus:ring-brand/25 focus:outline-none"
+            className={`inline-flex flex-1 shrink-0 items-center justify-center gap-1 ${radius} bg-panel px-3.5 py-2.5 text-sm font-medium text-onpanel transition-colors hover:bg-brand sm:flex-none sm:py-2 focus:ring-4 focus:ring-brand/25 focus:outline-none`}
             href={job.apply_url}
             rel="noreferrer noopener"
             target="_blank"
