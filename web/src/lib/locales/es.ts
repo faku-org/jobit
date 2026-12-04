@@ -68,6 +68,57 @@ export const es = {
   'settings.a11y.links': 'Subrayar enlaces',
   'settings.a11y.linksHint':
     'Todos los enlaces van subrayados, no solo los de un párrafo.',
+
+  'questions.title': 'Preguntas de la empresa',
+  'questions.lead':
+    'Mirálas antes de postularte. Buscar ofertas y abrir el aviso original no piden cuenta.',
+  'questions.required': 'Obligatoria',
+  'questions.yesNo': 'Sí o no',
+  'questions.choice': 'Elegir una opción',
+  'questions.text': 'Respuesta corta',
+  'questions.needYes': 'Piden que la respuesta sea "Sí".',
+  'questions.needNo': 'Piden que la respuesta sea "No".',
+  'questions.needOne': 'Piden una de estas: {list}.',
+  'questions.account':
+    'Para postularte desde acá necesitás una cuenta. Para ir al aviso original, no.',
+
+  'apply.title': 'Postularte',
+  'apply.yes': 'Sí',
+  'apply.no': 'No',
+  'apply.message': 'Mensaje para la empresa (opcional)',
+  'apply.messageHint':
+    'Hasta {max} caracteres. Se guarda cifrado y se borra 30 días después de que cierre la oferta, o antes si la empresa te descarta.',
+  'apply.send': 'Enviar postulación',
+  'apply.sending': 'Enviando…',
+  'apply.unmet':
+    'Con esa respuesta la empresa puede descartar tu postulación. Igual podés enviarla.',
+  'apply.missing': 'Respondé las obligatorias para poder enviar.',
+  'apply.sent': 'Postulación enviada.',
+  'apply.mine': 'Ver mis postulaciones',
+  'apply.login':
+    'Entrá o creá tu cuenta desde Configuración para postularte con estas preguntas.',
+  'apply.settings': 'Ir a Configuración',
+
+  'applications.title': 'Mis postulaciones',
+  'applications.lead':
+    'Las que mandaste desde JobIt con preguntas. Lo que escribiste está cifrado en el servidor y se borra solo.',
+  'applications.empty':
+    'Todavía no te postulaste a ninguna oferta con preguntas.',
+  'applications.loading': 'Cargando…',
+  'applications.error': 'No se pudieron cargar tus postulaciones.',
+  'applications.login': 'Entrá a tu cuenta para ver tus postulaciones.',
+  'applications.sentOn': 'Enviada el {day}',
+  'applications.open':
+    'Se conserva mientras la oferta esté abierta y 30 días después de que cierre.',
+  'applications.until': 'Se borra después del {day}.',
+  'applications.kept': 'Conversación guardada por las dos partes.',
+  'applications.withdraw': 'Retirar',
+  'applications.withdrawSure': 'Confirmar: se borra del servidor',
+  'applications.notices': 'Avisos',
+  'applications.discarded':
+    'La empresa descartó tu postulación a "{title}". Se borró del servidor.',
+  'applications.dismiss': 'Entendido',
+  'applications.link': 'Mis postulaciones con preguntas',
 } as const
 
 export type MessageKey = keyof typeof es

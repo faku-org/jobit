@@ -62,4 +62,54 @@ export const en: Partial<Messages> = {
   'settings.a11y.links': 'Underline links',
   'settings.a11y.linksHint':
     'Every link is underlined, not only those in a paragraph.',
+
+  'questions.title': "The company's questions",
+  'questions.lead':
+    'Read them before you apply. Searching offers and opening the original posting never ask for an account.',
+  'questions.required': 'Required',
+  'questions.yesNo': 'Yes or no',
+  'questions.choice': 'Pick one option',
+  'questions.text': 'Short answer',
+  'questions.needYes': 'They ask for the answer to be "Yes".',
+  'questions.needNo': 'They ask for the answer to be "No".',
+  'questions.needOne': 'They ask for one of these: {list}.',
+  'questions.account':
+    'You need an account to apply from here. Going to the original posting does not need one.',
+
+  'apply.title': 'Apply',
+  'apply.yes': 'Yes',
+  'apply.no': 'No',
+  'apply.message': 'Message to the company (optional)',
+  'apply.messageHint':
+    'Up to {max} characters. Stored encrypted and deleted 30 days after the offer closes, or sooner if the company discards you.',
+  'apply.send': 'Send application',
+  'apply.sending': 'Sending…',
+  'apply.unmet':
+    'With that answer the company may discard your application. You can still send it.',
+  'apply.missing': 'Answer the required questions to send.',
+  'apply.sent': 'Application sent.',
+  'apply.mine': 'See my applications',
+  'apply.login':
+    'Sign in or create your account from Settings to apply with these questions.',
+  'apply.settings': 'Go to Settings',
+
+  'applications.title': 'My applications',
+  'applications.lead':
+    'The ones you sent from JobIt with questions. What you wrote is encrypted on the server and deletes itself.',
+  'applications.empty': 'You have not applied to any offer with questions yet.',
+  'applications.loading': 'Loading…',
+  'applications.error': 'Your applications could not be loaded.',
+  'applications.login': 'Sign in to see your applications.',
+  'applications.sentOn': 'Sent on {day}',
+  'applications.open':
+    'Kept while the offer is open and for 30 days after it closes.',
+  'applications.until': 'Deleted after {day}.',
+  'applications.kept': 'Conversation kept by both sides.',
+  'applications.withdraw': 'Withdraw',
+  'applications.withdrawSure': 'Confirm: deleted from the server',
+  'applications.notices': 'Notices',
+  'applications.discarded':
+    'The company discarded your application to "{title}". It was deleted from the server.',
+  'applications.dismiss': 'Got it',
+  'applications.link': 'My applications with questions',
 }

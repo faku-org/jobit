@@ -6,6 +6,7 @@ import { adminEnabled } from './auth.ts'
 import { catalog } from './catalog.ts'
 import { ingest, ingestEnabled } from './ingest.ts'
 import { publish } from './publish.ts'
+import { postulaciones } from './postulaciones.ts'
 import { ratings } from './ratings.ts'
 import { EmbedderError } from './embeddings.ts'
 import { empresas } from './empresas.ts'
@@ -349,6 +350,7 @@ export const app = new Elysia()
   .use(catalog)
   .use(support)
   .use(empresas)
+  .use(postulaciones)
   .use(ingest)
   .get(
     '/api/jobs',

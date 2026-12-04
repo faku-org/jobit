@@ -1,6 +1,8 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
+import { type Question, cleaned } from '../lib/questions.ts'
 import { CATEGORIES, type OfferInput } from './api.ts'
+import { OfferQuestions } from './OfferQuestions.tsx'
 
 const LEVELS = [
   { value: '', label: 'Sin nivel definido' },
@@ -48,11 +50,12 @@ const field =
   'w-full rounded-lg border border-sky/70 bg-mist px-2.5 py-2 text-sm text-ink outline-none focus:border-brand'
 
 interface Props {
-  onCreate: (input: OfferInput) => Promise<void>
+  onCreate: (input: OfferInput, questions: Question[]) => Promise<void>
 }
 
 export function OfferForm({ onCreate }: Props) {
   const [form, setForm] = useState(EMPTY)
+  const [questions, setQuestions] = useState<Question[]>([])
   const [open, setOpen] = useState(false)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
@@ -83,25 +86,29 @@ export function OfferForm({ onCreate }: Props) {
 
     setSending(true)
     setError('')
-    onCreate({
-      title: form.title.trim(),
-      category: form.category,
-      department: form.department.trim(),
-      city: form.city.trim(),
-      level: form.level,
-      remote: form.remote,
-      job_type: form.job_type,
-      salary_min: amount(form.salary_min),
-      salary_max: amount(form.salary_max),
-      no_experience: form.no_experience,
-      closes_at: form.closes_at,
-      apply_url: form.apply_url.trim(),
-      description: form.description.trim(),
-      requirements: form.requirements.trim(),
-      status: 'draft',
-    })
+    onCreate(
+      {
+        title: form.title.trim(),
+        category: form.category,
+        department: form.department.trim(),
+        city: form.city.trim(),
+        level: form.level,
+        remote: form.remote,
+        job_type: form.job_type,
+        salary_min: amount(form.salary_min),
+        salary_max: amount(form.salary_max),
+        no_experience: form.no_experience,
+        closes_at: form.closes_at,
+        apply_url: form.apply_url.trim(),
+        description: form.description.trim(),
+        requirements: form.requirements.trim(),
+        status: 'draft',
+      },
+      cleaned(questions),
+    )
       .then(() => {
         setForm(EMPTY)
+        setQuestions([])
         setOpen(false)
       })
       .catch((cause: unknown) =>
@@ -222,6 +229,7 @@ export function OfferForm({ onCreate }: Props) {
           rows={3}
           {...text('requirements')}
         />
+        <OfferQuestions value={questions} onChange={setQuestions} />
       </div>
 
       {error ? <p className="mt-2.5 text-xs text-red-600">{error}</p> : null}

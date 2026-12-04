@@ -62,4 +62,55 @@ export const pt: Partial<Messages> = {
   'settings.a11y.links': 'Sublinhar links',
   'settings.a11y.linksHint':
     'Todos os links ficam sublinhados, não só os de um parágrafo.',
+
+  'questions.title': 'Perguntas da empresa',
+  'questions.lead':
+    'Leia antes de se candidatar. Buscar vagas e abrir o anúncio original nunca pedem conta.',
+  'questions.required': 'Obrigatória',
+  'questions.yesNo': 'Sim ou não',
+  'questions.choice': 'Escolher uma opção',
+  'questions.text': 'Resposta curta',
+  'questions.needYes': 'Pedem que a resposta seja "Sim".',
+  'questions.needNo': 'Pedem que a resposta seja "Não".',
+  'questions.needOne': 'Pedem uma destas: {list}.',
+  'questions.account':
+    'Você precisa de uma conta para se candidatar por aqui. Ir ao anúncio original não pede.',
+
+  'apply.title': 'Candidatar-se',
+  'apply.yes': 'Sim',
+  'apply.no': 'Não',
+  'apply.message': 'Mensagem para a empresa (opcional)',
+  'apply.messageHint':
+    'Até {max} caracteres. Fica guardada criptografada e é apagada 30 dias depois do encerramento da vaga, ou antes se a empresa descartar você.',
+  'apply.send': 'Enviar candidatura',
+  'apply.sending': 'Enviando…',
+  'apply.unmet':
+    'Com essa resposta a empresa pode descartar sua candidatura. Você ainda pode enviá-la.',
+  'apply.missing': 'Responda as obrigatórias para poder enviar.',
+  'apply.sent': 'Candidatura enviada.',
+  'apply.mine': 'Ver minhas candidaturas',
+  'apply.login':
+    'Entre ou crie sua conta em Configurações para se candidatar com estas perguntas.',
+  'apply.settings': 'Ir para Configurações',
+
+  'applications.title': 'Minhas candidaturas',
+  'applications.lead':
+    'As que você enviou pelo JobIt com perguntas. O que você escreveu fica criptografado no servidor e se apaga sozinho.',
+  'applications.empty':
+    'Você ainda não se candidatou a nenhuma vaga com perguntas.',
+  'applications.loading': 'Carregando…',
+  'applications.error': 'Não foi possível carregar suas candidaturas.',
+  'applications.login': 'Entre na sua conta para ver suas candidaturas.',
+  'applications.sentOn': 'Enviada em {day}',
+  'applications.open':
+    'Fica guardada enquanto a vaga estiver aberta e por 30 dias depois do encerramento.',
+  'applications.until': 'Apagada depois de {day}.',
+  'applications.kept': 'Conversa guardada pelas duas partes.',
+  'applications.withdraw': 'Retirar',
+  'applications.withdrawSure': 'Confirmar: é apagada do servidor',
+  'applications.notices': 'Avisos',
+  'applications.discarded':
+    'A empresa descartou sua candidatura a "{title}". Ela foi apagada do servidor.',
+  'applications.dismiss': 'Entendi',
+  'applications.link': 'Minhas candidaturas com perguntas',
 }

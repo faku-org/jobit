@@ -159,6 +159,7 @@ export type View =
   | 'test'
   | 'settings'
   | 'help'
+  | 'postulaciones'
 
 /** Las dos listas que viven bajo Guardadas. */
 export type SavedTab = 'saved' | 'tracking'

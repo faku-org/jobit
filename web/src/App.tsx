@@ -21,6 +21,7 @@ import {
 import type { TagActions } from './components/job/JobChips.tsx'
 import { SavedTabs } from './components/board/SavedTabs.tsx'
 import { ViewTabs } from './components/board/ViewTabs.tsx'
+import { MyApplicationsLink } from './components/postulaciones/MyApplicationsLink.tsx'
 import { useAccountSync } from './hooks/useAccountSync.ts'
 import { useFollowUp } from './hooks/useFollowUp.ts'
 import { useDisplay } from './hooks/useDisplay.ts'
@@ -114,7 +115,13 @@ const loadSettings = () =>
     default: module.SettingsPage,
   }))
 
+const loadMyApplications = () =>
+  import('./components/postulaciones/MyApplicationsPage.tsx').then(
+    (module) => ({ default: module.MyApplicationsPage }),
+  )
+
 const Onboarding = lazy(loadOnboarding)
+const MyApplicationsPage = lazy(loadMyApplications)
 const Market = lazy(loadMarket)
 const JobModal = lazy(loadJobModal)
 const Tracking = lazy(loadTracking)
@@ -254,7 +261,13 @@ export default function App() {
   const isHelpView = view === 'help'
   const isSettingsView = view === 'settings'
   /** Páginas propias: sin pestañas, con su botón para volver al listado. */
-  const isPageView = isNewsView || isTestView || isHelpView || isSettingsView
+  const isApplicationsView = view === 'postulaciones'
+  const isPageView =
+    isNewsView ||
+    isTestView ||
+    isHelpView ||
+    isSettingsView ||
+    isApplicationsView
   /**
    * The pile is reviewed in one place only. Discarding works anywhere, but the
    * pile is global: offering it inside Estado would show a count of offers most
@@ -640,8 +653,13 @@ export default function App() {
           <Suspense fallback={<JobListSkeleton />}>
             <HelpPage onBack={() => changeView('all')} />
           </Suspense>
+        ) : isApplicationsView ? (
+          <Suspense fallback={<JobListSkeleton />}>
+            <MyApplicationsPage onBack={() => changeView('all')} />
+          </Suspense>
         ) : isTrackingView ? (
           <div className="mt-6">
+            <MyApplicationsLink onOpen={() => changeView('postulaciones')} />
             <FadeUp delay={0.05}>
               <Suspense fallback={<JobListSkeleton />}>
                 <Tracking

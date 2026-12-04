@@ -1,4 +1,12 @@
-import { Archive, Eye, Loader2, Send, Trash2 } from 'lucide-react'
+import {
+  Archive,
+  Eye,
+  Inbox,
+  ListChecks,
+  Loader2,
+  Send,
+  Trash2,
+} from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import {
   CATEGORIES,
@@ -11,9 +19,13 @@ import {
   createOffer,
   deleteOffer,
   listOffers,
+  saveQuestions,
   updateOffer,
 } from './api.ts'
+import type { Question } from '../lib/questions.ts'
+import { OfferApplications } from './OfferApplications.tsx'
 import { OfferForm } from './OfferForm.tsx'
+import { OfferQuestionsPanel } from './OfferQuestions.tsx'
 
 const NO_COUNTS: Record<OfferStatus, number> = {
   draft: 0,
@@ -57,6 +69,8 @@ function Row({
 }) {
   /** Un borrado no se deshace, así que el botón pide una segunda vez. */
   const [confirming, setConfirming] = useState(false)
+  const [editing, setEditing] = useState(false)
+  const [applying, setApplying] = useState(false)
 
   const meta = [
     label(offer.category),
@@ -126,6 +140,26 @@ function Row({
         ) : null}
 
         <button
+          aria-expanded={editing}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-sky/70 px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-mist"
+          type="button"
+          onClick={() => setEditing((open) => !open)}
+        >
+          <ListChecks aria-hidden className="size-3.5" />
+          Preguntas
+        </button>
+
+        <button
+          aria-expanded={applying}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-sky/70 px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-mist"
+          type="button"
+          onClick={() => setApplying((open) => !open)}
+        >
+          <Inbox aria-hidden className="size-3.5" />
+          Postulaciones
+        </button>
+
+        <button
           className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
           disabled={busy}
           type="button"
@@ -136,6 +170,8 @@ function Row({
           {confirming ? 'Confirmá' : 'Borrar'}
         </button>
       </div>
+      {editing ? <OfferQuestionsPanel offerId={offer.id} /> : null}
+      {applying ? <OfferApplications offerId={offer.id} /> : null}
     </li>
   )
 }
@@ -177,7 +213,12 @@ export function Offers({
       .finally(() => setBusyId(null))
   }
 
-  const create = (input: OfferInput) => createOffer(input).then(() => refresh())
+  const create = (input: OfferInput, questions: Question[]) =>
+    createOffer(input)
+      .then((offer) =>
+        questions.length > 0 ? saveQuestions(offer.id, questions) : null,
+      )
+      .then(() => refresh())
 
   const canPublish = company.status === 'approved'
   const visible =

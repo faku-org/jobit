@@ -35,6 +35,7 @@ const VIEWS: View[] = [
   'test',
   'settings',
   'help',
+  'postulaciones',
 ]
 
 /**
