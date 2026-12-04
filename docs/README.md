@@ -28,6 +28,7 @@ una sección y arranca con los pasos para ejecutarla.
 | [`fixes-2026-11-28-v0.16.0/`](fixes-2026-11-28-v0.16.0/README.md) | Lote del 28/11: auditoría de #3, #4, #13, #14, #32, #37, #45, #47, #73 y cierre de #34 (política, términos, log de nginx).           |
 | [`fixes-2026-11-23-v0.13.0/`](fixes-2026-11-23-v0.13.0/README.md) | Configuración sin scroll: el perfil en la misma barra, sub-secciones y columnas.                                                     |
 | [`fixes-2026-11-28-v0.17.0/`](fixes-2026-11-28-v0.17.0/README.md) | Lote del 28/11: análisis del mercado, Search Console, editar ofertas y avisos al admin, caché opcional.                              |
+| [`fixes-2026-12-04-v0.23.0/`](fixes-2026-12-04-v0.23.0/README.md) | Lugar de trabajo con mapa, duración del cargo en el modal y leyes enlazadas a IMPO.                                                  |
 | [`fixes-2026-12-04-v0.22.0/`](fixes-2026-12-04-v0.22.0/README.md) | Ficha `/empleo/<id>` rediseñada, contraste AA de los tokens y ajustes de build de la portada.                                        |
 
 Para el panorama general ver [`../Architecture.md`](../Architecture.md) y para

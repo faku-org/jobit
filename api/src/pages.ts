@@ -112,6 +112,11 @@ footer nav { display:flex; flex-wrap:wrap; gap:.5rem 1.25rem; font-size:.875rem;
 .fact dd small { display:block; font-weight:400; font-size:.8rem; color:var(--soft); }
 .fact.urgent { border-color:var(--ink); }
 .sec { margin-top:1.75rem; }
+.place { margin-top:.6rem; display:flex; flex-wrap:wrap; align-items:center; gap:.4rem .9rem; border:1px solid var(--edge); background:var(--mist); border-radius:1rem; padding:.7rem .85rem; }
+.place h2 { margin:0; flex-basis:100%; font-size:.7rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); display:flex; align-items:center; gap:.4rem; }
+.place h2 .i { color:var(--brand); }
+.place p { margin:0; flex:1 1 14rem; font-weight:600; line-height:1.4; }
+.place .btn { margin:0; padding:.45rem .8rem; font-size:.8125rem; }
 .sec > h2 { margin:0 0 .6rem; font-size:.75rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); display:flex; align-items:center; gap:.45rem; }
 .rich h3 { margin:1.25rem 0 .4rem; padding-left:.7rem; border-left:3px solid var(--brand); font-size:.9375rem; line-height:1.35; letter-spacing:-.005em; }
 .rich h3:first-child { margin-top:0; }
@@ -120,9 +125,10 @@ footer nav { display:flex; flex-wrap:wrap; gap:.5rem 1.25rem; font-size:.875rem;
 .rich ul.bullets li { display:flex; gap:.65rem; color:var(--soft); line-height:1.6; }
 .rich ul.bullets li::before { content:""; flex:none; width:.375rem; height:.375rem; margin-top:.6rem; border-radius:999px; background:var(--brand); }
 .rich dl.fields { margin:.7rem 0 0; padding:.7rem .85rem; border-radius:.75rem; background:var(--mist); display:grid; gap:0 .75rem; }
-@media (min-width:30rem) { .rich dl.fields { grid-template-columns:auto 1fr; gap:.3rem .75rem; } .rich dl.fields dt { text-align:right; } }
+@media (min-width:30rem) { .rich dl.fields { grid-template-columns:auto 1fr; gap:.45rem .75rem; align-items:center; } .rich dl.fields dt { text-align:right; } }
 .rich dl.fields dt { font-size:.75rem; font-weight:500; color:var(--muted); }
-.rich dl.fields dd { margin:0 0 .55rem; font-size:.875rem; color:var(--soft); }
+.rich dl.fields dd { margin:0; font-size:.875rem; color:var(--soft); }
+@media (max-width:29.99rem) { .rich dl.fields dd { margin-bottom:.55rem; } }
 .req { border:1px solid var(--brand); background:color-mix(in srgb,var(--brand) 6%,var(--surface)); border-radius:1rem; padding:1rem 1rem 1.1rem; }
 .req > h2 { color:var(--ink); }
 .req .rich h3 { font-size:.85rem; border-left-color:var(--ink); }
@@ -130,7 +136,17 @@ ul.checks { list-style:none; margin:.4rem 0 0; padding:0; display:grid; gap:.55r
 ul.checks li { display:flex; gap:.65rem; align-items:flex-start; color:var(--ink); line-height:1.55; font-size:.9375rem; }
 ul.checks .tick { flex:none; display:grid; place-items:center; width:1.35rem; height:1.35rem; margin-top:.1rem; border-radius:999px; background:var(--panel); color:var(--onpanel); }
 @media (prefers-color-scheme: dark) { ul.checks .tick { background:var(--brand); color:var(--mist); } }
-.apply { position:sticky; bottom:.75rem; z-index:5; margin-top:1.5rem; display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; padding:.6rem; background:color-mix(in srgb,var(--surface) 92%,transparent); backdrop-filter:blur(8px); border:1px solid var(--edge); border-radius:1rem; box-shadow:var(--shadow-panel); }
+/* Desenfoque escalonado detrás del botón: cinco capas con más blur hacia abajo,
+   cada una enmascarada en su franja, para que el texto se vaya borrando sin un
+   corte. Sin backdrop-filter queda el degradado de color. */
+.apply-zone { position:sticky; bottom:0; z-index:5; margin:1.25rem -1.1rem -1.5rem; padding:3.5rem 1.1rem .75rem; pointer-events:none; border-radius:0 0 1.5rem 1.5rem; background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--surface) 80%,transparent)); }
+.apply-zone i { position:absolute; inset:0; pointer-events:none; border-radius:inherit; }
+.apply-zone i:nth-child(1) { -webkit-backdrop-filter:blur(1px); backdrop-filter:blur(1px); -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 0%,#000 12.5%,#000 25%,rgba(0,0,0,0) 37.5%); mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 0%,#000 12.5%,#000 25%,rgba(0,0,0,0) 37.5%); }
+.apply-zone i:nth-child(2) { -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px); -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 12.5%,#000 25%,#000 37.5%,rgba(0,0,0,0) 50%); mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 12.5%,#000 25%,#000 37.5%,rgba(0,0,0,0) 50%); }
+.apply-zone i:nth-child(3) { -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 25%,#000 37.5%,#000 50%,rgba(0,0,0,0) 62.5%); mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 25%,#000 37.5%,#000 50%,rgba(0,0,0,0) 62.5%); }
+.apply-zone i:nth-child(4) { -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 37.5%,#000 50%,#000 62.5%,rgba(0,0,0,0) 75%); mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 37.5%,#000 50%,#000 62.5%,rgba(0,0,0,0) 75%); }
+.apply-zone i:nth-child(5) { -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 50%,#000 62.5%,#000 100%,rgba(0,0,0,0) 100%); mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 50%,#000 62.5%,#000 100%,rgba(0,0,0,0) 100%); }
+.apply { position:relative; pointer-events:auto; display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; padding:.6rem; background:color-mix(in srgb,var(--surface) 92%,transparent); border:1px solid var(--edge); border-radius:1rem; box-shadow:var(--shadow-panel); }
 .apply .btn { margin:0; flex:1 1 9rem; }
 .apply .btn.main { flex:2 1 12rem; }
 .keep { margin-top:1.75rem; background:var(--panel); color:var(--onpanel); border:1px solid var(--edge); border-radius:1.5rem; padding:1.25rem 1.1rem; box-shadow:var(--shadow-panel); }
@@ -582,6 +598,34 @@ export function similarJobs(feed: JobsFile, job: Job, limit = 4): Job[] {
     .map((entry) => entry.other)
 }
 
+const PLACE_LINE =
+  /^\s*(?:lugar(?: de trabajo)?|direcci[oó]n|ubicaci[oó]n|sede)\s*:\s*(\S.*)$/i
+
+/**
+ * "Lugar: Sede Central…, sito en Garzón 456" viene como una línea más de la
+ * descripción y se lee como un comentario suelto. Se saca del texto y se
+ * muestra aparte, como la zona de trabajo, con enlace al mapa.
+ */
+export function extractPlace(text: string): {
+  place: string | null
+  rest: string
+} {
+  let place: string | null = null
+  const rest: string[] = []
+  for (const line of text.split(/\r?\n/)) {
+    const match: RegExpExecArray | null =
+      place === null ? PLACE_LINE.exec(line) : null
+    if (match) place = (match[1] ?? '').trim().replace(/[\s.]+$/, '')
+    else rest.push(line)
+  }
+  return { place, rest: rest.join('\n') }
+}
+
+const mapUrl = (place: string, job: Job): string =>
+  `https://www.openstreetmap.org/search?query=${encodeURIComponent(
+    [place, job.department, 'Uruguay'].filter(Boolean).join(', '),
+  )}`
+
 const whereOf = (job: Job): string =>
   [job.city, job.department].filter(Boolean).join(', ') || 'Uruguay'
 
@@ -644,6 +688,10 @@ export function jobPageHtml(job: Job, similar: Job[] = []): string {
   }
 
   const closing = closingLabel(job.closes_at)
+  const { place, rest: descriptionRest } = extractPlace(job.description)
+  const placeBlock = place
+    ? `<section class="place" aria-labelledby="place-title"><h2 id="place-title">${icon('pin')}Dónde se trabaja</h2><p>${escapeHtml(place)}</p><a class="btn ghost" href="${escapeHtml(mapUrl(place, job))}" rel="noopener noreferrer" target="_blank">Ver en el mapa${icon('out', 14)}</a></section>`
+    : ''
   const facts = [
     pay
       ? `<div class="fact">${icon('wallet', 20)}<dl><dt>Sueldo</dt><dd>${escapeHtml(pay)}</dd></dl></div>`
@@ -662,9 +710,10 @@ export function jobPageHtml(job: Job, similar: Job[] = []): string {
 </header>
 ${jobChips(job)}
 ${facts.length > 0 ? `<div class="facts">${facts.join('')}</div>` : ''}
+${placeBlock}
 <section class="sec" aria-labelledby="desc-title">
 <h2 id="desc-title">Descripción</h2>
-${job.description ? richText(job.description) : '<p class="muted">La fuente no publicó una descripción. Podés abrir el aviso original.</p>'}
+${descriptionRest.trim() ? richText(descriptionRest) : '<p class="muted">La fuente no publicó una descripción. Podés abrir el aviso original.</p>'}
 </section>
 ${
   job.requirements
@@ -674,12 +723,14 @@ ${requirementsHtml(job.requirements)}
 </section>`
     : ''
 }
+<div class="apply-zone"><i></i><i></i><i></i><i></i><i></i>
 <div class="apply">
 ${
   job.apply_url
     ? `<a class="btn main" href="${escapeHtml(job.apply_url)}" rel="noopener nofollow" target="_blank">Postularme en el aviso original${icon('out')}</a>`
     : `<a class="btn main" href="${inApp}">Abrir en JobIt y postularme${icon('out')}</a>`
 }
+</div>
 </div>
 <p class="muted source">Fuente: ${escapeHtml(SOURCE_LABEL[job.source] ?? job.source)}${job.vacancies && job.vacancies > 1 ? ` · ${job.vacancies} vacantes` : ''}. JobIt reúne avisos de portales uruguayos y llamados del Estado, y siempre enlaza al aviso original.</p>
 </article>

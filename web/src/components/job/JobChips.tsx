@@ -1,5 +1,6 @@
 import {
   CalendarClock,
+  CalendarRange,
   Check,
   Clock3,
   GraduationCap,
@@ -14,6 +15,8 @@ import {
 import { AnimatePresence, m } from 'motion/react'
 import { useState } from 'react'
 import { useDismissable } from '../../hooks/useDismissable.ts'
+import { useT } from '../../hooks/useLocale.ts'
+import { durationOf } from '../../lib/duration.ts'
 import {
   JOB_TYPE_LABEL,
   LEVEL_LABEL,
@@ -157,6 +160,18 @@ export function JobChips({ job, actions }: JobChipsProps) {
   const closing = closesIn(job.closes_at)
   const meets = meetsEducation(job, actions.profile)
   const hours = jobWeeklyHours(job)
+  const t = useT()
+  const end = durationOf(job)
+  const monthText = (months: number): string =>
+    months % 12 === 0
+      ? months === 12
+        ? t('duration.year')
+        : t('duration.years', { n: months / 12 })
+      : months === 1
+        ? t('duration.month')
+        : t('duration.months', { n: months })
+  const endDay = (date: Date): string =>
+    date.toLocaleDateString('es-UY', { month: 'long', year: 'numeric' })
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -261,6 +276,23 @@ export function JobChips({ job, actions }: JobChipsProps) {
           <Hourglass aria-hidden className="size-3.5" />
           {closing}
         </span>
+      ) : null}
+
+      {end ? (
+        <>
+          <span className={`${chipClass} bg-brand/15 text-ink`}>
+            <CalendarRange aria-hidden className="size-3.5" />
+            {t('duration.label', { duration: monthText(end.months) })}
+          </span>
+          <p className="w-full text-xs text-soft">
+            {end.latest && endDay(end.latest) !== endDay(end.earliest)
+              ? t('duration.range', {
+                  from: endDay(end.earliest),
+                  to: endDay(end.latest),
+                })
+              : t('duration.ends', { date: endDay(end.earliest) })}
+          </p>
+        </>
       ) : null}
 
       {hours !== null ? (

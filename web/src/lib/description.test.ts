@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'bun:test'
-import { type Block, parseDescription, renderSpans } from './description.ts'
+import {
+  type Block,
+  lawUrl,
+  parseDescription,
+  renderSpans,
+} from './description.ts'
 import { findMarks, findPerks, findProfileMatches } from './perks.ts'
 import { EMPTY_PROFILE, type Profile } from './profile.ts'
 
@@ -348,5 +353,35 @@ describe('findMarks', () => {
         marks[index - 1]?.end ?? 0,
       )
     }
+  })
+})
+
+describe('leyes', () => {
+  const text =
+    'Designado (Artículo 5 de la Ley N°19.996 de 3 de noviembre de 2021) en el cargo.'
+
+  test('una ley con su fecha enlaza a su texto en IMPO', () => {
+    const link = renderSpans(text).find((span) => span.kind === 'link')
+    expect(link).toEqual({
+      kind: 'link',
+      text: 'Ley N°19.996 de 3 de noviembre de 2021',
+      href: 'https://www.impo.com.uy/bases/leyes/19996-2021',
+    })
+  })
+
+  test('el texto de alrededor queda igual', () => {
+    const joined = renderSpans(text)
+      .map((span) => span.text)
+      .join('')
+    expect(joined).toBe(text)
+  })
+
+  test('sin año no hay enlace', () => {
+    expect(
+      renderSpans('según la Ley N°19.121 art. 8').some(
+        (span) => span.kind === 'link',
+      ),
+    ).toBe(false)
+    expect(lawUrl('Ley 19.121')).toBeNull()
   })
 })

@@ -257,6 +257,14 @@ describe('jobPageHtml', () => {
     expect(html).toContain('Atención al cliente')
   })
 
+  test('el botón de postular va sobre un desenfoque escalonado de 5 capas', () => {
+    const html = jobPageHtml(job())
+    expect(html).toContain(
+      '<div class="apply-zone"><i></i><i></i><i></i><i></i><i></i>',
+    )
+    expect(html).toContain('backdrop-filter:blur(16px)')
+  })
+
   test('sin requisitos no hay sección', () => {
     expect(jobPageHtml(job())).not.toContain('class="sec req"')
   })
@@ -267,6 +275,24 @@ describe('jobPageHtml', () => {
     )
     expect(html).toContain('<h3>RESPONSABILIDADES</h3>')
     expect(html).toContain('<ul class="bullets"><li>Caja</li><li>Stock</li>')
+  })
+
+  test('el lugar sale como zona de trabajo con enlace al mapa', () => {
+    const html = jobPageHtml(
+      job({
+        description:
+          'Atender.\n\nLugar: Sede Central, sito en Garzón 456.\nCaja.',
+      }),
+    )
+    expect(html).toContain('class="place"')
+    expect(html).toContain('Dónde se trabaja')
+    expect(html).toContain('Sede Central, sito en Garzón 456<')
+    expect(html).toContain('openstreetmap.org/search?query=')
+    /* La meta y el JSON-LD llevan el texto original; el cuerpo, no. */
+    expect(html).toContain(
+      '<div class="rich"><p>Atender.</p><p>Caja.</p></div>',
+    )
+    expect(jobPageHtml(job())).not.toContain('class="place"')
   })
 
   test('el sueldo y el cierre salen destacados', () => {
