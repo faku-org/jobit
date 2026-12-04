@@ -406,6 +406,13 @@ export const en: Partial<Messages> = {
   'net.compare.skipped': 'Left out of the table: {n} saved offers.',
   'net.openFromJob': 'See what you keep',
 
+  'changelog.v0310.title': 'Take-home pay and comparison',
+  'changelog.v0310.summary':
+    'See what an offer really leaves you: contributions, health cover, income tax and the commute taken off, and your saved offers side by side.',
+  'changelog.v0310.note':
+    'The maths uses 2026 values: the BPC, the income tax scale, BPS rates and the STM bus fare, each with its source. Everything runs in your browser and nothing is stored.',
+  'changelog.v0310.check':
+    'Open an offer with a salary, tap “See what you keep” and compare two saved offers in the Comparison tab.',
   'changelog.title': 'JobIt news',
   'changelog.lead': 'What changed in each version and where to try it.',
   'changelog.where': 'Where to try it',

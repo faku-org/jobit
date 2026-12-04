@@ -404,6 +404,13 @@ export const pt: Partial<Messages> = {
   'net.compare.skipped': 'Ficaram fora da tabela {n} ofertas guardadas.',
   'net.openFromJob': 'Ver quanto sobra',
 
+  'changelog.v0310.title': 'Salário líquido e comparador',
+  'changelog.v0310.summary':
+    'Veja quanto sobra de verdade de uma oferta: descontos, saúde, imposto de renda e deslocamento já tirados, e as guardadas lado a lado.',
+  'changelog.v0310.note':
+    'A conta usa os valores de 2026: a BPC, a escala do IRPF, as taxas do BPS e a tarifa do ônibus STM, cada um com sua fonte. Tudo é calculado no seu navegador e nada é guardado.',
+  'changelog.v0310.check':
+    'Abra uma oferta com salário, toque em «Ver quanto sobra» e compare duas guardadas na aba Comparador.',
   'changelog.title': 'Novidades do JobIt',
   'changelog.lead': 'O que mudou em cada versão e onde testar.',
   'changelog.where': 'Onde testar',

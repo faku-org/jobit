@@ -407,6 +407,13 @@ export const es = {
   'net.compare.skipped': 'Quedaron afuera de la tabla {n} guardadas.',
   'net.openFromJob': 'Ver cuánto te queda',
 
+  'changelog.v0310.title': 'Sueldo líquido y comparador',
+  'changelog.v0310.summary':
+    'Mirá cuánto te queda de verdad de una oferta: aportes, FONASA, IRPF y viaje al trabajo descontados, y las guardadas lado a lado.',
+  'changelog.v0310.note':
+    'La cuenta usa los valores de 2026: la BPC, la escala del IRPF, las tasas de BPS y la tarifa del boleto STM, cada uno con su fuente. Todo se calcula en tu navegador y no se guarda.',
+  'changelog.v0310.check':
+    'Abrí una oferta con sueldo, tocá «Ver cuánto te queda» y compará dos guardadas en la pestaña Comparador.',
   'changelog.title': 'Novedades de JobIt',
   'changelog.lead': 'Lo que cambió en cada versión y dónde probarlo.',
   'changelog.where': 'Dónde probarlo',
