@@ -351,6 +351,13 @@ export const es = {
   'changelog.agent.lead':
     'La misma búsqueda de JobIt, adentro de Claude, Cursor o VS Code: por MCP y sin cuenta.',
 
+  'changelog.v0350.title': 'El roadmap, con lo que viene',
+  'changelog.v0350.summary':
+    'El plan de producto gana cuatro frentes: learning paths de empresa, análisis automático de postulaciones, perfil mejorado con feed y servicios de emprendedores y oficios. También queda escrito de dónde viene la IA.',
+  'changelog.v0350.note':
+    'Solo documentación: el modelo de ingresos no cambia (quien busca trabajo sigue gratis) y las fases nuevas quedan ordenadas en docs/estado-y-expansion.md.',
+  'changelog.v0350.check':
+    'Abrí el changelog y después docs/roadmap.md en el repo: las secciones 5 a 9 son las nuevas.',
   'changelog.v0290.title': 'El changelog, acá adentro',
   'changelog.v0290.summary':
     'Cada versión de JobIt queda anotada con lo que trae y dónde probarla. Lo que llegó después de tu última visita aparece marcado, y desde acá también conectás un agente.',

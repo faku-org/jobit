@@ -81,15 +81,19 @@ trabajo, y dejar para el final todo lo que cuesta dinero por uso.
 | 2    | Base de accesibilidad, UX y navegación                               | L      | 1                                    |
 | 3    | Privacidad y legales (#34)                                           | S      | Paralela a 2 y 4                     |
 | 4    | Alta de empresa y emprendimientos                                    | M      | Paralela a 2 y 3                     |
-| 5    | Servicios (#26, #38, #32, #33)                                       | L      | 1                                    |
+| 5    | Servicios de emprendedores y oficios (#26, #38, #32, #33)            | L      | 1                                    |
 | 6    | Recomendador personalizado                                           | L      | Perfil y catálogo de skills          |
 | 7    | Métricas de empresa (ventanas, embudo, alertas, exportes)            | M      | Contadores existentes                |
 | 8    | Postulaciones con preguntas y conversación                           | L      | Cifrado local, decisión de retención |
 | 9    | Contenido (#3, #5, #7)                                               | L      | Ninguna                              |
 | 10   | Plataforma: analítica propia exportable a LearnIt, API, self-hosting | L      | 7                                    |
 | 11   | IA para empresas, plan de pago (video por puesto, FAQ con IA)        | L      | Pagos, claves y caché                |
+| 12   | Learning paths de evaluación (con LearnIt)                           | L      | 11, cuentas y rutas de LearnIt       |
+| 13   | Análisis automático de postulaciones                                 | M      | 8, 11 y 12                           |
+| 14   | Perfil mejorado y feed (empresas, emprendedores, oficios)            | M      | 4 y 11                               |
+| 15   | Migración de IA a laboratorios de EE.UU. (Anthropic, xAI)            | S      | Antes de 11                          |
 
-Fuente de cada fase: [`roadmap.md`](roadmap.md) para 6, 7, 8 y 11; el plan para el resto.
+Fuente de cada fase: [`roadmap.md`](roadmap.md) para 6, 7, 8 y 11 a 15; el plan para el resto.
 
 ### Qué significa "expansión" para este proyecto
 
@@ -100,7 +104,12 @@ Fuente de cada fase: [`roadmap.md`](roadmap.md) para 6, 7, 8 y 11; el plan para 
   lados. Retención mínima en servidor. Cada parte guarda una copia cifrada con la
   contraseña de su cuenta, que el servidor no ve. Exportable a Markdown y PDF.
 - **IA de pago (fase 11)**: cada herramienta declara de dónde saca lo que dice. Ninguna
-  manda datos de quien busca a un tercero sin que la persona lo sepa.
+  manda datos de quien busca a un tercero sin que la persona lo sepa. La pagan empresas,
+  emprendedores y oficios; quien busca trabajo no paga.
+- **Learning paths de evaluación (fase 12)**: la empresa ve cómo razona la persona, no
+  solo el puntaje, y solo si la persona comparte el resultado.
+- **Proveedores (fase 15)**: Anthropic (Claude) y xAI (Grok), y otros laboratorios de
+  EE.UU. si convienen. OpenAI y DeepSeek quedan fuera.
 
 ## Qué falta verificar
 

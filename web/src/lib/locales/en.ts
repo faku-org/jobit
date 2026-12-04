@@ -349,6 +349,13 @@ export const en: Partial<Messages> = {
   'changelog.agent.lead':
     'The same JobIt search inside Claude, Cursor or VS Code: over MCP and without an account.',
 
+  'changelog.v0350.title': 'The roadmap, with what is next',
+  'changelog.v0350.summary':
+    'The product plan gains four fronts: company learning paths, automatic application analysis, an upgraded profile with a feed, and services for entrepreneurs and trades. Where the AI comes from is written down too.',
+  'changelog.v0350.note':
+    'Documentation only: the revenue model does not change (job seekers stay free) and the new phases are ordered in docs/estado-y-expansion.md.',
+  'changelog.v0350.check':
+    'Open the changelog and then docs/roadmap.md in the repo: sections 5 to 9 are the new ones.',
   'changelog.v0290.title': 'The changelog, right here',
   'changelog.v0290.summary':
     'Every JobIt version is listed with what it brings and where to try it. Whatever landed after your last visit is marked, and you can connect an agent from here too.',

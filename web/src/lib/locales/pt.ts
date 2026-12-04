@@ -348,6 +348,13 @@ export const pt: Partial<Messages> = {
   'changelog.agent.lead':
     'A mesma busca do JobIt dentro do Claude, Cursor ou VS Code: por MCP e sem conta.',
 
+  'changelog.v0350.title': 'O roadmap, com o que vem',
+  'changelog.v0350.summary':
+    'O plano de produto ganha quatro frentes: learning paths de empresa, análise automática de candidaturas, perfil melhorado com feed e serviços de empreendedores e ofícios. Também fica escrito de onde vem a IA.',
+  'changelog.v0350.note':
+    'Só documentação: o modelo de receita não muda (quem procura trabalho continua grátis) e as fases novas ficam ordenadas em docs/estado-y-expansion.md.',
+  'changelog.v0350.check':
+    'Abra o changelog e depois docs/roadmap.md no repositório: as seções 5 a 9 são as novas.',
   'changelog.v0290.title': 'O changelog, aqui dentro',
   'changelog.v0290.summary':
     'Cada versão do JobIt fica registrada com o que traz e onde testar. O que chegou depois da sua última visita aparece marcado, e daqui você também conecta um agente.',
