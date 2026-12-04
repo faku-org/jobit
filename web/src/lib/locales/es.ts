@@ -1097,6 +1097,14 @@ export const es = {
   'changelog.agent.lead':
     'La misma búsqueda de JobIt, adentro de Claude, Cursor o VS Code: por MCP y sin cuenta.',
 
+  'changelog.v0460.title': 'El panel de empresa y el de admin, en tres idiomas',
+  'changelog.v0460.summary':
+    'El panel completo de la empresa y el de administración hablan inglés y portugués: la entrada de cada panel aplica el idioma guardado antes de pintar, así que lo traducido se ve.',
+  'changelog.v0460.note':
+    'El panel sigue al idioma que ya elegiste en Preferencias: si tenés la app en inglés o portugués, el panel también.',
+  'changelog.v0460.check':
+    'Entrá a Configuración → Idioma, pasá a inglés y abrí /empresas: la entrada y el resumen salen en inglés.',
+
   'changelog.v0450.title': 'La cuenta, en tres idiomas',
   'changelog.v0450.summary':
     'Crear la cuenta, entrar, recuperar el acceso, cambiar la contraseña, el email, el segundo paso y el borrado se leen en español, inglés o portugués. El alta embebida en Servicios también.',

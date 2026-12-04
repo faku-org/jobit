@@ -1097,6 +1097,14 @@ export const en: Partial<Messages> = {
   'changelog.agent.lead':
     'The same JobIt search inside Claude, Cursor or VS Code: over MCP and without an account.',
 
+  'changelog.v0460.title': 'The company and admin panels, in three languages',
+  'changelog.v0460.summary':
+    'The whole company panel and the admin panel speak English and Portuguese: each panel entry applies the saved language before painting, so the translation actually shows.',
+  'changelog.v0460.note':
+    'The panel follows the language you already chose in Preferences: if the app is in English or Portuguese, so is the panel.',
+  'changelog.v0460.check':
+    'Open Settings → Language, switch to English and open /empresas: the login and the summary come out in English.',
+
   'changelog.v0450.title': 'The account, in three languages',
   'changelog.v0450.summary':
     'Creating the account, signing in, recovering access, changing the password, the email, the second step and deleting read in Spanish, English or Portuguese. The sign-up embedded in Services too.',
