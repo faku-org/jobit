@@ -79,9 +79,13 @@ export interface ServiceContactEvent {
  */
 export interface TestDoneEvent {
   kind: 'test_done'
+  /** Minutos enteros que llevó el test, si se pudo medir en esta sesión. Es el
+   * único número que viaja: el servidor lo recorta a 1..60. */
+  minutes?: number
 }
 
-export const testDoneEvent = (): TestDoneEvent => ({ kind: 'test_done' })
+export const testDoneEvent = (minutes?: number): TestDoneEvent =>
+  minutes === undefined ? { kind: 'test_done' } : { kind: 'test_done', minutes }
 
 export type UsageEvent =
   | TestDoneEvent

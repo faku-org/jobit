@@ -116,6 +116,23 @@ describe('test de autoconocimiento', () => {
     expect(row?.kind).toBe('test_done')
   })
 
+  test('los minutos entran como entero acotado a 1..60', async () => {
+    await appendEvents([
+      { kind: 'test_done', minutes: 12.4 },
+      { kind: 'test_done', minutes: 0 },
+      { kind: 'test_done', minutes: 999 },
+      { kind: 'test_done', minutes: Number.NaN },
+    ])
+
+    const minutes = rows().map((row) => row.minutes)
+    expect(minutes).toEqual([12, 1, 60, undefined])
+  })
+
+  test('sin minutos sigue siendo solo el día y el tipo', async () => {
+    await appendEvents([{ kind: 'test_done', minutes: undefined }])
+    expect(Object.keys(rows()[0] ?? {}).sort()).toEqual(['day', 'kind'])
+  })
+
   test('si llegaran respuestas o puntajes, no se escriben', async () => {
     await appendEvents([
       {

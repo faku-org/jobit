@@ -197,3 +197,38 @@ span {
     height: 100%;
   }
 }
+
+/* Pastilla flotante de la ficha y de armar mensaje (SendBar, pie de la oferta).
+   Sin inset inferior (escritorio, Android, iPhone con botón) el radio es 1rem,
+   lo mismo que rounded-2xl. Con inset inferior (iPhone de pantalla redondeada,
+   el home indicator ocupa ~34px) crece para quedar concéntrico con la esquina
+   de la pantalla (~47-55px de radio, la pastilla queda a 0.75rem del costado):
+   1rem + 34px × 0.6 ≈ 36px, que es el radio externo que da la curva pareja.
+   Es una interpolación sobre el inset, así que no hace falta media query ni
+   detectar el equipo: donde el inset es 0, vale exactamente lo de antes. */
+@utility float-pill {
+  border-radius: calc(1rem + env(safe-area-inset-bottom) * 0.6);
+}
+
+/* Botones dentro de la pastilla: radio externo menos el padding interno
+   (0.75rem), así la curva de cada botón sigue la de la pastilla. Con inset,
+   ~24px, que en un botón de 40px es una píldora. Sin inset, 0.75rem = rounded-xl. */
+@utility float-pill-action {
+  border-radius: calc(0.75rem + env(safe-area-inset-bottom) * 0.35);
+}
+
+/* Campos de texto en pantallas táctiles (#121). iOS hace zoom al enfocar un
+   campo con letra menor a 16 px, y el zoom no se deshace solo. Esta regla va
+   sin capa (`@layer`) a propósito: las utilidades de Tailwind (text-xs,
+   text-sm) viven en una capa, y lo que no tiene capa gana sobre cualquier
+   capa. max(16px, 1rem) nunca baja de 16 px y sigue la escala de `html`. El
+   puntero grueso es el criterio de "celular o tablet"; con mouse el tamaño no
+   cambia. No usar maximum-scale=1 en el viewport: bloquea el zoom a propósito
+   de quien ve mal. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1rem);
+  }
+}

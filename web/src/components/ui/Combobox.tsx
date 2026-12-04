@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import { useT } from '../../hooks/useLocale.ts'
 import { useDismissable } from '../../hooks/useDismissable.ts'
 import {
   type CatalogEntry,
@@ -54,6 +55,7 @@ export function Combobox<T extends CatalogEntry>({
   /** El input tiene `role="combobox"`, y un combobox sin `aria-controls` no le
    * dice al lector de pantalla qué lista está abriendo. */
   const listId = useId()
+  const t = useT()
   const input = useRef<HTMLInputElement>(null)
 
   const full = selected.length >= max
@@ -194,7 +196,7 @@ export function Combobox<T extends CatalogEntry>({
           aria-label={label}
           className="w-full rounded-lg border border-onpanel/20 bg-onpanel/5 py-1.5 pr-8 pl-8 text-xs text-onpanel outline-none transition-colors placeholder:text-onpanel-faint focus:border-sky disabled:opacity-50"
           disabled={full}
-          placeholder={full ? `Llegaste al máximo de ${max}` : placeholder}
+          placeholder={full ? t('combobox.max', { max }) : placeholder}
           role="combobox"
           type="text"
           value={query}
