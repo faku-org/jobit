@@ -82,6 +82,9 @@ export const es = {
   'duration.label': 'Duración: {duration}',
   'duration.ends': 'Termina en {date} si empezás hoy',
   'duration.range': 'Terminaría entre {from} y {to}',
+  'map.label': 'Mapa del lugar de trabajo',
+  'map.zoomIn': 'Acercar',
+  'map.zoomOut': 'Alejar',
 } as const
 
 export type MessageKey = keyof typeof es

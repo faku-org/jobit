@@ -316,6 +316,93 @@ describe('jobPageHtml', () => {
     expect(jobPageHtml(job())).not.toContain('class="fact place"')
   })
 
+  describe('ubicación del trabajo', () => {
+    const geo = {
+      lat: -34.9055,
+      lng: -56.1913,
+      label: 'Av. 18 de Julio 1772',
+      source: 'address',
+      place_id: null,
+    }
+    const located = (extra: Record<string, unknown>) =>
+      job({
+        city: null,
+        department: null,
+        description: 'Atender.\n\nDirección: Garzón 456',
+        ...extra,
+      } as Partial<Job>)
+
+    test('con punto y con isla, un botón carga el mapa y no hay request antes', () => {
+      const html = jobPageHtml(
+        located({ geo }),
+        [],
+        '/assets/job-island-abc.js',
+      )
+      expect(html).toContain('data-map-open')
+      expect(html).toContain('id="place-map"')
+      expect(html).toContain('data-lat="-34.9055"')
+      expect(html).toContain('El mapa se carga desde CARTO/OpenStreetMap')
+      /* Ningún tile, ni librería de mapas, en el HTML: solo enlaces. */
+      expect(html).not.toMatch(
+        /(?:src|href)="https:\/\/[^"]*(?:cartocdn|unpkg)/,
+      )
+      expect(html).toContain('travelmode=transit')
+      expect(html).toContain('travelmode=driving')
+      expect(html).toContain('https://m.uber.com/ul/?action=setPickup')
+      expect(html).toContain('dropoff%5Blatitude%5D=-34.9055')
+    })
+
+    test('con punto y sin isla queda el enlace externo, sin botón', () => {
+      const html = jobPageHtml(located({ geo }))
+      expect(html).not.toContain('data-map-open')
+      expect(html).not.toContain('id="place-map"')
+      expect(html).toContain(
+        'openstreetmap.org/?mlat=-34.9055&amp;mlon=-56.1913',
+      )
+      expect(html).toContain('Pedir un Uber')
+    })
+
+    test('con dirección y sin punto: ni mapa ni Uber, sí cómo llegar', () => {
+      const html = jobPageHtml(located({}), [], '/assets/job-island-abc.js')
+      expect(html).not.toContain('data-map-open')
+      expect(html).not.toContain('Pedir un Uber')
+      expect(html).toContain('Cómo llegar')
+      expect(html).toContain('travelmode=transit')
+      expect(html).toContain('Garz%C3%B3n%20456%2C%20Uruguay')
+      expect(html).toContain('openstreetmap.org/search?query=')
+    })
+
+    test('sin punto, dirección ni ciudad: "Sin ubicación publicada" y nada que ofrecer', () => {
+      const html = jobPageHtml(
+        located({ description: 'Atender.' }),
+        [],
+        '/assets/job-island-abc.js',
+      )
+      const body = html.slice(html.indexOf('<main'))
+      expect(body).toContain('Sin ubicación publicada')
+      expect(body).not.toContain('data-map-open')
+      expect(body).not.toContain('Cómo llegar')
+      expect(body).not.toContain('Pedir un Uber')
+    })
+
+    test('con ciudad y sin dirección no se agrega bloque de lugar', () => {
+      const html = jobPageHtml(
+        located({ description: 'Atender.', department: 'Salto' }),
+      )
+      expect(html).not.toContain('class="fact place"')
+      expect(html).not.toContain('Sin ubicación publicada')
+    })
+
+    test('un geo inválido se ignora', () => {
+      const html = jobPageHtml(
+        located({ geo: { lat: 200, lng: 0 } }),
+        [],
+        '/assets/job-island-abc.js',
+      )
+      expect(html).not.toContain('data-map-open')
+    })
+  })
+
   test('lugar y cierre van juntos en .facts y el horario sale una sola vez', () => {
     const html = jobPageHtml(
       job({

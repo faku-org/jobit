@@ -76,4 +76,7 @@ export const en: Partial<Messages> = {
   'duration.label': 'Duration: {duration}',
   'duration.ends': 'Ends in {date} if you start today',
   'duration.range': 'Would end between {from} and {to}',
+  'map.label': 'Map of the workplace',
+  'map.zoomIn': 'Zoom in',
+  'map.zoomOut': 'Zoom out',
 }
