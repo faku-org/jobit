@@ -77,7 +77,7 @@ export function registerTools(server: McpServer, api: Api): void {
           .string()
           .optional()
           .describe(
-            'Fuentes separadas por coma: jobit, buscojobs, uruguayconcursa.',
+            'Fuentes separadas por coma: jobit, buscojobs, uruguayconcursa, empleo.',
           ),
         sort: z
           .enum(['recent', 'closing'])

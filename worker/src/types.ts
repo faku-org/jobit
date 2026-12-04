@@ -5,6 +5,7 @@ export type SourceId =
   | 'buscojobs'
   | 'gallito'
   | 'uruguayconcursa'
+  | 'empleo'
   | 'treg'
   | 'sitio_propio'
 

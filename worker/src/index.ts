@@ -12,6 +12,7 @@ import { buildMarketDay, historyFilePath, recordDay } from './history.ts'
 import { keepIfEmpty } from './keep.ts'
 import { toJob } from './normalize.ts'
 import { buscojobs } from './sources/buscojobs.ts'
+import { empleo } from './sources/empleo.ts'
 import { sitioPropio, sitioPropioEnabled } from './sources/sitio-propio.ts'
 import { treg, tregEnabled } from './sources/treg.ts'
 import { uruguayconcursa } from './sources/uruguayconcursa.ts'
@@ -22,6 +23,7 @@ const OUTPUT_PATH = resolve(import.meta.dir, '../output/jobs.json')
 const SOURCES: Source[] = [
   buscojobs,
   uruguayconcursa,
+  empleo,
   ...(tregEnabled() ? [treg] : []),
   /** Páginas de empleo propias de las empresas: solo con JOBIT_CAREERS=1. */
   ...(sitioPropioEnabled() ? [sitioPropio] : []),
