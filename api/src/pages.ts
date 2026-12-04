@@ -7,6 +7,7 @@ import {
 } from '@jobit/worker/labels'
 import { lawUrl, normalizeDescription } from '@jobit/worker/description-text'
 import { ROLES, roleOf } from '@jobit/worker/roles'
+import { type PlaceState, directionsUrl, placeState, uberUrl } from './place.ts'
 import type { ContentItem } from '@jobit/worker/content/types'
 import { type MarketReport, buildMarketReport } from './market.ts'
 import { loadFeed, lookupJob } from './feed.ts'
@@ -114,7 +115,15 @@ footer nav { display:flex; flex-wrap:wrap; gap:.5rem 1.25rem; font-size:.875rem;
 .sec { margin-top:1.75rem; }
 #job-fit:not(:empty) { margin-top:1.25rem; }
 .fact.place dd { font-size:.9375rem; line-height:1.4; }
-.fact.place dd small a { font-weight:500; }
+.fact.place { display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:.7rem; }
+.fact.place:has(.place-map:not([hidden])) { grid-column:1 / -1; }
+.fact.place dd.none { font-weight:400; color:var(--muted); }
+.acts { display:flex; flex-wrap:wrap; gap:.4rem .5rem; margin-top:.6rem; font-weight:500; }
+.act { display:inline-flex; align-items:center; gap:.35rem; min-height:2.25rem; font:inherit; font-size:.8125rem; font-weight:500; padding:.3rem .75rem; border-radius:999px; border:1px solid var(--edge); background:var(--surface); color:var(--ink); text-decoration:none; cursor:pointer; }
+.act:hover { border-color:var(--brand); }
+.place-map { grid-column:1 / -1; min-width:0; margin-top:.6rem; }
+.place-map[hidden] { display:none; }
+.fact dd small[hidden] { display:none; }
 .sec > h2 { margin:0 0 .6rem; font-size:.75rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); display:flex; align-items:center; gap:.45rem; }
 .rich h3 { margin:1.25rem 0 .4rem; padding-left:.7rem; border-left:3px solid var(--brand); font-size:.9375rem; line-height:1.35; letter-spacing:-.005em; }
 .rich h3:first-child { margin-top:0; }
@@ -664,6 +673,52 @@ ${job.apply_url ? `<a class="btn ghost" href="${origin}/?job=${encodeURIComponen
 </section>${list}`
 }
 
+const EXTERNAL = 'rel="noopener noreferrer" target="_blank"'
+
+/**
+ * "Dónde se trabaja": la dirección, el horario de atención y qué se puede hacer
+ * con ella. Todo lo que sale de acá a un tercero es un enlace que la persona
+ * toca: la página no pide nada hasta entonces. El mapa propio solo se ofrece
+ * con coordenadas y con la isla (`mapReady`); el clic lo carga (`islands/job.ts`).
+ */
+function placeFact(
+  job: Job,
+  state: PlaceState,
+  hours: string | null,
+  mapReady: boolean,
+): string {
+  if (state.kind === 'region') return ''
+  const head = `<div class="fact place">${icon('pin', 20)}<dl><dt>Dónde se trabaja</dt>`
+  if (state.kind === 'none')
+    return `${head}<dd class="none">Sin ubicación publicada</dd></dl></div>`
+
+  const text = state.text || whereOf(job)
+  const geo = state.kind === 'geo' ? state.geo : null
+  const destination =
+    geo ?? [state.text, job.department, 'Uruguay'].filter(Boolean).join(', ')
+  const link = (href: string, label: string): string =>
+    `<a class="act" href="${escapeHtml(href)}" ${EXTERNAL}>${label}${icon('out', 14)}</a>`
+
+  const openMap = geo
+    ? `https://www.openstreetmap.org/?mlat=${geo.lat}&mlon=${geo.lng}#map=17/${geo.lat}/${geo.lng}`
+    : mapUrl(text, job)
+  const showMap =
+    geo && mapReady
+      ? `<button type="button" class="act" data-map-open aria-expanded="false" aria-controls="place-map" data-open-label="Ver en el mapa" data-close-label="Ocultar el mapa">${icon('pin', 14)}<span data-map-label>Ver en el mapa</span></button>`
+      : link(openMap, 'Ver en el mapa')
+
+  const acts = [
+    showMap,
+    link(directionsUrl(destination, 'transit'), 'Cómo llegar'),
+    link(directionsUrl(destination, 'driving'), 'En auto'),
+    geo ? link(uberUrl(geo, text), 'Pedir un Uber') : '',
+  ]
+    .filter(Boolean)
+    .join('')
+
+  return `${head}<dd>${escapeHtml(text)}${hours ? `<small>Atención: ${escapeHtml(hours)}</small>` : ''}<span class="acts">${acts}</span>${geo && mapReady ? '<small data-map-note>El mapa se carga desde CARTO/OpenStreetMap solo si lo abrís.</small>' : ''}</dd></dl>${geo && mapReady ? `<div class="place-map" id="place-map" data-map-slot data-lat="${geo.lat}" data-lng="${geo.lng}" hidden></div>` : ''}</div>`
+}
+
 /** Los datos de la oferta para la isla, dentro de un `<script>` que no se
  * ejecuta: el `<` y los separadores de línea escapados no pueden cerrarlo. */
 const islandData = (job: Job): string =>
@@ -717,9 +772,7 @@ export function jobPageHtml(
     closing && job.closes_at
       ? `<div class="fact${closing.urgent ? ' urgent' : ''}">${icon('hourglass', 20)}<dl><dt>Cierre</dt><dd>${escapeHtml(closing.text)}${closing.text.includes(dateLabel(job.closes_at)) ? '' : `<small>${dateLabel(job.closes_at)}</small>`}</dd></dl></div>`
       : '',
-    place
-      ? `<div class="fact place">${icon('pin', 20)}<dl><dt>Dónde se trabaja</dt><dd>${escapeHtml(place)}${hours ? `<small>Atención: ${escapeHtml(hours)}</small>` : ''}<small><a href="${escapeHtml(mapUrl(place, job))}" rel="noopener noreferrer" target="_blank">Ver en el mapa</a></small></dd></dl></div>`
-      : '',
+    placeFact(job, placeState(job, place), hours, island !== null),
   ].filter(Boolean)
 
   const body = `
