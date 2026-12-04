@@ -421,4 +421,11 @@ export const en: Partial<Messages> = {
   'apiSource.error.sinRespuesta': 'No answer',
   'apiSource.error.sinOfertas': 'It returned no offers',
   'apiSource.error.formatoRaro': 'The answer was not understood',
+  'changelog.v0320.title': 'Sources by API with your key',
+  'changelog.v0320.summary':
+    'In Settings → Sources you can paste your Treg key and its offers join the board like any other, with their origin visible. The key stays in your browser and does not travel with the account.',
+  'changelog.v0320.note':
+    'The query goes through our own relay, which stores and records nothing, because the gateway does not open CORS. Its offers are mapped by the same code as the scraper.',
+  'changelog.v0320.check':
+    'Open Settings → Sources, paste your Treg key and go back to the board: its offers show under "From your sources".',
 }

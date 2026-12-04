@@ -421,6 +421,13 @@ export const es = {
   'apiSource.error.sinRespuesta': 'No respondió',
   'apiSource.error.sinOfertas': 'No devolvió ofertas',
   'apiSource.error.formatoRaro': 'La respuesta no se entendió',
+  'changelog.v0320.title': 'Fuentes por API con tu clave',
+  'changelog.v0320.summary':
+    'En Configuración → Fuentes podés pegar la clave de Treg y sus ofertas entran al tablero como las demás, con su origen visible. La clave queda en tu navegador y no viaja por la cuenta.',
+  'changelog.v0320.note':
+    'La consulta pasa por un reenvío propio que no guarda ni registra nada, porque el gateway no abre CORS. El mapeo de sus ofertas es el mismo del scraper.',
+  'changelog.v0320.check':
+    'Abrí Configuración → Fuentes, pegá tu clave de Treg y volvé al tablero: sus ofertas aparecen en «De tus fuentes».',
 } as const
 
 export type MessageKey = keyof typeof es

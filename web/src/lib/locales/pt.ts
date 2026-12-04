@@ -418,4 +418,11 @@ export const pt: Partial<Messages> = {
   'apiSource.error.sinRespuesta': 'Não respondeu',
   'apiSource.error.sinOfertas': 'Não devolveu ofertas',
   'apiSource.error.formatoRaro': 'A resposta não foi entendida',
+  'changelog.v0320.title': 'Fontes por API com a sua chave',
+  'changelog.v0320.summary':
+    'Em Configurações → Fontes você cola a chave do Treg e as ofertas dele entram no quadro como as demais, com a origem visível. A chave fica no seu navegador e não viaja pela conta.',
+  'changelog.v0320.note':
+    'A consulta passa por um repasse próprio que não guarda nem registra nada, porque o gateway não abre CORS. O mapeamento das ofertas é o mesmo do scraper.',
+  'changelog.v0320.check':
+    'Abra Configurações → Fontes, cole a sua chave do Treg e volte ao quadro: as ofertas aparecem em "Das suas fontes".',
 }
