@@ -355,6 +355,12 @@ export const pt: Partial<Messages> = {
     'Vem de `corner-shape` em `web/src/index.css`, que não se herda e não mexe no `border-radius`: onde o navegador não entende, fica o arredondamento de sempre. Os seletores de `rounded-full` ficam de fora porque um squircle com raio máximo deixa de ser um círculo.',
   'changelog.v0360.check':
     'Olhe um cartão de oferta e a ilha: o canto dobra diferente e as pílulas continuam redondas.',
+  'changelog.v0291.title': 'A aba diz JobIt',
+  'changelog.v0291.summary':
+    'Com o app aberto, a aba do navegador não carrega mais o título longo: diz JobIt. As páginas que se compartilham e se indexam seguem com o título descritivo.',
+  'changelog.v0291.note':
+    'O título longo fica nas páginas que serve a API, que são as que lê um buscador; o casco do app é só para quem já está dentro.',
+  'changelog.v0291.check': 'Olhe a aba do navegador: diz JobIt e cabe inteira.',
   'changelog.v0290.title': 'O changelog, aqui dentro',
   'changelog.v0290.summary':
     'Cada versão do JobIt fica registrada com o que traz e onde testar. O que chegou depois da sua última visita aparece marcado, e daqui você também conecta um agente.',

@@ -356,6 +356,13 @@ export const en: Partial<Messages> = {
     'It comes from `corner-shape` in `web/src/index.css`, which is not inherited and leaves `border-radius` alone: where the browser does not understand it, the usual rounding stays. `rounded-full` selectors are excluded because a squircle at maximum radius stops being a circle.',
   'changelog.v0360.check':
     'Look at a job card and the island: the corner turns differently and pills stay round.',
+  'changelog.v0291.title': 'The tab says JobIt',
+  'changelog.v0291.summary':
+    'With the app open, the browser tab no longer carries the long title: it says JobIt. The pages people share and search engines index keep the descriptive title.',
+  'changelog.v0291.note':
+    'The long title stays on the pages the API serves, which are the ones a crawler reads; the app shell is only for whoever is already inside.',
+  'changelog.v0291.check':
+    'Look at the browser tab: it says JobIt and fits whole.',
   'changelog.v0290.title': 'The changelog, right here',
   'changelog.v0290.summary':
     'Every JobIt version is listed with what it brings and where to try it. Whatever landed after your last visit is marked, and you can connect an agent from here too.',
