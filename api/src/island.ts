@@ -1,0 +1,77 @@
+import { readFileSync, statSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+
+/**
+ * La isla de la ficha `/empleo/:id` (`web/src/islands/job.ts`) es una entrada
+ * de Vite más: su archivo lleva un hash, y el único lugar que lo dice es el
+ * manifest del build. Acá se lee ese manifest para ponerle a la ficha la
+ * dirección correcta.
+ *
+ * Sin manifest (desarrollo, un build viejo, un disco sin la web) la respuesta
+ * es `null` y la ficha se sirve igual, sin la isla: es una mejora, nunca algo
+ * de lo que dependa la página.
+ */
+const ENTRY = 'src/islands/job.ts'
+
+/** Dónde puede estar la web construida: lo que diga `WEB_ROOT`, el docroot de
+ * producción (la API solo lo lee: `ProtectSystem=strict`) y el `web/dist` del
+ * repositorio. */
+const roots = (): string[] =>
+  [
+    process.env.WEB_ROOT,
+    '/var/www/jobs.wefaber.net',
+    resolve(import.meta.dir, '../../web/dist'),
+  ].filter((root): root is string => Boolean(root))
+
+/** Lo que el manifest declara para la entrada de la isla: su archivo. */
+export function islandFile(manifest: string): string | null {
+  try {
+    const entry = (JSON.parse(manifest) as Record<string, { file?: unknown }>)[
+      ENTRY
+    ]
+    const file = entry?.file
+    /* Solo un js dentro de assets/: el manifest es del build, pero esto va a
+     * parar a un atributo `src`. */
+    return typeof file === 'string' && /^assets\/[\w.-]+\.js$/.test(file)
+      ? `/${file}`
+      : null
+  } catch {
+    return null
+  }
+}
+
+interface Found {
+  path: string
+  mtimeMs: number
+  src: string | null
+}
+
+let found: Found | null = null
+
+/** La dirección del script de la isla, o `null` si este servidor no tiene el
+ * build. El resultado se reutiliza mientras el manifest no cambie. */
+export function islandSrc(): string | null {
+  if (found) {
+    try {
+      if (statSync(found.path).mtimeMs === found.mtimeMs) return found.src
+    } catch {
+      /* el build ya no está: se vuelve a buscar */
+    }
+    found = null
+  }
+
+  for (const root of roots()) {
+    const path = join(root, '.vite', 'manifest.json')
+    try {
+      const mtimeMs = statSync(path).mtimeMs
+      const src = islandFile(readFileSync(path, 'utf8'))
+      if (src) {
+        found = { path, mtimeMs, src }
+        return src
+      }
+    } catch {
+      /* no hay manifest en esta carpeta */
+    }
+  }
+  return null
+}

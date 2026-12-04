@@ -385,3 +385,44 @@ describe('leyes', () => {
     expect(lawUrl('Ley 19.121')).toBeNull()
   })
 })
+
+describe('texto largo de las convocatorias', () => {
+  const LONG =
+    'Tal como establece el Estatuto en el artículo 13, inciso c) para este grado se requiere idoneidad moral y capacidad probada que corresponda al nivel de conocimientos, de acuerdo a los requerimientos del cargo. Se distingue de los grados precedentes en que el desempeño del cargo implica el ejercicio autónomo de las funciones establecidas en los artículos 1° y 2° de este Estatuto. Se le puede encomendar la orientación de otros docentes.'
+
+  test('un párrafo largo se corta por oración', () => {
+    const blocks = parseDescription(LONG)
+    const paragraphs = blocks.filter((block) => block.kind === 'paragraph')
+    expect(paragraphs.length).toBeGreaterThan(1)
+    expect(paragraphs[0]?.text.endsWith('requerimientos del cargo.')).toBe(true)
+  })
+
+  test('una línea con ":" y líneas cortas sin punto es una lista', () => {
+    const blocks = parseDescription(
+      'Podrán descargar la siguiente documentación:\nBases del llamado\nCartelera del llamado\nFormulario',
+    )
+    const list = blocks.find((block) => block.kind === 'list')
+    expect(list?.kind === 'list' && list.items).toEqual([
+      'Bases del llamado',
+      'Cartelera del llamado',
+      'Formulario',
+    ])
+  })
+
+  test('las líneas repetidas salen una sola vez', () => {
+    const blocks = parseDescription(
+      'Facultad de Artes\n\nDe lunes a viernes\n\nFacultad de Artes\n\nDe lunes a viernes',
+    )
+    expect(JSON.stringify(blocks).match(/Facultad de Artes/g)?.length).toBe(1)
+  })
+
+  test('un enlace entre paréntesis no arrastra el paréntesis', () => {
+    const spans = renderSpans(
+      'Más datos (https://www.concursos.udelar.edu.uy/) acá',
+    )
+    const link = spans.find((span) => span.kind === 'link')
+    expect(link?.kind === 'link' && link.href).toBe(
+      'https://www.concursos.udelar.edu.uy/',
+    )
+  })
+})

@@ -5,6 +5,7 @@ import {
   SOURCE_LABEL,
   WORK_MODE_LABEL,
 } from '@jobit/worker/labels'
+import { lawUrl, normalizeDescription } from '@jobit/worker/description-text'
 import { ROLES, roleOf } from '@jobit/worker/roles'
 import type { ContentItem } from '@jobit/worker/content/types'
 import { type MarketReport, buildMarketReport } from './market.ts'
@@ -52,13 +53,13 @@ const STYLE = `
   --panel:#0d47a1; --onpanel:#ffffff; --wash:#e3f2fd;
   --muted:color-mix(in srgb,var(--ink) 85%,#fff); --soft:color-mix(in srgb,var(--ink) 92%,#fff);
   --line:color-mix(in srgb,var(--ink) 10%,transparent); --edge:color-mix(in srgb,var(--sky) 55%,transparent);
-  --shadow-card:0 2px 10px rgba(13,71,161,.08); --shadow-panel:0 8px 30px rgba(13,71,161,.28); }
+  --sh-card:0 2px 10px rgba(13,71,161,.08); --sh-panel:0 8px 30px rgba(13,71,161,.28); }
 @media (prefers-color-scheme: dark) { :root {
   --mist:#0a1220; --surface:#111c2e; --sky:#3e6fa3; --brand:#4c9ffe; --ink:#eef3f8;
   --panel:#17243a; --onpanel:#e6effb; --wash:#133152;
   --muted:#c5ced8; --soft:#d8e0e8;
   --line:color-mix(in srgb,var(--ink) 12%,transparent); --edge:color-mix(in srgb,var(--sky) 70%,transparent);
-  --shadow-card:0 2px 10px rgba(6,16,36,.48); --shadow-panel:0 8px 30px rgba(6,16,36,.58); } }
+  --sh-card:0 2px 10px rgba(6,16,36,.48); --sh-panel:0 8px 30px rgba(6,16,36,.58); } }
 * { box-sizing:border-box; }
 html { -webkit-text-size-adjust:100%; }
 body { margin:0; background:var(--mist); color:var(--ink); font:16px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
@@ -96,14 +97,13 @@ footer nav { display:flex; flex-wrap:wrap; gap:.5rem 1.25rem; font-size:.875rem;
 
 /* La ficha de una oferta: el mismo orden que el modal de la app. */
 .back { display:inline-flex; align-items:center; gap:.4rem; font-size:.875rem; font-weight:500; }
-.sheet { background:var(--surface); border:1px solid var(--edge); border-radius:1.5rem; box-shadow:var(--shadow-card); padding:1.25rem 1.1rem 1.5rem; margin-top:.75rem; }
+.sheet { background:var(--surface); border:1px solid var(--edge); border-radius:1.5rem; box-shadow:var(--sh-card); padding:1.25rem 1.1rem 1.5rem; margin-top:.75rem; }
 .sheet h1 { margin-top:0; font-size:1.375rem; }
 .sheet .byline { display:flex; flex-wrap:wrap; gap:.25rem 1rem; color:var(--soft); font-size:.9rem; margin:.4rem 0 0; }
 .sheet .byline span { display:inline-flex; align-items:center; gap:.4rem; }
 .sheet .byline .i, .sheet h2 .i { color:var(--brand); }
 .sheet .chips { margin:1rem 0 0; }
-.facts { display:grid; gap:.6rem; margin:1.1rem 0 0; }
-@media (min-width:30rem) { .facts { grid-template-columns:1fr 1fr; } }
+.facts { display:grid; gap:.6rem; margin:1.1rem 0 0; grid-template-columns:repeat(auto-fit,minmax(min(100%,12.5rem),1fr)); }
 .fact { display:flex; gap:.7rem; align-items:flex-start; border:1px solid var(--edge); background:var(--mist); border-radius:1rem; padding:.7rem .85rem; }
 .fact .i { margin-top:.15rem; color:var(--brand); }
 .fact dl { margin:0; min-width:0; }
@@ -112,11 +112,9 @@ footer nav { display:flex; flex-wrap:wrap; gap:.5rem 1.25rem; font-size:.875rem;
 .fact dd small { display:block; font-weight:400; font-size:.8rem; color:var(--soft); }
 .fact.urgent { border-color:var(--ink); }
 .sec { margin-top:1.75rem; }
-.place { margin-top:.6rem; display:flex; flex-wrap:wrap; align-items:center; gap:.4rem .9rem; border:1px solid var(--edge); background:var(--mist); border-radius:1rem; padding:.7rem .85rem; }
-.place h2 { margin:0; flex-basis:100%; font-size:.7rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); display:flex; align-items:center; gap:.4rem; }
-.place h2 .i { color:var(--brand); }
-.place p { margin:0; flex:1 1 14rem; font-weight:600; line-height:1.4; }
-.place .btn { margin:0; padding:.45rem .8rem; font-size:.8125rem; }
+#job-fit:not(:empty) { margin-top:1.25rem; }
+.fact.place dd { font-size:.9375rem; line-height:1.4; }
+.fact.place dd small a { font-weight:500; }
 .sec > h2 { margin:0 0 .6rem; font-size:.75rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); display:flex; align-items:center; gap:.45rem; }
 .rich h3 { margin:1.25rem 0 .4rem; padding-left:.7rem; border-left:3px solid var(--brand); font-size:.9375rem; line-height:1.35; letter-spacing:-.005em; }
 .rich h3:first-child { margin-top:0; }
@@ -146,10 +144,10 @@ ul.checks .tick { flex:none; display:grid; place-items:center; width:1.35rem; he
 .apply-zone i:nth-child(3) { -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 25%,#000 37.5%,#000 50%,rgba(0,0,0,0) 62.5%); mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 25%,#000 37.5%,#000 50%,rgba(0,0,0,0) 62.5%); }
 .apply-zone i:nth-child(4) { -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 37.5%,#000 50%,#000 62.5%,rgba(0,0,0,0) 75%); mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 37.5%,#000 50%,#000 62.5%,rgba(0,0,0,0) 75%); }
 .apply-zone i:nth-child(5) { -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 50%,#000 62.5%,#000 100%,rgba(0,0,0,0) 100%); mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 50%,#000 62.5%,#000 100%,rgba(0,0,0,0) 100%); }
-.apply { position:relative; pointer-events:auto; display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; padding:.6rem; background:color-mix(in srgb,var(--surface) 92%,transparent); border:1px solid var(--edge); border-radius:1rem; box-shadow:var(--shadow-panel); }
+.apply { position:relative; pointer-events:auto; display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; padding:.6rem; background:color-mix(in srgb,var(--surface) 92%,transparent); border:1px solid var(--edge); border-radius:1rem; box-shadow:var(--sh-panel); }
 .apply .btn { margin:0; flex:1 1 9rem; }
 .apply .btn.main { flex:2 1 12rem; }
-.keep { margin-top:1.75rem; background:var(--panel); color:var(--onpanel); border:1px solid var(--edge); border-radius:1.5rem; padding:1.25rem 1.1rem; box-shadow:var(--shadow-panel); }
+.keep { margin-top:1.75rem; background:var(--panel); color:var(--onpanel); border:1px solid var(--edge); border-radius:1.5rem; padding:1.25rem 1.1rem; box-shadow:var(--sh-panel); }
 .keep h2 { margin:0; font-size:1.15rem; color:var(--onpanel); }
 .keep p { color:color-mix(in srgb,var(--onpanel) 85%,transparent); font-size:.9rem; }
 .keep a { color:var(--onpanel); }
@@ -162,7 +160,7 @@ ul.checks .tick { flex:none; display:grid; place-items:center; width:1.35rem; he
 .similar { margin-top:1.75rem; }
 .similar > h2 { margin:0 0 .4rem; font-size:.75rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
 .similar ul { list-style:none; margin:0; padding:0; display:grid; gap:.5rem; }
-.similar li a { display:block; text-decoration:none; background:var(--surface); border:1px solid var(--edge); border-radius:1rem; padding:.75rem .9rem; box-shadow:var(--shadow-card); }
+.similar li a { display:block; text-decoration:none; background:var(--surface); border:1px solid var(--edge); border-radius:1rem; padding:.75rem .9rem; box-shadow:var(--sh-card); }
 .similar li a:hover { border-color:var(--brand); }
 .similar li strong { display:block; font-size:.95rem; text-decoration:underline; text-underline-offset:.2em; text-decoration-thickness:1px; }
 .similar li span { color:var(--muted); font-size:.8125rem; }
@@ -511,20 +509,42 @@ export function parseBlocks(text: string): Block[] {
   return blocks
 }
 
+/** Texto con enlaces: las direcciones web y las leyes con su fecha. El `)` que
+ * cierra un paréntesis y la puntuación final no entran en el enlace. */
+const INLINE_LINKS =
+  /(https?:\/\/[^\s<>()]+)|(Ley\s+(?:N[°º.]?\s*)?\d{2}\.?\d{3}\s+de\s+\d{1,2}\s+de\s+[a-záéíóúñ]+\s+de\s+\d{4})/gi
+
+export function inline(text: string): string {
+  let out = ''
+  let last = 0
+  for (const match of text.matchAll(INLINE_LINKS)) {
+    const url = match[1]?.replace(/[.,;:!?]+$/, '')
+    const law = match[2]
+    const href = url ?? (law ? lawUrl(law) : null)
+    const shown = url ?? law ?? ''
+    out += escapeHtml(text.slice(last, match.index))
+    out += href
+      ? `<a href="${escapeHtml(href)}" rel="noopener noreferrer nofollow" target="_blank">${escapeHtml(shown)}</a>`
+      : escapeHtml(shown)
+    last = match.index + shown.length
+  }
+  return out + escapeHtml(text.slice(last))
+}
+
 const richBlock = (block: Block): string => {
   if (block.kind === 'heading') return `<h3>${escapeHtml(block.text)}</h3>`
   if (block.kind === 'list') {
-    return `<ul class="bullets">${block.items.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`
+    return `<ul class="bullets">${block.items.map((item) => `<li>${inline(item)}</li>`).join('')}</ul>`
   }
   if (block.kind === 'fields') {
     return `<dl class="fields">${block.rows
       .map(
         (row) =>
-          `<dt>${escapeHtml(row.label)}</dt><dd>${escapeHtml(row.value)}</dd>`,
+          `<dt>${escapeHtml(row.label)}</dt><dd>${inline(row.value)}</dd>`,
       )
       .join('')}</dl>`
   }
-  return `<p>${block.lines.map(escapeHtml).join('<br/>')}</p>`
+  return `<p>${block.lines.map(inline).join('<br/>')}</p>`
 }
 
 export const richText = (text: string): string =>
@@ -542,18 +562,18 @@ export function requirementsHtml(text: string): string {
     if (block.kind === 'heading') {
       out.push(`<div class="rich"><h3>${escapeHtml(block.text)}</h3></div>`)
     } else if (block.kind === 'list') {
-      out.push(items(block.items.map(escapeHtml)))
+      out.push(items(block.items.map(inline)))
     } else if (block.kind === 'fields') {
       out.push(
         items(
           block.rows.map(
             (row) =>
-              `<strong>${escapeHtml(row.label)}:</strong> ${escapeHtml(row.value)}`,
+              `<strong>${escapeHtml(row.label)}:</strong> ${inline(row.value)}`,
           ),
         ),
       )
     } else {
-      out.push(items(block.lines.map(escapeHtml)))
+      out.push(items(block.lines.map(inline)))
     }
   }
   return out.join('')
@@ -596,29 +616,6 @@ export function similarJobs(feed: JobsFile, job: Job, limit = 4): Job[] {
     )
     .slice(0, limit)
     .map((entry) => entry.other)
-}
-
-const PLACE_LINE =
-  /^\s*(?:lugar(?: de trabajo)?|direcci[oó]n|ubicaci[oó]n|sede)\s*:\s*(\S.*)$/i
-
-/**
- * "Lugar: Sede Central…, sito en Garzón 456" viene como una línea más de la
- * descripción y se lee como un comentario suelto. Se saca del texto y se
- * muestra aparte, como la zona de trabajo, con enlace al mapa.
- */
-export function extractPlace(text: string): {
-  place: string | null
-  rest: string
-} {
-  let place: string | null = null
-  const rest: string[] = []
-  for (const line of text.split(/\r?\n/)) {
-    const match: RegExpExecArray | null =
-      place === null ? PLACE_LINE.exec(line) : null
-    if (match) place = (match[1] ?? '').trim().replace(/[\s.]+$/, '')
-    else rest.push(line)
-  }
-  return { place, rest: rest.join('\n') }
 }
 
 const mapUrl = (place: string, job: Job): string =>
@@ -667,7 +664,24 @@ ${job.apply_url ? `<a class="btn ghost" href="${origin}/?job=${encodeURIComponen
 </section>${list}`
 }
 
-export function jobPageHtml(job: Job, similar: Job[] = []): string {
+/** Los datos de la oferta para la isla, dentro de un `<script>` que no se
+ * ejecuta: el `<` y los separadores de línea escapados no pueden cerrarlo. */
+const islandData = (job: Job): string =>
+  `<script type="application/json" id="job-data">${JSON.stringify(job)
+    .replace(/</g, '\\u003c')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029')}</script>`
+
+/**
+ * `island` es la dirección del script que arma "En qué encajás" con el perfil
+ * que la persona guarda en este navegador (`web/src/islands`). Sin ella la
+ * ficha sale igual, sin el hueco ni los datos.
+ */
+export function jobPageHtml(
+  job: Job,
+  similar: Job[] = [],
+  island: string | null = null,
+): string {
   const title = job.company
     ? `${job.title} · ${job.company}`
     : `${job.title} · JobIt`
@@ -688,9 +702,13 @@ export function jobPageHtml(job: Job, similar: Job[] = []): string {
   }
 
   const closing = closingLabel(job.closes_at)
-  const { place, rest: descriptionRest } = extractPlace(job.description)
-  const placeBlock = place
-    ? `<section class="place" aria-labelledby="place-title"><h2 id="place-title">${icon('pin')}Dónde se trabaja</h2><p>${escapeHtml(place)}</p><a class="btn ghost" href="${escapeHtml(mapUrl(place, job))}" rel="noopener noreferrer" target="_blank">Ver en el mapa${icon('out', 14)}</a></section>`
+  const {
+    text: descriptionText,
+    place,
+    hours,
+  } = normalizeDescription(job.description, { extractPlace: true })
+  const requirementsText = job.requirements
+    ? normalizeDescription(job.requirements).text
     : ''
   const facts = [
     pay
@@ -698,6 +716,9 @@ export function jobPageHtml(job: Job, similar: Job[] = []): string {
       : '',
     closing && job.closes_at
       ? `<div class="fact${closing.urgent ? ' urgent' : ''}">${icon('hourglass', 20)}<dl><dt>Cierre</dt><dd>${escapeHtml(closing.text)}${closing.text.includes(dateLabel(job.closes_at)) ? '' : `<small>${dateLabel(job.closes_at)}</small>`}</dd></dl></div>`
+      : '',
+    place
+      ? `<div class="fact place">${icon('pin', 20)}<dl><dt>Dónde se trabaja</dt><dd>${escapeHtml(place)}${hours ? `<small>Atención: ${escapeHtml(hours)}</small>` : ''}<small><a href="${escapeHtml(mapUrl(place, job))}" rel="noopener noreferrer" target="_blank">Ver en el mapa</a></small></dd></dl></div>`
       : '',
   ].filter(Boolean)
 
@@ -710,16 +731,16 @@ export function jobPageHtml(job: Job, similar: Job[] = []): string {
 </header>
 ${jobChips(job)}
 ${facts.length > 0 ? `<div class="facts">${facts.join('')}</div>` : ''}
-${placeBlock}
+${island ? '<div id="job-fit"></div>' : ''}
 <section class="sec" aria-labelledby="desc-title">
 <h2 id="desc-title">Descripción</h2>
-${descriptionRest.trim() ? richText(descriptionRest) : '<p class="muted">La fuente no publicó una descripción. Podés abrir el aviso original.</p>'}
+${descriptionText ? richText(descriptionText) : '<p class="muted">La fuente no publicó una descripción. Podés abrir el aviso original.</p>'}
 </section>
 ${
-  job.requirements
+  requirementsText
     ? `<section class="sec req" aria-labelledby="req-title">
 <h2 id="req-title">${icon('checks')}Requisitos</h2>
-${requirementsHtml(job.requirements)}
+${requirementsHtml(requirementsText)}
 </section>`
     : ''
 }
@@ -734,7 +755,13 @@ ${
 </div>
 <p class="muted source">Fuente: ${escapeHtml(SOURCE_LABEL[job.source] ?? job.source)}${job.vacancies && job.vacancies > 1 ? ` · ${job.vacancies} vacantes` : ''}. JobIt reúne avisos de portales uruguayos y llamados del Estado, y siempre enlaza al aviso original.</p>
 </article>
-${keepSearching(job, similar)}`
+${keepSearching(job, similar)}${
+    island
+      ? `
+${islandData(job)}
+<script type="module" src="${escapeHtml(island)}"></script>`
+      : ''
+  }`
 
   return layout(meta, body)
 }

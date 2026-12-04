@@ -30,7 +30,7 @@ import {
 
 const STORAGE_KEY = 'jobit.prefs.v1'
 
-interface Stored {
+export interface Stored {
   saved: string[]
   dismissed: string[]
   preferences: Preferences
@@ -282,6 +282,10 @@ function read(): Stored {
     return EMPTY
   }
 }
+
+/** Lo guardado en este navegador, ya recortado: lo lee también la isla de la
+ * ficha del servidor (`islands/job-fit.tsx`), que no monta el hook. */
+export const readStored = read
 
 /** El estado que viaja por la cuenta, saneado. Solo lo que el sync toca. */
 export function readSynced(value: unknown): SyncedState {
