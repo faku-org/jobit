@@ -1097,6 +1097,13 @@ export const es = {
   'changelog.agent.lead':
     'La misma búsqueda de JobIt, adentro de Claude, Cursor o VS Code: por MCP y sin cuenta.',
 
+  'changelog.v0450.title': 'La cuenta, en tres idiomas',
+  'changelog.v0450.summary':
+    'Crear la cuenta, entrar, recuperar el acceso, cambiar la contraseña, el email, el segundo paso y el borrado se leen en español, inglés o portugués. El alta embebida en Servicios también.',
+  'changelog.v0450.note':
+    'Las reglas de la contraseña llevan su clave del diccionario; el panel de empresas sigue leyendo su texto en español hasta que esa zona se migre.',
+  'changelog.v0450.check':
+    'Abrí Cuenta sin sesión y mirá las tres puertas; después creá una y recorré el modal.',
   'changelog.v0440.title': 'La ayuda, en tres idiomas',
   'changelog.v0440.summary':
     'La página de ayuda se lee en español, inglés o portugués: qué es JobIt, cómo buscar, los atajos, cada sección y qué se guarda en tu navegador. El «Volver» de las páginas propias también.',
