@@ -348,12 +348,12 @@ export const es = {
   'changelog.agent.lead':
     'La misma búsqueda de JobIt, adentro de Claude, Cursor o VS Code: por MCP y sin cuenta.',
 
-  'changelog.v0330.title': 'El changelog, acá adentro',
-  'changelog.v0330.summary':
+  'changelog.v0290.title': 'El changelog, acá adentro',
+  'changelog.v0290.summary':
     'Cada versión de JobIt queda anotada con lo que trae y dónde probarla. Lo que llegó después de tu última visita aparece marcado, y desde acá también conectás un agente.',
-  'changelog.v0330.note':
+  'changelog.v0290.note':
     'Las entradas son datos tipados: el check del repo exige que la versión de package.json tenga la suya y que cada destino exista.',
-  'changelog.v0330.check':
+  'changelog.v0290.check':
     'Estás en el changelog. En desarrollo, elegí una versión anterior y tocá «Probar».',
 
   'changelog.v0270.title': 'JobIt en el iPhone',

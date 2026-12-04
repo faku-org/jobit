@@ -345,12 +345,12 @@ export const pt: Partial<Messages> = {
   'changelog.agent.lead':
     'A mesma busca do JobIt dentro do Claude, Cursor ou VS Code: por MCP e sem conta.',
 
-  'changelog.v0330.title': 'O changelog, aqui dentro',
-  'changelog.v0330.summary':
+  'changelog.v0290.title': 'O changelog, aqui dentro',
+  'changelog.v0290.summary':
     'Cada versão do JobIt fica registrada com o que traz e onde testar. O que chegou depois da sua última visita aparece marcado, e daqui você também conecta um agente.',
-  'changelog.v0330.note':
+  'changelog.v0290.note':
     'As entradas são dados tipados: o check do repositório exige que a versão do package.json tenha a sua e que cada destino exista.',
-  'changelog.v0330.check':
+  'changelog.v0290.check':
     'Você está aqui. No desenvolvimento, escolha uma versão anterior e toque em «Testar».',
 
   'changelog.v0270.title': 'JobIt no iPhone',

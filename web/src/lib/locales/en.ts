@@ -346,12 +346,12 @@ export const en: Partial<Messages> = {
   'changelog.agent.lead':
     'The same JobIt search inside Claude, Cursor or VS Code: over MCP and without an account.',
 
-  'changelog.v0330.title': 'The changelog, right here',
-  'changelog.v0330.summary':
+  'changelog.v0290.title': 'The changelog, right here',
+  'changelog.v0290.summary':
     'Every JobIt version is listed with what it brings and where to try it. Whatever landed after your last visit is marked, and you can connect an agent from here too.',
-  'changelog.v0330.note':
+  'changelog.v0290.note':
     'Entries are typed data: the repo check requires the package.json version to have its own and every destination to exist.',
-  'changelog.v0330.check':
+  'changelog.v0290.check':
     'You are here. In development, pick an earlier version and hit “Try it”.',
 
   'changelog.v0270.title': 'JobIt on the iPhone',

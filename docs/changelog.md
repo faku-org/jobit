@@ -18,7 +18,7 @@ en la calle y tiene que coincidir con la versión de `package.json` de la raíz.
 
 ```ts
 {
-  version: '0.33.0',                 // la misma de package.json, sin la v
+  version: '0.29.0',                 // la misma de package.json, sin la v
   date: '2026-12-04',                // AAAA-MM-DD, el día del release
   title: 'changelog.v0330.title',    // claves del diccionario, nunca texto
   summary: 'changelog.v0330.summary',
@@ -57,10 +57,10 @@ El PR que cambia el comportamiento:
 3. Suma sus claves en los tres diccionarios (`es`, `en`, `pt`):
 
 ```ts
-'changelog.v0340.title': 'El título corto, en una línea',
-'changelog.v0340.summary': 'Qué cambia para quien usa la app, en dos o tres líneas.',
-'changelog.v0340.note': 'Cómo está hecho o qué conviene saber. Opcional, pero va.',
-'changelog.v0340.check': 'Abrí X y mirá Y.',
+'changelog.v0300.title': 'El título corto, en una línea',
+'changelog.v0300.summary': 'Qué cambia para quien usa la app, en dos o tres líneas.',
+'changelog.v0300.note': 'Cómo está hecho o qué conviene saber. Opcional, pero va.',
+'changelog.v0300.check': 'Abrí X y mirá Y.',
 ```
 
 Escribí para quien usa la app, no para quien la programa: el `note` es el único
