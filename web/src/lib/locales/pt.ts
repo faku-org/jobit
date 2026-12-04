@@ -1092,6 +1092,14 @@ export const pt: Partial<Messages> = {
   'changelog.agent.lead':
     'A mesma busca do JobIt dentro do Claude, Cursor ou VS Code: por MCP e sem conta.',
 
+  'changelog.v0480.title': 'As áreas e os idiomas do CV, em três idiomas',
+  'changelog.v0480.summary':
+    'As áreas do quadro, dos filtros e das ofertas se leem em inglês e português, assim como os idiomas do CV. O que você busca e guarda não muda: os filtros seguem funcionando igual de um idioma para outro.',
+  'changelog.v0480.note':
+    'As áreas são traduzidas ao serem mostradas, pelo slug, então trocar de idioma não mexe em nenhuma busca nem preferência. Os departamentos e os títulos do catálogo educativo ficam como estão: são nomes próprios.',
+  'changelog.v0480.check':
+    'Passe para inglês em Preferências e olhe os chips de área e o filtro: os nomes mudam e os filtros escolhidos continuam ligados.',
+
   'changelog.v0470.title': 'O teste de autoconhecimento, em três idiomas',
   'changelog.v0470.summary':
     'O teste das 50 frases, seus cinco traços e a leitura de cada um também se leem em inglês e português, assim como o radar e a imagem que se compartilha.',
