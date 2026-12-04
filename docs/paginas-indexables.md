@@ -68,6 +68,17 @@ oscuro (`prefers-color-scheme`), no al tema de la app, para no desentonar con
 la ficha. Su CSS (`islands/job.css`) no trae el reset de Tailwind ni el `body`:
 solo los tokens y el aura (`web/src/theme.css`, que la app también importa).
 
+**Mapa y traslado.** El bloque "Dónde se trabaja" lee `job.geo` (`{lat, lng,
+label, source, place_id}`, opcional: `api/src/place.ts`). Con coordenadas y la
+isla, "Ver en el mapa" es un botón: su clic importa `islands/job-map.tsx`
+(mapcn + MapLibre en `web/src/components/map/`) y despliega el mapa con los
+tiles de CARTO, que recién ahí se piden; sin clic la página no habla con
+terceros. Al lado, "Cómo llegar" y "En auto" (Google Maps) y, con coordenadas,
+"Pedir un Uber" son enlaces que abren la app de un tercero: nada se calcula ni se
+guarda de nuestro lado. Sin `geo` y con dirección queda el enlace a
+OpenStreetMap y los de Google; sin ninguno de los dos ni ciudad o departamento,
+el bloque dice "Sin ubicación publicada".
+
 Los estilos copian los tokens de `DESIGN.md` como propiedades CSS, claro y
 oscuro con `prefers-color-scheme`. Texto en AA: los secundarios usan `ink` con
 menos blanco que en la app y los enlaces van en `ink` y subrayados.

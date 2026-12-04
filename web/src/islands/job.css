@@ -9,6 +9,8 @@
 
 @source '../components/job/JobFit.tsx';
 @source '../components/ui/Aura.tsx';
+@source '../components/map/Map.tsx';
+@source './job-map.tsx';
 
 /* `theme.css` fija `color-scheme: light` en la raíz; la ficha declara
    `light dark` y los controles nativos tienen que seguirla. */

@@ -82,6 +82,9 @@ export const es = {
   'duration.label': 'Duración: {duration}',
   'duration.ends': 'Termina en {date} si empezás hoy',
   'duration.range': 'Terminaría entre {from} y {to}',
+  'map.label': 'Mapa del lugar de trabajo',
+  'map.zoomIn': 'Acercar',
+  'map.zoomOut': 'Alejar',
 
   /* Interfaz: el resto del CV, el perfil y el onboarding. */
   'selftest.time.measured': 'Unos {min} min (promedio de {n} personas)',

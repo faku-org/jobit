@@ -76,6 +76,9 @@ export const pt: Partial<Messages> = {
   'duration.label': 'Duração: {duration}',
   'duration.ends': 'Termina em {date} se você começar hoje',
   'duration.range': 'Terminaria entre {from} e {to}',
+  'map.label': 'Mapa do local de trabalho',
+  'map.zoomIn': 'Aumentar',
+  'map.zoomOut': 'Diminuir',
 
   /* Interfaz: el resto del CV, el perfil y el onboarding. */
   'selftest.time.measured': 'Cerca de {min} min (média de {n} pessoas)',
