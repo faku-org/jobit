@@ -670,6 +670,160 @@ export const pt: Partial<Messages> = {
   'help.privacy.policy': 'Política de privacidade',
   'help.privacy.terms': 'Termos',
 
+  /* Conta: o painel, o diálogo de cada etapa e o cadastro embutido. */
+  'account.loading': 'Carregando sua conta…',
+  'account.onlyServer':
+    'Esta conta é a única parte do painel que fica no servidor; todo o resto fica neste navegador. Guardamos o mínimo e você pode apagar tudo quando quiser.',
+  'account.forPublish': 'Para publicar',
+  'account.forPublishHint':
+    'Publicar serviços vai pedir uma conta: um handle, seu nome visível e uma senha. O e-mail é opcional e só serve para recuperá-la.',
+  'account.create': 'Criar conta',
+  'account.enter': 'Entrar',
+  'account.confirm': 'Confirmar',
+  'account.recover': 'Recuperar',
+  'account.save': 'Salvar',
+  'account.enable': 'Ativar',
+  'account.disable': 'Desativar',
+  'account.deleteAll': 'Apagar tudo',
+  'account.codesKept': 'Já guardei',
+  'account.noAccess': 'Não consegue entrar?',
+  'account.noAccessHint':
+    'Se perdeu a senha, entra-se com um código de recuperação. Sem e-mail cadastrado não há outra forma de recuperar a conta.',
+  'account.lostAccess': 'Perdi o acesso',
+  'account.since': 'conta desde {date}',
+  'account.totpOn': '2FA ativo',
+  'account.totpOff': 'Sem 2FA',
+  'account.serverData': 'Dados guardados no servidor',
+  'account.row.handle': 'Handle',
+  'account.row.name': 'Nome visível',
+  'account.row.email': 'E-mail de recuperação',
+  'account.row.totp': 'Segunda etapa (TOTP)',
+  'account.row.codes': 'Códigos de recuperação',
+  'account.row.created': 'Criada',
+  'account.loaded': 'Cadastrado',
+  'account.notLoaded': 'Sem cadastro',
+  'account.enabled': 'Ativado',
+  'account.disabled': 'Desligado',
+  'account.codesLeft': '{n} sem usar',
+  'account.privacyNote':
+    'Nada de IP, user agent nem histórico de acessos: as linhas são marcadas com o dia e nunca com a hora. O e-mail e a chave da segunda etapa vão cifrados.',
+  'account.security': 'Segurança e acesso',
+  'account.changePassword': 'Trocar senha',
+  'account.changeEmail': 'Trocar e-mail',
+  'account.addEmail': 'Cadastrar e-mail',
+  'account.totpDisable': 'Desativar segunda etapa',
+  'account.totpEnable': 'Ativar segunda etapa',
+  'account.logout': 'Sair da conta',
+  'account.sync': 'Sincronização',
+  'account.syncBefore':
+    'Levar meus dados entre navegadores. Guarda na sua conta o que você marcou, suas candidaturas, suas preferências e seu perfil, para tê-los em qualquer navegador em que entrar. No servidor vai',
+  'account.syncCipher': 'cifrado',
+  'account.syncAfter': ', e desligar apaga.',
+  'account.danger': 'Zona de perigo',
+  'account.dangerBody':
+    'Apagar a conta leva do servidor seu usuário, suas sessões, seus códigos e o que você publicou. Não dá para desfazer.',
+  'account.delete': 'Apagar minha conta',
+  'account.policy': 'Política de privacidade',
+
+  'account.view.register.title': 'Criar conta',
+  'account.view.register.hint':
+    'Guardamos o mínimo: um handle, seu nome visível e uma senha.',
+  'account.view.login.title': 'Entrar',
+  'account.view.login.hint': 'Com seu handle e sua senha.',
+  'account.view.totp.title': 'Segunda etapa',
+  'account.view.totp.hint':
+    'Coloque o código de seis dígitos do seu app de autenticação.',
+  'account.view.recover.title': 'Recuperar o acesso',
+  'account.view.recover.hint':
+    'Com seu handle e um dos códigos de recuperação que você guardou.',
+  'account.view.codes.title': 'Seus códigos de recuperação',
+  'account.view.codes.hint':
+    'São mostrados uma única vez. Guarde em um lugar seguro.',
+  'account.view.password.title': 'Trocar senha',
+  'account.view.password.hint': 'Para trocar é preciso a atual.',
+  'account.view.email.title': 'E-mail de recuperação',
+  'account.view.email.hint':
+    'Só serve para recuperar a conta. Vai cifrado no servidor.',
+  'account.view.totpOn.title': 'Ativar a segunda etapa',
+  'account.view.totpOn.hint':
+    'Escaneie o código com seu app de autenticação e confirme com o código que ele mostrar.',
+  'account.view.totpOff.title': 'Desativar a segunda etapa',
+  'account.view.totpOff.hint':
+    'Pede sua senha. Depois você vai poder entrar só com ela.',
+  'account.view.delete.title': 'Apagar minha conta',
+  'account.view.delete.hint': 'É apagada de verdade e não dá para desfazer.',
+
+  'account.field.handle': 'Handle',
+  'account.field.handleRegister': 'Handle (seu usuário para entrar)',
+  'account.field.visibleName': 'Nome visível (como vão te ver)',
+  'account.field.handleHint':
+    'O handle é seu usuário para entrar: único e com @. O nome visível é o que as pessoas veem.',
+  'account.field.password': 'Senha',
+  'account.field.repeat': 'Repita a senha',
+  'account.field.recoveryCode': 'código de recuperação',
+  'account.field.emailRegister': 'E-mail (opcional, para recuperar)',
+  'account.field.passwordMismatch': 'As senhas não coincidem.',
+  'account.forgot': 'Esqueci minha senha ou meu handle',
+  'account.codesHint':
+    'Cada um serve para entrar uma vez, se perder a senha. Não são mostrados de novo.',
+  'account.field.currentPassword': 'senha atual',
+  'account.field.newPassword': 'senha nova',
+  'account.field.email': 'e-mail',
+  'account.emailReplace': 'Cadastrar um novo substitui o anterior.',
+  'account.emailOnlyCodes':
+    'Sem e-mail, os códigos de recuperação continuam sendo a única saída.',
+  'account.scan':
+    'Escaneie este código com seu app de autenticação e depois coloque o código que ele mostrar.',
+  'account.cantScan': 'Não consegue escanear? Cadastre esta chave à mão:',
+  'account.otpauth': 'Ver o link otpauth',
+  'account.generating': 'Gerando sua chave…',
+  'account.field.yourPassword': 'sua senha',
+  'account.deleteBody':
+    'São apagados sua conta, suas sessões, seus códigos de recuperação e tudo o que você publicou no servidor. O que você guardou neste navegador não é tocado.',
+  'account.deleteConfirm': 'Entendo que não dá para desfazer',
+  'account.busy': 'Um instante…',
+  'account.download': 'Baixar',
+  'account.copy': 'Copiar',
+  'account.back': 'Voltar',
+  'account.close': 'Fechar',
+  'account.file.title': 'JobIt — códigos de recuperação',
+  'account.file.account': 'Conta: @{handle}',
+  'account.file.line1':
+    'Cada código serve para entrar uma vez se você perder a senha.',
+  'account.file.line2':
+    'Não são mostrados de novo: guarde este arquivo em um lugar seguro.',
+  'account.minChars': 'Mínimo de {n} caracteres.',
+  'account.rule.length': 'Pelo menos {n} caracteres',
+  'account.rule.classes':
+    'Maiúsculas, minúsculas, números ou símbolos (dois tipos)',
+
+  'account.panel.codesTitle': 'Guarde estes códigos',
+  'account.panel.codesHint':
+    'São a única forma de voltar a entrar se perder a senha. São mostrados uma única vez: daqui em diante só fica a impressão deles.',
+  'account.panel.register': 'Crie sua conta',
+  'account.panel.totp': 'Segunda etapa',
+  'account.panel.recover': 'Recuperar a conta',
+  'account.panel.login': 'Entre na sua conta',
+  'account.panel.code': 'Código',
+  'account.panel.codeHint': 'Os seis dígitos do seu app de autenticação.',
+  'account.panel.user': 'Usuário',
+  'account.panel.userHint':
+    'De 3 a 24 letras, números ou hífens. É o que aparece junto ao seu serviço.',
+  'account.panel.name': 'Nome para mostrar',
+  'account.panel.recoveryCode': 'Código de recuperação',
+  'account.panel.recoveryHint':
+    'Um dos que são mostrados uma única vez, ao criar a conta.',
+  'account.panel.email': 'E-mail',
+  'account.panel.emailHint':
+    'Opcional, e só para recuperar a conta. Sem e-mail, os códigos de recuperação são a única volta: se você os perder, a conta não é recuperada.',
+  'account.panel.haveAccount': 'Já tenho conta',
+  'account.panel.noAccount': 'Não tenho conta',
+  'account.panel.backToLogin': 'Voltar a entrar',
+  'account.panel.lostPassword': 'Perdi a senha',
+  'account.qr.aria': 'Código QR para o app de autenticação',
+  'account.qr.expand': 'Ampliar o código QR',
+  'account.qr.collapse': 'Código QR ampliado',
+
   /* Interfaz: el resto del CV, el perfil y el onboarding. */
   'selftest.time.measured': 'Cerca de {min} min (média de {n} pessoas)',
   'selftest.time.estimated': 'Cerca de {min} min, aproximado',
