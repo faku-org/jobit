@@ -83,7 +83,13 @@ export type UsageEvent = EventsBody['events'][number]
 
 const ROLE_SLUGS = new Set(ROLES.map((role) => role.slug))
 const CATEGORY_SLUGS = new Set(CATEGORIES.map((category) => category.slug))
-const SOURCES = new Set(['jobit', 'buscojobs', 'gallito', 'uruguayconcursa'])
+const SOURCES = new Set([
+  'jobit',
+  'buscojobs',
+  'gallito',
+  'uruguayconcursa',
+  'empleo',
+])
 
 /** Los nombres de filtro que entiende /api/jobs, para contar cuáles se usan
  * sin guardar con qué valor. */

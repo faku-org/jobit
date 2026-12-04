@@ -75,11 +75,12 @@ export const buscojobsCategory = (subcanalId: string): string =>
   BUSCOJOBS_SUBCANAL[subcanalId] ?? 'otros'
 
 /**
- * Uruguay Concursa publishes a task family (TipTarDsc) that is too coarse on
- * its own: "Profesionales" covers doctors, lawyers and engineers alike. The
- * title decides first and the family is the fallback.
+ * Neither portal publishes a rubro fine enough on its own: Uruguay Concursa
+ * sends a task family ("Profesionales" covers doctors, lawyers and engineers
+ * alike) and Empleo.com.uy mixes rubros with departments and flags. The title
+ * decides first and the taxonomy is the fallback.
  */
-const UC_TITLE_RULES: [RegExp, string][] = [
+const TITLE_RULES: [RegExp, string][] = [
   [/docent|profesor|maestr|educador|ayudante de clase|adscript/i, 'educacion'],
   [
     /m[eé]dic|enfermer|odont|psic[oó]log|nutricion|farmac|fisioterap|partera|salud/i,
@@ -119,11 +120,47 @@ const UC_TASK_FAMILY: Record<string, string> = {
   'Asistente/Auxiliar': 'administracion',
 }
 
+function titleCategory(title: string): string | null {
+  const rule = TITLE_RULES.find(([pattern]) => pattern.test(title))
+  return rule ? rule[1] : null
+}
+
 export function uruguayconcursaCategory(
   taskFamily: string,
   title: string,
 ): string {
-  const rule = UC_TITLE_RULES.find(([pattern]) => pattern.test(title))
-  if (rule) return rule[1]
-  return UC_TASK_FAMILY[taskFamily] ?? 'otros'
+  return titleCategory(title) ?? UC_TASK_FAMILY[taskFamily] ?? 'otros'
+}
+
+/**
+ * Empleo.com.uy puts rubros, departments and flags in the same taxonomy: a post
+ * carries "ventas" next to "montevideo" and "part-time". Only the slugs that
+ * name a rubro are mapped here; the coarse ones ("profesionales", "varios",
+ * "publicos") leave it to the title, which says more.
+ */
+const EMPLEO_CATEGORY: Record<string, string> = {
+  'administracion-secretariado': 'administracion',
+  ventas: 'ventas',
+  'atencion-al-cliente': 'atencion-cliente',
+  'call-center': 'atencion-cliente',
+  finanzas: 'contabilidad-finanzas',
+  cobranzas: 'contabilidad-finanzas',
+  logistica: 'logistica',
+  oficios: 'oficios',
+  construccion: 'oficios',
+  vigilancia: 'oficios',
+  limpieza: 'oficios',
+  industria: 'produccion',
+  it: 'tecnologia',
+  marketing: 'marketing',
+  salud: 'salud',
+  'educacion-y-deportes': 'educacion',
+}
+
+export function empleoCategory(categorySlugs: string[], title: string): string {
+  for (const slug of categorySlugs) {
+    const rubro = EMPLEO_CATEGORY[slug]
+    if (rubro) return rubro
+  }
+  return titleCategory(title) ?? 'otros'
 }

@@ -25,11 +25,25 @@ corre el worker). `worker/.env.example` tiene todo.
 
 ## Fuentes
 
-| Fuente            | Estado                                                         |
-| ----------------- | -------------------------------------------------------------- |
-| BuscoJobs Uruguay | Activa. Necesita salir por una IP limpia (ver abajo).          |
-| Uruguay Concursa  | Activa. Llamados del Estado, con fecha de cierre.              |
-| Gallito           | Pendiente (403 de Cloudflare; necesitaría navegador headless). |
+| Fuente            | Estado                                                          |
+| ----------------- | --------------------------------------------------------------- |
+| BuscoJobs Uruguay | Activa. Necesita salir por una IP limpia (ver abajo).           |
+| Uruguay Concursa  | Activa. Llamados del Estado, con fecha de cierre.               |
+| Empleo.com.uy     | Activa. API REST de WordPress: trae el aviso entero, sin clave. |
+| Gallito           | Pendiente (403 de Cloudflare; necesitaría navegador headless).  |
+
+Empleo.com.uy publica cada aviso como un post de WordPress, así que se lee por
+`/wp-json/wp/v2/posts` (cien por página, con fecha, rubro y cuerpo) y no hay
+segunda request por oferta. El sitio no despublica: los avisos de 2019 siguen
+ahí, y por eso la corrida solo pide la ventana de los últimos 30 días. Además,
+los avisos que publican su ventana de postulación y ya cerraron quedan afuera;
+los que no la publican entran igual, porque no hay señal de que estén cerrados
+(la misma regla que las ofertas cerradas en la empresa).
+
+Quedan afuera los artículos, las noticias y los llamados públicos (esos entran
+por Uruguay Concursa, que es la fuente y publica la fecha de cierre) y los
+avisos que mandan a postular a BuscoJobs (esos ya entran por BuscoJobs, con
+empresa, sueldo y el chequeo de cierre).
 
 El worker pide de a una petición por vez, con pausa, y cachea las descripciones
 en `worker/cache/`. Si una fuente vuelve vacía, conserva lo que esa fuente había

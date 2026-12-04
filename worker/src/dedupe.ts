@@ -18,13 +18,23 @@ const companyKey = (company: string | null): string =>
     .replace(/\s+/g, ' ')
     .trim()
 
-/** Same role, same employer, same place: one card, several apply links. */
-const fingerprint = (job: Job): string =>
-  [
+/** Same role, same employer, same place: one card, several apply links.
+ *
+ * Without a published employer there is no evidence the offers are the same,
+ * and the merge would hide different postings behind one card: Empleo.com.uy
+ * lists five different "Recepcionista" offers in Montevideo and signs none of
+ * them. The apply URL keeps those apart; two cards for one offer is the cheaper
+ * mistake. */
+const fingerprint = (job: Job): string => {
+  const company = companyKey(job.company)
+
+  return [
     normalize(job.title),
-    companyKey(job.company),
+    company,
     normalize(job.city ?? job.department ?? ''),
+    company ? '' : job.apply_url,
   ].join('|')
+}
 
 /**
  * Collapses reposts and cross-postings. The offer with the richest description
