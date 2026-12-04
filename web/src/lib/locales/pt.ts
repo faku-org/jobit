@@ -533,6 +533,13 @@ export const pt: Partial<Messages> = {
   'changelog.agent.lead':
     'A mesma busca do JobIt dentro do Claude, Cursor ou VS Code: por MCP e sem conta.',
 
+  'changelog.v0330.title': 'O mural, em três idiomas',
+  'changelog.v0330.summary':
+    'As abas, os filtros, os cartões e o acompanhamento se leem em espanhol, inglês ou português. Troque o idioma nas Preferências: as vagas continuam no idioma em que foram publicadas.',
+  'changelog.v0330.note':
+    'Todo o texto do mural vem do dicionário, e as datas —«há 3 dias», «encerra amanhã»— e os salários são formatados no idioma escolhido.',
+  'changelog.v0330.check':
+    'Nas Preferências escolha English e volte a Vagas: filtre por uma área e ligue «Só similares».',
   'changelog.v0290.title': 'O changelog, aqui dentro',
   'changelog.v0290.summary':
     'Cada versão do JobIt fica registrada com o que traz e onde testar. O que chegou depois da sua última visita aparece marcado, e daqui você também conecta um agente.',

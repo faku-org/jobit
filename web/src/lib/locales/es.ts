@@ -536,6 +536,13 @@ export const es = {
   'changelog.agent.lead':
     'La misma búsqueda de JobIt, adentro de Claude, Cursor o VS Code: por MCP y sin cuenta.',
 
+  'changelog.v0330.title': 'El tablero, en tres idiomas',
+  'changelog.v0330.summary':
+    'Las pestañas, los filtros, las tarjetas y el seguimiento se leen en español, inglés o portugués. Cambiá el idioma en Preferencias: las ofertas siguen en el idioma en que se publicaron.',
+  'changelog.v0330.note':
+    'Todo el texto del tablero sale del diccionario, y las fechas —«hace 3 días», «cierra mañana»— y los sueldos se formatean con el idioma elegido.',
+  'changelog.v0330.check':
+    'En Preferencias elegí English y volvé a Ofertas: filtrá por un rubro y prendé «Only similar».',
   'changelog.v0290.title': 'El changelog, acá adentro',
   'changelog.v0290.summary':
     'Cada versión de JobIt queda anotada con lo que trae y dónde probarla. Lo que llegó después de tu última visita aparece marcado, y desde acá también conectás un agente.',

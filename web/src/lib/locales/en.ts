@@ -534,6 +534,13 @@ export const en: Partial<Messages> = {
   'changelog.agent.lead':
     'The same JobIt search inside Claude, Cursor or VS Code: over MCP and without an account.',
 
+  'changelog.v0330.title': 'The board, in three languages',
+  'changelog.v0330.summary':
+    'Tabs, filters, cards and follow-up read in Spanish, English or Portuguese. Switch the language in Preferences: offers stay in the language they were published in.',
+  'changelog.v0330.note':
+    'All the board text comes from the dictionary, and dates —“3 days ago”, “closes tomorrow”— and salaries are formatted in the chosen language.',
+  'changelog.v0330.check':
+    'In Preferences pick English and come back to Offers: filter by an industry and turn on “Only similar”.',
   'changelog.v0290.title': 'The changelog, right here',
   'changelog.v0290.summary':
     'Every JobIt version is listed with what it brings and where to try it. Whatever landed after your last visit is marked, and you can connect an agent from here too.',
