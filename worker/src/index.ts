@@ -7,6 +7,7 @@ import {
   httpChecker,
 } from './closed.ts'
 import { dedupe } from './dedupe.ts'
+import { attachGeo, chooseProvider, DEFAULT_GEO_BUDGET } from './geo.ts'
 import { proxyDescription } from './http.ts'
 import { buildMarketDay, historyFilePath, recordDay } from './history.ts'
 import { keepIfEmpty } from './keep.ts'
@@ -157,6 +158,24 @@ enlaces externos: ${checked} revisados, ${closed.length} ofertas cerradas en la 
   return kept
 }
 
+/** Ubicación de cada oferta (Google Places). Es un extra: si falla, el feed sale igual. */
+async function withGeo(jobs: Job[]): Promise<void> {
+  const budget = Number(process.env.JOBIT_GEO_MAX ?? DEFAULT_GEO_BUDGET)
+  try {
+    const { resolved, requests, deferred } = await attachGeo(jobs, {
+      provider: chooseProvider(process.env),
+      budget: Number.isFinite(budget) ? budget : DEFAULT_GEO_BUDGET,
+    })
+    log(
+      `
+ubicaciones: ${resolved}/${jobs.length} ofertas, ${requests} consultas a Google` +
+        (deferred > 0 ? `, ${deferred} quedan para la próxima corrida` : ''),
+    )
+  } catch (cause) {
+    console.warn(`no se pudo resolver la ubicación: ${String(cause)}`)
+  }
+}
+
 async function run(): Promise<void> {
   const options = parseArgs(Bun.argv.slice(2))
   const startedAt = Date.now()
@@ -202,6 +221,8 @@ async function run(): Promise<void> {
   const merged = dedupe(open).sort((a, b) =>
     b.date_posted.localeCompare(a.date_posted),
   )
+
+  await withGeo(merged)
 
   const payload: JobsFile = {
     scraped_at: new Date().toISOString(),

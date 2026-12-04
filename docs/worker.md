@@ -16,12 +16,16 @@ bun run --cwd worker start   # equivalente a scrape
 La configuración va en **`worker/.env`** (Bun carga el de ese directorio cuando
 corre el worker). `worker/.env.example` tiene todo.
 
-| Variable              | Para qué                                               |
-| --------------------- | ------------------------------------------------------ |
-| `JOBIT_INGEST_URL`    | URL de `POST /api/ingest/jobs`.                        |
-| `JOBIT_INGEST_TOKEN`  | El mismo token que `INGEST_TOKEN_FILE` en el servidor. |
-| `JOBIT_SCRAPE_PROXY`  | Proxy de salida (`http://usuario:clave@host:puerto`).  |
-| `JOBIT_HEARTBEAT_URL` | Se pinguea solo cuando BuscoJobs vino fresco.          |
+| Variable              | Para qué                                                |
+| --------------------- | ------------------------------------------------------- |
+| `JOBIT_INGEST_URL`    | URL de `POST /api/ingest/jobs`.                         |
+| `JOBIT_INGEST_TOKEN`  | El mismo token que `INGEST_TOKEN_FILE` en el servidor.  |
+| `JOBIT_SCRAPE_PROXY`  | Proxy de salida (`http://usuario:clave@host:puerto`).   |
+| `JOBIT_HEARTBEAT_URL` | Se pinguea solo cuando BuscoJobs vino fresco.           |
+| `GOOGLE_MAPS_API_KEY` | Ubicación de las ofertas (ver "Ubicación"). Opcional.   |
+| `SERPER_API_KEY`      | Proveedor de respaldo para la ubicación. Opcional.      |
+| `GEO_PROVIDER`        | `google-places` o `serper`; sin él, el que tenga clave. |
+| `JOBIT_GEO_MAX`       | Consultas a Google por corrida (400 por defecto).       |
 
 ## Fuentes
 
@@ -67,6 +71,62 @@ por `JOBIT_SCRAPE_PROXY`. `JOBIT_EXTERNAL_CHECK=0` lo apaga.
 
 Para sumar otro ATS con estado explícito, agregar su host a `STATUS_HOSTS` (si
 usa el mismo campo) o una regla en `verdictFrom`, con su test.
+
+## Ubicación de las ofertas (`geo`)
+
+`worker/src/geo.ts` le pone a cada oferta un `geo` para el mapa de la ficha y el
+mapa de búsqueda:
+
+```ts
+geo?: {
+  lat: number
+  lng: number
+  label: string // la dirección del aviso, o "empresa, ciudad, departamento"
+  source: 'places' | 'address' // 'address': el aviso publicaba la dirección
+  place_id: string // Google Places
+} | null
+```
+
+`null` (o ausente) significa sin ubicación, y la UI lo dice: no hay coordenadas
+aproximadas. Da `null` cuando la empresa no tiene nombre (Confidencial, Reservado,
+"Importante empresa…", ver `isAnonymousCompany`), cuando Google no encuentra nada,
+cuando el punto cae fuera de Uruguay o cuando, buscando por empresa, el lugar que
+devuelve no se llama parecido a ella.
+
+- **Consulta:** si la descripción trae `Lugar:`, `Dirección:` o `Sede:` con calle o
+  número, es "dirección, ciudad, departamento, Uruguay". Si no, "empresa, ciudad,
+  departamento, Uruguay".
+- **Proveedores** (interfaz `GeoProvider { search(query) }`, intercambiables):
+  - `google-places`: Places API (New), `POST places.googleapis.com/v1/places:searchText`,
+    con `regionCode: UY`, `locationRestriction` al rectángulo de Uruguay y un
+    `X-Goog-FieldMask` de `places.id,displayName,formattedAddress,location`.
+    **La preferida en producción**: es la que cubren los términos de uso.
+  - `serper`: `POST google.serper.dev/places` con `gl: uy` y `SERPER_API_KEY`
+    (~USD 0,001 por consulta). Respaldo y backfill inicial; el `place_id` es el
+    `placeId` o `cid:<cid>` que devuelva.
+  - `GEO_PROVIDER` elige; sin él, el que tenga clave (Google primero). Si el
+    elegido no tiene clave, no se consulta nada. Misma caché y mismos filtros
+    para los dos.
+- **Clave:** `GOOGLE_MAPS_API_KEY` / `SERPER_API_KEY` en `worker/.env`. Sin
+  ninguna, no se consulta nada, todas las ofertas quedan con `geo: null` y el log
+  dice una sola vez `geo: sin GOOGLE_MAPS_API_KEY ni SERPER_API_KEY, las ofertas
+quedan sin ubicación`. Las claves nunca se loguean ni se escriben en archivos;
+  restringí la de Google a Places API (New).
+- **Caché:** `worker/cache/geo.json`, por consulta normalizada. Se guarda el
+  `place_id` y lat/lng con su fecha. Los términos de Places permiten guardar el
+  `place_id` sin límite pero lat/lng solo hasta 30 días: a los 28 se vuelven a
+  pedir. Del contenido de Google no se guarda nada más (ni nombre ni dirección:
+  el `label` sale del aviso). Los "sin resultado" también se guardan, 14 días,
+  para no repetir la búsqueda cada corrida.
+- **Presupuesto:** `JOBIT_GEO_MAX` consultas por corrida (400 por defecto). Con
+  ~2400 ofertas la primera carga se reparte en varias corridas; las que faltan
+  quedan en `geo: null` y se completan solas. Un error de red no se cachea; ante
+  un 400/401/402/403/429 o cinco fallas seguidas se corta la consulta en esa corrida.
+- **Salida:** va directo a Google, no por `JOBIT_SCRAPE_PROXY` (Google no bloquea
+  la IP del VPS). El `egress.ts` de la PC es un proxy CONNECT sin allowlist.
+- **Privacidad:** a Google solo llega el nombre de la empresa o la dirección que
+  el aviso publica (datos del aviso) y el departamento. Nada del usuario: corre en
+  el worker, nunca en el navegador.
 
 ## Salida por proxy (egress)
 

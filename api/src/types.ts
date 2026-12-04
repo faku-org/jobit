@@ -13,6 +13,14 @@ export interface Salary {
   currency: string
 }
 
+export interface Geo {
+  lat: number
+  lng: number
+  label: string
+  source: 'places' | 'address'
+  place_id: string
+}
+
 export interface DuplicateRef {
   source: string
   apply_url: string
@@ -47,6 +55,7 @@ export interface Job {
   requirements: string | null
   apply_url: string
   duplicates: DuplicateRef[]
+  geo?: Geo | null
 }
 
 export interface JobsFile {
