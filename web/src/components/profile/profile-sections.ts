@@ -6,6 +6,7 @@ export const PROFILE_SECTIONS = [
   { id: 'perfil', label: 'settings.profile.basics' },
   { id: 'cv', label: 'settings.profile.cv' },
   { id: 'cv-datos', label: 'settings.profile.cvData' },
+  { id: 'cv-redes', label: 'settings.profile.cvLinks' },
   { id: 'cv-puesto', label: 'settings.profile.cvRole' },
   { id: 'cv-extra', label: 'settings.profile.cvExtra' },
   { id: 'busqueda', label: 'settings.profile.search' },

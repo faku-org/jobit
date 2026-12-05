@@ -6,12 +6,16 @@ export const pt: Partial<Messages> = {
   'island.news': 'Novidades',
   'island.help': 'Ajuda',
   'island.preferences': 'Preferências',
+  'island.beta': 'O JobIt está em beta: o que você vê pode mudar.',
 
   'menu.theme': 'Tema',
   'menu.language': 'Idioma',
   'menu.settings': 'Configurações',
   'menu.settingsHint': 'Escala, acessibilidade e mais',
-  'menu.soon': 'em breve',
+  'menu.beta': 'beta',
+  'menu.install': 'Instalar o JobIt',
+  'menu.installHint': 'Fica como um app, com seu ícone.',
+  'menu.installDone': 'Pronto, o JobIt ficou instalado.',
 
   'theme.light': 'Claro',
   'theme.dark': 'Escuro',
@@ -23,6 +27,7 @@ export const pt: Partial<Messages> = {
   'settings.profile.basics': 'Perfil',
   'settings.profile.cv': 'Currículo',
   'settings.profile.cvData': 'Dados',
+  'settings.profile.cvLinks': 'Redes',
   'settings.profile.cvRole': 'Cargo',
   'settings.profile.cvExtra': 'Extras',
   'settings.profile.search': 'Busca',
@@ -88,7 +93,7 @@ export const pt: Partial<Messages> = {
   'settings.profile.hint':
     'Seu perfil, seu currículo, o que você procura, as fontes, sua conta e a privacidade.',
   'settings.language.hint':
-    'O idioma da interface. As vagas aparecem no idioma em que foram publicadas.',
+    'O idioma da interface. O inglês e o português estão em beta: a tradução está completa e seguimos revisando com quem usa. As vagas aparecem no idioma em que foram publicadas.',
   'settings.language.group': 'Interface',
   'settings.theme.title': 'Tema',
   'settings.theme.hint': 'Claro ou escuro, ou o que o seu dispositivo usar.',
@@ -1682,6 +1687,17 @@ export const pt: Partial<Messages> = {
   'help.privacy.policy': 'Política de privacidade',
 
   'help.privacy.terms': 'Termos',
+
+  'help.beta.title': 'O JobIt está em beta',
+  'help.beta.body':
+    'Tudo o que está nesta página funciona e segue sendo afinado com quem usa. Se algo quebrar ou faltar, conte para a gente: é o que melhora o app mais rápido.',
+
+  'help.install.title': 'Instale como app',
+  'help.install.body':
+    'O JobIt se instala pelo navegador e fica com seu ícone, sem barra de endereço. No Android ou no computador, escolha "Instalar app" no menu do navegador; no iPhone ou iPad, Compartilhar → "Adicionar à Tela de Início".',
+  'help.install.button': 'Instalar o JobIt',
+  'help.install.ios':
+    'No iPhone e no iPad se instala por Compartilhar → "Adicionar à Tela de Início".',
 
   'help.contact.title': 'Contato',
 

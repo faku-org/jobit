@@ -6,12 +6,16 @@ export const en: Partial<Messages> = {
   'island.news': 'News',
   'island.help': 'Help',
   'island.preferences': 'Preferences',
+  'island.beta': 'JobIt is in beta: what you see may change.',
 
   'menu.theme': 'Theme',
   'menu.language': 'Language',
   'menu.settings': 'Settings',
   'menu.settingsHint': 'Scale, accessibility and more',
-  'menu.soon': 'soon',
+  'menu.beta': 'beta',
+  'menu.install': 'Install JobIt',
+  'menu.installHint': 'It stays as an app, with its own icon.',
+  'menu.installDone': 'Done, JobIt is installed.',
 
   'theme.light': 'Light',
   'theme.dark': 'Dark',
@@ -23,6 +27,7 @@ export const en: Partial<Messages> = {
   'settings.profile.basics': 'Profile',
   'settings.profile.cv': 'CV',
   'settings.profile.cvData': 'Details',
+  'settings.profile.cvLinks': 'Links',
   'settings.profile.cvRole': 'Role',
   'settings.profile.cvExtra': 'Extras',
   'settings.profile.search': 'Search',
@@ -90,7 +95,7 @@ export const en: Partial<Messages> = {
   'settings.profile.hint':
     'Your profile, your CV, what you are looking for, sources, your account and privacy.',
   'settings.language.hint':
-    'The interface language. Offers are shown in the language they were published in.',
+    'The interface language. English and Portuguese are in beta: the translation is complete and we keep reviewing it with the people using it. Offers are shown in the language they were published in.',
   'settings.language.group': 'Interface',
   'settings.theme.title': 'Theme',
   'settings.theme.hint': 'Light or dark, or whatever your device uses.',
@@ -1691,6 +1696,17 @@ export const en: Partial<Messages> = {
   'help.privacy.policy': 'Privacy policy',
 
   'help.privacy.terms': 'Terms',
+
+  'help.beta.title': 'JobIt is in beta',
+  'help.beta.body':
+    'Everything on this page works and keeps being sharpened with the people using it. If something breaks or is missing, tell us: that is what improves the app fastest.',
+
+  'help.install.title': 'Install it as an app',
+  'help.install.body':
+    'JobIt installs from the browser and stays with its own icon, without the address bar. On Android or on a computer, pick "Install app" in the browser menu; on iPhone or iPad, Share → "Add to Home Screen".',
+  'help.install.button': 'Install JobIt',
+  'help.install.ios':
+    'On iPhone and iPad you install it from Share → "Add to Home Screen".',
 
   'help.contact.title': 'Contact',
 

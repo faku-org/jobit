@@ -16,7 +16,7 @@ opcional, es por link y **nada se aplica sin que la persona lo confirme**.
 
 ## Cómo se usa
 
-Configuración → Perfil → CV: tus datos → **Web y redes**.
+Configuración → Perfil → CV: tus redes → **Web y redes**.
 
 1. Al agregar un link de GitHub, de portfolio o de otro sitio propio aparece la
    casilla **Que JobIt lea este sitio para proponerme datos del perfil**. Sin

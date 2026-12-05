@@ -231,11 +231,11 @@ export function SettingsPage({
                 onClick={() => set('locale', language.code)}
               >
                 <span lang={language.lang}>{language.label}</span>
-                {language.ready ? null : (
+                {language.beta ? (
                   <span className="text-[0.6875rem] font-normal">
-                    · {t('menu.soon')}
+                    · {t('menu.beta')}
                   </span>
-                )}
+                ) : null}
               </PanelChip>
             ))}
           </PanelGroup>
