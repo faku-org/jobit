@@ -78,7 +78,7 @@ export function JobFit({ job, profile, recommendation }: JobFitProps) {
   /* El calce ya está listo al abrir la ficha: el orbe respira, no finge
      que está pensando y después salta de estado. */
   return (
-    <Aura className={`rounded-2xl ${HEADLINE_TONE[fit.status]}`} intro={false}>
+    <Aura className={HEADLINE_TONE[fit.status]} intro={false} radius="2xl">
       <section className="rounded-2xl px-4 py-3.5">
         {hasFit(fit) ? (
           <>

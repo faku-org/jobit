@@ -12,7 +12,6 @@ export const en: Partial<Messages> = {
   'menu.language': 'Language',
   'menu.settings': 'Settings',
   'menu.settingsHint': 'Scale, accessibility and more',
-  'menu.soon': 'soon',
   'menu.beta': 'beta',
   'menu.install': 'Install JobIt',
   'menu.installHint': 'It stays as an app, with its own icon.',
@@ -580,6 +579,27 @@ export const en: Partial<Messages> = {
 
   'tabs.market': 'Market',
 
+  'market.rubro.label': 'Sector',
+  'market.rubro.hint':
+    'Filters everything on this tab, downloads included: charts, tables and the map.',
+  'market.rubro.loading': 'Loading the market for this sector…',
+  'market.rubro.error':
+    'Could not load the market for this sector. Try again in a while.',
+  'market.heat.title': 'Where the work is',
+  'market.heat.hint':
+    'How many offers are published in each department. Schematic map, not official: good to locate, not to measure borders.',
+  'market.heat.cell': '{name}: {offers}',
+  'market.heat.detail':
+    '{name}: {offers} · {share} of the country · rank {rank}',
+  'market.heat.attribution':
+    '© OpenStreetMap contributors · geoBoundaries (URY ADM1), ODbL 1.0',
+  'market.heat.empty': 'No department has offers for this sector.',
+  'market.heat.less': 'Fewer',
+  'market.heat.more': 'More',
+  'market.heat.ranked': 'Departments ranking',
+  'market.trend.help':
+    'Use the arrow keys to move between days. Hover or tap to see a day.',
+
   'tabs.savedGroup': 'Saved and follow-up',
 
   'apiSource.title': 'Sources by API',
@@ -603,6 +623,8 @@ export const en: Partial<Messages> = {
 
   'tabs.chips.all': 'All',
 
+  'filters.open': 'Open filters',
+  'filters.openActive': 'Open filters ({n} active)',
   'filters.category': 'Industry',
 
   'filters.categoryAll': 'All industries',
@@ -705,6 +727,16 @@ export const en: Partial<Messages> = {
 
   'board.hint.saved':
     'The ones you marked to think about. They move to Follow-up by themselves when you apply.',
+
+  'board.compare.start': 'Compare',
+  'board.compare.pick': 'Pick',
+  'board.compare.region': 'Compare saved offers',
+  'board.compare.hint':
+    'Pick 2 to {n} saved offers to compare them side by side.',
+  'board.compare.limit':
+    'You reached the limit of {n} offers to compare. Remove one to pick another.',
+  'board.compare.cancel': 'Cancel',
+  'board.compare.action': 'Compare ({n})',
 
   'board.discarded.one': 'You are looking at the offer you discarded.',
 
@@ -1675,6 +1707,14 @@ export const en: Partial<Messages> = {
   'help.install.button': 'Install JobIt',
   'help.install.ios':
     'On iPhone and iPad you install it from Share → "Add to Home Screen".',
+
+  'help.contact.title': 'Contact',
+
+  'help.contact.body':
+    'If something is broken, an offer is outdated or you want to publish, write to us at',
+
+  'help.contact.more':
+    'No account or form needed. If it is about an offer, send the link: that is enough.',
 
   'account.loading': 'Loading your account…',
 

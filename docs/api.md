@@ -48,17 +48,17 @@ La configuración va en **`api/.env`** (no en la raíz): la API arranca con
 
 ### Públicos del tablero
 
-| Ruta                            | Descripción                                              |
-| ------------------------------- | -------------------------------------------------------- |
-| `GET /health`                   | Estado.                                                  |
-| `GET /api/jobs`                 | Ofertas filtradas y paginadas (`format=txt` para texto). |
-| `GET /api/jobs.txt`             | El mismo listado en texto.                               |
-| `GET /api/jobs/:id`             | Una oferta completa.                                     |
-| `GET /api/meta`                 | Conteo, fecha de scrape, fuentes y facetas.              |
-| `GET /api/market`               | El informe del mercado.                                  |
-| `GET /api/market.csv` / `.xlsx` | Ese informe para bajar.                                  |
-| `GET /api/market/history`       | La serie diaria del tablero (agregados), hasta 180 días. |
-| `GET /api/cli`                  | La URL del tablero, en texto, para `curl`.               |
+| Ruta                            | Descripción                                                      |
+| ------------------------------- | ---------------------------------------------------------------- |
+| `GET /health`                   | Estado.                                                          |
+| `GET /api/jobs`                 | Ofertas filtradas y paginadas (`format=txt` para texto).         |
+| `GET /api/jobs.txt`             | El mismo listado en texto.                                       |
+| `GET /api/jobs/:id`             | Una oferta completa.                                             |
+| `GET /api/meta`                 | Conteo, fecha de scrape, fuentes y facetas.                      |
+| `GET /api/market`               | El informe del mercado; con `?category=<slug>`, el de ese rubro. |
+| `GET /api/market.csv` / `.xlsx` | Ese informe para bajar (también acepta `?category=`).            |
+| `GET /api/market/history`       | La serie diaria del tablero (agregados), hasta 180 días.         |
+| `GET /api/cli`                  | La URL del tablero, en texto, para `curl`.                       |
 
 Parámetros de `/api/jobs`: `q`, `category`, `department`, `level`, `remote`,
 `job_type`, `no_experience`, `days`, `source`, `sort`, `ids`, `limit`, `offset`,

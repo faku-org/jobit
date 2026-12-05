@@ -18,7 +18,6 @@ export const es = {
   'menu.language': 'Idioma',
   'menu.settings': 'Configuración',
   'menu.settingsHint': 'Escala, accesibilidad y más',
-  'menu.soon': 'pronto',
   'menu.beta': 'beta',
   'menu.install': 'Instalar JobIt',
   'menu.installHint': 'Queda como una app, con su ícono.',
@@ -583,6 +582,26 @@ export const es = {
 
   'tabs.market': 'Mercado',
 
+  'market.rubro.label': 'Rubro',
+  'market.rubro.hint':
+    'Filtra todo lo de esta pestaña, también las descargas: gráficos, tablas y el mapa.',
+  'market.rubro.loading': 'Cargando el mercado de este rubro…',
+  'market.rubro.error':
+    'No se pudo cargar el mercado de este rubro. Probá de nuevo en un rato.',
+  'market.heat.title': 'Dónde se concentra el trabajo',
+  'market.heat.hint':
+    'Cuántas ofertas se publican en cada departamento. Mapa esquemático, no oficial: sirve para ubicar, no para medir límites.',
+  'market.heat.cell': '{name}: {offers}',
+  'market.heat.detail': '{name}: {offers} · {share} del país · puesto {rank}',
+  'market.heat.attribution':
+    '© colaboradores de OpenStreetMap · geoBoundaries (URY ADM1), ODbL 1.0',
+  'market.heat.empty': 'Ningún departamento tiene ofertas con este rubro.',
+  'market.heat.less': 'Menos',
+  'market.heat.more': 'Más',
+  'market.heat.ranked': 'Ranking de departamentos',
+  'market.trend.help':
+    'Usá las flechas para recorrer los días. Pasá el puntero o tocá para ver un día.',
+
   'tabs.savedGroup': 'Guardadas y seguimiento',
 
   'apiSource.title': 'Fuentes por API',
@@ -606,6 +625,8 @@ export const es = {
 
   'tabs.chips.all': 'Todos',
 
+  'filters.open': 'Abrir filtros',
+  'filters.openActive': 'Abrir filtros ({n} activos)',
   'filters.category': 'Rubro',
 
   'filters.categoryAll': 'Todos los rubros',
@@ -708,6 +729,16 @@ export const es = {
 
   'board.hint.saved':
     'Las que marcaste para pensar. Cuando te postulás pasan solas a Seguimiento.',
+
+  'board.compare.start': 'Comparar',
+  'board.compare.pick': 'Elegir',
+  'board.compare.region': 'Comparar guardadas',
+  'board.compare.hint':
+    'Elegí de 2 a {n} guardadas para compararlas lado a lado.',
+  'board.compare.limit':
+    'Llegaste al máximo de {n} ofertas para comparar. Quitá una para elegir otra.',
+  'board.compare.cancel': 'Cancelar',
+  'board.compare.action': 'Comparar ({n})',
 
   'board.discarded.one': 'Estás viendo la oferta que descartaste.',
 
@@ -1675,6 +1706,14 @@ export const es = {
   'help.install.button': 'Instalar JobIt',
   'help.install.ios':
     'En iPhone y iPad se instala desde Compartir → "Agregar a pantalla de inicio".',
+
+  'help.contact.title': 'Contacto',
+
+  'help.contact.body':
+    'Si algo no anda, si una oferta está vencida o si querés publicar, escribinos a',
+
+  'help.contact.more':
+    'No hace falta cuenta ni formulario. Si es por una oferta, mandá el enlace: alcanza con eso.',
 
   'account.loading': 'Cargando tu cuenta…',
 

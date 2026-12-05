@@ -21,7 +21,7 @@ describe('translate', () => {
   })
 
   test('llena los huecos y deja a la vista los que no vinieron', () => {
-    expect(translate('es', 'menu.soon', { x: 1 })).toBe('pronto')
+    expect(translate('es', 'menu.beta', { x: 1 })).toBe('beta')
     expect(translate('en', 'card.chip.filter', { x: 1 })).toBe(
       'See offers like this',
     )

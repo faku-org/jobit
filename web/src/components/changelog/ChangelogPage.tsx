@@ -14,6 +14,7 @@ import {
   cursorInstallUrl,
   vscodeInstallUrl,
 } from '../../lib/mcpLinks.ts'
+import { SERVICES_ENABLED } from '../../lib/features.ts'
 import { PageHeader } from '../page/PageHeader.tsx'
 
 interface ChangelogPageProps {
@@ -82,29 +83,32 @@ function Entry({
         ))}
       </ul>
 
-      <div className="mt-3 rounded-xl bg-wash px-3 py-2.5">
-        <p className="text-[0.6875rem] font-semibold tracking-wide text-muted uppercase">
-          {t('changelog.where')}
-        </p>
-        <p className="mt-1 text-xs leading-relaxed text-soft">
-          {entry.where.check[locale]}
-        </p>
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          <code className="rounded-lg bg-surface px-2 py-1 font-mono text-[0.6875rem] text-link">
-            {whereHref(entry.where)}
-          </code>
-          {isDev ? (
-            <button
-              className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-2.5 py-1 text-xs font-medium text-white transition-opacity hover:opacity-90"
-              type="button"
-              onClick={() => onTry(entry.where)}
-            >
-              <Play aria-hidden className="size-3" />
-              {t('changelog.try')}
-            </button>
-          ) : null}
+      {/* Con Servicios apagado, la prueba de una entrada de servicios no lleva a nada. */}
+      {entry.where.view === 'services' && !SERVICES_ENABLED ? null : (
+        <div className="mt-3 rounded-xl bg-wash px-3 py-2.5">
+          <p className="text-[0.6875rem] font-semibold tracking-wide text-muted uppercase">
+            {t('changelog.where')}
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-soft">
+            {entry.where.check[locale]}
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <code className="rounded-lg bg-surface px-2 py-1 font-mono text-[0.6875rem] text-link">
+              {whereHref(entry.where)}
+            </code>
+            {isDev ? (
+              <button
+                className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-2.5 py-1 text-xs font-medium text-white transition-opacity hover:opacity-90"
+                type="button"
+                onClick={() => onTry(entry.where)}
+              >
+                <Play aria-hidden className="size-3" />
+                {t('changelog.try')}
+              </button>
+            ) : null}
+          </div>
         </div>
-      </div>
+      )}
 
       <ul className={`mt-2.5 ${ISSUE_LIST}`}>
         {entry.issues.map((issue) => (

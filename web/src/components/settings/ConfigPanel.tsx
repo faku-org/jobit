@@ -1,4 +1,6 @@
+import { useLayoutEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
+import { syncBlockCount } from './configBlocks.ts'
 
 /**
  * Una sección de Configuración. Ocupa el alto que le queda a la página y no
@@ -10,6 +12,13 @@ import type { ReactNode } from 'react'
  * Cada hijo directo de `children` es un bloque que no se parte entre columnas.
  * Un componente que devuelve todo dentro de un solo `div` tiene que devolver
  * sus grupos como fragmento (o con `contents`) para que puedan repartirse.
+ *
+ * Las columnas nunca superan la cantidad de bloques: si hay dos, se reparten
+ * a lo ancho del panel en dos columnas, no en tres con una vacía. Por eso el
+ * cuerpo mide sus hijos reales al montarse, cuando cambian (un QR que aparece,
+ * una oferta que se suma) y cuando cambia su ancho, con `syncBlockCount`. Si
+ * el tope dejara contenido afuera, `syncBlockCount` lo quita y vuelve a las
+ * columnas por ancho de siempre.
  *
  * En el teléfono no hay ancho para columnas: ahí la sección va de corrido.
  */
@@ -25,6 +34,26 @@ export function ConfigPanel({
   hint?: ReactNode
   children: ReactNode
 }) {
+  const bodyRef = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    const body = bodyRef.current
+    if (!body) return
+    syncBlockCount(body)
+    /* Solo cuentan los hijos directos: un cambio adentro de un bloque no
+       cambia cuántas columnas tienen sentido. El ancho cambia con la ventana
+       y con la escala de Preferencias, y el tope puede dejar de servir. */
+    const sync = () => syncBlockCount(body)
+    const observer = new MutationObserver(sync)
+    observer.observe(body, { childList: true })
+    const resizes = new ResizeObserver(sync)
+    resizes.observe(body)
+    return () => {
+      observer.disconnect()
+      resizes.disconnect()
+    }
+  }, [])
+
   return (
     <section
       aria-labelledby={`${id}-title`}
@@ -42,7 +71,11 @@ export function ConfigPanel({
           <p className="text-xs leading-relaxed text-onpanel-muted">{hint}</p>
         ) : null}
       </header>
-      <div className="config-columns mt-4 min-h-0 flex-1" data-config-body={id}>
+      <div
+        className="config-columns mt-4 min-h-0 flex-1"
+        data-config-body={id}
+        ref={bodyRef}
+      >
         {children}
       </div>
     </section>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState, useSyncExternalStore } from 'react'
 
 /** El evento que Chromium dispara cuando la app cumple lo que pide para
  * instalarse. No está en los tipos del DOM, así que se declara acá. */
@@ -35,6 +35,46 @@ export interface InstallPrompt {
   install: () => Promise<'accepted' | 'dismissed' | 'unavailable'>
 }
 
+/*
+ * Estado compartido a nivel de módulo. `beforeinstallprompt` se dispara una
+ * sola vez por carga de página: si cada componente lo escuchara desde su propio
+ * montaje, uno que se monta después (la ayuda es lazy) se perdería el evento.
+ * Por eso el listener se engancha al cargar el módulo, y los componentes solo
+ * se suscriben al estado.
+ */
+let deferred: InstallPromptEvent | null = null
+let appInstalled = false
+const listeners = new Set<() => void>()
+
+const emit = () => {
+  for (const listener of listeners) listener()
+}
+
+const subscribe = (listener: () => void) => {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+
+const isInstalled = (): boolean => appInstalled || isStandalone()
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeinstallprompt', (incoming) => {
+    /** Sin `preventDefault` el navegador muestra su propio cartel; acá se
+     * guarda para ofrecerlo desde la app, cuando la persona lo pide. */
+    incoming.preventDefault()
+    deferred = incoming as InstallPromptEvent
+    emit()
+  })
+  window.addEventListener('appinstalled', () => {
+    deferred = null
+    appInstalled = true
+    emit()
+  })
+  window.matchMedia(STANDALONE).addEventListener('change', emit)
+}
+
 /**
  * Instalar JobIt como app web. El navegador avisa con `beforeinstallprompt`
  * cuando la app se puede instalar; hasta que eso llega no hay nada que ofrecer,
@@ -42,40 +82,21 @@ export interface InstallPrompt {
  * inicio en vez de un botón que no hace nada.
  */
 export function useInstallPrompt(): InstallPrompt {
-  const [event, setEvent] = useState<InstallPromptEvent | null>(null)
-  const [installed, setInstalled] = useState(isStandalone)
+  const event = useSyncExternalStore(
+    subscribe,
+    () => deferred,
+    () => null,
+  )
+  const installed = useSyncExternalStore(subscribe, isInstalled, () => false)
   const [ios] = useState(isIosSafari)
-
-  useEffect(() => {
-    const offer = (incoming: Event) => {
-      /** Sin `preventDefault` el navegador muestra su propio cartel; acá se
-       * guarda para ofrecerlo desde la app, cuando la persona lo pide. */
-      incoming.preventDefault()
-      setEvent(incoming as InstallPromptEvent)
-    }
-    const done = () => {
-      setEvent(null)
-      setInstalled(true)
-    }
-    const mode = window.matchMedia(STANDALONE)
-    const modeChanged = () => setInstalled(mode.matches)
-
-    window.addEventListener('beforeinstallprompt', offer)
-    window.addEventListener('appinstalled', done)
-    mode.addEventListener('change', modeChanged)
-
-    return () => {
-      window.removeEventListener('beforeinstallprompt', offer)
-      window.removeEventListener('appinstalled', done)
-      mode.removeEventListener('change', modeChanged)
-    }
-  }, [])
 
   const install = useCallback(async () => {
     if (!event) return 'unavailable' as const
+    // prompt() va antes de cualquier await: tiene que salir del gesto del usuario.
     await event.prompt()
     const choice = await event.userChoice
-    setEvent(null)
+    deferred = null
+    emit()
     return choice.outcome
   }, [event])
 

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { ThinkingOrb, type OrbState } from 'thinking-orbs'
 import { useMotionReduced } from '../../hooks/useDisplay.ts'
 import { AURA_INTRO_MS, useSettlingBusy } from '../../hooks/useSettlingBusy.ts'
@@ -12,6 +12,10 @@ interface AuraProps {
   /** The rounding, and any tuning of `--aura-tone` or `--aura-base`, since only
    * the caller knows what the block sits on. */
   className?: string
+  /** The corner a plain rounded box would have (`radius-2xl` on a surface,
+   * `radius-xl` on the panel). It goes in as `--aura-radius`, never as a
+   * `border-radius`: the aura works out the squircle and the inner curve. */
+  radius?: 'xl' | '2xl'
   /** False skips the opening busy beat, for a result that should arrive calm. */
   intro?: boolean
   children: ReactNode
@@ -32,6 +36,7 @@ export function Aura({
   busy = false,
   intro = true,
   className = '',
+  radius = '2xl',
   children,
 }: AuraProps) {
   const shownBusy = useSettlingBusy(busy, intro ? AURA_INTRO_MS : 0)
@@ -39,7 +44,10 @@ export function Aura({
   if (!on) return <>{children}</>
 
   return (
-    <div className={`aura ${shownBusy ? 'aura-busy' : ''} ${className}`.trim()}>
+    <div
+      className={`aura ${shownBusy ? 'aura-busy' : ''} ${className}`.trim()}
+      style={{ '--aura-radius': `var(--radius-${radius})` } as CSSProperties}
+    >
       <div aria-hidden className="aura-glass">
         <div className="aura-glass-blur">
           <div className="aura-glass-light" />

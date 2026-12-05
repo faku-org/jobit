@@ -104,9 +104,17 @@ devuelve no se llama parecido a ella.
   - `serper`: `POST google.serper.dev/places` con `gl: uy` y `SERPER_API_KEY`
     (~USD 0,001 por consulta). Respaldo y backfill inicial; el `place_id` es el
     `placeId` o `cid:<cid>` que devuelva.
+  - `fixture`: respuestas de mentira para probar en local, sin clave ni costo
+    (`GEO_PROVIDER=fixture`, [`fixtures.ts`](../worker/src/fixtures.ts)). Contesta
+    toda consulta con un punto a menos de 2 km de la capital del departamento que
+    nombra el aviso, siempre el mismo para la misma consulta, para poder ver el
+    mapa, "Cómo llegar" y la ficha con datos que no dependen de una clave. Esas
+    coordenadas no son una dirección real y **no entran a la caché**: la corrida
+    de prueba usa una caché en memoria, así una corrida con clave después no
+    hereda puntos inventados. Nunca en producción.
   - `GEO_PROVIDER` elige; sin él, el que tenga clave (Google primero). Si el
     elegido no tiene clave, no se consulta nada. Misma caché y mismos filtros
-    para los dos.
+    para los reales.
 - **Clave:** `GOOGLE_MAPS_API_KEY` / `SERPER_API_KEY` en `worker/.env`. Sin
   ninguna, no se consulta nada, todas las ofertas quedan con `geo: null` y el log
   dice una sola vez `geo: sin GOOGLE_MAPS_API_KEY ni SERPER_API_KEY, las ofertas

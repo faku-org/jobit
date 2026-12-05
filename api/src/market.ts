@@ -235,6 +235,15 @@ const isNewerThan = (job: Job, days: number, now: number): boolean => {
   return !Number.isNaN(posted) && now - posted <= days * DAY_MS
 }
 
+/**
+ * Las ofertas de un rubro (por slug). Sin rubro, o con uno vacío, es el tablero
+ * entero: así la vista de Mercado puede filtrar todo a la vez con el mismo informe.
+ */
+export function jobsOfCategory(jobs: Job[], category?: string): Job[] {
+  if (!category) return jobs
+  return jobs.filter((job) => job.category === category)
+}
+
 export function buildMarketReport(
   jobs: Job[],
   scrapedAt: string,

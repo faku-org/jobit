@@ -180,7 +180,7 @@ function ProgressBeat({ stage }: { stage: Exclude<Stage, 'idle' | 'review'> }) {
   const t = useT()
 
   return (
-    <Aura busy className={`rounded-xl ${ON_PANEL}`} intro={false}>
+    <Aura busy className={ON_PANEL} intro={false} radius="xl">
       <div className="flex items-center gap-2 px-3 py-2.5">
         <AuraSpark intro={false} state={beat.orb} tone="panel" />
         <AnimatePresence mode="wait">
@@ -803,7 +803,7 @@ export function CvImport({
             initial={{ opacity: 0, y: 16 }}
             transition={fadeUpTransition}
           >
-            <Aura className={`rounded-xl ${ON_PANEL}`} intro={false}>
+            <Aura className={ON_PANEL} intro={false} radius="xl">
               <div className="space-y-4 rounded-xl px-3 py-3">
                 <div className="flex items-center gap-2">
                   <AuraSpark intro={false} state="breathing" tone="panel" />

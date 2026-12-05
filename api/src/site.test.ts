@@ -157,6 +157,17 @@ describe('páginas indexables', () => {
     expect(html).toContain('rel="canonical" href="https://jobs.test/publicar"')
   })
 
+  test('las páginas de marca se sirven como HTML', async () => {
+    for (const path of ['/design', '/press', '/investors', '/contacto']) {
+      const response = await call(path)
+      expect(response.status).toBe(200)
+      expect(response.headers.get('content-type')).toContain('text/html')
+      expect(await response.text()).toContain(
+        `rel="canonical" href="https://jobs.test${path}"`,
+      )
+    }
+  })
+
   test('un rubro que no existe da 404 en la guía de entrevista', async () => {
     expect((await call('/entrevista/no-existe')).status).toBe(404)
   })

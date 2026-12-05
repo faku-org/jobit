@@ -13,6 +13,9 @@ import { PreferencesButton, PreferencesPopover } from './PreferencesMenu.tsx'
 interface DynamicIslandProps {
   /** La página abierta: su botón se ve encendido y avisa que es la actual. */
   view: View
+  /** En el teléfono hay un botón fijo a la derecha (filtros): la isla le deja
+   * su lugar para no quedar debajo. */
+  reserveEnd?: boolean
   theme: Theme
   display: Display
   onChangeTheme: (theme: Theme) => void
@@ -48,6 +51,7 @@ export function DynamicIsland({
   view,
   theme,
   display,
+  reserveEnd = false,
   onChangeTheme,
   onChangeDisplay,
   onOpenNews,
@@ -73,7 +77,13 @@ export function DynamicIsland({
     /* Safe area: en el iPhone instalado (standalone, viewport-fit=cover) la
        barra de estado y la isla no pueden tapar la marca; a la izquierda y a
        la derecha respeta el notch en landscape. Sin inset vale 0.75rem / 1rem. */
-    <div className="pointer-events-none fixed inset-x-0 top-[calc(0.75rem+env(safe-area-inset-top))] z-50 flex justify-center pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] sm:top-[calc(1rem+env(safe-area-inset-top))]">
+    <div
+      className={`pointer-events-none fixed inset-x-0 top-[calc(0.75rem+env(safe-area-inset-top))] z-50 flex justify-center pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] sm:top-[calc(1rem+env(safe-area-inset-top))] ${
+        reserveEnd
+          ? 'max-md:pr-[calc(max(1rem,env(safe-area-inset-right))+3.25rem)]'
+          : ''
+      }`}
+    >
       <div
         ref={container}
         className={`relative w-full ${compact ? 'max-w-md' : 'max-w-3xl'}`}

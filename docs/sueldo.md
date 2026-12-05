@@ -24,6 +24,12 @@ publica sueldo en pesos, el nominal llega ya escrito. Tiene dos áreas, como pid
 | **Calculadora** | Sueldo nominal, situación familiar y viaje; el desglose completo del mes.                          |
 | **Comparador**  | Hasta cuatro guardadas que publiquen sueldo en pesos, lado a lado, con la misma situación y viaje. |
 
+También se llega al comparador desde Guardadas: el botón **Comparar** activa
+la selección (casilla en cada tarjeta, de 2 a 4, `lib/compareSelection.ts`) y
+**Comparar (n)** abre la misma página en el área Comparador, con solo lo marcado
+(`compareIds` en `App.tsx`; no va a la URL). Volver lleva a Guardadas con la
+selección intacta.
+
 Las guardadas salen de `hooks/useJobPrefs.ts` (localStorage); las ofertas detrás
 de sus ids se piden con `lib/jobsCache.ts`, las que ya pasaron por una lista sin
 volver a la red.

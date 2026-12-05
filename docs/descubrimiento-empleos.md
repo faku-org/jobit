@@ -19,6 +19,20 @@ bun run --cwd worker discover:careers --max-searches 15 --max-usd 0.5
 | `--max-searches` / `EXA_MAX_SEARCHES` | `120`                       | Tope duro de búsquedas por corrida.                 |
 | `--max-usd` / `EXA_MAX_USD`           | `1`                         | Corta cuando el `costDollars` acumulado lo alcanza. |
 | `--out`                               | `output/careers-pages.json` | Archivo de salida (relativo a `worker/`).           |
+| `EXA_FIXTURE`                         | —                           | `1` = páginas de prueba, sin red ni costo.          |
+
+## Probar sin gastar
+
+```bash
+EXA_FIXTURE=1 bun run --cwd worker discover:careers --out output/careers-pages.prueba.json
+```
+
+Corre el paso entero contra una lista fija de páginas
+([`fixtures.ts`](../worker/src/fixtures.ts)): sirve para ver el merge, el
+agrupado por tenant y el scrapeo que viene después, sin clave y sin cuota. Las
+URLs son de ejemplo y alguna puede no responder: lo que se prueba es el paso, no
+las páginas. Se escribe en el archivo que diga `--out`, así no se mezcla con el
+de verdad.
 
 ## Cómo funciona
 

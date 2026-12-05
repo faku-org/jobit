@@ -16,23 +16,27 @@
     @apply bg-sky/50 text-ink;
   }
 
-  /* Squircle en todos los bordes: la esquina deja de ser un cuarto de círculo
-     y pasa a una superelipse, que es la curva de iOS. `corner-shape` no se
-     hereda y no toca el `border-radius`, así que va en todo (y en los
-     pseudo-elementos, que el aura usa para el filo). Donde el navegador no la
-     soporta, queda el redondeo de siempre. Lo que es círculo o píldora
-     (`rounded-full`) se queda redondo: un squircle con radio máximo deja de
-     ser un círculo. */
-  *,
-  ::before,
-  ::after {
-    corner-shape: squircle;
-  }
+  /* Squircle solo en teléfono: ahí la esquina deja de ser un cuarto de círculo
+     y pasa a una superelipse, la curva de iOS. En escritorio no se toca nada:
+     el redondeo es el de Tailwind, como siempre. `corner-shape` no se hereda y
+     no toca el `border-radius`, así que va en todo (y en los pseudo-elementos,
+     que el aura usa para el filo). Donde el navegador no la soporta, queda el
+     redondeo de siempre. Lo que es círculo o píldora (`rounded-full`) se queda
+     redondo: un squircle con radio máximo deja de ser un círculo. El corte es
+     el mismo que el de la app (`md`, ver DESIGN.md) y `pointer: coarse` deja
+     afuera una ventana angosta de escritorio. */
+  @media (max-width: 767.98px) and (pointer: coarse) {
+    *,
+    ::before,
+    ::after {
+      corner-shape: squircle;
+    }
 
-  [class*='rounded-full'],
-  [class*='rounded-full']::before,
-  [class*='rounded-full']::after {
-    corner-shape: round;
+    [class*='rounded-full'],
+    [class*='rounded-full']::before,
+    [class*='rounded-full']::after {
+      corner-shape: round;
+    }
   }
 }
 
@@ -200,7 +204,11 @@ span {
    parejos entre las columnas que entran (`column-fill: balance`), así el texto
    corre en horizontal aunque quepa en una sola, y lo que no entra pasa a la
    derecha, no abajo. En el teléfono (debajo de md)
-   no hay ancho para dos columnas y la sección va de corrido. */
+   no hay ancho para dos columnas y la sección va de corrido.
+   `--config-blocks` lo escribe ConfigPanel (cantidad de hijos directos) y es
+   tope de columnas: con dos bloques, dos columnas que llenan el ancho; nunca
+   una columna vacía. Si el tope dejara contenido afuera, ConfigPanel lo quita
+   (vuelve `auto`). Sin valor, `auto` (sin tope). */
 .config-columns > * {
   break-inside: avoid;
   margin-bottom: 1.25rem;
@@ -208,7 +216,7 @@ span {
 
 @media (min-width: 48rem) {
   .config-columns {
-    column-width: var(--config-col, 19rem);
+    columns: var(--config-col, 19rem) var(--config-blocks, auto);
     column-gap: 1.75rem;
     column-fill: balance;
     column-rule: 1px solid

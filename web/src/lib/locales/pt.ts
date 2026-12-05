@@ -12,7 +12,6 @@ export const pt: Partial<Messages> = {
   'menu.language': 'Idioma',
   'menu.settings': 'Configurações',
   'menu.settingsHint': 'Escala, acessibilidade e mais',
-  'menu.soon': 'em breve',
   'menu.beta': 'beta',
   'menu.install': 'Instalar o JobIt',
   'menu.installHint': 'Fica como um app, com seu ícone.',
@@ -577,6 +576,26 @@ export const pt: Partial<Messages> = {
 
   'tabs.market': 'Mercado',
 
+  'market.rubro.label': 'Setor',
+  'market.rubro.hint':
+    'Filtra tudo nesta aba, inclusive os downloads: gráficos, tabelas e o mapa.',
+  'market.rubro.loading': 'Carregando o mercado deste setor…',
+  'market.rubro.error':
+    'Não foi possível carregar o mercado deste setor. Tente de novo daqui a pouco.',
+  'market.heat.title': 'Onde está o trabalho',
+  'market.heat.hint':
+    'Quantas vagas são publicadas em cada departamento. Mapa esquemático, não oficial: serve para localizar, não para medir limites.',
+  'market.heat.cell': '{name}: {offers}',
+  'market.heat.detail': '{name}: {offers} · {share} do país · posição {rank}',
+  'market.heat.attribution':
+    '© colaboradores do OpenStreetMap · geoBoundaries (URY ADM1), ODbL 1.0',
+  'market.heat.empty': 'Nenhum departamento tem vagas com este setor.',
+  'market.heat.less': 'Menos',
+  'market.heat.more': 'Mais',
+  'market.heat.ranked': 'Ranking dos departamentos',
+  'market.trend.help':
+    'Use as setas para percorrer os dias. Passe o ponteiro ou toque para ver um dia.',
+
   'tabs.savedGroup': 'Salvas e acompanhamento',
 
   'apiSource.title': 'Fontes por API',
@@ -600,6 +619,8 @@ export const pt: Partial<Messages> = {
 
   'tabs.chips.all': 'Todas',
 
+  'filters.open': 'Abrir filtros',
+  'filters.openActive': 'Abrir filtros ({n} ativos)',
   'filters.category': 'Área',
 
   'filters.categoryAll': 'Todas as áreas',
@@ -702,6 +723,16 @@ export const pt: Partial<Messages> = {
 
   'board.hint.saved':
     'As que você marcou para pensar. Quando se candidata, passam sozinhas para Acompanhamento.',
+
+  'board.compare.start': 'Comparar',
+  'board.compare.pick': 'Escolher',
+  'board.compare.region': 'Comparar salvas',
+  'board.compare.hint':
+    'Escolha de 2 a {n} vagas salvas para compará-las lado a lado.',
+  'board.compare.limit':
+    'Você chegou ao limite de {n} vagas para comparar. Remova uma para escolher outra.',
+  'board.compare.cancel': 'Cancelar',
+  'board.compare.action': 'Comparar ({n})',
 
   'board.discarded.one': 'Você está vendo a vaga que descartou.',
 
@@ -1667,6 +1698,14 @@ export const pt: Partial<Messages> = {
   'help.install.button': 'Instalar o JobIt',
   'help.install.ios':
     'No iPhone e no iPad se instala por Compartilhar → "Adicionar à Tela de Início".',
+
+  'help.contact.title': 'Contato',
+
+  'help.contact.body':
+    'Se algo não funciona, se uma vaga venceu ou se quer publicar, escreva para',
+
+  'help.contact.more':
+    'Não precisa de conta nem formulário. Se for sobre uma vaga, mande o link: basta isso.',
 
   'account.loading': 'Carregando sua conta…',
 
