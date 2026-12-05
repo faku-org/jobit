@@ -20,6 +20,11 @@ export const entry: ChangelogEntry = {
       en: 'The v0.36.0 squircle now applies only below `md` and on touch screens (`pointer: coarse`), so a narrow desktop window stays the same. The contact address lives in one place (`web/src/lib/contact.ts`) and is the same one published on `/contacto`, `/press` and `/investors`.',
       pt: 'O squircle da v0.36.0 agora se aplica apenas abaixo de `md` e em telas de toque (`pointer: coarse`), então uma janela estreita de desktop não muda. O endereço de contato fica em um só lugar (`web/src/lib/contact.ts`) e é o mesmo publicado em `/contacto`, `/press` e `/investors`.',
     },
+    {
+      es: 'Las páginas de diseño, prensa, inversores, contacto y publicar tienen un diseño nuevo: una cabecera como la isla del tablero, tarjetas en vez de texto corrido y el tema que elegiste en la app. `/design` muestra el contraste real de cada color. En Preferencias, una sección con pocos bloques ya no deja una columna vacía: los reparte a lo ancho.',
+      en: 'The design, press, investors, contact and publish pages have a new look: a header like the board island, cards instead of running text, and the theme you picked in the app. `/design` shows the real contrast of each color. In Preferences, a section with few blocks no longer leaves an empty column: it spreads them across the width.',
+      pt: 'As páginas de design, imprensa, investidores, contato e publicar ganharam um visual novo: um cabeçalho como a ilha do quadro, cartões em vez de texto corrido e o tema que você escolheu no app. `/design` mostra o contraste real de cada cor. Nas Preferências, uma seção com poucos blocos não deixa mais uma coluna vazia: distribui os blocos pela largura.',
+    },
   ],
   issues: [11],
   where: {

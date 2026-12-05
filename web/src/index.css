@@ -204,7 +204,11 @@ span {
    parejos entre las columnas que entran (`column-fill: balance`), así el texto
    corre en horizontal aunque quepa en una sola, y lo que no entra pasa a la
    derecha, no abajo. En el teléfono (debajo de md)
-   no hay ancho para dos columnas y la sección va de corrido. */
+   no hay ancho para dos columnas y la sección va de corrido.
+   `--config-blocks` lo escribe ConfigPanel (cantidad de hijos directos) y es
+   tope de columnas: con dos bloques, dos columnas que llenan el ancho; nunca
+   una columna vacía. Si el tope dejara contenido afuera, ConfigPanel lo quita
+   (vuelve `auto`). Sin valor, `auto` (sin tope). */
 .config-columns > * {
   break-inside: avoid;
   margin-bottom: 1.25rem;
@@ -212,7 +216,7 @@ span {
 
 @media (min-width: 48rem) {
   .config-columns {
-    column-width: var(--config-col, 19rem);
+    columns: var(--config-col, 19rem) var(--config-blocks, auto);
     column-gap: 1.75rem;
     column-fill: balance;
     column-rule: 1px solid
