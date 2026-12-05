@@ -96,6 +96,18 @@ td,th { text-align:left; padding:.4rem .5rem; border-bottom:1px solid var(--line
 footer { border-top:1px solid var(--edge); background:var(--surface); padding:1.25rem 1rem; }
 footer nav { display:flex; flex-wrap:wrap; gap:.5rem 1.25rem; font-size:.875rem; max-width:44rem; margin:0 auto; }
 
+/* Las páginas de marca (/design, /press, /investors, /contacto). */
+.lede { font-size:1.0625rem; line-height:1.5; color:var(--soft); max-width:38rem; }
+.swatches { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr)); gap:.6rem; margin:1rem 0; }
+.swatch { border:1px solid var(--edge); border-radius:1rem; overflow:hidden; background:var(--surface); }
+.swatch .pig { height:3rem; border-bottom:1px solid var(--line); }
+.swatch .who { padding:.5rem .7rem; }
+.swatch .who b { display:block; font-size:.8125rem; }
+.swatch .who span { display:block; font-size:.75rem; color:var(--muted); line-height:1.35; }
+.card { background:var(--surface); border:1px solid var(--edge); border-radius:1.25rem; box-shadow:var(--sh-card); padding:1rem 1.1rem; margin:1rem 0; }
+.card h3 { margin-top:0; }
+.quote { border-left:3px solid var(--sky); padding:.1rem 0 .1rem .9rem; margin:1rem 0; color:var(--soft); }
+
 /* La ficha de una oferta: el mismo orden que el modal de la app. */
 .back { display:inline-flex; align-items:center; gap:.4rem; font-size:.875rem; font-weight:500; }
 .sheet { background:var(--surface); border:1px solid var(--edge); border-radius:1.5rem; box-shadow:var(--sh-card); padding:1.25rem 1.1rem 1.5rem; margin-top:.75rem; }
@@ -236,6 +248,10 @@ ${body}
 <a href="${escapeHtml(origin)}/">Buscar ofertas</a>
 <a href="${escapeHtml(origin)}/mercado">Mercado</a>
 <a href="${escapeHtml(origin)}/publicar">Publicar ofertas</a>
+<a href="${escapeHtml(origin)}/design">Diseño</a>
+<a href="${escapeHtml(origin)}/press">Prensa</a>
+<a href="${escapeHtml(origin)}/investors">Inversores</a>
+<a href="${escapeHtml(origin)}/contacto">Contacto</a>
 <a href="${escapeHtml(origin)}/terminos">Términos</a>
 <a href="${escapeHtml(origin)}/privacidad">Privacidad</a>
 </nav>
@@ -1247,6 +1263,310 @@ export function publishPageHtml(): string {
         name: title,
         description,
         url: `${origin}/publicar`,
+        inLanguage: 'es-UY',
+      },
+    },
+    body,
+  )
+}
+
+/**
+ * Las páginas de marca: `/design`, `/press`, `/investors` y `/contacto`.
+ *
+ * Son la cara pública para quien escribe sobre el producto, para quien piensa
+ * invertir o armar una alianza, y para quien necesita escribirnos. No prometen
+ * nada que el producto no haga hoy: lo que todavía no existe se nombra como
+ * parte del plan y no como una función.
+ */
+
+/** El correo de contacto: uno solo para prensa, alianzas, empresas y soporte. */
+export const CONTACT_EMAIL = 'hola@wefaber.net'
+
+const mailto = (subject: string): string =>
+  `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}`
+
+const SWATCHES: { token: string; css: string; role: string }[] = [
+  {
+    token: 'mist',
+    css: 'var(--mist)',
+    role: 'Fondo de la página y de los campos.',
+  },
+  {
+    token: 'surface',
+    css: 'var(--surface)',
+    role: 'Tarjetas y superficies elevadas.',
+  },
+  { token: 'sky', css: 'var(--sky)', role: 'Bordes y acentos suaves.' },
+  {
+    token: 'brand',
+    css: 'var(--brand)',
+    role: 'Foco, enlaces e íconos. Nunca texto corrido.',
+  },
+  {
+    token: 'ink',
+    css: 'var(--ink)',
+    role: 'Texto principal y bordes fuertes.',
+  },
+  {
+    token: 'panel',
+    css: 'var(--panel)',
+    role: 'La isla del tablero y los botones llenos.',
+  },
+]
+
+/** `/design`: los principios, los tokens y la marca, como se usan en la app. */
+export function designPageHtml(): string {
+  const origin = publicOrigin()
+  const title = 'Cómo está diseñado JobIt · JobIt'
+  const description =
+    'Los principios, los colores, la tipografía, el movimiento y los archivos de marca con los que está hecha la interfaz de JobIt, el buscador de trabajo de Uruguay.'
+
+  const body = `
+<h1>Cómo está diseñado JobIt</h1>
+<p class="lede">JobIt es un buscador de ofertas de trabajo de Uruguay para quien busca su primer empleo. Su diseño sale de una regla: buscar trabajo no pide nada. Esto es lo mismo que usan quienes programan la app, publicado para que se pueda leer, citar o discutir.</p>
+
+<h2>Principios</h2>
+<ol>
+<li>Buscar trabajo no pide cuenta, ni registro, ni nada que aceptar.</li>
+<li>La privacidad se ve en la interfaz: cada panel dice qué se guarda y dónde.</li>
+<li>Primero el contenido. Las ofertas, los datos y las acciones; la decoración no compite.</li>
+<li>Una cosa por pantalla, en áreas que se separan y se guardan solas.</li>
+<li>En español rioplatense, sin jerga técnica hacia afuera.</li>
+<li>Accesible por defecto: foco visible, contraste, teclado y lector de pantalla.</li>
+</ol>
+
+<h2>Color</h2>
+<p>Seis tokens y sus derivados. El tema oscuro cambia los valores y deja los nombres, así un componente no necesita saber en qué tema está. El texto es tinta; el azul de marca queda para rellenos, foco e íconos, porque una letra en azul de marca no llega al contraste mínimo sobre blanco.</p>
+<div class="swatches">
+${SWATCHES.map(
+  (swatch) =>
+    `<div class="swatch"><div class="pig" style="background:${swatch.css}"></div><div class="who"><b>${swatch.token}</b><span>${swatch.role}</span></div></div>`,
+).join('\n')}
+</div>
+
+<h2>Tipografía</h2>
+<p>La pila del sistema, sin fuentes que descargar: <span class="muted">-apple-system, "SF Pro Text", "Segoe UI", system-ui</span>. Los tamaños van en pasos chicos y en <code>rem</code>, así la escala de accesibilidad agranda la interfaz entera; los números que se comparan —sueldos, fechas, contadores— van con <code>tabular-nums</code>.</p>
+
+<h2>Esquinas, sombras y movimiento</h2>
+<ul>
+<li>Los radios son tres: tarjetas <code>rounded-2xl</code>, campos y botones <code>rounded-xl</code>, chips <code>rounded-lg</code> o píldora.</li>
+<li>Las sombras son pelos y luces (<code>card</code>, <code>panel</code>, <code>hairline</code>, <code>match</code>), nunca un borde negro.</li>
+<li>El movimiento es corto y con propósito, y se apaga solo si el sistema pide movimiento reducido.</li>
+<li>En teléfono las esquinas pasan a <em>squircle</em>, la curva de iOS; en escritorio queda el redondeo de siempre.</li>
+</ul>
+
+<h2>Accesibilidad</h2>
+<p>Todo el texto llega a AA en claro y en oscuro, el foco se ve siempre, se navega con teclado y las imágenes decorativas van sin nombre accesible. La app suma, sin reemplazar, lo que pida el sistema: movimiento reducido, alto contraste y subrayado de enlaces.</p>
+
+<h2 id="marca">La marca</h2>
+<p>El nombre es JobIt y es un producto de WeFaber. Estos son los archivos:</p>
+<ul>
+<li><a href="${escapeHtml(origin)}/logo.png">logo.png</a> — la marca, para fondos claros.</li>
+<li><a href="${escapeHtml(origin)}/icon-512.png">icon-512.png</a> y <a href="${escapeHtml(origin)}/icon-192.png">icon-192.png</a> — el ícono de la app.</li>
+<li><a href="${escapeHtml(origin)}/apple-touch-icon.png">apple-touch-icon.png</a> — el ícono para iOS.</li>
+<li><a href="${escapeHtml(origin)}/og.png">og.png</a> — la imagen que se ve al compartir un enlace.</li>
+</ul>
+<p>Se usan tal cual: sin recolorear, sin estirar y sin ponerles nada encima. Para nombrar el producto en un texto, escribí <strong>JobIt</strong>, con mayúscula en la J y en la I.</p>
+<p class="muted">Esta página es la versión pública de la guía de diseño de JobIt. Si algo de acá no coincide con la app, manda la app.</p>`
+
+  return layout(
+    {
+      title,
+      description,
+      path: '/design',
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: title,
+        description,
+        url: `${origin}/design`,
+        inLanguage: 'es-UY',
+      },
+    },
+    body,
+  )
+}
+
+const PRESS_FACTS: [string, string][] = [
+  [
+    'Qué es',
+    'Un buscador de ofertas de trabajo de Uruguay, pensado para el primer empleo.',
+  ],
+  [
+    'Para quien busca',
+    'Gratis y sin cuenta. Lo que guarda vive en su navegador.',
+  ],
+  [
+    'Para quien publica',
+    'Panel de empresa para publicar ofertas, con métricas por día y las palabras clave con las que la encuentran.',
+  ],
+  ['Quién lo hace', 'WeFaber. JobIt es su producto principal.'],
+  ['Dónde', 'Uruguay.'],
+  ['Idiomas', 'Español, inglés y portugués.'],
+  [
+    'Precio',
+    'Hoy publicar es gratis y buscar también. Las funciones con IA para empresas están en preparación.',
+  ],
+]
+
+/** `/press`: quién es JobIt, qué hace y de dónde salen los archivos de marca. */
+export function pressPageHtml(): string {
+  const origin = publicOrigin()
+  const title = 'Prensa · JobIt'
+  const description =
+    'Qué es JobIt, en una línea y en un párrafo, los datos del producto y los archivos de marca para quien escriba sobre el buscador de trabajo de Uruguay.'
+
+  const body = `
+<h1>JobIt en los medios</h1>
+<p class="lede">Material para quien escriba sobre el producto. Se puede citar tal cual.</p>
+
+<h2>En una línea</h2>
+<p class="quote">JobIt es el buscador de ofertas de trabajo de Uruguay para quien busca su primer empleo: sin cuenta y sin dejar datos.</p>
+
+<h2>En un párrafo</h2>
+<p>JobIt es un buscador de ofertas de trabajo de Uruguay pensado para quien busca su primer empleo o un puesto que no pide experiencia previa. Reúne en un solo tablero las ofertas de los portales públicos y las que las empresas publican en su propio sitio, y deja buscar, filtrar, guardar y descartar sin pedir cuenta: lo que la persona guarda vive en su navegador y no viaja a ningún servidor. Quien contrata tiene su propio panel, con las vistas y las postulaciones de cada oferta. Es el producto principal de WeFaber.</p>
+
+<h2>Los datos</h2>
+<table>
+${PRESS_FACTS.map(
+  ([name, value]) => `<tr><th scope="row">${name}</th><td>${value}</td></tr>`,
+).join('\n')}
+</table>
+
+<h2>Marca y material</h2>
+<p>El logo, los íconos y la imagen para compartir están en <a href="${escapeHtml(origin)}/design#marca">la página de diseño</a>, con las reglas de uso. Si necesitás algo que no está ahí, pedilo por correo.</p>
+
+<h2>Contacto de prensa</h2>
+<p>Escribinos a <a href="${mailto('Prensa: JobIt')}">${CONTACT_EMAIL}</a> con el medio, el tema y la fecha de cierre.</p>
+<p class="muted">Sobre qué se guarda y qué no, la referencia es la <a href="${escapeHtml(origin)}/privacidad">política de privacidad</a>.</p>`
+
+  return layout(
+    {
+      title,
+      description,
+      path: '/press',
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: title,
+        description,
+        url: `${origin}/press`,
+        inLanguage: 'es-UY',
+      },
+    },
+    body,
+  )
+}
+
+const PARTNERSHIPS: [string, string][] = [
+  [
+    'Portales y medios de empleo',
+    'Que sus ofertas lleguen a un tablero ordenado, con filtros que funcionan y sin pedirle una cuenta a quien busca.',
+  ],
+  [
+    'Software de RRHH y ATS',
+    'Publicar en JobIt desde donde ya cargan sus búsquedas, sin copiar y pegar, y ver las métricas en el mismo lugar.',
+  ],
+  [
+    'Cámaras, gremios y programas de primer empleo',
+    'Llevar las búsquedas de sus empresas a un solo lugar y medir qué se mueve.',
+  ],
+  [
+    'Universidades, UTU y centros de formación',
+    'Que quien termina un curso encuentre rápido lo que hay para su rubro y su departamento.',
+  ],
+]
+
+/** `/investors`: la tesis, lo construido, cómo gana dinero y qué alianzas busca. */
+export function investorsPageHtml(): string {
+  const origin = publicOrigin()
+  const title = 'Inversores y alianzas · JobIt'
+  const description =
+    'Qué es JobIt, qué está construido hoy, cómo piensa ganar dinero y qué alianzas busca: portales, ATS, cámaras, formación y empleo joven en Uruguay.'
+
+  const body = `
+<h1>Inversores y alianzas</h1>
+<p class="lede">JobIt ordena la búsqueda de trabajo en Uruguay y le da a quien publica herramientas para llegar mejor. Esto es lo que hay hoy, cómo se sostiene y con quién queremos construirlo.</p>
+
+<h2>La tesis</h2>
+<p>En Uruguay, quien busca su primer empleo se encuentra con portales viejos: listas sin filtros útiles, avisos duplicados, cuentas obligatorias para guardar una oferta y formularios que no dicen qué pasa con los datos. Y quien contrata no tiene forma de saber a quién llegó. JobIt ataca las dos puntas: un tablero que se usa sin cuenta, con lo guardado en el navegador, y un panel para las empresas con las vistas, las postulaciones y las palabras clave de cada oferta.</p>
+
+<h2>Qué está construido hoy</h2>
+<ul>
+<li>El <a href="${escapeHtml(origin)}/">tablero</a>: ofertas de los portales públicos y de los sitios propios de las empresas, con búsqueda, filtros, atajos de texto, guardadas, descartadas y seguimiento de postulaciones, todo en el navegador.</li>
+<li>El <a href="${escapeHtml(origin)}/publicar">panel de empresa</a>: publicación y edición de ofertas, métricas por día, palabras clave y el estado de cada aviso.</li>
+<li>El <a href="${escapeHtml(origin)}/mercado">mercado</a>: series de qué se busca y qué se publica, con los cortes que sirven para decidir.</li>
+<li><a href="${escapeHtml(origin)}/?view=services">Servicios</a> de emprendedores y oficios, además de las ofertas.</li>
+<li>Un conector MCP, para que un agente busque ofertas sin cuenta y sin dejar datos.</li>
+</ul>
+
+<h2>Cómo gana dinero</h2>
+<p>Quien busca trabajo usa todo gratis y sin cuenta. Los ingresos vienen de quien publica: empresas, emprendedores y oficios que pagan por las funciones con IA —rutas de evaluación para un puesto, análisis de postulaciones que explica en qué se basa, un perfil con feed de novedades y un video de presentación por puesto—. El tablero, la búsqueda, el perfil básico y publicar una oferta siguen siendo gratis.</p>
+
+<h2>Alianzas que buscamos</h2>
+<table>
+${PARTNERSHIPS.map(
+  ([name, value]) => `<tr><th scope="row">${name}</th><td>${value}</td></tr>`,
+).join('\n')}
+</table>
+
+<h2>Cómo tratamos los datos</h2>
+<p>Buscar trabajo no deja nada en el servidor: ni la IP, ni el historial de lo que se miró. Las métricas del panel de empresa son contadores por oferta y por día, nunca una fila por persona. Las funciones de IA corren con laboratorios de Estados Unidos y el costo por uso entra en el precio del plan.</p>
+
+<h2>Hablemos</h2>
+<p>Si querés ver los números, entender el producto o proponer una alianza, escribinos a <a href="${mailto('Inversores y alianzas: JobIt')}">${CONTACT_EMAIL}</a>. Contamos qué hay construido, qué falta y con qué criterio se decide.</p>
+<p class="muted">JobIt es un producto de WeFaber. La <a href="${escapeHtml(origin)}/design">página de diseño</a> cuenta cómo está hecho y la <a href="${escapeHtml(origin)}/privacidad">política de privacidad</a>, qué se guarda.</p>`
+
+  return layout(
+    {
+      title,
+      description,
+      path: '/investors',
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: title,
+        description,
+        url: `${origin}/investors`,
+        inLanguage: 'es-UY',
+      },
+    },
+    body,
+  )
+}
+
+/** `/contacto`: un correo y qué escribir, sin formulario ni base de datos. */
+export function contactPageHtml(): string {
+  const origin = publicOrigin()
+  const title = 'Contacto · JobIt'
+  const description =
+    'Cómo escribirle a JobIt: qué correo usar según el tema, qué contar y qué no hace falta mandar.'
+
+  const body = `
+<h1>Contacto</h1>
+<p class="lede">Un correo, cuatro temas. No hay formulario: no hace falta dejar datos en una base para escribirnos.</p>
+
+<h2>Escribinos a <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></h2>
+<p>En el asunto, una palabra que diga de qué se trata; en el cuerpo, lo que necesitás. Contestamos de lunes a viernes.</p>
+<div class="card"><h3>Empresas y emprendedores</h3><p>Si querés publicar ofertas o servicios, entrar al panel o revisar una publicación, contanos el nombre de la empresa y qué querés hacer.</p></div>
+<div class="card"><h3>Quien busca trabajo</h3><p>Si una oferta está cerrada, mal cargada o no es de Uruguay, mandá el enlace. Si algo de la app no funciona, contá qué mirabas y en qué navegador. No mandes datos personales: con el enlace alcanza.</p></div>
+<div class="card"><h3>Prensa</h3><p>Material, datos y marca en <a href="${escapeHtml(origin)}/press">la página de prensa</a>. Para una entrevista o un dato puntual, escribí con el medio y la fecha de cierre.</p></div>
+<div class="card"><h3>Inversores y alianzas</h3><p>Qué buscamos y qué hay construido está en <a href="${escapeHtml(origin)}/investors">inversores y alianzas</a>. Si querés proponer algo, contanos en dos líneas de qué se trata.</p></div>
+
+<h2>Lo que no guardamos</h2>
+<p>JobIt no pide cuenta para buscar y no registra quién mira qué oferta. Si escribís por correo, ese correo queda en la casilla de siempre y se borra cuando el tema se resuelve. Qué se guarda y qué no está en la <a href="${escapeHtml(origin)}/privacidad">política de privacidad</a>.</p>`
+
+  return layout(
+    {
+      title,
+      description,
+      path: '/contacto',
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: title,
+        description,
+        url: `${origin}/contacto`,
         inLanguage: 'es-UY',
       },
     },

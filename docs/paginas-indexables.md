@@ -14,6 +14,10 @@ desarrollo).
 | `/entrevista/<rubro>`                                  | Quien busca: guía de entrevista                         | `FAQPage`                                                |
 | `/servicios/<slug>`                                    | Quien busca un servicio                                 | `Service`, `ProfilePage`                                 |
 | `/publicar`                                            | **Quien quiere publicar**: qué hace el panel de empresa | `WebPage`                                                |
+| `/design`                                              | Diseño, marca y prensa: cómo está hecha la interfaz     | `WebPage`                                                |
+| `/press`                                               | Prensa: qué es JobIt, en una línea y en un párrafo      | `WebPage`                                                |
+| `/investors`                                           | Inversores y alianzas: tesis, producto y modelo         | `WebPage`                                                |
+| `/contacto`                                            | Quien necesita escribirnos                              | `WebPage`                                                |
 | `/sitemap.xml`                                         | Buscadores                                              | —                                                        |
 
 ## Dos públicos
@@ -24,6 +28,30 @@ puerta indexable de empresas y emprendimientos: dice qué hace el panel y manda 
 hace hoy; si el panel cambia, cambia esta página.
 
 Todas las páginas llevan en el pie un enlace a `/publicar`.
+
+## Las páginas de marca
+
+`/design`, `/press`, `/investors` y `/contacto` (`designPageHtml`,
+`pressPageHtml`, `investorsPageHtml` y `contactPageHtml`) son la cara pública del
+producto para quien escribe, invierte o arma una alianza:
+
+- `/design` publica la guía de diseño: principios, tokens con su rol, tipografía,
+  esquinas y movimiento, accesibilidad, y los archivos de marca (`logo.png`,
+  íconos, `og.png`) con las reglas de uso. Si la app cambia un token, cambia acá.
+- `/press` es el material de prensa: una línea, un párrafo y una tabla de datos
+  para citar. No lleva números de tracción inventados.
+- `/investors` junta la tesis, lo que está construido hoy, cómo gana dinero
+  (funciones de IA para quien publica) y las alianzas que busca —portales, ATS,
+  cámaras, formación—, con la sección de datos y el correo al final.
+- `/contacto` es un solo correo con cuatro temas: empresas, quien busca,
+  prensa e inversores. No hay formulario: no hay base de datos que llenar y nada
+  que registrar. La app tiene el mismo correo en `?view=help`
+  (`web/src/lib/contact.ts`).
+
+El correo vive en `CONTACT_EMAIL` (`api/src/pages.ts` y
+`web/src/lib/contact.ts`): si cambia, cambia en los dos lados. Estas páginas no
+prometen nada que el producto no haga: lo que todavía no existe se nombra como
+parte del plan, no como una función.
 
 ## La ficha `/empleo/<id>`
 
