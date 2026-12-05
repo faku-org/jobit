@@ -36,7 +36,9 @@ export const entry: ChangelogEntry = {
 ```
 
 `web/src/lib/changelog/index.ts` las junta y las ordena de la más nueva a la más
-vieja; lo genera `bun run changelog` y **no se edita a mano**. Los tipos y las
+vieja; lo genera `bun run changelog`, **no se edita a mano** y **no se versiona**:
+lo arma solo `bun run dev`, `build`, `typecheck`, `test` y `release`, así dos PR
+nunca chocan en ese archivo. Los tipos y las
 ayudas (`entriesSince`, `isNewer`, `whereHref`) viven en
 `web/src/lib/changelog/changelog.ts`, y `web/src/lib/changelog.ts` es el punto de
 entrada que importa la app.
@@ -53,7 +55,8 @@ entrada que importa la app.
 
 1. Creamos el archivo `web/src/lib/changelog/entries/<versión>.ts` con la
    entrada, en **un solo commit** ("chore(release): v0.42.0" o similar).
-2. `bun run changelog` regenera el índice.
+2. Nada más: el índice se genera solo al correr `dev`, `build`, `typecheck`,
+   `test` o `changelog`.
 3. **No se toca `package.json`**: la versión de la app sale de la entrada más
    nueva. Cuando cierra la tanda, `bun run release` pone esa versión en el
    `package.json`.
@@ -75,8 +78,9 @@ Ahora:
   crecen con cada release;
 - **la versión** sale de la entrada, no de `package.json` → ninguna rama edita
   ese archivo;
-- **el índice** lo escribe `bun run changelog`; si dos ramas lo tocan, el
-  conflicto se resuelve corriéndolo de nuevo, no a mano.
+- **el índice** no está en el repo: lo escribe `bun run changelog` antes de cada
+  `dev`, `build`, `typecheck`, `test` y `release`, así que no hay archivo
+  compartido que resolver.
 
 ## Las dos caras
 
@@ -102,7 +106,9 @@ ningún lado (Zero Data Policy). Ver "Privacidad" en `Architecture.md`.
 `web/src/lib/changelog.test.ts` corre con el resto de `bun run check` y falla
 si:
 
-- hay un archivo de entrada que el índice no tiene, o al revés;
+- hay un archivo de entrada que el índice no tiene, o al revés (el índice se
+  regenera antes de la prueba, así que un archivo suelto es un archivo que no
+  entró al `bun run changelog`);
 - el nombre del archivo no coincide con la `version` de la entrada;
 - una versión se repite o el índice no está ordenado de la más nueva a la más
   vieja (pasá `bun run changelog`);

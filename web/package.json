@@ -5,13 +5,18 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
+    "pretest": "bun run scripts/changelog.ts",
     "test": "bun test",
+    "predev": "bun run scripts/changelog.ts",
     "dev": "vite",
+    "prebuild": "bun run scripts/changelog.ts",
     "build": "tsc -b && vite build",
     "icons": "bun scripts/icons.ts",
     "preview": "vite preview",
+    "pretypecheck": "bun run scripts/changelog.ts",
     "typecheck": "tsc -b --noEmit",
     "changelog": "bun run scripts/changelog.ts",
+    "prerelease": "bun run scripts/changelog.ts",
     "release": "bun run scripts/release.ts"
   },
   "dependencies": {

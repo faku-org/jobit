@@ -47,3 +47,6 @@ web/tmp-verify.mjs
 .env
 .env.*
 !.env.example
+
+# Generado por `bun run changelog`; no se versiona para que dos PR no chocen.
+web/src/lib/changelog/index.ts
