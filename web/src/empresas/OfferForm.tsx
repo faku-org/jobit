@@ -1,8 +1,8 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
-import { AiDraftPanel } from './AiDraftPanel.tsx'
 import { useT } from '../hooks/useLocale.ts'
 import type { MessageKey } from '../lib/i18n.ts'
+import { AiDraftPanel } from './AiDraftPanel.tsx'
 import { CATEGORIES, type Offer, type OfferInput } from './api.ts'
 import { DescriptionField } from './DescriptionField.tsx'
 
