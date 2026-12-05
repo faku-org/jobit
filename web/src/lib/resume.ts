@@ -59,6 +59,9 @@ export interface ResumeLanguage {
 export interface ResumeLink {
   kind: LinkKind
   url: string
+  /** La persona pidió que JobIt lea este sitio para proponerle datos del
+   * perfil. Sin la marca no se hace ninguna consulta. Solo `true` o ausente. */
+  read?: true
 }
 
 export interface ResumeReference {
@@ -200,7 +203,11 @@ export function sanitizeResume(raw: unknown): Resume {
   for (const item of objects(source.links)) {
     const url = normalizeUrl(typeof item.url === 'string' ? item.url : '')
     if (url === '' || links.some((entry) => entry.url === url)) continue
-    links.push({ kind: isKind(item.kind) ? item.kind : linkKindOf(url), url })
+    links.push({
+      kind: isKind(item.kind) ? item.kind : linkKindOf(url),
+      url,
+      ...(item.read === true ? { read: true as const } : {}),
+    })
   }
 
   const references = objects(source.references)

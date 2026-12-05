@@ -57,6 +57,10 @@ interface CvBlockProps {
     found: ResumeFound,
   ) => void
   onChangeResume: (resume: Resume) => void
+  /** Las habilidades que se aceptan de un sitio enlazado van al perfil. */
+  onChangeProfile: (profile: Profile) => void
+  /** Qué puede salir del navegador: decide si se pueden leer los links. */
+  privacy: Privacy
   onChangePreferences: (preferences: Preferences) => void
   onSearchBoard: () => void
 }
@@ -115,6 +119,12 @@ const CATEGORY_KEYS: Record<
     hint: 'settings.privacy.ranking.hint',
     sends: 'settings.privacy.ranking.sends',
     loses: 'settings.privacy.ranking.loses',
+  },
+  links: {
+    label: 'settings.privacy.links.label',
+    hint: 'settings.privacy.links.hint',
+    sends: 'settings.privacy.links.sends',
+    loses: 'settings.privacy.links.loses',
   },
 }
 
@@ -190,6 +200,8 @@ export function CvBlock({
   resume,
   onImportCv,
   onChangeResume,
+  onChangeProfile,
+  privacy,
   onChangePreferences,
   onSearchBoard,
 }: CvBlockProps) {
@@ -210,7 +222,9 @@ export function CvBlock({
           preferences={preferences}
           profile={profile}
           resume={resume}
+          privacy={privacy}
           onChange={onChangeResume}
+          onChangeProfile={onChangeProfile}
           onChangePreferences={onChangePreferences}
           onSearchBoard={onSearchBoard}
         />
@@ -223,7 +237,9 @@ export function CvBlock({
       preferences={preferences}
       profile={profile}
       resume={resume}
+      privacy={privacy}
       onChange={onChangeResume}
+      onChangeProfile={onChangeProfile}
       onChangePreferences={onChangePreferences}
       onSearchBoard={onSearchBoard}
     />
