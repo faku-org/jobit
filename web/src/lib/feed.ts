@@ -1,3 +1,4 @@
+import { type Privacy, allows } from './privacy.ts'
 import type { Job, JobType, Level, Remote, Salary } from './types.ts'
 
 /**
@@ -127,9 +128,13 @@ const FETCH_TIMEOUT_MS = 10_000
 
 export async function fetchFeed(
   feed: CustomFeed,
+  privacy: Privacy,
   signal?: AbortSignal,
 ): Promise<FeedResult> {
   const empty = { feedId: feed.id, jobs: [] }
+
+  /** Pedirle ofertas a un servidor ajeno lo delata: sin permiso no hay pedido. */
+  if (!allows(privacy, 'feeds')) return { ...empty, error: null }
 
   if (!isFeedUrl(feed.url)) {
     return { ...empty, error: 'La dirección tiene que empezar con https://' }
