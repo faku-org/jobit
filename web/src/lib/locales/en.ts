@@ -443,6 +443,13 @@ export const en: Partial<Messages> = {
   'changelog.agent.lead':
     'The same JobIt search inside Claude, Cursor or VS Code: over MCP and without an account.',
 
+  'changelog.v0400.title': 'Your profile, from your GitHub or website',
+  'changelog.v0400.summary':
+    'Mark a GitHub or portfolio link with “let JobIt read it” and we suggest your name, role, location, links and skills. You accept or discard each item; nothing changes on its own and what was read is not stored. LinkedIn still goes through the PDF in Import CV.',
+  'changelog.v0400.note':
+    'GitHub is queried through its public API from your browser; your site is read through an API proxy with SSRF defences (public http/https only, vetted IPs, vetted redirects, size and time caps). New “links” privacy category, locked by ZDR.',
+  'changelog.v0400.check':
+    'In Profile → CV → Data, add a GitHub link with the read checkbox ticked and tap “Read now”. Also look at the new switch in Privacy.',
   'changelog.v0300.title': 'Your data, switch by switch',
   'changelog.v0300.summary':
     'Settings → Privacy now shows everything optional that leaves your browser, with one switch per category and what you lose by turning it off. Plus a ZDR mode that turns it all off and locks it, also offered on the way in.',

@@ -448,6 +448,13 @@ export const es = {
   'changelog.agent.lead':
     'La misma búsqueda de JobIt, adentro de Claude, Cursor o VS Code: por MCP y sin cuenta.',
 
+  'changelog.v0400.title': 'Tu perfil, desde tu GitHub o tu web',
+  'changelog.v0400.summary':
+    'Marcá un link de GitHub o de tu portfolio con “que JobIt lo lea” y proponemos tu nombre, puesto, lugar, links y habilidades. Aceptás o descartás cada dato; nada cambia solo y lo leído no se guarda. LinkedIn sigue por el PDF en Importar CV.',
+  'changelog.v0400.note':
+    'GitHub se consulta por su API pública desde tu navegador; tu web se lee a través de un proxy de la API con defensa SSRF (solo http/https públicos, IPs revisadas, redirecciones revisadas, tope de tamaño y de tiempo). Nueva categoría de privacidad “links”, bloqueada con ZDR.',
+  'changelog.v0400.check':
+    'En Perfil → CV → Datos, agregá un link de GitHub marcando la casilla de lectura y tocá “Leer ahora”. Mirá también el interruptor nuevo en Privacidad.',
   'changelog.v0300.title': 'Tus datos, interruptor por interruptor',
   'changelog.v0300.summary':
     'Configuración → Privacidad muestra todo lo opcional que sale de tu navegador, con un interruptor por categoría y lo que perdés al apagarlo. Y un modo ZDR que lo apaga y lo bloquea todo, que también se ofrece al arrancar.',
