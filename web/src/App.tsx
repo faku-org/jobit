@@ -98,6 +98,7 @@ import {
   type View,
   applyTagToFilters,
   groupByCategory,
+  activeFilterCount,
   hasActiveFilters,
   hiddenCount,
   matchesFilters,
@@ -707,7 +708,9 @@ export default function App() {
         } ${
           /* Debajo de md, la barra inferior va fija y su alto (4rem más el safe
               area) queda reservado siempre: esconderla no mueve el contenido. */
-          isPageView ? '' : 'max-md:pb-[calc(4rem+env(safe-area-inset-bottom))]'
+          isPageView
+            ? ''
+            : 'max-md:pb-[calc(5.5rem+env(safe-area-inset-bottom))]'
         }`}
       >
         {/* Perfil, novedades, ayuda y el test son páginas aparte, no pestañas
@@ -927,7 +930,7 @@ export default function App() {
           </div>
         ) : (
           <>
-            <MobileFilterButton active={hasActiveFilters(effectiveFilters)} />
+            <MobileFilterButton count={activeFilterCount(effectiveFilters)} />
             <div
               className="mt-3 outline-none"
               id={FILTERS_ANCHOR_ID}

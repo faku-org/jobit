@@ -61,3 +61,15 @@ Lote de correcciones de la app web (las páginas de marca van en otra rama).
   - [ ] El análisis (`?view=analyst`: serie diaria y rubros que se movieron) sigue siendo
         nacional.
   - [ ] Textos de Market/Analyst anteriores a este lote siguen como literales en español.
+
+## Conformidad con el Design System
+
+Spec: [artefacto del Design System de JobIt](https://claude.ai/artifact/KG68t7YxLmkF58Dzv59ojR).
+
+- [x] Aura: radio por `--aura-radius` (prop `radius`), squircle x1,6 con `@supports`, superficie interior `--aura-corner` (5px) más redonda. Verificado: 25,6px afuera, 30,6px adentro, `superellipse(2)`.
+- [x] TabBar: flotante (12px, área segura, radio 26), ítems de 48px, pastilla `wash` e ícono `brand`; sigue al scroll 1:1 y se asienta por proyección de velocidad (`useScrollFollow`, tests). Verificado en 375.
+- [x] Mapa: cinco pasos `brand-100/300/500/700/900` por raíz cuadrada del máximo, `wash` sin datos, borde `surface` 0,9px, activo con borde `ink` arriba, detalle (valor, parte del país, puesto) con `aria-live`, atribución OpenStreetMap/ODbL visible.
+- [x] Barras y torta: las demás bajan a 0,45 al pasar por una; botón de filtros con el conteo de filtros activos.
+- [ ] Desvío: el asentamiento de la barra usa una curva CSS, no el resorte `spring-island`; el cometa del aura sigue con keyframes (no hay helper de resortes en la app).
+- [ ] Desvío: el botón de filtros sigue fijo arriba a la derecha, al lado de la isla, y lleva a la barra de filtros en la página; no está dentro de la isla ni abre un Sheet.
+- [ ] Desvío: gráficos sin tooltip de tarjeta ni navegación con flechas en barras/torta (sí en la tendencia); el mapa sigue siendo SVG propio, no mapcn/MapLibre; navegación con flechas del mapa pendiente (Tab recorre los departamentos).

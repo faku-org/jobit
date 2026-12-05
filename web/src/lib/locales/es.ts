@@ -587,6 +587,9 @@ export const es = {
   'market.heat.hint':
     'Cuántas ofertas se publican en cada departamento. Mapa esquemático, no oficial: sirve para ubicar, no para medir límites.',
   'market.heat.cell': '{name}: {offers}',
+  'market.heat.detail': '{name}: {offers} · {share} del país · puesto {rank}',
+  'market.heat.attribution':
+    '© colaboradores de OpenStreetMap · geoBoundaries (URY ADM1), ODbL 1.0',
   'market.heat.empty': 'Ningún departamento tiene ofertas con este rubro.',
   'market.heat.less': 'Menos',
   'market.heat.more': 'Más',
@@ -618,7 +621,7 @@ export const es = {
   'tabs.chips.all': 'Todos',
 
   'filters.open': 'Abrir filtros',
-  'filters.openActive': 'Abrir filtros (hay filtros activos)',
+  'filters.openActive': 'Abrir filtros ({n} activos)',
   'filters.category': 'Rubro',
 
   'filters.categoryAll': 'Todos los rubros',

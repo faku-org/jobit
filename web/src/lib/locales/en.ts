@@ -584,6 +584,10 @@ export const en: Partial<Messages> = {
   'market.heat.hint':
     'How many offers are published in each department. Schematic map, not official: good to locate, not to measure borders.',
   'market.heat.cell': '{name}: {offers}',
+  'market.heat.detail':
+    '{name}: {offers} · {share} of the country · rank {rank}',
+  'market.heat.attribution':
+    '© OpenStreetMap contributors · geoBoundaries (URY ADM1), ODbL 1.0',
   'market.heat.empty': 'No department has offers for this sector.',
   'market.heat.less': 'Fewer',
   'market.heat.more': 'More',
@@ -615,7 +619,7 @@ export const en: Partial<Messages> = {
   'tabs.chips.all': 'All',
 
   'filters.open': 'Open filters',
-  'filters.openActive': 'Open filters (some are active)',
+  'filters.openActive': 'Open filters ({n} active)',
   'filters.category': 'Industry',
 
   'filters.categoryAll': 'All industries',

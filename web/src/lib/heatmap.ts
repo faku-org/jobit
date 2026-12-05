@@ -1,7 +1,7 @@
 /**
- * Niveles del mapa de calor de Mercado. La escala es por cuantiles de los
- * departamentos que tienen ofertas: con lineal, Montevideo se come casi todo el
- * tablero y el resto quedaría pintado del mismo color. Sin ofertas, nivel 0.
+ * Niveles del mapa de calor de Mercado. Cinco pasos por la raíz cuadrada del
+ * máximo (cortes en 0,2 · 0,4 · 0,6 · 0,8): con pasos lineales Montevideo pinta
+ * el último y los otros dieciocho quedan iguales. Sin ofertas, nivel 0.
  */
 
 export interface HeatRow {
@@ -16,30 +16,22 @@ export interface HeatBin {
 }
 
 export interface HeatScale {
-  /** Nivel 0 (sin ofertas) a `steps` (los más cargados), por nombre. */
+  /** Nivel 0 (sin ofertas) a `steps` (el que más tiene), por nombre. */
   levels: ReadonlyMap<string, number>
   /** Rango de conteos que cae en cada nivel usado, para la leyenda. */
   bins: HeatBin[]
   steps: number
 }
 
-export function heatScale(rows: readonly HeatRow[], steps = 5): HeatScale {
-  const positive = rows
-    .map((row) => row.count)
-    .filter((count) => count > 0)
-    .sort((a, b) => a - b)
+const STEPS = 5
 
-  /** Cortes en los cuantiles i/steps de los valores positivos. */
-  const cuts = Array.from({ length: steps - 1 }, (_, index) => {
-    const at = Math.floor(((index + 1) * positive.length) / steps)
-    return positive[Math.min(at, positive.length - 1)] ?? 0
-  })
+export function heatScale(rows: readonly HeatRow[]): HeatScale {
+  const top = Math.max(0, ...rows.map((row) => row.count))
 
   const levelOf = (count: number): number => {
-    if (count <= 0) return 0
-    let level = 1
-    for (const cut of cuts) if (count >= cut) level++
-    return Math.min(level, steps)
+    if (count <= 0 || top <= 0) return 0
+    const ratio = Math.sqrt(count / top)
+    return Math.min(STEPS, Math.max(1, Math.ceil(ratio * STEPS - 1e-9)))
   }
 
   const levels = new Map<string, number>()
@@ -60,5 +52,5 @@ export function heatScale(rows: readonly HeatRow[], steps = 5): HeatScale {
     .map(([level, range]) => ({ level, ...range }))
     .sort((a, b) => a.level - b.level)
 
-  return { levels, bins, steps }
+  return { levels, bins, steps: STEPS }
 }

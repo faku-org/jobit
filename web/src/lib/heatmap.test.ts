@@ -2,6 +2,22 @@ import { describe, expect, test } from 'bun:test'
 import { heatScale } from './heatmap.ts'
 
 describe('heatScale', () => {
+  test('los cortes van por la raíz cuadrada del máximo', () => {
+    const scale = heatScale([
+      { name: 'max', count: 100 },
+      { name: 'a', count: 4 },
+      { name: 'b', count: 16 },
+      { name: 'c', count: 36 },
+      { name: 'd', count: 64 },
+    ])
+    expect(scale.steps).toBe(5)
+    expect(scale.levels.get('a')).toBe(1)
+    expect(scale.levels.get('b')).toBe(2)
+    expect(scale.levels.get('c')).toBe(3)
+    expect(scale.levels.get('d')).toBe(4)
+    expect(scale.levels.get('max')).toBe(5)
+  })
+
   test('sin ofertas todo queda en nivel 0 y no hay tramos', () => {
     const scale = heatScale([
       { name: 'Rocha', count: 0 },
@@ -15,7 +31,7 @@ describe('heatScale', () => {
     const rows = [
       { name: 'Montevideo', count: 900 },
       { name: 'Rocha', count: 4 },
-      { name: 'Artigas', count: 7 },
+      { name: 'Artigas', count: 200 },
       { name: 'Salto', count: 0 },
     ]
     const scale = heatScale(rows)

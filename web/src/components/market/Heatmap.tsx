@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { heatScale } from '../../lib/heatmap.ts'
 import { pluralOffers } from '../../lib/format.ts'
@@ -11,12 +11,13 @@ import {
 
 const counter = new Intl.NumberFormat('es-UY')
 
-/** Mist para el nivel cero; del nivel 1 al último, más color de marca. */
-const fillOf = (level: number, steps: number): string => {
-  if (level <= 0) return 'var(--color-mist)'
-  const share = 25 + ((level - 1) / Math.max(steps - 1, 1)) * 75
-  return `color-mix(in oklab, var(--color-brand) ${Math.round(share)}%, var(--color-surface))`
-}
+/** Los cinco pasos de la escala de marca; en los temas oscuros la escala va al
+ * revés, así que "más" siempre es más contraste contra el fondo. Sin datos, wash. */
+const STEP_TOKENS = [100, 300, 500, 700, 900] as const
+const fillOf = (level: number): string =>
+  level <= 0
+    ? 'var(--color-wash)'
+    : `var(--color-brand-${STEP_TOKENS[Math.min(level, STEP_TOKENS.length) - 1]})`
 
 /**
  * Dónde se publica el trabajo, departamento por departamento. Cada forma es
@@ -45,6 +46,9 @@ export function DepartmentHeatmap({
     [counts],
   )
   const scale = useMemo(() => heatScale(rows), [rows])
+  /** El departamento bajo el puntero o con foco: se redibuja arriba y su dato se
+   * lee debajo del mapa (valor, parte del país y puesto). */
+  const [active, setActive] = useState<string | null>(null)
   const ranked = useMemo(
     () =>
       rows
@@ -52,6 +56,10 @@ export function DepartmentHeatmap({
         .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
     [rows],
   )
+
+  const total = ranked.reduce((sum, row) => sum + row.count, 0)
+  const activeRank = ranked.findIndex((row) => row.name === active)
+  const activeRow = activeRank >= 0 ? ranked[activeRank] : undefined
 
   if (ranked.length === 0) {
     return (
@@ -76,28 +84,55 @@ export function DepartmentHeatmap({
             stroke="var(--color-sky)"
             strokeWidth={1}
           />
-          {DEPARTMENT_SHAPES.map((shape) => {
-            const count = counts.get(shape.name) ?? 0
-            const offers = pluralOffers(count, locale)
-            const label = t('market.heat.cell', { name: shape.name, offers })
-            return (
-              <path
-                key={shape.name}
-                aria-label={label}
-                className="cursor-default stroke-surface outline-none focus-visible:stroke-ink focus-visible:stroke-2"
-                d={shape.d}
-                role="img"
-                strokeWidth={1}
-                style={{
-                  fill: fillOf(scale.levels.get(shape.name) ?? 0, scale.steps),
-                }}
-                tabIndex={0}
-              >
-                <title>{label}</title>
-              </path>
+          {/* El activo va al final: se pinta arriba y su borde no lo tapa el vecino. */}
+          {[...DEPARTMENT_SHAPES]
+            .sort(
+              (a, b) => Number(a.name === active) - Number(b.name === active),
             )
-          })}
+            .map((shape) => {
+              const count = counts.get(shape.name) ?? 0
+              const offers = pluralOffers(count, locale)
+              const label = t('market.heat.cell', { name: shape.name, offers })
+              const isActive = shape.name === active
+              return (
+                <path
+                  key={shape.name}
+                  aria-label={label}
+                  className="cursor-default outline-none"
+                  d={shape.d}
+                  role="img"
+                  stroke={
+                    isActive ? 'var(--color-ink)' : 'var(--color-surface)'
+                  }
+                  strokeWidth={isActive ? 1.75 : 0.9}
+                  style={{
+                    fill: fillOf(scale.levels.get(shape.name) ?? 0),
+                  }}
+                  tabIndex={0}
+                  onBlur={() => setActive(null)}
+                  onFocus={() => setActive(shape.name)}
+                  onPointerEnter={() => setActive(shape.name)}
+                  onPointerLeave={() => setActive(null)}
+                >
+                  <title>{label}</title>
+                </path>
+              )
+            })}
         </svg>
+
+        <p
+          aria-live="polite"
+          className="mt-2 min-h-5 text-center text-xs text-ink/85 tabular-nums"
+        >
+          {activeRow
+            ? t('market.heat.detail', {
+                name: activeRow.name,
+                offers: pluralOffers(activeRow.count, locale),
+                share: `${Math.round((activeRow.count / total) * 100)}%`,
+                rank: String(activeRank + 1),
+              })
+            : null}
+        </p>
 
         <ul
           aria-label={t('market.heat.title')}
@@ -112,7 +147,7 @@ export function DepartmentHeatmap({
               <span
                 aria-hidden
                 className="inline-block size-3 rounded-sm"
-                style={{ background: fillOf(bin.level, scale.steps) }}
+                style={{ background: fillOf(bin.level) }}
               />
               {bin.min === bin.max
                 ? counter.format(bin.min)
@@ -121,6 +156,9 @@ export function DepartmentHeatmap({
           ))}
           <li>{t('market.heat.more')}</li>
         </ul>
+        <p className="mt-2 text-center text-[0.6875rem] text-faint">
+          {t('market.heat.attribution')}
+        </p>
       </div>
 
       <div>
@@ -138,10 +176,7 @@ export function DepartmentHeatmap({
                   aria-hidden
                   className="inline-block size-2.5 shrink-0 rounded-sm"
                   style={{
-                    background: fillOf(
-                      scale.levels.get(row.name) ?? 0,
-                      scale.steps,
-                    ),
+                    background: fillOf(scale.levels.get(row.name) ?? 0),
                   }}
                 />
                 <span className="truncate text-ink/85">{row.name}</span>

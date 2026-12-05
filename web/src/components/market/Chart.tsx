@@ -39,9 +39,11 @@ const sliceOpacity = (index: number, total: number): number =>
 
 function Bars({ rows }: { rows: ChartRow[] }) {
   const max = Math.max(...rows.map((row) => row.value), 0)
+  /** Al pasar por una barra, las demás dan un paso atrás (0,45). */
+  const [active, setActive] = useState<string | null>(null)
 
   return (
-    <ol className="-mx-1.5">
+    <ol className="-mx-1.5" onPointerLeave={() => setActive(null)}>
       {rows.map((row, index) => {
         const width = max === 0 ? 0 : Math.max((row.value / max) * 100, 1.5)
         const body = (
@@ -70,7 +72,16 @@ function Bars({ rows }: { rows: ChartRow[] }) {
         )
 
         return (
-          <li key={row.key}>
+          <li
+            key={row.key}
+            className="transition-opacity"
+            style={{
+              opacity: active === null || active === row.key ? 1 : 0.45,
+            }}
+            onBlur={() => setActive(null)}
+            onFocus={() => setActive(row.key)}
+            onPointerEnter={() => setActive(row.key)}
+          >
             {row.onClick ? (
               <button
                 className="w-full rounded-lg px-1.5 py-1.5 text-left transition-colors hover:bg-mist"
@@ -160,7 +171,7 @@ function Donut({ rows: given }: { rows: ChartRow[] }) {
                   opacity:
                     active === null || active === index
                       ? sliceOpacity(index, rows.length)
-                      : 0.25,
+                      : 0.45,
                 }}
                 cx="80"
                 onPointerEnter={() => setActive(index)}
@@ -203,7 +214,7 @@ function Donut({ rows: given }: { rows: ChartRow[] }) {
           <li
             key={row.key}
             className={`flex items-baseline gap-2 transition-opacity ${
-              active !== null && active !== index ? 'opacity-50' : ''
+              active !== null && active !== index ? 'opacity-45' : ''
             }`}
             onPointerEnter={() => setActive(index)}
             onPointerLeave={() => setActive(null)}

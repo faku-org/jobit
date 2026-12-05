@@ -1,7 +1,8 @@
 import { m } from 'motion/react'
+import { useRef } from 'react'
 import { useMotionReduced } from '../../hooks/useDisplay.ts'
 import { useT } from '../../hooks/useLocale.ts'
-import { useScrollHidden } from '../../hooks/useScrollHidden.ts'
+import { useScrollFollow } from '../../hooks/useScrollFollow.ts'
 import { islandTransition } from '../../lib/motion.ts'
 import type { View } from '../../lib/types.ts'
 import { TAB_GRID_COLS, type TabView, TABS } from './boardTabs.ts'
@@ -13,9 +14,11 @@ interface MobileTabBarProps {
   onPrefetch: (view: TabView) => void
 }
 
-/** Navegación rápida entre las listas del tablero, en el teléfono (debajo de
- * `md`). Se esconde al bajar el scroll y vuelve al subir. Con "Reducir
- * movimiento" no se desliza: solo cambia la opacidad. */
+/** La navegación del teléfono (debajo de `md`): las listas del tablero a un
+ * pulgar de distancia. Flota a 12px de cada borde y sobre el área segura; sigue
+ * al scroll 1:1 y, al frenar, se asienta visible u oculta (`useScrollFollow`).
+ * Con "Reducir movimiento" no viaja: se desvanece. Ítems de 48px con la
+ * etiqueta siempre a la vista. */
 export function MobileTabBar({
   view,
   savedCount,
@@ -23,66 +26,54 @@ export function MobileTabBar({
   onPrefetch,
 }: MobileTabBarProps) {
   const t = useT()
-  const hidden = useScrollHidden()
   const still = useMotionReduced()
+  const bar = useRef<HTMLElement>(null)
+  useScrollFollow(bar, { reduced: still, paused: false })
 
   return (
     <nav
+      ref={bar}
       aria-label={t('tabs.label')}
-      className="fixed inset-x-0 bottom-0 z-40 md:hidden"
-      inert={hidden}
+      className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-[26px] border border-sky/50 bg-surface shadow-[var(--shadow-panel)] md:hidden"
     >
-      <div
-        className={`border-t border-sky/50 bg-surface shadow-[var(--shadow-hairline)] pb-[env(safe-area-inset-bottom)] ${
-          still
-            ? hidden
-              ? 'pointer-events-none opacity-0'
-              : 'opacity-100'
-            : `transition-[transform,opacity] duration-200 ease-out ${
-                hidden
-                  ? 'pointer-events-none translate-y-full'
-                  : 'translate-y-0'
-              }`
-        }`}
-      >
-        <div
-          className={`mx-auto grid h-16 max-w-md ${TAB_GRID_COLS} gap-1 px-2 py-1.5`}
-        >
-          {TABS.map((tab) => {
-            const active = view === tab.value
-            const count = tab.value === 'saved' ? savedCount : 0
-            return (
-              <button
-                key={tab.value}
-                aria-current={active ? 'page' : undefined}
-                className={`relative flex min-h-10 flex-col items-center justify-center gap-0.5 rounded-xl text-[0.6875rem] font-medium transition-colors ${
-                  active ? 'text-onpanel' : 'text-muted hover:text-ink'
-                }`}
-                type="button"
-                onClick={() => onChange(tab.value)}
-                onFocus={() => onPrefetch(tab.value)}
-                onPointerDown={() => onPrefetch(tab.value)}
-              >
-                {active ? (
-                  <m.span
-                    className="absolute inset-0 rounded-xl bg-panel"
-                    layoutId="view-tab-mobile"
-                    transition={islandTransition}
-                  />
-                ) : null}
-                <span className="relative flex flex-col items-center gap-0.5">
-                  <tab.icon aria-hidden className="size-5 shrink-0" />
-                  <span className="whitespace-nowrap">
-                    {t(tab.label)}
-                    {count > 0 ? (
-                      <span className="tabular-nums"> ({count})</span>
-                    ) : null}
-                  </span>
+      <div className={`grid ${TAB_GRID_COLS} gap-1 p-1`}>
+        {TABS.map((tab) => {
+          const active = view === tab.value
+          const count = tab.value === 'saved' ? savedCount : 0
+          return (
+            <button
+              key={tab.value}
+              aria-current={active ? 'page' : undefined}
+              className={`relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-[22px] text-[0.6875rem] font-medium transition-colors ${
+                active ? 'text-ink' : 'text-muted hover:text-ink'
+              }`}
+              type="button"
+              onClick={() => onChange(tab.value)}
+              onFocus={() => onPrefetch(tab.value)}
+              onPointerDown={() => onPrefetch(tab.value)}
+            >
+              {active ? (
+                <m.span
+                  className="absolute inset-0 rounded-[22px] bg-wash"
+                  layoutId="view-tab-mobile"
+                  transition={islandTransition}
+                />
+              ) : null}
+              <span className="relative flex flex-col items-center gap-0.5">
+                <tab.icon
+                  aria-hidden
+                  className={`size-5 shrink-0 ${active ? 'text-brand' : ''}`}
+                />
+                <span className="whitespace-nowrap">
+                  {t(tab.label)}
+                  {count > 0 ? (
+                    <span className="tabular-nums"> ({count})</span>
+                  ) : null}
                 </span>
-              </button>
-            )
-          })}
-        </div>
+              </span>
+            </button>
+          )
+        })}
       </div>
     </nav>
   )

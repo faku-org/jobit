@@ -581,6 +581,9 @@ export const pt: Partial<Messages> = {
   'market.heat.hint':
     'Quantas vagas são publicadas em cada departamento. Mapa esquemático, não oficial: serve para localizar, não para medir limites.',
   'market.heat.cell': '{name}: {offers}',
+  'market.heat.detail': '{name}: {offers} · {share} do país · posição {rank}',
+  'market.heat.attribution':
+    '© colaboradores do OpenStreetMap · geoBoundaries (URY ADM1), ODbL 1.0',
   'market.heat.empty': 'Nenhum departamento tem vagas com este setor.',
   'market.heat.less': 'Menos',
   'market.heat.more': 'Mais',
@@ -612,7 +615,7 @@ export const pt: Partial<Messages> = {
   'tabs.chips.all': 'Todas',
 
   'filters.open': 'Abrir filtros',
-  'filters.openActive': 'Abrir filtros (há filtros ativos)',
+  'filters.openActive': 'Abrir filtros ({n} ativos)',
   'filters.category': 'Área',
 
   'filters.categoryAll': 'Todas as áreas',
