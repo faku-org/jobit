@@ -375,7 +375,6 @@ export const app = new Elysia()
   .use(catalog)
   .use(support)
   .use(fuentes)
-  .use(fuentes)
   .use(empresas)
   .use(ingest)
   .get(
