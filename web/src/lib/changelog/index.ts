@@ -5,6 +5,7 @@
  */
 
 import { entry as v0_48_0 } from './entries/0.48.0.ts'
+import { entry as v0_47_0 } from './entries/0.47.0.ts'
 import { entry as v0_42_0 } from './entries/0.42.0.ts'
 import { entry as v0_31_0 } from './entries/0.31.0.ts'
 import { entry as v0_30_0 } from './entries/0.30.0.ts'
@@ -20,6 +21,7 @@ import type { ChangelogEntry } from './changelog.ts'
 /** De la más nueva a la más vieja. */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   v0_48_0,
+  v0_47_0,
   v0_42_0,
   v0_31_0,
   v0_30_0,
