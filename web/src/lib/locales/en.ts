@@ -33,6 +33,46 @@ export const en: Partial<Messages> = {
   'settings.profile.privacy': 'Privacy',
   'settings.privacyNote':
     'Nothing you write here leaves your browser unless you turn on account sync.',
+
+  'settings.privacy.zdr.label':
+    'ZDR mode: nothing optional leaves this browser',
+  'settings.privacy.zdr.hint':
+    'Turns off and locks the switches below. Search, your profile and the offers keep working the same: only the optional part stops travelling. Leaving the mode brings back what you had chosen.',
+  'settings.privacy.zdr.locked':
+    'The switches are locked while ZDR mode is on.',
+  'settings.privacy.stats.label': 'Anonymous usage statistics',
+  'settings.privacy.stats.hint':
+    'Once a day, your education level and how many degrees, courses, saved jobs and applications you have. While you browse, the role you are looking for, the filters you use and which offers got an “Apply” from you. No name, no identifier and none of the text you type.',
+  'settings.privacy.stats.sends':
+    'Sent in a batch, with the day and never the time.',
+  'settings.privacy.stats.loses':
+    'If you turn it off, JobIt stops knowing which roles get searched and which never show up: neither the summary nor the events go out.',
+  'settings.privacy.sync.label': 'Sync with your account',
+  'settings.privacy.sync.hint':
+    'Carries saved jobs, applications, preferences, sources and profile from one browser to another. The server keeps an opaque JSON it never reads.',
+  'settings.privacy.sync.sends':
+    'While it is on, this browser reads and writes your account.',
+  'settings.privacy.sync.loses':
+    'If you turn it off, this browser neither reads nor writes your account. What is already stored there is erased from Account and sync.',
+  'settings.privacy.feeds.label': 'Read your own feeds',
+  'settings.privacy.feeds.hint':
+    'The feeds you added are requested by this browser straight from their server: that server sees someone from your connection asked for them.',
+  'settings.privacy.feeds.sends':
+    'Requested when the board opens, never through the JobIt API.',
+  'settings.privacy.feeds.loses':
+    'If you turn it off, the feeds stay saved but their offers stop showing up on the board.',
+  'settings.privacy.ranking.label': 'Sort the list with your profile',
+  'settings.privacy.ranking.hint':
+    'To put what suits you first, the query carries your education level, your years of experience and the salary you want. It travels without an account and without an identifier.',
+  'settings.privacy.ranking.sends':
+    'Your education level, years and salary target travel.',
+  'settings.privacy.ranking.loses':
+    'If you turn it off, the list sorts by date instead of fit. Nothing else about the search changes.',
+  'settings.privacy.showPayload': 'See exactly what is sent',
+  'settings.privacy.syncBlocked':
+    'Privacy turns it off in this browser: turn it on in Settings → Privacy.',
+  'settings.privacy.policy': 'Privacy policy',
+  'settings.privacy.terms': 'Terms of service',
   'settings.lead': 'Your profile, how you search and how the app looks.',
   'settings.sections': 'Settings sections',
   'settings.tab.appearance': 'Appearance',
@@ -95,6 +135,9 @@ export const en: Partial<Messages> = {
   'onboarding.welcome.privacyStrong': 'is not uploaded to any cloud',
   'onboarding.welcome.privacyRest':
     '. Searching for jobs requires no account or password: everything stays saved in this browser and companies see none of it. Account asks for only one thing, publishing a service, and it is so you can edit it later.',
+  'onboarding.welcome.zdr': 'ZDR mode from the start',
+  'onboarding.welcome.zdrHint':
+    'Leaves everything optional off and locked: no statistics, no sync and no profile data in the query. Change it anytime in Settings → Privacy.',
   'onboarding.welcome.cta': 'Got it, continue',
   'onboarding.setup.title': 'Set up your list',
   'onboarding.setup.lead':
@@ -356,6 +399,14 @@ export const en: Partial<Messages> = {
     'It comes from `corner-shape` in `web/src/index.css`, which is not inherited and leaves `border-radius` alone: where the browser does not understand it, the usual rounding stays. `rounded-full` selectors are excluded because a squircle at maximum radius stops being a circle.',
   'changelog.v0360.check':
     'Look at a job card and the island: the corner turns differently and pills stay round.',
+  'changelog.v0300.title': 'Your data, switch by switch',
+  'changelog.v0300.summary':
+    'Settings → Privacy now shows everything optional that leaves your browser, with one switch per category and what you lose by turning it off. Plus a ZDR mode that turns it all off and locks it, also offered on the way in.',
+  'changelog.v0300.note':
+    'The decision lives in a single module and every send asks it first: statistics, sync, your own feeds and the profile in the query. A switched-off send never makes the request.',
+  'changelog.v0300.check':
+    'Open Privacy, turn on ZDR mode and see what happens to the switches.',
+
   'changelog.v0291.title': 'The tab says JobIt',
   'changelog.v0291.summary':
     'With the app open, the browser tab no longer carries the long title: it says JobIt. The pages people share and search engines index keep the descriptive title.',

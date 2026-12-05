@@ -1,4 +1,5 @@
 import type { JobsQueryOptions } from './api.ts'
+import type { Privacy } from './privacy.ts'
 import type { Ranking } from './ranking.ts'
 import { isEmptyRanking } from './ranking.ts'
 import type { Filters, Preferences, Sort, View } from './types.ts'
@@ -23,6 +24,8 @@ export interface BoardContext {
   similarOnly: boolean
   /** Solo en Ofertas: mirar la pila de descartadas es una pasada aparte. */
   reviewing: boolean
+  /** Qué puede salir: decide si el perfil viaja en el orden. */
+  privacy: Privacy
 }
 
 /** Un id que ninguna oferta tiene, para que una consulta imposible vuelva vacía. */
@@ -74,6 +77,7 @@ export function jobsQuery(view: View, context: BoardContext): JobsQueryOptions {
     myCompanies: filters.myCompanies ? context.myCompanies : undefined,
     sort,
     ranking: sort === 'match' ? ranking : undefined,
+    privacy: context.privacy,
   }
 }
 

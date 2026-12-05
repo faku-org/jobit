@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { searchEvent } from '../lib/events.ts'
+import { type Privacy, allows } from '../lib/privacy.ts'
 import { flushEvents, setTracking, track } from '../lib/track.ts'
 import { type Filters, hasActiveFilters } from '../lib/types.ts'
 
@@ -8,10 +9,10 @@ import { type Filters, hasActiveFilters } from '../lib/types.ts'
  * lo juntado cuando la pestaña se va. `pagehide` en vez de `beforeunload`
  * porque es el que dispara en iOS al cambiar de app.
  */
-export function useTracking(shareStats: boolean): void {
+export function useTracking(privacy: Privacy): void {
   useEffect(() => {
-    setTracking(shareStats)
-    if (!shareStats) return
+    setTracking(privacy)
+    if (!allows(privacy, 'stats')) return
 
     const leave = () => flushEvents()
     const hidden = () => {
@@ -28,7 +29,7 @@ export function useTracking(shareStats: boolean): void {
       window.removeEventListener('pagehide', leave)
       document.removeEventListener('visibilitychange', hidden)
     }
-  }, [shareStats])
+  }, [privacy])
 }
 
 /**

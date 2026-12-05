@@ -86,6 +86,10 @@ alta.
   un JSON opaco que el servidor no interpreta.
 - Las métricas de una empresa son contadores por oferta y por día: dicen
   cuántas veces, nunca quién.
+- Lo opcional que sale del navegador se decide en un solo módulo
+  (`web/src/lib/privacy.ts`) con un interruptor por categoría y un modo ZDR que
+  apaga y bloquea todo. Todo transporte consulta `allows()` antes de armar el
+  pedido; ver [`docs/privacidad.md`](docs/privacidad.md).
 
 ## Correo
 

@@ -39,6 +39,46 @@ export const es = {
   'settings.profile.privacy': 'Privacidad',
   'settings.privacyNote':
     'Nada de lo que escribís acá sale de tu navegador, salvo que prendas la sincronización de tu cuenta.',
+
+  'settings.privacy.zdr.label':
+    'Modo ZDR: nada opcional sale de este navegador',
+  'settings.privacy.zdr.hint':
+    'Apaga y bloquea los interruptores de abajo. La búsqueda, el perfil y las ofertas siguen funcionando igual: lo único que deja de viajar es lo opcional. Al salir del modo vuelve lo que habías elegido.',
+  'settings.privacy.zdr.locked':
+    'Los interruptores están bloqueados mientras el modo ZDR esté prendido.',
+  'settings.privacy.stats.label': 'Estadísticas anónimas de uso',
+  'settings.privacy.stats.hint':
+    'Una vez por día, tu nivel educativo y cuántos títulos, cursos, guardadas y postulaciones tenés. Mientras navegás, el puesto que buscás, los filtros que usás y a qué avisos les diste a “Postularme”. Sin nombre, sin identificador y sin el texto que escribís.',
+  'settings.privacy.stats.sends':
+    'Se manda en lote y con el día, nunca la hora.',
+  'settings.privacy.stats.loses':
+    'Si lo apagás, JobIt deja de saber qué puestos se buscan y cuáles no aparecen: no sale el resumen ni los eventos.',
+  'settings.privacy.sync.label': 'Sincronizar con tu cuenta',
+  'settings.privacy.sync.hint':
+    'Lleva guardadas, postulaciones, preferencias, fuentes y perfil de un navegador al otro. El servidor guarda un JSON opaco que no interpreta.',
+  'settings.privacy.sync.sends':
+    'Mientras esté prendido, este navegador lee y escribe en tu cuenta.',
+  'settings.privacy.sync.loses':
+    'Si lo apagás, este navegador no lee ni escribe nada en tu cuenta. Lo que ya está guardado allá se borra desde Cuenta y sincronización.',
+  'settings.privacy.feeds.label': 'Leer tus fuentes propias',
+  'settings.privacy.feeds.hint':
+    'Las fuentes que agregaste se piden desde el navegador directo a su servidor: ese servidor ve que alguien desde tu conexión las pidió.',
+  'settings.privacy.feeds.sends':
+    'Se piden al abrir el tablero, sin pasar por la API.',
+  'settings.privacy.feeds.loses':
+    'Si lo apagás, las fuentes quedan guardadas pero sus ofertas no aparecen en el tablero.',
+  'settings.privacy.ranking.label': 'Ordenar la lista con tu perfil',
+  'settings.privacy.ranking.hint':
+    'Para poner primero lo que te sirve, la consulta lleva tu nivel educativo, tus años de experiencia y el sueldo que buscás. Pasa sin cuenta y sin identificador.',
+  'settings.privacy.ranking.sends':
+    'Viajan el nivel educativo, los años y el sueldo objetivo.',
+  'settings.privacy.ranking.loses':
+    'Si lo apagás, la lista se ordena por fecha y no por encaje. El resto de la búsqueda no cambia.',
+  'settings.privacy.showPayload': 'Ver exactamente qué se envía',
+  'settings.privacy.syncBlocked':
+    'Privacidad lo apaga en este navegador: se prende en Configuración → Privacidad.',
+  'settings.privacy.policy': 'Política de privacidad',
+  'settings.privacy.terms': 'Términos del servicio',
   'settings.lead': 'Tu perfil, cómo buscás y cómo se ve la app.',
   'settings.sections': 'Secciones de Configuración',
   'settings.tab.appearance': 'Apariencia',
@@ -101,6 +141,9 @@ export const es = {
   'onboarding.welcome.privacyStrong': 'no sube a ninguna nube',
   'onboarding.welcome.privacyRest':
     '. Buscar trabajo no pide cuenta ni contraseña: todo queda guardado en este navegador y las empresas no ven nada de esto. Cuenta pide una sola cosa, publicar un servicio, y es para poder volver a editarlo.',
+  'onboarding.welcome.zdr': 'Modo ZDR desde el arranque',
+  'onboarding.welcome.zdrHint':
+    'Deja apagado y bloqueado todo lo opcional: nada de estadísticas, sincronización ni datos del perfil en la consulta. Se cambia cuando quieras en Configuración → Privacidad.',
   'onboarding.welcome.cta': 'Entendido, seguimos',
   'onboarding.setup.title': 'Armemos tu lista',
   'onboarding.setup.lead':
@@ -358,6 +401,14 @@ export const es = {
     'Sale de `corner-shape` en `web/src/index.css`, que no se hereda ni toca el `border-radius`: donde el navegador no lo entiende, queda el redondeo de siempre. Los selectores de `rounded-full` se excluyen porque un squircle con radio máximo deja de ser un círculo.',
   'changelog.v0360.check':
     'Mirá una tarjeta de oferta y la isla: la esquina dobla distinto y las píldoras siguen redondas.',
+  'changelog.v0300.title': 'Tus datos, interruptor por interruptor',
+  'changelog.v0300.summary':
+    'Configuración → Privacidad muestra todo lo opcional que sale de tu navegador, con un interruptor por categoría y lo que perdés al apagarlo. Y un modo ZDR que lo apaga y lo bloquea todo, que también se ofrece al arrancar.',
+  'changelog.v0300.note':
+    'La decisión vive en un solo módulo y la consultan todos los envíos: estadísticas, sincronización, fuentes propias y el perfil en la consulta. Un envío apagado no llega a hacer el pedido.',
+  'changelog.v0300.check':
+    'Abrí Privacidad, prendé el modo ZDR y mirá cómo quedan los interruptores.',
+
   'changelog.v0291.title': 'La pestaña dice JobIt',
   'changelog.v0291.summary':
     'Con la app abierta, la pestaña del navegador ya no arrastra el título largo: dice JobIt. Las páginas que se comparten y se indexan siguen con el título descriptivo.',
