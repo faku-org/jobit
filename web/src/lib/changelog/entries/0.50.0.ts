@@ -26,7 +26,7 @@ export const entry: ChangelogEntry = {
       pt: 'A rosca de áreas mostra a fatia sob o ponteiro, e a tendência diária o ponto mais próximo. O mapa usa geometria do geoBoundaries (ODbL, OpenStreetMap), embutida: não pede nada de fora.',
     },
   ],
-  issues: [159],
+  issues: [163],
   where: {
     view: 'saved',
     check: {
