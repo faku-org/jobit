@@ -7,7 +7,12 @@ import {
   httpChecker,
 } from './closed.ts'
 import { dedupe } from './dedupe.ts'
-import { attachGeo, chooseProvider, DEFAULT_GEO_BUDGET } from './geo.ts'
+import {
+  attachGeo,
+  chooseProvider,
+  DEFAULT_GEO_BUDGET,
+  GeoCache,
+} from './geo.ts'
 import { proxyDescription } from './http.ts'
 import { buildMarketDay, historyFilePath, recordDay } from './history.ts'
 import { keepIfEmpty } from './keep.ts'
@@ -162,13 +167,18 @@ enlaces externos: ${checked} revisados, ${closed.length} ofertas cerradas en la 
 async function withGeo(jobs: Job[]): Promise<void> {
   const budget = Number(process.env.JOBIT_GEO_MAX ?? DEFAULT_GEO_BUDGET)
   try {
+    const provider = chooseProvider(process.env)
     const { resolved, requests, deferred } = await attachGeo(jobs, {
-      provider: chooseProvider(process.env),
+      provider,
+      // Las coordenadas de prueba son inventadas: no se guardan en la caché
+      // que después leería una corrida real.
+      cache: provider?.name === 'fixture' ? GeoCache.memory() : undefined,
       budget: Number.isFinite(budget) ? budget : DEFAULT_GEO_BUDGET,
     })
+    const who = provider?.name === 'fixture' ? 'de prueba' : 'a Google'
     log(
       `
-ubicaciones: ${resolved}/${jobs.length} ofertas, ${requests} consultas a Google` +
+ubicaciones: ${resolved}/${jobs.length} ofertas, ${requests} consultas ${who}` +
         (deferred > 0 ? `, ${deferred} quedan para la próxima corrida` : ''),
     )
   } catch (cause) {

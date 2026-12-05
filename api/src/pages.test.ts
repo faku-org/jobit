@@ -2,7 +2,10 @@ import { describe, expect, test } from 'bun:test'
 import type { ContentItem } from '@jobit/worker/content/types'
 import type { Job } from './types.ts'
 import {
+  CONTACT_EMAIL,
   closingLabel,
+  contactPageHtml,
+  designPageHtml,
   escapeHtml,
   faqPageLd,
   interviewPageHtml,
@@ -10,8 +13,10 @@ import {
   jobPageHtml,
   jobPostingLd,
   jobsByCategory,
+  investorsPageHtml,
   marketPageHtml,
   notFoundPage,
+  pressPageHtml,
   publishPageHtml,
   serviceJsonLd,
   servicePageHtml,
@@ -154,6 +159,44 @@ describe('publishPageHtml', () => {
 
   test('el pie de toda página enlaza a publicar', () => {
     expect(notFoundPage()).toContain('https://jobs.test/publicar')
+  })
+})
+
+describe('páginas de marca', () => {
+  test('cada una tiene su canonical, su WebPage y su título', () => {
+    const pages: [string, string][] = [
+      ['design', designPageHtml()],
+      ['press', pressPageHtml()],
+      ['investors', investorsPageHtml()],
+      ['contacto', contactPageHtml()],
+    ]
+    for (const [path, html] of pages) {
+      expect(html).toContain(`rel="canonical" href="https://jobs.test/${path}"`)
+      expect(html).toContain('"@type":"WebPage"')
+      expect(html).toContain('<h1>')
+    }
+    expect(designPageHtml()).toContain('Cómo está diseñado JobIt')
+    expect(pressPageHtml()).toContain('JobIt en los medios')
+    expect(investorsPageHtml()).toContain('Inversores y alianzas')
+    expect(contactPageHtml()).toContain('Contacto')
+  })
+
+  test('el correo de contacto es uno solo para prensa, inversores y contacto', () => {
+    expect(pressPageHtml()).toContain(`mailto:${CONTACT_EMAIL}?subject=`)
+    expect(investorsPageHtml()).toContain(`mailto:${CONTACT_EMAIL}?subject=`)
+    expect(contactPageHtml()).toContain(`mailto:${CONTACT_EMAIL}`)
+  })
+
+  test('el pie lleva a las cuatro páginas de marca', () => {
+    const html = notFoundPage()
+    for (const path of ['/design', '/press', '/investors', '/contacto'])
+      expect(html).toContain(`href="https://jobs.test${path}"`)
+  })
+
+  test('los archivos de marca salen del origen, no de un CDN', () => {
+    const html = designPageHtml()
+    expect(html).toContain('https://jobs.test/logo.png')
+    expect(html).toContain('https://jobs.test/og.png')
   })
 })
 

@@ -1692,6 +1692,14 @@ export const en: Partial<Messages> = {
 
   'help.privacy.terms': 'Terms',
 
+  'help.contact.title': 'Contact',
+
+  'help.contact.body':
+    'If something is broken, an offer is outdated or you want to publish, write to us at',
+
+  'help.contact.more':
+    'No account or form needed. If it is about an offer, send the link: that is enough.',
+
   'account.loading': 'Loading your account…',
 
   'account.onlyServer':
