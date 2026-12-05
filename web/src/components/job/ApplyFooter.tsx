@@ -2,6 +2,7 @@ import { ArrowUpRight, CheckCheck, MessageSquareText } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import type { ReactNode } from 'react'
 import type { ApplyFlow } from '../../hooks/useApplyFlow.ts'
+import { useT } from '../../hooks/useLocale.ts'
 import { fadeUpTransition } from '../../lib/motion.ts'
 import { chipClass } from '../../lib/styles.ts'
 import type { Job } from '../../lib/types.ts'
@@ -39,6 +40,7 @@ export function ApplyFooter({
   left,
   inPill = false,
 }: ApplyFooterProps) {
+  const t = useT()
   const radius = inPill ? 'float-pill-action' : 'rounded-xl'
   return (
     <div className="space-y-3">
@@ -53,21 +55,21 @@ export function ApplyFooter({
             <div
               className={`flex flex-wrap items-center justify-between gap-2 ${radius} border border-brand/50 bg-mist px-3 py-2.5`}
             >
-              <p className="text-xs text-soft">¿Te postulaste finalmente?</p>
+              <p className="text-xs text-soft">{t('card.asked')}</p>
               <div className="flex gap-1.5">
                 <button
                   className={`${answerClass} bg-panel text-onpanel hover:bg-brand`}
                   type="button"
                   onClick={flow.confirm}
                 >
-                  Sí, seguir esta
+                  {t('card.askedYes')}
                 </button>
                 <button
                   className={`${answerClass} text-muted hover:bg-sky/25 hover:text-ink`}
                   type="button"
                   onClick={flow.dismiss}
                 >
-                  Todavía no
+                  {t('card.askedNo')}
                 </button>
               </div>
             </div>
@@ -82,7 +84,7 @@ export function ApplyFooter({
           {isApplied ? (
             <span className={`${chipClass} bg-brand/15 text-ink`}>
               <CheckCheck aria-hidden className="size-3.5" />
-              En seguimiento
+              {t('card.tracking')}
             </span>
           ) : null}
 
@@ -93,7 +95,7 @@ export function ApplyFooter({
               onClick={onCompose}
             >
               <MessageSquareText aria-hidden className="size-4" />
-              Armar mensaje
+              {t('card.compose')}
             </button>
           )}
 
@@ -105,7 +107,7 @@ export function ApplyFooter({
             whileTap={{ scale: 0.97 }}
             onClick={flow.begin}
           >
-            {isApplied ? 'Ver el aviso' : 'Postularme'}
+            {isApplied ? t('card.viewPost') : t('card.apply')}
             <ArrowUpRight aria-hidden className="size-4" />
           </m.a>
         </div>

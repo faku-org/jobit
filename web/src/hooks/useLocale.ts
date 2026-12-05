@@ -30,10 +30,12 @@ export function useLocale(): Locale {
 }
 
 /** La función para traducir en el idioma actual. */
-export function useT(): (
+export type Translate = (
   key: MessageKey,
   params?: Record<string, string | number>,
-) => string {
+) => string
+
+export function useT(): Translate {
   const locale = useLocale()
   return (key, params) => translate(locale, key, params)
 }
