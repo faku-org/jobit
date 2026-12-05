@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { type Privacy, allows } from '../lib/privacy.ts'
 import { apiSource } from '../lib/sources/index.ts'
 import type { SourceSettings } from '../lib/sources/types.ts'
 import type { Job } from '../lib/types.ts'
@@ -19,10 +20,15 @@ export interface ApiSourcesState {
  * Una fuente que falla se cuenta y se salta: igual que un feed roto, no
  * tiene que llevarse la lista entera.
  */
-export function useApiSources(sources: SourceSettings[]): ApiSourcesState {
-  const enabled = sources.filter(
-    (source) => source.enabled && source.key.trim() !== '',
-  )
+export function useApiSources(
+  sources: SourceSettings[],
+  privacy: Privacy,
+): ApiSourcesState {
+  /** Pedir ofertas a un tercero es lo mismo que un feed: la privacidad manda. */
+  const reading = allows(privacy, 'feeds')
+  const enabled = reading
+    ? sources.filter((source) => source.enabled && source.key.trim() !== '')
+    : []
   /** Se vuelve a pedir solo cuando cambia la fuente, su clave o su interruptor. */
   const key = JSON.stringify(
     enabled.map((source) => [source.id, source.key, source.enabled]),
@@ -71,7 +77,7 @@ export function useApiSources(sources: SourceSettings[]): ApiSourcesState {
       live = false
       controller.abort()
     }
-  }, [key])
+  }, [key, reading, privacy])
 
   return state
 }

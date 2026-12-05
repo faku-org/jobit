@@ -1,5 +1,6 @@
 import type { AccountSync } from '../../hooks/useAccountSync.ts'
 import type { CustomFeed, FeedResult } from '../../lib/feed.ts'
+import type { Privacy } from '../../lib/privacy.ts'
 import type { SourceSettings } from '../../lib/sources/types.ts'
 import type { Profile } from '../../lib/profile.ts'
 import type { Resume, ResumeFound } from '../../lib/resume.ts'
@@ -31,6 +32,8 @@ export interface ProfileProps {
   apiResults: FeedResult[]
   apiLoading: boolean
   profile: Profile
+  /** Qué puede salir del navegador; la decide `lib/privacy.ts`. */
+  privacy: Privacy
   usage: Usage
   /** Lo que la zona de borrado se llevaría, para decirlo antes de hacerlo. */
   counts: { saved: number; applications: number; dismissed: number }
@@ -48,6 +51,7 @@ export interface ProfileProps {
   onChangeFeeds: (feeds: CustomFeed[]) => void
   onChangeApiSources: (sources: SourceSettings[]) => void
   onChangeProfile: (profile: Profile) => void
+  onChangePrivacy: (privacy: Privacy) => void
   onChangeResume: (resume: Resume) => void
   onEraseEverything: () => void
   onImportCv: (
@@ -208,9 +212,10 @@ export function ProfileSection({
         >
           <PrivacyBlock
             counts={props.counts}
+            privacy={props.privacy}
             profile={props.profile}
             usage={props.usage}
-            onChange={props.onChangeProfile}
+            onChangePrivacy={props.onChangePrivacy}
             onEraseEverything={props.onEraseEverything}
           />
         </ConfigPanel>
