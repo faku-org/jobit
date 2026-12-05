@@ -23,6 +23,7 @@ import { SavedTabs } from './components/board/SavedTabs.tsx'
 import { ViewTabs } from './components/board/ViewTabs.tsx'
 import { useAccountSync } from './hooks/useAccountSync.ts'
 import {
+  CHANGELOG,
   type ChangelogWhere,
   entriesSince,
   latestVersion,
@@ -545,7 +546,7 @@ export default function App() {
   /** Lo que llegó desde la última visita: el punto en Preferencias y el
    * "nuevo" de cada entrada. */
   const { changelogSeen, markChangelogSeen } = prefs
-  const unseen = entriesSince(changelogSeen || null)
+  const unseen = entriesSince(changelogSeen || null, CHANGELOG)
   /** Lo que ya estaba visto cuando se abrió el changelog: sin esto, anotar la
    * versión al entrar apagaría el chip "Nuevo" antes de pintarlo. */
   const [changelogSeenAtOpen, setChangelogSeenAtOpen] = useState<string | null>(
