@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import type { MessageKey } from '../lib/i18n.ts'
 import { rubroLabel } from '../lib/rubros.ts'
+import { AiDraftPanel } from './AiDraftPanel.tsx'
 import { CATEGORIES, type Offer, type OfferInput } from './api.ts'
 import { DescriptionField } from './DescriptionField.tsx'
 
@@ -256,6 +257,21 @@ export function OfferForm({ onSubmit, initial, onClose }: Props) {
           rows={3}
           value={form.requirements}
           onChange={(value) => set('requirements', value)}
+        />
+        <AiDraftPanel
+          description={form.description}
+          fields={{
+            title: form.title.trim(),
+            category: form.category,
+            department: form.department.trim(),
+            city: form.city.trim(),
+            level: form.level,
+            remote: form.remote,
+            job_type: form.job_type,
+            no_experience: form.no_experience,
+          }}
+          onDescription={(value) => set('description', value)}
+          onRequirements={(value) => set('requirements', value)}
         />
       </div>
 

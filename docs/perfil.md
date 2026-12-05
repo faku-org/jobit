@@ -11,15 +11,15 @@ Sólo en este navegador, en `localStorage` (`jobit.prefs.v1`, campo `resume`).
 Es un objeto aparte de `Profile` a propósito: `Profile` viaja con la
 sincronización de cuenta y las estadísticas anónimas, y esto no.
 
-| Dato                  | Se sincroniza | Va a las estadísticas | Sale del navegador                       |
-| --------------------- | ------------- | --------------------- | ---------------------------------------- |
-| Foto                  | No            | No                    | Sólo en el JSON que descargás            |
-| Departamento y ciudad | No            | No                    | Sólo en el JSON                          |
-| Idiomas               | No            | No                    | Sólo en el JSON                          |
-| Puesto y jefatura     | No            | No                    | Sólo en el JSON                          |
-| Links                 | No            | No                    | Sólo en el JSON                          |
-| Referencias           | No            | No                    | Sólo en el JSON                          |
-| Discapacidad (y nota) | No            | No                    | Sólo en el JSON, y se puede dejar afuera |
+| Dato                  | Se sincroniza | Va a las estadísticas | Sale del navegador                                     |
+| --------------------- | ------------- | --------------------- | ------------------------------------------------------ |
+| Foto                  | No            | No                    | Sólo en el JSON que descargás                          |
+| Departamento y ciudad | No            | No                    | Sólo en el JSON                                        |
+| Idiomas               | No            | No                    | Sólo en el JSON                                        |
+| Puesto y jefatura     | No            | No                    | Sólo en el JSON                                        |
+| Links                 | No            | No                    | Sólo en el JSON, y el que marcás para leer (ver abajo) |
+| Referencias           | No            | No                    | Sólo en el JSON                                        |
+| Discapacidad (y nota) | No            | No                    | Sólo en el JSON, y se puede dejar afuera               |
 
 "Borrar todos mis datos de este navegador" también vacía el `resume`.
 Ningún campo nuevo llega a la API (Zero Data Policy).
@@ -46,7 +46,10 @@ Ningún campo nuevo llega a la API (Zero Data Policy).
   no hay un segundo estado. Jefatura es lo único que vive en el `resume`,
   porque las ofertas no traen ese dato y no filtra.
 - **Web y redes**: hasta 6. Sólo `http` y `https`; el tipo (LinkedIn, GitHub,
-  portfolio, otro) se adivina por el dominio.
+  portfolio, otro) se adivina por el dominio. Un link de GitHub o de un sitio
+  propio puede llevar la marca "que JobIt lo lea" (`read`): con ella y la
+  categoría `links` de privacidad, **Leer ahora** propone datos del perfil, uno
+  por uno y sin guardar lo leído. Ver [`perfil-desde-sitios.md`](perfil-desde-sitios.md).
 - **Referencias**: hasta 4. El formulario avisa que hay que pedirle permiso a la
   persona antes de cargarla.
 - **Discapacidad**: opcional y apagada por defecto. Sin la marca no se guarda la
