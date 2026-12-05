@@ -1651,6 +1651,14 @@ export const pt: Partial<Messages> = {
 
   'help.privacy.terms': 'Termos',
 
+  'help.contact.title': 'Contato',
+
+  'help.contact.body':
+    'Se algo não funciona, se uma vaga venceu ou se quer publicar, escreva para',
+
+  'help.contact.more':
+    'Não precisa de conta nem formulário. Se for sobre uma vaga, mande o link: basta isso.',
+
   'account.loading': 'Carregando sua conta…',
 
   'account.onlyServer':

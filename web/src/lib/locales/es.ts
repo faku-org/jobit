@@ -1659,6 +1659,14 @@ export const es = {
 
   'help.privacy.terms': 'Términos',
 
+  'help.contact.title': 'Contacto',
+
+  'help.contact.body':
+    'Si algo no anda, si una oferta está vencida o si querés publicar, escribinos a',
+
+  'help.contact.more':
+    'No hace falta cuenta ni formulario. Si es por una oferta, mandá el enlace: alcanza con eso.',
+
   'account.loading': 'Cargando tu cuenta…',
 
   'account.onlyServer':
