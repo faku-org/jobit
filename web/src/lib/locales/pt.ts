@@ -1502,4 +1502,22 @@ export const pt: Partial<Messages> = {
   'help.privacy.policy': 'Política de privacidade',
 
   'help.privacy.terms': 'Termos',
+
+  'apiSource.title': 'Fontes por API',
+  'apiSource.hint':
+    'Com a chave de uma fonte, as ofertas dela entram no seu quadro como as demais. A chave fica neste navegador: não viaja pela conta e não é guardada no servidor.',
+  'apiSource.getKey': 'Obter chave',
+  'apiSource.enable': 'Usar {name}',
+  'apiSource.keyLabel': 'Chave de {name}',
+  'apiSource.keyPlaceholder': 'Cole sua chave',
+  'apiSource.loading': 'Lendo…',
+  'apiSource.count': '{n} ofertas',
+  'apiSource.private':
+    'A chave só sai deste navegador em direção ao repasse do JobIt, que não a guarda nem registra a consulta.',
+  'apiSource.error.sinClave': 'Falta a chave',
+  'apiSource.error.claveInvalida': 'A chave não serve ou venceu',
+  'apiSource.error.sinCupo': 'A fonte não tem saldo',
+  'apiSource.error.sinRespuesta': 'Não respondeu',
+  'apiSource.error.sinOfertas': 'Não devolveu ofertas',
+  'apiSource.error.formatoRaro': 'A resposta não foi entendida',
 }

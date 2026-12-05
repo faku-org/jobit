@@ -1509,6 +1509,24 @@ export const es = {
   'help.privacy.policy': 'Política de privacidad',
 
   'help.privacy.terms': 'Términos',
+
+  'apiSource.title': 'Fuentes por API',
+  'apiSource.hint':
+    'Con la clave de una fuente, sus ofertas entran en tu tablero como las demás. La clave queda en este navegador: no viaja por la cuenta ni se guarda en el servidor.',
+  'apiSource.getKey': 'Sacar clave',
+  'apiSource.enable': 'Usar {name}',
+  'apiSource.keyLabel': 'Clave de {name}',
+  'apiSource.keyPlaceholder': 'Pegá tu clave',
+  'apiSource.loading': 'Leyendo…',
+  'apiSource.count': '{n} ofertas',
+  'apiSource.private':
+    'La clave no sale de este navegador salvo hacia el reenvío de JobIt, que no la guarda ni registra la consulta.',
+  'apiSource.error.sinClave': 'Falta la clave',
+  'apiSource.error.claveInvalida': 'La clave no sirve o venció',
+  'apiSource.error.sinCupo': 'La fuente no tiene saldo',
+  'apiSource.error.sinRespuesta': 'No respondió',
+  'apiSource.error.sinOfertas': 'No devolvió ofertas',
+  'apiSource.error.formatoRaro': 'La respuesta no se entendió',
 } as const
 
 export type MessageKey = keyof typeof es
