@@ -21,7 +21,7 @@ export const entry: ChangelogEntry = {
       pt: 'Os links usam `PUBLIC_ORIGIN` (`https://jobs.wefaber.net`, alterável com `VITE_PUBLIC_ORIGIN` no build), nunca a origem da página: em desenvolvimento não dão mais localhost.',
     },
   ],
-  issues: [164],
+  issues: [165],
   where: {
     view: 'settings',
     section: 'agentes',
