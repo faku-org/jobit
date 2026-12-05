@@ -1,0 +1,83 @@
+import { useEffect, useState } from 'react'
+import { type Privacy, allows } from '../lib/privacy.ts'
+import { apiSource } from '../lib/sources/index.ts'
+import type { SourceSettings } from '../lib/sources/types.ts'
+import type { Job } from '../lib/types.ts'
+import type { FeedResult } from '../lib/feed.ts'
+
+export interface ApiSourcesState {
+  jobs: Job[]
+  /** One entry per source asked, with its fate in a code the panel translates. */
+  results: FeedResult[]
+  loading: boolean
+}
+
+/**
+ * Pide las ofertas a las fuentes por API que la persona encendió, desde su
+ * navegador y con su clave. La clave no sale de acá salvo hacia el proxy
+ * propio, que no la guarda.
+ *
+ * Una fuente que falla se cuenta y se salta: igual que un feed roto, no
+ * tiene que llevarse la lista entera.
+ */
+export function useApiSources(
+  sources: SourceSettings[],
+  privacy: Privacy,
+): ApiSourcesState {
+  /** Pedir ofertas a un tercero es lo mismo que un feed: la privacidad manda. */
+  const reading = allows(privacy, 'feeds')
+  const enabled = reading
+    ? sources.filter((source) => source.enabled && source.key.trim() !== '')
+    : []
+  /** Se vuelve a pedir solo cuando cambia la fuente, su clave o su interruptor. */
+  const key = JSON.stringify(
+    enabled.map((source) => [source.id, source.key, source.enabled]),
+  )
+
+  const [state, setState] = useState<ApiSourcesState>({
+    jobs: [],
+    results: [],
+    loading: false,
+  })
+
+  useEffect(() => {
+    const list: SourceSettings[] = JSON.parse(key)
+    if (list.length === 0) {
+      setState({ jobs: [], results: [], loading: false })
+      return
+    }
+
+    let live = true
+    const controller = new AbortController()
+    setState((current) => ({ ...current, loading: true }))
+
+    Promise.all(
+      list.map(async (source) => {
+        const adapter = apiSource(source.id)
+        if (!adapter) {
+          return { feedId: source.id, jobs: [], error: 'formato_raro' }
+        }
+        const result = await adapter.search(source.key, controller.signal)
+        return {
+          feedId: source.id,
+          jobs: result.jobs,
+          error: result.error,
+        }
+      }),
+    ).then((results) => {
+      if (!live) return
+      setState({
+        jobs: results.flatMap((result) => result.jobs),
+        results,
+        loading: false,
+      })
+    })
+
+    return () => {
+      live = false
+      controller.abort()
+    }
+  }, [key, reading, privacy])
+
+  return state
+}

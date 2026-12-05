@@ -513,6 +513,357 @@ export const es = {
   'changelog.agent.title': 'Llevalo a tu agente',
   'changelog.agent.lead':
     'La misma búsqueda de JobIt, adentro de Claude, Cursor o VS Code: por MCP y sin cuenta.',
+  'apiSource.title': 'Fuentes por API',
+  'apiSource.hint':
+    'Con la clave de una fuente, sus ofertas entran en tu tablero como las demás. La clave queda en este navegador: no viaja por la cuenta ni se guarda en el servidor.',
+  'apiSource.getKey': 'Sacar clave',
+  'apiSource.enable': 'Usar {name}',
+  'apiSource.keyLabel': 'Clave de {name}',
+  'apiSource.keyPlaceholder': 'Pegá tu clave',
+  'apiSource.loading': 'Leyendo…',
+  'apiSource.count': '{n} ofertas',
+  'apiSource.private':
+    'La clave no sale de este navegador salvo hacia el reenvío de JobIt, que no la guarda ni registra la consulta.',
+  'apiSource.error.sinClave': 'Falta la clave',
+  'apiSource.error.claveInvalida': 'La clave no sirve o venció',
+  'apiSource.error.sinCupo': 'La fuente no tiene saldo',
+  'apiSource.error.sinRespuesta': 'No respondió',
+  'apiSource.error.sinOfertas': 'No devolvió ofertas',
+  'apiSource.error.formatoRaro': 'La respuesta no se entendió',
+  'tabs.label': 'Listas del tablero',
+
+  'tabs.all': 'Ofertas',
+
+  'tabs.services': 'Servicios',
+
+  'tabs.saved': 'Guardadas',
+
+  'tabs.market': 'Mercado',
+
+  'tabs.savedGroup': 'Guardadas y seguimiento',
+
+  'tabs.tracking': 'Seguimiento',
+
+  'tabs.chips.all': 'Todos',
+
+  'filters.category': 'Rubro',
+
+  'filters.categoryAll': 'Todos los rubros',
+
+  'filters.department': 'Departamento',
+
+  'filters.departmentAll': 'Todo el país',
+
+  'filters.company': 'Empresa',
+
+  'filters.companyAll': 'Todas las empresas',
+
+  'filters.jobType': 'Jornada',
+
+  'filters.jobTypeAll': 'Cualquier jornada',
+
+  'filters.level': 'Nivel',
+
+  'filters.levelAll': 'Cualquier nivel',
+
+  'filters.mode': 'Modalidad',
+
+  'filters.modeAll': 'Cualquier modalidad',
+
+  'filters.days': 'Publicadas',
+
+  'filters.daysAll': 'Cualquier fecha',
+
+  'filters.days3': 'Últimos 3 días',
+
+  'filters.days7': 'Últimos 7 días',
+
+  'filters.days14': 'Últimos 14 días',
+
+  'filters.days30': 'Últimos 30 días',
+
+  'filters.state': 'Estado',
+
+  'filters.similar': 'Solo similares',
+
+  'filters.noExperience': 'Sin experiencia',
+
+  'filters.myCompanies': 'De mi experiencia',
+
+  'filters.reviewDiscarded': 'Ver las que descartaste ({n})',
+
+  'filters.backToOffers': 'Volver a las ofertas',
+
+  'filters.clear': 'Limpiar filtros',
+
+  'filters.removeToken': 'Quitar {label}',
+
+  'search.label': 'Buscar ofertas',
+
+  'search.placeholder':
+    'Buscar por puesto, empresa, ciudad o palabra de la descripción',
+
+  'search.clear': 'Limpiar búsqueda',
+
+  'search.shortcuts': 'Atajos del buscador',
+
+  'search.helpLead':
+    'Escribilos en el buscador; el texto suelto sigue buscando como siempre. Podés mezclar varios, por ejemplo',
+
+  'search.close': 'Cerrar',
+
+  'search.short.mention': 'Las ofertas de esa empresa.',
+
+  'search.short.title': 'Solo el título del puesto.',
+
+  'search.short.location': 'Ciudad o departamento.',
+
+  'search.short.category': 'El rubro.',
+
+  'search.short.level': 'Junior, semi o senior.',
+
+  'search.short.mode': 'Presencial, remoto o híbrido.',
+
+  'search.short.jobType': 'Completa, medio horario o pasantía.',
+
+  'search.short.salary': 'Desde ese sueldo.',
+
+  'search.short.noExperience': 'Que no pidan experiencia.',
+
+  'search.short.days': 'Publicadas en los últimos N días.',
+
+  'board.count.showing': 'mostrando {n}',
+
+  'board.count.discarded': '{n} descartadas',
+
+  'board.count.match': 'ordenadas para vos',
+
+  'board.count.closing': 'las que cierran primero',
+
+  'board.hint.state':
+    'Llamados públicos de Uruguay Concursa, ordenados por el que cierra primero.',
+
+  'board.hint.tracking':
+    'Las que ya mandaste, con el estado de cada una. Tocá una para ver la oferta.',
+
+  'board.hint.saved':
+    'Las que marcaste para pensar. Cuando te postulás pasan solas a Seguimiento.',
+
+  'board.discarded.one': 'Estás viendo la oferta que descartaste.',
+
+  'board.discarded.other': 'Estás viendo las {n} ofertas que descartaste.',
+
+  'board.discarded.hint':
+    'Tocá el ícono de deshacer en cualquiera para devolverla a la lista.',
+
+  'board.discarded.back': 'Volver',
+
+  'board.feed': 'De tus fuentes',
+
+  'board.more': 'Ver más ofertas',
+
+  'board.prep.title': 'Prepará tu entrevista de {label}',
+
+  'board.prep.link': 'Ver la guía completa de {label}',
+
+  'board.resources.title': 'Recursos para practicar en {label}',
+
+  'board.resources.link': 'Ver la página de recursos de {label}',
+
+  'states.loading': 'Cargando ofertas',
+
+  'states.empty.saved.title': 'Todavía no guardaste ninguna oferta',
+
+  'states.empty.saved.hint':
+    'Usá el marcador en cada oferta para armar tu lista.',
+
+  'states.empty.state.title': 'No hay llamados del Estado para estos filtros',
+
+  'states.empty.state.hidden':
+    'Puede ser por los rubros o las zonas que ocultaste en Preferencias.',
+
+  'states.empty.state.hint':
+    'Uruguay Concursa publica por tandas: probá sin filtros o volvé en unos días.',
+
+  'states.empty.similar.title': 'Ninguna oferta coincide con tus preferencias',
+
+  'states.empty.similar.hint':
+    'Ajustá las preferencias en el encabezado o apagá “Solo similares”.',
+
+  'states.empty.title': 'No hay ofertas para estos filtros',
+
+  'states.empty.hidden.one':
+    'Ojo que tenés 1 rubro o zona oculta en Preferencias.',
+
+  'states.empty.hidden.other':
+    'Ojo que tenés {n} rubros o zonas ocultas en Preferencias.',
+
+  'states.empty.hint': 'Probá ampliar la búsqueda o quitar filtros.',
+
+  'states.error.title': 'No se pudieron cargar las ofertas',
+
+  'states.error.unknown': 'Error desconocido',
+
+  'card.match': 'Para vos',
+
+  'card.save': 'Guardar oferta',
+
+  'card.unsave': 'Quitar de guardadas',
+
+  'card.dismiss': 'Descartar oferta',
+
+  'card.restore': 'Recuperar oferta',
+
+  'card.describe': 'Ver descripción y tips',
+
+  'card.worked': 'Ya trabajaste acá',
+
+  'card.tracking': 'En seguimiento',
+
+  'card.compose': 'Armar mensaje',
+
+  'card.apply': 'Postularme',
+
+  'card.viewPost': 'Ver el aviso',
+
+  'card.asked': '¿Te postulaste finalmente?',
+
+  'card.askedYes': 'Sí, seguir esta',
+
+  'card.askedNo': 'Todavía no',
+
+  'card.chip.filter': 'Ver ofertas así',
+
+  'card.chip.prefer': 'Priorizar este tag',
+
+  'card.chip.unprefer': 'Quitar de prioridades',
+
+  'card.education.meets': 'Cumplís con el nivel educativo pedido',
+
+  'card.education.missing':
+    'Pide más nivel educativo del que cargaste en tu perfil',
+
+  'card.noExperience': 'Sin experiencia',
+
+  'tracking.empty.title': 'Todavía no seguís ninguna postulación',
+
+  'tracking.empty.hint':
+    'Cuando le des a “Postularme” te pregunto si finalmente mandaste el CV, y la oferta aparece acá.',
+
+  'tracking.empty.savedStrong': 'Guardadas',
+
+  'tracking.empty.savedRest': ' son las que estás pensando;',
+
+  'tracking.empty.trackingStrong': 'Seguimiento',
+
+  'tracking.empty.trackingRest':
+    ' son las que ya mandaste, con el estado de cada una. Una oferta pasa sola de una lista a la otra cuando te postulás.',
+
+  'tracking.appliedOn': 'postulado el {date}',
+
+  'tracking.gone':
+    'El aviso ya no está publicado. Queda acá lo que guardamos cuando te postulaste.',
+
+  'tracking.open': 'Ver la oferta completa',
+
+  'tracking.apply': 'Abrir el aviso',
+
+  'tracking.remove': 'Quitar del seguimiento',
+
+  'tracking.notes': 'Notas y entrevistas',
+
+  'tracking.practice': 'Practicar',
+
+  'tracking.confirm':
+    'Con la postulación se borran sus {n} notas y entrevistas, y no hay copia. ¿Quitarla?',
+
+  'confirm.yes': 'Sí, borrar',
+
+  'confirm.cancel': 'Cancelar',
+
+  'status.applied': 'Postulado',
+
+  'status.interview': 'En proceso',
+
+  'status.closed': 'Cerrada',
+
+  'share.open': 'Compartir…',
+
+  'share.link': 'Copiar enlace',
+
+  'share.whatsapp': 'Mandar por WhatsApp',
+
+  'share.embed': 'Copiar código para embeber',
+
+  'share.linkCopied': 'Enlace copiado',
+
+  'share.embedCopied': 'Código copiado',
+
+  'share.failed': 'No se pudo copiar',
+
+  'dates.today': 'hoy',
+
+  'dates.yesterday': 'ayer',
+
+  'dates.daysAgo': 'hace {n} días',
+
+  'dates.weekAgo': 'hace 1 semana',
+
+  'dates.weeksAgo': 'hace {n} semanas',
+
+  'dates.monthAgo': 'hace 1 mes',
+
+  'dates.monthsAgo': 'hace {n} meses',
+
+  'dates.closed': 'cerrada',
+
+  'dates.closesToday': 'cierra hoy',
+
+  'dates.closesTomorrow': 'cierra mañana',
+
+  'dates.closesInDays': 'cierra en {n} días',
+
+  'dates.closesOn': 'cierra {date}',
+
+  'salary.range': '{symbol} {min} a {max}',
+
+  'dates.offers.one': '1 oferta',
+
+  'dates.offers.other': '{n} ofertas',
+
+  'dates.years.one': '1 año',
+
+  'dates.years.other': '{n} años',
+
+  'reason.category': 'Es de {category}, tu rubro',
+
+  'reason.department': 'Es en {department}, tu zona',
+
+  'reason.mode': 'Es {mode}, como preferís',
+
+  'reason.levelWanted': 'Es nivel {level}, el que buscás',
+
+  'reason.jobType': 'Es la jornada que preferís',
+
+  'reason.noExperience': 'No pide experiencia previa',
+
+  'reason.experience': 'Pide {asks} y tenés {have}',
+
+  'reason.experienceNone': 'Pide {asks} y tenés ninguno',
+
+  'reason.levelFit': 'Es nivel {level}, acorde a tus años',
+
+  'reason.levelFar': 'Es nivel {level} y queda lejos de tus años',
+
+  'reason.education': 'Pide {asks} y tenés {yours}',
+
+  'reason.educationShort': 'Pide {asks} y cargaste {yours}',
+
+  'reason.skill.cv': 'Pide {skill}, que está en tu CV',
+
+  'reason.skill.manual': 'Pide {skill}, que sumaste a tu perfil',
+
+  'reason.skillMissing': 'Pide {skill} y no lo tenés cargado',
 } as const
 
 export type MessageKey = keyof typeof es

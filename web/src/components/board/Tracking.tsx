@@ -10,8 +10,9 @@ import {
 import { AnimatePresence, m } from 'motion/react'
 import { useState } from 'react'
 import type { FollowUp } from '../../hooks/useFollowUp.ts'
+import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { interviewsFor, notesFor } from '../../lib/followup.ts'
-import { APPLICATION_STATUS_LABEL, formatDay } from '../../lib/format.ts'
+import { APPLICATION_STATUS_KEY, formatDay } from '../../lib/format.ts'
 import { fadeUpTransition, stagger } from '../../lib/motion.ts'
 import type { Application, ApplicationStatus } from '../../lib/types.ts'
 import { ConfirmDelete } from '../followup/ConfirmDelete.tsx'
@@ -44,6 +45,8 @@ function StatusPicker({
   status: ApplicationStatus
   onSetStatus: (status: ApplicationStatus) => void
 }) {
+  const t = useT()
+
   return (
     <div className="flex gap-1">
       {STATUSES.map((option) => (
@@ -58,7 +61,7 @@ function StatusPicker({
           type="button"
           onClick={() => onSetStatus(option)}
         >
-          {APPLICATION_STATUS_LABEL[option]}
+          {t(APPLICATION_STATUS_KEY[option])}
         </button>
       ))}
     </div>
@@ -85,6 +88,8 @@ export function Tracking({
 }: TrackingProps) {
   /** Una postulación abierta a la vez: el seguimiento no es una pared de
    * formularios. */
+  const locale = useLocale()
+  const t = useT()
   const [openId, setOpenId] = useState<string | null>(null)
   const [removingId, setRemovingId] = useState<string | null>(null)
   const countFor = (id: string) =>
@@ -96,18 +101,18 @@ export function Tracking({
       <div className="rounded-2xl border border-dashed border-sky bg-surface/60 px-6 py-16 text-center">
         <ClipboardList aria-hidden className="mx-auto size-7 text-brand" />
         <p className="mt-4 text-[0.9375rem] font-medium text-ink">
-          Todavía no seguís ninguna postulación
+          {t('tracking.empty.title')}
         </p>
-        <p className="mt-1 text-sm text-muted">
-          Cuando le des a “Postularme” te pregunto si finalmente mandaste el CV,
-          y la oferta aparece acá.
-        </p>
+        <p className="mt-1 text-sm text-muted">{t('tracking.empty.hint')}</p>
         <p className="mx-auto mt-4 max-w-sm text-xs leading-relaxed text-muted">
-          <strong className="font-medium text-soft">Guardadas</strong> son las
-          que estás pensando;
-          <strong className="font-medium text-soft"> Seguimiento</strong> son
-          las que ya mandaste, con el estado de cada una. Una oferta pasa sola
-          de una lista a la otra cuando te postulás.
+          <strong className="font-medium text-soft">
+            {t('tracking.empty.savedStrong')}
+          </strong>
+          {t('tracking.empty.savedRest')}
+          <strong className="font-medium text-soft">
+            {t('tracking.empty.trackingStrong')}
+          </strong>
+          {t('tracking.empty.trackingRest')}
         </p>
       </div>
     )
@@ -124,7 +129,7 @@ export function Tracking({
         <section key={group.status}>
           <h2 className="mb-3 flex items-baseline gap-2 px-1">
             <span className="text-sm font-semibold tracking-tight text-ink">
-              {APPLICATION_STATUS_LABEL[group.status]}
+              {t(APPLICATION_STATUS_KEY[group.status])}
             </span>
             <span className="text-xs text-muted tabular-nums">
               {group.entries.length}
@@ -167,13 +172,14 @@ export function Tracking({
                           .filter(Boolean)
                           .join(' · ')}
                         {entry.appliedAt
-                          ? ` · postulado el ${formatDay(entry.appliedAt)}`
+                          ? ` · ${t('tracking.appliedOn', {
+                              date: formatDay(entry.appliedAt, locale),
+                            })}`
                           : ''}
                       </p>
                       {goneIds.has(entry.id) ? (
                         <p className="mt-1 text-[0.6875rem] text-faint">
-                          El aviso ya no está publicado. Queda acá lo que
-                          guardamos cuando te postulaste.
+                          {t('tracking.gone')}
                         </p>
                       ) : null}
                     </div>
@@ -181,7 +187,7 @@ export function Tracking({
                     <div className="flex shrink-0 gap-1">
                       {goneIds.has(entry.id) ? null : (
                         <button
-                          aria-label="Ver la oferta completa"
+                          aria-label={t('tracking.open')}
                           className="inline-flex size-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-mist hover:text-ink"
                           disabled={openingId === entry.id}
                           type="button"
@@ -199,7 +205,7 @@ export function Tracking({
                       )}
                       {entry.applyUrl ? (
                         <a
-                          aria-label="Abrir el aviso"
+                          aria-label={t('tracking.apply')}
                           className="inline-flex size-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-mist hover:text-ink"
                           href={entry.applyUrl}
                           rel="noreferrer noopener"
@@ -209,7 +215,7 @@ export function Tracking({
                         </a>
                       ) : null}
                       <button
-                        aria-label="Quitar del seguimiento"
+                        aria-label={t('tracking.remove')}
                         className="inline-flex size-8 items-center justify-center rounded-lg text-faint transition-colors hover:bg-mist hover:text-ink"
                         type="button"
                         onClick={() =>
@@ -225,7 +231,9 @@ export function Tracking({
 
                   {removingId === entry.id ? (
                     <ConfirmDelete
-                      question={`Con la postulación se borran sus ${countFor(entry.id)} notas y entrevistas, y no hay copia. ¿Quitarla?`}
+                      question={t('tracking.confirm', {
+                        n: countFor(entry.id),
+                      })}
                       onCancel={() => setRemovingId(null)}
                       onConfirm={() => {
                         setRemovingId(null)
@@ -254,7 +262,7 @@ export function Tracking({
                         }
                       >
                         <NotebookPen aria-hidden className="size-3.5" />
-                        Notas y entrevistas
+                        {t('tracking.notes')}
                         {countFor(entry.id) > 0 ? (
                           <span className="tabular-nums">
                             {countFor(entry.id)}
@@ -267,7 +275,7 @@ export function Tracking({
                         onClick={() => onPractice(entry)}
                       >
                         <GraduationCap aria-hidden className="size-3.5" />
-                        Practicar
+                        {t('tracking.practice')}
                       </button>
                     </div>
                   </div>

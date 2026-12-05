@@ -1,5 +1,6 @@
 import { CATEGORIES } from '@jobit/worker/categories'
 import { employerSlug } from './employers.ts'
+import type { MessageKey } from './i18n.ts'
 import type { Filters, JobType, Level, WorkMode } from './types.ts'
 
 /**
@@ -196,15 +197,15 @@ export const withoutToken = (query: string, raw: string): string =>
     .trim()
 
 /** La tabla que muestra la ayuda y el desplegable al escribir `@`. */
-export const SHORTCUTS: { syntax: string; what: string }[] = [
-  { syntax: '@empresa', what: 'Las ofertas de esa empresa.' },
-  { syntax: 'puesto:texto', what: 'Solo el título del puesto.' },
-  { syntax: 'ubicacion:texto', what: 'Ciudad o departamento.' },
-  { syntax: 'rubro:texto', what: 'El rubro.' },
-  { syntax: 'nivel:junior', what: 'Junior, semi o senior.' },
-  { syntax: 'modalidad:remoto', what: 'Presencial, remoto o híbrido.' },
-  { syntax: 'jornada:completa', what: 'Completa, medio horario o pasantía.' },
-  { syntax: 'sueldo:30000', what: 'Desde ese sueldo.' },
-  { syntax: 'sin-experiencia', what: 'Que no pidan experiencia.' },
-  { syntax: 'dias:7', what: 'Publicadas en los últimos N días.' },
+export const SHORTCUTS: { syntax: string; what: MessageKey }[] = [
+  { syntax: '@empresa', what: 'search.short.mention' },
+  { syntax: 'puesto:texto', what: 'search.short.title' },
+  { syntax: 'ubicacion:texto', what: 'search.short.location' },
+  { syntax: 'rubro:texto', what: 'search.short.category' },
+  { syntax: 'nivel:junior', what: 'search.short.level' },
+  { syntax: 'modalidad:remoto', what: 'search.short.mode' },
+  { syntax: 'jornada:completa', what: 'search.short.jobType' },
+  { syntax: 'sueldo:30000', what: 'search.short.salary' },
+  { syntax: 'sin-experiencia', what: 'search.short.noExperience' },
+  { syntax: 'dias:7', what: 'search.short.days' },
 ]
