@@ -458,4 +458,21 @@ export const en: Partial<Messages> = {
   'changelog.agent.title': 'Take it to your agent',
   'changelog.agent.lead':
     'The same JobIt search inside Claude, Cursor or VS Code: over MCP and without an account.',
+  'apiSource.title': 'Sources by API',
+  'apiSource.hint':
+    'With a source key, its offers join your board like any other. The key stays in this browser: it does not travel with the account and is not stored on the server.',
+  'apiSource.getKey': 'Get a key',
+  'apiSource.enable': 'Use {name}',
+  'apiSource.keyLabel': '{name} key',
+  'apiSource.keyPlaceholder': 'Paste your key',
+  'apiSource.loading': 'Reading…',
+  'apiSource.count': '{n} offers',
+  'apiSource.private':
+    'The key never leaves this browser except toward JobIt’s relay, which stores neither it nor the query.',
+  'apiSource.error.sinClave': 'The key is missing',
+  'apiSource.error.claveInvalida': 'The key is not valid or expired',
+  'apiSource.error.sinCupo': 'The source has no balance',
+  'apiSource.error.sinRespuesta': 'No answer',
+  'apiSource.error.sinOfertas': 'It returned no offers',
+  'apiSource.error.formatoRaro': 'The answer was not understood',
 }
