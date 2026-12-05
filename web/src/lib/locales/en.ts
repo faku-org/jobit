@@ -449,83 +449,30 @@ export const en: Partial<Messages> = {
   'net.compare.skipped': 'Left out of the table: {n} saved offers.',
   'net.openFromJob': 'See what you keep',
 
-  'changelog.v0310.title': 'Take-home pay and comparison',
-  'changelog.v0310.summary':
-    'See what an offer really leaves you: contributions, health cover, income tax and the commute taken off, and your saved offers side by side.',
-  'changelog.v0310.note':
-    'The maths uses 2026 values: the BPC, the income tax scale, BPS rates and the STM bus fare, each with its source. Everything runs in your browser and nothing is stored.',
-  'changelog.v0310.check':
-    'Open an offer with a salary, tap “See what you keep” and compare two saved offers in the Comparison tab.',
   'changelog.title': 'JobIt news',
   'changelog.lead': 'What changed in each version and where to try it.',
-  'changelog.where': 'Where to try it',
-  'changelog.try': 'Try it',
   'changelog.new': 'New',
   'changelog.unseen': 'Something new',
+  'changelog.where': 'Where to try it',
+  'changelog.try': 'Try it',
   'changelog.agent.title': 'Take it to your agent',
   'changelog.agent.lead':
     'The same JobIt search inside Claude, Cursor or VS Code: over MCP and without an account.',
-
-  'changelog.v0300.title': 'Your data, switch by switch',
-  'changelog.v0300.summary':
-    'Settings → Privacy now shows everything optional that leaves your browser, with one switch per category and what you lose by turning it off. Plus a ZDR mode that turns it all off and locks it, also offered on the way in.',
-  'changelog.v0300.note':
-    'The decision lives in a single module and every send asks it first: statistics, sync, your own feeds and the profile in the query. A switched-off send never makes the request.',
-  'changelog.v0300.check':
-    'Open Privacy, turn on ZDR mode and see what happens to the switches.',
-
-  'changelog.v0291.title': 'The tab says JobIt',
-  'changelog.v0291.summary':
-    'With the app open, the browser tab no longer carries the long title: it says JobIt. The pages people share and search engines index keep the descriptive title.',
-  'changelog.v0291.note':
-    'The long title stays on the pages the API serves, which are the ones a crawler reads; the app shell is only for whoever is already inside.',
-  'changelog.v0291.check':
-    'Look at the browser tab: it says JobIt and fits whole.',
-  'changelog.v0290.title': 'The changelog, right here',
-  'changelog.v0290.summary':
-    'Every JobIt version is listed with what it brings and where to try it. Whatever landed after your last visit is marked, and you can connect an agent from here too.',
-  'changelog.v0290.note':
-    'Entries are typed data: the repo check requires the package.json version to have its own and every destination to exist.',
-  'changelog.v0290.check':
-    'You are here. In development, pick an earlier version and hit “Try it”.',
-
-  'changelog.v0270.title': 'JobIt on the iPhone',
-  'changelog.v0270.summary':
-    "Installed as a web app it respects the iPhone's notch and edges. Onboarding now builds your profile and offers the test, links load from your handle and the MCP server is added in one click.",
-  'changelog.v0270.note':
-    'Every HTML carries viewport-fit=cover and the bar and content respect the safe area; onboarding and CV import moved into the dictionary.',
-  'changelog.v0270.check':
-    'Open Settings → Agents and try “Add to Cursor” or copy the server URL.',
-
-  'changelog.v0280.title': 'Every offer knows where it is',
-  'changelog.v0280.summary':
-    'Offer locations are resolved with Google Places or Serper, by company or by address: the area comes from the notice and not from free text.',
-  'changelog.v0280.note':
-    "The key lives on the server and the worker keeps what it resolved so it doesn't ask twice.",
-  'changelog.v0280.check':
-    'Filter Offers by area and watch how the offers sort.',
-
-  'changelog.v0240.title': 'Readable description and the fit at a glance',
-  'changelog.v0240.summary':
-    'The offer page and modal format the description and add “Where you fit”, comparing the offer with your profile without leaving the page.',
-  'changelog.v0240.note':
-    "The fit island is built from Vite's manifest; without it the page still renders, just without the island.",
-  'changelog.v0240.check':
-    'Open an offer with your profile filled in and look at the fit block.',
-
-  'changelog.v0230.title':
-    'Where you work, how long it lasts and which laws apply',
-  'changelog.v0230.summary':
-    'Address and hours come out of the offer text, the place links to OpenStreetMap, the role shows its duration and cited laws link to their text at IMPO.',
-  'changelog.v0230.note':
-    "Laws without a year stay unlinked: IMPO's address needs the year.",
-  'changelog.v0230.check':
-    'Open an offer with an address and look at “Where you work”.',
-
-  'changelog.v0220.title': 'The offer page reads like a page',
-  'changelog.v0220.summary':
-    "Header with company, place and date; the board's chips; salary and closing highlighted; requirements in their own box and the apply button pinned at the bottom.",
-  'changelog.v0220.note':
-    'The landing page also got lighter in the PageSpeed audit.',
-  'changelog.v0220.check': 'Open any offer from Offers.',
+  'apiSource.title': 'Sources by API',
+  'apiSource.hint':
+    'With a source key, its offers join your board like any other. The key stays in this browser: it does not travel with the account and is not stored on the server.',
+  'apiSource.getKey': 'Get a key',
+  'apiSource.enable': 'Use {name}',
+  'apiSource.keyLabel': '{name} key',
+  'apiSource.keyPlaceholder': 'Paste your key',
+  'apiSource.loading': 'Reading…',
+  'apiSource.count': '{n} offers',
+  'apiSource.private':
+    'The key never leaves this browser except toward JobIt’s relay, which stores neither it nor the query.',
+  'apiSource.error.sinClave': 'The key is missing',
+  'apiSource.error.claveInvalida': 'The key is not valid or expired',
+  'apiSource.error.sinCupo': 'The source has no balance',
+  'apiSource.error.sinRespuesta': 'No answer',
+  'apiSource.error.sinOfertas': 'It returned no offers',
+  'apiSource.error.formatoRaro': 'The answer was not understood',
 }

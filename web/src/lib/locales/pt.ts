@@ -445,82 +445,30 @@ export const pt: Partial<Messages> = {
   'net.compare.skipped': 'Ficaram fora da tabela {n} ofertas guardadas.',
   'net.openFromJob': 'Ver quanto sobra',
 
-  'changelog.v0310.title': 'Salário líquido e comparador',
-  'changelog.v0310.summary':
-    'Veja quanto sobra de verdade de uma oferta: descontos, saúde, imposto de renda e deslocamento já tirados, e as guardadas lado a lado.',
-  'changelog.v0310.note':
-    'A conta usa os valores de 2026: a BPC, a escala do IRPF, as taxas do BPS e a tarifa do ônibus STM, cada um com sua fonte. Tudo é calculado no seu navegador e nada é guardado.',
-  'changelog.v0310.check':
-    'Abra uma oferta com salário, toque em «Ver quanto sobra» e compare duas guardadas na aba Comparador.',
   'changelog.title': 'Novidades do JobIt',
   'changelog.lead': 'O que mudou em cada versão e onde testar.',
-  'changelog.where': 'Onde testar',
-  'changelog.try': 'Testar',
   'changelog.new': 'Novo',
   'changelog.unseen': 'Tem novidades',
+  'changelog.where': 'Onde testar',
+  'changelog.try': 'Testar',
   'changelog.agent.title': 'Leve para o seu agente',
   'changelog.agent.lead':
     'A mesma busca do JobIt dentro do Claude, Cursor ou VS Code: por MCP e sem conta.',
-
-  'changelog.v0300.title': 'Seus dados, interruptor por interruptor',
-  'changelog.v0300.summary':
-    'Configurações → Privacidade mostra tudo o que é opcional e sai do seu navegador, com um interruptor por categoria e o que você perde ao desligar. E um modo ZDR que desliga e bloqueia tudo, oferecido também na chegada.',
-  'changelog.v0300.note':
-    'A decisão vive em um único módulo e todos os envios consultam antes: estatísticas, sincronização, fontes próprias e o perfil na consulta. Um envio desligado não chega a fazer o pedido.',
-  'changelog.v0300.check':
-    'Abra Privacidade, ative o modo ZDR e veja como ficam os interruptores.',
-
-  'changelog.v0291.title': 'A aba diz JobIt',
-  'changelog.v0291.summary':
-    'Com o app aberto, a aba do navegador não carrega mais o título longo: diz JobIt. As páginas que se compartilham e se indexam seguem com o título descritivo.',
-  'changelog.v0291.note':
-    'O título longo fica nas páginas que serve a API, que são as que lê um buscador; o casco do app é só para quem já está dentro.',
-  'changelog.v0291.check': 'Olhe a aba do navegador: diz JobIt e cabe inteira.',
-
-  'changelog.v0290.title': 'O changelog, aqui dentro',
-  'changelog.v0290.summary':
-    'Cada versão do JobIt fica registrada com o que traz e onde testar. O que chegou depois da sua última visita aparece marcado, e daqui você também conecta um agente.',
-  'changelog.v0290.note':
-    'As entradas são dados tipados: o check do repositório exige que a versão do package.json tenha a sua e que cada destino exista.',
-  'changelog.v0290.check':
-    'Você está aqui. No desenvolvimento, escolha uma versão anterior e toque em «Testar».',
-
-  'changelog.v0270.title': 'JobIt no iPhone',
-  'changelog.v0270.summary':
-    'Instalado como app web respeita a ilha e a borda do iPhone. O onboarding monta o perfil e oferece o teste, as redes carregam com o seu usuário e o servidor MCP é adicionado em um clique.',
-  'changelog.v0270.note':
-    'Os HTML levam viewport-fit=cover e a barra e o conteúdo respeitam a safe area; o onboarding e a importação do CV passaram para o dicionário.',
-  'changelog.v0270.check':
-    'Abra Configurações → Agentes e teste «Adicionar ao Cursor» ou copie a URL do servidor.',
-
-  'changelog.v0280.title': 'Cada oferta sabe onde fica',
-  'changelog.v0280.summary':
-    'A localização das ofertas é resolvida com Google Places ou Serper, por empresa ou por endereço: a zona vem do anúncio e não do texto livre.',
-  'changelog.v0280.note':
-    'A chave fica no servidor e o worker guarda o que resolveu para não repetir consultas.',
-  'changelog.v0280.check':
-    'Filtre Ofertas por zona e veja como elas se ordenam.',
-
-  'changelog.v0240.title': 'Descrição legível e o encaixe à vista',
-  'changelog.v0240.summary':
-    'A página da oferta e o modal mostram a descrição com formatação e somam «Onde você encaixa», comparando a oferta com o seu perfil sem sair da página.',
-  'changelog.v0240.note':
-    'A ilha do encaixe é montada com o manifest do Vite; sem ele a página sai igual, sem a ilha.',
-  'changelog.v0240.check':
-    'Abra uma oferta com o perfil preenchido e veja o bloco do encaixe.',
-
-  'changelog.v0230.title': 'Onde se trabalha, quanto dura e quais leis valem',
-  'changelog.v0230.summary':
-    'Endereço e horário saem do texto da oferta, o lugar linka para o OpenStreetMap, o cargo mostra sua duração e as leis citadas levam ao texto no IMPO.',
-  'changelog.v0230.note':
-    'Leis sem ano ficam sem link: o endereço do IMPO precisa do ano.',
-  'changelog.v0230.check':
-    'Abra uma oferta com endereço e veja o bloco «Onde se trabalha».',
-
-  'changelog.v0220.title': 'A página da oferta se lê como página',
-  'changelog.v0220.summary':
-    'Cabeçalho com empresa, lugar e data; os chips do mural; salário e encerramento em destaque; os requisitos na própria caixa e o botão de se candidatar fixo embaixo.',
-  'changelog.v0220.note':
-    'A capa também ficou mais leve na auditoria do PageSpeed.',
-  'changelog.v0220.check': 'Abra qualquer oferta desde Ofertas.',
+  'apiSource.title': 'Fontes por API',
+  'apiSource.hint':
+    'Com a chave de uma fonte, as ofertas dela entram no seu quadro como as demais. A chave fica neste navegador: não viaja pela conta e não é guardada no servidor.',
+  'apiSource.getKey': 'Obter chave',
+  'apiSource.enable': 'Usar {name}',
+  'apiSource.keyLabel': 'Chave de {name}',
+  'apiSource.keyPlaceholder': 'Cole sua chave',
+  'apiSource.loading': 'Lendo…',
+  'apiSource.count': '{n} ofertas',
+  'apiSource.private':
+    'A chave só sai deste navegador em direção ao repasse do JobIt, que não a guarda nem registra a consulta.',
+  'apiSource.error.sinClave': 'Falta a chave',
+  'apiSource.error.claveInvalida': 'A chave não serve ou venceu',
+  'apiSource.error.sinCupo': 'A fonte não tem saldo',
+  'apiSource.error.sinRespuesta': 'Não respondeu',
+  'apiSource.error.sinOfertas': 'Não devolveu ofertas',
+  'apiSource.error.formatoRaro': 'A resposta não foi entendida',
 }

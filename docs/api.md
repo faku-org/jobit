@@ -96,6 +96,29 @@ y edición de empresas y ofertas, `/api/admin/usage` con el uso agregado y
 | `POST /api/stats`       | Resumen anónimo de uso.             |
 | `POST /api/events`      | Lote de hasta 20 eventos anónimos.  |
 
+### Fuentes por API
+
+| Ruta                     | Descripción                                                             |
+| ------------------------ | ----------------------------------------------------------------------- |
+| `POST /api/fuentes/treg` | Reenvía una búsqueda de treg.to con la clave de la persona (ver abajo). |
+
+Es un reenvío, no una integración: el navegador no puede hablar con el gateway
+porque no abre CORS. El cuerpo es `{ "country": "UY", "limit": 50 }` (el país
+es fijo) y la clave va en el encabezado `X-Treg-Token`. La API la reenvía a
+`treg.companies.jobs.search` con su propio tope de costo y devuelve el JSON
+del gateway tal cual.
+
+- No guarda nada: ni la clave, ni la consulta, ni la respuesta. No hay escritura
+  a disco.
+- No registra nada: no hay `console.log` de la clave ni del cuerpo. Los fallos
+  vuelven como un código (`sin_clave`, `clave_invalida`, `sin_cupo`,
+  `sin_respuesta`, `consulta_invalida`, `consulta_muy_grande`).
+- No es un proxy abierto: solo existe esa búsqueda, con el país fijo.
+- Presupuesto propio: 6 consultas por minuto por dirección.
+- Cuerpo de hasta 2 KB y respuesta de hasta 1,5 MB; corte a los 12 segundos.
+
+Ver [`integraciones.md`](integraciones.md).
+
 ### Test de autoconocimiento
 
 | Ruta                         | Descripción                                                                |
@@ -118,6 +141,7 @@ Por dirección y en memoria (`api/src/limit.ts`):
 | Escrituras               | 1 hora     | 20     |
 | Eventos                  | 1 hora     | 60     |
 | Auth (login, alta, TOTP) | 15 minutos | 10     |
+| Fuentes por API (treg)   | 1 minuto   | 6      |
 
 ## Test
 
