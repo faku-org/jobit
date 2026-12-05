@@ -31,6 +31,7 @@ export const pt: Partial<Messages> = {
   'settings.profile.account': 'Conta',
   'settings.profile.agents': 'Agentes',
   'settings.profile.privacy': 'Privacidade',
+  'settings.profile.devices': 'Dispositivos',
   'settings.privacyNote':
     'Nada do que você escreve aqui sai do seu navegador, a menos que ative a sincronização da conta.',
 
@@ -45,13 +46,13 @@ export const pt: Partial<Messages> = {
   'settings.privacy.stats.sends': 'Vai em lote e com o dia, nunca a hora.',
   'settings.privacy.stats.loses':
     'Se desligar, o JobIt deixa de saber quais cargos são buscados e quais nunca aparecem: nem o resumo nem os eventos saem.',
-  'settings.privacy.sync.label': 'Sincronizar com a sua conta',
+  'settings.privacy.sync.label': 'Sincronizar entre navegadores e dispositivos',
   'settings.privacy.sync.hint':
-    'Leva vagas salvas, candidaturas, preferências, fontes e perfil de um navegador para o outro. O servidor guarda um JSON opaco que não interpreta.',
+    'Leva salvas, candidaturas, preferências, fontes e perfil: pela sua conta (o servidor guarda um JSON opaco) ou entre dispositivos vinculados com um QR (o servidor só guarda um bloco criptografado que não consegue ler).',
   'settings.privacy.sync.sends':
-    'Enquanto estiver ligado, este navegador lê e escreve na sua conta.',
+    'Enquanto estiver ligado, este navegador lê e escreve na sua conta e nos dispositivos vinculados.',
   'settings.privacy.sync.loses':
-    'Se desligar, este navegador não lê nem escreve nada na sua conta. O que já está guardado lá se apaga em Conta e sincronização.',
+    'Se você desligar, este navegador não lê nem escreve nada, nem na conta nem nos dispositivos vinculados, e não dá para vincular outros. O que já está guardado lá é apagado em Conta e sincronização ou em Dispositivos.',
   'settings.privacy.feeds.label': 'Ler as suas fontes próprias',
   'settings.privacy.feeds.hint':
     'As fontes que você adicionou são pedidas pelo navegador direto ao servidor delas: esse servidor vê que alguém da sua conexão as pediu.',
@@ -227,6 +228,11 @@ export const pt: Partial<Messages> = {
     'Você já fez o teste de autoconhecimento. Os resultados já ordenam suas recomendações.',
   'onboarding.test.now': 'Fazer agora',
   'onboarding.test.later': 'Mais tarde',
+  'onboarding.devices.title': 'Traga seus dados de outro dispositivo',
+  'onboarding.devices.hint':
+    'Opcional. Se você já usa o JobIt em outro aparelho, vincule os dois com um QR ou um código. Sem conta e sem e-mail.',
+  'onboarding.devices.later':
+    'Você pode pular: fica em Configurações → Dispositivos para quando quiser.',
   'onboarding.summary.title': 'Assim vai ficar sua lista',
   'onboarding.summary.hint':
     'Confira se é o que você queria. Dá para mudar quando quiser em Preferências.',
@@ -501,6 +507,53 @@ export const pt: Partial<Messages> = {
   'changelog.title': 'Novidades do JobIt',
   'changelog.lead': 'O que mudou em cada versão e onde testar.',
   'changelog.new': 'Novo',
+  'deviceSync.hint':
+    'Leve seus dados do computador para o celular com um QR ou um código. Sem conta e sem e-mail.',
+  'deviceSync.blockedOff':
+    'A sincronização está desligada em Privacidade: este navegador não envia nem baixa nada.',
+  'deviceSync.blockedZdr':
+    'O modo ZDR mantém a sincronização desligada e bloqueada. Desligue-o em Privacidade para vincular dispositivos.',
+  'deviceSync.blocked':
+    'A privacidade deste navegador não permite sincronizar agora.',
+  'deviceSync.linked.title': 'Este navegador está vinculado',
+  'deviceSync.linked.body':
+    'O que você salva, descarta e se candidata viaja criptografado entre seus dispositivos. A chave fica só neles: o servidor guarda um bloco que não consegue ler.',
+  'deviceSync.linked.dormant':
+    'Vinculado, em pausa: a privacidade não permite enviar nada agora. Volta sozinho quando você permitir de novo.',
+  'deviceSync.show.title': 'Meus dados estão neste aparelho',
+  'deviceSync.show.hint':
+    'Mostre um código e um QR; no outro dispositivo, escaneie o QR ou digite o código.',
+  'deviceSync.show.action': 'Mostrar código e QR',
+  'deviceSync.show.another': 'Vincular outro dispositivo',
+  'deviceSync.code.label': 'Código',
+  'deviceSync.code.expires': 'Expira em {time}',
+  'deviceSync.code.qrLabel': 'QR para vincular outro dispositivo',
+  'deviceSync.code.warning':
+    'Vale uma só vez e expira em 5 minutos. Mostre com o outro dispositivo na mão: quem vir pode usá-lo.',
+  'deviceSync.code.cancel': 'Cancelar',
+  'deviceSync.enter.title': 'Quero trazer os dados de outro dispositivo',
+  'deviceSync.enter.hint':
+    'Escaneie o QR com a câmera do celular ou digite o código de 8 caracteres.',
+  'deviceSync.enter.label': 'Código de vinculação',
+  'deviceSync.enter.action': 'Vincular',
+  'deviceSync.unlink.action': 'Desvincular este navegador',
+  'deviceSync.unlink.hint':
+    'Apaga a chave deste navegador e a cópia criptografada do servidor. Seus dados aqui não são tocados.',
+  'deviceSync.unlink.hintBlocked':
+    'Com a sincronização desligada, só a chave deste navegador é apagada. A cópia criptografada do servidor não é tocada: sem a chave não dá para ler e expira sozinha após 90 dias sem uso.',
+  'deviceSync.notice.joined':
+    'Pronto: este navegador foi vinculado e está trazendo seus dados.',
+  'deviceSync.notice.claimed':
+    'Pronto: outro dispositivo foi vinculado e já compartilha seus dados.',
+  'deviceSync.notice.expired': 'O código expirou. Gere outro para vincular.',
+  'deviceSync.error.format':
+    'O código tem 8 letras e números, por exemplo ABCD-EFGH.',
+  'deviceSync.error.claim':
+    'O código não existe, expirou ou já foi usado. Confira ou gere outro.',
+  'deviceSync.error.network': 'Não foi possível conectar. Tente de novo.',
+  'deviceSync.error.unreadable':
+    'O que está no servidor não pôde ser descriptografado com a chave deste navegador. Nada foi aplicado.',
+
   'changelog.unseen': 'Tem novidades',
   'changelog.where': 'Onde testar',
   'changelog.try': 'Testar',
@@ -537,6 +590,7 @@ export const pt: Partial<Messages> = {
   'apiSource.error.sinRespuesta': 'Não respondeu',
   'apiSource.error.sinOfertas': 'Não devolveu ofertas',
   'apiSource.error.formatoRaro': 'A resposta não foi entendida',
+
   'tabs.tracking': 'Acompanhamento',
 
   'tabs.chips.all': 'Todas',
@@ -859,31 +913,7 @@ export const pt: Partial<Messages> = {
   'reason.skill.manual': 'Pede {skill}, que você adicionou ao seu perfil',
 
   'reason.skillMissing': 'Pede {skill} e você não o tem cadastrado',
-  'ai.providerFallback': 'um provedor de IA',
-  'ai.thirdPartyFallback': 'um terceiro',
-  'ai.faq.title': 'Pergunte para {company}',
-  'ai.faq.intro':
-    'Um assistente responde com o que {company} publicou, sem inventar. Sua pergunta vai para {who} para gerar a resposta. Não fica guardada nem entra nos seus dados.',
-  'ai.faq.accept': 'Entendo que {provider} processa minha pergunta.',
-  'ai.faq.placeholder': 'O que você quer saber da vaga?',
-  'ai.faq.send': 'Perguntar',
-  'ai.faq.sources': 'Vem de: {sources}',
-  'ai.faq.credit':
-    'Resposta automática de {who}. Pode errar: na dúvida, confirme com a empresa.',
-  'ai.faq.failed': 'Não foi possível responder.',
-  'ai.draft.description': 'Redigir descrição',
-  'ai.draft.requirements': 'Sugerir requisitos',
-  'ai.draft.intro':
-    'Ao pedir um rascunho, a vaga e os dados que você preencheu vão para {who}. Você revisa antes de usar.',
-  'ai.draft.inactive':
-    'As ferramentas de IA fazem parte do plano de IA da empresa, que hoje não está vigente.',
-  'ai.draft.needTitle': 'Escreva o cargo primeiro.',
-  'ai.draft.empty': 'Não há anúncios parecidos com requisitos para sugerir.',
-  'ai.draft.truncated':
-    'O texto foi cortado por tamanho: revise antes de usar.',
-  'ai.draft.sources': 'Vem de: {sources}',
-  'ai.draft.use': 'Usar este texto',
-  'ai.draft.discard': 'Descartar',
+
   'offer.close': 'Fechar',
 
   'offer.description': 'Descrição',
@@ -1536,6 +1566,31 @@ export const pt: Partial<Messages> = {
 
   'svc.form.cancel': 'Cancelar',
 
+  'ai.providerFallback': 'um provedor de IA',
+  'ai.thirdPartyFallback': 'um terceiro',
+  'ai.faq.title': 'Pergunte para {company}',
+  'ai.faq.intro':
+    'Um assistente responde com o que {company} publicou, sem inventar. Sua pergunta vai para {who} para gerar a resposta. Não fica guardada nem entra nos seus dados.',
+  'ai.faq.accept': 'Entendo que {provider} processa minha pergunta.',
+  'ai.faq.placeholder': 'O que você quer saber da vaga?',
+  'ai.faq.send': 'Perguntar',
+  'ai.faq.sources': 'Vem de: {sources}',
+  'ai.faq.credit':
+    'Resposta automática de {who}. Pode errar: na dúvida, confirme com a empresa.',
+  'ai.faq.failed': 'Não foi possível responder.',
+  'ai.draft.description': 'Redigir descrição',
+  'ai.draft.requirements': 'Sugerir requisitos',
+  'ai.draft.intro':
+    'Ao pedir um rascunho, a vaga e os dados que você preencheu vão para {who}. Você revisa antes de usar.',
+  'ai.draft.inactive':
+    'As ferramentas de IA fazem parte do plano de IA da empresa, que hoje não está vigente.',
+  'ai.draft.needTitle': 'Escreva o cargo primeiro.',
+  'ai.draft.empty': 'Não há anúncios parecidos com requisitos para sugerir.',
+  'ai.draft.truncated':
+    'O texto foi cortado por tamanho: revise antes de usar.',
+  'ai.draft.sources': 'Vem de: {sources}',
+  'ai.draft.use': 'Usar este texto',
+  'ai.draft.discard': 'Descartar',
   'page.back': 'Voltar às vagas',
 
   'help.title': 'Ajuda',

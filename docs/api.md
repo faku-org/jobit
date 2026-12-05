@@ -76,6 +76,14 @@ Servidas por la API y puestas delante de la app por nginx: `/empleo/<id>`,
 `GET`/`PATCH`/`DELETE /api/me`, `POST`/`DELETE /api/me/totp`,
 `GET`/`PUT`/`DELETE /api/me/sync`. El login es por handle; el email es opcional.
 
+### Sincronizar dispositivos (sin cuenta)
+
+`POST /api/link/pair`, `POST /api/link/claim`, `POST /api/link/cancel` y
+`GET`/`PUT`/`DELETE /api/link/blob` (con la cabecera `x-link-token`). No piden
+sesión: el servidor guarda `sha256` de lo que autoriza y blobs que llegan
+cifrados del navegador. Cada ruta tiene su balde por dirección (`lp`, `lc`,
+`lw`). El protocolo está en [`sync-dispositivos.md`](sync-dispositivos.md).
+
 ### Panel de empresa
 
 `/api/empresas/...`. Ver [`company-panel.md`](company-panel.md) para el flujo

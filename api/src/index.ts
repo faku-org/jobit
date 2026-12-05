@@ -23,6 +23,7 @@ import {
 import { marketCsv, marketSheets } from './export.ts'
 import { categoryFacets, departmentFacets, filterJobs } from './filter.ts'
 import { type Limit, clientKey, take } from './limit.ts'
+import { link } from './link.ts'
 import { type MarketReport, buildMarketReport } from './market.ts'
 import { marketHistory } from './market-history.ts'
 import {
@@ -100,6 +101,15 @@ const EVENTS_LIMIT: Limit = { windowMs: HOUR, max: 60 }
  * igual que el login del panel.
  */
 const AUTH_LIMIT: Limit = { windowMs: 15 * MINUTE, max: 10 }
+/**
+ * Sincronizar dispositivos sin cuenta. Un código de 8 caracteres solo aguanta si
+ * adivinarlo es lento: reclamar tiene su propio balde, chico y por dirección, y
+ * crear códigos otro, para que la PC y el celular en el mismo wifi no se pisen.
+ * Escribir el blob cuesta una fila y se limita aparte de las lecturas.
+ */
+const PAIR_LIMIT: Limit = { windowMs: HOUR, max: 10 }
+const CLAIM_LIMIT: Limit = { windowMs: 15 * MINUTE, max: 10 }
+const LINK_WRITE_LIMIT: Limit = { windowMs: HOUR, max: 120 }
 /**
  * Cada lectura de un sitio enlazado sale del servidor hacia afuera (`link-reader.ts`),
  * así que tiene su propio balde: no se comparte con las escrituras ni se agota
@@ -358,17 +368,23 @@ export const app = new Elysia()
         ? (['e', EVENTS_LIMIT] as const)
         : path === '/api/link-read'
           ? (['l', LINK_READ_LIMIT] as const)
-          : path === '/api/fuentes/treg'
-            ? (['f', FUENTES_LIMIT] as const)
-            : isAuth
-              ? (['a', AUTH_LIMIT] as const)
-              : crawler
-                ? (['c', CRAWLER_LIMIT] as const)
-                : request.method === 'POST' &&
-                    !path.startsWith('/api/admin') &&
-                    !path.startsWith('/api/empresas')
-                  ? (['w', WRITE_LIMIT] as const)
-                  : (['r', READ_LIMIT] as const)
+          : path === '/api/link/pair'
+            ? (['lp', PAIR_LIMIT] as const)
+            : path === '/api/link/claim'
+              ? (['lc', CLAIM_LIMIT] as const)
+              : path === '/api/link/blob' && request.method !== 'GET'
+                ? (['lw', LINK_WRITE_LIMIT] as const)
+                : path === '/api/fuentes/treg'
+                  ? (['f', FUENTES_LIMIT] as const)
+                  : isAuth
+                    ? (['a', AUTH_LIMIT] as const)
+                    : crawler
+                      ? (['c', CRAWLER_LIMIT] as const)
+                      : request.method === 'POST' &&
+                          !path.startsWith('/api/admin') &&
+                          !path.startsWith('/api/empresas')
+                        ? (['w', WRITE_LIMIT] as const)
+                        : (['r', READ_LIMIT] as const)
 
     const allowance = take(`${bucket}:${key}`, limit)
     if (allowance.ok) return
@@ -384,6 +400,7 @@ export const app = new Elysia()
   .use(site)
   .use(admin)
   .use(account)
+  .use(link)
   .use(publish)
   .use(ratings)
   .use(catalog)
