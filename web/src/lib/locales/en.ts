@@ -382,6 +382,80 @@ export const en: Partial<Messages> = {
     'Search your degree: high school, UTU, bachelor degree…',
   'cv.coursesPlaceholder': 'Search: English, Excel, licence, first aid…',
   'cv.noExperience': 'No experience',
+  /* Take-home pay: from an offer's nominal salary to what is left each month. */
+  'net.title': 'Take-home pay',
+  'net.lead':
+    'From the salary an offer publishes to what you keep each month, with contributions and the commute taken off.',
+  'net.privacy':
+    'What you type here is not stored and never leaves your browser: the maths runs as you type and goes away when you close the page.',
+  'net.areas': 'Take-home pay sections',
+  'net.area.calc': 'Calculator',
+  'net.area.compare': 'Comparison',
+  'net.form.title': 'Your details',
+  'net.nominal': 'Nominal salary',
+  'net.nominalHint': 'The monthly amount before deductions, in pesos.',
+  'net.children': 'Dependent children',
+  'net.childrenHint': 'Under 18 in your care. Each one lowers income tax.',
+  'net.spouse': 'Spouse or partner',
+  'net.spouseHint':
+    'With a partner the health contribution goes up, unless you already have medical cover on your own.',
+  'net.yes': 'Yes',
+  'net.no': 'No',
+  'net.commute': 'How you get there',
+  'net.commuteHint':
+    'The bus fare and the petrol do not come out of your salary, but they do come out of your pocket.',
+  'net.mode.none': 'No commute',
+  'net.mode.bus': 'Bus (STM)',
+  'net.mode.car': 'Car',
+  'net.trips': 'Trips per day',
+  'net.tripsHint': 'There and back is two.',
+  'net.days': 'Days per month',
+  'net.daysHint': 'The days you go to work.',
+  'net.km': 'Kilometres per day',
+  'net.kmHint': 'There and back together.',
+  'net.consumption': 'Consumption (L/100 km)',
+  'net.consumptionHint':
+    'Your car consumption. If you do not know it, 8 is a common figure.',
+  'net.result.title': 'What you keep',
+  'net.row.nominal': 'Nominal',
+  'net.row.bps': 'BPS contributions',
+  'net.row.frl': 'Retraining fund',
+  'net.row.fonasa': 'Health cover ({rate})',
+  'net.row.irpf': 'Income tax',
+  'net.row.contributions': 'Contributions',
+  'net.row.net': 'Take-home',
+  'net.row.commute': 'Commute',
+  'net.row.left': 'Left each month',
+  'net.estimate':
+    'This is an estimate with {year} values: it is not an official payroll and does not replace the one your employer gives you.',
+  'net.notCovered':
+    'It assumes a full month with the situation you picked. It leaves out the thirteenth-month bonus, holiday pay, overtime and other items.',
+  'net.sources': 'What it is based on',
+  'net.source.bpc': 'IMPO: 2026 BPC decree',
+  'net.source.bps': 'BPS: current values',
+  'net.source.irpf': 'BPS: 2026 income tax scale',
+  'net.source.dgi': 'DGI: income tax for employees',
+  'net.source.bus': 'Montevideo City Hall: STM fares',
+  'net.source.fuel': 'MIEM: petrol price',
+  'net.compare.lead':
+    'Up to {n} saved offers that publish a salary in pesos, with the same situation and commute you chose in the calculator.',
+  'net.compare.empty':
+    'Nothing to compare yet. Save some offers from the list and come back: they line up here.',
+  'net.compare.loading': 'Fetching your saved offers…',
+  'net.compare.missing':
+    'None of your saved offers publishes a salary in pesos.',
+  'net.compare.caption': 'Take-home pay of the saved offers',
+  'net.compare.offer': 'Offer',
+  'net.compare.skipped': 'Left out of the table: {n} saved offers.',
+  'net.openFromJob': 'See what you keep',
+
+  'changelog.v0310.title': 'Take-home pay and comparison',
+  'changelog.v0310.summary':
+    'See what an offer really leaves you: contributions, health cover, income tax and the commute taken off, and your saved offers side by side.',
+  'changelog.v0310.note':
+    'The maths uses 2026 values: the BPC, the income tax scale, BPS rates and the STM bus fare, each with its source. Everything runs in your browser and nothing is stored.',
+  'changelog.v0310.check':
+    'Open an offer with a salary, tap “See what you keep” and compare two saved offers in the Comparison tab.',
   'changelog.title': 'JobIt news',
   'changelog.lead': 'What changed in each version and where to try it.',
   'changelog.where': 'Where to try it',

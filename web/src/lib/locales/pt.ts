@@ -379,6 +379,79 @@ export const pt: Partial<Messages> = {
   'cv.coursesPlaceholder':
     'Busque: inglês, Excel, habilitação, primeiros socorros…',
   'cv.noExperience': 'Sem experiência',
+  /* Salário líquido: do nominal de uma oferta ao que sobra por mês. */
+  'net.title': 'Salário líquido',
+  'net.lead':
+    'Do salário que a oferta publica ao que sobra cada mês, com os descontos e o deslocamento já tirados.',
+  'net.privacy':
+    'O que você escreve aqui não é guardado e não sai do seu navegador: a conta é feita enquanto você digita e vai embora ao fechar a página.',
+  'net.areas': 'Seções do salário líquido',
+  'net.area.calc': 'Calculadora',
+  'net.area.compare': 'Comparador',
+  'net.form.title': 'Seus dados',
+  'net.nominal': 'Salário nominal',
+  'net.nominalHint': 'O valor mensal antes dos descontos, em pesos.',
+  'net.children': 'Filhos a cargo',
+  'net.childrenHint':
+    'Menores de 18 a cargo. Cada um desconta imposto de renda.',
+  'net.spouse': 'Cônjuge ou companheiro',
+  'net.spouseHint':
+    'Com companheiro o desconto de saúde sobe, a não ser que você já tenha cobertura médica por conta própria.',
+  'net.yes': 'Sim',
+  'net.no': 'Não',
+  'net.commute': 'Como você vai',
+  'net.commuteHint':
+    'A passagem e a gasolina não saem do salário, mas saem do bolso.',
+  'net.mode.none': 'Sem deslocamento',
+  'net.mode.bus': 'Ônibus (STM)',
+  'net.mode.car': 'Carro',
+  'net.trips': 'Viagens por dia',
+  'net.tripsHint': 'Ida e volta são duas.',
+  'net.days': 'Dias por mês',
+  'net.daysHint': 'Os dias em que você vai trabalhar.',
+  'net.km': 'Quilômetros por dia',
+  'net.kmHint': 'Ida e volta juntos.',
+  'net.consumption': 'Consumo (L/100 km)',
+  'net.consumptionHint': 'O do carro. Se não souber, 8 é um número comum.',
+  'net.result.title': 'O que sobra',
+  'net.row.nominal': 'Nominal',
+  'net.row.bps': 'Contribuições BPS',
+  'net.row.frl': 'Fundo de requalificação',
+  'net.row.fonasa': 'Saúde ({rate})',
+  'net.row.irpf': 'Imposto de renda',
+  'net.row.contributions': 'Descontos',
+  'net.row.net': 'Líquido',
+  'net.row.commute': 'Deslocamento',
+  'net.row.left': 'Sobra por mês',
+  'net.estimate':
+    'É uma estimativa com os valores de {year}: não é uma folha de pagamento oficial nem substitui a que a empresa te dá.',
+  'net.notCovered':
+    'Supõe um mês completo com a situação que você escolheu. Não inclui décimo terceiro, férias, horas extras nem outras parcelas.',
+  'net.sources': 'Com o que se calcula',
+  'net.source.bpc': 'IMPO: decreto da BPC 2026',
+  'net.source.bps': 'BPS: valores vigentes',
+  'net.source.irpf': 'BPS: escala do IRPF 2026',
+  'net.source.dgi': 'DGI: IRPF para trabalhadores dependentes',
+  'net.source.bus': 'Prefeitura de Montevidéu: tarifas STM',
+  'net.source.fuel': 'MIEM: preço da gasolina',
+  'net.compare.lead':
+    'Até {n} ofertas guardadas que publiquem salário em pesos, com a mesma situação e o mesmo deslocamento que você escolheu na calculadora.',
+  'net.compare.empty':
+    'Ainda não há nada para comparar. Guarde ofertas na lista e volte: elas aparecem lado a lado aqui.',
+  'net.compare.loading': 'Trazendo suas ofertas guardadas…',
+  'net.compare.missing': 'Nenhuma das suas guardadas publica salário em pesos.',
+  'net.compare.caption': 'Salário líquido das ofertas guardadas',
+  'net.compare.offer': 'Oferta',
+  'net.compare.skipped': 'Ficaram fora da tabela {n} ofertas guardadas.',
+  'net.openFromJob': 'Ver quanto sobra',
+
+  'changelog.v0310.title': 'Salário líquido e comparador',
+  'changelog.v0310.summary':
+    'Veja quanto sobra de verdade de uma oferta: descontos, saúde, imposto de renda e deslocamento já tirados, e as guardadas lado a lado.',
+  'changelog.v0310.note':
+    'A conta usa os valores de 2026: a BPC, a escala do IRPF, as taxas do BPS e a tarifa do ônibus STM, cada um com sua fonte. Tudo é calculado no seu navegador e nada é guardado.',
+  'changelog.v0310.check':
+    'Abra uma oferta com salário, toque em «Ver quanto sobra» e compare duas guardadas na aba Comparador.',
   'changelog.title': 'Novidades do JobIt',
   'changelog.lead': 'O que mudou em cada versão e onde testar.',
   'changelog.where': 'Onde testar',
