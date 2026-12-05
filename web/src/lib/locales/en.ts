@@ -120,194 +120,6 @@ export const en: Partial<Messages> = {
   'map.zoomIn': 'Zoom in',
   'map.zoomOut': 'Zoom out',
 
-  /* Board: tabs, filters, cards, empty and error states, hints. */
-  'tabs.label': 'Board lists',
-  'tabs.all': 'Offers',
-  'tabs.services': 'Services',
-  'tabs.saved': 'Saved',
-  'tabs.market': 'Market',
-  'tabs.savedGroup': 'Saved and follow-up',
-  'tabs.tracking': 'Follow-up',
-  'tabs.chips.all': 'All',
-
-  'filters.category': 'Industry',
-  'filters.categoryAll': 'All industries',
-  'filters.department': 'Department',
-  'filters.departmentAll': 'The whole country',
-  'filters.company': 'Company',
-  'filters.companyAll': 'All companies',
-  'filters.jobType': 'Schedule',
-  'filters.jobTypeAll': 'Any schedule',
-  'filters.level': 'Level',
-  'filters.levelAll': 'Any level',
-  'filters.mode': 'Work mode',
-  'filters.modeAll': 'Any work mode',
-  'filters.days': 'Posted',
-  'filters.daysAll': 'Any date',
-  'filters.days3': 'Last 3 days',
-  'filters.days7': 'Last 7 days',
-  'filters.days14': 'Last 14 days',
-  'filters.days30': 'Last 30 days',
-  'filters.state': 'Public sector',
-  'filters.similar': 'Only similar',
-  'filters.noExperience': 'No experience',
-  'filters.myCompanies': 'From my experience',
-  'filters.reviewDiscarded': 'See the ones you discarded ({n})',
-  'filters.backToOffers': 'Back to offers',
-  'filters.clear': 'Clear filters',
-  'filters.removeToken': 'Remove {label}',
-
-  'search.label': 'Search offers',
-  'search.placeholder':
-    'Search by title, company, city or a word from the description',
-  'search.clear': 'Clear search',
-  'search.shortcuts': 'Search shortcuts',
-  'search.helpLead':
-    'Type them in the search box; plain text keeps searching as always. You can mix several, for example',
-  'search.close': 'Close',
-  'search.short.mention': 'Offers from that company.',
-  'search.short.title': 'Only the job title.',
-  'search.short.location': 'City or department.',
-  'search.short.category': 'The industry.',
-  'search.short.level': 'Junior, semi or senior.',
-  'search.short.mode': 'On-site, remote or hybrid.',
-  'search.short.jobType': 'Full time, part time or internship.',
-  'search.short.salary': 'From that salary up.',
-  'search.short.noExperience': 'That ask for no experience.',
-  'search.short.days': 'Posted in the last N days.',
-
-  'board.count.showing': 'showing {n}',
-  'board.count.discarded': '{n} discarded',
-  'board.count.match': 'sorted for you',
-  'board.count.closing': 'closing soonest first',
-  'board.hint.state':
-    'Public calls from Uruguay Concursa, ordered by the one that closes first.',
-  'board.hint.tracking':
-    'The ones you already sent, with each status. Tap one to see the offer.',
-  'board.hint.saved':
-    'The ones you marked to think about. They move to Follow-up by themselves when you apply.',
-  'board.discarded.one': 'You are looking at the offer you discarded.',
-  'board.discarded.other': 'You are looking at the {n} offers you discarded.',
-  'board.discarded.hint':
-    'Tap the undo icon on any of them to bring it back to the list.',
-  'board.discarded.back': 'Back',
-  'board.feed': 'From your sources',
-  'board.more': 'See more offers',
-  'board.prep.title': 'Get ready for your {label} interview',
-  'board.prep.link': 'See the full {label} guide',
-  'board.resources.title': 'Resources to practise {label}',
-  'board.resources.link': 'See the {label} resources page',
-
-  'states.loading': 'Loading offers',
-  'states.empty.saved.title': "You haven't saved any offer yet",
-  'states.empty.saved.hint':
-    'Use the bookmark on each offer to build your list.',
-  'states.empty.state.title': 'No public-sector calls match these filters',
-  'states.empty.state.hidden':
-    'It may be the industries or areas you hid in Preferences.',
-  'states.empty.state.hint':
-    'Uruguay Concursa posts in batches: try without filters or come back in a few days.',
-  'states.empty.similar.title': 'No offer matches your preferences',
-  'states.empty.similar.hint':
-    'Adjust your preferences in the header or turn off “Only similar”.',
-  'states.empty.title': 'No offers match these filters',
-  'states.empty.hidden.one':
-    'Careful: you have 1 hidden industry or area in Preferences.',
-  'states.empty.hidden.other':
-    'Careful: you have {n} hidden industries or areas in Preferences.',
-  'states.empty.hint': 'Try widening the search or removing filters.',
-  'states.error.title': "Couldn't load the offers",
-  'states.error.unknown': 'Unknown error',
-
-  'card.match': 'For you',
-  'card.save': 'Save offer',
-  'card.unsave': 'Remove from saved',
-  'card.dismiss': 'Discard offer',
-  'card.restore': 'Restore offer',
-  'card.describe': 'See description and tips',
-  'card.worked': 'You worked here',
-  'card.tracking': 'In follow-up',
-  'card.compose': 'Write a message',
-  'card.apply': 'Apply',
-  'card.viewPost': 'See the post',
-  'card.asked': 'Did you end up applying?',
-  'card.askedYes': 'Yes, keep following',
-  'card.askedNo': 'Not yet',
-  'card.chip.filter': 'See offers like this',
-  'card.chip.prefer': 'Prioritize this tag',
-  'card.chip.unprefer': 'Remove from priorities',
-  'card.education.meets': 'You meet the education level asked for',
-  'card.education.missing':
-    'It asks for more education than you entered in your profile',
-  'card.noExperience': 'No experience',
-
-  'tracking.empty.title': "You're not following any application yet",
-  'tracking.empty.hint':
-    'When you hit “Apply” I ask whether you finally sent your CV, and the offer shows up here.',
-  'tracking.empty.savedStrong': 'Saved',
-  'tracking.empty.savedRest': ' are the ones you are thinking about;',
-  'tracking.empty.trackingStrong': 'Follow-up',
-  'tracking.empty.trackingRest':
-    ' are the ones you already sent, with each status. An offer moves from one list to the other by itself when you apply.',
-  'tracking.appliedOn': 'applied on {date}',
-  'tracking.gone':
-    'The post is no longer published. What we kept when you applied stays here.',
-  'tracking.open': 'See the full offer',
-  'tracking.apply': 'Open the post',
-  'tracking.remove': 'Remove from follow-up',
-  'tracking.notes': 'Notes and interviews',
-  'tracking.practice': 'Practise',
-  'tracking.confirm':
-    'Removing the application deletes its {n} notes and interviews, with no copy. Remove it?',
-  'confirm.yes': 'Yes, delete',
-  'confirm.cancel': 'Cancel',
-
-  'status.applied': 'Applied',
-  'status.interview': 'In progress',
-  'status.closed': 'Closed',
-
-  'share.open': 'Share…',
-  'share.link': 'Copy link',
-  'share.whatsapp': 'Send on WhatsApp',
-  'share.embed': 'Copy embed code',
-  'share.linkCopied': 'Link copied',
-  'share.embedCopied': 'Code copied',
-  'share.failed': "Couldn't copy",
-
-  'dates.today': 'today',
-  'dates.yesterday': 'yesterday',
-  'dates.daysAgo': '{n} days ago',
-  'dates.weekAgo': 'a week ago',
-  'dates.weeksAgo': '{n} weeks ago',
-  'dates.monthAgo': 'a month ago',
-  'dates.monthsAgo': '{n} months ago',
-  'dates.closed': 'closed',
-  'dates.closesToday': 'closes today',
-  'dates.closesTomorrow': 'closes tomorrow',
-  'dates.closesInDays': 'closes in {n} days',
-  'dates.closesOn': 'closes {date}',
-  'salary.range': '{symbol} {min} to {max}',
-  'dates.offers.one': '1 offer',
-  'dates.offers.other': '{n} offers',
-  'dates.years.one': '1 year',
-  'dates.years.other': '{n} years',
-
-  'reason.category': 'It is in {category}, your industry',
-  'reason.department': 'It is in {department}, your area',
-  'reason.mode': 'It is {mode}, as you prefer',
-  'reason.levelWanted': 'It is {level} level, the one you want',
-  'reason.jobType': 'It is the schedule you prefer',
-  'reason.noExperience': 'It asks for no previous experience',
-  'reason.experience': 'It asks for {asks} and you have {have}',
-  'reason.experienceNone': 'It asks for {asks} and you have none',
-  'reason.levelFit': 'It is {level} level, in line with your years',
-  'reason.levelFar': 'It is {level} level and sits far from your years',
-  'reason.education': 'It asks for {asks} and you have {yours}',
-  'reason.educationShort': 'It asks for {asks} and you entered {yours}',
-  'reason.skill.cv': 'It asks for {skill}, which is on your CV',
-  'reason.skill.manual': 'It asks for {skill}, which you added to your profile',
-  'reason.skillMissing': 'It asks for {skill} and you do not have it listed',
-
   /* Interfaz: el resto del CV, el perfil y el onboarding. */
   'selftest.time.measured': 'About {min} min (average of {n} people)',
   'selftest.time.estimated': 'About {min} min, approximate',
@@ -570,83 +382,415 @@ export const en: Partial<Messages> = {
     'Search your degree: high school, UTU, bachelor degree…',
   'cv.coursesPlaceholder': 'Search: English, Excel, licence, first aid…',
   'cv.noExperience': 'No experience',
+  /* Take-home pay: from an offer's nominal salary to what is left each month. */
+  'net.title': 'Take-home pay',
+  'net.lead':
+    'From the salary an offer publishes to what you keep each month, with contributions and the commute taken off.',
+  'net.privacy':
+    'What you type here is not stored and never leaves your browser: the maths runs as you type and goes away when you close the page.',
+  'net.areas': 'Take-home pay sections',
+  'net.area.calc': 'Calculator',
+  'net.area.compare': 'Comparison',
+  'net.form.title': 'Your details',
+  'net.nominal': 'Nominal salary',
+  'net.nominalHint': 'The monthly amount before deductions, in pesos.',
+  'net.children': 'Dependent children',
+  'net.childrenHint': 'Under 18 in your care. Each one lowers income tax.',
+  'net.spouse': 'Spouse or partner',
+  'net.spouseHint':
+    'With a partner the health contribution goes up, unless you already have medical cover on your own.',
+  'net.yes': 'Yes',
+  'net.no': 'No',
+  'net.commute': 'How you get there',
+  'net.commuteHint':
+    'The bus fare and the petrol do not come out of your salary, but they do come out of your pocket.',
+  'net.mode.none': 'No commute',
+  'net.mode.bus': 'Bus (STM)',
+  'net.mode.car': 'Car',
+  'net.trips': 'Trips per day',
+  'net.tripsHint': 'There and back is two.',
+  'net.days': 'Days per month',
+  'net.daysHint': 'The days you go to work.',
+  'net.km': 'Kilometres per day',
+  'net.kmHint': 'There and back together.',
+  'net.consumption': 'Consumption (L/100 km)',
+  'net.consumptionHint':
+    'Your car consumption. If you do not know it, 8 is a common figure.',
+  'net.result.title': 'What you keep',
+  'net.row.nominal': 'Nominal',
+  'net.row.bps': 'BPS contributions',
+  'net.row.frl': 'Retraining fund',
+  'net.row.fonasa': 'Health cover ({rate})',
+  'net.row.irpf': 'Income tax',
+  'net.row.contributions': 'Contributions',
+  'net.row.net': 'Take-home',
+  'net.row.commute': 'Commute',
+  'net.row.left': 'Left each month',
+  'net.estimate':
+    'This is an estimate with {year} values: it is not an official payroll and does not replace the one your employer gives you.',
+  'net.notCovered':
+    'It assumes a full month with the situation you picked. It leaves out the thirteenth-month bonus, holiday pay, overtime and other items.',
+  'net.sources': 'What it is based on',
+  'net.source.bpc': 'IMPO: 2026 BPC decree',
+  'net.source.bps': 'BPS: current values',
+  'net.source.irpf': 'BPS: 2026 income tax scale',
+  'net.source.dgi': 'DGI: income tax for employees',
+  'net.source.bus': 'Montevideo City Hall: STM fares',
+  'net.source.fuel': 'MIEM: petrol price',
+  'net.compare.lead':
+    'Up to {n} saved offers that publish a salary in pesos, with the same situation and commute you chose in the calculator.',
+  'net.compare.empty':
+    'Nothing to compare yet. Save some offers from the list and come back: they line up here.',
+  'net.compare.loading': 'Fetching your saved offers…',
+  'net.compare.missing':
+    'None of your saved offers publishes a salary in pesos.',
+  'net.compare.caption': 'Take-home pay of the saved offers',
+  'net.compare.offer': 'Offer',
+  'net.compare.skipped': 'Left out of the table: {n} saved offers.',
+  'net.openFromJob': 'See what you keep',
+
   'changelog.title': 'JobIt news',
   'changelog.lead': 'What changed in each version and where to try it.',
-  'changelog.where': 'Where to try it',
-  'changelog.try': 'Try it',
   'changelog.new': 'New',
   'changelog.unseen': 'Something new',
+  'changelog.where': 'Where to try it',
+  'changelog.try': 'Try it',
   'changelog.agent.title': 'Take it to your agent',
   'changelog.agent.lead':
     'The same JobIt search inside Claude, Cursor or VS Code: over MCP and without an account.',
 
-  'changelog.v0330.title': 'The board, in three languages',
-  'changelog.v0330.summary':
-    'Tabs, filters, cards and follow-up read in Spanish, English or Portuguese. Switch the language in Preferences: offers stay in the language they were published in.',
-  'changelog.v0330.note':
-    'All the board text comes from the dictionary, and dates —“3 days ago”, “closes tomorrow”— and salaries are formatted in the chosen language.',
-  'changelog.v0330.check':
-    'In Preferences pick English and come back to Offers: filter by an industry and turn on “Only similar”.',
-  'changelog.v0300.title': 'Your data, switch by switch',
-  'changelog.v0300.summary':
-    'Settings → Privacy now shows everything optional that leaves your browser, with one switch per category and what you lose by turning it off. Plus a ZDR mode that turns it all off and locks it, also offered on the way in.',
-  'changelog.v0300.note':
-    'The decision lives in a single module and every send asks it first: statistics, sync, your own feeds and the profile in the query. A switched-off send never makes the request.',
-  'changelog.v0300.check':
-    'Open Privacy, turn on ZDR mode and see what happens to the switches.',
+  'tabs.label': 'Board lists',
 
-  'changelog.v0291.title': 'The tab says JobIt',
-  'changelog.v0291.summary':
-    'With the app open, the browser tab no longer carries the long title: it says JobIt. The pages people share and search engines index keep the descriptive title.',
-  'changelog.v0291.note':
-    'The long title stays on the pages the API serves, which are the ones a crawler reads; the app shell is only for whoever is already inside.',
-  'changelog.v0291.check':
-    'Look at the browser tab: it says JobIt and fits whole.',
-  'changelog.v0290.title': 'The changelog, right here',
-  'changelog.v0290.summary':
-    'Every JobIt version is listed with what it brings and where to try it. Whatever landed after your last visit is marked, and you can connect an agent from here too.',
-  'changelog.v0290.note':
-    'Entries are typed data: the repo check requires the package.json version to have its own and every destination to exist.',
-  'changelog.v0290.check':
-    'You are here. In development, pick an earlier version and hit “Try it”.',
+  'tabs.all': 'Offers',
 
-  'changelog.v0270.title': 'JobIt on the iPhone',
-  'changelog.v0270.summary':
-    "Installed as a web app it respects the iPhone's notch and edges. Onboarding now builds your profile and offers the test, links load from your handle and the MCP server is added in one click.",
-  'changelog.v0270.note':
-    'Every HTML carries viewport-fit=cover and the bar and content respect the safe area; onboarding and CV import moved into the dictionary.',
-  'changelog.v0270.check':
-    'Open Settings → Agents and try “Add to Cursor” or copy the server URL.',
+  'tabs.services': 'Services',
 
-  'changelog.v0280.title': 'Every offer knows where it is',
-  'changelog.v0280.summary':
-    'Offer locations are resolved with Google Places or Serper, by company or by address: the area comes from the notice and not from free text.',
-  'changelog.v0280.note':
-    "The key lives on the server and the worker keeps what it resolved so it doesn't ask twice.",
-  'changelog.v0280.check':
-    'Filter Offers by area and watch how the offers sort.',
+  'tabs.saved': 'Saved',
 
-  'changelog.v0240.title': 'Readable description and the fit at a glance',
-  'changelog.v0240.summary':
-    'The offer page and modal format the description and add “Where you fit”, comparing the offer with your profile without leaving the page.',
-  'changelog.v0240.note':
-    "The fit island is built from Vite's manifest; without it the page still renders, just without the island.",
-  'changelog.v0240.check':
-    'Open an offer with your profile filled in and look at the fit block.',
+  'tabs.market': 'Market',
 
-  'changelog.v0230.title':
-    'Where you work, how long it lasts and which laws apply',
-  'changelog.v0230.summary':
-    'Address and hours come out of the offer text, the place links to OpenStreetMap, the role shows its duration and cited laws link to their text at IMPO.',
-  'changelog.v0230.note':
-    "Laws without a year stay unlinked: IMPO's address needs the year.",
-  'changelog.v0230.check':
-    'Open an offer with an address and look at “Where you work”.',
+  'tabs.savedGroup': 'Saved and follow-up',
 
-  'changelog.v0220.title': 'The offer page reads like a page',
-  'changelog.v0220.summary':
-    "Header with company, place and date; the board's chips; salary and closing highlighted; requirements in their own box and the apply button pinned at the bottom.",
-  'changelog.v0220.note':
-    'The landing page also got lighter in the PageSpeed audit.',
-  'changelog.v0220.check': 'Open any offer from Offers.',
+  'tabs.tracking': 'Follow-up',
+
+  'tabs.chips.all': 'All',
+
+  'filters.category': 'Industry',
+
+  'filters.categoryAll': 'All industries',
+
+  'filters.department': 'Department',
+
+  'filters.departmentAll': 'The whole country',
+
+  'filters.company': 'Company',
+
+  'filters.companyAll': 'All companies',
+
+  'filters.jobType': 'Schedule',
+
+  'filters.jobTypeAll': 'Any schedule',
+
+  'filters.level': 'Level',
+
+  'filters.levelAll': 'Any level',
+
+  'filters.mode': 'Work mode',
+
+  'filters.modeAll': 'Any work mode',
+
+  'filters.days': 'Posted',
+
+  'filters.daysAll': 'Any date',
+
+  'filters.days3': 'Last 3 days',
+
+  'filters.days7': 'Last 7 days',
+
+  'filters.days14': 'Last 14 days',
+
+  'filters.days30': 'Last 30 days',
+
+  'filters.state': 'Public sector',
+
+  'filters.similar': 'Only similar',
+
+  'filters.noExperience': 'No experience',
+
+  'filters.myCompanies': 'From my experience',
+
+  'filters.reviewDiscarded': 'See the ones you discarded ({n})',
+
+  'filters.backToOffers': 'Back to offers',
+
+  'filters.clear': 'Clear filters',
+
+  'filters.removeToken': 'Remove {label}',
+
+  'search.label': 'Search offers',
+
+  'search.placeholder':
+    'Search by title, company, city or a word from the description',
+
+  'search.clear': 'Clear search',
+
+  'search.shortcuts': 'Search shortcuts',
+
+  'search.helpLead':
+    'Type them in the search box; plain text keeps searching as always. You can mix several, for example',
+
+  'search.close': 'Close',
+
+  'search.short.mention': 'Offers from that company.',
+
+  'search.short.title': 'Only the job title.',
+
+  'search.short.location': 'City or department.',
+
+  'search.short.category': 'The industry.',
+
+  'search.short.level': 'Junior, semi or senior.',
+
+  'search.short.mode': 'On-site, remote or hybrid.',
+
+  'search.short.jobType': 'Full time, part time or internship.',
+
+  'search.short.salary': 'From that salary up.',
+
+  'search.short.noExperience': 'That ask for no experience.',
+
+  'search.short.days': 'Posted in the last N days.',
+
+  'board.count.showing': 'showing {n}',
+
+  'board.count.discarded': '{n} discarded',
+
+  'board.count.match': 'sorted for you',
+
+  'board.count.closing': 'closing soonest first',
+
+  'board.hint.state':
+    'Public calls from Uruguay Concursa, ordered by the one that closes first.',
+
+  'board.hint.tracking':
+    'The ones you already sent, with each status. Tap one to see the offer.',
+
+  'board.hint.saved':
+    'The ones you marked to think about. They move to Follow-up by themselves when you apply.',
+
+  'board.discarded.one': 'You are looking at the offer you discarded.',
+
+  'board.discarded.other': 'You are looking at the {n} offers you discarded.',
+
+  'board.discarded.hint':
+    'Tap the undo icon on any of them to bring it back to the list.',
+
+  'board.discarded.back': 'Back',
+
+  'board.feed': 'From your sources',
+
+  'board.more': 'See more offers',
+
+  'board.prep.title': 'Get ready for your {label} interview',
+
+  'board.prep.link': 'See the full {label} guide',
+
+  'board.resources.title': 'Resources to practise {label}',
+
+  'board.resources.link': 'See the {label} resources page',
+
+  'states.loading': 'Loading offers',
+
+  'states.empty.saved.title': "You haven't saved any offer yet",
+
+  'states.empty.saved.hint':
+    'Use the bookmark on each offer to build your list.',
+
+  'states.empty.state.title': 'No public-sector calls match these filters',
+
+  'states.empty.state.hidden':
+    'It may be the industries or areas you hid in Preferences.',
+
+  'states.empty.state.hint':
+    'Uruguay Concursa posts in batches: try without filters or come back in a few days.',
+
+  'states.empty.similar.title': 'No offer matches your preferences',
+
+  'states.empty.similar.hint':
+    'Adjust your preferences in the header or turn off “Only similar”.',
+
+  'states.empty.title': 'No offers match these filters',
+
+  'states.empty.hidden.one':
+    'Careful: you have 1 hidden industry or area in Preferences.',
+
+  'states.empty.hidden.other':
+    'Careful: you have {n} hidden industries or areas in Preferences.',
+
+  'states.empty.hint': 'Try widening the search or removing filters.',
+
+  'states.error.title': "Couldn't load the offers",
+
+  'states.error.unknown': 'Unknown error',
+
+  'card.match': 'For you',
+
+  'card.save': 'Save offer',
+
+  'card.unsave': 'Remove from saved',
+
+  'card.dismiss': 'Discard offer',
+
+  'card.restore': 'Restore offer',
+
+  'card.describe': 'See description and tips',
+
+  'card.worked': 'You worked here',
+
+  'card.tracking': 'In follow-up',
+
+  'card.compose': 'Write a message',
+
+  'card.apply': 'Apply',
+
+  'card.viewPost': 'See the post',
+
+  'card.asked': 'Did you end up applying?',
+
+  'card.askedYes': 'Yes, keep following',
+
+  'card.askedNo': 'Not yet',
+
+  'card.chip.filter': 'See offers like this',
+
+  'card.chip.prefer': 'Prioritize this tag',
+
+  'card.chip.unprefer': 'Remove from priorities',
+
+  'card.education.meets': 'You meet the education level asked for',
+
+  'card.education.missing':
+    'It asks for more education than you entered in your profile',
+
+  'card.noExperience': 'No experience',
+
+  'tracking.empty.title': "You're not following any application yet",
+
+  'tracking.empty.hint':
+    'When you hit “Apply” I ask whether you finally sent your CV, and the offer shows up here.',
+
+  'tracking.empty.savedStrong': 'Saved',
+
+  'tracking.empty.savedRest': ' are the ones you are thinking about;',
+
+  'tracking.empty.trackingStrong': 'Follow-up',
+
+  'tracking.empty.trackingRest':
+    ' are the ones you already sent, with each status. An offer moves from one list to the other by itself when you apply.',
+
+  'tracking.appliedOn': 'applied on {date}',
+
+  'tracking.gone':
+    'The post is no longer published. What we kept when you applied stays here.',
+
+  'tracking.open': 'See the full offer',
+
+  'tracking.apply': 'Open the post',
+
+  'tracking.remove': 'Remove from follow-up',
+
+  'tracking.notes': 'Notes and interviews',
+
+  'tracking.practice': 'Practise',
+
+  'tracking.confirm':
+    'Removing the application deletes its {n} notes and interviews, with no copy. Remove it?',
+
+  'confirm.yes': 'Yes, delete',
+
+  'confirm.cancel': 'Cancel',
+
+  'status.applied': 'Applied',
+
+  'status.interview': 'In progress',
+
+  'status.closed': 'Closed',
+
+  'share.open': 'Share…',
+
+  'share.link': 'Copy link',
+
+  'share.whatsapp': 'Send on WhatsApp',
+
+  'share.embed': 'Copy embed code',
+
+  'share.linkCopied': 'Link copied',
+
+  'share.embedCopied': 'Code copied',
+
+  'share.failed': "Couldn't copy",
+
+  'dates.today': 'today',
+
+  'dates.yesterday': 'yesterday',
+
+  'dates.daysAgo': '{n} days ago',
+
+  'dates.weekAgo': 'a week ago',
+
+  'dates.weeksAgo': '{n} weeks ago',
+
+  'dates.monthAgo': 'a month ago',
+
+  'dates.monthsAgo': '{n} months ago',
+
+  'dates.closed': 'closed',
+
+  'dates.closesToday': 'closes today',
+
+  'dates.closesTomorrow': 'closes tomorrow',
+
+  'dates.closesInDays': 'closes in {n} days',
+
+  'dates.closesOn': 'closes {date}',
+
+  'salary.range': '{symbol} {min} to {max}',
+
+  'dates.offers.one': '1 offer',
+
+  'dates.offers.other': '{n} offers',
+
+  'dates.years.one': '1 year',
+
+  'dates.years.other': '{n} years',
+
+  'reason.category': 'It is in {category}, your industry',
+
+  'reason.department': 'It is in {department}, your area',
+
+  'reason.mode': 'It is {mode}, as you prefer',
+
+  'reason.levelWanted': 'It is {level} level, the one you want',
+
+  'reason.jobType': 'It is the schedule you prefer',
+
+  'reason.noExperience': 'It asks for no previous experience',
+
+  'reason.experience': 'It asks for {asks} and you have {have}',
+
+  'reason.experienceNone': 'It asks for {asks} and you have none',
+
+  'reason.levelFit': 'It is {level} level, in line with your years',
+
+  'reason.levelFar': 'It is {level} level and sits far from your years',
+
+  'reason.education': 'It asks for {asks} and you have {yours}',
+
+  'reason.educationShort': 'It asks for {asks} and you entered {yours}',
+
+  'reason.skill.cv': 'It asks for {skill}, which is on your CV',
+
+  'reason.skill.manual': 'It asks for {skill}, which you added to your profile',
+
+  'reason.skillMissing': 'It asks for {skill} and you do not have it listed',
 }
