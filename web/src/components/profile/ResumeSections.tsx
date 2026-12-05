@@ -1,5 +1,6 @@
 import { Download, Search } from 'lucide-react'
 import { type ReactNode, useId, useState } from 'react'
+import type { Privacy } from '../../lib/privacy.ts'
 import type { Profile } from '../../lib/profile.ts'
 import {
   DEPARTMENT_NAMES,
@@ -11,6 +12,7 @@ import type { JobType, Level, Preferences, WorkMode } from '../../lib/types.ts'
 import { toggleValue } from '../../lib/types.ts'
 import { DisabilityField } from './DisabilityField.tsx'
 import { LanguagesField } from './LanguagesField.tsx'
+import { LinkReader } from './LinkReader.tsx'
 import { LinksField } from './LinksField.tsx'
 import {
   PanelChip,
@@ -31,7 +33,10 @@ interface ResumeSectionsProps {
   resume: Resume
   profile: Profile
   preferences: Preferences
+  /** Qué puede salir del navegador: decide si se pueden leer los links. */
+  privacy: Privacy
   onChange: (resume: Resume) => void
+  onChangeProfile: (profile: Profile) => void
   onChangePreferences: (preferences: Preferences) => void
   /** Lleva al tablero con el puesto y la jornada cargados como filtros. */
   onSearchBoard: () => void
@@ -79,7 +84,9 @@ export function ResumeSections({
   resume,
   profile,
   preferences,
+  privacy,
   onChange,
+  onChangeProfile,
   onChangePreferences,
   onSearchBoard,
 }: ResumeSectionsProps) {
@@ -146,10 +153,19 @@ export function ResumeSections({
         </Block>
 
         <Block title="Web y redes">
-          <LinksField
-            value={resume.links}
-            onChange={(links) => set({ links })}
-          />
+          <div className="space-y-4">
+            <LinksField
+              value={resume.links}
+              onChange={(links) => set({ links })}
+            />
+            <LinkReader
+              privacy={privacy}
+              profile={profile}
+              resume={resume}
+              onChangeProfile={onChangeProfile}
+              onChangeResume={onChange}
+            />
+          </div>
         </Block>
       </>
     )
