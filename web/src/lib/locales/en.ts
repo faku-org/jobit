@@ -68,6 +68,13 @@ export const en: Partial<Messages> = {
     'Your education level, years and salary target travel.',
   'settings.privacy.ranking.loses':
     'If you turn it off, the list sorts by date instead of fit. Nothing else about the search changes.',
+  'settings.privacy.links.label': 'Read the sites you link',
+  'settings.privacy.links.hint':
+    'If you mark a profile link with “let JobIt read it”, its public content is fetched to suggest data for you. GitHub is queried straight from your browser and sees your connection; your own site is fetched through JobIt’s API, which reads the page and stores nothing.',
+  'settings.privacy.links.sends':
+    'Only the link you marked is read, and only when you tap “Read now”.',
+  'settings.privacy.links.loses':
+    'If you turn it off, links stay saved but none is read and no data is suggested.',
   'settings.privacy.showPayload': 'See exactly what is sent',
   'settings.privacy.syncBlocked':
     'Privacy turns it off in this browser: turn it on in Settings → Privacy.',
@@ -306,6 +313,50 @@ export const en: Partial<Messages> = {
   'links.remove': 'Remove {label} {link}',
   'links.user': 'Username',
   'links.usernamePlaceholder': 'your-username',
+  'links.read.optIn': 'Let JobIt read this site to suggest profile data',
+  'links.read.optIn.github':
+    'GitHub’s public API is queried from your browser, no account: GitHub sees your connection. Nothing is stored in JobIt.',
+  'links.read.optIn.site':
+    'Your browser asks JobIt’s API for the page, which reads it for you and returns only name, role, city and links. Nothing is stored.',
+  'links.read.notice':
+    'Only the links you marked are read, and only when you tap “Read now”. What is read is suggested one item at a time: nothing in your profile changes until you accept it, and what was read is not stored.',
+  'links.read.off': 'Link reading is turned off in Settings → Privacy.',
+  'links.read.zdr':
+    'ZDR mode blocks link reading. Turn it off in Settings → Privacy.',
+  'links.read.toggle': 'Let JobIt read it',
+  'links.read.now': 'Read now',
+  'links.read.reading': 'Reading…',
+  'links.read.nothing': 'Nothing new to suggest from this site.',
+  'links.read.via.github': 'GitHub’s public API, from your browser',
+  'links.read.via.site': 'Through JobIt’s API, storing nothing',
+  'links.read.linkedin':
+    'LinkedIn can’t be read: it has no open API and JobIt does not scrape. Open your profile, “More” → “Save to PDF”, and upload that file in Import CV.',
+  'links.read.linkedinGo': 'Go to Import CV',
+  'links.read.proposals': 'Suggestions',
+  'links.read.proposalsHint':
+    'Accept or discard each one. Accepting only changes that item.',
+  'links.read.current': 'Now: {value}',
+  'links.read.accept': 'Accept',
+  'links.read.discard': 'Discard',
+  'links.read.field.name': 'Name',
+  'links.read.field.role': 'Role',
+  'links.read.field.place': 'Where you live',
+  'links.read.field.link': 'Link',
+  'links.read.field.skill': 'Skill',
+  'links.read.error.off': 'Reading is turned off for this link or in Privacy.',
+  'links.read.error.unreadable': 'This link can’t be read.',
+  'links.read.error.notfound': 'GitHub did not find that user.',
+  'links.read.error.rate':
+    'GitHub paused requests from your connection for a while. Try again later.',
+  'links.read.error.blocked':
+    'That site is not public: JobIt only reads pages on the open internet.',
+  'links.read.error.invalid':
+    'That address can’t be read. It must be a public http or https page.',
+  'links.read.error.unreachable': 'That site could not be opened.',
+  'links.read.error.not_html': 'That link is not a web page.',
+  'links.read.error.timeout': 'The site took too long to respond.',
+  'links.read.error.network':
+    'Could not read it. Check your connection and try again.',
   'combobox.max': 'You reached the maximum of {max}',
   'stance.wanted': 'You want it: tap to hide it',
   'stance.hidden': 'Hidden: tap to show it again',
@@ -809,4 +860,29 @@ export const en: Partial<Messages> = {
   'reason.skill.manual': 'It asks for {skill}, which you added to your profile',
 
   'reason.skillMissing': 'It asks for {skill} and you do not have it listed',
+  'ai.providerFallback': 'an AI provider',
+  'ai.thirdPartyFallback': 'a third party',
+  'ai.faq.title': 'Ask {company}',
+  'ai.faq.intro':
+    'An assistant answers with what {company} published, without making things up. Your question goes to {who} to build the answer. It is not stored or added to your data.',
+  'ai.faq.accept': 'I understand {provider} processes my question.',
+  'ai.faq.placeholder': 'What do you want to know about the job?',
+  'ai.faq.send': 'Ask',
+  'ai.faq.sources': 'From: {sources}',
+  'ai.faq.credit':
+    'Automatic answer from {who}. It can be wrong: when in doubt, confirm with the company.',
+  'ai.faq.failed': 'It could not answer.',
+  'ai.draft.description': 'Draft the description',
+  'ai.draft.requirements': 'Suggest requirements',
+  'ai.draft.intro':
+    'When you ask for a draft, the job and the details you filled in go to {who}. You review it before using it.',
+  'ai.draft.inactive':
+    'AI tools are part of the company AI plan, which is not active today.',
+  'ai.draft.needTitle': 'Write the job title first.',
+  'ai.draft.empty': 'No similar postings with requirements to suggest from.',
+  'ai.draft.truncated':
+    'The text was cut for length: review it before using it.',
+  'ai.draft.sources': 'From: {sources}',
+  'ai.draft.use': 'Use this text',
+  'ai.draft.discard': 'Discard',
 }
