@@ -1,13 +1,8 @@
-import { Bookmark, ChartColumn, LayoutList, Wrench } from 'lucide-react'
 import { m } from 'motion/react'
 import { useT } from '../../hooks/useLocale.ts'
-import type { MessageKey } from '../../lib/i18n.ts'
 import { islandTransition } from '../../lib/motion.ts'
 import type { View } from '../../lib/types.ts'
-
-/** Las pestañas son las cuatro listas de trabajo. Perfil, novedades, ayuda y el
- * test son páginas propias: no viven acá. */
-export type TabView = 'all' | 'services' | 'saved' | 'market'
+import { TAB_GRID_COLS, type TabView, TABS } from './boardTabs.ts'
 
 interface ViewTabsProps {
   view: View
@@ -18,13 +13,6 @@ interface ViewTabsProps {
    * hay detrás empiece a venir antes del clic. */
   onPrefetch: (view: TabView) => void
 }
-
-const TABS: { value: TabView; label: MessageKey; icon: typeof LayoutList }[] = [
-  { value: 'all', label: 'tabs.all', icon: LayoutList },
-  { value: 'services', label: 'tabs.services', icon: Wrench },
-  { value: 'saved', label: 'tabs.saved', icon: Bookmark },
-  { value: 'market', label: 'tabs.market', icon: ChartColumn },
-]
 
 /** Cambia el área principal entre el listado, los servicios, lo guardado (con
  * su seguimiento) y los números del país. */
@@ -39,7 +27,7 @@ export function ViewTabs({
   return (
     <div
       aria-label={t('tabs.label')}
-      className="grid grid-cols-4 gap-1 rounded-2xl border border-sky/50 bg-surface p-1 shadow-[var(--shadow-hairline)] md:flex"
+      className={`${TAB_GRID_COLS} grid gap-1 rounded-2xl border border-sky/50 bg-surface p-1 shadow-[var(--shadow-hairline)] md:flex`}
       role="tablist"
     >
       {TABS.map((tab) => {

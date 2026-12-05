@@ -29,8 +29,11 @@ type Area = 'calc' | 'compare'
 interface SalaryPageProps {
   /** El sueldo que trae la ficha de la oferta, si publica uno en pesos. */
   seed: number | null
-  /** Las guardadas, en el orden en que se guardaron. */
+  /** Las guardadas, en el orden en que se guardaron. Desde Guardadas llega la
+   * selección para comparar, no todas. */
   savedIds: readonly string[]
+  /** El área con la que abre: `compare` cuando viene de Guardadas. */
+  initialArea?: Area
   onBack: () => void
 }
 
@@ -262,9 +265,14 @@ const SOURCES: { key: MessageKey; href: string }[] = [
  * para cada oferta guardada. Es una página propia (`?view=salary`) y se abre
  * desde la ficha de una oferta: nada de lo que se escribe acá se guarda.
  */
-export function SalaryPage({ seed, savedIds, onBack }: SalaryPageProps) {
+export function SalaryPage({
+  seed,
+  savedIds,
+  initialArea = 'calc',
+  onBack,
+}: SalaryPageProps) {
   const t = useT()
-  const [area, setArea] = useState<Area>('calc')
+  const [area, setArea] = useState<Area>(initialArea)
   const [nominal, setNominal] = useState(seed === null ? '' : String(seed))
   const [spouse, setSpouse] = useState<'no' | 'yes'>('no')
   const [children, setChildren] = useState('0')

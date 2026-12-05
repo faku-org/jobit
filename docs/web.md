@@ -61,13 +61,26 @@ El estado de la pantalla vive en la URL (`lib/url.ts`, `hooks/useViewLink.ts`).
 | URL                  | Qué abre                                                                                       |
 | -------------------- | ---------------------------------------------------------------------------------------------- |
 | `/`                  | Ofertas. Con `?source=uruguayconcursa`, el filtro Estado.                                      |
-| `/?view=services`    | Servicios.                                                                                     |
+| `/?view=services`    | Servicios (solo con `VITE_SERVICES_ENABLED=true`; si no, cae en Ofertas).                      |
 | `/?view=saved`       | Guardadas. Con `&tab=tracking`, Seguimiento.                                                   |
 | `/?view=market`      | Mercado.                                                                                       |
 | `/?view=settings#cv` | Configuración: barra Perfil / Apariencia / Idioma / Accesibilidad; el ancla nombra la sección. |
 | `/?view=news`        | Novedades (campana de la isla).                                                                |
 | `/?view=help`        | Ayuda (signo de pregunta de la isla).                                                          |
 | `/?view=test`        | Test de autoconocimiento (desde Perfil).                                                       |
+
+En el teléfono (debajo de `md`) las pestañas van en una barra fija abajo
+(`MobileTabBar`, la lista sale de `boardTabs.ts`): se esconde al bajar el scroll y
+vuelve al subir, y la página reserva su alto para que no haya salto. Un botón fijo
+arriba a la derecha (`MobileFilterButton`) lleva a los filtros desde cualquier punto.
+
+Guardadas tiene el modo Comparar: casillas en las tarjetas, hasta 4, y abre el
+Comparador de `?view=salary` con solo las elegidas (`lib/compareSelection.ts`).
+
+Mercado se filtra por rubro (estado local; la API recibe `?category=`) y su sección
+Zonas trae el mapa de calor por departamento. La geometría (`lib/uruguay.ts`, de
+geoBoundaries, ODbL, © OpenStreetMap) se genera con `web/scripts/uruguay-shapes.ts`;
+no se edita a mano.
 
 Pestañas: Ofertas, Servicios, Guardadas, Mercado. Preferencias, perfil, novedades,
 ayuda y test son páginas con `PageHeader` y sin pestañas. Cambiar de view o de pestaña de
@@ -78,6 +91,19 @@ Enlaces viejos: `?view=tracking` se lee como `?view=saved&tab=tracking` y
 ser la primera pestaña de Configuración) se lee como `?view=settings` y conserva
 el ancla. La barra se reescribe con
 `replaceState` al cargar. La regla de diseño está en `DESIGN.md` ("Navegación").
+
+## Servicios (apagado por defecto)
+
+La sección Servicios (pestaña, `/?view=services`, fichas `?service=` y su
+entrada en Ayuda y en el changelog) se enciende con la variable de build
+`VITE_SERVICES_ENABLED=true`. Sin ella, o con cualquier otro valor, no aparece:
+
+- `web/src/lib/features.ts` exporta `SERVICES_ENABLED`; es la única lectura.
+- Apagado, `readViewState` cae en Ofertas (`all`) para `?view=services`, para
+  `?service=…` y para los enlaces viejos. `useServiceLink` no abre fichas.
+- La API sigue sirviendo `/api/services`: el flag es solo de la interfaz.
+- Para probarla en local: copiar `web/.env.example` a `web/.env.local` y poner
+  `VITE_SERVICES_ENABLED=true`, después `bun run dev`.
 
 ## Preferencias del dispositivo
 

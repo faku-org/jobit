@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { buildMarketReport, summarize } from './market.ts'
+import { buildMarketReport, jobsOfCategory, summarize } from './market.ts'
 import { ROLES, roleOf } from '@jobit/worker/roles'
 import type { Job } from './types.ts'
 
@@ -135,5 +135,31 @@ describe('buildMarketReport', () => {
 
   test('entry-friendly rubros need enough offers to mean anything', () => {
     expect(report.entryFriendly).toEqual([])
+  })
+})
+
+describe('jobsOfCategory', () => {
+  const jobs: Job[] = [
+    job({ id: 'a', category: 'ventas' }),
+    job({ id: 'b', category: 'logistica' }),
+    job({ id: 'c', category: 'ventas' }),
+  ]
+
+  test('sin rubro es el tablero entero', () => {
+    expect(jobsOfCategory(jobs)).toHaveLength(3)
+    expect(jobsOfCategory(jobs, '')).toHaveLength(3)
+  })
+
+  test('con rubro deja solo las ofertas de ese slug', () => {
+    expect(jobsOfCategory(jobs, 'ventas').map((entry) => entry.id)).toEqual([
+      'a',
+      'c',
+    ])
+  })
+
+  test('el informe de un rubro cuenta solo sus ofertas', () => {
+    const report = buildMarketReport(jobsOfCategory(jobs, 'logistica'), 'x')
+    expect(report.count).toBe(1)
+    expect(report.categories.map((entry) => entry.value)).toEqual(['logistica'])
   })
 })

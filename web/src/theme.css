@@ -266,23 +266,28 @@
 .aura-glass-blur {
   position: absolute;
   inset: 0;
+  /* Sin el radio, el marco de adentro heredaba 0 y quedaba cuadrado bajo el
+     recorte redondeado de `.aura-glass`: las esquinas lo cortaban y el trazo
+     se veía más fino que en los lados. */
+  border-radius: inherit;
   filter: blur(8px);
 }
 
+/* El marco es un `border` de 7px con el cometa en el `border-box` y el relleno
+   en el `padding-box`: el navegador calcula el radio interior como
+   concentrico al exterior (y en squircle, lo mismo). Antes era un `mask`
+   rectangular sobre una caja redondeada: el hueco interior quedaba cuadrado y
+   el marco se adelgazaba en las esquinas. Sin soporte de `corner-shape` el
+   marco sigue parejo, solo pierde la superelipse. */
 .aura-glass-light {
   position: absolute;
   inset: 0;
+  border: 7px solid transparent;
   border-radius: inherit;
-  padding: 7px;
   background:
-    var(--aura-gradient), linear-gradient(var(--aura-hair), var(--aura-hair));
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
+    var(--aura-fill) padding-box,
+    var(--aura-gradient) border-box,
+    linear-gradient(var(--aura-hair), var(--aura-hair)) border-box;
 }
 
 .aura-body {

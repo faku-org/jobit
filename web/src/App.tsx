@@ -1,4 +1,4 @@
-import { Loader2 } from 'lucide-react'
+import { GitCompareArrows, Loader2 } from 'lucide-react'
 import { m } from 'motion/react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { CategoryChips } from './components/board/CategoryChips.tsx'
@@ -20,7 +20,13 @@ import {
 } from './components/board/States.tsx'
 import type { TagActions } from './components/job/JobChips.tsx'
 import { SavedTabs } from './components/board/SavedTabs.tsx'
+import { CompareBar } from './components/board/CompareBar.tsx'
 import { ViewTabs } from './components/board/ViewTabs.tsx'
+import {
+  MobileFilterButton,
+  FILTERS_ANCHOR_ID,
+} from './components/board/MobileFilterButton.tsx'
+import { MobileTabBar } from './components/board/MobileTabBar.tsx'
 import { useAccountSync } from './hooks/useAccountSync.ts'
 import { useDeviceSync } from './hooks/useDeviceSync.ts'
 import {
@@ -74,6 +80,13 @@ import { pickHighlights } from './lib/match.ts'
 import { cardReasons, recommender } from './lib/recommend.ts'
 import { toRanking } from './lib/ranking.ts'
 import type { Service } from './lib/services.ts'
+import { SERVICES_ENABLED } from './lib/features.ts'
+import {
+  isCompareLimitReached,
+  orderCompareSelection,
+  toggleCompareSelection,
+} from './lib/compareSelection.ts'
+import { MAX_COLUMNS } from './lib/salary/compare.ts'
 import { readViewState } from './lib/url.ts'
 import {
   EMPTY_FILTERS,
@@ -210,6 +223,11 @@ export default function App() {
   } | null>(null)
   /** Guardadas trae dos listas; cuál se mira va en la URL (`&tab=tracking`). */
   const [savedTab, setSavedTab] = useState<SavedTab>(linked.tab)
+  /** Comparar en Guardadas: si el modo está activo, lo marcado, y la lista que
+   * se llevó a la calculadora (`null` fuera de la comparación). */
+  const [compareMode, setCompareMode] = useState(false)
+  const [compareSelection, setCompareSelection] = useState<string[]>([])
+  const [compareIds, setCompareIds] = useState<string[] | null>(null)
   /** Opening a tracked application means fetching the offer behind its
    * snapshot; it may be gone, and then the row says so instead. */
   const [openingId, setOpeningId] = useState<string | null>(null)
@@ -283,6 +301,9 @@ export default function App() {
   )
 
   const savedIds = [...prefs.saved].sort()
+  /** Lo marcado para comparar que sigue guardado, en el orden de Guardadas. */
+  const compareChosen = orderCompareSelection(savedIds, compareSelection)
+  const comparing = compareMode && view === 'saved' && savedTab === 'saved'
   const discardedIds = [...prefs.dismissed].sort()
   const isSavedView = view === 'saved'
   const isTrackingView = isSavedView && savedTab === 'tracking'
@@ -290,7 +311,7 @@ export default function App() {
    * de Uruguay Concursa. */
   const isStateView = effectiveFilters.stateOnly
   const isMarketView = view === 'market'
-  const isServicesView = view === 'services'
+  const isServicesView = SERVICES_ENABLED && view === 'services'
   const isNewsView = view === 'news'
   const isAnalystView = view === 'analyst'
   const isTestView = view === 'test'
@@ -611,16 +632,37 @@ export default function App() {
     /* Se anota lo visto al salir del changelog, no al entrar. */
     if (view === 'changelog' && next !== 'changelog')
       markChangelogSeen(latestVersion)
+    /* La selección para comparar vive en Guardadas: fuera de ahí (y de la
+       comparación misma) se descarta. */
+    if (next !== 'saved' && next !== 'salary') {
+      setCompareMode(false)
+      setCompareSelection([])
+    }
+    if (next !== 'salary') setCompareIds(null)
     setView(next)
     setSavedTab('saved')
     setSavedCategory('')
     setReviewingDiscarded(false)
   }
 
+  const toggleCompare = (id: string) =>
+    setCompareSelection((current) =>
+      toggleCompareSelection(current, id, MAX_COLUMNS),
+    )
+
+  /** Comparar: no abre un modal. Lleva a la calculadora en su área de comparar
+   * con solo lo elegido; volver deja otra vez en Guardadas con la selección. */
+  const openCompare = () => {
+    setSalarySeed(null)
+    setCompareIds(compareChosen)
+    changeView('salary')
+  }
+
   /** La ficha lleva a la calculadora con su sueldo: la oferta se cierra y la
    * página queda a la vista. */
   const openSalary = (nominal: number | null) => {
     setSalarySeed(nominal)
+    setCompareIds(null)
     changeView('salary')
     closeJob()
   }
@@ -636,6 +678,7 @@ export default function App() {
       <DynamicIsland
         display={prefs.display}
         theme={prefs.theme}
+        reserveEnd={view === 'all' || (isSavedView && !isTrackingView)}
         view={view}
         onChangeDisplay={prefs.setDisplay}
         onChangeTheme={prefs.setTheme}
@@ -661,6 +704,10 @@ export default function App() {
           /* Configuración usa el ancho para repartir en columnas lo que en
              una sola no entra, y el alto de la ventana: no scrollea. */
           isSettingsView ? 'max-w-6xl pb-4' : 'max-w-3xl pb-16'
+        } ${
+          /* Debajo de md, la barra inferior va fija y su alto (4rem más el safe
+              area) queda reservado siempre: esconderla no mueve el contenido. */
+          isPageView ? '' : 'max-md:pb-[calc(4rem+env(safe-area-inset-bottom))]'
         }`}
       >
         {/* Perfil, novedades, ayuda y el test son páginas aparte, no pestañas
@@ -669,14 +716,17 @@ export default function App() {
         {isPageView ? null : (
           <>
             <h1 className="sr-only">JobIt: ofertas de trabajo en Uruguay</h1>
-            <FadeUp>
-              <ViewTabs
-                savedCount={prefs.saved.size + prefs.applications.length}
-                view={view}
-                onChange={changeView}
-                onPrefetch={prefetchView}
-              />
-            </FadeUp>
+            {/* Debajo de md las listas van en la barra inferior (MobileTabBar). */}
+            <div className="hidden md:block">
+              <FadeUp>
+                <ViewTabs
+                  savedCount={prefs.saved.size + prefs.applications.length}
+                  view={view}
+                  onChange={changeView}
+                  onPrefetch={prefetchView}
+                />
+              </FadeUp>
+            </div>
           </>
         )}
 
@@ -689,6 +739,8 @@ export default function App() {
               onChange={(tab) => {
                 setSavedTab(tab)
                 setSavedCategory('')
+                setCompareMode(false)
+                setCompareSelection([])
               }}
               onPrefetchTracking={prefetchTracking}
             />
@@ -770,9 +822,10 @@ export default function App() {
         ) : isSalaryView ? (
           <Suspense fallback={<JobListSkeleton />}>
             <SalaryPage
-              savedIds={savedIds}
+              initialArea={compareIds ? 'compare' : 'calc'}
+              savedIds={compareIds ?? savedIds}
               seed={salarySeed}
-              onBack={() => changeView('all')}
+              onBack={() => changeView(compareIds ? 'saved' : 'all')}
             />
           </Suspense>
         ) : isHelpView ? (
@@ -874,7 +927,12 @@ export default function App() {
           </div>
         ) : (
           <>
-            <div className="mt-3">
+            <MobileFilterButton active={hasActiveFilters(effectiveFilters)} />
+            <div
+              className="mt-3 outline-none"
+              id={FILTERS_ANCHOR_ID}
+              tabIndex={-1}
+            >
               <FilterBar
                 categories={meta?.categories ?? []}
                 departments={meta?.departments ?? []}
@@ -967,6 +1025,22 @@ export default function App() {
                 </m.span>
               ) : null}
             </div>
+
+            {isSavedView &&
+            savedTab === 'saved' &&
+            !compareMode &&
+            savedIds.length >= 2 ? (
+              <div className="mb-3 flex justify-end">
+                <button
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-sky/60 bg-surface px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-brand hover:text-ink"
+                  type="button"
+                  onClick={() => setCompareMode(true)}
+                >
+                  <GitCompareArrows aria-hidden className="size-3.5" />
+                  {t('board.compare.start')}
+                </button>
+              </div>
+            ) : null}
 
             {reviewing ? (
               <FadeUp>
@@ -1064,10 +1138,33 @@ export default function App() {
                         onOpenEmployer={() => openEmployerFor(job)}
                         onToggleDismissed={prefs.toggleDismissed}
                         onToggleSaved={prefs.toggleSaved}
+                        compare={
+                          comparing
+                            ? {
+                                selected: compareSelection.includes(job.id),
+                                disabled:
+                                  !compareSelection.includes(job.id) &&
+                                  isCompareLimitReached(compareSelection),
+                                onToggle: () => toggleCompare(job.id),
+                              }
+                            : undefined
+                        }
                         worked={workedAt(job)}
                       />
                     )}
                   />
+
+                  {comparing ? (
+                    <CompareBar
+                      limit={MAX_COLUMNS}
+                      selected={compareChosen}
+                      onCancel={() => {
+                        setCompareMode(false)
+                        setCompareSelection([])
+                      }}
+                      onCompare={openCompare}
+                    />
+                  ) : null}
 
                   {hasMore ? (
                     <div className="mt-6 flex justify-center">
@@ -1094,6 +1191,15 @@ export default function App() {
           </>
         )}
       </main>
+
+      {isPageView ? null : (
+        <MobileTabBar
+          savedCount={prefs.saved.size + prefs.applications.length}
+          view={view}
+          onChange={changeView}
+          onPrefetch={prefetchView}
+        />
+      )}
 
       {openJob ? (
         <Suspense fallback={null}>
@@ -1179,7 +1285,7 @@ export default function App() {
         </Suspense>
       ) : null}
 
-      {openService ? (
+      {SERVICES_ENABLED && openService ? (
         <ServiceModal
           key={openService.id}
           service={openService}

@@ -2,6 +2,7 @@ import { CircleHelp } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import type { MessageKey } from '../../lib/i18n.ts'
+import { SERVICES_ENABLED } from '../../lib/features.ts'
 import { SHORTCUTS } from '../../lib/search.ts'
 import { PageHeader } from '../page/PageHeader.tsx'
 
@@ -74,7 +75,10 @@ export function HelpPage({ onBack }: { onBack: () => void }) {
 
       <Card title={t('help.sections.title')}>
         <dl className="space-y-2.5">
-          {SECTIONS.map((section) => (
+          {SECTIONS.filter(
+            (section) =>
+              SERVICES_ENABLED || section.name !== 'help.sections.services',
+          ).map((section) => (
             <div
               key={section.name}
               className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-3"

@@ -91,3 +91,49 @@ export function useMarket(enabled: boolean): {
 
   return { report: state.report, status: state.status }
 }
+
+interface ScopeState {
+  category: string
+  version: string
+  report: MarketReport | null
+  status: Status
+}
+
+/**
+ * El mismo informe pero de un solo rubro, que arma la API. Sin rubro no pide
+ * nada: se usa el informe compartido de `useMarket`. Cada cambio de rubro o de
+ * tanda del tablero vuelve a pedirlo; lo que llega tarde de otro rubro se tira.
+ */
+export function useMarketOf(category: string): {
+  report: MarketReport | null
+  status: Status
+} {
+  const version = useSyncExternalStore(subscribeBoard, boardVersion)
+  const [state, setState] = useState<ScopeState>({
+    category: '',
+    version: '',
+    report: null,
+    status: 'loading',
+  })
+
+  useEffect(() => {
+    if (!category) return
+
+    const controller = new AbortController()
+    fetchMarket(controller.signal, category)
+      .then((report) => {
+        setState({ category, version, report, status: 'ready' })
+      })
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setState({ category, version, report: null, status: 'error' })
+      })
+
+    return () => controller.abort()
+  }, [category, version])
+
+  if (!category) return { report: null, status: 'ready' }
+  if (state.category !== category || state.version !== version)
+    return { report: null, status: 'loading' }
+  return { report: state.report, status: state.status }
+}
