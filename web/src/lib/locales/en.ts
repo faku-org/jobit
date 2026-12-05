@@ -810,7 +810,31 @@ export const en: Partial<Messages> = {
   'reason.skill.manual': 'It asks for {skill}, which you added to your profile',
 
   'reason.skillMissing': 'It asks for {skill} and you do not have it listed',
-
+  'ai.providerFallback': 'an AI provider',
+  'ai.thirdPartyFallback': 'a third party',
+  'ai.faq.title': 'Ask {company}',
+  'ai.faq.intro':
+    'An assistant answers with what {company} published, without making things up. Your question goes to {who} to build the answer. It is not stored or added to your data.',
+  'ai.faq.accept': 'I understand {provider} processes my question.',
+  'ai.faq.placeholder': 'What do you want to know about the job?',
+  'ai.faq.send': 'Ask',
+  'ai.faq.sources': 'From: {sources}',
+  'ai.faq.credit':
+    'Automatic answer from {who}. It can be wrong: when in doubt, confirm with the company.',
+  'ai.faq.failed': 'It could not answer.',
+  'ai.draft.description': 'Draft the description',
+  'ai.draft.requirements': 'Suggest requirements',
+  'ai.draft.intro':
+    'When you ask for a draft, the job and the details you filled in go to {who}. You review it before using it.',
+  'ai.draft.inactive':
+    'AI tools are part of the company AI plan, which is not active today.',
+  'ai.draft.needTitle': 'Write the job title first.',
+  'ai.draft.empty': 'No similar postings with requirements to suggest from.',
+  'ai.draft.truncated':
+    'The text was cut for length: review it before using it.',
+  'ai.draft.sources': 'From: {sources}',
+  'ai.draft.use': 'Use this text',
+  'ai.draft.discard': 'Discard',
   'offer.close': 'Close',
 
   'offer.description': 'Description',

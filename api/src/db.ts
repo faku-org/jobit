@@ -409,6 +409,32 @@ CREATE TABLE IF NOT EXISTS offer_embeddings (
 );
 
 CREATE INDEX IF NOT EXISTS offer_embeddings_model ON offer_embeddings (model);
+
+/* Las herramientas de IA (api/src/ai). company_ai guarda hasta qué día vale
+   el plan de la empresa y, si trajo las suyas, sus claves cifradas (BYOK):
+   nunca en claro. offer_video guarda el guion del video de un puesto, si hay
+   audio y si está publicado; el audio es un archivo en disco y no guarda nada
+   de quien lo ve. */
+CREATE TABLE IF NOT EXISTS company_ai (
+  company_id     TEXT PRIMARY KEY REFERENCES companies(id) ON DELETE CASCADE,
+  plan_until     TEXT NOT NULL DEFAULT '',
+  byok_text_enc  TEXT NOT NULL DEFAULT '',
+  byok_voice_enc TEXT NOT NULL DEFAULT '',
+  updated_at     TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS offer_video (
+  offer_id     TEXT PRIMARY KEY REFERENCES offers(id) ON DELETE CASCADE,
+  company_id   TEXT NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  script       TEXT NOT NULL DEFAULT '',
+  has_audio    INTEGER NOT NULL DEFAULT 0,
+  published    INTEGER NOT NULL DEFAULT 0,
+  text_model   TEXT NOT NULL DEFAULT '',
+  voice_model  TEXT NOT NULL DEFAULT '',
+  created_at   TEXT NOT NULL,
+  updated_at   TEXT NOT NULL,
+  published_at TEXT NOT NULL DEFAULT ''
+);
 `
 
 /**
