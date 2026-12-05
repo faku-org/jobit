@@ -31,6 +31,7 @@ export const en: Partial<Messages> = {
   'settings.profile.account': 'Account',
   'settings.profile.agents': 'Agents',
   'settings.profile.privacy': 'Privacy',
+  'settings.profile.devices': 'Devices',
   'settings.privacyNote':
     'Nothing you write here leaves your browser unless you turn on account sync.',
 
@@ -47,13 +48,13 @@ export const en: Partial<Messages> = {
     'Sent in a batch, with the day and never the time.',
   'settings.privacy.stats.loses':
     'If you turn it off, JobIt stops knowing which roles get searched and which never show up: neither the summary nor the events go out.',
-  'settings.privacy.sync.label': 'Sync with your account',
+  'settings.privacy.sync.label': 'Sync across browsers and devices',
   'settings.privacy.sync.hint':
-    'Carries saved jobs, applications, preferences, sources and profile from one browser to another. The server keeps an opaque JSON it never reads.',
+    'Carries saved jobs, applications, preferences, sources and profile: through your account (the server stores an opaque JSON) or between devices linked with a QR code (the server only stores an encrypted blob it cannot read).',
   'settings.privacy.sync.sends':
-    'While it is on, this browser reads and writes your account.',
+    'While on, this browser reads and writes to your account and to linked devices.',
   'settings.privacy.sync.loses':
-    'If you turn it off, this browser neither reads nor writes your account. What is already stored there is erased from Account and sync.',
+    'If you turn it off, this browser reads and writes nothing, neither to your account nor to linked devices, and no new devices can be linked. What is already stored there is deleted from Account and sync or from Devices.',
   'settings.privacy.feeds.label': 'Read your own feeds',
   'settings.privacy.feeds.hint':
     'The feeds you added are requested by this browser straight from their server: that server sees someone from your connection asked for them.',
@@ -223,6 +224,11 @@ export const en: Partial<Messages> = {
     'You already took the self-assessment test. Its results already sort your recommendations.',
   'onboarding.test.now': 'Take it now',
   'onboarding.test.later': 'Later',
+  'onboarding.devices.title': 'Bring your data from another device',
+  'onboarding.devices.hint':
+    'Optional. If you already use JobIt on another device, link them with a QR code or a short code. No account, no email.',
+  'onboarding.devices.later':
+    'You can skip it: it stays in Settings → Devices for whenever you want.',
   'onboarding.summary.title': 'This is how your list will look',
   'onboarding.summary.hint':
     'Check it is what you wanted. You can change it anytime from Preferences.',
@@ -387,6 +393,54 @@ export const en: Partial<Messages> = {
   'changelog.where': 'Where to try it',
   'changelog.try': 'Try it',
   'changelog.new': 'New',
+  'deviceSync.hint':
+    'Move your data from your computer to your phone with a QR code or a short code. No account, no email.',
+  'deviceSync.blockedOff':
+    'Sync is turned off in Privacy: this browser sends and fetches nothing.',
+  'deviceSync.blockedZdr':
+    'ZDR mode keeps sync off and locked. Turn it off in Privacy to link devices.',
+  'deviceSync.blocked':
+    "This browser's privacy settings don't allow syncing right now.",
+  'deviceSync.linked.title': 'This browser is linked',
+  'deviceSync.linked.body':
+    'What you save, dismiss and apply to travels encrypted between your devices. The key lives only on them: the server stores a blob it cannot read.',
+  'deviceSync.linked.dormant':
+    "Linked, paused: privacy doesn't allow sending anything now. It resumes by itself once you allow it again.",
+  'deviceSync.show.title': 'My data is on this device',
+  'deviceSync.show.hint':
+    'Show a code and a QR; on the other device, scan the QR or type the code.',
+  'deviceSync.show.action': 'Show code and QR',
+  'deviceSync.show.another': 'Link another device',
+  'deviceSync.code.label': 'Code',
+  'deviceSync.code.expires': 'Expires in {time}',
+  'deviceSync.code.qrLabel': 'QR code to link another device',
+  'deviceSync.code.warning':
+    'It works once and expires in 5 minutes. Show it with the other device in hand: anyone who sees it can use it.',
+  'deviceSync.code.cancel': 'Cancel',
+  'deviceSync.enter.title': 'I want to bring data from another device',
+  'deviceSync.enter.hint':
+    "Scan the QR with your phone's camera or type the 8-character code.",
+  'deviceSync.enter.label': 'Link code',
+  'deviceSync.enter.action': 'Link',
+  'deviceSync.unlink.action': 'Unlink this browser',
+  'deviceSync.unlink.hint':
+    "Deletes this browser's key and the encrypted copy on the server. Your data here is not touched.",
+  'deviceSync.unlink.hintBlocked':
+    "With sync off, only this browser's key is deleted. The encrypted copy on the server is left alone: it can't be read without the key and expires by itself after 90 days unused.",
+  'deviceSync.notice.joined':
+    'Done: this browser is linked and is bringing in your data.',
+  'deviceSync.notice.claimed':
+    'Done: another device linked and now shares your data.',
+  'deviceSync.notice.expired':
+    'The code expired. Generate another one to link.',
+  'deviceSync.error.format':
+    'The code has 8 letters and numbers, for example ABCD-EFGH.',
+  'deviceSync.error.claim':
+    "The code doesn't exist, has expired or was already used. Check it or generate another one.",
+  'deviceSync.error.network': "Couldn't connect. Try again.",
+  'deviceSync.error.unreadable':
+    "What's on the server couldn't be decrypted with this browser's key. Nothing was applied.",
+
   'changelog.unseen': 'Something new',
   'changelog.agent.title': 'Take it to your agent',
   'changelog.agent.lead':

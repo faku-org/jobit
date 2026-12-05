@@ -1,4 +1,6 @@
 import type { AccountSync } from '../../hooks/useAccountSync.ts'
+import type { DeviceSync } from '../../hooks/useDeviceSync.ts'
+import { useT } from '../../hooks/useLocale.ts'
 import type { CustomFeed, FeedResult } from '../../lib/feed.ts'
 import type { Privacy } from '../../lib/privacy.ts'
 import type { Profile } from '../../lib/profile.ts'
@@ -7,6 +9,7 @@ import type { SessionUser } from '../../lib/session.ts'
 import type { Usage } from '../../lib/stats.ts'
 import type { Facet, Meta, Preferences } from '../../lib/types.ts'
 import { AccountSection } from '../account/AccountSection.tsx'
+import { DeviceSyncSection } from '../account/DeviceSyncSection.tsx'
 import { McpSection } from '../account/McpSection.tsx'
 import { type ProfileSectionId } from './profile-sections.ts'
 import { ConfigPanel } from '../settings/ConfigPanel.tsx'
@@ -41,6 +44,8 @@ export interface ProfileProps {
     setUser: (user: SessionUser | null) => void
   }
   sync: AccountSync
+  /** Vincular dispositivos sin cuenta: otro mecanismo, con su propio estado. */
+  deviceSync: DeviceSync
   resume: Resume
   onChangePreferences: (preferences: Preferences) => void
   onChangeSources: (sources: string[]) => void
@@ -88,6 +93,8 @@ export function ProfileSection({
   section,
   ...props
 }: ProfileProps & { section: ProfileSectionId }) {
+  const t = useT()
+
   switch (section) {
     case 'perfil':
       return (
@@ -182,6 +189,16 @@ export function ProfileSection({
             user={props.session.user}
             onUser={props.session.setUser}
           />
+        </ConfigPanel>
+      )
+    case 'dispositivos':
+      return (
+        <ConfigPanel
+          hint={t('deviceSync.hint')}
+          id="dispositivos"
+          title={t('settings.profile.devices')}
+        >
+          <DeviceSyncSection privacy={props.privacy} sync={props.deviceSync} />
         </ConfigPanel>
       )
     case 'agentes':

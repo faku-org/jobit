@@ -22,6 +22,7 @@ import type { TagActions } from './components/job/JobChips.tsx'
 import { SavedTabs } from './components/board/SavedTabs.tsx'
 import { ViewTabs } from './components/board/ViewTabs.tsx'
 import { useAccountSync } from './hooks/useAccountSync.ts'
+import { useDeviceSync } from './hooks/useDeviceSync.ts'
 import {
   type ChangelogWhere,
   entriesSince,
@@ -45,6 +46,7 @@ import { onIdle, usePrefetchViews } from './hooks/usePrefetch.ts'
 import { useStats } from './hooks/useStats.ts'
 import { useSearchTracking, useTracking } from './hooks/useTracking.ts'
 import { useTheme } from './hooks/useTheme.ts'
+import { takePendingCode } from './lib/deviceSync.ts'
 import { isAbortError, jobsQueryKey } from './lib/api.ts'
 import { employerSlug, isWorkedAt } from './lib/employers.ts'
 import { parseSearch, withoutToken } from './lib/search.ts'
@@ -221,6 +223,11 @@ export default function App() {
     session.ready,
     prefs.privacy,
   )
+  /** Vincular dispositivos sin cuenta: otro mecanismo, otro estado. */
+  const deviceSync = useDeviceSync(prefs, prefs.privacy)
+  /** Quien abre la página con el QR de otro dispositivo viene a vincular, no a
+   * hacer el recorrido de bienvenida: los datos que llegan ya lo traen hecho. */
+  const [arrivedByLink] = useState(() => takePendingCode() !== null)
   const meta = useMeta()
   const employers = useEmployers(filters.category)
 
@@ -243,7 +250,8 @@ export default function App() {
    * at all: the list used to load behind the questions and have them dropped
    * on top, which read as an interruption rather than a welcome.
    */
-  const showIntro = !isOnboarded(prefs.profile) || replayingIntro
+  const showIntro =
+    (!isOnboarded(prefs.profile) || replayingIntro) && !arrivedByLink
   useTheme(prefs.theme)
   useDisplay(prefs.display)
   useJobLink(openJob, setOpenJob)
@@ -688,6 +696,7 @@ export default function App() {
               resume={prefs.resume}
               session={session}
               sources={prefs.sources}
+              deviceSync={deviceSync}
               sync={accountSync}
               usage={usage}
               onChangePreferences={prefs.setPreferences}
@@ -699,6 +708,7 @@ export default function App() {
               onEraseEverything={() => {
                 prefs.eraseEverything()
                 followUp.erase()
+                void deviceSync.unlink()
               }}
               onImportCv={(nextProfile, nextPreferences, found) => {
                 prefs.setProfile(nextProfile)
@@ -1109,6 +1119,7 @@ export default function App() {
           <Onboarding
             categories={meta?.categories ?? []}
             departments={meta?.departments ?? []}
+            deviceSync={deviceSync}
             preferences={prefs.preferences}
             privacy={prefs.privacy}
             profile={prefs.profile}
