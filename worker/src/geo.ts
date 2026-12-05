@@ -1,5 +1,6 @@
 import { resolve } from 'node:path'
 import { departmentOf, fold } from './departments.ts'
+import { FIXTURE_GEO_WARNING, fixtureProvider } from './fixtures.ts'
 import type { Geo, Job } from './types.ts'
 
 /**
@@ -194,7 +195,12 @@ export class GeoCache {
   private entries: Record<string, Entry> = {}
   private dirty = false
 
-  constructor(private readonly path = CACHE_PATH) {}
+  /** Sin `path` no se guarda en disco: la corrida de prueba no ensucia la real. */
+  constructor(private readonly path: string | null = CACHE_PATH) {}
+
+  static memory(): GeoCache {
+    return new GeoCache(null)
+  }
 
   static async load(path = CACHE_PATH): Promise<GeoCache> {
     const cache = new GeoCache(path)
@@ -234,7 +240,7 @@ export class GeoCache {
   }
 
   async save(): Promise<void> {
-    if (!this.dirty) return
+    if (!this.dirty || !this.path) return
     await Bun.write(this.path, JSON.stringify(this.entries))
     this.dirty = false
   }
@@ -266,7 +272,7 @@ export interface GeoProvider {
   search(query: string): Promise<Hit | null>
 }
 
-export type ProviderName = 'google-places' | 'serper'
+export type ProviderName = 'google-places' | 'serper' | 'fixture'
 export type Fetcher = (url: string, init: RequestInit) => Promise<Response>
 
 const defaultFetcher: Fetcher = (url, init) => fetch(url, init)
@@ -391,6 +397,7 @@ export interface ProviderEnv {
 /**
  * Qué proveedor usar. `GEO_PROVIDER` elige; sin él, el que tenga clave (Google
  * primero). Sin clave del elegido, o sin ninguna, no hay proveedor.
+ * `fixture` es el de prueba (docs/worker.md): contesta sin red ni cuota.
  */
 export function chooseProvider(
   env: ProviderEnv,
@@ -400,6 +407,10 @@ export function chooseProvider(
   const serperKey = (env.SERPER_API_KEY ?? '').trim()
   const wanted = (env.GEO_PROVIDER ?? '').trim().toLowerCase()
 
+  if (wanted === 'fixture') {
+    console.warn(FIXTURE_GEO_WARNING)
+    return fixtureProvider()
+  }
   if (wanted === 'google-places')
     return google ? googlePlaces(google, fetcher) : null
   if (wanted === 'serper') return serperKey ? serper(serperKey, fetcher) : null

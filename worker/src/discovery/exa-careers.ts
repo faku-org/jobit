@@ -8,10 +8,13 @@
  *
  *   EXA_API_KEY=... bun run discover:careers [--max-searches 120] [--max-usd 1]
  *
+ *   EXA_FIXTURE=1 bun run discover:careers   # páginas de prueba, sin red ni cuota
+ *
  * See docs/descubrimiento-empleos.md.
  */
 import { mkdir } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
+import { fixtureExaFetch } from '../fixtures.ts'
 import { ATS_HOSTS, tenantKey } from './ats.ts'
 import { BLOCKED_DOMAINS } from './blocklist.ts'
 
@@ -407,8 +410,9 @@ function flag(name: string): string | undefined {
 }
 
 async function main(): Promise<void> {
+  const fixture = (process.env.EXA_FIXTURE ?? '').trim() === '1'
   const apiKey = (process.env.EXA_API_KEY ?? '').trim()
-  if (!apiKey) {
+  if (!apiKey && !fixture) {
     console.error('EXA_API_KEY is not set')
     process.exit(1)
   }
@@ -422,10 +426,16 @@ async function main(): Promise<void> {
   }
   const out = resolve(flag('out') ?? 'output/careers-pages.json')
 
+  if (fixture)
+    console.warn(
+      'Exa: modo de prueba (EXA_FIXTURE=1), páginas inventadas y sin costo: no usar en producción',
+    )
+
   const report = await discover({
-    apiKey,
+    apiKey: apiKey || 'fixture',
     maxSearches,
     maxUsd,
+    fetchImpl: fixture ? fixtureExaFetch : undefined,
     log: console.log,
   })
   const previous = await readPrevious(out)
