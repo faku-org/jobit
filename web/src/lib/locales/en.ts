@@ -1864,6 +1864,459 @@ export const en: Partial<Messages> = {
 
   'perk.have': 'You have it: {label}',
 
+  'svc.featured.label': 'Featured',
+
+  'svc.featured.hint':
+    'This service shows first because it is featured. Inside each group, the order is the usual one.',
+
+  'svc.sort.recent': 'Newest',
+
+  'svc.sort.rating': 'Best rated',
+
+  'svc.sort.price': 'Cheapest',
+
+  'svc.status.draft': 'Draft',
+
+  'svc.status.pending': 'In review',
+
+  'svc.status.published': 'Published',
+
+  'svc.status.suspended': 'Suspended',
+
+  'svc.style.individual': 'On your own',
+
+  'svc.style.equipo': 'With a team',
+
+  'svc.style.empresa': 'Company',
+
+  'svc.response.mismo-dia': 'Answers the same day',
+
+  'svc.response.48-horas': 'Answers within 48 hours',
+
+  'svc.response.semana': 'Answers within the week',
+
+  'svc.unit.hora': 'per hour',
+
+  'svc.unit.jornada': 'per day',
+
+  'svc.unit.semana': 'per week',
+
+  'svc.unit.mes': 'per month',
+
+  'svc.unit.proyecto': 'per project',
+
+  'svc.unit.unidad': 'per unit',
+
+  'svc.weekday.0': 'Sunday',
+
+  'svc.weekday.1': 'Monday',
+
+  'svc.weekday.2': 'Tuesday',
+
+  'svc.weekday.3': 'Wednesday',
+
+  'svc.weekday.4': 'Thursday',
+
+  'svc.weekday.5': 'Friday',
+
+  'svc.weekday.6': 'Saturday',
+
+  'svc.report.spam': 'It is spam or advertising',
+
+  'svc.report.enganoso': 'It misleads about what it offers',
+
+  'svc.report.inapropiado': 'It has inappropriate content',
+
+  'svc.report.no-es-un-servicio': 'It is not a service',
+
+  'svc.report.done': 'Thanks: someone will take a look.',
+
+  'svc.rating.1': 'Very bad',
+
+  'svc.rating.2': 'Bad',
+
+  'svc.rating.3': 'So-so',
+
+  'svc.rating.4': 'Good',
+
+  'svc.rating.5': 'Very good',
+
+  'svc.price.from': 'from {price}',
+
+  'svc.price.agree': 'Price to be agreed',
+
+  'svc.price.fixed': 'Fixed price',
+
+  'svc.price.reference':
+    'The price is a reference: it is agreed with the person.',
+
+  'svc.location.remote': 'Remote',
+
+  'svc.hours.range': '{from} to {to}',
+
+  'svc.count.one': '1 service',
+
+  'svc.count.other': '{n} services',
+
+  'svc.years.one': '1 year of experience',
+
+  'svc.years.other': '{n} years of experience',
+
+  'svc.rating.none': 'No ratings yet',
+
+  'svc.rating.summary': '{average} out of {max}, {count} {opinions}',
+
+  'svc.rating.opinion.one': 'review',
+
+  'svc.rating.opinion.other': 'reviews',
+
+  'svc.rating.pick': 'Pick a score',
+
+  'svc.rating.stars.one': '{n} star: {label}',
+
+  'svc.rating.stars.other': '{n} stars: {label}',
+
+  'svc.rating.of': '{rating} out of {max}',
+
+  'svc.list.lead':
+    'What people offer to do: trades, classes, work on their own. It is reviewed before it goes live.',
+
+  'svc.list.publish': 'Publish a service',
+
+  'svc.list.logout': 'Sign out',
+
+  'svc.list.count.showing': 'showing {n}',
+
+  'svc.list.loading': 'Loading services',
+
+  'svc.list.error': "Couldn't load the services",
+
+  'svc.list.empty.title': 'No services yet',
+
+  'svc.list.empty.hint':
+    'The section just started. If you offer something, you can be the first.',
+
+  'svc.list.emptyFiltered.title': 'No services match these filters',
+
+  'svc.list.more': 'See more services',
+
+  'svc.list.saved.pending':
+    'It is in review. Once someone approves it, it shows in the list.',
+
+  'svc.list.saved.published': 'It is published.',
+
+  'svc.list.saved.draft':
+    'It was kept as a draft: nobody sees it until you send it to review.',
+
+  'svc.account.publish':
+    'Publishing needs an account: that is what lets you come back and edit yours.',
+
+  'svc.account.review':
+    'Rating needs an account: that is what stops the same person from voting ten times.',
+
+  'svc.filters.search': 'Search services',
+
+  'svc.filters.placeholder':
+    'Search by trade, skill or a word from the description',
+
+  'svc.filters.clearSearch': 'Clear search',
+
+  'svc.filters.price': 'Price',
+
+  'svc.filters.currency': 'Limit currency',
+
+  'svc.filters.rating': 'Rating',
+
+  'svc.filters.sort': 'Sort',
+
+  'svc.filters.department': 'Department',
+
+  'svc.filters.mode': 'Work mode',
+
+  'svc.filters.priceAny': 'Any price',
+
+  'svc.filters.priceUpTo': 'Up to {price}',
+
+  'svc.filters.pesos': 'In pesos',
+
+  'svc.filters.dolares': 'In dollars',
+
+  'svc.filters.ratingAny': 'Any rating',
+
+  'svc.filters.rating3': '3 stars or more',
+
+  'svc.filters.rating4': '4 stars or more',
+
+  'svc.filters.rating45': '4 and a half or more',
+
+  'svc.filters.rate':
+    'Dollar prices are compared at $ {rate} per dollar. It is approximate and only for sorting: each service charges in the currency it published.',
+
+  'svc.card.open': 'See the service',
+
+  'svc.support.text':
+    'Publishing on JobIt is free and does not sell your information. If you want, you can support the project. It gets you nothing in return: no badge, no place in the list.',
+
+  'svc.support.cta': 'Support JobIt',
+
+  'svc.embed.gone': 'This service is no longer available.',
+
+  'svc.embed.search': 'Search JobIt',
+
+  'svc.modal.report': 'Report',
+
+  'svc.modal.close': 'Close',
+
+  'svc.modal.what': 'What they do',
+
+  'svc.modal.skills': 'Skills',
+
+  'svc.modal.prices': 'Prices',
+
+  'svc.modal.extras': 'Extras',
+
+  'svc.modal.hours': 'Hours',
+
+  'svc.modal.features': 'Details',
+
+  'svc.modal.rating': 'Rating',
+
+  'svc.modal.owner': 'Who offers it',
+
+  'svc.modal.noContact':
+    "JobIt does not keep the poster's contact details: whatever there is to write to them is on the sheet.",
+
+  'svc.modal.publishedAt': 'Published on {date}',
+
+  'svc.reviews.write': 'Rate this service',
+
+  'svc.reviews.comment': 'Tell how it went (optional)',
+
+  'svc.reviews.commentLabel': 'Tell how it went',
+
+  'svc.reviews.save': 'Save the correction',
+
+  'svc.reviews.publish': 'Publish rating',
+
+  'svc.reviews.once': 'It can be corrected only once.',
+
+  'svc.reviews.deleted': 'Deleted account',
+
+  'svc.reviews.edited': 'corrected',
+
+  'svc.reviews.own': 'yours',
+
+  'svc.reviews.replyBy': 'Reply from {name}',
+
+  'svc.reviews.edit': 'Correct',
+
+  'svc.reviews.delete': 'Delete',
+
+  'svc.reviews.reply': 'Reply',
+
+  'svc.reviews.replyOnce': 'Reply once',
+
+  'svc.reviews.replyLabel': 'Your reply',
+
+  'svc.reviews.replyPlaceholder': 'Your side, just once.',
+
+  'svc.reviews.reportAria': 'Report this rating',
+
+  'svc.reviews.thanks': 'Thanks: your rating is in.',
+
+  'svc.reviews.fixed': 'It was corrected.',
+
+  'svc.reviews.deletedMine': 'You deleted your rating.',
+
+  'svc.reviews.replied': 'Your reply is in.',
+
+  'svc.reviews.loadError': "Couldn't load them",
+
+  'svc.reviews.failed': "Couldn't do it, try again",
+
+  'svc.reviews.hidden':
+    "Moderation took your rating down, so it doesn't show on the sheet.",
+
+  'svc.reviews.owner':
+    'You cannot rate your own service. You can reply once to each review.',
+
+  'svc.mine.title': 'What you published',
+
+  'svc.mine.loading': 'Loading yours…',
+
+  'svc.mine.new': 'Publish another',
+
+  'svc.mine.full':
+    'You reached the limit of {n} services per account. Delete one to publish another.',
+
+  'svc.mine.empty': "You haven't published anything yet.",
+
+  'svc.mine.featuredUntil': '{label} until {date}',
+
+  'svc.mine.edit': 'Edit {title}',
+
+  'svc.mine.delete': 'Delete {title}',
+
+  'svc.form.newTitle': 'Publish a service',
+
+  'svc.form.editTitle': 'Edit the service',
+
+  'svc.form.lead':
+    'Someone looks at what you send to review before it shows. Meanwhile you can keep it as a draft and go on later.',
+
+  'svc.form.title': 'What you offer',
+
+  'svc.form.titlePlaceholder': 'Electrician at your home',
+
+  'svc.form.summary': 'In one line',
+
+  'svc.form.summaryPlaceholder': 'Boards, sockets and lights the same day',
+
+  'svc.form.description': 'Tell it in detail',
+
+  'svc.form.descriptionPlaceholder':
+    'What you do, how you work and what it includes.',
+
+  'svc.form.category': 'Industry',
+
+  'svc.form.department': 'Department',
+
+  'svc.form.departmentAll': 'The whole country',
+
+  'svc.form.city': 'City or neighbourhood',
+
+  'svc.form.mode': 'Work mode',
+
+  'svc.form.style': 'How you work',
+
+  'svc.form.response': 'How long you take to answer',
+
+  'svc.form.responseNone': 'Not saying',
+
+  'svc.form.responseSameDay': 'The same day',
+
+  'svc.form.response48': 'Within 48 hours',
+
+  'svc.form.responseWeek': 'Within the week',
+
+  'svc.form.experience': 'Years of experience',
+
+  'svc.form.skills': 'Skills, separated by commas',
+
+  'svc.form.skillsPlaceholder': 'Boards, lighting, home automation',
+
+  'svc.form.prices': 'Prices',
+
+  'svc.form.priceLabel': 'What it includes',
+
+  'svc.form.priceBasePlaceholder': 'Hour of work',
+
+  'svc.form.priceExtraPlaceholder': 'Trip outside the area',
+
+  'svc.form.amount': 'Amount',
+
+  'svc.form.currency': 'Currency',
+
+  'svc.form.unit': 'Unit',
+
+  'svc.form.unitNone': 'No unit',
+
+  'svc.form.pesos': 'Pesos',
+
+  'svc.form.dolares': 'Dollars',
+
+  'svc.form.removePrice': 'Remove price',
+
+  'svc.form.addPrice': 'Add price',
+
+  'svc.form.addExtra': 'Add extra',
+
+  'svc.form.fixed': 'The price is fixed, not a reference',
+
+  'svc.form.hours': 'Hours',
+
+  'svc.form.day': 'Day',
+
+  'svc.form.from': 'From',
+
+  'svc.form.to': 'To',
+
+  'svc.form.removeHour': 'Remove hours',
+
+  'svc.form.addDay': 'Add day',
+
+  'svc.form.availability': 'Note about availability',
+
+  'svc.form.availabilityPlaceholder':
+    'Outside those hours, urgent jobs cost more.',
+
+  'svc.form.submit': 'Send to review',
+
+  'svc.form.draft': 'Save draft',
+
+  'svc.form.cancel': 'Cancel',
+
+  'page.back': 'Back to the offers',
+
+  'help.title': 'Help',
+
+  'help.lead':
+    'JobIt gathers job offers from Uruguay in one place and sorts them by what you are looking for. None of this needs memorising: it is here when you need it.',
+
+  'help.search.title': 'How to search',
+
+  'help.search.body':
+    'Type what you are looking for in the search box (role, company, city or a word from the description) and add filters with the buttons. The two combine: the filter narrows and the text searches.',
+
+  'help.shortcuts.title': 'Search shortcuts',
+
+  'help.shortcuts.body':
+    'If you know them, you can type them straight in, mixed with each other and with the text. For example',
+
+  'help.sections.title': 'The sections',
+
+  'help.sections.offers': 'Offers',
+
+  'help.sections.offersWhat':
+    'Everything published, filterable by industry, area and more. The “Public sector” filter leaves only Uruguay Concursa public calls, by closing date.',
+
+  'help.sections.services': 'Services',
+
+  'help.sections.servicesWhat':
+    'Work by project, for whoever offers what they know how to do.',
+
+  'help.sections.saved': 'Saved',
+
+  'help.sections.savedWhat':
+    'What you marked to think about. It is not applying. The “Follow-up” tab brings what you already sent, with the status of each application.',
+
+  'help.sections.market': 'Market',
+
+  'help.sections.marketWhat':
+    'The whole board in numbers: roles, salaries and areas.',
+
+  'help.sections.news': 'News',
+
+  'help.sections.newsWhat':
+    'The bell up top: what is recent and fits you, and the closings coming up.',
+
+  'help.sections.profile': 'Profile',
+
+  'help.sections.profileWhat':
+    'The preferences button up top: your studies, your CV, how the list is sorted, your account and erasing it all.',
+
+  'help.privacy.title': 'What is kept and where',
+
+  'help.privacy.body':
+    'Your preferences, saved offers, applications and profile live in this browser, not on our servers. If you create an account and turn syncing on, that data also travels encrypted so you have it in another browser; turning it off deletes it.',
+
+  'help.privacy.stats':
+    'The rest that goes out is anonymous usage statistics, carrying nothing that identifies you.',
+
+  'help.privacy.policy': 'Privacy policy',
+
+  'help.privacy.terms': 'Terms',
+
   'apiSource.title': 'Sources by API',
   'apiSource.hint':
     'With a source key, its offers join your board like any other. The key stays in this browser: it does not travel with the account and is not stored on the server.',

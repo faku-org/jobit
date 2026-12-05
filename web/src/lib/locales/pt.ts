@@ -1852,6 +1852,458 @@ export const pt: Partial<Messages> = {
 
   'perk.have': 'Você tem: {label}',
 
+  'svc.featured.label': 'Destaque',
+
+  'svc.featured.hint':
+    'Este serviço aparece primeiro porque está em destaque. Dentro de cada grupo, a ordem é a de sempre.',
+
+  'svc.sort.recent': 'Mais recentes',
+
+  'svc.sort.rating': 'Melhor avaliados',
+
+  'svc.sort.price': 'Mais baratos',
+
+  'svc.status.draft': 'Rascunho',
+
+  'svc.status.pending': 'Em revisão',
+
+  'svc.status.published': 'Publicado',
+
+  'svc.status.suspended': 'Suspenso',
+
+  'svc.style.individual': 'Por conta própria',
+
+  'svc.style.equipo': 'Com equipe',
+
+  'svc.style.empresa': 'Empresa',
+
+  'svc.response.mismo-dia': 'Responde no mesmo dia',
+
+  'svc.response.48-horas': 'Responde em 48 horas',
+
+  'svc.response.semana': 'Responde na semana',
+
+  'svc.unit.hora': 'por hora',
+
+  'svc.unit.jornada': 'por diária',
+
+  'svc.unit.semana': 'por semana',
+
+  'svc.unit.mes': 'por mês',
+
+  'svc.unit.proyecto': 'por projeto',
+
+  'svc.unit.unidad': 'por unidade',
+
+  'svc.weekday.0': 'Domingo',
+
+  'svc.weekday.1': 'Segunda',
+
+  'svc.weekday.2': 'Terça',
+
+  'svc.weekday.3': 'Quarta',
+
+  'svc.weekday.4': 'Quinta',
+
+  'svc.weekday.5': 'Sexta',
+
+  'svc.weekday.6': 'Sábado',
+
+  'svc.report.spam': 'É spam ou publicidade',
+
+  'svc.report.enganoso': 'Engana sobre o que oferece',
+
+  'svc.report.inapropiado': 'Tem conteúdo inapropriado',
+
+  'svc.report.no-es-un-servicio': 'Não é um serviço',
+
+  'svc.report.done': 'Obrigado: alguém vai olhar.',
+
+  'svc.rating.1': 'Muito ruim',
+
+  'svc.rating.2': 'Ruim',
+
+  'svc.rating.3': 'Regular',
+
+  'svc.rating.4': 'Bom',
+
+  'svc.rating.5': 'Muito bom',
+
+  'svc.price.from': 'a partir de {price}',
+
+  'svc.price.agree': 'Preço a combinar',
+
+  'svc.price.fixed': 'Preço fechado',
+
+  'svc.price.reference': 'O preço é de referência: é acertado com a pessoa.',
+
+  'svc.location.remote': 'A distância',
+
+  'svc.hours.range': '{from} a {to}',
+
+  'svc.count.one': '1 serviço',
+
+  'svc.count.other': '{n} serviços',
+
+  'svc.years.one': '1 ano de experiência',
+
+  'svc.years.other': '{n} anos de experiência',
+
+  'svc.rating.none': 'Ainda sem avaliações',
+
+  'svc.rating.summary': '{average} de {max}, {count} {opinions}',
+
+  'svc.rating.opinion.one': 'avaliação',
+
+  'svc.rating.opinion.other': 'avaliações',
+
+  'svc.rating.pick': 'Escolha uma nota',
+
+  'svc.rating.stars.one': '{n} estrela: {label}',
+
+  'svc.rating.stars.other': '{n} estrelas: {label}',
+
+  'svc.rating.of': '{rating} de {max}',
+
+  'svc.list.lead':
+    'O que as pessoas oferecem fazer: ofícios, aulas, trabalho por conta própria. É revisado antes de publicar.',
+
+  'svc.list.publish': 'Publicar um serviço',
+
+  'svc.list.logout': 'Sair da conta',
+
+  'svc.list.count.showing': 'mostrando {n}',
+
+  'svc.list.loading': 'Carregando serviços',
+
+  'svc.list.error': 'Não foi possível carregar os serviços',
+
+  'svc.list.empty.title': 'Ainda não há serviços',
+
+  'svc.list.empty.hint':
+    'A seção está começando. Se você oferece algo, pode ser o primeiro.',
+
+  'svc.list.emptyFiltered.title': 'Não há serviços para estes filtros',
+
+  'svc.list.more': 'Ver mais serviços',
+
+  'svc.list.saved.pending':
+    'Ficou em revisão. Quando alguém aprovar, aparece na lista.',
+
+  'svc.list.saved.published': 'Ficou publicado.',
+
+  'svc.list.saved.draft':
+    'Ficou salvo como rascunho: ninguém vê até você mandar para revisão.',
+
+  'svc.account.publish':
+    'Publicar precisa de uma conta: é o que deixa você voltar e editar o seu.',
+
+  'svc.account.review':
+    'Avaliar precisa de uma conta: é o que evita que a mesma pessoa vote dez vezes.',
+
+  'svc.filters.search': 'Buscar serviços',
+
+  'svc.filters.placeholder':
+    'Busque por ofício, habilidade ou palavra da descrição',
+
+  'svc.filters.clearSearch': 'Limpar busca',
+
+  'svc.filters.price': 'Preço',
+
+  'svc.filters.currency': 'Moeda do limite',
+
+  'svc.filters.rating': 'Avaliação',
+
+  'svc.filters.sort': 'Ordenar',
+
+  'svc.filters.department': 'Departamento',
+
+  'svc.filters.mode': 'Modalidade',
+
+  'svc.filters.priceAny': 'Qualquer preço',
+
+  'svc.filters.priceUpTo': 'Até {price}',
+
+  'svc.filters.pesos': 'Em pesos',
+
+  'svc.filters.dolares': 'Em dólares',
+
+  'svc.filters.ratingAny': 'Qualquer avaliação',
+
+  'svc.filters.rating3': '3 estrelas ou mais',
+
+  'svc.filters.rating4': '4 estrelas ou mais',
+
+  'svc.filters.rating45': '4 e meia ou mais',
+
+  'svc.filters.rate':
+    'Os preços em dólares são comparados a $ {rate} por dólar. É aproximado e só para ordenar: cada serviço cobra na moeda que publicou.',
+
+  'svc.card.open': 'Ver o serviço',
+
+  'svc.support.text':
+    'Publicar no JobIt é grátis e não vende suas informações. Se quiser, você pode apoiar o projeto. Não dá nada em troca: nem selo, nem lugar na lista.',
+
+  'svc.support.cta': 'Apoiar o JobIt',
+
+  'svc.embed.gone': 'Este serviço não está mais disponível.',
+
+  'svc.embed.search': 'Buscar no JobIt',
+
+  'svc.modal.report': 'Denunciar',
+
+  'svc.modal.close': 'Fechar',
+
+  'svc.modal.what': 'O que faz',
+
+  'svc.modal.skills': 'Habilidades',
+
+  'svc.modal.prices': 'Preços',
+
+  'svc.modal.extras': 'Extras',
+
+  'svc.modal.hours': 'Horários',
+
+  'svc.modal.features': 'Características',
+
+  'svc.modal.rating': 'Avaliação',
+
+  'svc.modal.owner': 'Quem oferece',
+
+  'svc.modal.noContact':
+    'O JobIt não guarda dados de contato de quem publica: o que houver para escrever está na ficha.',
+
+  'svc.modal.publishedAt': 'Publicado em {date}',
+
+  'svc.reviews.write': 'Avaliar este serviço',
+
+  'svc.reviews.comment': 'Conte como foi (opcional)',
+
+  'svc.reviews.commentLabel': 'Conte como foi',
+
+  'svc.reviews.save': 'Salvar a correção',
+
+  'svc.reviews.publish': 'Publicar avaliação',
+
+  'svc.reviews.once': 'Só dá para corrigir uma vez.',
+
+  'svc.reviews.deleted': 'Conta apagada',
+
+  'svc.reviews.edited': 'corrigida',
+
+  'svc.reviews.own': 'sua',
+
+  'svc.reviews.replyBy': 'Resposta de {name}',
+
+  'svc.reviews.edit': 'Corrigir',
+
+  'svc.reviews.delete': 'Apagar',
+
+  'svc.reviews.reply': 'Responder',
+
+  'svc.reviews.replyOnce': 'Responder uma vez',
+
+  'svc.reviews.replyLabel': 'Sua resposta',
+
+  'svc.reviews.replyPlaceholder': 'Sua versão, uma vez só.',
+
+  'svc.reviews.reportAria': 'Denunciar esta avaliação',
+
+  'svc.reviews.thanks': 'Obrigado: sua avaliação está lá.',
+
+  'svc.reviews.fixed': 'Ficou corrigida.',
+
+  'svc.reviews.deletedMine': 'Você apagou sua avaliação.',
+
+  'svc.reviews.replied': 'Sua resposta está lá.',
+
+  'svc.reviews.loadError': 'Não foi possível carregar',
+
+  'svc.reviews.failed': 'Não deu, tente de novo',
+
+  'svc.reviews.hidden':
+    'A moderação tirou sua avaliação, então ela não aparece na ficha.',
+
+  'svc.reviews.owner':
+    'Um serviço próprio não se avalia. Você pode responder uma vez cada opinião.',
+
+  'svc.mine.title': 'O que você publicou',
+
+  'svc.mine.loading': 'Carregando o seu…',
+
+  'svc.mine.new': 'Publicar outro',
+
+  'svc.mine.full':
+    'Você chegou ao limite de {n} serviços por conta. Apague algum para publicar outro.',
+
+  'svc.mine.empty': 'Você ainda não publicou nada.',
+
+  'svc.mine.featuredUntil': '{label} até {date}',
+
+  'svc.mine.edit': 'Editar {title}',
+
+  'svc.mine.delete': 'Apagar {title}',
+
+  'svc.form.newTitle': 'Publicar um serviço',
+
+  'svc.form.editTitle': 'Editar o serviço',
+
+  'svc.form.lead':
+    'Alguém olha o que você manda para revisão antes de aparecer. Enquanto isso você pode guardar como rascunho e continuar depois.',
+
+  'svc.form.title': 'O que você oferece',
+
+  'svc.form.titlePlaceholder': 'Eletricista em domicílio',
+
+  'svc.form.summary': 'Em uma linha',
+
+  'svc.form.summaryPlaceholder': 'Quadros, tomadas e luzes no mesmo dia',
+
+  'svc.form.description': 'Conte em detalhe',
+
+  'svc.form.descriptionPlaceholder':
+    'O que você faz, como trabalha e o que inclui.',
+
+  'svc.form.category': 'Área',
+
+  'svc.form.department': 'Departamento',
+
+  'svc.form.departmentAll': 'Todo o país',
+
+  'svc.form.city': 'Cidade ou bairro',
+
+  'svc.form.mode': 'Modalidade',
+
+  'svc.form.style': 'Como você trabalha',
+
+  'svc.form.response': 'Quanto tempo para responder',
+
+  'svc.form.responseNone': 'Sem dizer',
+
+  'svc.form.responseSameDay': 'No mesmo dia',
+
+  'svc.form.response48': 'Em 48 horas',
+
+  'svc.form.responseWeek': 'Na semana',
+
+  'svc.form.experience': 'Anos de experiência',
+
+  'svc.form.skills': 'Habilidades, separadas por vírgula',
+
+  'svc.form.skillsPlaceholder': 'Quadros, luminárias, automação',
+
+  'svc.form.prices': 'Preços',
+
+  'svc.form.priceLabel': 'O que inclui',
+
+  'svc.form.priceBasePlaceholder': 'Hora de trabalho',
+
+  'svc.form.priceExtraPlaceholder': 'Saída fora da área',
+
+  'svc.form.amount': 'Valor',
+
+  'svc.form.currency': 'Moeda',
+
+  'svc.form.unit': 'Unidade',
+
+  'svc.form.unitNone': 'Sem unidade',
+
+  'svc.form.pesos': 'Pesos',
+
+  'svc.form.dolares': 'Dólares',
+
+  'svc.form.removePrice': 'Remover preço',
+
+  'svc.form.addPrice': 'Adicionar preço',
+
+  'svc.form.addExtra': 'Adicionar extra',
+
+  'svc.form.fixed': 'O preço é fechado, não uma referência',
+
+  'svc.form.hours': 'Horários',
+
+  'svc.form.day': 'Dia',
+
+  'svc.form.from': 'De',
+
+  'svc.form.to': 'Até',
+
+  'svc.form.removeHour': 'Remover horário',
+
+  'svc.form.addDay': 'Adicionar dia',
+
+  'svc.form.availability': 'Observação sobre a disponibilidade',
+
+  'svc.form.availabilityPlaceholder':
+    'Fora desse horário, urgências com acréscimo.',
+
+  'svc.form.submit': 'Mandar para revisão',
+
+  'svc.form.draft': 'Guardar rascunho',
+
+  'svc.form.cancel': 'Cancelar',
+
+  'page.back': 'Voltar às vagas',
+
+  'help.title': 'Ajuda',
+
+  'help.lead':
+    'O JobIt reúne as vagas de emprego do Uruguai em um só lugar e as ordena pelo que você busca. Nada disso precisa ser decorado: está aqui quando você precisar.',
+
+  'help.search.title': 'Como buscar',
+
+  'help.search.body':
+    'Escreva o que busca na barra (cargo, empresa, cidade ou uma palavra da descrição) e some filtros com os botões. Os dois se combinam: o filtro limita e o texto busca.',
+
+  'help.shortcuts.title': 'Atalhos da busca',
+
+  'help.shortcuts.body':
+    'Para quem os conhece, dá para escrevê-los direto, combinados entre si e com o texto. Por exemplo',
+
+  'help.sections.title': 'As seções',
+
+  'help.sections.offers': 'Vagas',
+
+  'help.sections.offersWhat':
+    'Tudo o que se publica, filtrável por área, região e mais. O filtro “Setor público” deixa só as chamadas públicas do Uruguay Concursa, por encerramento.',
+
+  'help.sections.services': 'Serviços',
+
+  'help.sections.servicesWhat':
+    'Trabalhos por projeto, para quem oferece o que sabe fazer.',
+
+  'help.sections.saved': 'Salvas',
+
+  'help.sections.savedWhat':
+    'O que você marcou para pensar. Não é se candidatar. A aba “Acompanhamento” traz o que você já mandou, com o estado de cada candidatura.',
+
+  'help.sections.market': 'Mercado',
+
+  'help.sections.marketWhat':
+    'O mural inteiro em números: vagas, salários e regiões.',
+
+  'help.sections.news': 'Novidades',
+
+  'help.sections.newsWhat':
+    'O sino lá em cima: o que é recente e combina com você, e os encerramentos que vêm.',
+
+  'help.sections.profile': 'Perfil',
+
+  'help.sections.profileWhat':
+    'O botão de preferências lá em cima: seus estudos, seu currículo, como a lista se ordena, a conta e o apagamento.',
+
+  'help.privacy.title': 'O que fica guardado e onde',
+
+  'help.privacy.body':
+    'Suas preferências, vagas salvas, candidaturas e perfil ficam neste navegador, não nos nossos servidores. Se você criar uma conta e ligar a sincronização, esses dados também viajam cifrados para você tê-los em outro navegador; desligar apaga.',
+
+  'help.privacy.stats':
+    'O resto que sai são estatísticas anônimas de uso, que não levam nada que identifique você.',
+
+  'help.privacy.policy': 'Política de privacidade',
+
+  'help.privacy.terms': 'Termos',
+
   'apiSource.title': 'Fontes por API',
   'apiSource.hint':
     'Com a chave de uma fonte, as ofertas dela entram no seu quadro como as demais. A chave fica neste navegador: não viaja pela conta e não é guardada no servidor.',

@@ -1,9 +1,9 @@
 import {
   Bookmark,
   Building2,
-  Calculator,
   ChevronDown,
   EyeOff,
+  Calculator,
   GraduationCap,
   MapPin,
   Target,
@@ -284,8 +284,8 @@ interface JobOfferPageProps extends OfferHeaderProps {
   composing: boolean
   reduceMotion: boolean
   onCompose: () => void
-  /** Lleva a la calculadora de sueldo líquido con el nominal de esta oferta,
-   * cuando la oferta publica uno en pesos. */
+  /** Lleva a la calculadora de sueldo líquido con el nominal de esta
+   * oferta, cuando la oferta publica uno en pesos. */
   onOpenSalary: (nominal: number | null) => void
 }
 
