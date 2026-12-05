@@ -1,4 +1,4 @@
-import { ChevronDown, Compass } from 'lucide-react'
+import { ChevronDown, Compass, Lock } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { lazy, Suspense, useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
@@ -15,10 +15,21 @@ import {
   withDegrees,
 } from '../../lib/profile.ts'
 import { type Usage, anonymousStats } from '../../lib/stats.ts'
+import type { MessageKey } from '../../lib/i18n.ts'
+import {
+  PRIVACY_CATEGORIES,
+  type Privacy,
+  type PrivacyCategory,
+  allows,
+  locked,
+  withCategory,
+  withZdr,
+} from '../../lib/privacy.ts'
 import type { Resume, ResumeFound } from '../../lib/resume.ts'
 import { pendingEvents } from '../../lib/track.ts'
 import type { Facet, Preferences } from '../../lib/types.ts'
 import { Combobox } from '../ui/Combobox.tsx'
+import { Switch } from '../ui/Switch.tsx'
 import { DangerZone } from './DangerZone.tsx'
 import { ExperienceField } from './ExperienceField.tsx'
 import { SkillsField } from './SkillsField.tsx'
@@ -58,12 +69,53 @@ interface TestEntryProps {
 
 interface PrivacyBlockProps {
   profile: Profile
+  /** La decisión ya armada: qué puede salir y si el modo ZDR lo bloquea. */
+  privacy: Privacy
   usage: Usage
   /** What the erase is about to throw away, so it can say it out loud before
    * doing it. */
   counts: { saved: number; applications: number; dismissed: number }
-  onChange: (profile: Profile) => void
+  onChangePrivacy: (privacy: Privacy) => void
   onEraseEverything: () => void
+}
+
+/** Un interruptor por categoría, con lo que manda y lo que se pierde al
+ * apagarlo. El texto vive en el diccionario, como todo lo visible. */
+const CATEGORY_KEYS: Record<
+  PrivacyCategory,
+  {
+    label: MessageKey
+    hint: MessageKey
+    /** Lo que sale mientras está prendido. */
+    sends: MessageKey
+    /** Lo que se pierde al apagarlo. */
+    loses: MessageKey
+  }
+> = {
+  stats: {
+    label: 'settings.privacy.stats.label',
+    hint: 'settings.privacy.stats.hint',
+    sends: 'settings.privacy.stats.sends',
+    loses: 'settings.privacy.stats.loses',
+  },
+  sync: {
+    label: 'settings.privacy.sync.label',
+    hint: 'settings.privacy.sync.hint',
+    sends: 'settings.privacy.sync.sends',
+    loses: 'settings.privacy.sync.loses',
+  },
+  feeds: {
+    label: 'settings.privacy.feeds.label',
+    hint: 'settings.privacy.feeds.hint',
+    sends: 'settings.privacy.feeds.sends',
+    loses: 'settings.privacy.feeds.loses',
+  },
+  ranking: {
+    label: 'settings.privacy.ranking.label',
+    hint: 'settings.privacy.ranking.hint',
+    sends: 'settings.privacy.ranking.sends',
+    loses: 'settings.privacy.ranking.loses',
+  },
 }
 
 const CvImport = lazy(() =>
@@ -208,45 +260,76 @@ export function TestEntry({ onOpenTest, onPrefetchTest }: TestEntryProps) {
 }
 
 /**
- * Lo único que sale de este navegador (y es opcional), con la carga útil a la
- * vista, el borrado de todo y las legales: es el lugar de la app donde alguien
- * está mirando qué se guarda y qué se comparte.
+ * Todo lo opcional que puede salir de este navegador, interruptor por
+ * interruptor, con la carga útil a la vista, el borrado de todo y las legales.
+ * Es el lugar de la app donde alguien está mirando qué se guarda y qué se
+ * comparte, y la decisión la toma `lib/privacy.ts`, no esta pantalla.
  */
 export function PrivacyBlock({
   profile,
+  privacy,
   usage,
   counts,
-  onChange,
+  onChangePrivacy,
   onEraseEverything,
 }: PrivacyBlockProps) {
+  const t = useT()
   const [showPayload, setShowPayload] = useState(false)
   const payload = anonymousStats(profile, usage)
   /* Lo que está en la cola ahora mismo, no un ejemplo: si dice que no se
      manda el texto que escribiste, se puede comprobar acá. */
   const events = pendingEvents()
+  const frozen = locked(privacy)
 
   return (
     <div className="space-y-5">
-      <div className="space-y-2">
-        <label className="flex cursor-pointer items-start gap-2.5">
-          <input
-            checked={profile.shareStats}
-            className="mt-0.5 size-3.5 shrink-0 accent-brand"
-            type="checkbox"
-            onChange={(event) =>
-              onChange({ ...profile, shareStats: event.target.checked })
-            }
-          />
-          <span className="text-[0.6875rem] leading-relaxed text-onpanel/75">
-            Compartir estadísticas anónimas de uso. Una vez por día: tu nivel
-            educativo y cuántos títulos, cursos, guardadas y postulaciones
-            tenés. Y mientras navegás: qué puesto estás buscando, qué filtros
-            usás y a qué avisos les diste a “Postularme”. Y que terminaste el
-            test de autoconocimiento, sin una sola respuesta. Sin nombre, sin
-            identificador y sin el texto que escribís.
-          </span>
-        </label>
+      <div
+        className={`space-y-3 rounded-xl px-3 py-2.5 ${
+          frozen ? 'bg-onpanel-wash' : 'border border-onpanel-wash'
+        }`}
+      >
+        <Switch
+          checked={privacy.zdr}
+          hint={t('settings.privacy.zdr.hint')}
+          label={t('settings.privacy.zdr.label')}
+          onChange={(on) => onChangePrivacy(withZdr(privacy, on))}
+        />
+        {frozen ? (
+          <p className="flex items-start gap-1.5 text-[0.6875rem] leading-relaxed text-onpanel/60">
+            <Lock aria-hidden className="mt-0.5 size-3 shrink-0" />
+            {t('settings.privacy.zdr.locked')}
+          </p>
+        ) : null}
+      </div>
 
+      <div className="space-y-4">
+        {PRIVACY_CATEGORIES.map((category) => {
+          const keys = CATEGORY_KEYS[category]
+          const on = allows(privacy, category)
+
+          return (
+            <Switch
+              key={category}
+              checked={on}
+              disabled={frozen}
+              hint={
+                <>
+                  {t(keys.hint)}{' '}
+                  <span className="text-onpanel/60">
+                    {on ? t(keys.sends) : t(keys.loses)}
+                  </span>
+                </>
+              }
+              label={t(keys.label)}
+              onChange={(next) =>
+                onChangePrivacy(withCategory(privacy, category, next))
+              }
+            />
+          )
+        })}
+      </div>
+
+      <div className="space-y-2">
         <button
           aria-expanded={showPayload}
           className="inline-flex items-center gap-1 text-[0.6875rem] font-medium text-onpanel/60 transition-colors hover:text-onpanel"
@@ -257,7 +340,7 @@ export function PrivacyBlock({
             aria-hidden
             className={`size-3 transition-transform ${showPayload ? 'rotate-180' : ''}`}
           />
-          Ver exactamente qué se envía
+          {t('settings.privacy.showPayload')}
         </button>
 
         <AnimatePresence initial={false}>
@@ -286,7 +369,7 @@ export function PrivacyBlock({
           rel="noopener"
           target="_blank"
         >
-          Política de privacidad
+          {t('settings.privacy.policy')}
         </a>
         <a
           className="underline underline-offset-2 transition-colors hover:text-onpanel"
@@ -294,7 +377,7 @@ export function PrivacyBlock({
           rel="noopener"
           target="_blank"
         >
-          Términos del servicio
+          {t('settings.privacy.terms')}
         </a>
       </p>
     </div>
