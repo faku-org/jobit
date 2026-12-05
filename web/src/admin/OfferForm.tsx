@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import type { MessageKey } from '../lib/i18n.ts'
+import { rubroLabel } from '../lib/rubros.ts'
 import { CATEGORIES, type Company, type OfferInput } from './api.ts'
 
 const LEVELS: { value: string; label: MessageKey }[] = [
@@ -154,7 +155,7 @@ export function OfferForm({ companies, onCreate }: Props) {
         <select className={field} {...choice('category')}>
           {CATEGORIES.map((category) => (
             <option key={category.slug} value={category.slug}>
-              {category.label}
+              {rubroLabel(category.slug, category.label, t)}
             </option>
           ))}
         </select>

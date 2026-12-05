@@ -1,5 +1,6 @@
 import { Ban, Check, Flag, Loader2, X } from 'lucide-react'
-import { useT } from '../hooks/useLocale.ts'
+import { type Translate, useT } from '../hooks/useLocale.ts'
+import { rubroLabel } from '../lib/rubros.ts'
 import {
   CATEGORIES,
   type Decision,
@@ -25,8 +26,12 @@ const scoreTone = (score: number): string =>
       ? 'bg-amber-100 text-amber-800'
       : 'bg-wash text-muted'
 
-const label = (slug: string): string =>
-  CATEGORIES.find((category) => category.slug === slug)?.label ?? slug
+const label = (slug: string, t: Translate): string => {
+  const category = CATEGORIES.find((entry) => entry.slug === slug)
+  return category === undefined
+    ? slug
+    : rubroLabel(category.slug, category.label, t)
+}
 
 const price = (value: ServicePrice): string =>
   [
@@ -49,7 +54,7 @@ export function ServiceRow({ item, busy, onDecide, onDecideReview }: Props) {
   const { service, review, reports, reported_reviews: flagged } = item
 
   const meta = [
-    label(service.category),
+    label(service.category, t),
     [service.city, service.department].filter(Boolean).join(', '),
     service.skills.slice(0, 4).join(', '),
   ].filter(Boolean)

@@ -34,6 +34,8 @@ import type { JobType, Level, WorkMode } from '../../lib/types.ts'
 import { Chart, type ChartKind, type ChartRow, ChartSwitch } from './Chart.tsx'
 import { FadeUp } from '../ui/FadeUp.tsx'
 import { Tabs } from '../ui/Tabs.tsx'
+import { useT } from '../../hooks/useLocale.ts'
+import { rubroLabel } from '../../lib/rubros.ts'
 
 interface MarketProps {
   report: MarketReport
@@ -228,6 +230,7 @@ export function Market({
   onSearch,
   onOpenAnalyst,
 }: MarketProps) {
+  const t = useT()
   const [section, setSection] = useState<SectionId>('resumen')
   const [seen, setSeen] = useState<ReadonlySet<SectionId>>(
     () => new Set(['resumen']),
@@ -286,14 +289,14 @@ export function Market({
     () =>
       report.categories.map((category) => ({
         key: category.value,
-        label: category.label,
+        label: rubroLabel(category.value, category.label, t),
         value: category.count,
         note: category.salary
           ? `${category.count} · ${formatPesos(category.salary.median)}`
           : String(category.count),
         onClick: () => onExploreCategory(category.value),
       })),
-    [report.categories, onExploreCategory],
+    [report.categories, onExploreCategory, t],
   )
 
   const departmentRows = useMemo<ChartRow[]>(

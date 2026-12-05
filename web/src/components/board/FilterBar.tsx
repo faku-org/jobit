@@ -20,6 +20,7 @@ import type {
 import type { SearchToken } from '../../lib/search.ts'
 import { type Option, Select } from '../ui/Select.tsx'
 import { SearchField } from './SearchField.tsx'
+import { rubroLabel } from '../../lib/rubros.ts'
 
 interface FilterBarProps {
   filters: Filters
@@ -83,11 +84,15 @@ const DAYS_OPTIONS = (t: Translate): Option[] => [
   { value: '30', label: t('filters.days30') },
 ]
 
-const facetOptions = (facets: Facet[], allLabel: string): Option[] => [
+const facetOptions = (
+  facets: Facet[],
+  allLabel: string,
+  name: (facet: Facet) => string = (facet) => facet.label,
+): Option[] => [
   { value: '', label: allLabel },
   ...facets.map((facet) => ({
     value: facet.value,
-    label: `${facet.label} (${facet.count})`,
+    label: `${name(facet)} (${facet.count})`,
   })),
 ]
 
@@ -178,7 +183,11 @@ export function FilterBar({
         {showCategory ? (
           <Select
             label={t('filters.category')}
-            options={facetOptions(categories, t('filters.categoryAll'))}
+            options={facetOptions(
+              categories,
+              t('filters.categoryAll'),
+              (facet) => rubroLabel(facet.value, facet.label, t),
+            )}
             value={filters.category}
             onChange={(value) =>
               onChange({ ...filters, category: value, company: '' })

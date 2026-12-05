@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import type { MessageKey } from '../lib/i18n.ts'
+import { rubroLabel } from '../lib/rubros.ts'
 import { AiDraftPanel } from './AiDraftPanel.tsx'
 import { CATEGORIES, type Offer, type OfferInput } from './api.ts'
 import { DescriptionField } from './DescriptionField.tsx'
@@ -171,7 +172,7 @@ export function OfferForm({ onSubmit, initial, onClose }: Props) {
         <select className={field} {...choice('category')}>
           {CATEGORIES.map((category) => (
             <option key={category.slug} value={category.slug}>
-              {category.label}
+              {rubroLabel(category.slug, category.label, t)}
             </option>
           ))}
         </select>

@@ -4,6 +4,7 @@ import { useT } from '../../hooks/useLocale.ts'
 import type { MessageKey } from '../../lib/i18n.ts'
 import type { Facet, Stance, StanceLists } from '../../lib/types.ts'
 import { nextStance, setStance, stanceOf } from '../../lib/types.ts'
+import { rubroLabel } from '../../lib/rubros.ts'
 
 /** The chip and group used by both sheets inside the island. */
 export function PanelChip({
@@ -162,7 +163,7 @@ export function StanceChips({
             {stance === 'hidden' ? (
               <EyeOff aria-hidden className="size-3" />
             ) : null}
-            {facet.label}
+            {rubroLabel(facet.value, facet.label, t)}
             <span className="text-[0.625rem] opacity-60 tabular-nums">
               {facet.count}
             </span>

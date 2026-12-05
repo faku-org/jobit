@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
+import { rubroLabel } from '../lib/rubros.ts'
 import {
   type AlertSettings,
   type Change,
@@ -162,7 +163,7 @@ function FunnelSection({ report }: { report: MetricsReport }) {
                 className="flex items-baseline justify-between gap-3 rounded-lg border border-sky/50 bg-surface px-3 py-2 text-sm"
               >
                 <span className="min-w-0 truncate text-ink">
-                  {category.label}
+                  {rubroLabel(category.key, category.label, t)}
                   <span className="ml-1.5 text-[11px] text-faint">
                     {category.offers === 1
                       ? t('panel.metrics.offersOne', { n: category.offers })
