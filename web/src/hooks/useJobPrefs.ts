@@ -4,6 +4,14 @@ import { DEFAULT_DISPLAY, type Display, readDisplay } from '../lib/display.ts'
 import { type CustomFeed, MAX_FEEDS, isFeedUrl } from '../lib/feed.ts'
 import { addedCourses, bridgeCourses } from '../lib/languages.ts'
 import {
+  DEFAULT_PRIVACY,
+  type Privacy,
+  type PrivacySettings,
+  privacyOf,
+  readPrivacy,
+  settingsOf,
+} from '../lib/privacy.ts'
+import {
   EDUCATION_LEVELS,
   EMPTY_PROFILE,
   type EducationLevel,
@@ -64,6 +72,9 @@ export interface Stored {
   /** La última versión de JobIt que esta persona ya vio en el changelog; vacía
    * en una instalación nueva, así la primera visita no anuncia nada. */
   changelogSeen: string
+  /** Qué de lo opcional puede salir del navegador, más el modo ZDR. Es de este
+   * navegador, como el tema: no viaja por la cuenta. */
+  privacy: PrivacySettings
 }
 
 const EMPTY: Stored = {
@@ -83,6 +94,7 @@ const EMPTY: Stored = {
   practiceAlways: true,
   languagesBridged: true,
   changelogSeen: '',
+  privacy: DEFAULT_PRIVACY,
 }
 
 /** Titles and courses are picked from a list, so the cap is a sanity bound. */
@@ -287,6 +299,7 @@ function parseStored(parsed: Record<string, unknown>): Stored {
     practiceAlways: parsed.practiceAlways !== false,
     languagesBridged: true,
     changelogSeen: text(parsed.changelogSeen),
+    privacy: readPrivacy(parsed.privacy),
   }
 }
 
@@ -346,6 +359,10 @@ export interface JobPrefs {
   practiceAlways: boolean
   /** La última versión del changelog que esta persona ya miró. */
   changelogSeen: string
+  /** La decisión de privacidad ya armada, con el interruptor del perfil. */
+  privacy: Privacy
+  /** Guarda la elección completa: los interruptores y `profile.shareStats`. */
+  setPrivacy: (privacy: Privacy) => void
   /** Lo que viaja por la cuenta y cómo reemplazarlo al bajar cambios. */
   synced: SyncedState
   applySynced: (state: SyncedState) => void
@@ -398,6 +415,13 @@ export function useJobPrefs(): JobPrefs {
    * La parte que viaja por la cuenta, con identidad estable: cambia solo cuando
    * cambia algo sincronizable, así el envío no se dispara en cada render.
    */
+  /** Una sola decisión por estado guardado: quien manda algo compara con
+   * `allows` en el módulo, no acá. */
+  const privacy = useMemo(
+    () => privacyOf(stored.privacy, stored.profile),
+    [stored.privacy, stored.profile],
+  )
+
   const synced = useMemo<SyncedState>(
     () => ({
       saved: stored.saved,
@@ -506,6 +530,17 @@ export function useJobPrefs(): JobPrefs {
     setStored((current) => ({ ...current, practiceAlways }))
   }, [])
 
+  /** La privacidad se elige entera aunque se guarde en dos lugares: los
+   * interruptores de este navegador y `profile.shareStats`, que viaja con la
+   * cuenta. Ver `lib/privacy.ts`. */
+  const setPrivacy = useCallback((privacy: Privacy) => {
+    setStored((current) => ({
+      ...current,
+      privacy: settingsOf(privacy),
+      profile: { ...current.profile, shareStats: privacy.shareStats },
+    }))
+  }, [])
+
   const completeOnboarding = useCallback(
     (profile: Profile, preferences: Preferences, resume: Resume) => {
       setStored((current) => ({
@@ -606,6 +641,7 @@ export function useJobPrefs(): JobPrefs {
     introSeenAt: stored.introSeenAt,
     practiceAlways: stored.practiceAlways,
     changelogSeen: stored.changelogSeen,
+    privacy,
     synced,
     applySynced,
     toggleSaved,
@@ -620,6 +656,7 @@ export function useJobPrefs(): JobPrefs {
     setProfile,
     setResume,
     setPracticeAlways,
+    setPrivacy,
     completeOnboarding,
     eraseEverything,
     markStatsSent,

@@ -218,7 +218,12 @@ export default function App() {
   /** Quién está adentro y qué eligió sincronizar. Va acá, arriba de la isla,
    * porque el sync toca las mismas preferencias que el resto del panel. */
   const session = useSession()
-  const accountSync = useAccountSync(prefs, session.user, session.ready)
+  const accountSync = useAccountSync(
+    prefs,
+    session.user,
+    session.ready,
+    prefs.privacy,
+  )
   const meta = useMeta()
   const employers = useEmployers(filters.category)
 
@@ -293,7 +298,7 @@ export default function App() {
     reviewingDiscarded && canReviewDiscarded && discardedIds.length > 0
   const market = useMarket(isMarketView || isNewsView || isAnalystView)
   const analyst = useAnalyst(isAnalystView)
-  const customFeeds = useCustomFeeds(prefs.feeds)
+  const customFeeds = useCustomFeeds(prefs.feeds, prefs.privacy)
   const hasPreferences = preferenceCount(prefs.preferences) > 0
   const similarOnly = onlySimilar && hasPreferences
 
@@ -319,6 +324,7 @@ export default function App() {
     myCompanies: prefs.companies,
     similarOnly,
     reviewing,
+    privacy: prefs.privacy,
   }
 
   /** Mercado y seguimiento no tienen lista: se queda la última para no abortar
@@ -505,8 +511,14 @@ export default function App() {
     sources: prefs.sources,
   }
 
-  useStats(prefs.profile, usage, prefs.statsSentAt, prefs.markStatsSent)
-  useTracking(prefs.profile.shareStats)
+  useStats(
+    prefs.profile,
+    usage,
+    prefs.statsSentAt,
+    prefs.markStatsSent,
+    prefs.privacy,
+  )
+  useTracking(prefs.privacy)
   useSearchTracking(effectiveFilters, total, status === 'ready')
 
   /** Las empresas que la persona cargó como suyas: solo marcan la oferta. */
@@ -679,6 +691,7 @@ export default function App() {
               feedsLoading={customFeeds.loading}
               meta={meta}
               preferences={prefs.preferences}
+              privacy={prefs.privacy}
               profile={prefs.profile}
               resume={prefs.resume}
               session={session}
@@ -686,6 +699,7 @@ export default function App() {
               sync={accountSync}
               usage={usage}
               onChangePreferences={prefs.setPreferences}
+              onChangePrivacy={prefs.setPrivacy}
               onChangeProfile={prefs.setProfile}
               onChangeResume={prefs.setResume}
               onChangeSources={prefs.setSources}
@@ -1107,6 +1121,7 @@ export default function App() {
             categories={meta?.categories ?? []}
             departments={meta?.departments ?? []}
             preferences={prefs.preferences}
+            privacy={prefs.privacy}
             profile={prefs.profile}
             resume={prefs.resume}
             showWelcome={prefs.introSeenAt === '' || replayingIntro}
@@ -1114,6 +1129,7 @@ export default function App() {
               setReplayingIntro(false)
               prefs.completeOnboarding(profile, preferences, resume)
             }}
+            onChangePrivacy={prefs.setPrivacy}
             onOpenTest={() => changeView('test')}
             onWelcomeSeen={prefs.markIntroSeen}
           />
