@@ -54,6 +54,11 @@ Reglas:
 tarjetas, isla, pelos y realce de coincidencia. Radio de tarjeta: `rounded-2xl`;
 campos y botones: `rounded-xl`; chips: `rounded-lg`/`rounded-full`.
 
+En **teléfono** (debajo de `md` y con `pointer: coarse`) las esquinas pasan a
+_squircle_, la superelipse de iOS (`corner-shape` en `web/src/index.css`), salvo
+lo que es círculo o píldora. En **escritorio** queda el radio de Tailwind tal
+cual: no es una diferencia de tema, es del dispositivo.
+
 ### Tipografía
 
 `--font-sans` es la pila del sistema. Los rangos de tamaño se usan en pasos

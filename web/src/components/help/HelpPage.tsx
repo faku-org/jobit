@@ -1,6 +1,7 @@
 import { CircleHelp } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
+import { CONTACT_EMAIL, contactHref } from '../../lib/contact.ts'
 import type { MessageKey } from '../../lib/i18n.ts'
 import { SHORTCUTS } from '../../lib/search.ts'
 import { PageHeader } from '../page/PageHeader.tsx'
@@ -109,6 +110,22 @@ export function HelpPage({ onBack }: { onBack: () => void }) {
           >
             {t('help.privacy.terms')}
           </a>
+        </p>
+      </Card>
+
+      <Card title={t('help.contact.title')}>
+        <p className="text-sm leading-relaxed text-muted">
+          {t('help.contact.body')}{' '}
+          <a
+            className="font-medium text-link hover:opacity-80"
+            href={contactHref('JobIt: contacto')}
+          >
+            {CONTACT_EMAIL}
+          </a>
+          .
+        </p>
+        <p className="mt-2 text-sm leading-relaxed text-muted">
+          {t('help.contact.more')}
         </p>
       </Card>
     </div>

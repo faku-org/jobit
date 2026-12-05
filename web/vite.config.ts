@@ -26,6 +26,10 @@ const PROXY = Object.fromEntries(
     '/entrevista',
     '/empresa/',
     '/recursos',
+    '/design',
+    '/press',
+    '/investors',
+    '/contacto',
   ].map((route) => [route, { target: API_TARGET, changeOrigin: true }]),
 )
 

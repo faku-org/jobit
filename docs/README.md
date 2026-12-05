@@ -18,6 +18,7 @@ una sección y arranca con los pasos para ejecutarla.
 | [`descubrimiento-empleos.md`](descubrimiento-empleos.md)          | Descubrir con Exa las páginas de empleo propias de las empresas y leerlas (ATS, JSON-LD, Firecrawl): variables, topes y estado.                   |
 | [`database.md`](database.md)                                      | El esquema SQLite, las migraciones y los respaldos.                                                                                               |
 | [`company-panel.md`](company-panel.md)                            | El panel de empresa de punta a punta.                                                                                                             |
+| [`pricing.md`](pricing.md)                                        | Modelo de ingresos y funciones premium: qué es gratis, qué se paga, planes y qué falta decidir.                                                   |
 | [`metricas-empresa.md`](metricas-empresa.md)                      | Métricas de empresa: embudo (vistas, clics, postulaciones), ventanas comparables, reporte CSV/XLSX y alertas por correo.                          |
 | [`deploy.md`](deploy.md)                                          | Puesta en producción (resumen; el detalle está en `deploy/`).                                                                                     |
 | [`sueldo.md`](sueldo.md)                                          | El sueldo líquido: del nominal a lo que queda, el comparador de guardadas, los parámetros y sus fuentes oficiales.                                |
@@ -39,6 +40,7 @@ una sección y arranca con los pasos para ejecutarla.
 | [`fixes-2026-12-04-v0.24.0/`](fixes-2026-12-04-v0.24.0/README.md) | Texto de la descripción legible (párrafos por oración, listas, sin repetidos), lugar junto al cierre e isla "En qué encajás" con el perfil local. |
 | [`fixes-2026-12-04-v0.23.0/`](fixes-2026-12-04-v0.23.0/README.md) | Lugar de trabajo con mapa, duración del cargo en el modal y leyes enlazadas a IMPO.                                                               |
 | [`fixes-2026-12-04-v0.22.0/`](fixes-2026-12-04-v0.22.0/README.md) | Ficha `/empleo/<id>` rediseñada, contraste AA de los tokens y ajustes de build de la portada.                                                     |
+| [`fixes-2026-12-05-v0.49.0/`](fixes-2026-12-05-v0.49.0/README.md) | Lote del 5/12: esquinas de escritorio, pruebas locales de Maps y Exa, páginas de marca y pricing.                                                 |
 
 Para el panorama general ver [`../Architecture.md`](../Architecture.md) y para
 las convenciones de interfaz [`../DESIGN.md`](../DESIGN.md).

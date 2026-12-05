@@ -16,23 +16,27 @@
     @apply bg-sky/50 text-ink;
   }
 
-  /* Squircle en todos los bordes: la esquina deja de ser un cuarto de círculo
-     y pasa a una superelipse, que es la curva de iOS. `corner-shape` no se
-     hereda y no toca el `border-radius`, así que va en todo (y en los
-     pseudo-elementos, que el aura usa para el filo). Donde el navegador no la
-     soporta, queda el redondeo de siempre. Lo que es círculo o píldora
-     (`rounded-full`) se queda redondo: un squircle con radio máximo deja de
-     ser un círculo. */
-  *,
-  ::before,
-  ::after {
-    corner-shape: squircle;
-  }
+  /* Squircle solo en teléfono: ahí la esquina deja de ser un cuarto de círculo
+     y pasa a una superelipse, la curva de iOS. En escritorio no se toca nada:
+     el redondeo es el de Tailwind, como siempre. `corner-shape` no se hereda y
+     no toca el `border-radius`, así que va en todo (y en los pseudo-elementos,
+     que el aura usa para el filo). Donde el navegador no la soporta, queda el
+     redondeo de siempre. Lo que es círculo o píldora (`rounded-full`) se queda
+     redondo: un squircle con radio máximo deja de ser un círculo. El corte es
+     el mismo que el de la app (`md`, ver DESIGN.md) y `pointer: coarse` deja
+     afuera una ventana angosta de escritorio. */
+  @media (max-width: 767.98px) and (pointer: coarse) {
+    *,
+    ::before,
+    ::after {
+      corner-shape: squircle;
+    }
 
-  [class*='rounded-full'],
-  [class*='rounded-full']::before,
-  [class*='rounded-full']::after {
-    corner-shape: round;
+    [class*='rounded-full'],
+    [class*='rounded-full']::before,
+    [class*='rounded-full']::after {
+      corner-shape: round;
+    }
   }
 }
 
