@@ -7,35 +7,39 @@ nuevo desde la última visita.
 
 - [Cómo está hecho](#cómo-está-hecho)
 - [Cada PR agrega su entrada](#cada-pr-agrega-su-entrada)
+- [Por qué no choca con otros PR](#por-qué-no-choca-con-otros-pr)
 - [Las dos caras](#las-dos-caras)
 - [Qué revisa el check](#qué-revisa-el-check)
 
 ## Cómo está hecho
 
-Todo vive en [`web/src/lib/changelog.ts`](../web/src/lib/changelog.ts): un array
-de entradas tipadas, de la más nueva a la más vieja. La primera es la que está
-en la calle y tiene que coincidir con la versión de `package.json` de la raíz.
+**Una entrada por archivo**: `web/src/lib/changelog/entries/<versión>.ts`. El
+texto va adentro, en los tres idiomas, así una versión no toca los diccionarios.
 
 ```ts
-{
-  version: '0.29.0',                 // la misma de package.json, sin la v
-  date: '2026-12-04',                // AAAA-MM-DD, el día del release
-  title: 'changelog.v0330.title',    // claves del diccionario, nunca texto
-  summary: 'changelog.v0330.summary',
-  notes: ['changelog.v0330.note'],   // el detalle técnico, opcional en cantidad
-  issues: [134],                     // issues y PRs, solo el número
+import type { ChangelogEntry } from '../changelog.ts'
+
+export const entry: ChangelogEntry = {
+  version: '0.42.0', // la misma del nombre del archivo
+  date: '2026-12-05', // AAAA-MM-DD, el día del release
+  title: { es: '…', en: '…', pt: '…' },
+  summary: { es: '…', en: '…', pt: '…' },
+  notes: [{ es: '…', en: '…', pt: '…' }], // el detalle técnico
+  issues: [134], // issues y PRs, solo el número
   where: {
-    view: 'changelog',               // una vista de `lib/url.ts`
-    section: 'agentes',              // ancla de Configuración, si aplica
-    check: 'changelog.v0330.check',  // qué mirar al llegar
+    // dónde probarlo
+    view: 'changelog', // una vista de `lib/url.ts`
+    section: 'agentes', // ancla de Configuración, si aplica
+    check: { es: '…', en: '…', pt: '…' }, // qué mirar al llegar
   },
 }
 ```
 
-El texto no va en la entrada: va en `web/src/lib/locales/{es,en,pt}.ts` bajo
-`changelog.*`, así el mismo listado se lee en los tres idiomas. La interfaz
-(`web/src/components/changelog/ChangelogPage.tsx`) solo arma tarjetas con esos
-datos.
+`web/src/lib/changelog/index.ts` las junta y las ordena de la más nueva a la más
+vieja; lo genera `bun run changelog` y **no se edita a mano**. Los tipos y las
+ayudas (`entriesSince`, `isNewer`, `whereHref`) viven en
+`web/src/lib/changelog/changelog.ts`, y `web/src/lib/changelog.ts` es el punto de
+entrada que importa la app.
 
 `where` es la única forma de llevar a alguien a probar algo:
 
@@ -45,34 +49,40 @@ datos.
 | `section` | El ancla de una sub-sección de Configuración (`?view=settings#fuentes`). |
 | `check`   | La frase que dice qué mirar. Se muestra siempre, también en producción.  |
 
-`whereHref()` escribe esa dirección (`?view=settings#agentes`) y es lo que se
-muestra en la tarjeta. En desarrollo, `Probar` la abre dentro de la app.
-
 ## Cada PR agrega su entrada
 
-El PR que cambia el comportamiento:
+1. Creamos el archivo `web/src/lib/changelog/entries/<versión>.ts` con la
+   entrada, en **un solo commit** ("chore(release): v0.42.0" o similar).
+2. `bun run changelog` regenera el índice.
+3. **No se toca `package.json`**: la versión de la app sale de la entrada más
+   nueva. Cuando cierra la tanda, `bun run release` pone esa versión en el
+   `package.json`.
 
-1. Sube `version` en el `package.json` de la raíz.
-2. Agrega su entrada al principio de `CHANGELOG`, con la misma versión.
-3. Suma sus claves en los tres diccionarios (`es`, `en`, `pt`):
-
-```ts
-'changelog.v0300.title': 'El título corto, en una línea',
-'changelog.v0300.summary': 'Qué cambia para quien usa la app, en dos o tres líneas.',
-'changelog.v0300.note': 'Cómo está hecho o qué conviene saber. Opcional, pero va.',
-'changelog.v0300.check': 'Abrí X y mirá Y.',
-```
-
-Escribí para quien usa la app, no para quien la programa: el `note` es el único
+Escribí para quien usa la app, no para quien la programa: el `notes` es el único
 lugar donde el detalle técnico tiene sentido. Si el cambio no se nota desde la
 interfaz (un refactor, un test), no merece entrada propia.
+
+## Por qué no choca con otros PR
+
+Con el esquema viejo todos los PR agregaban su entrada al principio del mismo
+array, sus claves al final de los mismos tres diccionarios y subían la misma
+línea de `package.json`: tres conflictos garantizados en cada tanda paralela.
+
+Ahora:
+
+- **la entrada** es un archivo nuevo por versión → no hay línea compartida;
+- **el texto** vive en ese archivo, no en `locales/*.ts` → los diccionarios no
+  crecen con cada release;
+- **la versión** sale de la entrada, no de `package.json` → ninguna rama edita
+  ese archivo;
+- **el índice** lo escribe `bun run changelog`; si dos ramas lo tocan, el
+  conflicto se resuelve corriéndolo de nuevo, no a mano.
 
 ## Las dos caras
 
 - **Desarrollo.** El menú de Preferencias de la isla lleva a **Novedades de
   JobIt**, con el historial completo y, en cada entrada, el botón `Probar` que
-  abre su vista y su ancla. Es la forma de recorrer lo que se entregó sin
-  instalar nada.
+  abre su vista y su ancla.
 - **Producción.** Abrir esa página anota la versión que la persona vio
   (`changelogSeen` en `web/src/hooks/useJobPrefs.ts`, localStorage, como el resto
   de lo suyo). Mientras haya algo publicado después de esa versión, el botón de
@@ -92,13 +102,17 @@ ningún lado (Zero Data Policy). Ver "Privacidad" en `Architecture.md`.
 `web/src/lib/changelog.test.ts` corre con el resto de `bun run check` y falla
 si:
 
-- la versión de `package.json` no tiene entrada, o es la primera de la lista;
-- una versión se repite o las entradas no están de la más nueva a la más vieja;
+- hay un archivo de entrada que el índice no tiene, o al revés;
+- el nombre del archivo no coincide con la `version` de la entrada;
+- una versión se repite o el índice no está ordenado de la más nueva a la más
+  vieja (pasá `bun run changelog`);
 - una fecha no es un día real;
 - un `view` no existe en `lib/url.ts`, o un `section` no es una sección de
   Configuración (`view` tiene que ser `settings` en ese caso);
-- falta una clave en español, inglés o portugués;
-- una entrada no nombra ningún issue o PR.
+- falta el texto en español, inglés o portugués;
+- una entrada no nombra ningún issue o PR;
+- el `package.json` va por delante de la última entrada, que sería un release
+  sin notas.
 
 También cubre `isNewer`, `entriesSince` y el formato de la fecha, que es lo que
 decide qué se anuncia como nuevo.

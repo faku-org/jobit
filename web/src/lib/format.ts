@@ -67,6 +67,13 @@ export function formatSalary(salary: Salary | null): string | null {
   return single ? `${symbol} ${money.format(single)}` : null
 }
 
+/** Un monto en pesos: "$ 24.120", y con el signo adelante cuando es un
+ * descuento. */
+export function formatPesos(value: number): string {
+  const sign = value < 0 ? '−' : ''
+  return `${sign}$ ${money.format(Math.abs(value))}`
+}
+
 export function formatLocation(
   city: string | null,
   department: string | null,

@@ -24,6 +24,7 @@ import { ViewTabs } from './components/board/ViewTabs.tsx'
 import { useAccountSync } from './hooks/useAccountSync.ts'
 import { useDeviceSync } from './hooks/useDeviceSync.ts'
 import {
+  CHANGELOG,
   type ChangelogWhere,
   entriesSince,
   latestVersion,
@@ -126,6 +127,10 @@ const loadSettings = () =>
   import('./components/settings/SettingsPage.tsx').then((module) => ({
     default: module.SettingsPage,
   }))
+const loadSalary = () =>
+  import('./components/salary/SalaryPage.tsx').then((module) => ({
+    default: module.SalaryPage,
+  }))
 const loadChangelog = () =>
   import('./components/changelog/ChangelogPage.tsx').then((module) => ({
     default: module.ChangelogPage,
@@ -140,6 +145,7 @@ const Analyst = lazy(loadAnalyst)
 const SelfTest = lazy(loadSelfTest)
 const HelpPage = lazy(loadHelp)
 const SettingsPage = lazy(loadSettings)
+const SalaryPage = lazy(loadSalary)
 const ChangelogPage = lazy(loadChangelog)
 
 /**
@@ -181,6 +187,8 @@ export default function App() {
   /** The saved view filters by rubro on the client, over its own chips. */
   const [savedCategory, setSavedCategory] = useState('')
   const [openJob, setOpenJob] = useState<Job | null>(null)
+  /** El sueldo que la ficha deja a la calculadora, si publicaba uno en pesos. */
+  const [salarySeed, setSalarySeed] = useState<number | null>(null)
   /** La oferta que se abrió desde "Armar mensaje" de su tarjeta: la ficha
    * arranca en la página de componer en vez de la oferta. */
   const [composeId, setComposeId] = useState<string | null>(null)
@@ -283,6 +291,7 @@ export default function App() {
   const isAnalystView = view === 'analyst'
   const isTestView = view === 'test'
   const isHelpView = view === 'help'
+  const isSalaryView = view === 'salary'
   const isSettingsView = view === 'settings'
   const isChangelogView = view === 'changelog'
   /** Páginas propias: sin pestañas, con su botón para volver al listado. */
@@ -545,7 +554,7 @@ export default function App() {
   /** Lo que llegó desde la última visita: el punto en Preferencias y el
    * "nuevo" de cada entrada. */
   const { changelogSeen, markChangelogSeen } = prefs
-  const unseen = entriesSince(changelogSeen || null)
+  const unseen = entriesSince(changelogSeen || null, CHANGELOG)
   /** Lo que ya estaba visto cuando se abrió el changelog: sin esto, anotar la
    * versión al entrar apagaría el chip "Nuevo" antes de pintarlo. */
   const [changelogSeenAtOpen, setChangelogSeenAtOpen] = useState<string | null>(
@@ -596,6 +605,14 @@ export default function App() {
     setSavedTab('saved')
     setSavedCategory('')
     setReviewingDiscarded(false)
+  }
+
+  /** La ficha lleva a la calculadora con su sueldo: la oferta se cierra y la
+   * página queda a la vista. */
+  const openSalary = (nominal: number | null) => {
+    setSalarySeed(nominal)
+    changeView('salary')
+    closeJob()
   }
 
   /* Deliberately not animated as a whole. A transform here would make this
@@ -734,6 +751,14 @@ export default function App() {
               onBack={() => changeView('all')}
               onTry={tryChangelogWhere}
               seenVersion={changelogSeenAtOpen ?? changelogSeen}
+            />
+          </Suspense>
+        ) : isSalaryView ? (
+          <Suspense fallback={<JobListSkeleton />}>
+            <SalaryPage
+              savedIds={savedIds}
+              seed={salarySeed}
+              onBack={() => changeView('all')}
             />
           </Suspense>
         ) : isHelpView ? (
@@ -1071,6 +1096,7 @@ export default function App() {
             onChangeResume={prefs.setResume}
             onClose={closeJob}
             onOpenEmployer={() => openEmployerFor(openJob)}
+            onOpenSalary={openSalary}
             onToggleDismissed={prefs.toggleDismissed}
             onToggleSaved={prefs.toggleSaved}
             worked={workedAt(openJob)}
