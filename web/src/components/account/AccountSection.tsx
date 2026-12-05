@@ -9,6 +9,7 @@ import {
   UserRound,
 } from 'lucide-react'
 import { useState } from 'react'
+import { useT } from '../../hooks/useLocale.ts'
 import type { AccountSync } from '../../hooks/useAccountSync.ts'
 import { formatDay } from '../../lib/format.ts'
 import { type SessionUser, currentUser, logout } from '../../lib/session.ts'
@@ -163,6 +164,8 @@ function SignedIn({
   onAction: (action: AccountAction) => void
   onLogout: () => void
 }) {
+  const t = useT()
+
   return (
     <>
       <div className="flex items-center gap-2.5 rounded-xl bg-onpanel-wash px-3 py-2.5">
@@ -256,9 +259,9 @@ function SignedIn({
         </p>
         <label className="mt-2 flex cursor-pointer items-start gap-2.5">
           <input
-            checked={sync.enabled}
+            checked={sync.enabled && !sync.blocked}
             className="mt-0.5 size-3.5 shrink-0 accent-sky"
-            disabled={!sync.known || sync.busy}
+            disabled={!sync.known || sync.busy || sync.blocked}
             type="checkbox"
             onChange={(event) =>
               void (event.target.checked ? sync.enable() : sync.disable())
@@ -272,6 +275,11 @@ function SignedIn({
             apagarlo lo borra.
           </span>
         </label>
+        {sync.blocked ? (
+          <p className="mt-1.5 text-[0.6875rem] leading-relaxed text-onpanel/60">
+            {t('settings.privacy.syncBlocked')}
+          </p>
+        ) : null}
         {sync.error ? (
           <p className="mt-1.5 text-[0.6875rem] leading-relaxed text-red-400">
             {sync.error}
