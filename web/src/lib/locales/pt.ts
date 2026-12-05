@@ -118,344 +118,6 @@ export const pt: Partial<Messages> = {
   'map.zoomIn': 'Aumentar',
   'map.zoomOut': 'Diminuir',
 
-  /* Mural: abas, filtros, cartões, estados vazios e de erro, dicas. */
-  'tabs.label': 'Listas do mural',
-  'tabs.all': 'Vagas',
-  'tabs.services': 'Serviços',
-  'tabs.saved': 'Salvas',
-  'tabs.market': 'Mercado',
-  'tabs.savedGroup': 'Salvas e acompanhamento',
-  'tabs.tracking': 'Acompanhamento',
-  'tabs.chips.all': 'Todas',
-
-  'filters.category': 'Área',
-  'filters.categoryAll': 'Todas as áreas',
-  'filters.department': 'Departamento',
-  'filters.departmentAll': 'Todo o país',
-  'filters.company': 'Empresa',
-  'filters.companyAll': 'Todas as empresas',
-  'filters.jobType': 'Jornada',
-  'filters.jobTypeAll': 'Qualquer jornada',
-  'filters.level': 'Nível',
-  'filters.levelAll': 'Qualquer nível',
-  'filters.mode': 'Modalidade',
-  'filters.modeAll': 'Qualquer modalidade',
-  'filters.days': 'Publicadas',
-  'filters.daysAll': 'Qualquer data',
-  'filters.days3': 'Últimos 3 dias',
-  'filters.days7': 'Últimos 7 dias',
-  'filters.days14': 'Últimos 14 dias',
-  'filters.days30': 'Últimos 30 dias',
-  'filters.state': 'Setor público',
-  'filters.similar': 'Só similares',
-  'filters.noExperience': 'Sem experiência',
-  'filters.myCompanies': 'Da minha experiência',
-  'filters.reviewDiscarded': 'Ver as que você descartou ({n})',
-  'filters.backToOffers': 'Voltar às vagas',
-  'filters.clear': 'Limpar filtros',
-  'filters.removeToken': 'Remover {label}',
-
-  'search.label': 'Buscar vagas',
-  'search.placeholder':
-    'Busque por cargo, empresa, cidade ou palavra da descrição',
-  'search.clear': 'Limpar busca',
-  'search.shortcuts': 'Atalhos da busca',
-  'search.helpLead':
-    'Escreva-os na busca; o texto solto continua buscando como sempre. Você pode misturar vários, por exemplo',
-  'search.close': 'Fechar',
-  'search.short.mention': 'As vagas dessa empresa.',
-  'search.short.title': 'Só o título do cargo.',
-  'search.short.location': 'Cidade ou departamento.',
-  'search.short.category': 'A área.',
-  'search.short.level': 'Júnior, pleno ou sênior.',
-  'search.short.mode': 'Presencial, remoto ou híbrido.',
-  'search.short.jobType': 'Integral, meio período ou estágio.',
-  'search.short.salary': 'A partir desse salário.',
-  'search.short.noExperience': 'Que não peçam experiência.',
-  'search.short.days': 'Publicadas nos últimos N dias.',
-
-  'board.count.showing': 'mostrando {n}',
-  'board.count.discarded': '{n} descartadas',
-  'board.count.match': 'ordenadas para você',
-  'board.count.closing': 'as que encerram primeiro',
-  'board.hint.state':
-    'Chamadas públicas do Uruguay Concursa, ordenadas pela que encerra primeiro.',
-  'board.hint.tracking':
-    'As que você já mandou, com o estado de cada uma. Toque em uma para ver a vaga.',
-  'board.hint.saved':
-    'As que você marcou para pensar. Quando se candidata, passam sozinhas para Acompanhamento.',
-  'board.discarded.one': 'Você está vendo a vaga que descartou.',
-  'board.discarded.other': 'Você está vendo as {n} vagas que descartou.',
-  'board.discarded.hint':
-    'Toque no ícone de desfazer em qualquer uma para devolvê-la à lista.',
-  'board.discarded.back': 'Voltar',
-  'board.feed': 'Das suas fontes',
-  'board.more': 'Ver mais vagas',
-  'board.prep.title': 'Prepare sua entrevista de {label}',
-  'board.prep.link': 'Ver o guia completo de {label}',
-  'board.resources.title': 'Recursos para praticar em {label}',
-  'board.resources.link': 'Ver a página de recursos de {label}',
-
-  'states.loading': 'Carregando vagas',
-  'states.empty.saved.title': 'Você ainda não salvou nenhuma vaga',
-  'states.empty.saved.hint':
-    'Use o marcador em cada vaga para montar sua lista.',
-  'states.empty.state.title': 'Não há chamadas do Estado para estes filtros',
-  'states.empty.state.hidden':
-    'Pode ser por causa das áreas ou regiões que você ocultou nas Preferências.',
-  'states.empty.state.hint':
-    'O Uruguay Concursa publica em lotes: tente sem filtros ou volte em alguns dias.',
-  'states.empty.similar.title': 'Nenhuma vaga corresponde às suas preferências',
-  'states.empty.similar.hint':
-    'Ajuste as preferências no cabeçalho ou desligue “Só similares”.',
-  'states.empty.title': 'Não há vagas para estes filtros',
-  'states.empty.hidden.one':
-    'Atenção: você tem 1 área ou região oculta nas Preferências.',
-  'states.empty.hidden.other':
-    'Atenção: você tem {n} áreas ou regiões ocultas nas Preferências.',
-  'states.empty.hint': 'Tente ampliar a busca ou remover filtros.',
-  'states.error.title': 'Não foi possível carregar as vagas',
-  'states.error.unknown': 'Erro desconhecido',
-
-  'card.match': 'Para você',
-  'card.save': 'Salvar vaga',
-  'card.unsave': 'Remover das salvas',
-  'card.dismiss': 'Descartar vaga',
-  'card.restore': 'Recuperar vaga',
-  'card.describe': 'Ver descrição e dicas',
-  'card.worked': 'Você já trabalhou aqui',
-  'card.tracking': 'Em acompanhamento',
-  'card.compose': 'Montar mensagem',
-  'card.apply': 'Candidatar-me',
-  'card.viewPost': 'Ver o anúncio',
-  'card.asked': 'Você acabou se candidatando?',
-  'card.askedYes': 'Sim, acompanhar esta',
-  'card.askedNo': 'Ainda não',
-  'card.chip.filter': 'Ver vagas assim',
-  'card.chip.prefer': 'Priorizar esta tag',
-  'card.chip.unprefer': 'Remover das prioridades',
-  'card.education.meets': 'Você atende ao nível de estudo pedido',
-  'card.education.missing':
-    'Pede mais nível de estudo do que você cadastrou no perfil',
-  'card.noExperience': 'Sem experiência',
-
-  'tracking.empty.title': 'Você ainda não acompanha nenhuma candidatura',
-  'tracking.empty.hint':
-    'Quando você clicar em “Candidatar-me” eu pergunto se mandou o currículo, e a vaga aparece aqui.',
-  'tracking.empty.savedStrong': 'Salvas',
-  'tracking.empty.savedRest': ' são as que você está pensando;',
-  'tracking.empty.trackingStrong': 'Acompanhamento',
-  'tracking.empty.trackingRest':
-    ' são as que você já mandou, com o estado de cada uma. Uma vaga passa sozinha de uma lista para a outra quando você se candidata.',
-  'tracking.appliedOn': 'candidatado em {date}',
-  'tracking.gone':
-    'O anúncio não está mais publicado. Fica aqui o que guardamos quando você se candidatou.',
-  'tracking.open': 'Ver a vaga completa',
-  'tracking.apply': 'Abrir o anúncio',
-  'tracking.remove': 'Remover do acompanhamento',
-  'tracking.notes': 'Notas e entrevistas',
-  'tracking.practice': 'Praticar',
-  'tracking.confirm':
-    'Ao remover a candidatura se apagam suas {n} notas e entrevistas, sem cópia. Remover?',
-  'confirm.yes': 'Sim, apagar',
-  'confirm.cancel': 'Cancelar',
-
-  'status.applied': 'Candidatado',
-  'status.interview': 'Em processo',
-  'status.closed': 'Encerrada',
-
-  'share.open': 'Compartilhar…',
-  'share.link': 'Copiar link',
-  'share.whatsapp': 'Mandar no WhatsApp',
-  'share.embed': 'Copiar código para incorporar',
-  'share.linkCopied': 'Link copiado',
-  'share.embedCopied': 'Código copiado',
-  'share.failed': 'Não foi possível copiar',
-
-  'dates.today': 'hoje',
-  'dates.yesterday': 'ontem',
-  'dates.daysAgo': 'há {n} dias',
-  'dates.weekAgo': 'há 1 semana',
-  'dates.weeksAgo': 'há {n} semanas',
-  'dates.monthAgo': 'há 1 mês',
-  'dates.monthsAgo': 'há {n} meses',
-  'dates.closed': 'encerrada',
-  'dates.closesToday': 'encerra hoje',
-  'dates.closesTomorrow': 'encerra amanhã',
-  'dates.closesInDays': 'encerra em {n} dias',
-  'dates.closesOn': 'encerra {date}',
-  'salary.range': '{symbol} {min} a {max}',
-  'dates.offers.one': '1 vaga',
-  'dates.offers.other': '{n} vagas',
-  'dates.years.one': '1 ano',
-  'dates.years.other': '{n} anos',
-
-  'reason.category': 'É de {category}, sua área',
-  'reason.department': 'É em {department}, sua região',
-  'reason.mode': 'É {mode}, como você prefere',
-  'reason.levelWanted': 'É nível {level}, o que você busca',
-  'reason.jobType': 'É a jornada que você prefere',
-  'reason.noExperience': 'Não pede experiência anterior',
-  'reason.experience': 'Pede {asks} e você tem {have}',
-  'reason.experienceNone': 'Pede {asks} e você não tem nenhum',
-  'reason.levelFit': 'É nível {level}, de acordo com seus anos',
-  'reason.levelFar': 'É nível {level} e fica longe dos seus anos',
-  'reason.education': 'Pede {asks} e você tem {yours}',
-  'reason.educationShort': 'Pede {asks} e você cadastrou {yours}',
-  'reason.skill.cv': 'Pede {skill}, que está no seu currículo',
-  'reason.skill.manual': 'Pede {skill}, que você adicionou ao seu perfil',
-  'reason.skillMissing': 'Pede {skill} e você não o tem cadastrado',
-
-  /* Ficha da vaga e montagem da mensagem. */
-  'offer.close': 'Fechar',
-  'offer.description': 'Descrição',
-  'offer.requirements': 'Requisitos',
-  'offer.noDescription':
-    'Esta vaga ainda não tem a descrição baixada. Costuma aparecer na próxima atualização; enquanto isso você pode abrir o anúncio original.',
-  'offer.prepare': 'Para se preparar',
-  'offer.roleGuide': 'Ver o guia de entrevista para este cargo',
-  'offer.applications': 'Suas candidaturas',
-  'offer.appliedCompany.one': 'Você já se candidatou a 1 vaga na {company}',
-  'offer.appliedCompany.other':
-    'Você já se candidatou a {n} vagas na {company}',
-  'offer.appliedCategory.one': '1 candidatura em {category}',
-  'offer.appliedCategory.other': '{n} candidaturas em {category}',
-  'offer.source': 'Fonte: {source}',
-  'offer.vacancies': '{n} vagas',
-  'offer.duplicates': '{n} publicação repetida',
-  'offer.inTracking': 'Está na sua lista de acompanhamento.',
-  'offer.askOnReturn': 'Pergunto se você se candidatou quando voltar.',
-  'offer.perks': 'Pontos a favor',
-  'offer.contact': 'Contato',
-  'offer.matchHint': 'Pede e você tem no seu perfil',
-  'offer.matchHintYou': 'Pede e você tem',
-  'offer.practice.title': 'Você já acompanha. Vamos praticar?',
-  'offer.practice.loading': 'Buscando exercícios e perguntas da sua área…',
-  'offer.practice.empty':
-    'Ainda não temos perguntas nem exercícios para esta área. Quando tivermos, vão aparecer aqui e na ficha da vaga.',
-  'offer.practice.always':
-    'Mostrar exercícios sempre ao se candidatar. Você também pode praticar quando quiser em',
-  'offer.practice.tracking': 'Acompanhamento',
-  'offer.tips.heading': 'Antes de se candidatar',
-  'offer.tips.exercises': 'Para praticar',
-  'offer.tips.openResource': 'Abrir o recurso',
-  'offer.tips.faq': 'Perguntas frequentes da área',
-
-  'fit.headline.short': 'Falta algo do que pede',
-  'fit.unknownProfile':
-    'Cadastre seus estudos e sua experiência no Perfil e isto passa a dizer, em cada vaga, se você atende ao que pedem.',
-  'fit.headline.okMatched':
-    'Você cumpre o que dá para verificar, e pede coisas que você tem',
-  'fit.headline.ok': 'Você cumpre o que dá para verificar',
-  'fit.headline.unknownMatched': 'Pede coisas que você tem no seu perfil',
-  'fit.headline.unknown': 'Não há dados para saber se você cumpre',
-  'fit.asks.noEducation': 'Você não cadastrou seu nível de estudo',
-  'fit.years.none': 'Você não cadastrou seus anos de experiência',
-  'fit.years.zero': 'Você não tem experiência',
-  'fit.years.some': 'Você tem {years}',
-  'fit.asks.noExperience': 'Não pede experiência anterior',
-  'fit.asks.experience': '{years} de experiência',
-  'fit.gap':
-    'Pede {asks} e você cadastrou {yours}. Você pode se candidatar igual: muitos anúncios colocam como desejável.',
-
-  'tips.noExperience':
-    'Não pedem experiência anterior: conte estudos, cursos e trabalhos informais, basta para entrar.',
-  'tips.experience.one':
-    'Pedem 1 ano de experiência. Se faltar pouco, candidate-se igual e conte o mais parecido que fez.',
-  'tips.experience.other':
-    'Pedem {n} anos de experiência. Se faltar pouco, candidate-se igual e conte o mais parecido que fez.',
-  'tips.requirements':
-    'Repita no currículo as mesmas palavras que usam nos requisitos: muitos filtros buscam texto exato.',
-  'tips.fresh':
-    'Foi publicada agora. Se candidatar hoje te coloca entre os primeiros currículos.',
-  'tips.old':
-    'A vaga é de {when}: pode estar preenchida, não desanime se não responderem.',
-  'tips.remote':
-    'É remoto: deixe clara sua disponibilidade de horário e que você tem equipamento e internet estável.',
-  'tips.hybrid':
-    'É híbrido: confirme que você pode ir ao escritório nos dias que pedirem.',
-  'tips.schedule':
-    'O horário é {schedule}. Veja se serve para você antes de mandar o currículo.',
-  'tips.salary':
-    'Publicam o salário: se perguntarem suas pretensões, não peça menos do que essa faixa.',
-  'tips.noSalary':
-    'Não publicam salário para esta {jobType}: leve uma pretensão pensada por precaução.',
-  'tips.vacancies': 'São {n} vagas, então costumam responder mais rápido.',
-  'tips.duplicates':
-    'A mesma busca está publicada em outro portal: candidate-se uma vez só.',
-  'tips.noCompany':
-    'O anúncio não diz a empresa: descubra quem publica antes de dar dados pessoais.',
-  'tips.generic.pdf':
-    'Mande o currículo em PDF, com o nome da vaga e o seu no assunto.',
-  'tips.generic.why':
-    'Some duas ou três linhas contando por que te interessa: quase ninguém escreve.',
-
-  'message.kind.formal': 'Formal',
-  'message.kind.short': 'Curta',
-  'message.kind.first': 'Primeiro emprego',
-  'message.panel.edit': 'Editar',
-  'message.panel.preview': 'Prévia',
-  'message.panels': 'O que ver',
-  'message.section.edit': 'Montar a mensagem',
-  'message.section.preview': 'Prévia da mensagem',
-  'message.copied': 'Mensagem copiada.',
-  'message.copyFailed': 'Não consegui copiar: selecione o texto e copie à mão.',
-  'message.savedHere': 'Salva neste dispositivo.',
-  'message.variant': 'Variante',
-  'message.name': 'Seu nome',
-  'message.namePlaceholder': 'Como quer assinar',
-  'message.nameMissing': 'Coloque seu nome: é com ele que você assina.',
-  'message.attachments': 'O que você anexa',
-  'message.attachmentsPlaceholder': 'meu currículo',
-  'message.attachmentsHint':
-    'Separe com vírgula: aparecem como anexos à direita.',
-  'message.template': 'Modelo',
-  'message.templateHint':
-    'Preenche sozinho: você pode usar {nombre} {puesto} {empresa} {adjuntos} {idiomas} {links}.',
-  'message.keep': 'Salvar como minha versão',
-  'message.restore': 'Voltar ao original',
-  'message.preview': 'Prévia',
-  'message.previewLead': 'É assim que quem recebe sua candidatura vê.',
-  'message.to': 'Para',
-  'message.subject': 'Assunto',
-  'message.noEmail': 'O anúncio original: você cola ali',
-  'message.empty': 'A mensagem está vazia: escreva à esquerda.',
-  'message.attachmentsLabel': 'Anexos:',
-  'message.send.mail': 'Abrir no meu e-mail',
-  'message.send.copy': 'Copiar e abrir o anúncio',
-  'message.send.missingName': 'Falta seu nome para poder mandar.',
-  'message.send.copyButton': 'Copiar',
-  'message.send.copySr': ' mensagem',
-  'message.status.noEmail': 'Sem e-mail no anúncio: copia e abre o anúncio.',
-  'message.status.long': 'É longo para o e-mail: copie e cole em um e-mail.',
-  'message.status.to': 'Vai para {email}.',
-  'message.hint.noEmail':
-    'Este anúncio não traz e-mail: a mensagem é copiada e o anúncio abre, onde você cola.',
-  'message.hint.long':
-    'É longo demais para abrir no e-mail. Copie e cole em um e-mail para {email}.',
-  'message.hint.attachments':
-    'Os anexos você adiciona no seu e-mail: um link de e-mail não consegue levá-los.',
-  'message.back': 'Voltar à ficha',
-  'message.backShort': 'Voltar',
-  'message.close': 'Fechar',
-
-  'perk.efectivo': 'Contrato efetivo',
-  'perk.capacitacion': 'Capacitação paga',
-  'perk.crecimiento': 'Possibilidade de crescer',
-  'perk.salud': 'Cobertura de saúde',
-  'perk.comisiones': 'Comissões ou incentivos',
-  'perk.flexible': 'Horário flexível',
-  'perk.remoto': 'Trabalho remoto ou híbrido',
-  'perk.viaticos': 'Ajuda de custo ou transporte',
-  'perk.comida': 'Comida ou refeitório',
-  'perk.beneficios': 'Benefícios adicionais',
-  'perk.estudio': 'Apoio ao estudo',
-  'perk.sin-experiencia': 'Não pede experiência',
-  'perk.capacita-sin-experiencia': 'Ensinam o cargo',
-  'perk.buen-clima': 'Bom ambiente de trabalho',
-  'perk.estabilidad': 'Vaga estável',
-  'perk.have': 'Você tem: {label}',
-
   /* Interfaz: el resto del CV, el perfil y el onboarding. */
   'selftest.time.measured': 'Cerca de {min} min (média de {n} pessoas)',
   'selftest.time.estimated': 'Cerca de {min} min, aproximado',
@@ -717,89 +379,675 @@ export const pt: Partial<Messages> = {
   'cv.coursesPlaceholder':
     'Busque: inglês, Excel, habilitação, primeiros socorros…',
   'cv.noExperience': 'Sem experiência',
+  /* Salário líquido: do nominal de uma oferta ao que sobra por mês. */
+  'net.title': 'Salário líquido',
+  'net.lead':
+    'Do salário que a oferta publica ao que sobra cada mês, com os descontos e o deslocamento já tirados.',
+  'net.privacy':
+    'O que você escreve aqui não é guardado e não sai do seu navegador: a conta é feita enquanto você digita e vai embora ao fechar a página.',
+  'net.areas': 'Seções do salário líquido',
+  'net.area.calc': 'Calculadora',
+  'net.area.compare': 'Comparador',
+  'net.form.title': 'Seus dados',
+  'net.nominal': 'Salário nominal',
+  'net.nominalHint': 'O valor mensal antes dos descontos, em pesos.',
+  'net.children': 'Filhos a cargo',
+  'net.childrenHint':
+    'Menores de 18 a cargo. Cada um desconta imposto de renda.',
+  'net.spouse': 'Cônjuge ou companheiro',
+  'net.spouseHint':
+    'Com companheiro o desconto de saúde sobe, a não ser que você já tenha cobertura médica por conta própria.',
+  'net.yes': 'Sim',
+  'net.no': 'Não',
+  'net.commute': 'Como você vai',
+  'net.commuteHint':
+    'A passagem e a gasolina não saem do salário, mas saem do bolso.',
+  'net.mode.none': 'Sem deslocamento',
+  'net.mode.bus': 'Ônibus (STM)',
+  'net.mode.car': 'Carro',
+  'net.trips': 'Viagens por dia',
+  'net.tripsHint': 'Ida e volta são duas.',
+  'net.days': 'Dias por mês',
+  'net.daysHint': 'Os dias em que você vai trabalhar.',
+  'net.km': 'Quilômetros por dia',
+  'net.kmHint': 'Ida e volta juntos.',
+  'net.consumption': 'Consumo (L/100 km)',
+  'net.consumptionHint': 'O do carro. Se não souber, 8 é um número comum.',
+  'net.result.title': 'O que sobra',
+  'net.row.nominal': 'Nominal',
+  'net.row.bps': 'Contribuições BPS',
+  'net.row.frl': 'Fundo de requalificação',
+  'net.row.fonasa': 'Saúde ({rate})',
+  'net.row.irpf': 'Imposto de renda',
+  'net.row.contributions': 'Descontos',
+  'net.row.net': 'Líquido',
+  'net.row.commute': 'Deslocamento',
+  'net.row.left': 'Sobra por mês',
+  'net.estimate':
+    'É uma estimativa com os valores de {year}: não é uma folha de pagamento oficial nem substitui a que a empresa te dá.',
+  'net.notCovered':
+    'Supõe um mês completo com a situação que você escolheu. Não inclui décimo terceiro, férias, horas extras nem outras parcelas.',
+  'net.sources': 'Com o que se calcula',
+  'net.source.bpc': 'IMPO: decreto da BPC 2026',
+  'net.source.bps': 'BPS: valores vigentes',
+  'net.source.irpf': 'BPS: escala do IRPF 2026',
+  'net.source.dgi': 'DGI: IRPF para trabalhadores dependentes',
+  'net.source.bus': 'Prefeitura de Montevidéu: tarifas STM',
+  'net.source.fuel': 'MIEM: preço da gasolina',
+  'net.compare.lead':
+    'Até {n} ofertas guardadas que publiquem salário em pesos, com a mesma situação e o mesmo deslocamento que você escolheu na calculadora.',
+  'net.compare.empty':
+    'Ainda não há nada para comparar. Guarde ofertas na lista e volte: elas aparecem lado a lado aqui.',
+  'net.compare.loading': 'Trazendo suas ofertas guardadas…',
+  'net.compare.missing': 'Nenhuma das suas guardadas publica salário em pesos.',
+  'net.compare.caption': 'Salário líquido das ofertas guardadas',
+  'net.compare.offer': 'Oferta',
+  'net.compare.skipped': 'Ficaram fora da tabela {n} ofertas guardadas.',
+  'net.openFromJob': 'Ver quanto sobra',
+
   'changelog.title': 'Novidades do JobIt',
   'changelog.lead': 'O que mudou em cada versão e onde testar.',
-  'changelog.where': 'Onde testar',
-  'changelog.try': 'Testar',
   'changelog.new': 'Novo',
   'changelog.unseen': 'Tem novidades',
+  'changelog.where': 'Onde testar',
+  'changelog.try': 'Testar',
   'changelog.agent.title': 'Leve para o seu agente',
   'changelog.agent.lead':
     'A mesma busca do JobIt dentro do Claude, Cursor ou VS Code: por MCP e sem conta.',
 
-  'changelog.v0340.title': 'A ficha da vaga e a mensagem, também',
-  'changelog.v0340.summary':
-    'O encaixe, as dicas, a descrição com os benefícios e a montagem da mensagem se leem nos três idiomas. O modelo que você manda para a empresa continua em espanhol.',
-  'changelog.v0340.note':
-    'As razões do encaixe e as dicas são montadas já traduzidas, então trocar de idioma não deixa frase pela metade.',
-  'changelog.v0340.check':
-    'Abra uma vaga e veja «Antes de se candidatar»; depois toque em «Montar mensagem».',
-  'changelog.v0330.title': 'O mural, em três idiomas',
-  'changelog.v0330.summary':
-    'As abas, os filtros, os cartões e o acompanhamento se leem em espanhol, inglês ou português. Troque o idioma nas Preferências: as vagas continuam no idioma em que foram publicadas.',
-  'changelog.v0330.note':
-    'Todo o texto do mural vem do dicionário, e as datas —«há 3 dias», «encerra amanhã»— e os salários são formatados no idioma escolhido.',
-  'changelog.v0330.check':
-    'Nas Preferências escolha English e volte a Vagas: filtre por uma área e ligue «Só similares».',
-  'changelog.v0300.title': 'Seus dados, interruptor por interruptor',
-  'changelog.v0300.summary':
-    'Configurações → Privacidade mostra tudo o que é opcional e sai do seu navegador, com um interruptor por categoria e o que você perde ao desligar. E um modo ZDR que desliga e bloqueia tudo, oferecido também na chegada.',
-  'changelog.v0300.note':
-    'A decisão vive em um único módulo e todos os envios consultam antes: estatísticas, sincronização, fontes próprias e o perfil na consulta. Um envio desligado não chega a fazer o pedido.',
-  'changelog.v0300.check':
-    'Abra Privacidade, ative o modo ZDR e veja como ficam os interruptores.',
+  'tabs.label': 'Listas do mural',
 
-  'changelog.v0291.title': 'A aba diz JobIt',
-  'changelog.v0291.summary':
-    'Com o app aberto, a aba do navegador não carrega mais o título longo: diz JobIt. As páginas que se compartilham e se indexam seguem com o título descritivo.',
-  'changelog.v0291.note':
-    'O título longo fica nas páginas que serve a API, que são as que lê um buscador; o casco do app é só para quem já está dentro.',
-  'changelog.v0291.check': 'Olhe a aba do navegador: diz JobIt e cabe inteira.',
+  'tabs.all': 'Vagas',
 
-  'changelog.v0290.title': 'O changelog, aqui dentro',
-  'changelog.v0290.summary':
-    'Cada versão do JobIt fica registrada com o que traz e onde testar. O que chegou depois da sua última visita aparece marcado, e daqui você também conecta um agente.',
-  'changelog.v0290.note':
-    'As entradas são dados tipados: o check do repositório exige que a versão do package.json tenha a sua e que cada destino exista.',
-  'changelog.v0290.check':
-    'Você está aqui. No desenvolvimento, escolha uma versão anterior e toque em «Testar».',
+  'tabs.services': 'Serviços',
 
-  'changelog.v0270.title': 'JobIt no iPhone',
-  'changelog.v0270.summary':
-    'Instalado como app web respeita a ilha e a borda do iPhone. O onboarding monta o perfil e oferece o teste, as redes carregam com o seu usuário e o servidor MCP é adicionado em um clique.',
-  'changelog.v0270.note':
-    'Os HTML levam viewport-fit=cover e a barra e o conteúdo respeitam a safe area; o onboarding e a importação do CV passaram para o dicionário.',
-  'changelog.v0270.check':
-    'Abra Configurações → Agentes e teste «Adicionar ao Cursor» ou copie a URL do servidor.',
+  'tabs.saved': 'Salvas',
 
-  'changelog.v0280.title': 'Cada oferta sabe onde fica',
-  'changelog.v0280.summary':
-    'A localização das ofertas é resolvida com Google Places ou Serper, por empresa ou por endereço: a zona vem do anúncio e não do texto livre.',
-  'changelog.v0280.note':
-    'A chave fica no servidor e o worker guarda o que resolveu para não repetir consultas.',
-  'changelog.v0280.check':
-    'Filtre Ofertas por zona e veja como elas se ordenam.',
+  'tabs.market': 'Mercado',
 
-  'changelog.v0240.title': 'Descrição legível e o encaixe à vista',
-  'changelog.v0240.summary':
-    'A página da oferta e o modal mostram a descrição com formatação e somam «Onde você encaixa», comparando a oferta com o seu perfil sem sair da página.',
-  'changelog.v0240.note':
-    'A ilha do encaixe é montada com o manifest do Vite; sem ele a página sai igual, sem a ilha.',
-  'changelog.v0240.check':
-    'Abra uma oferta com o perfil preenchido e veja o bloco do encaixe.',
+  'tabs.savedGroup': 'Salvas e acompanhamento',
 
-  'changelog.v0230.title': 'Onde se trabalha, quanto dura e quais leis valem',
-  'changelog.v0230.summary':
-    'Endereço e horário saem do texto da oferta, o lugar linka para o OpenStreetMap, o cargo mostra sua duração e as leis citadas levam ao texto no IMPO.',
-  'changelog.v0230.note':
-    'Leis sem ano ficam sem link: o endereço do IMPO precisa do ano.',
-  'changelog.v0230.check':
-    'Abra uma oferta com endereço e veja o bloco «Onde se trabalha».',
+  'tabs.tracking': 'Acompanhamento',
 
-  'changelog.v0220.title': 'A página da oferta se lê como página',
-  'changelog.v0220.summary':
-    'Cabeçalho com empresa, lugar e data; os chips do mural; salário e encerramento em destaque; os requisitos na própria caixa e o botão de se candidatar fixo embaixo.',
-  'changelog.v0220.note':
-    'A capa também ficou mais leve na auditoria do PageSpeed.',
-  'changelog.v0220.check': 'Abra qualquer oferta desde Ofertas.',
+  'tabs.chips.all': 'Todas',
+
+  'filters.category': 'Área',
+
+  'filters.categoryAll': 'Todas as áreas',
+
+  'filters.department': 'Departamento',
+
+  'filters.departmentAll': 'Todo o país',
+
+  'filters.company': 'Empresa',
+
+  'filters.companyAll': 'Todas as empresas',
+
+  'filters.jobType': 'Jornada',
+
+  'filters.jobTypeAll': 'Qualquer jornada',
+
+  'filters.level': 'Nível',
+
+  'filters.levelAll': 'Qualquer nível',
+
+  'filters.mode': 'Modalidade',
+
+  'filters.modeAll': 'Qualquer modalidade',
+
+  'filters.days': 'Publicadas',
+
+  'filters.daysAll': 'Qualquer data',
+
+  'filters.days3': 'Últimos 3 dias',
+
+  'filters.days7': 'Últimos 7 dias',
+
+  'filters.days14': 'Últimos 14 dias',
+
+  'filters.days30': 'Últimos 30 dias',
+
+  'filters.state': 'Setor público',
+
+  'filters.similar': 'Só similares',
+
+  'filters.noExperience': 'Sem experiência',
+
+  'filters.myCompanies': 'Da minha experiência',
+
+  'filters.reviewDiscarded': 'Ver as que você descartou ({n})',
+
+  'filters.backToOffers': 'Voltar às vagas',
+
+  'filters.clear': 'Limpar filtros',
+
+  'filters.removeToken': 'Remover {label}',
+
+  'search.label': 'Buscar vagas',
+
+  'search.placeholder':
+    'Busque por cargo, empresa, cidade ou palavra da descrição',
+
+  'search.clear': 'Limpar busca',
+
+  'search.shortcuts': 'Atalhos da busca',
+
+  'search.helpLead':
+    'Escreva-os na busca; o texto solto continua buscando como sempre. Você pode misturar vários, por exemplo',
+
+  'search.close': 'Fechar',
+
+  'search.short.mention': 'As vagas dessa empresa.',
+
+  'search.short.title': 'Só o título do cargo.',
+
+  'search.short.location': 'Cidade ou departamento.',
+
+  'search.short.category': 'A área.',
+
+  'search.short.level': 'Júnior, pleno ou sênior.',
+
+  'search.short.mode': 'Presencial, remoto ou híbrido.',
+
+  'search.short.jobType': 'Integral, meio período ou estágio.',
+
+  'search.short.salary': 'A partir desse salário.',
+
+  'search.short.noExperience': 'Que não peçam experiência.',
+
+  'search.short.days': 'Publicadas nos últimos N dias.',
+
+  'board.count.showing': 'mostrando {n}',
+
+  'board.count.discarded': '{n} descartadas',
+
+  'board.count.match': 'ordenadas para você',
+
+  'board.count.closing': 'as que encerram primeiro',
+
+  'board.hint.state':
+    'Chamadas públicas do Uruguay Concursa, ordenadas pela que encerra primeiro.',
+
+  'board.hint.tracking':
+    'As que você já mandou, com o estado de cada uma. Toque em uma para ver a vaga.',
+
+  'board.hint.saved':
+    'As que você marcou para pensar. Quando se candidata, passam sozinhas para Acompanhamento.',
+
+  'board.discarded.one': 'Você está vendo a vaga que descartou.',
+
+  'board.discarded.other': 'Você está vendo as {n} vagas que descartou.',
+
+  'board.discarded.hint':
+    'Toque no ícone de desfazer em qualquer uma para devolvê-la à lista.',
+
+  'board.discarded.back': 'Voltar',
+
+  'board.feed': 'Das suas fontes',
+
+  'board.more': 'Ver mais vagas',
+
+  'board.prep.title': 'Prepare sua entrevista de {label}',
+
+  'board.prep.link': 'Ver o guia completo de {label}',
+
+  'board.resources.title': 'Recursos para praticar em {label}',
+
+  'board.resources.link': 'Ver a página de recursos de {label}',
+
+  'states.loading': 'Carregando vagas',
+
+  'states.empty.saved.title': 'Você ainda não salvou nenhuma vaga',
+
+  'states.empty.saved.hint':
+    'Use o marcador em cada vaga para montar sua lista.',
+
+  'states.empty.state.title': 'Não há chamadas do Estado para estes filtros',
+
+  'states.empty.state.hidden':
+    'Pode ser por causa das áreas ou regiões que você ocultou nas Preferências.',
+
+  'states.empty.state.hint':
+    'O Uruguay Concursa publica em lotes: tente sem filtros ou volte em alguns dias.',
+
+  'states.empty.similar.title': 'Nenhuma vaga corresponde às suas preferências',
+
+  'states.empty.similar.hint':
+    'Ajuste as preferências no cabeçalho ou desligue “Só similares”.',
+
+  'states.empty.title': 'Não há vagas para estes filtros',
+
+  'states.empty.hidden.one':
+    'Atenção: você tem 1 área ou região oculta nas Preferências.',
+
+  'states.empty.hidden.other':
+    'Atenção: você tem {n} áreas ou regiões ocultas nas Preferências.',
+
+  'states.empty.hint': 'Tente ampliar a busca ou remover filtros.',
+
+  'states.error.title': 'Não foi possível carregar as vagas',
+
+  'states.error.unknown': 'Erro desconhecido',
+
+  'card.match': 'Para você',
+
+  'card.save': 'Salvar vaga',
+
+  'card.unsave': 'Remover das salvas',
+
+  'card.dismiss': 'Descartar vaga',
+
+  'card.restore': 'Recuperar vaga',
+
+  'card.describe': 'Ver descrição e dicas',
+
+  'card.worked': 'Você já trabalhou aqui',
+
+  'card.tracking': 'Em acompanhamento',
+
+  'card.compose': 'Montar mensagem',
+
+  'card.apply': 'Candidatar-me',
+
+  'card.viewPost': 'Ver o anúncio',
+
+  'card.asked': 'Você acabou se candidatando?',
+
+  'card.askedYes': 'Sim, acompanhar esta',
+
+  'card.askedNo': 'Ainda não',
+
+  'card.chip.filter': 'Ver vagas assim',
+
+  'card.chip.prefer': 'Priorizar esta tag',
+
+  'card.chip.unprefer': 'Remover das prioridades',
+
+  'card.education.meets': 'Você atende ao nível de estudo pedido',
+
+  'card.education.missing':
+    'Pede mais nível de estudo do que você cadastrou no perfil',
+
+  'card.noExperience': 'Sem experiência',
+
+  'tracking.empty.title': 'Você ainda não acompanha nenhuma candidatura',
+
+  'tracking.empty.hint':
+    'Quando você clicar em “Candidatar-me” eu pergunto se mandou o currículo, e a vaga aparece aqui.',
+
+  'tracking.empty.savedStrong': 'Salvas',
+
+  'tracking.empty.savedRest': ' são as que você está pensando;',
+
+  'tracking.empty.trackingStrong': 'Acompanhamento',
+
+  'tracking.empty.trackingRest':
+    ' são as que você já mandou, com o estado de cada uma. Uma vaga passa sozinha de uma lista para a outra quando você se candidata.',
+
+  'tracking.appliedOn': 'candidatado em {date}',
+
+  'tracking.gone':
+    'O anúncio não está mais publicado. Fica aqui o que guardamos quando você se candidatou.',
+
+  'tracking.open': 'Ver a vaga completa',
+
+  'tracking.apply': 'Abrir o anúncio',
+
+  'tracking.remove': 'Remover do acompanhamento',
+
+  'tracking.notes': 'Notas e entrevistas',
+
+  'tracking.practice': 'Praticar',
+
+  'tracking.confirm':
+    'Ao remover a candidatura se apagam suas {n} notas e entrevistas, sem cópia. Remover?',
+
+  'confirm.yes': 'Sim, apagar',
+
+  'confirm.cancel': 'Cancelar',
+
+  'status.applied': 'Candidatado',
+
+  'status.interview': 'Em processo',
+
+  'status.closed': 'Encerrada',
+
+  'share.open': 'Compartilhar…',
+
+  'share.link': 'Copiar link',
+
+  'share.whatsapp': 'Mandar no WhatsApp',
+
+  'share.embed': 'Copiar código para incorporar',
+
+  'share.linkCopied': 'Link copiado',
+
+  'share.embedCopied': 'Código copiado',
+
+  'share.failed': 'Não foi possível copiar',
+
+  'dates.today': 'hoje',
+
+  'dates.yesterday': 'ontem',
+
+  'dates.daysAgo': 'há {n} dias',
+
+  'dates.weekAgo': 'há 1 semana',
+
+  'dates.weeksAgo': 'há {n} semanas',
+
+  'dates.monthAgo': 'há 1 mês',
+
+  'dates.monthsAgo': 'há {n} meses',
+
+  'dates.closed': 'encerrada',
+
+  'dates.closesToday': 'encerra hoje',
+
+  'dates.closesTomorrow': 'encerra amanhã',
+
+  'dates.closesInDays': 'encerra em {n} dias',
+
+  'dates.closesOn': 'encerra {date}',
+
+  'salary.range': '{symbol} {min} a {max}',
+
+  'dates.offers.one': '1 vaga',
+
+  'dates.offers.other': '{n} vagas',
+
+  'dates.years.one': '1 ano',
+
+  'dates.years.other': '{n} anos',
+
+  'reason.category': 'É de {category}, sua área',
+
+  'reason.department': 'É em {department}, sua região',
+
+  'reason.mode': 'É {mode}, como você prefere',
+
+  'reason.levelWanted': 'É nível {level}, o que você busca',
+
+  'reason.jobType': 'É a jornada que você prefere',
+
+  'reason.noExperience': 'Não pede experiência anterior',
+
+  'reason.experience': 'Pede {asks} e você tem {have}',
+
+  'reason.experienceNone': 'Pede {asks} e você não tem nenhum',
+
+  'reason.levelFit': 'É nível {level}, de acordo com seus anos',
+
+  'reason.levelFar': 'É nível {level} e fica longe dos seus anos',
+
+  'reason.education': 'Pede {asks} e você tem {yours}',
+
+  'reason.educationShort': 'Pede {asks} e você cadastrou {yours}',
+
+  'reason.skill.cv': 'Pede {skill}, que está no seu currículo',
+
+  'reason.skill.manual': 'Pede {skill}, que você adicionou ao seu perfil',
+
+  'reason.skillMissing': 'Pede {skill} e você não o tem cadastrado',
+
+  'offer.close': 'Fechar',
+
+  'offer.description': 'Descrição',
+
+  'offer.requirements': 'Requisitos',
+
+  'offer.noDescription':
+    'Esta vaga ainda não tem a descrição baixada. Costuma aparecer na próxima atualização; enquanto isso você pode abrir o anúncio original.',
+
+  'offer.prepare': 'Para se preparar',
+
+  'offer.roleGuide': 'Ver o guia de entrevista para este cargo',
+
+  'offer.applications': 'Suas candidaturas',
+
+  'offer.appliedCompany.one': 'Você já se candidatou a 1 vaga na {company}',
+
+  'offer.appliedCompany.other':
+    'Você já se candidatou a {n} vagas na {company}',
+
+  'offer.appliedCategory.one': '1 candidatura em {category}',
+
+  'offer.appliedCategory.other': '{n} candidaturas em {category}',
+
+  'offer.source': 'Fonte: {source}',
+
+  'offer.vacancies': '{n} vagas',
+
+  'offer.duplicates': '{n} publicação repetida',
+
+  'offer.inTracking': 'Está na sua lista de acompanhamento.',
+
+  'offer.askOnReturn': 'Pergunto se você se candidatou quando voltar.',
+
+  'offer.perks': 'Pontos a favor',
+
+  'offer.contact': 'Contato',
+
+  'offer.matchHint': 'Pede e você tem no seu perfil',
+
+  'offer.matchHintYou': 'Pede e você tem',
+
+  'offer.practice.title': 'Você já acompanha. Vamos praticar?',
+
+  'offer.practice.loading': 'Buscando exercícios e perguntas da sua área…',
+
+  'offer.practice.empty':
+    'Ainda não temos perguntas nem exercícios para esta área. Quando tivermos, vão aparecer aqui e na ficha da vaga.',
+
+  'offer.practice.always':
+    'Mostrar exercícios sempre ao se candidatar. Você também pode praticar quando quiser em',
+
+  'offer.practice.tracking': 'Acompanhamento',
+
+  'offer.tips.heading': 'Antes de se candidatar',
+
+  'offer.tips.exercises': 'Para praticar',
+
+  'offer.tips.openResource': 'Abrir o recurso',
+
+  'offer.tips.faq': 'Perguntas frequentes da área',
+
+  'fit.headline.short': 'Falta algo do que pede',
+
+  'fit.unknownProfile':
+    'Cadastre seus estudos e sua experiência no Perfil e isto passa a dizer, em cada vaga, se você atende ao que pedem.',
+
+  'fit.headline.okMatched':
+    'Você cumpre o que dá para verificar, e pede coisas que você tem',
+
+  'fit.headline.ok': 'Você cumpre o que dá para verificar',
+
+  'fit.headline.unknownMatched': 'Pede coisas que você tem no seu perfil',
+
+  'fit.headline.unknown': 'Não há dados para saber se você cumpre',
+
+  'fit.asks.noEducation': 'Você não cadastrou seu nível de estudo',
+
+  'fit.years.none': 'Você não cadastrou seus anos de experiência',
+
+  'fit.years.zero': 'Você não tem experiência',
+
+  'fit.years.some': 'Você tem {years}',
+
+  'fit.asks.noExperience': 'Não pede experiência anterior',
+
+  'fit.asks.experience': '{years} de experiência',
+
+  'fit.gap':
+    'Pede {asks} e você cadastrou {yours}. Você pode se candidatar igual: muitos anúncios colocam como desejável.',
+
+  'tips.noExperience':
+    'Não pedem experiência anterior: conte estudos, cursos e trabalhos informais, basta para entrar.',
+
+  'tips.experience.one':
+    'Pedem 1 ano de experiência. Se faltar pouco, candidate-se igual e conte o mais parecido que fez.',
+
+  'tips.experience.other':
+    'Pedem {n} anos de experiência. Se faltar pouco, candidate-se igual e conte o mais parecido que fez.',
+
+  'tips.requirements':
+    'Repita no currículo as mesmas palavras que usam nos requisitos: muitos filtros buscam texto exato.',
+
+  'tips.fresh':
+    'Foi publicada agora. Se candidatar hoje te coloca entre os primeiros currículos.',
+
+  'tips.old':
+    'A vaga é de {when}: pode estar preenchida, não desanime se não responderem.',
+
+  'tips.remote':
+    'É remoto: deixe clara sua disponibilidade de horário e que você tem equipamento e internet estável.',
+
+  'tips.hybrid':
+    'É híbrido: confirme que você pode ir ao escritório nos dias que pedirem.',
+
+  'tips.schedule':
+    'O horário é {schedule}. Veja se serve para você antes de mandar o currículo.',
+
+  'tips.salary':
+    'Publicam o salário: se perguntarem suas pretensões, não peça menos do que essa faixa.',
+
+  'tips.noSalary':
+    'Não publicam salário para esta {jobType}: leve uma pretensão pensada por precaução.',
+
+  'tips.vacancies': 'São {n} vagas, então costumam responder mais rápido.',
+
+  'tips.duplicates':
+    'A mesma busca está publicada em outro portal: candidate-se uma vez só.',
+
+  'tips.noCompany':
+    'O anúncio não diz a empresa: descubra quem publica antes de dar dados pessoais.',
+
+  'tips.generic.pdf':
+    'Mande o currículo em PDF, com o nome da vaga e o seu no assunto.',
+
+  'tips.generic.why':
+    'Some duas ou três linhas contando por que te interessa: quase ninguém escreve.',
+
+  'message.kind.formal': 'Formal',
+
+  'message.kind.short': 'Curta',
+
+  'message.kind.first': 'Primeiro emprego',
+
+  'message.panel.edit': 'Editar',
+
+  'message.panel.preview': 'Prévia',
+
+  'message.panels': 'O que ver',
+
+  'message.section.edit': 'Montar a mensagem',
+
+  'message.section.preview': 'Prévia da mensagem',
+
+  'message.copied': 'Mensagem copiada.',
+
+  'message.copyFailed': 'Não consegui copiar: selecione o texto e copie à mão.',
+
+  'message.savedHere': 'Salva neste dispositivo.',
+
+  'message.variant': 'Variante',
+
+  'message.name': 'Seu nome',
+
+  'message.namePlaceholder': 'Como quer assinar',
+
+  'message.nameMissing': 'Coloque seu nome: é com ele que você assina.',
+
+  'message.attachments': 'O que você anexa',
+
+  'message.attachmentsPlaceholder': 'meu currículo',
+
+  'message.attachmentsHint':
+    'Separe com vírgula: aparecem como anexos à direita.',
+
+  'message.template': 'Modelo',
+
+  'message.templateHint':
+    'Preenche sozinho: você pode usar {nombre} {puesto} {empresa} {adjuntos} {idiomas} {links}.',
+
+  'message.keep': 'Salvar como minha versão',
+
+  'message.restore': 'Voltar ao original',
+
+  'message.preview': 'Prévia',
+
+  'message.previewLead': 'É assim que quem recebe sua candidatura vê.',
+
+  'message.to': 'Para',
+
+  'message.subject': 'Assunto',
+
+  'message.noEmail': 'O anúncio original: você cola ali',
+
+  'message.empty': 'A mensagem está vazia: escreva à esquerda.',
+
+  'message.attachmentsLabel': 'Anexos:',
+
+  'message.send.mail': 'Abrir no meu e-mail',
+
+  'message.send.copy': 'Copiar e abrir o anúncio',
+
+  'message.send.missingName': 'Falta seu nome para poder mandar.',
+
+  'message.send.copyButton': 'Copiar',
+
+  'message.send.copySr': ' mensagem',
+
+  'message.status.noEmail': 'Sem e-mail no anúncio: copia e abre o anúncio.',
+
+  'message.status.long': 'É longo para o e-mail: copie e cole em um e-mail.',
+
+  'message.status.to': 'Vai para {email}.',
+
+  'message.hint.noEmail':
+    'Este anúncio não traz e-mail: a mensagem é copiada e o anúncio abre, onde você cola.',
+
+  'message.hint.long':
+    'É longo demais para abrir no e-mail. Copie e cole em um e-mail para {email}.',
+
+  'message.hint.attachments':
+    'Os anexos você adiciona no seu e-mail: um link de e-mail não consegue levá-los.',
+
+  'message.back': 'Voltar à ficha',
+
+  'message.backShort': 'Voltar',
+
+  'message.close': 'Fechar',
+
+  'perk.efectivo': 'Contrato efetivo',
+
+  'perk.capacitacion': 'Capacitação paga',
+
+  'perk.crecimiento': 'Possibilidade de crescer',
+
+  'perk.salud': 'Cobertura de saúde',
+
+  'perk.comisiones': 'Comissões ou incentivos',
+
+  'perk.flexible': 'Horário flexível',
+
+  'perk.remoto': 'Trabalho remoto ou híbrido',
+
+  'perk.viaticos': 'Ajuda de custo ou transporte',
+
+  'perk.comida': 'Comida ou refeitório',
+
+  'perk.beneficios': 'Benefícios adicionais',
+
+  'perk.estudio': 'Apoio ao estudo',
+
+  'perk.sin-experiencia': 'Não pede experiência',
+
+  'perk.capacita-sin-experiencia': 'Ensinam o cargo',
+
+  'perk.buen-clima': 'Bom ambiente de trabalho',
+
+  'perk.estabilidad': 'Vaga estável',
+
+  'perk.have': 'Você tem: {label}',
 }

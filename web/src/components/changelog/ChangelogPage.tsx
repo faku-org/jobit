@@ -61,23 +61,23 @@ function Entry({
       </header>
 
       <h3 className="mt-2 text-base font-semibold tracking-tight text-ink">
-        {t(entry.title)}
+        {entry.title[locale]}
       </h3>
       <p className="mt-1 text-sm leading-relaxed text-soft">
-        {t(entry.summary)}
+        {entry.summary[locale]}
       </p>
 
       <ul className="mt-2.5 space-y-1.5">
         {entry.notes.map((note) => (
           <li
             className="flex gap-2 text-xs leading-relaxed text-muted"
-            key={note}
+            key={note.es}
           >
             <span
               aria-hidden
               className="mt-1.5 size-1 shrink-0 rounded-full bg-sky"
             />
-            <span className="min-w-0 flex-1">{t(note)}</span>
+            <span className="min-w-0 flex-1">{note[locale]}</span>
           </li>
         ))}
       </ul>
@@ -87,7 +87,7 @@ function Entry({
           {t('changelog.where')}
         </p>
         <p className="mt-1 text-xs leading-relaxed text-soft">
-          {t(entry.where.check)}
+          {entry.where.check[locale]}
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <code className="rounded-lg bg-surface px-2 py-1 font-mono text-[0.6875rem] text-link">
@@ -138,7 +138,10 @@ export function ChangelogPage({
 }: ChangelogPageProps) {
   const t = useT()
   const origin = window.location.origin
-  const unseen = useMemo(() => entriesSince(seenVersion), [seenVersion])
+  const unseen = useMemo(
+    () => entriesSince(seenVersion, CHANGELOG),
+    [seenVersion],
+  )
   const fresh = new Set(unseen.map((entry) => entry.version))
 
   return (
