@@ -48,23 +48,112 @@ export function escapeHtml(value: string): string {
  * 55 % no llegan a AA (4,5:1) sobre `mist`, y el enlace va en `ink` y subrayado
  * (el `brand` sobre blanco da 3:1).
  */
+/**
+ * Tokens de `web/src/theme.css`, en hex. Los que la app saca de un `color-mix`
+ * (muted, soft, faint) se calculan con la misma mezcla en sRGB contra blanco, así
+ * lo que muestra `/design` son los números de la app y no una copia a mano.
+ */
+export type Token =
+  | 'mist'
+  | 'surface'
+  | 'sky'
+  | 'brand'
+  | 'ink'
+  | 'panel'
+  | 'onpanel'
+  | 'wash'
+  | 'link'
+  | 'muted'
+  | 'soft'
+  | 'faint'
+  | 'danger'
+  | 'dangerSolid'
+  | 'ondanger'
+
+const channels = (hex: string): [number, number, number] => {
+  const digits = hex.replace('#', '')
+  return [0, 2, 4].map((i) => parseInt(digits.slice(i, i + 2), 16)) as [
+    number,
+    number,
+    number,
+  ]
+}
+
+/** `color-mix(in srgb, hex <share>, #fff)`: la mezcla de la app, en hex. */
+export const mixWhite = (hex: string, share: number): string =>
+  `#${channels(hex)
+    .map((c) =>
+      Math.round(c * share + 255 * (1 - share))
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`
+
+export const LIGHT: Record<Token, string> = {
+  mist: '#e3f2fd',
+  surface: '#ffffff',
+  sky: '#90caf9',
+  brand: '#2196f3',
+  ink: '#0d47a1',
+  panel: '#0d47a1',
+  onpanel: '#ffffff',
+  wash: '#e3f2fd',
+  link: '#1565c0',
+  muted: mixWhite('#0d47a1', 0.86),
+  soft: mixWhite('#0d47a1', 0.94),
+  faint: mixWhite('#0d47a1', 0.8),
+  danger: '#b91c1c',
+  dangerSolid: '#b91c1c',
+  ondanger: '#ffffff',
+}
+
+export const DARK: Record<Token, string> = {
+  mist: '#0a1220',
+  surface: '#111c2e',
+  sky: '#3e6fa3',
+  brand: '#4c9ffe',
+  ink: '#eef3f8',
+  panel: '#17243a',
+  onpanel: '#e6effb',
+  wash: '#133152',
+  link: '#4c9ffe',
+  muted: '#c5ced8',
+  soft: '#d8e0e8',
+  faint: '#9aa6b4',
+  danger: '#fca5a5',
+  dangerSolid: '#ef4444',
+  ondanger: '#450a0a',
+}
+
+/** `#0d47a1` → `--ink:#0d47a1;` y así con cada token (`dangerSolid` → `--danger-solid`). */
+const tokenVars = (tokens: Record<Token, string>): string =>
+  Object.entries(tokens)
+    .map(
+      ([name, value]) =>
+        `--${name.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}:${value};`,
+    )
+    .join('')
+
+const LIGHT_VARS = `${tokenVars(LIGHT)}--line:color-mix(in srgb,var(--ink) 10%,transparent);--edge:color-mix(in srgb,var(--sky) 55%,transparent);--sh-card:0 2px 10px rgba(13,71,161,.08);--sh-panel:0 8px 30px rgba(13,71,161,.28);--sh-hairline:0 1px 2px rgba(13,71,161,.06);--sh-match:0 4px 20px rgba(33,150,243,.14);`
+const DARK_VARS = `${tokenVars(DARK)}--line:color-mix(in srgb,var(--ink) 12%,transparent);--edge:color-mix(in srgb,var(--sky) 70%,transparent);--sh-card:0 2px 10px rgba(6,16,36,.48);--sh-panel:0 8px 30px rgba(6,16,36,.58);--sh-hairline:0 1px 2px rgba(6,16,36,.4);--sh-match:0 4px 20px rgba(76,159,254,.22);`
+
 const STYLE = `
-:root { color-scheme: light dark;
-  --mist:#e3f2fd; --surface:#ffffff; --sky:#90caf9; --brand:#2196f3; --ink:#0d47a1;
-  --panel:#0d47a1; --onpanel:#ffffff; --wash:#e3f2fd;
-  --muted:color-mix(in srgb,var(--ink) 85%,#fff); --soft:color-mix(in srgb,var(--ink) 92%,#fff);
-  --line:color-mix(in srgb,var(--ink) 10%,transparent); --edge:color-mix(in srgb,var(--sky) 55%,transparent);
-  --sh-card:0 2px 10px rgba(13,71,161,.08); --sh-panel:0 8px 30px rgba(13,71,161,.28); }
-@media (prefers-color-scheme: dark) { :root {
-  --mist:#0a1220; --surface:#111c2e; --sky:#3e6fa3; --brand:#4c9ffe; --ink:#eef3f8;
-  --panel:#17243a; --onpanel:#e6effb; --wash:#133152;
-  --muted:#c5ced8; --soft:#d8e0e8;
-  --line:color-mix(in srgb,var(--ink) 12%,transparent); --edge:color-mix(in srgb,var(--sky) 70%,transparent);
-  --sh-card:0 2px 10px rgba(6,16,36,.48); --sh-panel:0 8px 30px rgba(6,16,36,.58); } }
+:root { color-scheme: light dark; ${LIGHT_VARS} }
+[data-theme='dark'] { color-scheme: dark; ${DARK_VARS} }
+/* Sin script (o antes de que corra): el sistema decide. Con script, data-theme manda. */
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { color-scheme: dark; ${DARK_VARS} } }
+/* Alto contraste de Preferencias (o prefers-contrast: more). Mismos nombres, valores más fuertes. */
+[data-contrast='more'] { --ink:#06265f; --sky:#5b8fcb; --brand:#0b57c4; --link:#0b57c4; --muted:color-mix(in srgb,var(--ink) 88%,#fff); --soft:color-mix(in srgb,var(--ink) 94%,#fff); --faint:color-mix(in srgb,var(--ink) 72%,#fff); --line:color-mix(in srgb,var(--ink) 40%,transparent); --edge:var(--sky); }
+[data-contrast='more'][data-theme='dark'] { --mist:#050b16; --sky:#7fb0ea; --brand:#8cc0ff; --ink:#ffffff; --muted:#e6edf5; --soft:#f0f4f9; --faint:#cbd5e1; --link:#8cc0ff; --surface:#0b1626; --panel:#12233d; --onpanel:#ffffff; --edge:var(--sky); }
+/* Escala de Preferencias: el tamaño de la raíz escala todo lo que va en rem. */
+html[data-scale='90'] { font-size:90%; }
+html[data-scale='115'] { font-size:115%; }
+html[data-scale='130'] { font-size:130%; }
 * { box-sizing:border-box; }
 html { -webkit-text-size-adjust:100%; }
-body { margin:0; background:var(--mist); color:var(--ink); font:16px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
-a { color:var(--ink); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.2em; }
+body { margin:0; background:var(--mist); color:var(--ink); font:1rem/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+a { color:var(--link); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.2em; }
+code { white-space:nowrap; }
 a:hover { text-decoration-thickness:2px; }
 a:focus-visible, button:focus-visible { outline:3px solid var(--brand); outline-offset:2px; border-radius:.375rem; }
 .skip { position:absolute; left:-999px; top:0; background:var(--panel); color:var(--onpanel); padding:.6rem 1rem; z-index:10; }
@@ -83,30 +172,124 @@ p { color:var(--ink); margin:.6rem 0; }
 .chip { display:inline-flex; align-items:center; gap:.375rem; border-radius:999px; padding:.25rem .65rem; font-size:.75rem; font-weight:500; background:var(--wash); color:var(--muted); }
 .chip.hot { background:color-mix(in srgb,var(--sky) 40%,transparent); color:var(--ink); }
 .chip.on { background:color-mix(in srgb,var(--brand) 15%,transparent); color:var(--ink); }
-.cta, .btn { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; background:var(--panel); color:var(--onpanel); font-weight:600; font-size:.9rem; text-decoration:none; border-radius:.75rem; padding:.7rem 1.1rem; margin:.5rem .5rem .5rem 0; border:1px solid var(--brand); }
-.cta:hover, .btn:hover { background:var(--brand); border-color:var(--brand); color:#fff; text-decoration:none; }
+.cta, .btn { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; background:var(--panel); color:var(--onpanel); font-weight:600; font-size:.9rem; text-decoration:none; border-radius:.75rem; padding:.7rem 1.1rem; margin:.5rem .5rem .5rem 0; border:1px solid var(--panel); }
+/* Hover oscurece el panel y conserva --onpanel: el texto blanco sobre --brand daba ~3:1. */
+.cta:hover, .btn:hover { background:color-mix(in srgb,var(--panel) 85%,#000); border-color:color-mix(in srgb,var(--panel) 85%,#000); color:var(--onpanel); text-decoration:none; }
 .cta.ghost, .btn.ghost { background:var(--surface); color:var(--ink); border-color:var(--sky); }
 .cta.ghost:hover, .btn.ghost:hover { background:var(--mist); border-color:var(--brand); color:var(--ink); }
+.btn.danger { background:var(--danger-solid); border-color:var(--danger-solid); color:var(--ondanger); }
+.btn.danger:hover { background:color-mix(in srgb,var(--danger-solid) 85%,#000); border-color:color-mix(in srgb,var(--danger-solid) 85%,#000); color:var(--ondanger); }
+/* Sobre la isla (panel) el botón lleno se invierte: onpanel de fondo, panel de letra. */
+.island .btn { background:var(--onpanel); border-color:var(--onpanel); color:var(--panel); }
+.island .btn:hover { background:color-mix(in srgb,var(--onpanel) 85%,var(--panel)); border-color:color-mix(in srgb,var(--onpanel) 85%,var(--panel)); color:var(--panel); }
+.island .btn.ghost { background:transparent; border-color:color-mix(in srgb,var(--onpanel) 55%,transparent); color:var(--onpanel); }
+.island .btn.ghost:hover { background:color-mix(in srgb,var(--onpanel) 14%,transparent); border-color:var(--onpanel); color:var(--onpanel); }
 ul.jobs { list-style:none; padding:0; margin:1rem 0; }
 ul.jobs li { border-top:1px solid var(--line); padding:.9rem 0; }
 ul.jobs a { font-weight:600; }
 ul.jobs .where { color:var(--muted); font-size:.875rem; }
 table { width:100%; border-collapse:collapse; font-size:.9rem; }
 td,th { text-align:left; padding:.4rem .5rem; border-bottom:1px solid var(--line); }
-footer { border-top:1px solid var(--edge); background:var(--surface); padding:1.25rem 1rem; }
-footer nav { display:flex; flex-wrap:wrap; gap:.5rem 1.25rem; font-size:.875rem; max-width:44rem; margin:0 auto; }
+footer { border-top:1px solid var(--edge); background:var(--surface); padding:1.5rem 1rem 2rem; }
+footer .groups { display:grid; gap:1.25rem 2rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr)); max-width:64rem; margin:0 auto; }
+footer .groups p { margin:0 0 .4rem; font-size:.75rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+footer .groups ul { list-style:none; margin:0; padding:0; display:grid; gap:.35rem; font-size:.875rem; }
+footer .groups a { color:var(--ink); }
 
-/* Las páginas de marca (/design, /press, /investors, /contacto). */
-.lede { font-size:1.0625rem; line-height:1.5; color:var(--soft); max-width:38rem; }
-.swatches { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr)); gap:.6rem; margin:1rem 0; }
-.swatch { border:1px solid var(--edge); border-radius:1rem; overflow:hidden; background:var(--surface); }
-.swatch .pig { height:3rem; border-bottom:1px solid var(--line); }
-.swatch .who { padding:.5rem .7rem; }
-.swatch .who b { display:block; font-size:.8125rem; }
-.swatch .who span { display:block; font-size:.75rem; color:var(--muted); line-height:1.35; }
-.card { background:var(--surface); border:1px solid var(--edge); border-radius:1.25rem; box-shadow:var(--sh-card); padding:1rem 1.1rem; margin:1rem 0; }
-.card h3 { margin-top:0; }
-.quote { border-left:3px solid var(--sky); padding:.1rem 0 .1rem .9rem; margin:1rem 0; color:var(--soft); }
+/* Las páginas de marca (/design, /press, /investors, /contacto, /publicar): una
+   isla de cabecera, una barra de páginas y secciones en grillas de tarjetas. */
+.wrap.wide { max-width:64rem; }
+.island { position:relative; background:var(--panel); color:var(--onpanel); border-radius:1rem; box-shadow:var(--sh-panel); padding:1.5rem 1.25rem 1.75rem; margin-top:1rem; }
+.island h1 { color:var(--onpanel); font-size:1.75rem; line-height:1.15; letter-spacing:-.025em; margin:.25rem 0 .6rem; }
+.island p { color:var(--onpanel); }
+.island a { color:var(--onpanel); }
+.island .lede { color:color-mix(in srgb,var(--onpanel) 88%,transparent); }
+.island .ctas { display:flex; flex-wrap:wrap; gap:.25rem .5rem; margin-top:1rem; }
+.island .ctas .btn { margin:.25rem 0; }
+.eyebrow { margin:0; font-size:.75rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+.island .eyebrow { color:color-mix(in srgb,var(--onpanel) 78%,transparent); }
+.lede { font-size:1.0625rem; line-height:1.5; color:var(--soft); max-width:42rem; margin:.5rem 0 0; }
+.subnav { margin:1rem 0 0; }
+.subnav ul { display:flex; gap:.4rem; overflow-x:auto; list-style:none; margin:0; padding:.2rem .1rem .4rem; scrollbar-width:thin; }
+.subnav a { flex:none; display:inline-flex; align-items:center; min-height:2.5rem; padding:.4rem .95rem; border-radius:999px; border:1px solid var(--edge); background:var(--surface); color:var(--ink); font-size:.875rem; font-weight:500; text-decoration:none; white-space:nowrap; }
+.subnav a:hover { border-color:var(--brand); }
+.subnav a[aria-current='page'] { background:var(--panel); border-color:var(--panel); color:var(--onpanel); font-weight:600; }
+.sec { margin-top:2.25rem; }
+.sec > .lede { margin-top:.25rem; }
+.grid { display:grid; gap:.75rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); margin:1rem 0 0; }
+.grid.two { grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr)); }
+.prose { max-width:70ch; }
+.card { background:var(--surface); border:1px solid var(--edge); border-radius:1rem; box-shadow:var(--sh-card); padding:1rem 1.1rem; margin:0; }
+.card h3 { margin:0 0 .35rem; font-size:1rem; }
+.card p { margin:.35rem 0 0; color:var(--soft); font-size:.9375rem; }
+.card .i { color:var(--brand); }
+.card .head { display:flex; align-items:center; gap:.5rem; }
+.card .more { display:inline-flex; align-items:center; gap:.35rem; margin-top:.6rem; font-weight:600; font-size:.9rem; }
+.card.tinted { background:var(--mist); }
+.num { flex:none; display:grid; place-items:center; width:2rem; height:2rem; border-radius:999px; background:var(--panel); color:var(--onpanel); font-weight:600; font-size:.875rem; font-variant-numeric:tabular-nums; }
+.tag { display:inline-flex; align-items:center; border-radius:999px; padding:.15rem .6rem; font-size:.75rem; font-weight:600; background:var(--wash); color:var(--ink); }
+.chip.pass { background:var(--wash); color:var(--ink); border:1px solid var(--edge); }
+.chip.fail { background:var(--surface); color:var(--danger); border:1px solid var(--danger); }
+.pull { margin:1.25rem 0 0; padding:.9rem 1.1rem; border-radius:1rem; background:color-mix(in srgb,var(--onpanel) 10%,transparent); }
+.pull p { font-size:1.375rem; line-height:1.35; letter-spacing:-.01em; font-weight:500; margin:0; color:var(--ink); }
+.quote { padding:.8rem 1rem; margin:1rem 0; color:var(--soft); background:var(--wash); border-radius:1rem; }
+.facts { display:grid; gap:.75rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); margin:1rem 0 0; }
+.facts > div { background:var(--surface); border:1px solid var(--edge); border-radius:1rem; padding:.9rem 1rem; box-shadow:var(--sh-card); }
+.facts dt { font-size:.75rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+.facts dd { margin:.25rem 0 0; font-size:.9375rem; color:var(--ink); }
+.swatches { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.75rem; margin:1rem 0 0; }
+.swatch { border:1px solid var(--edge); border-radius:1rem; overflow:hidden; background:var(--surface); box-shadow:var(--sh-card); margin:0; }
+.swatch .pig { display:grid; grid-template-columns:1fr 1fr; height:4.5rem; border-bottom:1px solid var(--line); }
+.swatch .pig i { display:block; }
+.swatch .who { padding:.65rem .8rem .8rem; }
+.swatch .who b { display:block; font-size:.9375rem; }
+.swatch .who span.role { display:block; font-size:.8125rem; color:var(--soft); line-height:1.4; margin-top:.15rem; }
+.swatch dl { display:grid; grid-template-columns:auto 1fr; gap:.1rem .5rem; margin:.5rem 0 0; font-size:.75rem; font-variant-numeric:tabular-nums; }
+.swatch dt { color:var(--muted); }
+.swatch dd { margin:0; font-weight:600; }
+.sample { margin:.5rem 0 0; padding:.4rem .55rem; border-radius:.5rem; background:var(--mist); font-size:.875rem; }
+.spec { margin:0; }
+.spec-row { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem 1.25rem; padding:.75rem 0; border-top:1px solid var(--line); }
+.spec-row:first-child { border-top:0; }
+.spec-row .meta { min-width:9rem; font-size:.8125rem; color:var(--muted); font-variant-numeric:tabular-nums; }
+.radius-box { width:6rem; height:4rem; background:var(--surface); border:1px solid var(--edge); }
+.shadow-box { width:9rem; height:5rem; background:var(--surface); border-radius:1rem; display:grid; place-items:center; font-size:.8125rem; color:var(--soft); }
+.table-wrap { overflow-x:auto; margin:1rem 0 0; border:1px solid var(--edge); border-radius:1rem; background:var(--surface); }
+.table-wrap table { min-width:36rem; }
+.table-wrap th, .table-wrap td { vertical-align:middle; }
+.table-wrap thead th { font-size:.75rem; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); font-weight:600; }
+.table-wrap tr.no td:first-child { font-weight:600; }
+.assets { display:grid; gap:.75rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); margin:1rem 0 0; }
+.asset { margin:0; background:var(--surface); border:1px solid var(--edge); border-radius:1rem; box-shadow:var(--sh-card); overflow:hidden; display:flex; flex-direction:column; }
+.asset .frame { display:grid; place-items:center; height:8.5rem; background:var(--mist); border-bottom:1px solid var(--line); padding:1rem; }
+.asset .frame img { max-width:100%; max-height:100%; width:auto; height:auto; }
+.asset figcaption { padding:.7rem .85rem .85rem; display:grid; gap:.25rem; }
+.asset figcaption b { font-size:.9375rem; }
+.asset figcaption span { font-size:.8125rem; color:var(--soft); }
+.asset figcaption a { font-weight:600; font-size:.875rem; display:inline-flex; align-items:center; gap:.35rem; margin-top:.3rem; }
+.specimen-btns { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
+.specimen-btns .btn, .specimen-btns .cta { margin:0; }
+.motion-table td { vertical-align:top; }
+.check-list { list-style:none; margin:.5rem 0 0; padding:0; display:grid; gap:.5rem; }
+.check-list li { display:flex; gap:.6rem; align-items:flex-start; color:var(--ink); }
+.check-list .i { margin-top:.2rem; color:var(--brand); }
+.do-dont { display:grid; gap:.75rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); margin:1rem 0 0; }
+.do-dont .yes, .do-dont .no { border-radius:1rem; padding:.85rem 1rem; background:var(--surface); border:1px solid var(--edge); }
+.do-dont .no { border-color:var(--danger); }
+.do-dont b { display:block; margin-bottom:.35rem; }
+.do-dont .yes b { color:var(--ink); }
+.do-dont .no b { color:var(--danger); }
+.sample.ink { color:var(--ink); background:var(--surface); }
+.sample.brand-no { color:var(--brand); background:var(--surface); }
+.card-link { display:block; text-decoration:none; color:inherit; }
+.card-link:hover { border-color:var(--brand); }
+.card-link strong { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.2em; }
+ol.grid, ul.grid { list-style:none; padding:0; }
+.island .pull p { color:var(--onpanel); font-size:1.5rem; }
+@media (min-width:48rem) { .island .pull p { font-size:2rem; } }
+.island h2 { color:var(--onpanel); font-size:1.5rem; margin:.25rem 0 .5rem; }
+.sp { margin-top:.35rem; }
+.island .sec { margin-top:0; }
 
 /* La ficha de una oferta: el mismo orden que el modal de la app. */
 .back { display:inline-flex; align-items:center; gap:.4rem; font-size:.875rem; font-weight:500; }
@@ -186,7 +369,11 @@ ul.checks .tick { flex:none; display:grid; place-items:center; width:1.35rem; he
 .similar li strong { display:block; font-size:.95rem; text-decoration:underline; text-underline-offset:.2em; text-decoration-thickness:1px; }
 .similar li span { color:var(--muted); font-size:.8125rem; }
 .source { margin-top:1.5rem; }
-@media (prefers-reduced-motion:no-preference) { .btn, .cta, .similar li a { transition:background-color .15s,border-color .15s; } }
+@media (prefers-reduced-motion:no-preference) { .btn, .cta, .subnav a, .card-link, .similar li a { transition:background-color .15s,border-color .15s; } }
+/* Preferencias → Reducir movimiento (data-motion) suma a lo del sistema. */
+[data-motion='reduce'] .btn, [data-motion='reduce'] .cta, [data-motion='reduce'] .subnav a, [data-motion='reduce'] .card-link, [data-motion='reduce'] .similar li a { transition:none; }
+@media (max-width:47.99rem) { .island { border-radius:1rem; padding:1.25rem 1rem 1.5rem; } }
+@media (min-width:48rem) { .island { border-radius:1.5rem; } .island h1 { font-size:2.5rem; } }
 `
 
 export interface PageMeta {
@@ -198,7 +385,23 @@ export interface PageMeta {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[] | null
 }
 
-export function layout(meta: PageMeta, body: string): string {
+export interface LayoutOptions {
+  /** Páginas de marca: contenedor de 64rem en vez de la columna de lectura. */
+  wide?: boolean
+}
+
+/**
+ * Pinta el tema que eligió la persona (`jobit.prefs.v1`, igual que `web/index.html`)
+ * antes del primer render. Sin esto una página de marca en tema oscuro parpadea
+ * en claro. No hay CSP en `deploy/nginx.conf`, así que el script inline corre.
+ */
+const THEME_SCRIPT = `<script>try{var s=JSON.parse(localStorage.getItem('jobit.prefs.v1')||'{}'),d=s.display||{},r=document.documentElement,t=s.theme==='light'||s.theme==='dark'?s.theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';r.dataset.theme=t;if([90,115,130].includes(d.scale))r.dataset.scale=String(d.scale);if(d.reduceMotion===true)r.dataset.motion='reduce';if(d.highContrast===true||matchMedia('(prefers-contrast: more)').matches)r.dataset.contrast='more';}catch(e){}</script>`
+
+export function layout(
+  meta: PageMeta,
+  body: string,
+  options: LayoutOptions = {},
+): string {
   const origin = publicOrigin()
   const url = `${origin}${meta.path}`
   const blocks = meta.jsonLd
@@ -234,27 +437,43 @@ export function layout(meta: PageMeta, body: string): string {
 <meta name="twitter:title" content="${escapeHtml(meta.title)}"/>
 <meta name="twitter:description" content="${escapeHtml(meta.description)}"/>
 <link rel="icon" type="image/png" href="/logo.png"/>
+${THEME_SCRIPT}
 ${jsonLd}
 <style>${STYLE}</style>
 </head>
 <body>
 <a class="skip" href="#main">Ir al contenido</a>
 <header class="brand"><a class="logo" href="${escapeHtml(origin)}/">JobIt</a><span class="muted">Ofertas de trabajo en Uruguay</span></header>
-<main class="wrap" id="main">
+<main class="wrap${options.wide ? ' wide' : ''}" id="main">
 ${body}
 </main>
 <footer>
-<nav>
-<a href="${escapeHtml(origin)}/">Buscar ofertas</a>
-<a href="${escapeHtml(origin)}/mercado">Mercado</a>
-<a href="${escapeHtml(origin)}/publicar">Publicar ofertas</a>
-<a href="${escapeHtml(origin)}/design">Diseño</a>
-<a href="${escapeHtml(origin)}/press">Prensa</a>
-<a href="${escapeHtml(origin)}/investors">Inversores</a>
-<a href="${escapeHtml(origin)}/contacto">Contacto</a>
-<a href="${escapeHtml(origin)}/terminos">Términos</a>
-<a href="${escapeHtml(origin)}/privacidad">Privacidad</a>
+<div class="groups">
+<nav aria-label="JobIt">
+<p>JobIt</p>
+<ul>
+<li><a href="${escapeHtml(origin)}/">Buscar ofertas</a></li>
+<li><a href="${escapeHtml(origin)}/mercado">Mercado</a></li>
+<li><a href="${escapeHtml(origin)}/publicar">Publicar ofertas</a></li>
+</ul>
 </nav>
+<nav aria-label="WeFaber">
+<p>WeFaber</p>
+<ul>
+<li><a href="${escapeHtml(origin)}/design">Diseño</a></li>
+<li><a href="${escapeHtml(origin)}/press">Prensa</a></li>
+<li><a href="${escapeHtml(origin)}/investors">Inversores y alianzas</a></li>
+<li><a href="${escapeHtml(origin)}/contacto">Contacto</a></li>
+</ul>
+</nav>
+<nav aria-label="Legal">
+<p>Legal</p>
+<ul>
+<li><a href="${escapeHtml(origin)}/terminos">Términos</a></li>
+<li><a href="${escapeHtml(origin)}/privacidad">Privacidad</a></li>
+</ul>
+</nav>
+</div>
 </footer>
 </body>
 </html>`
@@ -379,6 +598,62 @@ const ICON = {
   back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
   next: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
   search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  dashboard:
+    '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+  chart:
+    '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+  briefcase:
+    '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
+  mail: '<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/>',
+  newspaper:
+    '<path d="M15 18h-5"/><path d="M18 14h-8"/><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="10" y="6" rx="1"/>',
+  handshake:
+    '<path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/>',
+  shieldCheck:
+    '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+  palette:
+    '<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>',
+  type: '<path d="M12 4v16"/><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2"/><path d="M9 20h6"/>',
+  layers:
+    '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
+  download:
+    '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
+  image:
+    '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+  globe:
+    '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  plug: '<path d="M12 22v-5"/><path d="M15 8V2"/><path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z"/><path d="M9 8V2"/>',
+  circleCheck: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  megaphone:
+    '<path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14"/><path d="M8 6v8"/>',
+  route:
+    '<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
+  scale:
+    '<path d="M12 3v18"/><path d="m19 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"/><path d="m5 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M7 21h10"/>',
+  store:
+    '<path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/>',
+  users:
+    '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',
+  fileText:
+    '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+  listChecks:
+    '<path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/>',
+  bookmark:
+    '<path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z"/>',
+  quote:
+    '<path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/>',
+  user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  graduationCap:
+    '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+  bot: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
+  handCoins:
+    '<path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/>',
+  bookOpen:
+    '<path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/>',
+  send: '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
+  eyeOff:
+    '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
 } as const
 
 const icon = (name: keyof typeof ICON, size = 16): string =>
@@ -1219,8 +1494,8 @@ ${
 }
 
 /**
- * La puerta indexable para quien quiere publicar. Quien busca trabajo y quien
- * contrata buscan cosas distintas ("ofertas de cajero" contra "dónde publicar
+ * `/publicar`: la puerta indexable para quien quiere publicar. Quien busca trabajo
+ * y quien contrata buscan cosas distintas ("ofertas de cajero" contra "dónde publicar
  * una oferta de trabajo en Uruguay"), y hasta acá había una sola dirección para
  * los dos. El panel (`/empresas`) es una app: no tiene texto que un buscador
  * pueda leer, así que esta página dice qué es y manda al panel.
@@ -1234,50 +1509,63 @@ export function publishPageHtml(): string {
     'Publicá las ofertas de tu empresa en JobIt, un buscador de trabajo de Uruguay pensado para quien busca su primer empleo. Sin costo y sin datos de quien mira.'
 
   const body = `
-<h1>Publicá tus ofertas de trabajo en Uruguay</h1>
-<p>JobIt es un buscador de ofertas pensado para quien busca su primer empleo o un puesto que no pide experiencia previa. Si tu empresa contrata, podés publicar acá tus ofertas, sin costo, y llegar a esas personas.</p>
-<a class="cta" href="${escapeHtml(origin)}/empresas">Crear la cuenta de empresa</a>
-<a class="cta ghost" href="${escapeHtml(origin)}/">Ver cómo se ve el tablero</a>
-<h2>Qué hacés desde el panel</h2>
-<ul>
-<li>Publicás y editás tus ofertas: título, descripción, requisitos, rubro, departamento, jornada, sueldo y fecha de cierre.</li>
-<li>Cada oferta sale en el tablero y tiene su propia página, con el marcado que usan los buscadores para mostrarla como oferta de empleo.</li>
-<li>Ves las vistas y las postulaciones de cada oferta, día por día, y las palabras clave con las que te encuentran.</li>
-</ul>
-<h2>Cómo se cuida a quien busca</h2>
-<ul>
-<li>Cada empresa se revisa antes de que sus ofertas salgan al tablero.</li>
-<li>JobIt no registra quién mira una oferta ni quién se postula: las métricas son contadores por oferta y por día, nunca por persona.</li>
-<li>Los avisos de otros portales siguen enlazando al original; las ofertas publicadas acá son las de las empresas que las cargan.</li>
-</ul>
-<p class="muted">Más sobre qué se guarda y qué no en la <a href="${escapeHtml(origin)}/privacidad">política de privacidad</a>.</p>`
+${hero(
+  'Para empresas',
+  'Publicá tus ofertas de trabajo en Uruguay',
+  'JobIt es un buscador de ofertas pensado para quien busca su primer empleo o un puesto que no pide experiencia previa. Si tu empresa contrata, podés publicar acá tus ofertas, sin costo, y llegar a esas personas.',
+  [
+    button('/empresas', 'Crear la cuenta de empresa'),
+    button('/', 'Ver cómo se ve el tablero', 'ghost'),
+  ],
+)}
+${section(
+  'panel',
+  'Qué hacés desde el panel',
+  grid([
+    card(
+      'fileText',
+      'Publicás y editás',
+      'Publicás y editás tus ofertas: título, descripción, requisitos, rubro, departamento, jornada, sueldo y fecha de cierre.',
+    ),
+    card(
+      'globe',
+      'Cada oferta tiene su página',
+      'Cada oferta sale en el tablero y tiene su propia página, con el marcado que usan los buscadores para mostrarla como oferta de empleo.',
+    ),
+    card(
+      'chart',
+      'Vistas y postulaciones',
+      'Ves las vistas y las postulaciones de cada oferta, día por día, y las palabras clave con las que te encuentran.',
+    ),
+  ]),
+)}
+${section(
+  'cuidado',
+  'Cómo se cuida a quien busca',
+  grid([
+    card(
+      'shieldCheck',
+      'Revisión previa',
+      'Cada empresa se revisa antes de que sus ofertas salgan al tablero.',
+    ),
+    card(
+      'eyeOff',
+      'Nadie queda registrado',
+      'JobIt no registra quién mira una oferta ni quién se postula: las métricas son contadores por oferta y por día, nunca por persona.',
+    ),
+    card(
+      'route',
+      'Los otros avisos siguen su camino',
+      'Los avisos de otros portales siguen enlazando al original; las ofertas publicadas acá son las de las empresas que las cargan.',
+    ),
+  ]),
+)}
+<p class="muted">Más sobre qué se guarda y qué no en la <a href="${origin}/privacidad">política de privacidad</a>.</p>`
 
-  return layout(
-    {
-      title,
-      description,
-      path: '/publicar',
-      jsonLd: {
-        '@context': 'https://schema.org',
-        '@type': 'WebPage',
-        name: title,
-        description,
-        url: `${origin}/publicar`,
-        inLanguage: 'es-UY',
-      },
-    },
-    body,
-  )
+  return layout(webPage(title, description, '/publicar'), body, { wide: true })
 }
 
-/**
- * Las páginas de marca: `/design`, `/press`, `/investors` y `/contacto`.
- *
- * Son la cara pública para quien escribe sobre el producto, para quien piensa
- * invertir o armar una alianza, y para quien necesita escribirnos. No prometen
- * nada que el producto no haga hoy: lo que todavía no existe se nombra como
- * parte del plan y no como una función.
- */
+/* ---------- Páginas de marca: /design, /press, /investors, /contacto ---------- */
 
 /** El correo de contacto: uno solo para prensa, alianzas, empresas y soporte. */
 export const CONTACT_EMAIL = 'hola@wefaber.net'
@@ -1285,107 +1573,198 @@ export const CONTACT_EMAIL = 'hola@wefaber.net'
 const mailto = (subject: string): string =>
   `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}`
 
-const SWATCHES: { token: string; css: string; role: string }[] = [
-  {
-    token: 'mist',
-    css: 'var(--mist)',
-    role: 'Fondo de la página y de los campos.',
+type BrandPage = '/design' | '/press' | '/investors' | '/contacto'
+
+const BRAND_PAGES: { path: BrandPage; label: string }[] = [
+  { path: '/design', label: 'Diseño' },
+  { path: '/press', label: 'Prensa' },
+  { path: '/investors', label: 'Inversores y alianzas' },
+  { path: '/contacto', label: 'Contacto' },
+]
+
+/** Una ruta interna pasa a URL absoluta; un mailto o una URL completa va tal cual. */
+const absolute = (href: string): string =>
+  href.startsWith('/') ? `${publicOrigin()}${href}` : href
+
+const webPage = (
+  title: string,
+  description: string,
+  path: string,
+): PageMeta => ({
+  title,
+  description,
+  path,
+  jsonLd: {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description,
+    url: `${publicOrigin()}${path}`,
+    inLanguage: 'es-UY',
   },
+})
+
+/** Botón: `primary` sobre fondo claro; `ghost` para las acciones secundarias. */
+const button = (href: string, label: string, variant = ''): string =>
+  `<a class="btn${variant ? ` ${variant}` : ''}" href="${absolute(href)}">${label}</a>`
+
+/** Cabecera de isla: eyebrow, h1, lede y hasta dos botones. */
+const hero = (
+  eyebrow: string,
+  title: string,
+  lede: string,
+  ctas: string[] = [],
+): string =>
+  `<section class="island"><p class="eyebrow">${eyebrow}</p><h1>${title}</h1><p class="lede">${lede}</p>${
+    ctas.length ? `<div class="ctas">${ctas.join('')}</div>` : ''
+  }</section>`
+
+/** Pastillas de las páginas de marca; la actual lleva `aria-current`. */
+const subnav = (current: BrandPage): string =>
+  `<nav class="subnav" aria-label="Páginas de marca"><ul>${BRAND_PAGES.map(
+    (page) =>
+      `<li><a href="${absolute(page.path)}"${
+        page.path === current ? ' aria-current="page"' : ''
+      }>${page.label}</a></li>`,
+  ).join('')}</ul></nav>`
+
+const section = (id: string, title: string, inner: string, lede = ''): string =>
+  `<section class="sec" id="${id}"><h2>${title}</h2>${
+    lede ? `<p class="lede">${lede}</p>` : ''
+  }${inner}</section>`
+
+const grid = (cards: string[], two = false): string =>
+  `<div class="grid${two ? ' two' : ''}">${cards.join('')}</div>`
+
+const card = (
+  name: keyof typeof ICON,
+  title: string,
+  text: string,
+  more?: { href: string; label: string },
+): string =>
+  `<article class="card"><div class="head">${icon(name, 20)}<h3>${title}</h3></div><p>${text}</p>${
+    more
+      ? `<a class="more" href="${absolute(more.href)}">${more.label}${icon('next', 16)}</a>`
+      : ''
+  }</article>`
+
+/* Contraste: la misma cuenta de WCAG que usa el navegador, sobre los hex reales. */
+
+/** sRGB linealizado, como lo define WCAG 2.x. */
+const linear = (c: number): number => {
+  const v = c / 255
+  return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+}
+
+/** Luminancia relativa de WCAG 2.x. */
+export const relativeLuminance = (hex: string): number => {
+  const [r, g, b] = channels(hex).map(linear) as [number, number, number]
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/** Razón de contraste entre dos colores, de 1 a 21. */
+export const contrastRatio = (a: string, b: string): number => {
+  const la = relativeLuminance(a)
+  const lb = relativeLuminance(b)
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)
+}
+
+/** Con coma decimal, como se escribe en español: `7,56:1`. */
+const ratioText = (ratio: number): string =>
+  `${ratio.toFixed(2).replace('.', ',')}:1`
+
+/** AA para texto normal: 4,5:1. Lo que no llega se marca con texto, no solo con color. */
+const aaChip = (ratio: number): string =>
+  ratio >= 4.5
+    ? `<span class="chip pass">Pasa AA · ${ratioText(ratio)}</span>`
+    : `<span class="chip fail">No pasa AA · ${ratioText(ratio)}</span>`
+
+const CONTRAST_PAIRS: {
+  label: string
+  text: Token
+  bg: Token
+  no?: boolean
+}[] = [
+  { label: 'Texto principal sobre la página', text: 'ink', bg: 'mist' },
+  { label: 'Texto principal sobre una tarjeta', text: 'ink', bg: 'surface' },
+  { label: 'Etiqueta sobre la página', text: 'muted', bg: 'mist' },
+  { label: 'Texto secundario sobre una tarjeta', text: 'soft', bg: 'surface' },
+  { label: 'Enlace en texto sobre una tarjeta', text: 'link', bg: 'surface' },
+  { label: 'Texto sobre la isla', text: 'onpanel', bg: 'panel' },
   {
-    token: 'surface',
-    css: 'var(--surface)',
-    role: 'Tarjetas y superficies elevadas.',
-  },
-  { token: 'sky', css: 'var(--sky)', role: 'Bordes y acentos suaves.' },
-  {
-    token: 'brand',
-    css: 'var(--brand)',
-    role: 'Foco, enlaces e íconos. Nunca texto corrido.',
-  },
-  {
-    token: 'ink',
-    css: 'var(--ink)',
-    role: 'Texto principal y bordes fuertes.',
-  },
-  {
-    token: 'panel',
-    css: 'var(--panel)',
-    role: 'La isla del tablero y los botones llenos.',
+    label: 'Azul de marca como letra (no hacer)',
+    text: 'brand',
+    bg: 'surface',
+    no: true,
   },
 ]
 
-/** `/design`: los principios, los tokens y la marca, como se usan en la app. */
-export function designPageHtml(): string {
-  const origin = publicOrigin()
-  const title = 'Cómo está diseñado JobIt · JobIt'
-  const description =
-    'Los principios, los colores, la tipografía, el movimiento y los archivos de marca con los que está hecha la interfaz de JobIt, el buscador de trabajo de Uruguay.'
-
-  const body = `
-<h1>Cómo está diseñado JobIt</h1>
-<p class="lede">JobIt es un buscador de ofertas de trabajo de Uruguay para quien busca su primer empleo. Su diseño sale de una regla: buscar trabajo no pide nada. Esto es lo mismo que usan quienes programan la app, publicado para que se pueda leer, citar o discutir.</p>
-
-<h2>Principios</h2>
-<ol>
-<li>Buscar trabajo no pide cuenta, ni registro, ni nada que aceptar.</li>
-<li>La privacidad se ve en la interfaz: cada panel dice qué se guarda y dónde.</li>
-<li>Primero el contenido. Las ofertas, los datos y las acciones; la decoración no compite.</li>
-<li>Una cosa por pantalla, en áreas que se separan y se guardan solas.</li>
-<li>En español rioplatense, sin jerga técnica hacia afuera.</li>
-<li>Accesible por defecto: foco visible, contraste, teclado y lector de pantalla.</li>
-</ol>
-
-<h2>Color</h2>
-<p>Seis tokens y sus derivados. El tema oscuro cambia los valores y deja los nombres, así un componente no necesita saber en qué tema está. El texto es tinta; el azul de marca queda para rellenos, foco e íconos, porque una letra en azul de marca no llega al contraste mínimo sobre blanco.</p>
-<div class="swatches">
-${SWATCHES.map(
-  (swatch) =>
-    `<div class="swatch"><div class="pig" style="background:${swatch.css}"></div><div class="who"><b>${swatch.token}</b><span>${swatch.role}</span></div></div>`,
-).join('\n')}
-</div>
-
-<h2>Tipografía</h2>
-<p>La pila del sistema, sin fuentes que descargar: <span class="muted">-apple-system, "SF Pro Text", "Segoe UI", system-ui</span>. Los tamaños van en pasos chicos y en <code>rem</code>, así la escala de accesibilidad agranda la interfaz entera; los números que se comparan —sueldos, fechas, contadores— van con <code>tabular-nums</code>.</p>
-
-<h2>Esquinas, sombras y movimiento</h2>
-<ul>
-<li>Los radios son tres: tarjetas <code>rounded-2xl</code>, campos y botones <code>rounded-xl</code>, chips <code>rounded-lg</code> o píldora.</li>
-<li>Las sombras son pelos y luces (<code>card</code>, <code>panel</code>, <code>hairline</code>, <code>match</code>), nunca un borde negro.</li>
-<li>El movimiento es corto y con propósito, y se apaga solo si el sistema pide movimiento reducido.</li>
-<li>En teléfono las esquinas pasan a <em>squircle</em>, la curva de iOS; en escritorio queda el redondeo de siempre.</li>
-</ul>
-
-<h2>Accesibilidad</h2>
-<p>Todo el texto llega a AA en claro y en oscuro, el foco se ve siempre, se navega con teclado y las imágenes decorativas van sin nombre accesible. La app suma, sin reemplazar, lo que pida el sistema: movimiento reducido, alto contraste y subrayado de enlaces.</p>
-
-<h2 id="marca">La marca</h2>
-<p>El nombre es JobIt y es un producto de WeFaber. Estos son los archivos:</p>
-<ul>
-<li><a href="${escapeHtml(origin)}/logo.png">logo.png</a> — la marca, para fondos claros.</li>
-<li><a href="${escapeHtml(origin)}/icon-512.png">icon-512.png</a> y <a href="${escapeHtml(origin)}/icon-192.png">icon-192.png</a> — el ícono de la app.</li>
-<li><a href="${escapeHtml(origin)}/apple-touch-icon.png">apple-touch-icon.png</a> — el ícono para iOS.</li>
-<li><a href="${escapeHtml(origin)}/og.png">og.png</a> — la imagen que se ve al compartir un enlace.</li>
-</ul>
-<p>Se usan tal cual: sin recolorear, sin estirar y sin ponerles nada encima. Para nombrar el producto en un texto, escribí <strong>JobIt</strong>, con mayúscula en la J y en la I.</p>
-<p class="muted">Esta página es la versión pública de la guía de diseño de JobIt. Si algo de acá no coincide con la app, manda la app.</p>`
-
-  return layout(
-    {
-      title,
-      description,
-      path: '/design',
-      jsonLd: {
-        '@context': 'https://schema.org',
-        '@type': 'WebPage',
-        name: title,
-        description,
-        url: `${origin}/design`,
-        inLanguage: 'es-UY',
-      },
-    },
-    body,
-  )
+const contrastRow = (pair: (typeof CONTRAST_PAIRS)[number]): string => {
+  const cell = (theme: Record<Token, string>): string => {
+    const ratio = contrastRatio(theme[pair.text], theme[pair.bg])
+    return `<td><span class="sample" style="background:${theme[pair.bg]};color:${theme[pair.text]}">Texto de ejemplo</span><div class="sp">${aaChip(ratio)}</div></td>`
+  }
+  return `<tr${pair.no ? ' class="no"' : ''}><th scope="row">${pair.label}<br><span class="muted">${pair.text} sobre ${pair.bg}</span></th>${cell(LIGHT)}${cell(DARK)}</tr>`
 }
+
+/** Un color de la app: mitad claro, mitad oscuro, con sus hex y su uso. */
+const swatch = (
+  name: string,
+  light: string,
+  dark: string,
+  role: string,
+  sample: string,
+  labels: [string, string] = [light, dark],
+): string =>
+  `<div class="swatch"><div class="pig"><i style="background:${light}" title="Claro"></i><i style="background:${dark}" title="Oscuro"></i></div><div class="who"><b>${name}</b><span class="role">${role}</span><dl><dt>Claro</dt><dd>${labels[0]}</dd><dt>Oscuro</dt><dd>${labels[1]}</dd></dl>${sample}</div></div>`
+
+const ASSETS: { file: string; title: string; use: string; alt: string }[] = [
+  {
+    file: 'logo.png',
+    title: 'Logo',
+    use: 'Para fondos claros. Es la marca principal.',
+    alt: 'Logo de JobIt',
+  },
+  {
+    file: 'icon-512.png',
+    title: 'Ícono 512',
+    use: 'El ícono de la app en su tamaño grande.',
+    alt: 'Ícono de JobIt, 512 píxeles',
+  },
+  {
+    file: 'icon-192.png',
+    title: 'Ícono 192',
+    use: 'El ícono de la app para pantallas medianas.',
+    alt: 'Ícono de JobIt, 192 píxeles',
+  },
+  {
+    file: 'apple-touch-icon.png',
+    title: 'Ícono iOS',
+    use: 'El ícono de pantalla de inicio en iPhone.',
+    alt: 'Ícono de JobIt para iOS',
+  },
+  {
+    file: 'og.png',
+    title: 'Imagen para compartir',
+    use: 'La que se ve al compartir un enlace de JobIt.',
+    alt: 'Imagen para compartir JobIt',
+  },
+]
+
+/** Tarjetas de archivos de marca: vista previa, nombre, uso y descarga. */
+const assetTiles = (): string => {
+  const origin = publicOrigin()
+  return `<div class="assets">${ASSETS.map(
+    (asset) =>
+      `<figure class="asset"><div class="frame"><img src="${origin}/${asset.file}" alt="${asset.alt}" loading="lazy" width="128" height="128"></div><figcaption><b>${asset.title}</b><span>${asset.use}</span><a href="${origin}/${asset.file}" download>${icon('download', 16)}Descargar ${asset.file}</a></figcaption></figure>`,
+  ).join('')}</div>`
+}
+
+const PRESS_ONE_LINER =
+  'JobIt es el buscador de ofertas de trabajo de Uruguay para quien busca su primer empleo: sin cuenta y sin dejar datos.'
+
+const PRESS_PARAGRAPH =
+  'JobIt es un buscador de ofertas de trabajo de Uruguay pensado para quien busca su primer empleo o un puesto que no pide experiencia previa. Reúne en un solo tablero las ofertas de los portales públicos y las que las empresas publican en su propio sitio, y deja buscar, filtrar, guardar y descartar sin pedir cuenta: lo que la persona guarda vive en su navegador y no viaja a ningún servidor. Quien contrata tiene su propio panel, con las vistas y las postulaciones de cada oferta. Es el producto principal de WeFaber.'
 
 const PRESS_FACTS: [string, string][] = [
   [
@@ -1409,6 +1788,241 @@ const PRESS_FACTS: [string, string][] = [
   ],
 ]
 
+const PARTNERSHIPS: [string, string, keyof typeof ICON][] = [
+  [
+    'Portales y medios de empleo',
+    'Que sus ofertas lleguen a un tablero ordenado, con filtros que funcionan y sin pedirle una cuenta a quien busca.',
+    'globe',
+  ],
+  [
+    'Software de RRHH y ATS',
+    'Publicar en JobIt desde donde ya cargan sus búsquedas, sin copiar y pegar, y ver las métricas en el mismo lugar.',
+    'plug',
+  ],
+  [
+    'Cámaras, gremios y programas de primer empleo',
+    'Llevar las búsquedas de sus empresas a un solo lugar y medir qué se mueve.',
+    'users',
+  ],
+  [
+    'Universidades, UTU y centros de formación',
+    'Que quien termina un curso encuentre rápido lo que hay para su rubro y su departamento.',
+    'graduationCap',
+  ],
+]
+
+/** `/design`: los principios, los tokens con sus contrastes y la marca, como se usan en la app. */
+export function designPageHtml(): string {
+  const title = 'Cómo está diseñado JobIt · JobIt'
+  const description =
+    'Los principios, los colores con su contraste, la tipografía, el movimiento y los archivos de marca con los que está hecha la interfaz de JobIt, el buscador de trabajo de Uruguay.'
+
+  const principles = [
+    [
+      'Buscar trabajo no pide nada',
+      'No hay cuenta, registro ni nada que aceptar para mirar ofertas.',
+    ],
+    [
+      'La privacidad se ve en la interfaz',
+      'Cada panel dice qué se guarda y dónde.',
+    ],
+    [
+      'Primero el contenido',
+      'Ofertas, datos y acciones. La decoración no compite.',
+    ],
+    [
+      'Una cosa por pantalla',
+      'Las áreas se separan y cada una se guarda sola.',
+    ],
+    ['En español rioplatense', 'Sin jerga técnica hacia afuera.'],
+    [
+      'Accesible por defecto',
+      'Foco visible, contraste, teclado y lector de pantalla.',
+    ],
+  ]
+
+  const colors = [
+    swatch(
+      'mist',
+      LIGHT.mist,
+      DARK.mist,
+      'Fondo de la página y de los campos.',
+      `<p class="sample" style="background:var(--mist);color:var(--ink)">Texto principal</p>`,
+    ),
+    swatch(
+      'surface',
+      LIGHT.surface,
+      DARK.surface,
+      'Tarjetas y superficies elevadas.',
+      `<p class="sample" style="background:var(--surface);color:var(--ink)">Texto principal</p>`,
+    ),
+    swatch(
+      'sky',
+      LIGHT.sky,
+      DARK.sky,
+      'Bordes y acentos suaves. Nunca letra.',
+      `<p class="sample" style="background:var(--surface);border:2px solid var(--sky)">Borde y acento</p>`,
+    ),
+    swatch(
+      'brand',
+      LIGHT.brand,
+      DARK.brand,
+      'Foco, íconos y rellenos. Nunca letra.',
+      `<p class="sample" style="background:var(--surface);color:var(--brand)">${icon('circleCheck', 16)} Foco e ícono</p>`,
+    ),
+    swatch(
+      'ink',
+      LIGHT.ink,
+      DARK.ink,
+      'Texto principal y bordes fuertes.',
+      `<p class="sample" style="background:var(--surface);color:var(--ink)">Texto y bordes</p>`,
+    ),
+    swatch(
+      'panel',
+      LIGHT.panel,
+      DARK.panel,
+      'La isla de cabecera y los botones llenos.',
+      `<p class="sample" style="background:var(--panel);color:var(--onpanel)">Botón lleno</p>`,
+    ),
+    swatch(
+      'onpanel',
+      LIGHT.onpanel,
+      DARK.onpanel,
+      'Texto y botones sobre el panel.',
+      `<p class="sample" style="background:var(--panel);color:var(--onpanel)">Texto sobre el panel</p>`,
+    ),
+    swatch(
+      'link',
+      LIGHT.link,
+      DARK.link,
+      'Enlaces y avisos en texto.',
+      `<p class="sample" style="background:var(--surface);color:var(--link)">Enlace en texto</p>`,
+    ),
+    swatch(
+      'line',
+      'color-mix(in srgb, #0d47a1 10%, #ffffff)',
+      'color-mix(in srgb, #eef3f8 12%, #111c2e)',
+      'Un pelo, no un recuadro. Ink al 10 % (12 % en oscuro).',
+      `<p class="sample" style="background:var(--surface);border-bottom:1px solid var(--line)">Divisor</p>`,
+      ['ink 10 %', 'ink 12 %'],
+    ),
+  ]
+
+  const ratioLightBrand = ratioText(contrastRatio(LIGHT.brand, LIGHT.surface))
+
+  const body = `
+${hero(
+  'Diseño y marca',
+  'Cómo está diseñado JobIt',
+  'Buscar trabajo no pide nada, y eso se ve en cada decisión de la interfaz. Esta es la guía pública: los principios, los colores con su contraste, el movimiento y los archivos de marca.',
+  [
+    button('#color', 'Ver los colores'),
+    button('#marca', 'Descargar la marca', 'ghost'),
+  ],
+)}
+${subnav('/design')}
+${section(
+  'principios',
+  'Principios',
+  `<ol class="grid">${principles
+    .map(
+      ([head, text], i) =>
+        `<li class="card"><div class="head"><span class="num">${i + 1}</span><h3>${head}</h3></div><p>${text}</p></li>`,
+    )
+    .join('')}</ol>`,
+)}
+${section(
+  'color',
+  'Color',
+  `<div class="swatches">${colors.join('')}</div>
+<h3>Contraste de los pares de texto</h3>
+<p class="prose">El texto normal necesita 4,5:1 para pasar AA. Los números salen de los hex de la app (<code>web/src/theme.css</code>): los que son mezcla de tinta se calculan con la misma fórmula. Lo que no pasa se marca con texto, no solo con color.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Par</th><th scope="col">Claro</th><th scope="col">Oscuro</th></tr></thead>
+<tbody>${CONTRAST_PAIRS.map(contrastRow).join('')}</tbody>
+</table></div>
+<h3>El texto es tinta</h3>
+<div class="do-dont">
+<div class="yes"><b>Sí</b><p class="sample ink">Texto en tinta sobre la página, con el contraste de la tabla en los dos temas.</p></div>
+<div class="no"><b>No</b><p class="sample brand-no">Azul de marca como letra: en claro da ${ratioLightBrand}, por debajo de 4,5:1.</p></div>
+</div>
+<p class="prose">El azul de marca queda para rellenos, foco e íconos. En oscuro el mismo azul sí llega a AA, pero la regla no cambia entre temas: el texto es tinta en los dos.</p>`,
+)}
+${section(
+  'tipografia',
+  'Tipografía',
+  `<p class="prose">La pila del sistema, sin fuentes que descargar. Los tamaños van en <code>rem</code> para que la escala de Preferencias agrande la interfaz entera. Los números que se comparan van con <code>tabular-nums</code>.</p>
+<div class="card">
+<div class="spec-row"><span class="meta">Título · 1.5rem · 700</span><span style="font-size:1.5rem;line-height:1.25;font-weight:700;letter-spacing:-.02em">Buscar trabajo no pide nada</span></div>
+<div class="spec-row"><span class="meta">Subtítulo · 1.1rem · 600</span><span style="font-size:1.1rem;line-height:1.3;font-weight:600">Principios de la interfaz</span></div>
+<div class="spec-row"><span class="meta">Cuerpo · 1rem · 1.6</span><span style="font-size:1rem;line-height:1.6">Un buscador de ofertas para el primer empleo, en Uruguay.</span></div>
+<div class="spec-row"><span class="meta">Ayuda · .875rem</span><span style="font-size:.875rem;color:var(--muted)">Así se lee un texto de ayuda, debajo de un campo.</span></div>
+<div class="spec-row"><span class="meta">Números · tabular-nums</span><span style="font-size:1rem;font-variant-numeric:tabular-nums;font-weight:600">1.234 · 56.789 · 08:30</span></div>
+</div>`,
+)}
+${section(
+  'formas',
+  'Esquinas, sombras y movimiento',
+  `<div class="card">
+<div class="spec-row"><div class="radius-box" style="border-radius:1rem" aria-hidden="true"></div><span class="meta">Tarjeta · 1rem (rounded-2xl)</span></div>
+<div class="spec-row"><div class="radius-box" style="border-radius:.75rem" aria-hidden="true"></div><span class="meta">Campo y botón · .75rem (rounded-xl)</span></div>
+<div class="spec-row"><div class="radius-box" style="border-radius:999px;height:2.5rem;width:7rem" aria-hidden="true"></div><span class="meta">Chip · píldora</span></div>
+</div>
+<div class="spec-row" style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:1rem">
+<div class="shadow-box" style="box-shadow:var(--sh-card)">Tarjeta</div>
+<div class="shadow-box" style="box-shadow:var(--sh-panel)">Isla</div>
+<div class="shadow-box" style="box-shadow:var(--sh-hairline)">Pelo</div>
+<div class="shadow-box" style="box-shadow:var(--sh-match)">Coincidencia</div>
+</div>
+<p class="prose">Las sombras son luces y pelos, no bordes negros. En teléfono las esquinas pasan a squircle en la app; acá quedan en el radio de arriba.</p>`,
+)}
+${section(
+  'movimiento',
+  'Movimiento',
+  `<p class="prose">Las páginas de marca casi no se mueven: el movimiento es solo de respuesta al puntero y al teclado. Cuando el sistema o Preferencias piden movimiento reducido, las transiciones se apagan.</p>
+<div class="table-wrap"><table class="motion-table">
+<thead><tr><th scope="col">Patrón</th><th scope="col">Qué se mueve</th><th scope="col">Por qué</th><th scope="col">Con movimiento reducido</th></tr></thead>
+<tbody>
+<tr><th scope="row">Botón al pasar el puntero</th><td>Fondo y borde, 150 ms.</td><td>Confirma que es una acción.</td><td>Sin transición.</td></tr>
+<tr><th scope="row">Pastilla de página y tarjeta enlazada</th><td>Borde hacia el azul de marca, 150 ms.</td><td>Muestra que es un enlace.</td><td>Sin transición.</td></tr>
+<tr><th scope="row">Foco de teclado</th><td>Contorno de 3 px. No se anima.</td><td>Tiene que verse al instante.</td><td>No cambia.</td></tr>
+<tr><th scope="row">Enlaces en texto</th><td>Grosor del subrayado al pasar. No se anima.</td><td>Sin retraso al leer.</td><td>No cambia.</td></tr>
+</tbody></table></div>
+<p class="muted">No hay animaciones de entrada ni de desplazamiento en estas páginas. La app usa su propia política (<code>DESIGN.md</code>, "Movimiento"); acá no se copia.</p>`,
+)}
+${section(
+  'botones',
+  'Botones',
+  `<div class="card"><div class="specimen-btns" aria-hidden="true"><span class="btn">Primario</span><span class="btn ghost">Secundario</span><span class="btn danger">Destructivo</span></div>
+<ul class="check-list" style="margin-top:1rem">
+<li>${icon('circleCheck', 16)}<span><b>Primario</b>: relleno panel con texto onpanel. Una sola acción primaria por área.</span></li>
+<li>${icon('circleCheck', 16)}<span><b>Secundario</b>: borde sky, texto ink y fondo mist al pasar.</span></li>
+<li>${icon('circleCheck', 16)}<span><b>Destructivo</b>: rojo con confirmación cuando borra de verdad.</span></li>
+</ul></div>
+<p class="muted">Son muestras: aquí no hacen nada.</p>`,
+)}
+${section(
+  'accesibilidad',
+  'Accesibilidad',
+  `<ul class="check-list">
+<li>${icon('circleCheck', 16)}<span>El texto va en tinta o en un tono derivado de ella. Los pares de la tabla pasan AA en claro y en oscuro; el único que no pasa es el de ejemplo.</span></li>
+<li>${icon('circleCheck', 16)}<span>El foco se ve siempre: contorno de 3 px en azul de marca, o en blanco sobre la isla.</span></li>
+<li>${icon('circleCheck', 16)}<span>Todo se usa con teclado, y el orden de lectura sigue al orden visual.</span></li>
+<li>${icon('circleCheck', 16)}<span>Movimiento reducido, alto contraste y escala se respetan, tanto los del sistema como los de Preferencias.</span></li>
+<li>${icon('circleCheck', 16)}<span>Las imágenes decorativas van ocultas para el lector de pantalla; las que muestran algo llevan texto alternativo.</span></li>
+</ul>`,
+)}
+${section(
+  'marca',
+  'La marca',
+  `<p class="prose">El nombre es JobIt y es un producto de WeFaber. Se usan los archivos tal cual: sin recolorear, sin estirar y sin ponerles nada encima. Para nombrar el producto en un texto, escribí <strong>JobIt</strong>, con mayúscula en la J y en la I.</p>
+${assetTiles()}`,
+)}
+<p class="muted">Esta página es la versión pública de la guía de diseño de JobIt. Si algo de acá no coincide con la app, manda la app.</p>`
+
+  return layout(webPage(title, description, '/design'), body, { wide: true })
+}
+
 /** `/press`: quién es JobIt, qué hace y de dónde salen los archivos de marca. */
 export function pressPageHtml(): string {
   const origin = publicOrigin()
@@ -1417,65 +2031,43 @@ export function pressPageHtml(): string {
     'Qué es JobIt, en una línea y en un párrafo, los datos del producto y los archivos de marca para quien escriba sobre el buscador de trabajo de Uruguay.'
 
   const body = `
-<h1>JobIt en los medios</h1>
-<p class="lede">Material para quien escriba sobre el producto. Se puede citar tal cual.</p>
+<section class="island"><p class="eyebrow">Prensa</p><h1>JobIt para prensa</h1>
+<blockquote class="pull"><p>${PRESS_ONE_LINER}</p></blockquote>
+<div class="ctas">${button(mailto('Prensa: JobIt'), 'Escribir a prensa')}${button('/design#marca', 'Descargar la marca', 'ghost')}</div></section>
+${subnav('/press')}
+${section(
+  'parrafo',
+  'En un párrafo',
+  `<div class="card prose"><p style="color:var(--ink);font-size:1rem">${PRESS_PARAGRAPH}</p></div>`,
+  'Se puede citar tal cual, con el nombre del producto y WeFaber.',
+)}
+${section(
+  'datos',
+  'Los datos',
+  `<dl class="facts">${PRESS_FACTS.map(
+    ([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`,
+  ).join('')}</dl>`,
+)}
+${section(
+  'material',
+  'Marca y material',
+  `<p class="prose">El logo, los íconos y la imagen para compartir están en <a href="${origin}/design#marca">la página de diseño</a>, con las reglas de uso. Estos son los mismos archivos:</p>${assetTiles()}`,
+)}
+${section(
+  'contacto',
+  'Contacto de prensa',
+  grid([
+    `<article class="card"><div class="head">${icon('mail', 20)}<h3>Escribinos</h3></div><p>Escribinos con el medio, el tema y la fecha de cierre. Contestamos de lunes a viernes.</p><div class="ctas" style="margin-top:.75rem">${button(mailto('Prensa: JobIt'), 'Escribir a prensa')}</div><p class="muted">Correo: ${CONTACT_EMAIL}</p></article>`,
+    card(
+      'shieldCheck',
+      'Qué se guarda',
+      `Sobre qué se guarda y qué no, la referencia es la <a href="${origin}/privacidad">política de privacidad</a>.`,
+    ),
+  ]),
+)}`
 
-<h2>En una línea</h2>
-<p class="quote">JobIt es el buscador de ofertas de trabajo de Uruguay para quien busca su primer empleo: sin cuenta y sin dejar datos.</p>
-
-<h2>En un párrafo</h2>
-<p>JobIt es un buscador de ofertas de trabajo de Uruguay pensado para quien busca su primer empleo o un puesto que no pide experiencia previa. Reúne en un solo tablero las ofertas de los portales públicos y las que las empresas publican en su propio sitio, y deja buscar, filtrar, guardar y descartar sin pedir cuenta: lo que la persona guarda vive en su navegador y no viaja a ningún servidor. Quien contrata tiene su propio panel, con las vistas y las postulaciones de cada oferta. Es el producto principal de WeFaber.</p>
-
-<h2>Los datos</h2>
-<table>
-${PRESS_FACTS.map(
-  ([name, value]) => `<tr><th scope="row">${name}</th><td>${value}</td></tr>`,
-).join('\n')}
-</table>
-
-<h2>Marca y material</h2>
-<p>El logo, los íconos y la imagen para compartir están en <a href="${escapeHtml(origin)}/design#marca">la página de diseño</a>, con las reglas de uso. Si necesitás algo que no está ahí, pedilo por correo.</p>
-
-<h2>Contacto de prensa</h2>
-<p>Escribinos a <a href="${mailto('Prensa: JobIt')}">${CONTACT_EMAIL}</a> con el medio, el tema y la fecha de cierre.</p>
-<p class="muted">Sobre qué se guarda y qué no, la referencia es la <a href="${escapeHtml(origin)}/privacidad">política de privacidad</a>.</p>`
-
-  return layout(
-    {
-      title,
-      description,
-      path: '/press',
-      jsonLd: {
-        '@context': 'https://schema.org',
-        '@type': 'WebPage',
-        name: title,
-        description,
-        url: `${origin}/press`,
-        inLanguage: 'es-UY',
-      },
-    },
-    body,
-  )
+  return layout(webPage(title, description, '/press'), body, { wide: true })
 }
-
-const PARTNERSHIPS: [string, string][] = [
-  [
-    'Portales y medios de empleo',
-    'Que sus ofertas lleguen a un tablero ordenado, con filtros que funcionan y sin pedirle una cuenta a quien busca.',
-  ],
-  [
-    'Software de RRHH y ATS',
-    'Publicar en JobIt desde donde ya cargan sus búsquedas, sin copiar y pegar, y ver las métricas en el mismo lugar.',
-  ],
-  [
-    'Cámaras, gremios y programas de primer empleo',
-    'Llevar las búsquedas de sus empresas a un solo lugar y medir qué se mueve.',
-  ],
-  [
-    'Universidades, UTU y centros de formación',
-    'Que quien termina un curso encuentre rápido lo que hay para su rubro y su departamento.',
-  ],
-]
 
 /** `/investors`: la tesis, lo construido, cómo gana dinero y qué alianzas busca. */
 export function investorsPageHtml(): string {
@@ -1485,54 +2077,105 @@ export function investorsPageHtml(): string {
     'Qué es JobIt, qué está construido hoy, cómo piensa ganar dinero y qué alianzas busca: portales, ATS, cámaras, formación y empleo joven en Uruguay.'
 
   const body = `
-<h1>Inversores y alianzas</h1>
-<p class="lede">JobIt ordena la búsqueda de trabajo en Uruguay y le da a quien publica herramientas para llegar mejor. Esto es lo que hay hoy, cómo se sostiene y con quién queremos construirlo.</p>
+${hero(
+  'Tesis y alianzas',
+  'Inversores y alianzas',
+  'JobIt ordena la búsqueda de trabajo en Uruguay y le da a quien publica herramientas para llegar mejor. Esto es lo que hay hoy, cómo se sostiene y con quién queremos construirlo.',
+  [
+    button(mailto('Inversores y alianzas: JobIt'), 'Escribir por alianzas'),
+    button('#construido', 'Ver lo construido', 'ghost'),
+  ],
+)}
+${subnav('/investors')}
+${section(
+  'tesis',
+  'La tesis',
+  grid(
+    [
+      card(
+        'route',
+        'El problema',
+        'En Uruguay, quien busca su primer empleo se encuentra con portales viejos: listas sin filtros útiles, avisos duplicados, cuentas obligatorias para guardar una oferta y formularios que no dicen qué pasa con los datos. Y quien contrata no tiene forma de saber a quién llegó.',
+      ),
+      card(
+        'layers',
+        'Lo que hace JobIt',
+        'JobIt ataca las dos puntas: un tablero que se usa sin cuenta, con lo guardado en el navegador, y un panel para las empresas con las vistas, las postulaciones y las palabras clave de cada oferta.',
+      ),
+    ],
+    true,
+  ),
+)}
+${section(
+  'construido',
+  'Qué está construido hoy',
+  grid([
+    card(
+      'dashboard',
+      'Tablero',
+      'Ofertas de los portales públicos y de los sitios propios de las empresas, con búsqueda, filtros, atajos de texto, guardadas, descartadas y seguimiento de postulaciones, todo en el navegador.',
+      { href: '/', label: 'Abrir el tablero' },
+    ),
+    card(
+      'briefcase',
+      'Panel de empresa',
+      'Publicación y edición de ofertas, métricas por día, palabras clave y el estado de cada aviso. Gratis para publicar.',
+      { href: '/publicar', label: 'Cómo publicar' },
+    ),
+    card(
+      'chart',
+      'Mercado',
+      'Series de qué se busca y qué se publica, con los cortes que sirven para decidir.',
+      { href: '/mercado', label: 'Ver el mercado' },
+    ),
+    card(
+      'store',
+      'Servicios',
+      'Servicios de emprendedores y oficios, además de las ofertas.',
+      { href: '/?view=services', label: 'Ver servicios' },
+    ),
+    card(
+      'bot',
+      'Conector MCP',
+      'Para que un agente busque ofertas sin cuenta y sin dejar datos.',
+    ),
+  ]),
+)}
+${section(
+  'modelo',
+  'Cómo gana dinero',
+  grid(
+    [
+      `<article class="card"><div class="head">${icon('handCoins', 20)}<h3>Gratis</h3></div><p>Quien busca trabajo usa todo sin pagar y sin cuenta.</p><ul class="check-list" style="margin-top:.6rem">
+<li>${icon('circleCheck', 16)}<span>El tablero y la búsqueda.</span></li>
+<li>${icon('circleCheck', 16)}<span>El perfil básico.</span></li>
+<li>${icon('circleCheck', 16)}<span>Publicar una oferta.</span></li></ul></article>`,
+      `<article class="card"><div class="head">${icon('sparkles', 20)}<h3>Pago</h3><span class="tag" style="margin-left:auto">En preparación</span></div><p>Funciones con IA para quien publica: rutas de evaluación para un puesto, análisis de postulaciones que explica en qué se basa, un perfil con feed de novedades y un video de presentación por puesto. Empresas, emprendedores y oficios pagan por ellas; todavía no están activas.</p></article>`,
+    ],
+    true,
+  ),
+)}
+${section(
+  'alianzas',
+  'Alianzas que buscamos',
+  grid(PARTNERSHIPS.map(([name, text, icon_]) => card(icon_, name, text))),
+)}
+${section(
+  'datos',
+  'Cómo tratamos los datos',
+  grid([
+    card(
+      'shieldCheck',
+      'Buscar no deja nada',
+      'Buscar trabajo no deja nada en el servidor: ni la IP, ni el historial de lo que se miró. Las métricas del panel de empresa son contadores por oferta y por día, nunca una fila por persona. Las funciones de IA corren con laboratorios de Estados Unidos y el costo por uso entra en el precio del plan.',
+    ),
+  ]),
+)}
+<section class="island" id="hablemos"><h2>Hablemos</h2><p class="lede">Si querés ver los números, entender el producto o proponer una alianza, escribinos. Contamos qué hay construido, qué falta y con qué criterio se decide.</p>
+<div class="ctas">${button(mailto('Inversores y alianzas: JobIt'), 'Escribir por alianzas')}${button('/design', 'Cómo está diseñado', 'ghost')}</div>
+<p class="muted" style="color:color-mix(in srgb,var(--onpanel) 78%,transparent)">La <a href="${origin}/privacidad">política de privacidad</a> dice qué se guarda.</p></section>`
 
-<h2>La tesis</h2>
-<p>En Uruguay, quien busca su primer empleo se encuentra con portales viejos: listas sin filtros útiles, avisos duplicados, cuentas obligatorias para guardar una oferta y formularios que no dicen qué pasa con los datos. Y quien contrata no tiene forma de saber a quién llegó. JobIt ataca las dos puntas: un tablero que se usa sin cuenta, con lo guardado en el navegador, y un panel para las empresas con las vistas, las postulaciones y las palabras clave de cada oferta.</p>
-
-<h2>Qué está construido hoy</h2>
-<ul>
-<li>El <a href="${escapeHtml(origin)}/">tablero</a>: ofertas de los portales públicos y de los sitios propios de las empresas, con búsqueda, filtros, atajos de texto, guardadas, descartadas y seguimiento de postulaciones, todo en el navegador.</li>
-<li>El <a href="${escapeHtml(origin)}/publicar">panel de empresa</a>: publicación y edición de ofertas, métricas por día, palabras clave y el estado de cada aviso.</li>
-<li>El <a href="${escapeHtml(origin)}/mercado">mercado</a>: series de qué se busca y qué se publica, con los cortes que sirven para decidir.</li>
-<li><a href="${escapeHtml(origin)}/?view=services">Servicios</a> de emprendedores y oficios, además de las ofertas.</li>
-<li>Un conector MCP, para que un agente busque ofertas sin cuenta y sin dejar datos.</li>
-</ul>
-
-<h2>Cómo gana dinero</h2>
-<p>Quien busca trabajo usa todo gratis y sin cuenta. Los ingresos vienen de quien publica: empresas, emprendedores y oficios que pagan por las funciones con IA —rutas de evaluación para un puesto, análisis de postulaciones que explica en qué se basa, un perfil con feed de novedades y un video de presentación por puesto—. El tablero, la búsqueda, el perfil básico y publicar una oferta siguen siendo gratis.</p>
-
-<h2>Alianzas que buscamos</h2>
-<table>
-${PARTNERSHIPS.map(
-  ([name, value]) => `<tr><th scope="row">${name}</th><td>${value}</td></tr>`,
-).join('\n')}
-</table>
-
-<h2>Cómo tratamos los datos</h2>
-<p>Buscar trabajo no deja nada en el servidor: ni la IP, ni el historial de lo que se miró. Las métricas del panel de empresa son contadores por oferta y por día, nunca una fila por persona. Las funciones de IA corren con laboratorios de Estados Unidos y el costo por uso entra en el precio del plan.</p>
-
-<h2>Hablemos</h2>
-<p>Si querés ver los números, entender el producto o proponer una alianza, escribinos a <a href="${mailto('Inversores y alianzas: JobIt')}">${CONTACT_EMAIL}</a>. Contamos qué hay construido, qué falta y con qué criterio se decide.</p>
-<p class="muted">JobIt es un producto de WeFaber. La <a href="${escapeHtml(origin)}/design">página de diseño</a> cuenta cómo está hecho y la <a href="${escapeHtml(origin)}/privacidad">política de privacidad</a>, qué se guarda.</p>`
-
-  return layout(
-    {
-      title,
-      description,
-      path: '/investors',
-      jsonLd: {
-        '@context': 'https://schema.org',
-        '@type': 'WebPage',
-        name: title,
-        description,
-        url: `${origin}/investors`,
-        inLanguage: 'es-UY',
-      },
-    },
-    body,
-  )
+  return layout(webPage(title, description, '/investors'), body, { wide: true })
 }
 
 /** `/contacto`: un correo y qué escribir, sin formulario ni base de datos. */
@@ -1542,36 +2185,81 @@ export function contactPageHtml(): string {
   const description =
     'Cómo escribirle a JobIt: qué correo usar según el tema, qué contar y qué no hace falta mandar.'
 
+  const topic = (
+    name: string,
+    subject: string,
+    text: string,
+    extra = '',
+  ): string =>
+    `<article class="card"><div class="head"><h3>${name}</h3></div><p>${text}</p>${extra}<div class="ctas" style="margin-top:.75rem">${button(mailto(subject), `Escribir por ${name.toLowerCase()}`)}</div></article>`
+
   const body = `
-<h1>Contacto</h1>
-<p class="lede">Un correo, cuatro temas. No hay formulario: no hace falta dejar datos en una base para escribirnos.</p>
+${hero(
+  'Contacto',
+  'Contacto',
+  'Un correo, cuatro temas. No hay formulario: no hace falta dejar datos en una base para escribirnos.',
+  [
+    button(`mailto:${CONTACT_EMAIL}`, `Escribir a ${CONTACT_EMAIL}`),
+    button('#privacidad', 'Qué no guardamos', 'ghost'),
+  ],
+)}
+${subnav('/contacto')}
+${section(
+  'temas',
+  'Cuatro temas',
+  grid(
+    [
+      topic(
+        'Empresas',
+        'Empresas: JobIt',
+        'Si querés publicar ofertas o servicios, entrar al panel o revisar una publicación, contanos el nombre de la empresa y qué querés hacer.',
+        `<p class="muted"><a href="${origin}/publicar">Cómo publicar ofertas</a></p>`,
+      ),
+      topic(
+        'Quien busca trabajo',
+        'Quien busca trabajo: JobIt',
+        'Si una oferta está cerrada, mal cargada o no es de Uruguay, mandá el enlace. Si algo de la app no funciona, contá qué mirabas y en qué navegador. No mandes datos personales: con el enlace alcanza.',
+      ),
+      topic(
+        'Prensa',
+        'Prensa: JobIt',
+        'Material, datos y marca en la página de prensa. Para una entrevista o un dato puntual, escribí con el medio y la fecha de cierre.',
+        `<p class="muted"><a href="${origin}/press">Material para prensa</a></p>`,
+      ),
+      topic(
+        'Inversores y alianzas',
+        'Inversores y alianzas: JobIt',
+        'Qué buscamos y qué hay construido está en inversores y alianzas. Si querés proponer algo, contanos en dos líneas de qué se trata.',
+        `<p class="muted"><a href="${origin}/investors">Inversores y alianzas</a></p>`,
+      ),
+    ],
+    true,
+  ),
+)}
+${section(
+  'como',
+  'Cómo escribir',
+  grid([
+    card(
+      'mail',
+      'El asunto y el cuerpo',
+      'En el asunto, una palabra que diga de qué se trata; en el cuerpo, lo que necesitás. Contestamos de lunes a viernes.',
+    ),
+  ]),
+)}
+${section(
+  'privacidad',
+  'Lo que no guardamos',
+  grid([
+    card(
+      'eyeOff',
+      'Sin registro de quién escribe',
+      `JobIt no pide cuenta para buscar y no registra quién mira qué oferta. Si escribís por correo, ese correo queda en la casilla de siempre y se borra cuando el tema se resuelve. Qué se guarda y qué no está en la <a href="${origin}/privacidad">política de privacidad</a>.`,
+    ),
+  ]),
+)}`
 
-<h2>Escribinos a <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></h2>
-<p>En el asunto, una palabra que diga de qué se trata; en el cuerpo, lo que necesitás. Contestamos de lunes a viernes.</p>
-<div class="card"><h3>Empresas y emprendedores</h3><p>Si querés publicar ofertas o servicios, entrar al panel o revisar una publicación, contanos el nombre de la empresa y qué querés hacer.</p></div>
-<div class="card"><h3>Quien busca trabajo</h3><p>Si una oferta está cerrada, mal cargada o no es de Uruguay, mandá el enlace. Si algo de la app no funciona, contá qué mirabas y en qué navegador. No mandes datos personales: con el enlace alcanza.</p></div>
-<div class="card"><h3>Prensa</h3><p>Material, datos y marca en <a href="${escapeHtml(origin)}/press">la página de prensa</a>. Para una entrevista o un dato puntual, escribí con el medio y la fecha de cierre.</p></div>
-<div class="card"><h3>Inversores y alianzas</h3><p>Qué buscamos y qué hay construido está en <a href="${escapeHtml(origin)}/investors">inversores y alianzas</a>. Si querés proponer algo, contanos en dos líneas de qué se trata.</p></div>
-
-<h2>Lo que no guardamos</h2>
-<p>JobIt no pide cuenta para buscar y no registra quién mira qué oferta. Si escribís por correo, ese correo queda en la casilla de siempre y se borra cuando el tema se resuelve. Qué se guarda y qué no está en la <a href="${escapeHtml(origin)}/privacidad">política de privacidad</a>.</p>`
-
-  return layout(
-    {
-      title,
-      description,
-      path: '/contacto',
-      jsonLd: {
-        '@context': 'https://schema.org',
-        '@type': 'WebPage',
-        name: title,
-        description,
-        url: `${origin}/contacto`,
-        inLanguage: 'es-UY',
-      },
-    },
-    body,
-  )
+  return layout(webPage(title, description, '/contacto'), body, { wide: true })
 }
 
 export const notFoundPage = (): string =>

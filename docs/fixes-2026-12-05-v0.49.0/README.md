@@ -28,6 +28,25 @@ Pedidos de Faku en una sola tanda. Issue: FAK-11.
 - [x] En el sitemap, en nginx, en el proxy de Vite y en el pie de todas las
       páginas.
 
+## Rediseño de las páginas de marca
+
+- [x] Layout común: isla de cabecera, barra entre Diseño, Prensa, Inversores y
+      Contacto, grillas de tarjetas, pie agrupado. `/publicar` pasa al mismo
+      layout. Verificado en claro, oscuro y 375 px.
+- [x] Tokens alineados con `web/src/theme.css` (suma `link`, `faint`, `danger`),
+      respetan el tema elegido en la app, hover del botón primario en AA, radios
+      de `DESIGN.md`, sin bordes de un solo lado.
+- [x] `/design`: contraste calculado por par en claro y oscuro, tabla de
+      movimiento, muestras de tipografía, radios, sombras y botones, archivos de
+      marca con descarga.
+- [x] Las cuatro rutas quedan como estándar de la casa, con JobIt de referencia.
+
+## Configuración
+
+- [x] Las columnas de un panel no superan la cantidad de bloques: Dispositivos
+      ocupa todo el ancho en dos columnas, sin una tercera vacía. Verificado en
+      las 12 secciones.
+
 ## Contacto y pricing
 
 - [x] Tarjeta de contacto en `?view=help`, con el mismo correo
