@@ -384,16 +384,81 @@ export const es = {
   'cv.degreesPlaceholder': 'Buscá tu título: bachillerato, UTU, licenciatura…',
   'cv.coursesPlaceholder': 'Buscá: inglés, Excel, libreta, primeros auxilios…',
   'cv.noExperience': 'Sin experiencia',
+  /* Sueldo líquido: del nominal de una oferta a lo que queda por mes. */
+  'net.title': 'Sueldo líquido',
+  'net.lead':
+    'Del sueldo que publica la oferta a lo que te queda cada mes, con los aportes y el viaje al trabajo descontados.',
+  'net.privacy':
+    'Lo que escribís acá no se guarda ni sale de tu navegador: la cuenta se hace mientras escribís y se va al cerrar la página.',
+  'net.areas': 'Secciones del sueldo líquido',
+  'net.area.calc': 'Calculadora',
+  'net.area.compare': 'Comparador',
+  'net.form.title': 'Tus datos',
+  'net.nominal': 'Sueldo nominal',
+  'net.nominalHint': 'El monto mensual antes de descuentos, en pesos.',
+  'net.children': 'Hijos a cargo',
+  'net.childrenHint': 'Menores de 18 a cargo. Cada uno descuenta IRPF.',
+  'net.spouse': 'Cónyuge o concubino',
+  'net.spouseHint':
+    'Con pareja el aporte a FONASA sube, salvo que la cobertura médica la tengas por tu cuenta.',
+  'net.yes': 'Sí',
+  'net.no': 'No',
+  'net.commute': 'Cómo llegás',
+  'net.commuteHint':
+    'El boleto y la nafta no salen del sueldo, pero sí del bolsillo.',
+  'net.mode.none': 'Sin traslado',
+  'net.mode.bus': 'Ómnibus (STM)',
+  'net.mode.car': 'Auto',
+  'net.trips': 'Viajes por día',
+  'net.tripsHint': 'Ida y vuelta son dos.',
+  'net.days': 'Días por mes',
+  'net.daysHint': 'Los días que vas a trabajar.',
+  'net.km': 'Kilómetros por día',
+  'net.kmHint': 'Ida y vuelta juntos.',
+  'net.consumption': 'Consumo (L/100 km)',
+  'net.consumptionHint':
+    'El del auto. Si no lo sabés, 8 es un número habitual.',
+  'net.result.title': 'Lo que te queda',
+  'net.row.nominal': 'Nominal',
+  'net.row.bps': 'Aportes BPS',
+  'net.row.frl': 'Fondo de reconversión',
+  'net.row.fonasa': 'FONASA ({rate})',
+  'net.row.irpf': 'IRPF',
+  'net.row.contributions': 'Aportes',
+  'net.row.net': 'Líquido',
+  'net.row.commute': 'Traslado',
+  'net.row.left': 'Te queda por mes',
+  'net.estimate':
+    'Es una estimación con los valores de {year}: no es una liquidación oficial ni reemplaza la que te da tu empresa.',
+  'net.notCovered':
+    'Supone un mes completo con la situación que elegiste. No incluye aguinaldo, salario vacacional, horas extra ni otras partidas.',
+  'net.sources': 'Con qué se calcula',
+  'net.source.bpc': 'IMPO: decreto de la BPC 2026',
+  'net.source.bps': 'BPS: valores vigentes',
+  'net.source.irpf': 'BPS: escala del IRPF 2026',
+  'net.source.dgi': 'DGI: IRPF para trabajadores dependientes',
+  'net.source.bus': 'Intendencia de Montevideo: tarifas STM',
+  'net.source.fuel': 'MIEM: precio de la nafta',
+  'net.compare.lead':
+    'Hasta {n} ofertas guardadas que publiquen sueldo en pesos, con la misma situación y el mismo viaje que elegiste en la calculadora.',
+  'net.compare.empty':
+    'Todavía no hay nada para comparar. Guardá ofertas desde la lista y volvé: acá se ponen lado a lado.',
+  'net.compare.loading': 'Trayendo tus guardadas…',
+  'net.compare.missing': 'Ninguna de tus guardadas publica un sueldo en pesos.',
+  'net.compare.caption': 'Sueldo líquido de las ofertas guardadas',
+  'net.compare.offer': 'Oferta',
+  'net.compare.skipped': 'Quedaron afuera de la tabla {n} guardadas.',
+  'net.openFromJob': 'Ver cuánto te queda',
+
   'changelog.title': 'Novedades de JobIt',
   'changelog.lead': 'Lo que cambió en cada versión y dónde probarlo.',
-  'changelog.where': 'Dónde probarlo',
-  'changelog.try': 'Probar',
   'changelog.new': 'Nuevo',
   'changelog.unseen': 'Hay novedades',
+  'changelog.where': 'Dónde probarlo',
+  'changelog.try': 'Probar',
   'changelog.agent.title': 'Llevalo a tu agente',
   'changelog.agent.lead':
     'La misma búsqueda de JobIt, adentro de Claude, Cursor o VS Code: por MCP y sin cuenta.',
-
   'ai.providerFallback': 'un proveedor de IA',
   'ai.thirdPartyFallback': 'un tercero',
   'ai.faq.title': 'Preguntale a {company}',
@@ -419,74 +484,6 @@ export const es = {
   'ai.draft.sources': 'Sale de: {sources}',
   'ai.draft.use': 'Usar este texto',
   'ai.draft.discard': 'Descartar',
-
-  'changelog.v0370.title': 'Borradores y FAQ con IA',
-  'changelog.v0370.summary':
-    'La empresa que publica puede pedir un borrador de la descripción y los requisitos, y una FAQ armada con sus propias publicaciones, citando de dónde sale cada respuesta. Está apagado hasta que haya clave del proveedor.',
-  'changelog.v0370.note':
-    'Una capa de proveedor con Anthropic para el texto y ElevenLabs para la voz, con tope diario por empresa y caché: lo que sale de la caché no gasta. Ningún dato de quien busca trabajo va a un tercero.',
-  'changelog.v0370.check':
-    'En el panel de empresa, abrí una oferta: el botón de borrador con IA aparece solo si el servidor tiene la clave.',
-  'changelog.v0300.title': 'Tus datos, interruptor por interruptor',
-  'changelog.v0300.summary':
-    'Configuración → Privacidad muestra todo lo opcional que sale de tu navegador, con un interruptor por categoría y lo que perdés al apagarlo. Y un modo ZDR que lo apaga y lo bloquea todo, que también se ofrece al arrancar.',
-  'changelog.v0300.note':
-    'La decisión vive en un solo módulo y la consultan todos los envíos: estadísticas, sincronización, fuentes propias y el perfil en la consulta. Un envío apagado no llega a hacer el pedido.',
-  'changelog.v0300.check':
-    'Abrí Privacidad, prendé el modo ZDR y mirá cómo quedan los interruptores.',
-
-  'changelog.v0291.title': 'La pestaña dice JobIt',
-  'changelog.v0291.summary':
-    'Con la app abierta, la pestaña del navegador ya no arrastra el título largo: dice JobIt. Las páginas que se comparten y se indexan siguen con el título descriptivo.',
-  'changelog.v0291.note':
-    'El título largo se queda en las páginas que sirve la API, que son las que lee un buscador; el armazón de la app es solo para quien ya está adentro.',
-  'changelog.v0291.check':
-    'Mirá la pestaña del navegador: dice JobIt y entra entera.',
-  'changelog.v0290.title': 'El changelog, acá adentro',
-  'changelog.v0290.summary':
-    'Cada versión de JobIt queda anotada con lo que trae y dónde probarla. Lo que llegó después de tu última visita aparece marcado, y desde acá también conectás un agente.',
-  'changelog.v0290.note':
-    'Las entradas son datos tipados: el check del repo exige que la versión de package.json tenga la suya y que cada destino exista.',
-  'changelog.v0290.check':
-    'Estás en el changelog. En desarrollo, elegí una versión anterior y tocá «Probar».',
-
-  'changelog.v0270.title': 'JobIt en el iPhone',
-  'changelog.v0270.summary':
-    'Instalada como app web respeta la isla y el borde del iPhone. El onboarding arma el perfil y ofrece el test, las redes se cargan con tu usuario y el servidor MCP se agrega en un clic.',
-  'changelog.v0270.note':
-    'Los HTML llevan viewport-fit=cover y la barra y el contenido respetan el safe area; el onboarding y la carga del CV pasaron al diccionario.',
-  'changelog.v0270.check':
-    'Abrí Configuración → Agentes y probá «Agregar a Cursor» o copiar la URL del servidor.',
-
-  'changelog.v0280.title': 'Cada oferta sabe dónde queda',
-  'changelog.v0280.summary':
-    'La ubicación de las ofertas se resuelve con Google Places o Serper, por empresa o por dirección: la zona sale del aviso y no del texto libre.',
-  'changelog.v0280.note':
-    'La clave vive en el servidor y el worker guarda lo que resolvió para no repetir consultas.',
-  'changelog.v0280.check': 'Filtrá Ofertas por zona y mirá cómo se ordenan.',
-
-  'changelog.v0240.title': 'Descripción legible y encaje a la vista',
-  'changelog.v0240.summary':
-    'La ficha y el modal muestran la descripción con formato y suman «En qué encajás», que compara la oferta con tu perfil sin salir de la página.',
-  'changelog.v0240.note':
-    'La isla del encaje se arma con el manifest de Vite; sin él la ficha sale igual, sin la isla.',
-  'changelog.v0240.check':
-    'Abrí una oferta con el perfil cargado y mirá el bloque del encaje.',
-
-  'changelog.v0230.title': 'Dónde se trabaja, cuánto dura y qué leyes aplican',
-  'changelog.v0230.summary':
-    'La dirección y el horario salen del texto de la oferta, el lugar enlaza en OpenStreetMap, el cargo muestra su duración y las leyes citadas llevan a su texto en IMPO.',
-  'changelog.v0230.note':
-    'Las leyes sin año quedan sin enlace: la dirección de IMPO necesita el año.',
-  'changelog.v0230.check':
-    'Abrí una oferta con dirección y mirá el bloque «Dónde se trabaja».',
-
-  'changelog.v0220.title': 'La ficha de la oferta se lee como una página',
-  'changelog.v0220.summary':
-    'Cabecera con empresa, lugar y fecha; los chips del tablero; sueldo y cierre destacados; los requisitos en su propia caja y el botón de postularse fijo abajo.',
-  'changelog.v0220.note':
-    'La portada también bajó de peso en la auditoría de PageSpeed.',
-  'changelog.v0220.check': 'Abrí cualquier oferta desde Ofertas.',
 } as const
 
 export type MessageKey = keyof typeof es
