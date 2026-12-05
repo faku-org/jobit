@@ -96,7 +96,11 @@ Ahora:
 
 La página cierra con **Llevalo a tu agente**: los enlaces de un clic a Cursor y
 VS Code y el conector de Claude, armados con `web/src/lib/mcpLinks.ts`. La misma
-búsqueda por MCP, sin cuenta.
+búsqueda por MCP, sin cuenta. Los enlaces apuntan siempre al MCP público
+(`PUBLIC_ORIGIN`, `https://jobs.wefaber.net`; se cambia con `VITE_PUBLIC_ORIGIN`
+al compilar), nunca al origen de la página, así que en desarrollo también sirven.
+La configuración manual es un selector de dos pestañas («Por URL» | «En tu máquina»)
+con una sola JSON visible a la vez.
 
 Nada de esto sale del navegador: qué versión leyó cada persona no se manda a
 ningún lado (Zero Data Policy). Ver "Privacidad" en `Architecture.md`.

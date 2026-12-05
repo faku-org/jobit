@@ -14,6 +14,15 @@
 
 export const MCP_SERVER_NAME = 'jobit'
 
+/**
+ * Origen público del MCP hosteado. Los enlaces y comandos que se le dan al
+ * usuario apuntan acá, nunca a `window.location.origin` (en desarrollo sería
+ * localhost). Se puede cambiar al compilar con `VITE_PUBLIC_ORIGIN`
+ * (ver `web/.env.example`).
+ */
+export const PUBLIC_ORIGIN: string =
+  import.meta.env?.VITE_PUBLIC_ORIGIN || 'https://jobs.wefaber.net'
+
 export const CLAUDE_CONNECTORS_URL = 'https://claude.ai/settings/connectors'
 
 export function mcpUrl(origin: string): string {

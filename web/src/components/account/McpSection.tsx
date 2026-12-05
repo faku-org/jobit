@@ -5,12 +5,17 @@ import type { MessageKey } from '../../lib/i18n.ts'
 import {
   CLAUDE_CONNECTORS_URL,
   MCP_SERVER_NAME,
+  PUBLIC_ORIGIN,
   claudeCodeCommand,
   cursorInstallUrl,
   mcpUrl,
   vscodeInstallUrl,
 } from '../../lib/mcpLinks.ts'
+import { Tabs, type TabOption } from '../ui/Tabs.tsx'
 import { accountQuietClass } from './controls.ts'
+
+/** Las dos formas de la configuración manual; una sola JSON a la vez. */
+type ManualMode = 'url' | 'local'
 
 /**
  * Cómo conectar un agente (Claude, Cursor, VS Code, cualquier cliente MCP) a la
@@ -89,9 +94,10 @@ function ConfigBlock({
 
 export function McpSection() {
   const t = useT()
-  const origin = window.location.origin
+  const origin = PUBLIC_ORIGIN
   const hostedUrl = mcpUrl(origin)
   const urlCopy = useCopy()
+  const [manualMode, setManualMode] = useState<ManualMode>('url')
 
   const hosted = JSON.stringify(
     { mcpServers: { [MCP_SERVER_NAME]: { url: hostedUrl } } },
@@ -99,19 +105,24 @@ export function McpSection() {
     2,
   )
 
-  const local = JSON.stringify(
-    {
-      mcpServers: {
-        [MCP_SERVER_NAME]: {
-          command: 'bun',
-          args: ['run', '--cwd', '/ruta/a/jobit/mcp', 'start'],
-          env: { JOBIT_API_URL: origin },
-        },
-      },
-    },
-    null,
-    2,
-  )
+  /* A mano y compacto (args y env en una línea): con JSON.stringify ocupa
+     ~300px y el bloque de la pestaña no entra en la altura de la columna. */
+  const local = [
+    '{',
+    '  "mcpServers": {',
+    `    "${MCP_SERVER_NAME}": {`,
+    '      "command": "bun",',
+    '      "args": ["run", "--cwd", "/ruta/a/jobit/mcp", "start"],',
+    `      "env": { "JOBIT_API_URL": "${origin}" }`,
+    '    }',
+    '  }',
+    '}',
+  ].join('\n')
+
+  const manualOptions: TabOption<ManualMode>[] = [
+    { value: 'url', label: t('mcp.tabUrl') },
+    { value: 'local', label: t('mcp.tabLocal') },
+  ]
 
   return (
     <>
@@ -172,26 +183,25 @@ export function McpSection() {
         />
       </div>
 
-      <details>
-        <summary className="cursor-pointer text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase transition-colors hover:text-onpanel">
+      <div>
+        <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
           {t('mcp.manual')}
-        </summary>
-        <div className="mt-2 flex flex-col gap-4">
-          <div>
-            <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
-              {t('mcp.byUrl')}
-            </p>
-            <ConfigBlock hint={t('mcp.byUrlHint')} config={hosted} />
-          </div>
-
-          <details>
-            <summary className="cursor-pointer text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase transition-colors hover:text-onpanel">
-              {t('mcp.local')}
-            </summary>
-            <ConfigBlock hint={t('mcp.localHint')} config={local} />
-          </details>
-        </div>
-      </details>
+        </p>
+        <Tabs
+          className="mt-2"
+          fill
+          label={t('mcp.manual')}
+          layoutId="mcp-manual-tabs"
+          options={manualOptions}
+          value={manualMode}
+          onChange={setManualMode}
+        />
+        {manualMode === 'url' ? (
+          <ConfigBlock hint={t('mcp.byUrlHint')} config={hosted} />
+        ) : (
+          <ConfigBlock hint={t('mcp.localHint')} config={local} />
+        )}
+      </div>
 
       <div>
         <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
