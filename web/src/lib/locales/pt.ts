@@ -573,6 +573,23 @@ export const pt: Partial<Messages> = {
 
   'tabs.savedGroup': 'Salvas e acompanhamento',
 
+  'apiSource.title': 'Fontes por API',
+  'apiSource.hint':
+    'Com a chave de uma fonte, as ofertas dela entram no seu quadro como as demais. A chave fica neste navegador: não viaja pela conta e não é guardada no servidor.',
+  'apiSource.getKey': 'Obter chave',
+  'apiSource.enable': 'Usar {name}',
+  'apiSource.keyLabel': 'Chave de {name}',
+  'apiSource.keyPlaceholder': 'Cole sua chave',
+  'apiSource.loading': 'Lendo…',
+  'apiSource.count': '{n} ofertas',
+  'apiSource.private':
+    'A chave só sai deste navegador em direção ao repasse do JobIt, que não a guarda nem registra a consulta.',
+  'apiSource.error.sinClave': 'Falta a chave',
+  'apiSource.error.claveInvalida': 'A chave não serve ou venceu',
+  'apiSource.error.sinCupo': 'A fonte não tem saldo',
+  'apiSource.error.sinRespuesta': 'Não respondeu',
+  'apiSource.error.sinOfertas': 'Não devolveu ofertas',
+  'apiSource.error.formatoRaro': 'A resposta não foi entendida',
   'tabs.tracking': 'Acompanhamento',
 
   'tabs.chips.all': 'Todas',
@@ -1548,24 +1565,6 @@ export const pt: Partial<Messages> = {
 
   'svc.form.cancel': 'Cancelar',
 
-  'apiSource.title': 'Fontes por API',
-  'apiSource.hint':
-    'Com a chave de uma fonte, as ofertas dela entram no seu quadro como as demais. A chave fica neste navegador: não viaja pela conta e não é guardada no servidor.',
-  'apiSource.getKey': 'Obter chave',
-  'apiSource.enable': 'Usar {name}',
-  'apiSource.keyLabel': 'Chave de {name}',
-  'apiSource.keyPlaceholder': 'Cole sua chave',
-  'apiSource.loading': 'Lendo…',
-  'apiSource.count': '{n} ofertas',
-  'apiSource.private':
-    'A chave só sai deste navegador em direção ao repasse do JobIt, que não a guarda nem registra a consulta.',
-  'apiSource.error.sinClave': 'Falta a chave',
-  'apiSource.error.claveInvalida': 'A chave não serve ou venceu',
-  'apiSource.error.sinCupo': 'A fonte não tem saldo',
-  'apiSource.error.sinRespuesta': 'Não respondeu',
-  'apiSource.error.sinOfertas': 'Não devolveu ofertas',
-  'apiSource.error.formatoRaro': 'A resposta não foi entendida',
-
   'ai.providerFallback': 'um provedor de IA',
   'ai.thirdPartyFallback': 'um terceiro',
   'ai.faq.title': 'Pergunte para {company}',
@@ -1591,282 +1590,1591 @@ export const pt: Partial<Messages> = {
   'ai.draft.sources': 'Vem de: {sources}',
   'ai.draft.use': 'Usar este texto',
   'ai.draft.discard': 'Descartar',
-  'offer.close': 'Fechar',
+  'page.back': 'Voltar às vagas',
 
-  'offer.description': 'Descrição',
+  'help.title': 'Ajuda',
 
-  'offer.requirements': 'Requisitos',
+  'help.lead':
+    'O JobIt reúne as vagas de emprego do Uruguai em um só lugar e as ordena pelo que você busca. Nada disso precisa ser decorado: está aqui quando você precisar.',
 
-  'offer.noDescription':
-    'Esta vaga ainda não tem a descrição baixada. Costuma aparecer na próxima atualização; enquanto isso você pode abrir o anúncio original.',
+  'help.search.title': 'Como buscar',
 
-  'offer.prepare': 'Para se preparar',
+  'help.search.body':
+    'Escreva o que busca na barra (cargo, empresa, cidade ou uma palavra da descrição) e some filtros com os botões. Os dois se combinam: o filtro limita e o texto busca.',
 
-  'offer.roleGuide': 'Ver o guia de entrevista para este cargo',
+  'help.shortcuts.title': 'Atalhos da busca',
 
-  'offer.applications': 'Suas candidaturas',
+  'help.shortcuts.body':
+    'Para quem os conhece, dá para escrevê-los direto, combinados entre si e com o texto. Por exemplo',
 
-  'offer.appliedCompany.one': 'Você já se candidatou a 1 vaga na {company}',
+  'help.sections.title': 'As seções',
 
-  'offer.appliedCompany.other':
-    'Você já se candidatou a {n} vagas na {company}',
+  'help.sections.offers': 'Vagas',
 
-  'offer.appliedCategory.one': '1 candidatura em {category}',
+  'help.sections.offersWhat':
+    'Tudo o que se publica, filtrável por área, região e mais. O filtro “Setor público” deixa só as chamadas públicas do Uruguay Concursa, por encerramento.',
 
-  'offer.appliedCategory.other': '{n} candidaturas em {category}',
+  'help.sections.services': 'Serviços',
 
-  'offer.source': 'Fonte: {source}',
+  'help.sections.servicesWhat':
+    'Trabalhos por projeto, para quem oferece o que sabe fazer.',
 
-  'offer.vacancies': '{n} vagas',
+  'help.sections.saved': 'Salvas',
 
-  'offer.duplicates': '{n} publicação repetida',
+  'help.sections.savedWhat':
+    'O que você marcou para pensar. Não é se candidatar. A aba “Acompanhamento” traz o que você já mandou, com o estado de cada candidatura.',
 
-  'offer.inTracking': 'Está na sua lista de acompanhamento.',
+  'help.sections.market': 'Mercado',
 
-  'offer.askOnReturn': 'Pergunto se você se candidatou quando voltar.',
+  'help.sections.marketWhat':
+    'O mural inteiro em números: vagas, salários e regiões.',
 
-  'offer.perks': 'Pontos a favor',
+  'help.sections.news': 'Novidades',
 
-  'offer.contact': 'Contato',
+  'help.sections.newsWhat':
+    'O sino lá em cima: o que é recente e combina com você, e os encerramentos que vêm.',
 
-  'offer.matchHint': 'Pede e você tem no seu perfil',
+  'help.sections.profile': 'Perfil',
 
-  'offer.matchHintYou': 'Pede e você tem',
+  'help.sections.profileWhat':
+    'O botão de preferências lá em cima: seus estudos, seu currículo, como a lista se ordena, a conta e o apagamento.',
 
-  'offer.practice.title': 'Você já acompanha. Vamos praticar?',
+  'help.privacy.title': 'O que fica guardado e onde',
 
-  'offer.practice.loading': 'Buscando exercícios e perguntas da sua área…',
+  'help.privacy.body':
+    'Suas preferências, vagas salvas, candidaturas e perfil ficam neste navegador, não nos nossos servidores. Se você criar uma conta e ligar a sincronização, esses dados também viajam cifrados para você tê-los em outro navegador; desligar apaga.',
 
-  'offer.practice.empty':
-    'Ainda não temos perguntas nem exercícios para esta área. Quando tivermos, vão aparecer aqui e na ficha da vaga.',
+  'help.privacy.stats':
+    'O resto que sai são estatísticas anônimas de uso, que não levam nada que identifique você.',
 
-  'offer.practice.always':
-    'Mostrar exercícios sempre ao se candidatar. Você também pode praticar quando quiser em',
+  'help.privacy.policy': 'Política de privacidade',
 
-  'offer.practice.tracking': 'Acompanhamento',
+  'help.privacy.terms': 'Termos',
 
-  'offer.tips.heading': 'Antes de se candidatar',
+  'account.loading': 'Carregando sua conta…',
 
-  'offer.tips.exercises': 'Para praticar',
+  'account.onlyServer':
+    'Esta conta é a única parte do painel que fica no servidor; todo o resto fica neste navegador. Guardamos o mínimo e você pode apagar tudo quando quiser.',
 
-  'offer.tips.openResource': 'Abrir o recurso',
+  'account.forPublish': 'Para publicar',
 
-  'offer.tips.faq': 'Perguntas frequentes da área',
+  'account.forPublishHint':
+    'Publicar serviços vai pedir uma conta: um handle, seu nome visível e uma senha. O e-mail é opcional e só serve para recuperá-la.',
 
-  'fit.headline.short': 'Falta algo do que pede',
+  'account.create': 'Criar conta',
 
-  'fit.unknownProfile':
-    'Cadastre seus estudos e sua experiência no Perfil e isto passa a dizer, em cada vaga, se você atende ao que pedem.',
+  'account.enter': 'Entrar',
 
-  'fit.headline.okMatched':
-    'Você cumpre o que dá para verificar, e pede coisas que você tem',
+  'account.confirm': 'Confirmar',
 
-  'fit.headline.ok': 'Você cumpre o que dá para verificar',
+  'account.recover': 'Recuperar',
 
-  'fit.headline.unknownMatched': 'Pede coisas que você tem no seu perfil',
+  'account.save': 'Salvar',
 
-  'fit.headline.unknown': 'Não há dados para saber se você cumpre',
+  'account.enable': 'Ativar',
 
-  'fit.asks.noEducation': 'Você não cadastrou seu nível de estudo',
+  'account.disable': 'Desativar',
 
-  'fit.years.none': 'Você não cadastrou seus anos de experiência',
+  'account.deleteAll': 'Apagar tudo',
 
-  'fit.years.zero': 'Você não tem experiência',
+  'account.codesKept': 'Já guardei',
 
-  'fit.years.some': 'Você tem {years}',
+  'account.noAccess': 'Não consegue entrar?',
 
-  'fit.asks.noExperience': 'Não pede experiência anterior',
+  'account.noAccessHint':
+    'Se perdeu a senha, entra-se com um código de recuperação. Sem e-mail cadastrado não há outra forma de recuperar a conta.',
 
-  'fit.asks.experience': '{years} de experiência',
+  'account.lostAccess': 'Perdi o acesso',
 
-  'fit.gap':
-    'Pede {asks} e você cadastrou {yours}. Você pode se candidatar igual: muitos anúncios colocam como desejável.',
+  'account.since': 'conta desde {date}',
 
-  'tips.noExperience':
-    'Não pedem experiência anterior: conte estudos, cursos e trabalhos informais, basta para entrar.',
+  'account.totpOn': '2FA ativo',
 
-  'tips.experience.one':
-    'Pedem 1 ano de experiência. Se faltar pouco, candidate-se igual e conte o mais parecido que fez.',
+  'account.totpOff': 'Sem 2FA',
 
-  'tips.experience.other':
-    'Pedem {n} anos de experiência. Se faltar pouco, candidate-se igual e conte o mais parecido que fez.',
+  'account.serverData': 'Dados guardados no servidor',
 
-  'tips.requirements':
-    'Repita no currículo as mesmas palavras que usam nos requisitos: muitos filtros buscam texto exato.',
+  'account.row.handle': 'Handle',
 
-  'tips.fresh':
-    'Foi publicada agora. Se candidatar hoje te coloca entre os primeiros currículos.',
+  'account.row.name': 'Nome visível',
 
-  'tips.old':
-    'A vaga é de {when}: pode estar preenchida, não desanime se não responderem.',
+  'account.row.email': 'E-mail de recuperação',
 
-  'tips.remote':
-    'É remoto: deixe clara sua disponibilidade de horário e que você tem equipamento e internet estável.',
+  'account.row.totp': 'Segunda etapa (TOTP)',
 
-  'tips.hybrid':
-    'É híbrido: confirme que você pode ir ao escritório nos dias que pedirem.',
+  'account.row.codes': 'Códigos de recuperação',
 
-  'tips.schedule':
-    'O horário é {schedule}. Veja se serve para você antes de mandar o currículo.',
+  'account.row.created': 'Criada',
 
-  'tips.salary':
-    'Publicam o salário: se perguntarem suas pretensões, não peça menos do que essa faixa.',
+  'account.loaded': 'Cadastrado',
 
-  'tips.noSalary':
-    'Não publicam salário para esta {jobType}: leve uma pretensão pensada por precaução.',
+  'account.notLoaded': 'Sem cadastro',
 
-  'tips.vacancies': 'São {n} vagas, então costumam responder mais rápido.',
+  'account.enabled': 'Ativado',
 
-  'tips.duplicates':
-    'A mesma busca está publicada em outro portal: candidate-se uma vez só.',
+  'account.disabled': 'Desligado',
 
-  'tips.noCompany':
-    'O anúncio não diz a empresa: descubra quem publica antes de dar dados pessoais.',
+  'account.codesLeft': '{n} sem usar',
 
-  'tips.generic.pdf':
-    'Mande o currículo em PDF, com o nome da vaga e o seu no assunto.',
+  'account.privacyNote':
+    'Nada de IP, user agent nem histórico de acessos: as linhas são marcadas com o dia e nunca com a hora. O e-mail e a chave da segunda etapa vão cifrados.',
 
-  'tips.generic.why':
-    'Some duas ou três linhas contando por que te interessa: quase ninguém escreve.',
+  'account.security': 'Segurança e acesso',
 
-  'message.kind.formal': 'Formal',
+  'account.changePassword': 'Trocar senha',
 
-  'message.kind.short': 'Curta',
+  'account.changeEmail': 'Trocar e-mail',
 
-  'message.kind.first': 'Primeiro emprego',
+  'account.addEmail': 'Cadastrar e-mail',
 
-  'message.panel.edit': 'Editar',
+  'account.totpDisable': 'Desativar segunda etapa',
 
-  'message.panel.preview': 'Prévia',
+  'account.totpEnable': 'Ativar segunda etapa',
 
-  'message.panels': 'O que ver',
+  'account.logout': 'Sair da conta',
 
-  'message.section.edit': 'Montar a mensagem',
+  'account.sync': 'Sincronização',
 
-  'message.section.preview': 'Prévia da mensagem',
+  'account.syncBefore':
+    'Levar meus dados entre navegadores. Guarda na sua conta o que você marcou, suas candidaturas, suas preferências e seu perfil, para tê-los em qualquer navegador em que entrar. No servidor vai',
 
-  'message.copied': 'Mensagem copiada.',
+  'account.syncCipher': 'cifrado',
 
-  'message.copyFailed': 'Não consegui copiar: selecione o texto e copie à mão.',
+  'account.syncAfter': ', e desligar apaga.',
 
-  'message.savedHere': 'Salva neste dispositivo.',
+  'account.danger': 'Zona de perigo',
 
-  'message.variant': 'Variante',
+  'account.dangerBody':
+    'Apagar a conta leva do servidor seu usuário, suas sessões, seus códigos e o que você publicou. Não dá para desfazer.',
 
-  'message.name': 'Seu nome',
+  'account.delete': 'Apagar minha conta',
 
-  'message.namePlaceholder': 'Como quer assinar',
+  'account.policy': 'Política de privacidade',
 
-  'message.nameMissing': 'Coloque seu nome: é com ele que você assina.',
+  'account.view.register.title': 'Criar conta',
 
-  'message.attachments': 'O que você anexa',
+  'account.view.register.hint':
+    'Guardamos o mínimo: um handle, seu nome visível e uma senha.',
 
-  'message.attachmentsPlaceholder': 'meu currículo',
+  'account.view.login.title': 'Entrar',
 
-  'message.attachmentsHint':
-    'Separe com vírgula: aparecem como anexos à direita.',
+  'account.view.login.hint': 'Com seu handle e sua senha.',
 
-  'message.template': 'Modelo',
+  'account.view.totp.title': 'Segunda etapa',
 
-  'message.templateHint':
-    'Preenche sozinho: você pode usar {nombre} {puesto} {empresa} {adjuntos} {idiomas} {links}.',
+  'account.view.totp.hint':
+    'Coloque o código de seis dígitos do seu app de autenticação.',
 
-  'message.keep': 'Salvar como minha versão',
+  'account.view.recover.title': 'Recuperar o acesso',
 
-  'message.restore': 'Voltar ao original',
+  'account.view.recover.hint':
+    'Com seu handle e um dos códigos de recuperação que você guardou.',
 
-  'message.preview': 'Prévia',
+  'account.view.codes.title': 'Seus códigos de recuperação',
 
-  'message.previewLead': 'É assim que quem recebe sua candidatura vê.',
+  'account.view.codes.hint':
+    'São mostrados uma única vez. Guarde em um lugar seguro.',
 
-  'message.to': 'Para',
+  'account.view.password.title': 'Trocar senha',
 
-  'message.subject': 'Assunto',
+  'account.view.password.hint': 'Para trocar é preciso a atual.',
 
-  'message.noEmail': 'O anúncio original: você cola ali',
+  'account.view.email.title': 'E-mail de recuperação',
 
-  'message.empty': 'A mensagem está vazia: escreva à esquerda.',
+  'account.view.email.hint':
+    'Só serve para recuperar a conta. Vai cifrado no servidor.',
 
-  'message.attachmentsLabel': 'Anexos:',
+  'account.view.totpOn.title': 'Ativar a segunda etapa',
 
-  'message.send.mail': 'Abrir no meu e-mail',
+  'account.view.totpOn.hint':
+    'Escaneie o código com seu app de autenticação e confirme com o código que ele mostrar.',
 
-  'message.send.copy': 'Copiar e abrir o anúncio',
+  'account.view.totpOff.title': 'Desativar a segunda etapa',
 
-  'message.send.missingName': 'Falta seu nome para poder mandar.',
+  'account.view.totpOff.hint':
+    'Pede sua senha. Depois você vai poder entrar só com ela.',
 
-  'message.send.copyButton': 'Copiar',
+  'account.view.delete.title': 'Apagar minha conta',
 
-  'message.send.copySr': ' mensagem',
+  'account.view.delete.hint': 'É apagada de verdade e não dá para desfazer.',
 
-  'message.status.noEmail': 'Sem e-mail no anúncio: copia e abre o anúncio.',
+  'account.field.handle': 'Handle',
 
-  'message.status.long': 'É longo para o e-mail: copie e cole em um e-mail.',
+  'account.field.handleRegister': 'Handle (seu usuário para entrar)',
 
-  'message.status.to': 'Vai para {email}.',
+  'account.field.visibleName': 'Nome visível (como vão te ver)',
 
-  'message.hint.noEmail':
-    'Este anúncio não traz e-mail: a mensagem é copiada e o anúncio abre, onde você cola.',
+  'account.field.handleHint':
+    'O handle é seu usuário para entrar: único e com @. O nome visível é o que as pessoas veem.',
 
-  'message.hint.long':
-    'É longo demais para abrir no e-mail. Copie e cole em um e-mail para {email}.',
+  'account.field.password': 'Senha',
 
-  'message.hint.attachments':
-    'Os anexos você adiciona no seu e-mail: um link de e-mail não consegue levá-los.',
+  'account.field.repeat': 'Repita a senha',
 
-  'message.back': 'Voltar à ficha',
+  'account.field.recoveryCode': 'código de recuperação',
 
-  'message.backShort': 'Voltar',
+  'account.field.emailRegister': 'E-mail (opcional, para recuperar)',
 
-  'message.close': 'Fechar',
+  'account.field.passwordMismatch': 'As senhas não coincidem.',
 
-  'perk.efectivo': 'Contrato efetivo',
+  'account.forgot': 'Esqueci minha senha ou meu handle',
 
-  'perk.capacitacion': 'Capacitação paga',
+  'account.codesHint':
+    'Cada um serve para entrar uma vez, se perder a senha. Não são mostrados de novo.',
 
-  'perk.crecimiento': 'Possibilidade de crescer',
+  'account.field.currentPassword': 'senha atual',
 
-  'perk.salud': 'Cobertura de saúde',
+  'account.field.newPassword': 'senha nova',
 
-  'perk.comisiones': 'Comissões ou incentivos',
+  'account.field.email': 'e-mail',
 
-  'perk.flexible': 'Horário flexível',
+  'account.emailReplace': 'Cadastrar um novo substitui o anterior.',
 
-  'perk.remoto': 'Trabalho remoto ou híbrido',
+  'account.emailOnlyCodes':
+    'Sem e-mail, os códigos de recuperação continuam sendo a única saída.',
 
-  'perk.viaticos': 'Ajuda de custo ou transporte',
+  'account.scan':
+    'Escaneie este código com seu app de autenticação e depois coloque o código que ele mostrar.',
 
-  'perk.comida': 'Comida ou refeitório',
+  'account.cantScan': 'Não consegue escanear? Cadastre esta chave à mão:',
 
-  'perk.beneficios': 'Benefícios adicionais',
+  'account.otpauth': 'Ver o link otpauth',
 
-  'perk.estudio': 'Apoio ao estudo',
+  'account.generating': 'Gerando sua chave…',
 
-  'perk.sin-experiencia': 'Não pede experiência',
+  'account.field.yourPassword': 'sua senha',
 
-  'perk.capacita-sin-experiencia': 'Ensinam o cargo',
+  'account.deleteBody':
+    'São apagados sua conta, suas sessões, seus códigos de recuperação e tudo o que você publicou no servidor. O que você guardou neste navegador não é tocado.',
 
-  'perk.buen-clima': 'Bom ambiente de trabalho',
+  'account.deleteConfirm': 'Entendo que não dá para desfazer',
 
-  'perk.estabilidad': 'Vaga estável',
+  'account.busy': 'Um instante…',
 
-  'perk.have': 'Você tem: {label}',
+  'account.download': 'Baixar',
 
-  'apiSource.title': 'Fontes por API',
-  'apiSource.hint':
-    'Com a chave de uma fonte, as ofertas dela entram no seu quadro como as demais. A chave fica neste navegador: não viaja pela conta e não é guardada no servidor.',
-  'apiSource.getKey': 'Obter chave',
-  'apiSource.enable': 'Usar {name}',
-  'apiSource.keyLabel': 'Chave de {name}',
-  'apiSource.keyPlaceholder': 'Cole sua chave',
-  'apiSource.loading': 'Lendo…',
-  'apiSource.count': '{n} ofertas',
-  'apiSource.private':
-    'A chave só sai deste navegador em direção ao repasse do JobIt, que não a guarda nem registra a consulta.',
-  'apiSource.error.sinClave': 'Falta a chave',
-  'apiSource.error.claveInvalida': 'A chave não serve ou venceu',
-  'apiSource.error.sinCupo': 'A fonte não tem saldo',
-  'apiSource.error.sinRespuesta': 'Não respondeu',
-  'apiSource.error.sinOfertas': 'Não devolveu ofertas',
-  'apiSource.error.formatoRaro': 'A resposta não foi entendida',
+  'account.copy': 'Copiar',
+
+  'account.back': 'Voltar',
+
+  'account.close': 'Fechar',
+
+  'account.file.title': 'JobIt — códigos de recuperação',
+
+  'account.file.account': 'Conta: @{handle}',
+
+  'account.file.line1':
+    'Cada código serve para entrar uma vez se você perder a senha.',
+
+  'account.file.line2':
+    'Não são mostrados de novo: guarde este arquivo em um lugar seguro.',
+
+  'account.minChars': 'Mínimo de {n} caracteres.',
+
+  'account.rule.length': 'Pelo menos {n} caracteres',
+
+  'account.rule.classes':
+    'Maiúsculas, minúsculas, números ou símbolos (dois tipos)',
+
+  'account.panel.codesTitle': 'Guarde estes códigos',
+
+  'account.panel.codesHint':
+    'São a única forma de voltar a entrar se perder a senha. São mostrados uma única vez: daqui em diante só fica a impressão deles.',
+
+  'account.panel.register': 'Crie sua conta',
+
+  'account.panel.totp': 'Segunda etapa',
+
+  'account.panel.recover': 'Recuperar a conta',
+
+  'account.panel.login': 'Entre na sua conta',
+
+  'account.panel.code': 'Código',
+
+  'account.panel.codeHint': 'Os seis dígitos do seu app de autenticação.',
+
+  'account.panel.user': 'Usuário',
+
+  'account.panel.userHint':
+    'De 3 a 24 letras, números ou hífens. É o que aparece junto ao seu serviço.',
+
+  'account.panel.name': 'Nome para mostrar',
+
+  'account.panel.recoveryCode': 'Código de recuperação',
+
+  'account.panel.recoveryHint':
+    'Um dos que são mostrados uma única vez, ao criar a conta.',
+
+  'account.panel.email': 'E-mail',
+
+  'account.panel.emailHint':
+    'Opcional, e só para recuperar a conta. Sem e-mail, os códigos de recuperação são a única volta: se você os perder, a conta não é recuperada.',
+
+  'account.panel.haveAccount': 'Já tenho conta',
+
+  'account.panel.noAccount': 'Não tenho conta',
+
+  'account.panel.backToLogin': 'Voltar a entrar',
+
+  'account.panel.lostPassword': 'Perdi a senha',
+
+  'account.qr.aria': 'Código QR para o app de autenticação',
+
+  'account.qr.expand': 'Ampliar o código QR',
+
+  'account.qr.collapse': 'Código QR ampliado',
+
+  'panel.area.emails': 'E-mails',
+
+  'panel.area.identity': 'Identidade',
+
+  'panel.area.image': 'Imagem',
+
+  'panel.area.members': 'Membros',
+
+  'panel.area.privacy': 'Privacidade',
+
+  'panel.area.security': 'Segurança',
+
+  'panel.area.socials': 'Redes sociais',
+
+  'panel.areas': 'Seções da empresa',
+
+  'panel.cancel': 'Cancelar',
+
+  'panel.company.approved': 'Aprovada',
+
+  'panel.company.pending': 'Pendente de aprovação',
+
+  'panel.company.pendingShort': 'Pendente',
+
+  'panel.company.suspended': 'Suspensa',
+
+  'panel.confirm': 'Confirme',
+
+  'panel.continue': 'Continuar',
+
+  'panel.delete': 'Excluir',
+
+  'panel.desc.bold': '**negrito**',
+
+  'panel.desc.empty': 'Você ainda não escreveu nada.',
+
+  'panel.desc.forLists': 'para listas,',
+
+  'panel.desc.format': 'Formato:',
+
+  'panel.desc.heading': '## Título',
+
+  'panel.desc.item': '- item',
+
+  'panel.desc.keepWriting': 'Continuar escrevendo',
+
+  'panel.desc.links': 'Os links são montados sozinhos.',
+
+  'panel.desc.preview': 'Prévia',
+
+  'panel.desc.previewOf': 'Prévia: {label}',
+
+  'panel.done': 'Pronto',
+
+  'panel.email.billing': 'Faturamento',
+
+  'panel.email.billingHint': 'Onde as faturas chegam.',
+
+  'panel.email.contact': 'Contato',
+
+  'panel.email.contactHint':
+    'O primeiro que as pessoas veem. Pode ser o mesmo do cadastro.',
+
+  'panel.email.recovery': 'Recuperação',
+
+  'panel.email.recoveryHint':
+    'O alternativo para recuperar a conta se você perder o acesso.',
+
+  'panel.email.support': 'Suporte',
+
+  'panel.email.supportHint': 'O que recebe quem precisa de ajuda.',
+
+  'panel.emails.hint':
+    'Cada um cumpre uma função diferente. São confirmados por e-mail: enquanto não verificado, o painel marca.',
+
+  'panel.emails.placeholder': 'email@empresa.com',
+
+  'panel.emails.remove': 'Remover {kind}',
+
+  'panel.emails.resend': 'Reenviar',
+
+  'panel.emails.sent': 'Pronto. Olhe essa caixa de entrada.',
+
+  'panel.emails.title': 'E-mails',
+
+  'panel.emails.unverified': 'Não verificado',
+
+  'panel.emails.verified': 'Verificado',
+
+  'panel.failed': 'algo falhou',
+
+  'panel.form.applyUrl': 'https://… link para se candidatar',
+
+  'panel.form.city': 'Cidade ou bairro',
+
+  'panel.form.closes': 'Encerra',
+
+  'panel.form.create': 'Criar rascunho',
+
+  'panel.form.department': 'Departamento',
+
+  'panel.form.description': 'Descrição da vaga',
+
+  'panel.form.new': 'Nova publicação',
+
+  'panel.form.noExperience': 'Não pede experiência',
+
+  'panel.form.requirements': 'Requisitos',
+
+  'panel.form.requirementsHint': 'Requisitos (opcional)',
+
+  'panel.form.salaryMax': 'Salário até',
+
+  'panel.form.salaryMin': 'Salário a partir de',
+
+  'panel.form.save': 'Salvar alterações',
+
+  'panel.form.title': 'Cargo',
+
+  'panel.identity.description':
+    'O nome, o telefone com seu país e o site. O site é verificado por DNS para que seja mesmo seu.',
+
+  'panel.identity.name': 'Nome',
+
+  'panel.identity.nameError': 'Coloque o nome da empresa.',
+
+  'panel.identity.phoneError': 'O número só leva dígitos e separadores.',
+
+  'panel.identity.websiteError':
+    'Tem que ser um endereço completo, com https://.',
+
+  'panel.image.banner': 'Banner',
+
+  'panel.image.change': 'Trocar',
+
+  'panel.image.description':
+    'O logo e o banner da empresa. São salvos sozinhos ao enviar. PNG, JPG, WEBP ou GIF.',
+
+  'panel.image.logo': 'Logo',
+
+  'panel.image.logoAt': 'Logo a {size} pixels',
+
+  'panel.image.removeBanner': 'Remover o banner',
+
+  'panel.image.removeLogo': 'Remover o logo',
+
+  'panel.image.sizes': 'É assim que fica em cada tamanho:',
+
+  'panel.image.upload': 'Enviar',
+
+  'panel.jobType.fullTime': 'Tempo integral',
+
+  'panel.jobType.internship': 'Estágio',
+
+  'panel.jobType.partTime': 'Meio período',
+
+  'panel.leave': 'Sair',
+
+  'panel.level.entry': 'Júnior',
+
+  'panel.level.mid': 'Pleno',
+
+  'panel.level.none': 'Sem nível definido',
+
+  'panel.level.senior': 'Sênior',
+
+  'panel.loading': 'Carregando…',
+
+  'panel.login.back': 'Voltar',
+
+  'panel.login.badEmail': 'O e-mail não parece válido.',
+
+  'panel.login.code': 'Código',
+
+  'panel.login.codes':
+    'Guarde estes códigos de recuperação: servem para entrar uma vez se você perder o telefone. Não aparecem de novo.',
+
+  'panel.login.codesSaved': 'Já guardei, entrar',
+
+  'panel.login.companyName': 'Nome da empresa',
+
+  'panel.login.create': 'Criar a conta',
+
+  'panel.login.forgot': 'Esqueci a senha ou perdi o segundo passo',
+
+  'panel.login.generating': 'Gerando sua chave…',
+
+  'panel.login.goBack': 'Voltar',
+
+  'panel.login.hasAccount': 'Já tenho conta',
+
+  'panel.login.hint.codes': 'Seus códigos de recuperação.',
+
+  'panel.login.hint.login':
+    'Entre para administrar suas publicações e ver como rendem.',
+
+  'panel.login.hint.recover':
+    'Com um código de recuperação, ou enviamos um link para o e-mail de recuperação.',
+
+  'panel.login.hint.register':
+    'Crie a conta da sua empresa. O cadastro fica pendente até aprovarmos.',
+
+  'panel.login.hint.sent': 'Olhe seu e-mail.',
+
+  'panel.login.hint.setup':
+    'Ative o segundo passo. É obrigatório para contas de empresa.',
+
+  'panel.login.hint.totp':
+    'Sua conta tem segundo passo: além da senha você precisa deste código.',
+
+  'panel.login.identifier': 'E-mail ou nome na URL',
+
+  'panel.login.linkSent':
+    'Se essa empresa tiver um e-mail de recuperação verificado, vai chegar um link para escolher uma senha nova. Expira em 30 minutos.',
+
+  'panel.login.minimum': 'Mínimo de {n} caracteres.',
+
+  'panel.login.next': 'Seguinte',
+
+  'panel.login.noAccount': 'Ainda não tem conta? Cadastre-se',
+
+  'panel.login.phone': 'Telefone (opcional)',
+
+  'panel.login.recovery': 'E-mail de recuperação (opcional)',
+
+  'panel.login.recoveryCode': 'Código de recuperação',
+
+  'panel.login.recoveryHint':
+    'Alternativo ao de contato. Enviamos um link para confirmar.',
+
+  'panel.login.sendLink': 'Me envie um link para o e-mail de recuperação',
+
+  'panel.login.stepOf': 'Passo {n} de {total}: {section}',
+
+  'panel.login.steps': 'Etapas do cadastro',
+
+  'panel.login.submit.close': 'Fechar',
+
+  'panel.login.submit.codes': 'Entrar',
+
+  'panel.login.submit.login': 'Entrar',
+
+  'panel.login.submit.recover': 'Recuperar com o código',
+
+  'panel.login.submit.setup': 'Ativar e entrar',
+
+  'panel.login.submit.totp': 'Confirmar',
+
+  'panel.login.title': 'Painel da empresa',
+
+  'panel.login.totpCode':
+    'Coloque o código de seis dígitos do seu app de autenticação.',
+
+  'panel.login.totpRequired':
+    'O segundo passo é obrigatório. Escaneie o código com seu app de autenticação.',
+
+  'panel.login.weakPassword': 'A senha não cumpre os mínimos.',
+
+  'panel.login.website': 'Site (opcional)',
+
+  'panel.members.add': 'Designar',
+
+  'panel.members.empty': 'Ninguém designado ainda.',
+
+  'panel.members.hint':
+    'Quais pessoas do JobIt fazem parte da sua empresa. Aparecem no perfil; não entram no painel nem publicam por estarem aqui.',
+
+  'panel.members.placeholder': '@handle do JobIt',
+
+  'panel.members.remove': 'Remover {name}',
+
+  'panel.members.title': 'Membros',
+
+  'panel.metrics.alerts':
+    'Alertas por e-mail: avisamos se uma oferta tiver um pico de visualizações e ninguém sair para o anúncio, ou se ficar uma semana sem uma visita.',
+
+  'panel.metrics.alertsNoEmail':
+    'Você não tem nenhum e-mail verificado: sem um não podemos avisar.',
+
+  'panel.metrics.alertsOff': 'Desligar alertas',
+
+  'panel.metrics.alertsOn': 'Ligar alertas',
+
+  'panel.metrics.applies': 'Candidaturas',
+
+  'panel.metrics.appliesHint': 'Candidaturas confirmadas',
+
+  'panel.metrics.before': 'Antes: {n} · sem base para comparar',
+
+  'panel.metrics.byCategory': 'Por área',
+
+  'panel.metrics.byOffer': 'Por publicação',
+
+  'panel.metrics.chart': 'Visualizações, cliques e candidaturas por dia',
+
+  'panel.metrics.clicks': 'Cliques no anúncio',
+
+  'panel.metrics.clicksHint': 'Cliques para o anúncio original',
+
+  'panel.metrics.days': '{n} dias',
+
+  'panel.metrics.emptyActivity': 'Sem atividade nesta janela.',
+
+  'panel.metrics.emptyWindow': 'Ainda não há atividade nesta janela.',
+
+  'panel.metrics.funnel':
+    'Funil: visualizações → cliques no anúncio → candidaturas',
+
+  'panel.metrics.funnelHint':
+    'A porcentagem é a parte que passou ao passo seguinte. Um clique é sair para o anúncio original; a candidatura conta só se a pessoa confirmar que enviou, então é um piso e não um total.',
+
+  'panel.metrics.keywords': 'Palavras-chave das suas publicações',
+
+  'panel.metrics.keywordsHint':
+    'As habilidades que seus anúncios nomeiam. São as que o recomendador usa para aproximar quem busca o que você oferece.',
+
+  'panel.metrics.mostApplied': 'Mais candidaturas',
+
+  'panel.metrics.mostViewed': 'Seus cargos mais vistos',
+
+  'panel.metrics.noApplies': 'Ainda não há candidaturas nesta janela.',
+
+  'panel.metrics.noBefore': 'Sem dados do período anterior',
+
+  'panel.metrics.noBeforeRange':
+    'Não há atividade registrada entre {from} e {to}, então não há variação para mostrar.',
+
+  'panel.metrics.noSearches': 'Ainda não há buscas registradas nesta janela.',
+
+  'panel.metrics.noViews': 'Ainda não há visualizações nesta janela.',
+
+  'panel.metrics.offersOne': '{n} oferta',
+
+  'panel.metrics.offersOther': '{n} ofertas',
+
+  'panel.metrics.perDay': 'Atividade por dia',
+
+  'panel.metrics.previousValue': '(antes {n})',
+
+  'panel.metrics.privacy':
+    'Estes números são contadores agregados —por oferta e por dia— e buscas anônimas: dizem quantas vezes, nunca quem. Saem do mesmo envio anônimo de estatísticas que a pessoa pode desligar, então são uma amostra de quem o mantém ligado.',
+
+  'panel.metrics.published': 'Publicadas',
+
+  'panel.metrics.searched': 'Cargos mais buscados no JobIt',
+
+  'panel.metrics.views': 'Visualizações',
+
+  'panel.metrics.viewsBefore': 'visualizações antes',
+
+  'panel.metrics.viewsHint': 'Visualizações da página',
+
+  'panel.offer.archived': 'Arquivada',
+
+  'panel.offer.draft': 'Rascunho',
+
+  'panel.offer.published': 'Publicada',
+
+  'panel.offers.all': 'Todas',
+
+  'panel.offers.archive': 'Arquivar',
+
+  'panel.offers.backToDraft': 'Voltar a rascunho',
+
+  'panel.offers.edit': 'Editar',
+
+  'panel.offers.empty': 'Você ainda não publicou nada.',
+
+  'panel.offers.emptyFilter': 'Nada nesse estado.',
+
+  'panel.offers.noExperience': 'sem experiência',
+
+  'panel.offers.notApproved': 'Sua empresa ainda não está aprovada',
+
+  'panel.offers.publish': 'Publicar',
+
+  'panel.offers.salaryFrom': 'a partir de {value}',
+
+  'panel.offers.salaryRange': '{from} a {to}',
+
+  'panel.offers.salaryUpTo': 'até {value}',
+
+  'panel.pending':
+    'Sua conta está pendente de aprovação. Você pode carregar suas ofertas como rascunho e elas saem no quadro assim que aprovarmos.',
+
+  'panel.phone.country': 'País do telefone',
+
+  'panel.phone.noMatch': 'Nenhum país com esse nome.',
+
+  'panel.phone.search': 'Buscar país',
+
+  'panel.phone.searchPlaceholder': 'Buscar país…',
+
+  'panel.privacy.description':
+    'O que aparece no perfil público da empresa. O que você desligar não é publicado, mesmo que esteja carregado.',
+
+  'panel.privacy.email': 'E-mail de contato',
+
+  'panel.privacy.emailHint': 'O e-mail público da empresa.',
+
+  'panel.privacy.members': 'Membros',
+
+  'panel.privacy.membersHint': 'Quais pessoas do JobIt fazem parte da empresa.',
+
+  'panel.privacy.phone': 'Telefone',
+
+  'panel.privacy.phoneHint': 'O número de contato.',
+
+  'panel.privacy.website': 'Site',
+
+  'panel.privacy.websiteHint': 'Só se o domínio estiver verificado.',
+
+  'panel.qr.expand': 'Ampliar o código QR',
+
+  'panel.qr.expanded': 'Código QR ampliado',
+
+  'panel.qr.label': 'Código QR para o app de autenticação',
+
+  'panel.register.contacto': 'Contato',
+
+  'panel.register.contactoHint':
+    'Por onde escrevemos para avisar quando aprovarmos o cadastro.',
+
+  'panel.register.empresa': 'Empresa',
+
+  'panel.register.empresaHint': 'Como sua empresa se chama e onde encontrá-la.',
+
+  'panel.register.seguridad': 'Segurança',
+
+  'panel.register.seguridadHint': 'A senha com que você vai entrar no painel.',
+
+  'panel.remote.hybrid': 'Híbrido',
+
+  'panel.remote.onSite': 'Presencial',
+
+  'panel.remote.remote': 'Remoto',
+
+  'panel.reset.failed': 'não foi possível trocar',
+
+  'panel.reset.hint':
+    'Com a senha nova você vai ter que ativar o segundo passo de novo.',
+
+  'panel.reset.submit': 'Salvar e entrar',
+
+  'panel.reset.title': 'Escolha uma senha nova',
+
+  'panel.url': 'https://…',
+
+  'panel.save': 'Salvar',
+
+  'panel.saved': 'Salvo.',
+
+  'panel.security.appCode': 'Código do app (2FA)',
+
+  'panel.security.codes':
+    'Guarde estes códigos de recuperação. Não aparecem de novo.',
+
+  'panel.security.confirmPassword': 'Confirme com sua senha',
+
+  'panel.security.deactivate.after':
+    ' para escolher uma senha nova e entrar de novo. Expira em 30 minutos.',
+
+  'panel.security.deactivate.afterEmails': ': é a única porta de volta.',
+
+  'panel.security.deactivate.before':
+    'A conta ficou desativada. Enviamos um link para',
+
+  'panel.security.deactivate.beforeEmails':
+    'Para desativar a conta primeiro carregue e verifique um e-mail de recuperação na seção',
+
+  'panel.security.deactivate.description':
+    'Desliga a conta e suas publicações até você recuperá-la pelo e-mail alternativo. Não apaga nada: você volta quando quiser.',
+
+  'panel.security.deactivate.submit': 'Desativar a conta',
+
+  'panel.security.deactivate.title': 'Desativar conta',
+
+  'panel.security.deactivate.warning':
+    'Suas publicações param de aparecer e você não vai poder entrar até recuperar a conta.',
+
+  'panel.security.enterAgain': 'Entrar de novo',
+
+  'panel.security.lockdown.description':
+    'Se você acha que mais alguém tem acesso, encerre a sessão em todos os dispositivos e renove seus códigos de recuperação.',
+
+  'panel.security.lockdown.done':
+    'A sessão foi encerrada em todos os dispositivos, incluindo este. Entre de novo com sua senha e seu segundo passo.',
+
+  'panel.security.lockdown.open': 'Encerrar sessão em todos os dispositivos',
+
+  'panel.security.lockdown.submit': 'Fechar tudo e renovar códigos',
+
+  'panel.security.lockdown.title': 'Sessões e emergência (lockdown)',
+
+  'panel.security.password.change': 'Trocar senha',
+
+  'panel.security.password.current': 'Senha atual',
+
+  'panel.security.password.description':
+    'Para trocá-la são necessários sua senha atual, o código do seu app de autenticação e um código que enviamos ao e-mail verificado.',
+
+  'panel.security.password.done': 'Senha trocada.',
+
+  'panel.security.password.emailCode': 'Código do e-mail',
+
+  'panel.security.password.mismatch': 'As senhas não coincidem.',
+
+  'panel.security.password.next': 'Senha nova',
+
+  'panel.security.password.repeat': 'Repita a senha nova',
+
+  'panel.security.password.resend': 'Reenviar',
+
+  'panel.security.password.sendCode': 'Enviar código',
+
+  'panel.security.password.sentHint':
+    'Vai para o primeiro e-mail verificado da empresa.',
+
+  'panel.security.password.sentTo': 'Código enviado para {email}.',
+
+  'panel.security.password.title': 'Senha',
+
+  'panel.security.passwordLabel': 'Senha',
+
+  'panel.security.totp.active': 'segundo passo está ativo',
+
+  'panel.security.totp.after':
+    'e é obrigatório. Restam {n} códigos de recuperação sem usar.',
+
+  'panel.security.totp.before': 'O',
+
+  'panel.security.totp.change': 'Trocar 2FA',
+
+  'panel.security.totp.confirm': 'Confirmar troca',
+
+  'panel.security.totp.description':
+    'O código do seu app de autenticação. Troque se quiser passá-lo a outro telefone ou se achar que mais alguém o tem.',
+
+  'panel.security.totp.done':
+    'Segundo passo trocado. A sessão nos outros dispositivos foi encerrada e seus códigos de recuperação foram renovados.',
+
+  'panel.security.totp.manual':
+    'Não consegue escanear? Digite esta chave à mão:',
+
+  'panel.security.totp.newCode': 'Código do app novo',
+
+  'panel.security.totp.off':
+    'O segundo passo ainda não está ativo nesta conta.',
+
+  'panel.security.totp.scan':
+    'Escaneie o código com o app de autenticação e digite os seis dígitos para confirmar a troca. O código antigo continua valendo até você confirmar.',
+
+  'panel.security.totp.title': 'Segundo passo (2FA)',
+
+  'panel.service.draft': 'Rascunho',
+
+  'panel.service.pending': 'Esperando',
+
+  'panel.service.published': 'Publicado',
+
+  'panel.service.suspended': 'Suspenso',
+
+  'panel.socials.description':
+    'Coloque o usuário ou o link completo, tanto faz: descobrimos qual é e montamos o endereço.',
+
+  'panel.socials.placeholder': '{network}: usuário ou link',
+
+  'panel.socials.title': 'Redes sociais',
+
+  'panel.tab.account': 'Empresa',
+
+  'panel.tab.metrics': 'Resumo',
+
+  'panel.tab.offers': 'Publicações',
+
+  'panel.verify.billing': 'E-mail de faturamento verificado.',
+
+  'panel.verify.contact': 'E-mail de contato verificado.',
+
+  'panel.verify.error':
+    'Não conseguimos verificar o e-mail: o link expirou ou não vale.',
+
+  'panel.verify.ok': 'E-mail verificado.',
+
+  'panel.verify.recovery': 'E-mail de recuperação verificado.',
+
+  'panel.verify.support': 'E-mail de suporte verificado.',
+
+  'panel.verifyDomain.after':
+    '. O site fica verificado enquanto o registro existir; é conferido de novo a cada 24 horas.',
+
+  'panel.verifyDomain.before': 'Carregue este registro TXT no DNS de',
+
+  'panel.verifyDomain.check': 'Verificar agora',
+
+  'panel.verifyDomain.name': 'Nome',
+
+  'panel.verifyDomain.notFound': 'Não encontramos o registro.',
+
+  'panel.verifyDomain.ok': 'Pronto: o domínio ficou verificado.',
+
+  'panel.verifyDomain.value': 'Valor',
+
+  'panel.verifyDomain.verified': 'Domínio verificado',
+
+  'admin.company.add': 'Adicionar empresa',
+
+  'admin.company.approve': 'Aprovar',
+
+  'admin.company.create': 'Criar',
+
+  'admin.company.email': 'E-mail',
+
+  'admin.company.name': 'Nome',
+
+  'admin.company.notes': 'Notas internas',
+
+  'admin.company.pendingHint': 'Entra como pendente',
+
+  'admin.company.saveNote': 'Salvar nota',
+
+  'admin.company.site': 'Site',
+
+  'admin.company.website': 'https://empresa.com',
+
+  'admin.company.suspend': 'Suspender',
+
+  'admin.count': '{n} empresas',
+
+  'admin.countOne': '1 empresa',
+
+  'admin.empty': 'Ainda não há empresas. Adicione a primeira.',
+
+  'admin.emptyFilter': 'Nada que combine com isso.',
+
+  'admin.gsc.clicks': 'Cliques',
+
+  'admin.gsc.empty': 'O Google ainda não devolveu consultas de {from} a {to}.',
+
+  'admin.gsc.failed': 'não foi possível ler',
+
+  'admin.gsc.hint':
+    'Consultas que levaram ao JobIt desde o Google Search Console. Opcional.',
+
+  'admin.gsc.impressions': 'Impr.',
+
+  'admin.gsc.off':
+    'Desligado. Liga-se com GSC_SITE_URL e GSC_SERVICE_ACCOUNT_FILE em api/.env; o guia está em docs/search-console.md.',
+
+  'admin.gsc.position': 'Pos.',
+
+  'admin.gsc.ctr': 'CTR',
+
+  'admin.gsc.query': 'Consulta',
+
+  'admin.gsc.title': 'Buscas no Google',
+
+  'admin.gsc.totals':
+    '{from} a {to} · {clicks} cliques e {impressions} impressões nas {rows} consultas acima.',
+
+  'admin.login.failed': 'não foi possível entrar',
+
+  'admin.login.hint': 'Administração de empresas. Nada aqui é público.',
+
+  'admin.login.password': 'Chave',
+
+  'admin.login.submit': 'Entrar',
+
+  'admin.login.title': 'Painel do JobIt',
+
+  'admin.offer.stuck':
+    'A empresa não está aprovada, então isto não sai no quadro.',
+
+  'admin.offers.approveFirst': 'Primeiro aprove uma empresa',
+
+  'admin.offers.company': 'Empresa…',
+
+  'admin.offers.create': 'Criar',
+
+  'admin.offers.draftHint': 'Nasce como rascunho',
+
+  'admin.offers.empty': 'Ainda não há ofertas próprias.',
+
+  'admin.offers.noCompany':
+    'Aprove uma empresa e você poderá publicar ofertas para ela.',
+
+  'admin.offers.publish': 'Publicar oferta',
+
+  'admin.search': 'Buscar',
+
+  'admin.services.approve': 'Aprovar',
+
+  'admin.services.autoRejected':
+    'O filtro devolveu a rascunho sozinho. Ainda pode ser aprovado.',
+
+  'admin.services.deleted': 'conta apagada',
+
+  'admin.services.demote': 'Baixar',
+
+  'admin.services.edited': ' · corrigida',
+
+  'admin.services.empty': 'Não há nada para revisar.',
+
+  'admin.services.extra': 'Extra: ',
+
+  'admin.services.flagged': '{n} avaliações denunciadas',
+
+  'admin.services.flaggedOne': 'Uma avaliação denunciada',
+
+  'admin.services.keep': 'Deixá-la',
+
+  'admin.services.noText': 'Sem texto: é só a nota.',
+
+  'admin.services.reject': 'Rejeitar',
+
+  'admin.services.reply': 'Respondeu: {text}',
+
+  'admin.services.reported': '{n} com denúncias',
+
+  'admin.services.reviewHint':
+    'Baixá-la tira da média. Deixá-la só fecha a denúncia.',
+
+  'admin.services.waiting': '{n} serviços esperando',
+
+  'admin.services.waitingOne': '1 serviço esperando',
+
+  'admin.tab.companies': 'Empresas',
+
+  'admin.tab.offers': 'Ofertas',
+
+  'admin.tab.services': 'Serviços',
+
+  'admin.tab.usage': 'Uso',
+
+  'admin.title': 'JobIt · Painel',
+
+  'admin.usage.activity': 'Atividade',
+
+  'admin.usage.activityNote': 'Cada barra é um dia do intervalo.',
+
+  'admin.usage.applications': 'Candidaturas',
+
+  'admin.usage.applies': 'Cliques em candidatar-se',
+
+  'admin.usage.categories': 'Áreas em que se candidatam',
+
+  'admin.usage.categoriesNote': 'A área da oferta em que se clicou.',
+
+  'admin.usage.channels': 'Meios de contato',
+
+  'admin.usage.channelsEmpty': 'Nenhum contato.',
+
+  'admin.usage.channelsNote': 'Por onde se entra em contato, nunca quem.',
+
+  'admin.usage.closed': 'Fechadas',
+
+  'admin.usage.dayTitle':
+    '{day} · {summaries} resumos · {searches} buscas · {applies} candidatar',
+
+  'admin.usage.demand': 'Áreas com mais demanda',
+
+  'admin.usage.demandNote': 'Buscas, visualizações e contatos por área.',
+
+  'admin.usage.education': 'Nível de escolaridade',
+
+  'admin.usage.educationEmpty': 'Ninguém carregou seu nível.',
+
+  'admin.usage.educationNote': 'O que carregou quem enviou o resumo.',
+
+  'admin.usage.empty': 'Sem resultados',
+
+  'admin.usage.emptyRoles': 'Buscas sem resultados',
+
+  'admin.usage.emptyRolesEmpty': 'Toda busca devolveu algo.',
+
+  'admin.usage.emptyRolesNote': 'O que se busca e o quadro não tem.',
+
+  'admin.usage.filter.category': 'Área',
+
+  'admin.usage.filter.days': 'Antiguidade',
+
+  'admin.usage.filter.department': 'Departamento',
+
+  'admin.usage.filter.jobType': 'Jornada',
+
+  'admin.usage.filter.level': 'Nível',
+
+  'admin.usage.filter.noExperience': 'Sem experiência',
+
+  'admin.usage.filter.q': 'Texto',
+
+  'admin.usage.filter.remote': 'Modalidade',
+
+  'admin.usage.filter.salary': 'Salário',
+
+  'admin.usage.filter.sort': 'Ordem',
+
+  'admin.usage.filter.source': 'Fonte',
+
+  'admin.usage.filters': 'Filtros usados',
+
+  'admin.usage.filtersEmpty': 'Ninguém filtrou ainda.',
+
+  'admin.usage.filtersNote': 'Quais se usam, nunca com qual valor.',
+
+  'admin.usage.interviews': 'Entrevistas',
+
+  'admin.usage.jobs': 'Ofertas mais clicadas',
+
+  'admin.usage.jobsEmpty': 'Nenhum clique em candidatar-se.',
+
+  'admin.usage.jobsNote': 'Quantas vezes o anúncio original foi aberto.',
+
+  'admin.usage.notLoaded': 'Sem carregar',
+
+  'admin.usage.nothing': 'Nada ainda.',
+
+  'admin.usage.ofTotal': 'de {n}',
+
+  'admin.usage.privacy':
+    'Vem de stats.jsonl e events.jsonl, escritos sem identificador e com o dia e nunca a hora: são linhas contadas, não pessoas.',
+
+  'admin.usage.quiet':
+    'Ainda não chegou nada nesta janela. Enche sozinho quando alguém usa o app com o interruptor de estatísticas ligado.',
+
+  'admin.usage.refresh': 'Atualizar',
+
+  'admin.usage.roles': 'O que se busca',
+
+  'admin.usage.rolesEmpty': 'Ninguém buscou ainda.',
+
+  'admin.usage.rolesNote': 'O cargo que nomeia o que foi digitado.',
+
+  'admin.usage.saved': 'Guardadas',
+
+  'admin.usage.searches': 'Buscas',
+
+  'admin.usage.serviceContacted': 'Contatados',
+
+  'admin.usage.serviceContacts': '{n} contatos',
+
+  'admin.usage.servicePublished': 'Publicados',
+
+  'admin.usage.serviceSearches': 'Buscas de serviços',
+
+  'admin.usage.serviceViewed': 'Vistos',
+
+  'admin.usage.serviceViews': '{n} visualizações',
+
+  'admin.usage.sources': 'Fontes',
+
+  'admin.usage.sourcesEmpty': 'Ninguém guardou ofertas ainda.',
+
+  'admin.usage.sourcesNote': 'As fontes do que ficou guardado.',
+
+  'admin.usage.summaries': 'Resumos diários',
+
+  'admin.usage.summariesNote': 'um por navegador por dia',
+
+  'admin.usage.top': 'Serviços mais vistos',
+
+  'admin.usage.topEmpty': 'Nenhum recebeu visitas.',
+
+  'admin.usage.topNote': 'Por contatos e depois por visualizações.',
+
+  'admin.usage.tracking.apply': 'Candidatar-se',
+
+  'admin.usage.unmet': 'Áreas sem serviços',
+
+  'admin.usage.unmetEmpty': 'Toda área buscada tem serviços.',
+
+  'admin.usage.unmetNote': 'Foram buscadas e não há nem um serviço publicado.',
+
+  'selftest.answer.1': 'Nada',
+
+  'selftest.answer.2': 'Pouco',
+
+  'selftest.answer.3': 'Mais ou menos',
+
+  'selftest.answer.4': 'Bastante',
+
+  'selftest.answer.5': 'Totalmente',
+
+  'selftest.item.e1': 'Sou a alma da festa.',
+
+  'selftest.item.n1': 'Me estresso com facilidade.',
+
+  'selftest.item.a1': 'Me preocupo pouco com as outras pessoas.',
+
+  'selftest.item.c1': 'Sempre chego com tudo preparado.',
+
+  'selftest.item.o1': 'Tenho um vocabulário amplo.',
+
+  'selftest.item.e2': 'Não sou de falar muito.',
+
+  'selftest.item.n2': 'Quase sempre me sinto em calma.',
+
+  'selftest.item.a2': 'As pessoas me interessam.',
+
+  'selftest.item.c2': 'Deixo minhas coisas espalhadas por qualquer lugar.',
+
+  'selftest.item.o2': 'Tenho dificuldade para entender ideias abstratas.',
+
+  'selftest.item.e3': 'Me sinto à vontade entre as pessoas.',
+
+  'selftest.item.n3': 'Me preocupo com as coisas.',
+
+  'selftest.item.a3': 'Digo coisas que ofendem as pessoas.',
+
+  'selftest.item.c3': 'Presto atenção aos detalhes.',
+
+  'selftest.item.o3': 'Tenho uma imaginação vívida.',
+
+  'selftest.item.e4': 'Prefiro ficar em segundo plano.',
+
+  'selftest.item.n4': 'Raramente me sinto triste.',
+
+  'selftest.item.a4': 'Me coloco no lugar das outras pessoas.',
+
+  'selftest.item.c4': 'Desorganizo tudo o que toco.',
+
+  'selftest.item.o4': 'Não me interessam as ideias abstratas.',
+
+  'selftest.item.e5': 'Costumo iniciar as conversas.',
+
+  'selftest.item.n5': 'Fico inquieto com facilidade.',
+
+  'selftest.item.a5': 'Não me interessam os problemas das outras pessoas.',
+
+  'selftest.item.c5': 'Faço as tarefas na hora.',
+
+  'selftest.item.o5': 'Tenho ideias muito boas.',
+
+  'selftest.item.e6': 'Tenho pouco a dizer.',
+
+  'selftest.item.n6': 'Me aborreço com facilidade.',
+
+  'selftest.item.a6': 'Tenho um bom coração.',
+
+  'selftest.item.c6': 'Esqueço com frequência de guardar as coisas no lugar.',
+
+  'selftest.item.o6': 'Não tenho boa imaginação.',
+
+  'selftest.item.e7': 'Em festas falo com muitas pessoas diferentes.',
+
+  'selftest.item.n7': 'Meu humor muda muito.',
+
+  'selftest.item.a7': 'Na verdade não me interessam os outros.',
+
+  'selftest.item.c7': 'Gosto de ordem.',
+
+  'selftest.item.o7': 'Entendo as coisas rápido.',
+
+  'selftest.item.e8': 'Não gosto de chamar a atenção.',
+
+  'selftest.item.n8': 'Tenho mudanças de humor frequentes.',
+
+  'selftest.item.a8': 'Dedico tempo aos outros.',
+
+  'selftest.item.c8': 'Fujo das minhas obrigações.',
+
+  'selftest.item.o8': 'Uso palavras difíceis.',
+
+  'selftest.item.e9': 'Não me incomoda ser o centro das atenções.',
+
+  'selftest.item.n9': 'Me irrito com facilidade.',
+
+  'selftest.item.a9': 'Percebo o que os outros sentem.',
+
+  'selftest.item.c9': 'Sigo um horário.',
+
+  'selftest.item.o9': 'Tiro tempo para refletir sobre as coisas.',
+
+  'selftest.item.e10': 'Fico em silêncio diante de pessoas desconhecidas.',
+
+  'selftest.item.n10': 'Muitas vezes me sinto triste.',
+
+  'selftest.item.a10': 'Faço as pessoas se sentirem à vontade.',
+
+  'selftest.item.c10': 'Sou exigente com meu trabalho.',
+
+  'selftest.item.o10': 'Tenho muitas ideias.',
+
+  'selftest.trait.extroversion': 'Extroversão',
+
+  'selftest.trait.extroversion.low': 'Reserva',
+
+  'selftest.trait.extroversion.high': 'Sociabilidade',
+
+  'selftest.trait.amabilidad': 'Amabilidade',
+
+  'selftest.trait.amabilidad.low': 'Franqueza',
+
+  'selftest.trait.amabilidad.high': 'Cooperação',
+
+  'selftest.trait.responsabilidad': 'Responsabilidade',
+
+  'selftest.trait.responsabilidad.low': 'Flexibilidade',
+
+  'selftest.trait.responsabilidad.high': 'Método',
+
+  'selftest.trait.estabilidad': 'Estabilidade emocional',
+
+  'selftest.trait.estabilidad.low': 'Sensibilidade',
+
+  'selftest.trait.estabilidad.high': 'Serenidade',
+
+  'selftest.trait.apertura': 'Abertura ao novo',
+
+  'selftest.trait.apertura.low': 'Praticidade',
+
+  'selftest.trait.apertura.high': 'Curiosidade',
+
+  'selftest.phrase.mid': 'No meio',
+
+  'selftest.phrase.side': 'Mais perto de {trait}',
+
+  'selftest.reading.extroversion.low':
+    'Você rende melhor com calma e aos poucos. Trabalhar sozinho ou em um grupo pequeno pesa menos, e a entrevista costuma pedir um pouco mais de energia do que você põe no dia a dia.',
+
+  'selftest.reading.extroversion.mid':
+    'Você se move bem tanto com gente quanto sozinho. Consegue se adaptar a um trabalho de muito contato ou a um mais tranquilo sem que isso pese.',
+
+  'selftest.reading.extroversion.high':
+    'Você ganha energia no trato com outras pessoas. Falar, se apresentar e tomar a iniciativa em uma equipe é natural para você.',
+
+  'selftest.reading.amabilidad.low':
+    'Você diz as coisas como são e coloca o resultado na frente. Ajuda onde é preciso decidir, negociar ou marcar um limite; vale cuidar do tom com a equipe.',
+
+  'selftest.reading.amabilidad.mid':
+    'Você sabe ceder quando é preciso e também defender sua posição. Fica em um ponto médio entre colaborar e marcar sua opinião.',
+
+  'selftest.reading.amabilidad.high':
+    'Você se importa com como as pessoas estão e tende a colaborar e ajudar. É uma vantagem onde é preciso cuidar, escutar ou manter um bom clima de trabalho.',
+
+  'selftest.reading.responsabilidad.low':
+    'Você se move com flexibilidade e se adapta rápido às mudanças. Manter rotinas e papéis muito rígidos pesa mais; listas e lembretes ajudam.',
+
+  'selftest.reading.responsabilidad.mid':
+    'Você combina ordem com espaço para improvisar. Cumpre o que é importante sem precisar que tudo esteja planejado no detalhe.',
+
+  'selftest.reading.responsabilidad.high':
+    'Você tende ao método: planeja, cumpre os prazos e cuida dos detalhes. Trabalhos com procedimentos claros e que pedem constância vão parecer naturais para você.',
+
+  'selftest.reading.estabilidad.low':
+    'Você sente as coisas com intensidade e os imprevistos mexem com você. Isso também te deixa atento ao que pode dar errado; ajuda escolher ambientes com apoio e ritmos previsíveis.',
+
+  'selftest.reading.estabilidad.mid':
+    'Você leva bem a pressão do dia a dia, embora algumas situações pesem mais que outras. É uma base pareja para quase qualquer trabalho.',
+
+  'selftest.reading.estabilidad.high':
+    'Você mantém a calma sob pressão e se recupera rápido de um dia ruim. É útil em trabalhos com pressa, reclamações ou muita incerteza.',
+
+  'selftest.reading.apertura.low':
+    'Você prefere o conhecido e o concreto: o que já foi testado e funciona. Rende bem onde é preciso fazer as coisas com método e sem rodeios.',
+
+  'selftest.reading.apertura.mid':
+    'Ideias novas te interessam sem deixar de lado o prático. Você pode aprender algo diferente ou seguir um procedimento, conforme o trabalho pedir.',
+
+  'selftest.reading.apertura.high':
+    'Você é atraído por aprender, imaginar e testar formas diferentes de fazer as coisas. Vai se entediar antes em um trabalho sempre igual do que em um que muda.',
+
+  'selftest.notice.strong': 'Não é um psicotécnico nem um diagnóstico.',
+
+  'selftest.notice.body':
+    'É um guia para você se conhecer melhor e pensar que tipo de trabalho fica confortável. Nenhuma empresa vê nem pede, e não substitui a opinião de um profissional.',
+
+  'selftest.intro.saved.before': 'Suas respostas são guardadas',
+
+  'selftest.intro.saved.strong': 'só neste dispositivo',
+
+  'selftest.intro.saved.after':
+    ', para você poder pausar e continuar outro dia. Não são enviadas a nenhum servidor, e se você apagar os dados do navegador elas vão junto.',
+
+  'selftest.start': 'Começar',
+
+  'selftest.resume': 'Continuar de onde parei',
+
+  'selftest.restart': 'Começar de zero',
+
+  'selftest.repeat': 'Repetir o teste',
+
+  'selftest.answered': '{n} de {total} respondidas',
+
+  'selftest.part': 'Parte {n} de {total}',
+
+  'selftest.questions.hint':
+    'Responda o quanto cada frase te descreve, pensando em como você é em geral e não em um dia específico. Não há respostas certas.',
+
+  'selftest.progress': 'Avanço do teste',
+
+  'selftest.missing.one': 'Esta falta responder.',
+
+  'selftest.missing.prefixOne': 'Ainda falta {n} por responder nesta parte:',
+
+  'selftest.missing.prefixOther': 'Ainda faltam {n} por responder nesta parte:',
+
+  'selftest.missing.item': 'a {n}',
+
+  'selftest.previous': 'Anterior',
+
+  'selftest.next': 'Seguinte',
+
+  'selftest.seeResult': 'Ver meu resultado',
+
+  'selftest.pause': 'Pausar e continuar depois',
+
+  'selftest.pauseHint':
+    'Ao pausar, o que você respondeu fica guardado neste dispositivo.',
+
+  'selftest.result.title': 'Seu resultado',
+
+  'selftest.result.lead':
+    'Cinco traços, cada um de 0 a 100 na escala do próprio teste. Nenhum é melhor que outro: cada ponto do meio ou dos extremos fica confortável para trabalhos diferentes.',
+
+  'selftest.chart.card': 'Seu perfil em um gráfico',
+
+  'selftest.chart.title': 'Seu perfil de relance',
+
+  'selftest.chart.hint':
+    'Quanto mais longe do centro, mais perto do extremo que o traço nomeia. Não há uma forma melhor que outra.',
+
+  'selftest.chart.caption':
+    'Seus cinco traços de 0 a 100 em um gráfico de radar. O mesmo conteúdo, em tabela.',
+
+  'selftest.chart.trait': 'Traço',
+
+  'selftest.chart.score': 'Pontuação de 0 a 100',
+
+  'selftest.chart.reading': 'Leitura',
+
+  'selftest.traits.card': 'Os cinco traços',
+
+  'selftest.traits.highlight': 'Nota-se mais',
+
+  'selftest.rubros.card': 'Áreas sugeridas',
+
+  'selftest.rubros.title': 'Áreas que costumam combinar com este perfil',
+
+  'selftest.rubros.hint':
+    'São orientações de bom senso, não uma lista do que você pode ou não fazer. Toque uma para ver as ofertas.',
+
+  'selftest.rubros.empty':
+    'Seu perfil fica parejo e nenhuma área se destaca das outras. Olhe todas as ofertas e escolha pelo que mais te interessa.',
+
+  'selftest.badge.card': 'Seu badge',
+
+  'selftest.badge.hint':
+    'Uma imagem com seu traço mais marcado, para guardar ou enviar. É montada no seu navegador: não é enviada a lugar nenhum e o JobIt não fica sabendo. O que mostra é visto por quem receber, então compartilhe se quiser.',
+
+  'selftest.badge.alt':
+    'Meu perfil de trabalho no JobIt. O que mais se nota em mim: {trait}, {percent} de 100. {phrase}.',
+
+  'selftest.erase': 'Apagar minhas respostas',
+
+  'selftest.erase.confirm': 'Sim, apagar',
+
+  'selftest.erase.title': 'Apagar suas respostas?',
+
+  'selftest.short.extroversion': 'Extroversão',
+
+  'selftest.short.amabilidad': 'Amabilidade',
+
+  'selftest.short.responsabilidad': 'Responsabilidade',
+
+  'selftest.short.estabilidad': 'Estabilidade',
+
+  'selftest.short.apertura': 'Abertura',
+
+  'selftest.badge.test': 'Teste de autoconhecimento',
+
+  'selftest.badge.top': 'O que mais se nota em mim',
+
+  'selftest.badge.score': '{phrase} · {n} de 100',
+
+  'selftest.badge.footer': 'Um guia para me conhecer melhor.',
+
+  'selftest.badge.share':
+    'Meu perfil de trabalho, do teste de autoconhecimento do JobIt.',
+
+  'selftest.badge.shareTitle': 'Meu perfil de trabalho',
+
+  'selftest.badge.shared': 'Pronto, abriu o menu de compartilhar.',
+
+  'selftest.badge.copied': 'Imagem copiada. Cole onde quiser compartilhar.',
+
+  'selftest.badge.downloaded':
+    'Seu navegador não deixa compartilhar nem copiar: a imagem foi baixada.',
+
+  'selftest.badge.failed': 'Não foi possível montar a imagem. Tente de novo.',
+
+  'selftest.badge.downloadedNow': 'A imagem foi baixada no seu dispositivo.',
+
+  'selftest.badge.shareButton': 'Compartilhar',
+
+  'selftest.badge.download': 'Baixar PNG',
+
+  'selftest.badge.cancelled': '',
+
+  'selftest.itemOf': 'Frase {n} de {total}: {text}',
+
+  'selftest.traitAria': '{trait}: {percent} de 100. {phrase}',
+
+  'selftest.radarSummary': '{trait} {percent} de 100',
+
+  'selftest.erase.body':
+    'As {n} respostas e o resultado são apagados deste dispositivo e não podem ser recuperados: o JobIt não guarda uma cópia. Para ver de novo você tem que fazer o teste outra vez.',
+
+  'rubro.ventas': 'Vendas e comercial',
+
+  'rubro.atencionCliente': 'Atendimento ao cliente',
+
+  'rubro.administracion': 'Administração e gestão',
+
+  'rubro.oficios': 'Ofícios e construção',
+
+  'rubro.produccion': 'Produção e indústria',
+
+  'rubro.logistica': 'Logística e distribuição',
+
+  'rubro.contabilidadFinanzas': 'Contabilidade e finanças',
+
+  'rubro.tecnologia': 'Tecnologia',
+
+  'rubro.datosAnalisis': 'Análise e pesquisa',
+
+  'rubro.salud': 'Saúde',
+
+  'rubro.ingenieria': 'Engenharia',
+
+  'rubro.marketing': 'Marketing e publicidade',
+
+  'rubro.rrhh': 'Recursos humanos',
+
+  'rubro.educacion': 'Educação',
+
+  'rubro.diseno': 'Design e criatividade',
+
+  'rubro.otros': 'Outros',
+
+  'language.español': 'Espanhol',
+
+  'language.inglés': 'Inglês',
+
+  'language.portugués': 'Português',
+
+  'language.francés': 'Francês',
+
+  'language.italiano': 'Italiano',
+
+  'language.alemán': 'Alemão',
+
+  'language.lenguaSenas': 'Língua de sinais uruguaia',
 }

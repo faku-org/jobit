@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
+import { type Translate, useT } from '../hooks/useLocale.ts'
 import {
   type Company,
-  EMAIL_KIND_LABEL,
   EMAIL_KINDS,
   type CompanyEmailKind,
   checkSession,
@@ -9,17 +9,21 @@ import {
 import { Dashboard } from './Dashboard.tsx'
 import { Login, ResetAccess } from './Login.tsx'
 
+const VERIFIED: Record<CompanyEmailKind, Parameters<Translate>[0]> = {
+  billing: 'panel.verify.billing',
+  contact: 'panel.verify.contact',
+  support: 'panel.verify.support',
+  recovery: 'panel.verify.recovery',
+}
+
 /** El enlace de verificación vuelve a `/empresas?verificado=<tipo>`; el de
  * recuperación llega con el id y el token. */
-function verificationNotice(value: string): string {
-  if (value === 'error')
-    return 'No pudimos verificar el correo: el enlace venció o no vale.'
+function verificationNotice(t: Translate, value: string): string {
+  if (value === 'error') return t('panel.verify.error')
   const kind = EMAIL_KINDS.find((candidate) => candidate === value) as
     | CompanyEmailKind
     | undefined
-  return kind
-    ? `Correo de ${EMAIL_KIND_LABEL[kind].toLowerCase()} verificado.`
-    : 'Correo verificado.'
+  return kind ? t(VERIFIED[kind]) : t('panel.verify.ok')
 }
 
 function readReset(): { companyId: string; token: string } | null {
@@ -36,12 +40,13 @@ function readReset(): { companyId: string; token: string } | null {
  * URL trae un enlace de recuperación, esa pantalla gana.
  */
 export function Panel() {
+  const t = useT()
   const [reset, setReset] = useState(readReset)
   const [notice] = useState(() => {
     const verified = new URLSearchParams(window.location.search).get(
       'verificado',
     )
-    return verified ? verificationNotice(verified) : undefined
+    return verified ? verificationNotice(t, verified) : undefined
   })
   const [company, setCompany] = useState<Company | null | undefined>(undefined)
 

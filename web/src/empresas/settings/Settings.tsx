@@ -8,6 +8,8 @@ import {
   Users,
 } from 'lucide-react'
 import { useState } from 'react'
+import { useT } from '../../hooks/useLocale.ts'
+import type { MessageKey } from '../../lib/i18n.ts'
 import type { Company } from '../api.ts'
 import { CompanyEmails } from '../CompanyEmails.tsx'
 import { Members } from '../Members.tsx'
@@ -25,14 +27,14 @@ interface AreaProps {
 }
 
 const AREAS = [
-  { id: 'imagen', label: 'Imagen', icon: ImageIcon },
-  { id: 'identidad', label: 'Identidad', icon: AtSign },
-  { id: 'redes', label: 'Redes', icon: Share2 },
-  { id: 'correos', label: 'Correos', icon: Mail },
-  { id: 'privacidad', label: 'Privacidad', icon: ShieldCheck },
-  { id: 'miembros', label: 'Miembros', icon: Users },
-  { id: 'seguridad', label: 'Seguridad', icon: Lock },
-] as const
+  { id: 'imagen', label: 'panel.area.image', icon: ImageIcon },
+  { id: 'identidad', label: 'panel.area.identity', icon: AtSign },
+  { id: 'redes', label: 'panel.area.socials', icon: Share2 },
+  { id: 'correos', label: 'panel.area.emails', icon: Mail },
+  { id: 'privacidad', label: 'panel.area.privacy', icon: ShieldCheck },
+  { id: 'miembros', label: 'panel.area.members', icon: Users },
+  { id: 'seguridad', label: 'panel.area.security', icon: Lock },
+] as const satisfies readonly { id: string; label: MessageKey; icon: unknown }[]
 
 type AreaId = (typeof AREAS)[number]['id']
 
@@ -42,13 +44,14 @@ type AreaId = (typeof AREAS)[number]['id']
  * tocar las demás. Las áreas no se mezclan nunca.
  */
 export function Settings({ company, onUpdated, onFail, onLeft }: AreaProps) {
+  const t = useT()
   const [area, setArea] = useState<AreaId>('imagen')
   const props = { company, onUpdated, onFail, onLeft }
 
   return (
     <div>
       <nav
-        aria-label="Áreas de la empresa"
+        aria-label={t('panel.areas')}
         className="flex gap-1 overflow-x-auto pb-1"
       >
         {AREAS.map((item) => {
@@ -67,7 +70,7 @@ export function Settings({ company, onUpdated, onFail, onLeft }: AreaProps) {
               onClick={() => setArea(item.id)}
             >
               <Icon aria-hidden className="size-3.5" />
-              {item.label}
+              {t(item.label)}
             </button>
           )
         })}

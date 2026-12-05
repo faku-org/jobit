@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useT } from '../../hooks/useLocale.ts'
 
 /** El estilo de los campos, uno solo para que todas las áreas se vean igual. */
 export const inputClass =
@@ -34,6 +35,7 @@ export function AreaCard({
 
 /** El aviso de "guardado" con el que termina cada área. */
 export function Saved({ show }: { show: boolean }) {
+  const t = useT()
   if (!show) return null
-  return <span className="text-xs text-emerald-700">Guardado.</span>
+  return <span className="text-xs text-emerald-700">{t('panel.saved')}</span>
 }

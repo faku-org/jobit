@@ -1,5 +1,6 @@
 import { Archive, Eye, Loader2, Pencil, Send, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
+import { useT } from '../hooks/useLocale.ts'
 import {
   CATEGORIES,
   type Company,
@@ -13,6 +14,8 @@ import {
   listOffers,
   updateOffer,
 } from './api.ts'
+import type { Translate } from '../hooks/useLocale.ts'
+import { rubroLabel } from '../lib/rubros.ts'
 import { OfferForm } from './OfferForm.tsx'
 
 const NO_COUNTS: Record<OfferStatus, number> = {
@@ -27,18 +30,27 @@ const BADGE: Record<OfferStatus, string> = {
   archived: 'bg-amber-100 text-amber-800',
 }
 
-const label = (slug: string): string =>
-  CATEGORIES.find((category) => category.slug === slug)?.label ?? slug
+const label = (slug: string, t: Translate): string => {
+  const category = CATEGORIES.find((entry) => entry.slug === slug)
+  return category === undefined
+    ? slug
+    : rubroLabel(category.slug, category.label, t)
+}
 
 const money = (value: number | null): string =>
   value === null ? '' : `$ ${value.toLocaleString('es-UY')}`
 
-function salary(offer: Offer): string {
+function salary(offer: Offer, t: Translate): string {
   if (offer.salary_min !== null && offer.salary_max !== null) {
-    return `${money(offer.salary_min)} a ${money(offer.salary_max)}`
+    return t('panel.offers.salaryRange', {
+      from: money(offer.salary_min),
+      to: money(offer.salary_max),
+    })
   }
-  if (offer.salary_min !== null) return `desde ${money(offer.salary_min)}`
-  if (offer.salary_max !== null) return `hasta ${money(offer.salary_max)}`
+  if (offer.salary_min !== null)
+    return t('panel.offers.salaryFrom', { value: money(offer.salary_min) })
+  if (offer.salary_max !== null)
+    return t('panel.offers.salaryUpTo', { value: money(offer.salary_max) })
   return ''
 }
 
@@ -57,15 +69,16 @@ function Row({
   onSave: (input: OfferInput) => Promise<void>
   onRemove: () => void
 }) {
+  const t = useT()
   /** Un borrado no se deshace, así que el botón pide una segunda vez. */
   const [confirming, setConfirming] = useState(false)
   const [editing, setEditing] = useState(false)
 
   const meta = [
-    label(offer.category),
+    label(offer.category, t),
     [offer.city, offer.department].filter(Boolean).join(', '),
-    salary(offer),
-    offer.no_experience ? 'sin experiencia' : '',
+    salary(offer, t),
+    offer.no_experience ? t('panel.offers.noExperience') : '',
   ].filter(Boolean)
 
   if (editing) {
@@ -89,7 +102,7 @@ function Row({
         <span
           className={`rounded-md px-1.5 py-0.5 text-[11px] font-medium ${BADGE[offer.status]}`}
         >
-          {OFFER_STATUS_LABEL[offer.status]}
+          {t(OFFER_STATUS_LABEL[offer.status])}
         </span>
         {busy ? (
           <Loader2 aria-hidden className="size-3.5 animate-spin text-faint" />
@@ -108,21 +121,19 @@ function Row({
           onClick={() => setEditing(true)}
         >
           <Pencil aria-hidden className="size-3.5" />
-          Editar
+          {t('panel.offers.edit')}
         </button>
 
         {offer.status !== 'published' ? (
           <button
             className="inline-flex items-center gap-1.5 rounded-lg border border-sky/70 px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-mist disabled:opacity-50"
             disabled={busy || !canPublish}
-            title={
-              canPublish ? undefined : 'Tu empresa todavía no está aprobada'
-            }
+            title={canPublish ? undefined : t('panel.offers.notApproved')}
             type="button"
             onClick={() => onSetStatus('published')}
           >
             <Send aria-hidden className="size-3.5" />
-            Publicar
+            {t('panel.offers.publish')}
           </button>
         ) : null}
 
@@ -134,7 +145,7 @@ function Row({
             onClick={() => onSetStatus('draft')}
           >
             <Eye aria-hidden className="size-3.5" />
-            Volver a borrador
+            {t('panel.offers.backToDraft')}
           </button>
         ) : null}
 
@@ -146,7 +157,7 @@ function Row({
             onClick={() => onSetStatus('archived')}
           >
             <Archive aria-hidden className="size-3.5" />
-            Archivar
+            {t('panel.offers.archive')}
           </button>
         ) : null}
 
@@ -158,7 +169,7 @@ function Row({
           onClick={() => (confirming ? onRemove() : setConfirming(true))}
         >
           <Trash2 aria-hidden className="size-3.5" />
-          {confirming ? 'Confirmá' : 'Borrar'}
+          {confirming ? t('panel.confirm') : t('panel.delete')}
         </button>
       </div>
     </li>
@@ -172,6 +183,7 @@ export function Offers({
   company: Company
   onFail: (cause: unknown) => void
 }) {
+  const t = useT()
   const [offers, setOffers] = useState<Offer[]>([])
   const [counts, setCounts] = useState(NO_COUNTS)
   const [status, setStatus] = useState<OfferStatus | ''>('')
@@ -216,7 +228,7 @@ export function Offers({
           type="button"
           onClick={() => setStatus('')}
         >
-          Todas
+          {t('panel.offers.all')}
         </button>
         {OFFER_STATUSES.map((value) => (
           <button
@@ -225,7 +237,7 @@ export function Offers({
             type="button"
             onClick={() => setStatus(value)}
           >
-            {OFFER_STATUS_LABEL[value]}
+            {t(OFFER_STATUS_LABEL[value])}
             <span className="ml-1.5 tabular-nums opacity-60">
               {counts[value]}
             </span>
@@ -238,10 +250,10 @@ export function Offers({
       </div>
 
       {loading ? (
-        <p className="mt-6 text-xs text-muted">Cargando…</p>
+        <p className="mt-6 text-xs text-muted">{t('panel.loading')}</p>
       ) : visible.length === 0 ? (
         <p className="mt-6 rounded-xl border border-dashed border-sky/70 px-4 py-8 text-center text-xs text-muted">
-          {status ? 'Nada en ese estado.' : 'Todavía no publicaste nada.'}
+          {status ? t('panel.offers.emptyFilter') : t('panel.offers.empty')}
         </p>
       ) : (
         <ul className="mt-4 space-y-3">

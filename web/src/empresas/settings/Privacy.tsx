@@ -1,5 +1,6 @@
 import { Loader2 } from 'lucide-react'
 import { useState } from 'react'
+import { useT } from '../../hooks/useLocale.ts'
 import { PRIVACY_LABEL, type Privacy, updateCompany } from '../api.ts'
 import type { Company } from '../api.ts'
 import { AreaCard, Saved, primaryButton } from './shared.tsx'
@@ -13,6 +14,7 @@ interface AreaProps {
 const KEYS = Object.keys(PRIVACY_LABEL) as (keyof Privacy)[]
 
 export function AreaPrivacy({ company, onUpdated, onFail }: AreaProps) {
+  const t = useT()
   const [privacy, setPrivacy] = useState<Privacy>(company.privacy)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -34,8 +36,8 @@ export function AreaPrivacy({ company, onUpdated, onFail }: AreaProps) {
 
   return (
     <AreaCard
-      title="Privacidad"
-      description="Qué se muestra en la ficha pública de la empresa. Lo que apagues no se publica, aunque esté cargado."
+      title={t('panel.area.privacy')}
+      description={t('panel.privacy.description')}
     >
       <form onSubmit={save}>
         <ul className="space-y-3">
@@ -55,10 +57,10 @@ export function AreaPrivacy({ company, onUpdated, onFail }: AreaProps) {
                 />
                 <span>
                   <span className="block text-sm font-medium text-ink">
-                    {PRIVACY_LABEL[key].label}
+                    {t(PRIVACY_LABEL[key].label)}
                   </span>
                   <span className="block text-[11px] leading-relaxed text-muted">
-                    {PRIVACY_LABEL[key].hint}
+                    {t(PRIVACY_LABEL[key].hint)}
                   </span>
                 </span>
               </label>
@@ -71,7 +73,7 @@ export function AreaPrivacy({ company, onUpdated, onFail }: AreaProps) {
             {saving ? (
               <Loader2 aria-hidden className="size-4 animate-spin" />
             ) : null}
-            Guardar
+            {t('panel.save')}
           </button>
           <Saved show={saved} />
         </div>

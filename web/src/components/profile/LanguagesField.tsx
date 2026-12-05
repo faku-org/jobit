@@ -5,6 +5,7 @@ import {
   LANGUAGE_LEVELS,
   LANGUAGE_LEVEL_KEY,
   LANGUAGE_SUGGESTIONS,
+  languageName,
   MAX_LANGUAGES,
   type ResumeLanguage,
 } from '../../lib/resume.ts'
@@ -61,10 +62,12 @@ export function LanguagesField({ value, onChange }: LanguagesFieldProps) {
             <li key={entry.name} className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-medium text-onpanel">
-                  {entry.name}
+                  {languageName(entry.name, t)}
                 </span>
                 <button
-                  aria-label={t('languages.remove', { name: entry.name })}
+                  aria-label={t('languages.remove', {
+                    name: languageName(entry.name, t),
+                  })}
                   className={panelRemoveClass}
                   type="button"
                   onClick={() =>
@@ -75,7 +78,9 @@ export function LanguagesField({ value, onChange }: LanguagesFieldProps) {
                 </button>
               </div>
               <div
-                aria-label={t('languages.level', { name: entry.name })}
+                aria-label={t('languages.level', {
+                  name: languageName(entry.name, t),
+                })}
                 className="flex flex-wrap gap-1.5"
                 role="group"
               >
@@ -104,7 +109,7 @@ export function LanguagesField({ value, onChange }: LanguagesFieldProps) {
               onClick={() => add(name)}
             >
               <Plus aria-hidden className="size-3.5" />
-              {name}
+              {languageName(name, t)}
             </button>
           ))}
         </div>

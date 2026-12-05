@@ -1,5 +1,6 @@
 import { ChevronDown, Search } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useT } from '../hooks/useLocale.ts'
 import {
   COUNTRIES,
   countryByIso,
@@ -39,6 +40,7 @@ export function PhoneField({
   error?: string
   id?: string
 }) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
@@ -103,7 +105,7 @@ export function PhoneField({
           <button
             aria-expanded={open}
             aria-haspopup="listbox"
-            aria-label="País del teléfono"
+            aria-label={t('panel.phone.country')}
             className="flex h-full items-center gap-1.5 rounded-xl border border-sky/70 bg-mist px-3 text-sm text-ink outline-none hover:border-brand focus:border-brand"
             type="button"
             onClick={() => setOpen((current) => !current)}
@@ -124,10 +126,10 @@ export function PhoneField({
                 <Search aria-hidden className="size-3.5 shrink-0 text-muted" />
                 <input
                   aria-controls="phone-country-list"
-                  aria-label="Buscar país"
+                  aria-label={t('panel.phone.search')}
                   autoComplete="off"
                   className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-faint"
-                  placeholder="Buscar país…"
+                  placeholder={t('panel.phone.searchPlaceholder')}
                   ref={search}
                   role="combobox"
                   value={query}
@@ -146,7 +148,7 @@ export function PhoneField({
               >
                 {options.length === 0 ? (
                   <li className="px-3 py-2 text-xs text-faint">
-                    Ningún país con ese nombre.
+                    {t('panel.phone.noMatch')}
                   </li>
                 ) : (
                   options.map((option, index) => (

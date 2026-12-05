@@ -1,10 +1,12 @@
+import type { MessageKey } from '../lib/i18n.ts'
+
 export const COMPANY_STATUSES = ['pending', 'approved', 'suspended'] as const
 export type CompanyStatus = (typeof COMPANY_STATUSES)[number]
 
-export const COMPANY_STATUS_LABEL: Record<CompanyStatus, string> = {
-  pending: 'Pendiente de aprobación',
-  approved: 'Aprobada',
-  suspended: 'Suspendida',
+export const COMPANY_STATUS_LABEL: Record<CompanyStatus, MessageKey> = {
+  pending: 'panel.company.pending',
+  approved: 'panel.company.approved',
+  suspended: 'panel.company.suspended',
 }
 
 export const SOCIAL_NETWORKS = [
@@ -36,18 +38,18 @@ export const EMAIL_KINDS = [
 ] as const
 export type CompanyEmailKind = (typeof EMAIL_KINDS)[number]
 
-export const EMAIL_KIND_LABEL: Record<CompanyEmailKind, string> = {
-  billing: 'Facturación',
-  contact: 'Contacto',
-  support: 'Soporte',
-  recovery: 'Recuperación',
+export const EMAIL_KIND_LABEL: Record<CompanyEmailKind, MessageKey> = {
+  billing: 'panel.email.billing',
+  contact: 'panel.email.contact',
+  support: 'panel.email.support',
+  recovery: 'panel.email.recovery',
 }
 
-export const EMAIL_KIND_HINT: Record<CompanyEmailKind, string> = {
-  billing: 'Donde te llegan las facturas.',
-  contact: 'El primero que ve la gente. Puede ser el mismo del alta.',
-  support: 'Al que escribe quien necesita ayuda.',
-  recovery: 'El alterno para recuperar la cuenta si perdés el acceso.',
+export const EMAIL_KIND_HINT: Record<CompanyEmailKind, MessageKey> = {
+  billing: 'panel.email.billingHint',
+  contact: 'panel.email.contactHint',
+  support: 'panel.email.supportHint',
+  recovery: 'panel.email.recoveryHint',
 }
 
 export interface CompanyEmail {
@@ -73,17 +75,17 @@ export interface Privacy {
 
 export const PRIVACY_LABEL: Record<
   keyof Privacy,
-  { label: string; hint: string }
+  { label: MessageKey; hint: MessageKey }
 > = {
-  phone: { label: 'Teléfono', hint: 'El número de contacto.' },
-  email: {
-    label: 'Correo de contacto',
-    hint: 'El correo público de la empresa.',
+  phone: { label: 'panel.privacy.phone', hint: 'panel.privacy.phoneHint' },
+  email: { label: 'panel.privacy.email', hint: 'panel.privacy.emailHint' },
+  website: {
+    label: 'panel.privacy.website',
+    hint: 'panel.privacy.websiteHint',
   },
-  website: { label: 'Sitio web', hint: 'Solo si el dominio está verificado.' },
   members: {
-    label: 'Miembros',
-    hint: 'Quiénes de JobIt forman parte de la empresa.',
+    label: 'panel.privacy.members',
+    hint: 'panel.privacy.membersHint',
   },
 }
 
@@ -120,10 +122,11 @@ export interface Company {
 export const OFFER_STATUSES = ['draft', 'published', 'archived'] as const
 export type OfferStatus = (typeof OFFER_STATUSES)[number]
 
-export const OFFER_STATUS_LABEL: Record<OfferStatus, string> = {
-  draft: 'Borrador',
-  published: 'Publicada',
-  archived: 'Archivada',
+/** El de la oferta es el mismo en los dos paneles: mismas palabras. */
+export const OFFER_STATUS_LABEL: Record<OfferStatus, MessageKey> = {
+  draft: 'panel.offer.draft',
+  published: 'panel.offer.published',
+  archived: 'panel.offer.archived',
 }
 
 export interface Offer {

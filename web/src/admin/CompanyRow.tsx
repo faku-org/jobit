@@ -1,5 +1,6 @@
 import { Check, ExternalLink, Loader2, Pause, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { useT } from '../hooks/useLocale.ts'
 import { type Company, type CompanyStatus, STATUS_LABEL } from './api.ts'
 
 const BADGE: Record<CompanyStatus, string> = {
@@ -23,6 +24,7 @@ export function CompanyRow({
   onSetNotes,
   onRemove,
 }: Props) {
+  const t = useT()
   const [notes, setNotes] = useState(company.notes)
   /** Un borrado no se deshace, así que el botón pide una segunda vez. */
   const [confirming, setConfirming] = useState(false)
@@ -38,7 +40,7 @@ export function CompanyRow({
         <span
           className={`rounded-md px-1.5 py-0.5 text-[0.6875rem] font-medium ${BADGE[company.status]}`}
         >
-          {STATUS_LABEL[company.status]}
+          {t(STATUS_LABEL[company.status])}
         </span>
         <code className="text-[0.6875rem] text-faint">/{company.slug}</code>
         {busy ? (
@@ -56,7 +58,7 @@ export function CompanyRow({
               rel="noreferrer noopener"
               target="_blank"
             >
-              Sitio
+              {t('admin.company.site')}
               <ExternalLink aria-hidden className="size-3" />
             </a>
           ) : null}
@@ -65,7 +67,7 @@ export function CompanyRow({
 
       <textarea
         className="mt-3 w-full resize-y rounded-lg border border-sky/60 bg-mist px-2.5 py-2 text-xs text-ink outline-none focus:border-brand"
-        placeholder="Notas internas"
+        placeholder={t('admin.company.notes')}
         rows={2}
         value={notes}
         onChange={(event) => setNotes(event.target.value)}
@@ -79,7 +81,7 @@ export function CompanyRow({
             type="button"
             onClick={() => onSetNotes(notes.trim())}
           >
-            Guardar nota
+            {t('admin.company.saveNote')}
           </button>
         ) : null}
 
@@ -91,7 +93,7 @@ export function CompanyRow({
             onClick={() => onSetStatus('approved')}
           >
             <Check aria-hidden className="size-3.5" />
-            Aprobar
+            {t('admin.company.approve')}
           </button>
         ) : null}
 
@@ -103,7 +105,7 @@ export function CompanyRow({
             onClick={() => onSetStatus('suspended')}
           >
             <Pause aria-hidden className="size-3.5" />
-            Suspender
+            {t('admin.company.suspend')}
           </button>
         ) : null}
 
@@ -115,7 +117,7 @@ export function CompanyRow({
           onClick={() => (confirming ? onRemove() : setConfirming(true))}
         >
           <Trash2 aria-hidden className="size-3.5" />
-          {confirming ? 'Confirmá' : 'Borrar'}
+          {confirming ? t('panel.confirm') : t('panel.delete')}
         </button>
       </div>
     </li>

@@ -8,7 +8,7 @@ import {
   MarkerContent,
 } from '../components/map/Map.tsx'
 import { useT } from '../hooks/useLocale.ts'
-import { DEFAULT_LOCALE, isLocale } from '../lib/i18n.ts'
+import { applyStoredLocale } from '../lib/locale.ts'
 
 export interface Place {
   lat: number
@@ -57,16 +57,7 @@ function PlaceMap({ lat, lng }: Place) {
  */
 export function mountMap(slot: HTMLElement, place: Place): void {
   /* El idioma de la interfaz, si la persona usa JobIt en este navegador. */
-  try {
-    const raw = localStorage.getItem('jobit.prefs.v1')
-    const locale = raw
-      ? (JSON.parse(raw) as { display?: { locale?: unknown } }).display?.locale
-      : null
-    if (isLocale(locale) && locale !== DEFAULT_LOCALE)
-      document.documentElement.dataset.locale = locale
-  } catch {
-    /* sin preferencias guardadas: español */
-  }
+  applyStoredLocale()
 
   slot.dataset.theme = window.matchMedia(DARK).matches ? 'dark' : 'light'
   window.matchMedia(DARK).addEventListener('change', (event) => {

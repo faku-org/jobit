@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useT } from '../hooks/useLocale.ts'
 import {
   type Decision,
   type QueueItem,
@@ -19,6 +20,7 @@ interface Props {
  * lo que se ve sea lo que el filtro dijo.
  */
 export function Services({ onFail }: Props) {
+  const t = useT()
   const [queue, setQueue] = useState<QueueItem[]>([])
   const [counts, setCounts] = useState({
     pending: 0,
@@ -69,19 +71,26 @@ export function Services({ onFail }: Props) {
   return (
     <>
       <p className="text-xs text-muted">
-        {counts.pending}{' '}
-        {counts.pending === 1 ? 'servicio esperando' : 'servicios esperando'}
-        {counts.reported > 0 ? ` · ${counts.reported} con denuncias` : ''}
+        {counts.pending === 1
+          ? t('admin.services.waitingOne')
+          : t('admin.services.waiting', { n: counts.pending })}
+        {counts.reported > 0
+          ? ` · ${t('admin.services.reported', { n: counts.reported })}`
+          : ''}
         {counts.reported_reviews > 0
-          ? ` · ${counts.reported_reviews} ${counts.reported_reviews === 1 ? 'calificación denunciada' : 'calificaciones denunciadas'}`
+          ? ` · ${
+              counts.reported_reviews === 1
+                ? t('admin.services.flaggedOne')
+                : t('admin.services.flagged', { n: counts.reported_reviews })
+            }`
           : ''}
       </p>
 
       {loading ? (
-        <p className="mt-6 text-xs text-muted">Cargando…</p>
+        <p className="mt-6 text-xs text-muted">{t('panel.loading')}</p>
       ) : queue.length === 0 ? (
         <p className="mt-6 rounded-xl border border-dashed border-sky/70 px-4 py-8 text-center text-xs text-muted">
-          No hay nada para revisar.
+          {t('admin.services.empty')}
         </p>
       ) : (
         <ul className="mt-4 space-y-3">

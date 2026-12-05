@@ -16,6 +16,8 @@ import {
   Send,
 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
+import { useT } from '../hooks/useLocale.ts'
+import { rubroLabel } from '../lib/rubros.ts'
 import {
   type AlertSettings,
   type Change,
@@ -36,17 +38,18 @@ const WINDOWS = [7, 30, 90]
  * "infinito", es que no hay con qué comparar.
  */
 function Delta({ change, hasData }: { change: Change; hasData: boolean }) {
+  const t = useT()
   if (!hasData) {
     return (
       <p className="mt-1 text-[11px] text-faint">
-        Sin datos del período anterior
+        {t('panel.metrics.noBefore')}
       </p>
     )
   }
   if (change.pct === null) {
     return (
       <p className="mt-1 text-[11px] text-faint">
-        Antes: {change.previous} · sin base para comparar
+        {t('panel.metrics.before', { n: change.previous })}
       </p>
     )
   }
@@ -63,7 +66,9 @@ function Delta({ change, hasData }: { change: Change; hasData: boolean }) {
       <Icon aria-hidden className="size-3" />
       {change.delta > 0 ? '+' : ''}
       {change.pct}%{' '}
-      <span className="text-faint">(antes {change.previous})</span>
+      <span className="text-faint">
+        {t('panel.metrics.previousValue', { n: change.previous })}
+      </span>
     </p>
   )
 }
@@ -101,18 +106,19 @@ const rate = (part: number, whole: number): string =>
 
 /** Vistas → clics al aviso → postulaciones, con lo que pasa de un paso al otro. */
 function Funnel({ counts }: { counts: Counts }) {
+  const t = useT()
   return (
     <span className="flex shrink-0 items-center gap-1.5 text-xs tabular-nums text-muted">
-      <span title="Vistas de la ficha">{counts.views}</span>
+      <span title={t('panel.metrics.viewsHint')}>{counts.views}</span>
       <ChevronRight aria-hidden className="size-3 text-faint" />
-      <span title="Clics al aviso original">
+      <span title={t('panel.metrics.clicksHint')}>
         {counts.clicks}{' '}
         <span className="text-[10px] text-faint">
           ({rate(counts.clicks, counts.views)})
         </span>
       </span>
       <ChevronRight aria-hidden className="size-3 text-faint" />
-      <span title="Postulaciones confirmadas">
+      <span title={t('panel.metrics.appliesHint')}>
         {counts.applies}{' '}
         <span className="text-[10px] text-faint">
           ({rate(counts.applies, counts.clicks)})
@@ -124,6 +130,7 @@ function Funnel({ counts }: { counts: Counts }) {
 
 /** El embudo por rubro y por publicación. Las dos listas usan el mismo corte. */
 function FunnelSection({ report }: { report: MetricsReport }) {
+  const t = useT()
   const offers = report.by_offer.filter(
     (offer) => offer.views + offer.clicks + offer.applies > 0,
   )
@@ -134,22 +141,20 @@ function FunnelSection({ report }: { report: MetricsReport }) {
   return (
     <section>
       <h2 className="text-xs font-semibold tracking-wide text-muted uppercase">
-        Embudo: vistas → clics al aviso → postulaciones
+        {t('panel.metrics.funnel')}
       </h2>
       <p className="mt-1 text-[11px] leading-relaxed text-faint">
-        El porcentaje es la parte que pasó al paso siguiente. Un clic es salir
-        al aviso original; la postulación cuenta solo si la persona confirma que
-        la mandó, así que es un piso y no un total.
+        {t('panel.metrics.funnelHint')}
       </p>
 
       {offers.length === 0 ? (
         <p className="mt-2 text-xs text-faint">
-          Todavía no hay actividad en esta ventana.
+          {t('panel.metrics.emptyWindow')}
         </p>
       ) : (
         <>
           <h3 className="mt-3 text-[11px] font-semibold text-soft">
-            Por rubro
+            {t('panel.metrics.byCategory')}
           </h3>
           <ul className="mt-1.5 space-y-1.5">
             {categories.map((category) => (
@@ -158,10 +163,11 @@ function FunnelSection({ report }: { report: MetricsReport }) {
                 className="flex items-baseline justify-between gap-3 rounded-lg border border-sky/50 bg-surface px-3 py-2 text-sm"
               >
                 <span className="min-w-0 truncate text-ink">
-                  {category.label}
+                  {rubroLabel(category.key, category.label, t)}
                   <span className="ml-1.5 text-[11px] text-faint">
-                    {category.offers}{' '}
-                    {category.offers === 1 ? 'oferta' : 'ofertas'}
+                    {category.offers === 1
+                      ? t('panel.metrics.offersOne', { n: category.offers })
+                      : t('panel.metrics.offersOther', { n: category.offers })}
                   </span>
                 </span>
                 <Funnel counts={category} />
@@ -170,7 +176,7 @@ function FunnelSection({ report }: { report: MetricsReport }) {
           </ul>
 
           <h3 className="mt-3 text-[11px] font-semibold text-soft">
-            Por publicación
+            {t('panel.metrics.byOffer')}
           </h3>
           <ul className="mt-1.5 space-y-1.5">
             {offers.map((offer) => (
@@ -210,6 +216,7 @@ function ExportLinks({ days }: { days: number }) {
 
 /** El interruptor de las alertas por correo. */
 function AlertsToggle({ onFail }: { onFail: (cause: unknown) => void }) {
+  const t = useT()
   const [settings, setSettings] = useState<AlertSettings | null>(null)
   const [saving, setSaving] = useState(false)
 
@@ -233,10 +240,9 @@ function AlertsToggle({ onFail }: { onFail: (cause: unknown) => void }) {
       <p className="inline-flex items-start gap-1.5 text-[11px] leading-relaxed text-muted">
         <Icon aria-hidden className="mt-0.5 size-3.5 shrink-0" />
         <span>
-          Alertas por correo: te avisamos si una oferta tiene un pico de vistas
-          y nadie sale al aviso, o si lleva una semana sin una visita.
+          {t('panel.metrics.alerts')}
           {settings.enabled && settings.recipients === 0
-            ? ' No tenés ningún correo verificado: sin uno no podemos avisarte.'
+            ? ` ${t('panel.metrics.alertsNoEmail')}`
             : null}
         </span>
       </p>
@@ -247,7 +253,9 @@ function AlertsToggle({ onFail }: { onFail: (cause: unknown) => void }) {
         type="button"
         onClick={toggle}
       >
-        {settings.enabled ? 'Apagar alertas' : 'Prender alertas'}
+        {settings.enabled
+          ? t('panel.metrics.alertsOff')
+          : t('panel.metrics.alertsOn')}
       </button>
     </div>
   )
@@ -305,6 +313,7 @@ function TrendChart({
   /** Vacío cuando antes no hubo datos: no se dibuja una línea en cero. */
   previous: MetricsReport['daily']
 }) {
+  const t = useT()
   const n = points.length
   const max = Math.max(
     1,
@@ -335,23 +344,25 @@ function TrendChart({
       <div className="flex items-center justify-between text-[11px] text-faint">
         <span className="inline-flex items-center gap-1.5 font-medium text-soft">
           <Activity aria-hidden className="size-3.5" />
-          Actividad por día
+          {t('panel.metrics.perDay')}
         </span>
         <span className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1">
-            <span className="size-2 rounded-full bg-brand" /> vistas
+            <span className="size-2 rounded-full bg-brand" />{' '}
+            {t('panel.metrics.views')}
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="size-2 rounded-full bg-amber-500" /> clics
+            <span className="size-2 rounded-full bg-amber-500" />{' '}
+            {t('panel.metrics.clicks')}
           </span>
           <span className="inline-flex items-center gap-1">
             <span className="size-2 rounded-full bg-emerald-500" />{' '}
-            postulaciones
+            {t('panel.metrics.applies')}
           </span>
           {previous.length > 0 ? (
             <span className="inline-flex items-center gap-1">
               <span className="h-0 w-3 border-t-2 border-dashed border-brand/60" />{' '}
-              vistas antes
+              {t('panel.metrics.viewsBefore')}
             </span>
           ) : null}
         </span>
@@ -359,17 +370,17 @@ function TrendChart({
 
       {n === 0 || total === 0 ? (
         <p className="mt-2 text-xs text-faint">
-          Sin actividad en esta ventana.
+          {t('panel.metrics.emptyActivity')}
         </p>
       ) : (
         <svg
-          aria-label="Vistas, clics y postulaciones por día"
+          aria-label={t('panel.metrics.chart')}
           className="mt-2 h-32 w-full"
           preserveAspectRatio="none"
           role="img"
           viewBox="0 0 100 100"
         >
-          <title>Vistas, clics y postulaciones por día</title>
+          <title>{t('panel.metrics.chart')}</title>
           <line
             stroke="var(--color-sky)"
             strokeOpacity="0.5"
@@ -434,6 +445,7 @@ function TrendChart({
 }
 
 export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
+  const t = useT()
   const [days, setDays] = useState(30)
   const [report, setReport] = useState<MetricsReport | null>(null)
   const [loading, setLoading] = useState(true)
@@ -455,7 +467,7 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
     return (
       <p className="inline-flex items-center gap-2 text-xs text-muted">
         <Loader2 aria-hidden className="size-3.5 animate-spin" />
-        Cargando…
+        {t('panel.loading')}
       </p>
     )
   }
@@ -476,7 +488,7 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
               setDays(value)
             }}
           >
-            {value} días
+            {t('panel.metrics.days', { n: value })}
           </button>
         ))}
         <span className="ml-auto flex flex-wrap items-center gap-3">
@@ -490,35 +502,37 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
       <div className="grid gap-3 sm:grid-cols-4">
         <Stat
           icon={<FileText aria-hidden className="size-3.5" />}
-          label="Publicadas"
+          label={t('panel.metrics.published')}
           value={published}
         />
         <Stat
           change={report.change.views}
           hasData={hasPrevious}
           icon={<Eye aria-hidden className="size-3.5" />}
-          label="Vistas"
+          label={t('panel.metrics.views')}
           value={report.views}
         />
         <Stat
           change={report.change.clicks}
           hasData={hasPrevious}
           icon={<ExternalLink aria-hidden className="size-3.5" />}
-          label="Clics al aviso"
+          label={t('panel.metrics.clicks')}
           value={report.clicks}
         />
         <Stat
           change={report.change.applies}
           hasData={hasPrevious}
           icon={<Send aria-hidden className="size-3.5" />}
-          label="Postulaciones"
+          label={t('panel.metrics.applies')}
           value={report.applies}
         />
       </div>
       {hasPrevious ? null : (
         <p className="-mt-3 text-[11px] text-faint">
-          No hay actividad registrada entre {report.previous.from} y{' '}
-          {report.previous.to}, así que no hay variación para mostrar.
+          {t('panel.metrics.noBeforeRange', {
+            from: report.previous.from,
+            to: report.previous.to,
+          })}
         </p>
       )}
 
@@ -537,7 +551,7 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
             key={status}
             className="rounded-lg border border-sky/50 bg-mist px-3 py-2 text-xs"
           >
-            <span className="text-muted">{OFFER_STATUS_LABEL[status]}</span>
+            <span className="text-muted">{t(OFFER_STATUS_LABEL[status])}</span>
             <span className="ml-2 font-semibold tabular-nums text-ink">
               {report.offers[status]}
             </span>
@@ -549,11 +563,10 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
         <section>
           <h2 className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted uppercase">
             <Lightbulb aria-hidden className="size-3.5" />
-            Palabras clave de tus publicaciones
+            {t('panel.metrics.keywords')}
           </h2>
           <p className="mt-1 text-[11px] leading-relaxed text-faint">
-            Las habilidades que nombran tus avisos. Son las que va a usar el
-            recomendador para acercarte a quien busca lo que ofrecés.
+            {t('panel.metrics.keywordsHint')}
           </p>
           <ul className="mt-2 flex flex-wrap gap-1.5">
             {report.keywords.map((keyword) => (
@@ -570,47 +583,42 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
       ) : null}
 
       <RankedList
-        empty="Todavía no hay búsquedas registradas en esta ventana."
+        empty={t('panel.metrics.noSearches')}
         entries={report.search_roles.map((entry) => ({
           key: entry.value,
           label: entry.label,
           value: entry.count,
         }))}
-        title="Puestos más buscados en JobIt"
+        title={t('panel.metrics.searched')}
       />
 
       <RankedList
-        empty="Todavía no hay vistas en esta ventana."
+        empty={t('panel.metrics.noViews')}
         entries={report.most_viewed.map((entry) => ({
           key: entry.id,
           label: entry.title,
           value: entry.views,
-          suffix: 'vistas',
+          suffix: t('panel.metrics.views'),
         }))}
-        title="Tus puestos más vistos"
+        title={t('panel.metrics.mostViewed')}
       />
 
       <RankedList
-        empty="Todavía no hay postulaciones en esta ventana."
+        empty={t('panel.metrics.noApplies')}
         entries={report.most_applied.map((entry) => ({
           key: entry.id,
           label: entry.title,
           value: entry.applies,
-          suffix: 'postulaciones',
+          suffix: t('panel.metrics.applies'),
         }))}
-        title="Más postulaciones"
+        title={t('panel.metrics.mostApplied')}
       />
 
       <AlertsToggle onFail={onFail} />
 
       <p className="inline-flex items-start gap-1.5 rounded-xl border border-sky/50 bg-mist px-3.5 py-2.5 text-[11px] leading-relaxed text-faint">
         <Search aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-        <span>
-          Estos números son contadores agregados —por oferta y por día— y
-          búsquedas anónimas: dicen cuántas veces, nunca quién. Salen del mismo
-          envío anónimo de estadísticas que la persona puede apagar, así que son
-          una muestra de quien lo tiene prendido.
-        </span>
+        <span>{t('panel.metrics.privacy')}</span>
       </p>
     </div>
   )

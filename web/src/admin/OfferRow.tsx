@@ -7,6 +7,8 @@ import {
   TriangleAlert,
 } from 'lucide-react'
 import { useState } from 'react'
+import { type Translate, useT } from '../hooks/useLocale.ts'
+import { rubroLabel } from '../lib/rubros.ts'
 import {
   CATEGORIES,
   type Offer,
@@ -20,18 +22,27 @@ const BADGE: Record<OfferStatus, string> = {
   archived: 'bg-amber-100 text-amber-800',
 }
 
-const label = (slug: string): string =>
-  CATEGORIES.find((category) => category.slug === slug)?.label ?? slug
+const label = (slug: string, t: Translate): string => {
+  const category = CATEGORIES.find((entry) => entry.slug === slug)
+  return category === undefined
+    ? slug
+    : rubroLabel(category.slug, category.label, t)
+}
 
 const money = (value: number | null): string =>
   value === null ? '' : `$ ${value.toLocaleString('es-UY')}`
 
-function salary(offer: Offer): string {
+function salary(offer: Offer, t: Translate): string {
   if (offer.salary_min !== null && offer.salary_max !== null) {
-    return `${money(offer.salary_min)} a ${money(offer.salary_max)}`
+    return t('panel.offers.salaryRange', {
+      from: money(offer.salary_min),
+      to: money(offer.salary_max),
+    })
   }
-  if (offer.salary_min !== null) return `desde ${money(offer.salary_min)}`
-  if (offer.salary_max !== null) return `hasta ${money(offer.salary_max)}`
+  if (offer.salary_min !== null)
+    return t('panel.offers.salaryFrom', { value: money(offer.salary_min) })
+  if (offer.salary_max !== null)
+    return t('panel.offers.salaryUpTo', { value: money(offer.salary_max) })
   return ''
 }
 
@@ -43,6 +54,7 @@ interface Props {
 }
 
 export function OfferRow({ offer, busy, onSetStatus, onRemove }: Props) {
+  const t = useT()
   /** Un borrado no se deshace, así que el botón pide una segunda vez. */
   const [confirming, setConfirming] = useState(false)
 
@@ -52,10 +64,10 @@ export function OfferRow({ offer, busy, onSetStatus, onRemove }: Props) {
     offer.status === 'published' && offer.company_status !== 'approved'
 
   const meta = [
-    label(offer.category),
+    label(offer.category, t),
     [offer.city, offer.department].filter(Boolean).join(', '),
-    salary(offer),
-    offer.no_experience ? 'sin experiencia' : '',
+    salary(offer, t),
+    offer.no_experience ? t('panel.offers.noExperience') : '',
   ].filter(Boolean)
 
   return (
@@ -67,7 +79,7 @@ export function OfferRow({ offer, busy, onSetStatus, onRemove }: Props) {
         <span
           className={`rounded-md px-1.5 py-0.5 text-[0.6875rem] font-medium ${BADGE[offer.status]}`}
         >
-          {OFFER_STATUS_LABEL[offer.status]}
+          {t(OFFER_STATUS_LABEL[offer.status])}
         </span>
         <span className="text-xs text-muted">{offer.company_name}</span>
         {busy ? (
@@ -82,7 +94,7 @@ export function OfferRow({ offer, busy, onSetStatus, onRemove }: Props) {
       {stuck ? (
         <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-2 py-1 text-[0.6875rem] text-amber-800">
           <TriangleAlert aria-hidden className="size-3.5" />
-          La empresa no está aprobada, así que esto no sale al tablero.
+          {t('admin.offer.stuck')}
         </p>
       ) : null}
 
@@ -95,7 +107,7 @@ export function OfferRow({ offer, busy, onSetStatus, onRemove }: Props) {
             onClick={() => onSetStatus('published')}
           >
             <Send aria-hidden className="size-3.5" />
-            Publicar
+            {t('panel.offers.publish')}
           </button>
         ) : null}
 
@@ -107,7 +119,7 @@ export function OfferRow({ offer, busy, onSetStatus, onRemove }: Props) {
             onClick={() => onSetStatus('draft')}
           >
             <Eye aria-hidden className="size-3.5" />
-            Volver a borrador
+            {t('panel.offers.backToDraft')}
           </button>
         ) : null}
 
@@ -119,7 +131,7 @@ export function OfferRow({ offer, busy, onSetStatus, onRemove }: Props) {
             onClick={() => onSetStatus('archived')}
           >
             <Archive aria-hidden className="size-3.5" />
-            Archivar
+            {t('panel.offers.archive')}
           </button>
         ) : null}
 
@@ -131,7 +143,7 @@ export function OfferRow({ offer, busy, onSetStatus, onRemove }: Props) {
           onClick={() => (confirming ? onRemove() : setConfirming(true))}
         >
           <Trash2 aria-hidden className="size-3.5" />
-          {confirming ? 'Confirmá' : 'Borrar'}
+          {confirming ? t('panel.confirm') : t('panel.delete')}
         </button>
       </div>
     </li>

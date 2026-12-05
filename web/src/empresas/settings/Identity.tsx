@@ -1,5 +1,6 @@
 import { BadgeCheck, Check, Copy, Loader2, ShieldAlert } from 'lucide-react'
 import { useState } from 'react'
+import { useT } from '../../hooks/useLocale.ts'
 import { splitPhone, composePhone } from '../../lib/countries.ts'
 import type { Company } from '../api.ts'
 import { updateCompany, verifyWebsite } from '../api.ts'
@@ -29,6 +30,7 @@ const isHttpUrl = (value: string): boolean => {
 }
 
 export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
+  const t = useT()
   const seed = splitPhone(company.phone, company.phone_country)
   const [name, setName] = useState(company.name)
   const [iso, setIso] = useState(seed.iso)
@@ -38,15 +40,14 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
 
-  const nameError =
-    name.trim().length < 2 ? 'Poné el nombre de la empresa.' : ''
+  const nameError = name.trim().length < 2 ? t('panel.identity.nameError') : ''
   const websiteError =
     website.trim() !== '' && !isHttpUrl(website.trim())
-      ? 'Tiene que ser una dirección completa, con https://.'
+      ? t('panel.identity.websiteError')
       : ''
   const phoneError =
     national.trim() !== '' && !/^[\d\s()+-]+$/.test(national)
-      ? 'El número solo lleva dígitos y separadores.'
+      ? t('panel.identity.phoneError')
       : ''
   const ready = !nameError && !websiteError && !phoneError && !saving
 
@@ -75,12 +76,12 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
 
   return (
     <AreaCard
-      title="Identidad"
-      description="El nombre, el teléfono con su país y el sitio. El sitio se verifica por DNS para que sea de verdad tuyo."
+      title={t('panel.area.identity')}
+      description={t('panel.identity.description')}
     >
       <form onSubmit={save}>
         <label className={labelClass} htmlFor="name">
-          Nombre
+          {t('panel.identity.name')}
         </label>
         <input
           aria-invalid={touched.name && nameError ? true : undefined}
@@ -95,7 +96,9 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
           <p className="mt-1 text-[11px] text-red-600">{nameError}</p>
         ) : null}
 
-        <span className={`${labelClass} mt-4 block`}>Teléfono</span>
+        <span className={`${labelClass} mt-4 block`}>
+          {t('panel.privacy.phone')}
+        </span>
         <PhoneField
           error={touched.phone ? phoneError : ''}
           iso={iso}
@@ -108,13 +111,13 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
         />
 
         <label className={`${labelClass} mt-4`} htmlFor="website">
-          Sitio web
+          {t('panel.privacy.website')}
         </label>
         <input
           aria-invalid={touched.website && websiteError ? true : undefined}
           className={inputClass}
           id="website"
-          placeholder="https://…"
+          placeholder={t('panel.url')}
           type="url"
           value={website}
           onBlur={() =>
@@ -134,7 +137,7 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
             {saving ? (
               <Loader2 aria-hidden className="size-4 animate-spin" />
             ) : null}
-            Guardar
+            {t('panel.save')}
           </button>
           <Saved show={saved} />
         </div>
@@ -152,6 +155,7 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
 }
 
 function WebsiteVerification({ company, onUpdated, onFail }: AreaProps) {
+  const t = useT()
   const [busy, setBusy] = useState(false)
   const [copied, setCopied] = useState(false)
   const [message, setMessage] = useState('')
@@ -167,8 +171,8 @@ function WebsiteVerification({ company, onUpdated, onFail }: AreaProps) {
         onUpdated(result.company)
         setMessage(
           result.verified
-            ? 'Listo: el dominio quedó verificado.'
-            : (result.error ?? 'No encontramos el registro.'),
+            ? t('panel.verifyDomain.ok')
+            : (result.error ?? t('panel.verifyDomain.notFound')),
         )
       })
       .catch(onFail)
@@ -188,27 +192,26 @@ function WebsiteVerification({ company, onUpdated, onFail }: AreaProps) {
         {verification.verified ? (
           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-medium text-emerald-800">
             <BadgeCheck aria-hidden className="size-3" />
-            Dominio verificado
+            {t('panel.verifyDomain.verified')}
           </span>
         ) : (
           <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-800">
             <ShieldAlert aria-hidden className="size-3" />
-            Sin verificar
+            {t('panel.emails.unverified')}
           </span>
         )}
       </div>
 
       <p className="mt-2 text-[11px] leading-relaxed text-soft">
-        Cargá este registro TXT en el DNS de{' '}
-        <strong className="font-medium">{verification.host}</strong>. El sitio
-        queda verificado mientras el registro exista; se vuelve a comprobar cada
-        24 horas.
+        {t('panel.verifyDomain.before')}{' '}
+        <strong className="font-medium">{verification.host}</strong>
+        {t('panel.verifyDomain.after')}
       </p>
 
       <dl className="mt-2 space-y-1.5">
         <div>
           <dt className="text-[10px] font-semibold tracking-wide text-faint uppercase">
-            Nombre
+            {t('panel.verifyDomain.name')}
           </dt>
           <dd className="font-mono text-[11px] break-all text-ink">
             {verification.record_name}
@@ -216,7 +219,7 @@ function WebsiteVerification({ company, onUpdated, onFail }: AreaProps) {
         </div>
         <div>
           <dt className="text-[10px] font-semibold tracking-wide text-faint uppercase">
-            Valor
+            {t('panel.verifyDomain.value')}
           </dt>
           <dd className="flex items-start gap-2">
             <code className="min-w-0 flex-1 font-mono text-[11px] break-all text-ink">
@@ -250,7 +253,7 @@ function WebsiteVerification({ company, onUpdated, onFail }: AreaProps) {
         {busy ? (
           <Loader2 aria-hidden className="size-3.5 animate-spin" />
         ) : null}
-        Verificar ahora
+        {t('panel.verifyDomain.check')}
       </button>
     </div>
   )

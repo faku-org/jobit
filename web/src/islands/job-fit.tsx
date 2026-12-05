@@ -4,7 +4,7 @@ import './job.css'
 import { JobFit } from '../components/job/JobFit.tsx'
 import { MotionPreference } from '../components/ui/MotionPreference.tsx'
 import { readStored } from '../hooks/useJobPrefs.ts'
-import { DEFAULT_LOCALE } from '../lib/i18n.ts'
+import { applyStoredLocale } from '../lib/locale.ts'
 import { profileCount } from '../lib/profile.ts'
 import { recommender } from '../lib/recommend.ts'
 import type { Job } from '../lib/types.ts'
@@ -40,10 +40,9 @@ export function mount(container: HTMLElement, json: string): void {
   paint()
   dark.addEventListener('change', paint)
 
-  const root = document.documentElement
-  if (stored.display.locale !== DEFAULT_LOCALE)
-    root.dataset.locale = stored.display.locale
-  if (stored.display.reduceMotion) root.dataset.motion = 'reduce'
+  applyStoredLocale()
+  if (stored.display.reduceMotion)
+    document.documentElement.dataset.motion = 'reduce'
 
   const recommendation = recommender(
     stored.preferences,
