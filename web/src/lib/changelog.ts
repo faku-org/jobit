@@ -75,6 +75,19 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     where: { view: 'all', check: 'changelog.v0330.check' },
   },
   {
+    version: '0.30.0',
+    date: '2026-12-04',
+    title: 'changelog.v0300.title',
+    summary: 'changelog.v0300.summary',
+    notes: ['changelog.v0300.note'],
+    issues: [131],
+    where: {
+      view: 'settings',
+      section: 'privacidad',
+      check: 'changelog.v0300.check',
+    },
+  },
+  {
     version: '0.29.1',
     date: '2026-12-04',
     title: 'changelog.v0291.title',

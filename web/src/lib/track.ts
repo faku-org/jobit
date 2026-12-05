@@ -1,5 +1,6 @@
 import { sendEvents } from './api.ts'
 import type { UsageEvent } from './events.ts'
+import { DEFAULT_PRIVACY, type Privacy, allows, privacyOf } from './privacy.ts'
 
 /**
  * La cola de eventos de uso. Vive en el módulo y no en un contexto porque el
@@ -12,16 +13,18 @@ import type { UsageEvent } from './events.ts'
  */
 const MAX_QUEUE = 20
 
-let enabled = false
+/** Sin nadie que haya dicho nada todavía, no sale nada: el arranque consulta
+ * el módulo de privacidad antes de juntar el primer evento. */
+let privacy: Privacy = privacyOf(DEFAULT_PRIVACY, { shareStats: false })
 let queue: UsageEvent[] = []
 
-export function setTracking(on: boolean): void {
-  if (!on) queue = []
-  enabled = on
+export function setTracking(next: Privacy): void {
+  privacy = next
+  if (!allows(privacy, 'stats')) queue = []
 }
 
 export function track(event: UsageEvent): void {
-  if (!enabled) return
+  if (!allows(privacy, 'stats')) return
   queue.push(event)
   if (queue.length >= MAX_QUEUE) flushEvents()
 }
@@ -31,9 +34,13 @@ export const pendingEvents = (): UsageEvent[] => [...queue]
 
 export function flushEvents(): void {
   if (queue.length === 0) return
+  if (!allows(privacy, 'stats')) {
+    queue = []
+    return
+  }
   const batch = queue
   queue = []
   /* Si falla se pierde, y está bien: ninguna estadística vale un error
      delante de alguien que está buscando trabajo. */
-  sendEvents(batch)
+  sendEvents(batch, privacy)
 }

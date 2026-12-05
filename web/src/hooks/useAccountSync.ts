@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
+import { type Privacy, allows } from '../lib/privacy.ts'
 import type { SessionUser } from '../lib/session.ts'
 import { disableSync, mergeSynced, pullSync, pushSync } from '../lib/sync.ts'
 import { type JobPrefs, readSynced } from './useJobPrefs.ts'
@@ -8,6 +9,9 @@ export interface AccountSync {
   enabled: boolean
   /** Si ya se preguntó: hasta entonces el interruptor no miente. */
   known: boolean
+  /** Privacidad apaga el sync en este navegador: el interruptor de la cuenta
+   * cuenta lo que la cuenta tiene, no lo que este navegador puede mandar. */
+  blocked: boolean
   busy: boolean
   error: string
   enable: () => Promise<void>
@@ -29,6 +33,7 @@ export function useAccountSync(
   prefs: JobPrefs,
   user: SessionUser | null,
   ready: boolean,
+  privacy: Privacy,
 ): AccountSync {
   const { synced, applySynced } = prefs
   const [enabled, setEnabled] = useState(false)
@@ -39,6 +44,9 @@ export function useAccountSync(
   /** Solo el id: la identidad del objeto cambia al editar la cuenta y no hay
    * que volver a bajar por eso. */
   const userId = user?.id ?? null
+  /** Sin permiso de privacidad no hay ni bajada ni subida: la cuenta puede
+   * tenerlo prendido y este navegador no mandar nada igual. */
+  const allowed = allows(privacy, 'sync')
 
   /** Se lee el estado más nuevo sin que el efecto dependa de él: si no, cada
    * cambio dispararía otra bajada. */
@@ -49,7 +57,7 @@ export function useAccountSync(
 
   useEffect(() => {
     if (!ready) return
-    if (!userId) {
+    if (!userId || !allowed) {
       setEnabled(false)
       setKnown(true)
       lastSent.current = ''
@@ -58,7 +66,7 @@ export function useAccountSync(
 
     let alive = true
     setKnown(false)
-    void pullSync().then((result) => {
+    void pullSync(privacy).then((result) => {
       if (!alive) return
       setKnown(true)
       if (!result.ok) {
@@ -72,26 +80,27 @@ export function useAccountSync(
     return () => {
       alive = false
     }
-  }, [ready, userId])
+  }, [ready, userId, allowed, privacy])
 
   /** Mientras está prendido, cada cambio se manda con una pausa. */
   useEffect(() => {
-    if (!enabled || !known || !user) return
+    if (!allowed || !enabled || !known || !user) return
     const payload = JSON.stringify(synced)
     if (payload === lastSent.current) return
 
     const timer = setTimeout(() => {
       lastSent.current = payload
-      void pushSync(synced)
+      void pushSync(synced, privacy)
     }, DEBOUNCE_MS)
     return () => clearTimeout(timer)
-  }, [enabled, known, user, synced])
+  }, [allowed, enabled, known, user, synced, privacy])
 
   const enable = useCallback(async () => {
+    if (!allows(privacy, 'sync')) return
     setBusy(true)
     setError('')
     try {
-      const remote = await pullSync()
+      const remote = await pullSync(privacy)
       if (!remote.ok) {
         setError(remote.error)
         return
@@ -102,7 +111,7 @@ export function useAccountSync(
       applySynced(merged)
       lastSent.current = JSON.stringify(merged)
 
-      const sent = await pushSync(merged)
+      const sent = await pushSync(merged, privacy)
       if (!sent.ok) {
         setError(sent.error)
         return
@@ -112,7 +121,7 @@ export function useAccountSync(
     } finally {
       setBusy(false)
     }
-  }, [synced, applySynced])
+  }, [synced, applySynced, privacy])
 
   const disable = useCallback(async () => {
     setBusy(true)
@@ -130,5 +139,5 @@ export function useAccountSync(
     }
   }, [])
 
-  return { enabled, known, busy, error, enable, disable }
+  return { enabled, known, blocked: !allowed, busy, error, enable, disable }
 }
