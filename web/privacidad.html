@@ -17,7 +17,7 @@
     <title>Política de privacidad · JobIt</title>
     <meta
       name="description"
-      content="Qué guarda JobIt y dónde: el perfil y las guardadas quedan en tu navegador, el CV se lee en tu máquina y lo único que sale son números anónimos que se apagan en un click."
+      content="Qué guarda JobIt y dónde: lo tuyo vive en tu navegador, lo opcional que sale tiene su interruptor, un modo ZDR lo apaga todo y el servidor guarda solo lo mínimo de las cuentas y del vínculo por QR."
     />
     <link rel="canonical" href="https://jobs.wefaber.net/privacidad" />
     <meta name="robots" content="index, follow" />
@@ -71,7 +71,7 @@
     <main class="legal">
       <div class="legal-head">
         <h1>Política de privacidad</h1>
-        <p>Última actualización: 22 de setiembre de 2026</p>
+        <p>Última actualización: 4 de diciembre de 2026</p>
       </div>
 
       <div class="legal-grid">
@@ -104,9 +104,9 @@
               <a href="#navegador"
                 ><span>02</span> Lo que queda en tu navegador</a
               >
-              <a href="#cuenta"><span>03</span> Tu cuenta, si creás una</a>
+              <a href="#cuenta"><span>03</span> Las cuentas</a>
               <a href="#cv"><span>04</span> El CV</a>
-              <a href="#que-sale"><span>05</span> Lo único que sale</a>
+              <a href="#que-sale"><span>05</span> Lo que sale del navegador</a>
               <a href="#registros"><span>06</span> Registros del servidor</a>
               <a href="#cookies"><span>07</span> Cookies</a>
               <a href="#terceros"><span>08</span> Terceros</a>
@@ -127,25 +127,30 @@
           <div class="legal-lead">
             <p>
               <strong>Buscar trabajo no pide cuenta.</strong> Tu perfil, tus
-              guardadas y tus postulaciones viven en tu navegador y no tienen
-              copia en ningún servidor. Solo si creás una cuenta para publicar
-              se guarda lo mínimo del punto 3.
+              guardadas y tus postulaciones viven en tu navegador. Lo único que
+              sale de ahí son los envíos opcionales del punto 5, cada uno con su
+              interruptor, y un <strong>modo ZDR</strong> los apaga todos de una
+              vez.
+            </p>
+            <p>
+              <strong
+                >Hay dos formas de llevar tus datos a otro dispositivo, y las
+                dos guardan algo en el servidor</strong
+              >: la cuenta (cifrado por el servidor) y el vínculo por QR
+              (cifrado en tu navegador). Ninguna viene prendida. Se explican en
+              los puntos 3 y 5.
             </p>
             <p>
               <strong>El CV se lee en tu máquina.</strong> El archivo no se sube
               a ningún lado ni pasa por ninguna IA.
-            </p>
-            <p>
-              Lo único que sale son <strong>números anónimos de uso</strong>,
-              sin texto libre y sin nada que apunte a vos. Los podés ver enteros
-              y apagarlos desde Perfil.
             </p>
           </div>
 
           <section id="responsable">
             <h2>1. Quién responde por esto</h2>
             <p>
-              JobIt lo opera Faber (<a href="https://wefaber.net">wefaber.net</a
+              JobIt lo opera WeFaber (<a href="https://wefaber.net"
+                >wefaber.net</a
               >) desde <a href="https://jobs.wefaber.net/">jobs.wefaber.net</a>.
               Consultas sobre privacidad:
               <a href="mailto:hola@wefaber.net">hola@wefaber.net</a>. Nos
@@ -158,15 +163,25 @@
             <h2>2. Lo que queda en tu navegador</h2>
             <p>
               El sitio guarda esto en el almacenamiento local de tu navegador,
-              bajo las claves
-              <code>jobit.prefs.v1</code>, <code>jobit.sections.v1</code> y
-              <code>jobit.followup.v1</code>. Nada de esta lista sale de tu
-              dispositivo:
+              en tres claves: <code>jobit.prefs.v1</code> (casi todo),
+              <code>jobit.followup.v1</code> (notas y entrevistas) y
+              <code>jobit.selftest.v1</code> (el test de autoconocimiento). Si
+              vinculás un dispositivo con QR se suma <code>jobit.link.v1</code>,
+              la clave de ese vínculo (punto 5). Salvo lo que prendas en el
+              punto 5, nada de esta lista sale de tu dispositivo:
             </p>
             <ul>
               <li>
-                <strong>Tu perfil:</strong> nivel educativo, títulos, cursos y
-                años de experiencia.
+                <strong>Tu perfil:</strong> nivel educativo, títulos, cursos,
+                años de experiencia y habilidades.
+              </li>
+              <li>
+                <strong>Tu CV</strong> (Configuración, Perfil, CV): el nombre
+                con el que firmás, la foto, departamento y ciudad o barrio,
+                idiomas, el puesto que buscás, tus links, tus referencias
+                (nombre, relación y contacto de cada persona) y, si lo marcás,
+                la discapacidad y lo que quieras aclarar. Es lo más personal de
+                la app: no entra en las estadísticas ni en la sincronización.
               </li>
               <li>
                 <strong>Tus preferencias:</strong> modalidad, jornada, nivel,
@@ -183,37 +198,58 @@
               <li>
                 <strong>Tus notas y entrevistas:</strong> el texto de cada nota
                 y, de cada entrevista, la fecha, la hora, el lugar o enlace y
-                con quién es. No viajan con la cuenta ni se sincronizan. El
-                archivo de calendario (.ics) se arma en tu navegador y se baja a
-                tu dispositivo.
+                con quién es. No viajan con la cuenta ni con el vínculo por QR.
+                El archivo de calendario (.ics) se arma en tu navegador y se
+                baja a tu dispositivo.
               </li>
               <li>
-                <strong>Las fuentes propias</strong> que hayas agregado, con su
-                nombre y su URL.
+                <strong>Las respuestas del test de autoconocimiento</strong> y
+                su resultado, para poder pausarlo y seguir otro día. No tienen
+                ningún camino hacia el servidor.
               </li>
               <li>
-                <strong>Ajustes de la interfaz:</strong> el tema, qué secciones
-                dejaste abiertas, si ya viste la intro y la fecha del último
-                envío de estadísticas.
+                <strong>Tus fuentes propias</strong> (nombre y URL) y, si usás
+                una fuente por API, <strong>su clave</strong>. La clave de una
+                fuente por API no entra en ninguna sincronización.
+              </li>
+              <li>
+                <strong>Ajustes de la interfaz y de privacidad:</strong> el
+                tema, el idioma, la escala y la accesibilidad, qué interruptores
+                de privacidad prendiste y si el modo ZDR está prendido, si ya
+                viste la bienvenida, hasta qué versión de las novedades llegaste
+                y la fecha del último envío de estadísticas.
               </li>
             </ul>
             <p>
-              Esto se borra entero desde
+              Todo esto se borra desde
               <strong
-                >Perfil, Borrar datos, "Borrar todos mis datos de este
+                >Configuración, Perfil, "Borrar todos mis datos de este
                 navegador"</strong
-              >, o limpiando los datos del sitio desde tu navegador. Como no hay
-              copia en ningún servidor, borrarlo es definitivo.
+              >, o limpiando los datos del sitio desde tu navegador. Eso borra
+              <strong>lo de este navegador</strong>: si prendiste el sync de la
+              cuenta, lo que ya estaba guardado allá se borra desde la cuenta; y
+              si vinculaste dispositivos, lo de los otros dispositivos sigue ahí
+              hasta que los desvincules (puntos 3 y 5).
+            </p>
+            <p>
+              Podés bajar una copia de tus datos en
+              <strong>"Descargar mis datos (JSON)"</strong>: el archivo se arma
+              en tu navegador y no pasa por ningún servidor.
             </p>
           </section>
 
           <section id="cuenta">
-            <h2>3. Tu cuenta, si creás una</h2>
+            <h2>3. Las cuentas</h2>
             <p>
-              Para publicar un servicio vas a necesitar una cuenta. Es lo único
-              del sitio que se guarda en el servidor, y se guarda lo mínimo para
-              que puedas volver a entrar y editar lo tuyo:
+              No hace falta cuenta para buscar. Hay dos clases de cuenta,
+              separadas entre sí (cada una con su cookie y sus tablas): la de
+              una <strong>persona</strong>, para publicar servicios, y la de una
+              <strong>empresa</strong>, para publicar ofertas. Es lo único del
+              sitio que se guarda en el servidor, salvo el vínculo por QR (punto
+              5) y los números anónimos del mismo punto.
             </p>
+
+            <h3>Cuenta de persona</h3>
             <ul>
               <li>
                 Tu <strong>handle</strong> y tu <strong>nombre visible</strong>.
@@ -223,52 +259,125 @@
                 contraseña en claro no se guarda en ningún lado.
               </li>
               <li>
-                <strong>Un email, si lo cargás.</strong> Es opcional y solo
-                sirve para recuperar la cuenta; va
-                <strong>cifrado en reposo</strong>. Quien no lo carga se lleva
-                códigos de respaldo y se queda sin recuperación por correo, y
-                eso se avisa en el alta.
+                <strong>Un email, si lo cargás.</strong> Es opcional y va
+                <strong>cifrado en reposo</strong>. Hoy no lo usamos para
+                escribirte ni para recuperar la cuenta: la recuperación es con
+                los códigos de respaldo, que se muestran una sola vez y quedan
+                hasheados. Podés quitarlo cuando quieras.
               </li>
               <li>
                 <strong>El secreto del segundo paso, si lo activás.</strong>
-                También va cifrado. Los códigos de respaldo se guardan hasheados
-                y se muestran una sola vez.
+                También va cifrado.
+              </li>
+              <li>
+                <strong>La sesión abierta:</strong> el sha256 del token (nunca
+                el token), cuándo se abrió, cuándo se usó por última vez (se
+                actualiza como mucho una vez por día) y cuándo vence. Dura 30
+                días y se renueva con el uso; se borra del servidor al salir de
+                la cuenta o al vencer, no solo de tu navegador.
+              </li>
+              <li>
+                <strong>Lo que publicás:</strong> cada servicio (título,
+                descripción, rubro, ubicación, precios, horarios y habilidades)
+                se ve públicamente recién cuando se aprueba. Antes pasa por un
+                filtro que corre en nuestro servidor y por la revisión de una
+                persona; de un texto rechazado queda su hash y una firma que no
+                se puede volver texto, para reconocerlo si vuelve.
+              </li>
+              <li>
+                <strong>Reseñas:</strong> la nota, el comentario, el autor y el
+                día. Una denuncia (de un servicio o de una reseña) guarda el
+                motivo y el día, <strong>no quién denunció</strong>.
               </li>
               <li>
                 <strong
-                  >Lo que elegiste sincronizar, si prendés el sync.</strong
+                  >Lo que elegiste sincronizar, si prendés el sync de la
+                  cuenta.</strong
                 >
                 Viene apagado. Al activarlo, tu perfil, tus preferencias, tus
-                guardadas, tus postulaciones y tus fuentes propias se guardan en
-                un solo bloque <strong>cifrado en reposo</strong> para que los
-                tengas en cualquier navegador donde entres. El servidor no lo
-                lee, no lo usa y no lo cruza con nada; apagarlo lo borra.
+                guardadas, tus descartadas, tus postulaciones, tus fuentes
+                propias y las empresas donde trabajaste se guardan en un solo
+                bloque <strong>cifrado en reposo</strong> para que los tengas en
+                cualquier navegador donde entres. El servidor no interpreta ese
+                bloque ni lo cruza con nada, pero lo cifra con su propia clave:
+                quien administra el servidor podría descifrarlo. Si una fuente
+                propia tiene una clave dentro de su URL, esa clave viaja con el
+                bloque. Apagarlo lo borra. No lleva el CV, la foto, las notas ni
+                las entrevistas.
               </li>
             </ul>
             <p>
-              <strong>No se guarda</strong> tu dirección IP, tu user agent, la
-              hora de tus acciones ni un historial de inicios de sesión. De la
-              sesión abierta solo queda el sha256 del token, así que una copia
-              de la base no alcanza para hacerse pasar por vos.
+              <strong>De tu cuenta no se guarda</strong> tu dirección IP, tu
+              user agent ni un historial de inicios de sesión. Una copia de la
+              base no alcanza para hacerse pasar por vos: de las sesiones solo
+              queda el sha256 del token.
             </p>
             <p>
-              <strong>La sesión dura 30 días</strong> desde que entrás y se
-              cierra antes si salís de la cuenta: ahí se borra del servidor, no
-              solo de tu navegador.
-            </p>
-            <p>
-              <strong>Borrar la cuenta la borra de verdad:</strong> tu usuario,
-              tus sesiones, tus códigos y todo lo que hayas publicado. No hay
-              baja lógica ni copia de respaldo. Las reseñas que dejaste en
-              servicios de otras personas
+              <strong>"Borrar mi cuenta"</strong> (pide tu contraseña) borra en
+              el acto, de la base en uso: tu usuario, tus sesiones, tus códigos,
+              lo sincronizado y todo lo que hayas publicado. Las reseñas que
+              dejaste en servicios de otras personas
               <strong>pierden el autor y la nota se queda</strong>: la nota es
               de quien la recibió, no tuya, así que se conserva sin tu nombre.
+              Las copias de respaldo de la base, si las hay, no se editan una
+              por una (punto 11).
             </p>
             <p>
               Tener sesión no cambia lo del punto 5:
               <strong>los eventos de uso siguen sin identificador</strong>, no
               llevan tu usuario ni tu sesión, aunque estés con la cuenta
               abierta.
+            </p>
+
+            <h3>Cuenta de empresa</h3>
+            <p>
+              El alta es autogestionada y queda pendiente hasta que la apruebe
+              una persona de WeFaber. Se guarda:
+            </p>
+            <ul>
+              <li>
+                <strong>Los datos de la empresa:</strong> nombre, un nombre
+                corto para la URL, correo, sitio web, teléfono (con su país),
+                logo, banner y redes.
+              </li>
+              <li>
+                <strong>Sus correos</strong> de facturación, contacto, soporte y
+                recuperación, cada uno con su verificación (el token de
+                verificación queda hasheado). Para recuperar el acceso hace
+                falta uno de recuperación verificado.
+              </li>
+              <li>
+                <strong>Quiénes de JobIt forman parte</strong> de la empresa
+                (cuentas de persona designadas por la empresa). Es solo una
+                designación: no les da acceso al panel.
+              </li>
+              <li>
+                <strong>El acceso:</strong> el hash argon2id de la contraseña y
+                el secreto del segundo paso, que es obligatorio y va cifrado;
+                los códigos de respaldo quedan hasheados. Las sesiones guardan
+                el sha256 del token y duran 30 días con renovación.
+              </li>
+              <li>
+                <strong>Las ofertas que carga</strong>, con su texto, requisitos
+                y sueldo, que son públicos cuando se publican.
+              </li>
+            </ul>
+            <p>
+              Teléfono, correo de contacto, sitio web (solo con el dominio
+              verificado) y miembros se muestran en la página pública de la
+              empresa, y cada uno tiene su interruptor para ocultarlo. La
+              empresa recibe por correo, a sus direcciones verificadas, avisos
+              sobre cómo rinden sus ofertas; vienen prendidos y se apagan desde
+              el panel. Esos avisos salen de contadores agregados, nunca de
+              quién miró (punto 5).
+            </p>
+            <p>
+              Desde el panel, una empresa puede <strong>desactivar</strong> su
+              cuenta (reversible, por el correo de recuperación). Hoy no hay un
+              botón para borrarla: se pide por correo a
+              <a href="mailto:hola@wefaber.net">hola@wefaber.net</a> y la borra
+              una persona de WeFaber, junto con sus ofertas, contadores,
+              correos, miembros y sesiones.
             </p>
           </section>
 
@@ -282,32 +391,51 @@
               ni a ningún modelo de inteligencia artificial.
             </p>
             <p>
-              De esa lectura solo queda lo que coincide con los catálogos que
-              usa la app: títulos, cursos, rubros y departamento. El resto del
-              texto, que es donde están tu nombre, tu teléfono y tu historia
-              laboral, se descarta y nunca se guarda. Lo que la lectura propone
-              lo confirmás vos antes de que entre al perfil.
+              De esa lectura solo se propone lo que coincide con los catálogos
+              de la app —títulos, cursos, nivel educativo, años de experiencia,
+              rubros y departamento— más los idiomas con su nivel y los links
+              que el CV trae escritos. El resto del texto, que es donde están tu
+              nombre, tu teléfono y tu historia laboral, se descarta y nunca se
+              guarda. Cada grupo lo confirmás o lo corregís vos antes de que
+              entre al perfil.
             </p>
           </section>
 
           <section id="que-sale">
             <h2>5. Lo que sale del navegador</h2>
             <p>
-              Si creaste una cuenta y <strong>prendiste el sync</strong> (punto
-              3), lo que elegiste llevar —tu perfil, tus preferencias, tus
-              guardadas, tus postulaciones y tus fuentes propias— viaja a tu
-              cuenta <strong>cifrado en reposo</strong>. Es opt-in, va atado a
-              tu identidad y se apaga borrándolo desde la cuenta.
-            </p>
-            <p>
-              Aparte de eso, hay un interruptor en Perfil,
-              <strong>"Compartir estadísticas anónimas de uso"</strong>, que
-              viene prendido y se apaga en un click. Mientras esté prendido
-              salen dos cosas, las dos sin identificador, sin sesión y sin que
-              se guarde tu IP ni tu user agent junto a ellas:
+              Cada envío opcional tiene su interruptor en
+              <strong>Configuración, Privacidad</strong>, con lo que se manda y
+              lo que perdés al apagarlo. Una pantalla ahí mismo (<strong
+                >"Ver exactamente qué se envía"</strong
+              >) muestra el JSON de las estadísticas, incluida la cola de
+              eventos que todavía no salió. Los interruptores de estadísticas,
+              fuentes propias, ranking por perfil y lectura de sitios vienen
+              prendidos; el de sync de la cuenta y los vínculos por QR dependen
+              de que los actives vos. Todos se pueden apagar.
             </p>
 
-            <h3>Un resumen, una vez por día</h3>
+            <h3>Modo ZDR</h3>
+            <p>
+              El <strong>modo ZDR</strong> (se ofrece en la bienvenida y se
+              prende en Privacidad) apaga y bloquea todos esos interruptores
+              mientras esté prendido. No pisa lo que habías elegido: al apagarlo
+              vuelve exactamente tu elección anterior. Siguen funcionando
+              buscar, filtrar, guardar, descartar, postularte, el perfil, el CV
+              y el test: lo que deja de viajar es lo opcional. Las acciones que
+              pedís con un clic —entrar a una cuenta, publicar un servicio,
+              reseñar, denunciar— no son opcionales en este sentido: sin ese
+              pedido no hay producto, y llevan solo lo que acabás de escribir.
+            </p>
+
+            <h3>Estadísticas anónimas</h3>
+            <p>
+              Con el interruptor <strong>"Estadísticas anónimas de uso"</strong>
+              prendido salen dos cosas, las dos sin identificador, sin sesión y
+              sin que se guarde tu IP ni tu user agent junto a ellas:
+            </p>
+
+            <h3>Estadísticas: un resumen, una vez por día</h3>
             <ul>
               <li>Tu nivel educativo y si tenés algún título.</li>
               <li>
@@ -320,7 +448,11 @@
               <li>De qué fuentes son las ofertas que mirás.</li>
             </ul>
 
-            <h3>Eventos de uso, en lote, cuando dejás la pestaña</h3>
+            <h3>Estadísticas: eventos de uso, en lote</h3>
+            <p>
+              Se juntan en el navegador y salen todos juntos al dejar la
+              pestaña, o al juntarse veinte:
+            </p>
             <ul>
               <li>
                 <strong>Búsquedas:</strong> qué puesto se buscó, en qué rubro,
@@ -343,6 +475,11 @@
                 abrió y por qué canal se lo contactó. Se recortan igual contra
                 un vocabulario del servidor y no llevan usuario ni sesión.
               </li>
+              <li>
+                <strong>Terminar el test de autoconocimiento:</strong> un aviso
+                de "test terminado" y, si se pudo medir, cuántos minutos llevó
+                (de 1 a 60). Nunca las respuestas ni el resultado.
+              </li>
             </ul>
 
             <p>
@@ -355,13 +492,17 @@
 
             <div class="legal-note">
               <p>
-                <strong>Lo que escribís en el buscador no sale.</strong> Sale el
-                puesto que ese texto nombra, tomado del mismo catálogo con el
-                que se clasifican los avisos, o "otro" cuando no nombra ninguno.
-                El servidor vuelve a recortar lo que recibe contra ese mismo
-                vocabulario antes de escribirlo, así que el archivo no puede
-                terminar guardando texto libre por más que alguien se lo mande a
-                mano.
+                <strong
+                  >Lo que escribís en el buscador no sale como
+                  estadística.</strong
+                >
+                Sale el puesto que ese texto nombra, tomado del mismo catálogo
+                con el que se clasifican los avisos, o "otro" cuando no nombra
+                ninguno. El servidor vuelve a recortar lo que recibe contra ese
+                mismo vocabulario antes de escribirlo, así que el archivo no
+                puede terminar guardando texto libre por más que alguien se lo
+                mande a mano. El texto sí viaja al servidor para poder buscar
+                (ver "Lo que escribís en el buscador", más abajo).
               </p>
             </div>
 
@@ -370,14 +511,135 @@
               sesión ni orden entre ellas: dos eventos del mismo navegador son
               indistinguibles de dos de navegadores distintos. Sirve para saber
               qué se busca, qué búsquedas no encuentran nada y qué le falta al
-              catálogo, no para seguir a nadie.
+              catálogo, no para seguir a nadie. Si apagás el interruptor, deja
+              de salir todo, y lo que se había juntado antes se descarta en vez
+              de mandarse de despedida.
             </p>
+
+            <h3>Ordenar la lista con tu perfil</h3>
             <p>
-              El panel de perfil te muestra el
-              <strong>JSON exacto que se envía</strong>, incluida la cola de
-              eventos que todavía no salió. Si apagás el interruptor, deja de
-              salir todo, y lo que se había juntado antes se descarta en vez de
-              mandarse de despedida.
+              Con <strong>"Ordenar la lista con tu perfil"</strong> prendido,
+              cuando pedís la lista ordenada por encaje
+              (<code>sort=match</code>) la consulta lleva tus preferencias
+              —rubros, departamentos, modalidad, nivel y jornada, en el orden
+              que les diste—, el sueldo que buscás, si buscás sin experiencia,
+              tu nivel educativo y tus años de experiencia. Va en la dirección
+              de la petición, sin cuenta y sin identificador; el servidor
+              calcula el orden y no guarda esos valores, y el registro de acceso
+              no guarda la query (punto 6). Si lo apagás, la lista se ordena por
+              fecha. No viajan el CV, la foto, las habilidades, los links ni la
+              discapacidad.
+            </p>
+
+            <h3>Lo que escribís en el buscador</h3>
+            <p>
+              Para buscar, el texto que escribís y los filtros que elegís viajan
+              al servidor en la dirección de la petición. No se guardan: el
+              registro de acceso no incluye la query y no hay un historial de
+              búsquedas. Para la búsqueda por significado, el servidor convierte
+              tu texto en un vector con un modelo que corre en nuestro propio
+              servidor, y ese vector se recuerda una hora, indexado por un hash
+              del texto, sin nada que lo ligue a quien lo pidió. No hay
+              interruptor para esto porque es la búsqueda misma. Lo mismo vale
+              para "Ver ofertas con esto", en tu CV: arma una búsqueda con el
+              puesto que cargaste y la manda como cualquier otra.
+            </p>
+
+            <h3>Sincronizar con tu cuenta</h3>
+            <p>
+              Con una cuenta y su sync prendido, el navegador lee y escribe en
+              tu cuenta el bloque cifrado del punto 3, al cambiar algo y con una
+              pausa. Con el interruptor de Privacidad apagado, o con el modo
+              ZDR, este navegador no lee ni escribe en la cuenta.
+            </p>
+
+            <h3>Sincronizar dispositivos con QR</h3>
+            <p>
+              Sirve para llevar lo guardado de un dispositivo a otro
+              <strong>sin cuenta y sin correo</strong>. La clave se genera en tu
+              navegador y no sale de tus dispositivos: el servidor guarda
+              solamente un bloque <strong>cifrado en tu navegador</strong> que
+              no puede leer, indexado por el sha256 de un token derivado de esa
+              clave. Lleva la misma lista que el sync de cuenta (no lleva el CV,
+              las notas ni las entrevistas).
+            </p>
+            <ul>
+              <li>
+                <strong>El código de emparejamiento</strong> (QR o 8 caracteres)
+                <strong>vence a los 5 minutos y sirve una sola vez</strong>: el
+                servidor borra la fila al usarse o al vencer, y no queda
+                historial de códigos. El código va en el fragmento de la
+                dirección, que el navegador no manda al servidor.
+              </li>
+              <li>
+                <strong>El servidor sabe</strong> que existe un vínculo, el día
+                de su último uso y cuánto pesa el bloque; no guarda IP, user
+                agent ni cuenta (la dirección solo se usa en memoria para
+                limitar abusos). Un vínculo que nadie usa en 90 días se borra;
+                la limpieza corre cuando se crea otro vínculo.
+              </li>
+              <li>
+                <strong>Quien vea el QR o el código</strong> mientras está
+                vigente y llegue primero puede reclamar el vínculo. Por eso dura
+                poco y se usa una vez.
+              </li>
+              <li>
+                <strong
+                  >Si perdés todos los dispositivos vinculados, no hay forma de
+                  recuperar esos datos</strong
+                >: la clave solo vive en ellos.
+              </li>
+              <li>
+                <strong>Desvincular</strong> (Configuración, Dispositivos) borra
+                siempre la clave de este navegador y, si el sync está permitido,
+                también el bloque del servidor. Desvincular desde un dispositivo
+                no desvincula a los demás.
+              </li>
+            </ul>
+
+            <h3>Tus fuentes propias y las fuentes por API</h3>
+            <ul>
+              <li>
+                <strong>Fuentes propias (una URL de feed):</strong> las pide tu
+                navegador directo al sitio de destino, que ve tu dirección IP y
+                tu user agent. No pasan por nuestro servidor. Se piden al abrir
+                el tablero mientras el interruptor "Leer tus fuentes propias"
+                esté prendido.
+              </li>
+              <li>
+                <strong>Fuentes por API (hoy, treg.to):</strong> pegás tu propia
+                clave y prendés la fuente en Configuración, Fuentes. Tu
+                navegador le manda la clave y una consulta fija (ofertas de
+                Uruguay) a un reenvío de JobIt, que la pasa a treg.to con un
+                tope de costo que fija el servidor. El reenvío
+                <strong>no guarda ni registra la clave ni la respuesta</strong>
+                y solo acepta esa búsqueda; treg.to es un tercero con sus
+                propias condiciones y puede cobrarte por llamada. La clave vive
+                solo en tu navegador. Sin clave, o con la fuente apagada, no
+                sale ninguna consulta.
+              </li>
+            </ul>
+
+            <h3>Leer los sitios que enlazás</h3>
+            <p>
+              Es opcional, por link, y nunca se hace sola: hace falta marcar el
+              link y tocar "Leer ahora". Para tu GitHub, tu navegador le pide
+              datos públicos a <code>api.github.com</code> directo, y GitHub ve
+              tu IP y tu user agent. Para una web o portfolio, tu navegador le
+              manda la URL a JobIt, que lee la página desde el servidor (el
+              sitio ve la IP del servidor, no la tuya) y te devuelve campos
+              sueltos para que decidas uno por uno qué aceptar. El servidor
+              <strong>no guarda ni registra</strong> la URL, la página ni lo
+              extraído. LinkedIn y otras redes no se leen. Si apagás el
+              interruptor correspondiente, o prendés el modo ZDR, no se lee
+              nada.
+            </p>
+
+            <p>
+              Fuera de lo que figura en este punto, <strong>no se manda</strong>
+              el CV (con su foto, sus links, sus referencias y la discapacidad),
+              ni las habilidades, ni el texto de las notas y entrevistas, ni las
+              respuestas del test.
             </p>
           </section>
 
@@ -394,17 +656,24 @@
               <strong>No se guarda el user agent.</strong>
             </p>
             <p>
-              Eso incluye lo que escribís en el buscador: ese texto viaja en la
-              query, y la query no se registra, así que
-              <strong>no queda</strong> junto a ninguna IP. El registro sirve
-              para diagnosticar fallas y frenar abusos, se rota y se borra solo
-              a las pocas semanas, y no se cruza con lo del punto 5 ni con tu
-              cuenta.
+              Eso incluye lo que escribís en el buscador y lo que va en la
+              consulta del ranking: viaja en la query, y la query no se
+              registra, así que <strong>no queda</strong> junto a ninguna IP. El
+              registro sirve para diagnosticar fallas y frenar abusos, se rota
+              semanalmente y se conserva hasta cuatro semanas, y no se cruza con
+              lo del punto 5 ni con tu cuenta.
             </p>
             <p>
               La API también lleva una cuenta de peticiones por dirección IP
               para limitar abusos. Vive en memoria, nunca se escribe a disco y
               se descarta cuando la ventana se cierra.
+            </p>
+            <p>
+              Delante de nuestro servidor está
+              <strong>Cloudflare</strong> (punto 8), que recibe las conexiones
+              antes que nosotros y aplica su propia política. Nuestro registro
+              anota la dirección de la conexión que llega al servidor, truncada
+              como se dijo.
             </p>
           </section>
 
@@ -412,17 +681,41 @@
             <h2>7. Cookies</h2>
             <p>
               La app pública <strong>no usa cookies para rastrear</strong>. No
-              hay analítica de terceros, ni píxeles, ni scripts, ni fuentes
-              tipográficas cargadas desde afuera. Por eso tampoco vas a ver un
-              cartel pidiéndote que aceptes cookies.
+              hay analítica de terceros ni píxeles. Por eso tampoco vas a ver un
+              cartel pidiéndote que aceptes cookies: buscar y navegar no guarda
+              ninguna cookie nuestra.
             </p>
             <p>
-              Hay dos cookies, las dos de sesión y las dos HttpOnly: la del
-              panel de administración (SameSite=Strict, alcanza solo a
-              <code>/api/admin</code> y vence a las 12 horas) y la de tu cuenta,
-              si entrás (SameSite=Lax, alcanza a <code>/api</code> y vence a los
-              30 días, renovándose con el uso). Ninguna sirve para seguirte por
-              otros sitios.
+              Solo hay cookies cuando entrás a una cuenta, todas
+              <strong>HttpOnly</strong>, y sirven para mantener la sesión (no
+              para seguirte por otros sitios):
+            </p>
+            <ul>
+              <li>
+                <code>jobit_session</code>, la de tu cuenta de persona:
+                SameSite=Lax, alcanza a <code>/api</code> y vence a los 30 días,
+                renovándose con el uso.
+              </li>
+              <li>
+                <code>jobit_company</code>, la de una cuenta de empresa:
+                SameSite=Strict, alcanza a <code>/api/empresas</code> y vence a
+                los 30 días, renovándose con el uso.
+              </li>
+              <li>
+                <code>jobit_admin</code>, la del panel de administración:
+                SameSite=Strict, alcanza a <code>/api/admin</code> y vence a las
+                12 horas.
+              </li>
+              <li>
+                <code>jobit_2fa</code> y <code>jobit_company_2fa</code>, un
+                desafío firmado que existe entre la contraseña y el código del
+                segundo paso (5 y 10 minutos, SameSite=Lax).
+              </li>
+            </ul>
+            <p>
+              Las cookies llevan el atributo <code>Secure</code> en producción.
+              Cloudflare puede poner sus propias cookies técnicas al servir el
+              sitio; se rigen por su política.
             </p>
           </section>
 
@@ -430,24 +723,47 @@
             <h2>8. Terceros</h2>
             <ul>
               <li>
+                <strong>Cloudflare</strong> está delante del sitio como proxy:
+                recibe tu conexión, ve tu dirección IP y lo que pedís, y la
+                reenvía a nuestro servidor. Puede procesar datos fuera de
+                Uruguay.
+              </li>
+              <li>
+                <strong>El correo</strong> (verificación, recuperación y avisos
+                a empresas, y avisos internos a quien administra) sale por
+                Resend. Resend recibe la dirección de destino y el contenido del
+                mensaje. A las cuentas de persona hoy no se les escribe.
+              </li>
+              <li>
                 <strong>Cuando salís a una oferta</strong> (BuscoJobs, Uruguay
-                Concursa, la web de la empresa) entrás a un sitio ajeno, con su
-                propia política de privacidad. El navegador se va sin decir de
-                dónde viene, porque el sitio manda
+                Concursa, Empleo.com.uy, la web de la empresa) entrás a un sitio
+                ajeno, con su propia política de privacidad. El navegador se va
+                sin decir de dónde viene, porque el sitio manda
                 <code>Referrer-Policy: no-referrer</code>.
               </li>
               <li>
-                <strong>Las fuentes propias que agregues</strong> las pide tu
-                navegador directo al sitio de destino, que va a ver tu dirección
-                IP. Nosotros no intermediamos ese pedido.
+                <strong>El mapa de una oferta</strong> se carga solo cuando
+                tocás "Ver en el mapa": ahí tu navegador le pide los mosaicos
+                del mapa a CARTO (con datos de OpenStreetMap), que ve tu
+                dirección IP y la zona que mirás. Los enlaces a Google Maps o a
+                Uber de la ficha abren la app de esos terceros recién cuando los
+                tocás.
+              </li>
+              <li>
+                <strong
+                  >Tus fuentes propias, las fuentes por API y los sitios que
+                  enlazás</strong
+                >
+                se piden como se explicó en el punto 5.
               </li>
               <li>
                 <strong>Dónde queda cada oferta:</strong> para ubicar el local
-                en el mapa, el servidor le pregunta a Google Maps (Places) por
-                el nombre de la empresa o la dirección que el aviso publica, más
-                el departamento. Son datos del aviso, no tuyos: esa consulta
-                sale del servidor, nunca de tu navegador, y no lleva nada de
-                quien busca.
+                en el mapa, el proceso que reúne las ofertas le pregunta a
+                Google Maps (Places) o, como respaldo, a Serper (un buscador por
+                API) por el nombre de la empresa o la dirección que el aviso
+                publica, más el departamento. Son datos del aviso, no tuyos: esa
+                consulta sale de nuestros procesos, nunca de tu navegador, y no
+                lleva nada de quien busca.
               </li>
               <li>
                 <strong>Compartir una oferta</strong> usa el menú de tu sistema
@@ -455,10 +771,22 @@
                 quién la compartiste.
               </li>
               <li>
-                <strong>Dónde corre todo:</strong> en un único servidor bajo
-                nuestro control. No hay proveedores procesando datos por
-                nosotros, ni analítica, ni servicios en la nube involucrados en
-                las estadísticas.
+                <strong>Apoyar a JobIt</strong> es un enlace a una página ajena.
+                No hay formulario ni registro de quién apoyó ni de quién tocó el
+                enlace.
+              </li>
+              <li>
+                <strong>Un agente por MCP</strong> (Claude, Cursor, VS Code) que
+                conectes vos a la búsqueda de JobIt hace las mismas lecturas
+                públicas que el sitio, sin cuenta; lo que ese agente y su
+                proveedor hagan con lo que reciben se rige por sus condiciones.
+              </li>
+              <li>
+                <strong>Dónde corre lo demás:</strong> la API, la base de datos,
+                la búsqueda por significado y el filtro de moderación corren en
+                un servidor bajo nuestro control. No mandamos a ningún servicio
+                de terceros lo que escribís ni lo que publicás para que lo
+                procese.
               </li>
             </ul>
           </section>
@@ -469,10 +797,11 @@
               JobIt está pensado para quien busca su primer empleo, así que lo
               usan personas jóvenes.
               <strong>Buscar trabajo no pide ningún dato personal:</strong> ni
-              nombre, ni documento, ni teléfono, ni correo. Crear una cuenta
-              para publicar pide un handle, un nombre visible y una contraseña,
-              y el email es opcional. Nada de lo que sale del navegador permite
-              saber quién es ni qué edad tiene quien está buscando.
+              nombre, ni documento, ni teléfono, ni correo, ni edad. Crear una
+              cuenta de persona pide un handle, un nombre visible y una
+              contraseña, y el email es opcional. Sin cuenta, nada de lo que
+              sale del navegador permite saber quién es ni qué edad tiene quien
+              está buscando.
             </p>
           </section>
 
@@ -486,18 +815,21 @@
             <ul>
               <li>
                 <strong>Acceso:</strong> lo que vive en tu navegador lo ves en
-                el panel de perfil, incluido el JSON exacto de lo que se
-                comparte. Lo de tu cuenta lo ves desde la misma cuenta.
+                Configuración, y lo bajás entero con "Descargar mis datos
+                (JSON)". El JSON exacto de las estadísticas lo ves en
+                Privacidad. Lo de tu cuenta lo ves desde la misma cuenta.
               </li>
               <li>
-                <strong>Rectificación:</strong> editás el perfil y las
-                preferencias cuando quieras, desde la misma pantalla.
+                <strong>Rectificación:</strong> editás el perfil, las
+                preferencias y lo que publicaste cuando quieras, desde la misma
+                pantalla.
               </li>
               <li>
                 <strong>Supresión:</strong> el botón "Borrar todos mis datos de
-                este navegador" borra lo local de una. Y desde tu cuenta,
-                <strong>"Borrar mi cuenta"</strong> la elimina del servidor por
-                completo, en el acto.
+                este navegador" borra lo local de una. Desde tu cuenta,
+                <strong>"Borrar mi cuenta"</strong> la elimina del servidor en
+                el acto. Desvincular un dispositivo borra su bloque cifrado. Y
+                apagar el sync de la cuenta borra lo sincronizado.
               </li>
             </ul>
             <p>
@@ -506,10 +838,11 @@
                 >ni siquiera nosotros podemos saber cuáles son tuyas</strong
               >
               para mostrártelas o borrarlas. Lo que sí podés hacer es dejar de
-              generarlas apagando el interruptor.
+              generarlas apagando el interruptor, o con el modo ZDR.
             </p>
             <p>
-              Si querés consultar algo, escribinos a
+              Si querés consultar algo, o pedir lo que no tiene botón (por
+              ejemplo, borrar una cuenta de empresa), escribinos a
               <a href="mailto:hola@wefaber.net">hola@wefaber.net</a>. Y si
               considerás que tus derechos no fueron respetados, podés reclamar
               ante la
@@ -527,18 +860,38 @@
                 <strong>Lo de tu navegador:</strong> hasta que vos lo borres.
               </li>
               <li>
-                <strong>Lo de tu cuenta:</strong> hasta que borres la cuenta.
-                Ahí se va todo, sin copia de respaldo.
+                <strong>Lo de tu cuenta:</strong> hasta que borres la cuenta, y
+                lo sincronizado hasta que apagues el sync. Las sesiones, hasta
+                30 días sin uso o hasta que salgas.
               </li>
               <li>
-                <strong>Las filas anónimas de uso:</strong> se conservan
-                mientras sirvan para entender qué se busca y mejorar el
-                catálogo. Al no tener identificador, no son datos de una
-                persona.
+                <strong>Un vínculo de dispositivos:</strong> hasta que lo
+                desvincules o pasen 90 días sin uso; el código de
+                emparejamiento, 5 minutos.
               </li>
               <li>
-                <strong>Los registros del servidor:</strong> se rotan y se
-                borran a las pocas semanas.
+                <strong>Una cuenta de empresa:</strong> hasta que se borre a su
+                pedido. Sus contadores se van con la oferta.
+              </li>
+              <li>
+                <strong>Las filas anónimas de uso:</strong> hoy no tienen un
+                plazo de borrado automático; se conservan mientras sirvan para
+                entender qué se busca y mejorar el catálogo. Al no tener
+                identificador, no son datos de una persona.
+              </li>
+              <li>
+                <strong>Los registros del servidor:</strong> se rotan cada
+                semana y se conservan hasta cuatro semanas.
+              </li>
+              <li>
+                <strong>Copias de respaldo de la base:</strong> si existen, se
+                conservan por su propio ciclo y no se editan una por una; una
+                cuenta borrada puede seguir en una copia anterior hasta que esa
+                copia se reemplace.
+              </li>
+              <li>
+                <strong>El vector de una consulta de búsqueda:</strong> una
+                hora.
               </li>
             </ul>
           </section>
@@ -547,12 +900,13 @@
             <h2>12. Seguridad</h2>
             <p>
               El sitio se sirve solo por HTTPS, con HSTS y una política de
-              contenidos que impide cargar scripts de afuera. Ni el panel ni las
-              cuentas guardan contraseñas en texto plano: las dos guardan un
-              hash argon2id y, de cada sesión abierta, solo el sha256 del token,
-              así que una copia de la base no alcanza para hacerse pasar por
-              nadie. El email y el secreto del segundo paso van cifrados en
-              reposo.
+              contenidos (CSP) que acota lo que el navegador puede cargar. Ni el
+              panel ni las cuentas guardan contraseñas en texto plano: todas
+              guardan un hash argon2id y, de cada sesión abierta, solo el sha256
+              del token, así que una copia de la base no alcanza para hacerse
+              pasar por nadie. El email, el secreto del segundo paso y el bloque
+              del sync de cuenta van cifrados en reposo. El segundo paso es
+              obligatorio para las cuentas de empresa.
             </p>
           </section>
 
@@ -569,6 +923,12 @@
                 postulaciones se leen y escriben en el navegador:
                 <code>web/src/lib/profile.ts</code> y
                 <code>web/src/hooks/useFollowUp.ts</code>.
+              </li>
+              <li>
+                <strong>Lo opcional se decide en un solo lugar.</strong>
+                <code>web/src/lib/privacy.ts</code>: cada envío consulta
+                <code>allows()</code> antes de armar el pedido, y el modo ZDR
+                gana sobre todos los interruptores.
               </li>
               <li>
                 <strong>El CV se lee en tu máquina.</strong>
@@ -599,12 +959,31 @@
                   >Lo mínimo de una cuenta, cifrado donde corresponde.</strong
                 >
                 <code>api/src/users.ts</code> (qué se guarda y el borrado real),
+                <code>api/src/company-accounts.ts</code> (la cuenta de empresa),
                 <code>api/src/password.ts</code> (argon2id) y
                 <code>api/src/crypto.ts</code> (cifrado en reposo).
               </li>
               <li>
-                <strong>El sync es opt-in y el servidor no lo lee.</strong>
+                <strong
+                  >El sync de cuenta es opt-in y el servidor no lo
+                  interpreta.</strong
+                >
                 <code>api/src/sync.ts</code>.
+              </li>
+              <li>
+                <strong
+                  >El vínculo por QR guarda solo un bloque cifrado en el
+                  navegador.</strong
+                >
+                <code>web/src/lib/deviceSync.ts</code> (la clave y el cifrado) y
+                <code>api/src/link.ts</code> (lo que guarda el servidor).
+              </li>
+              <li>
+                <strong>Los reenvíos no guardan nada.</strong>
+                <code>api/src/fuentes.ts</code> (fuentes por API) y
+                <code>api/src/link-reader.ts</code> (sitios enlazados, con
+                defensa contra pedidos hacia la red interna en
+                <code>api/src/ssrf.ts</code>).
               </li>
               <li>
                 <strong>Sin IP legible ni user agent en el registro.</strong>
@@ -613,9 +992,12 @@
                 contador por IP, solo en memoria).
               </li>
               <li>
-                <strong>Nada se manda a terceros para procesarlo.</strong> La
-                moderación y la búsqueda semántica corren en el servidor propio:
-                <code>api/src/moderation.ts</code> y
+                <strong
+                  >Lo que escribís o publicás no se manda a terceros para
+                  procesarlo.</strong
+                >
+                La moderación y la búsqueda semántica corren en el servidor
+                propio: <code>api/src/moderation.ts</code> y
                 <code>api/src/embeddings.ts</code>.
               </li>
             </ul>

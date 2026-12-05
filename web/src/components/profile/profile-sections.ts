@@ -12,6 +12,7 @@ export const PROFILE_SECTIONS = [
   { id: 'fuentes', label: 'settings.profile.sources' },
   { id: 'autoconocimiento', label: 'settings.profile.test' },
   { id: 'cuenta', label: 'settings.profile.account' },
+  { id: 'dispositivos', label: 'settings.profile.devices' },
   { id: 'agentes', label: 'settings.profile.agents' },
   { id: 'privacidad', label: 'settings.profile.privacy' },
 ] as const satisfies readonly { id: string; label: MessageKey }[]
