@@ -49,6 +49,7 @@ export function mount(container: HTMLElement, json: string): void {
     stored.preferences,
     stored.profile,
     stored.resume,
+    stored.display.locale,
   )(job)
 
   createRoot(container).render(

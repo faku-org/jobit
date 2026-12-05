@@ -1,3 +1,5 @@
+import { useT } from '../../hooks/useLocale.ts'
+
 interface ConfirmDeleteProps {
   question: string
   onCancel: () => void
@@ -11,6 +13,8 @@ export function ConfirmDelete({
   onCancel,
   onConfirm,
 }: ConfirmDeleteProps) {
+  const t = useT()
+
   return (
     <div
       className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-red-600/40 bg-red-600/8 px-3 py-2"
@@ -23,14 +27,14 @@ export function ConfirmDelete({
           type="button"
           onClick={onConfirm}
         >
-          Sí, borrar
+          {t('confirm.yes')}
         </button>
         <button
           className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted transition-colors hover:bg-sky/25 hover:text-ink"
           type="button"
           onClick={onCancel}
         >
-          Cancelar
+          {t('confirm.cancel')}
         </button>
       </div>
     </div>

@@ -1,5 +1,6 @@
 import { CircleHelp } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useT } from '../../hooks/useLocale.ts'
 import { SHORTCUTS } from '../../lib/search.ts'
 import { PageHeader } from '../page/PageHeader.tsx'
 
@@ -46,6 +47,8 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
  * con su enlace (`?view=help`), así se puede mandar a alguien.
  */
 export function HelpPage({ onBack }: { onBack: () => void }) {
+  const t = useT()
+
   return (
     <div className="mt-6 max-w-2xl space-y-5">
       <PageHeader
@@ -82,7 +85,7 @@ export function HelpPage({ onBack }: { onBack: () => void }) {
                 {shortcut.syntax}
               </dt>
               <dd className="min-w-0 flex-1 text-right text-xs text-soft">
-                {shortcut.what}
+                {t(shortcut.what)}
               </dd>
             </div>
           ))}
