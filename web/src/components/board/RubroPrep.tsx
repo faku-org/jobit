@@ -1,4 +1,5 @@
 import { ChevronDown, GraduationCap } from 'lucide-react'
+import { useT } from '../../hooks/useLocale.ts'
 import { INTERVIEW_KINDS, usePrep } from '../../hooks/usePrep.ts'
 import { PrepTips } from '../job/PrepTips.tsx'
 
@@ -14,6 +15,7 @@ interface RubroPrepProps {
  * buscador, acá dentro de la app.
  */
 export function RubroPrep({ category, label }: RubroPrepProps) {
+  const t = useT()
   const prep = usePrep(category, category !== '', INTERVIEW_KINDS)
   if (prep.items.length === 0) return null
 
@@ -22,7 +24,7 @@ export function RubroPrep({ category, label }: RubroPrepProps) {
       <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 [&::-webkit-details-marker]:hidden">
         <GraduationCap aria-hidden className="size-4 shrink-0 text-brand" />
         <span className="text-sm font-medium text-ink">
-          Prepará tu entrevista de {label}
+          {t('board.prep.title', { label })}
         </span>
         <ChevronDown
           aria-hidden
@@ -35,7 +37,7 @@ export function RubroPrep({ category, label }: RubroPrepProps) {
           className="mt-4 inline-block text-xs font-medium text-link transition-colors hover:text-ink"
           href={`/entrevista/${encodeURIComponent(category)}`}
         >
-          Ver la guía completa de {label}
+          {t('board.prep.link', { label })}
         </a>
       </div>
     </details>

@@ -1,4 +1,5 @@
 import { ChevronDown, Compass } from 'lucide-react'
+import { useT } from '../../hooks/useLocale.ts'
 import { RESOURCE_KINDS, usePrep } from '../../hooks/usePrep.ts'
 import { ResourceList } from '../resources/ResourceList.tsx'
 
@@ -17,6 +18,7 @@ const RESOURCE_LIMIT = 60
  * recursos no dibuja nada.
  */
 export function RubroResources({ category, label }: RubroResourcesProps) {
+  const t = useT()
   const resources = usePrep(
     category,
     category !== '',
@@ -30,7 +32,7 @@ export function RubroResources({ category, label }: RubroResourcesProps) {
       <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 [&::-webkit-details-marker]:hidden">
         <Compass aria-hidden className="size-4 shrink-0 text-brand" />
         <span className="text-sm font-medium text-ink">
-          Recursos para practicar en {label}
+          {t('board.resources.title', { label })}
         </span>
         <ChevronDown
           aria-hidden
@@ -43,7 +45,7 @@ export function RubroResources({ category, label }: RubroResourcesProps) {
           className="mt-4 inline-block text-xs font-medium text-link transition-colors hover:text-ink"
           href={`/recursos/${encodeURIComponent(category)}`}
         >
-          Ver la página de recursos de {label}
+          {t('board.resources.link', { label })}
         </a>
       </div>
     </details>

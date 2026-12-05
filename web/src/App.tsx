@@ -47,6 +47,7 @@ import { onIdle, usePrefetchViews } from './hooks/usePrefetch.ts'
 import { useStats } from './hooks/useStats.ts'
 import { useSearchTracking, useTracking } from './hooks/useTracking.ts'
 import { useTheme } from './hooks/useTheme.ts'
+import { type Translate, useLocale, useT } from './hooks/useLocale.ts'
 import { isAbortError, jobsQueryKey } from './lib/api.ts'
 import { employerSlug, isWorkedAt } from './lib/employers.ts'
 import { parseSearch, withoutToken } from './lib/search.ts'
@@ -156,13 +157,13 @@ const viewHint = (
   view: View,
   savedTab: SavedTab,
   stateOnly: boolean,
+  t: Translate,
 ): string => {
-  if (view === 'all' && stateOnly)
-    return 'Llamados públicos de Uruguay Concursa, ordenados por el que cierra primero.'
+  if (view === 'all' && stateOnly) return t('board.hint.state')
   if (view !== 'saved') return ''
   return savedTab === 'tracking'
-    ? 'Las que ya mandaste, con el estado de cada una. Tocá una para ver la oferta.'
-    : 'Las que marcaste para pensar. Cuando te postulás pasan solas a Seguimiento.'
+    ? t('board.hint.tracking')
+    : t('board.hint.saved')
 }
 
 /** La ventana del tablero que mira Novedades para recomendar. */
@@ -218,6 +219,8 @@ export default function App() {
     label: string
   } | null>(null)
 
+  const locale = useLocale()
+  const t = useT()
   const prefs = useJobPrefs()
   /** Notas y entrevistas: su propia clave, fuera de lo que viaja por la cuenta. */
   const followUp = useFollowUp()
@@ -462,7 +465,12 @@ export default function App() {
   const kept = reviewing
     ? jobs
     : jobs.filter((job) => !prefs.dismissed.has(job.id))
-  const recommend = recommender(prefs.preferences, prefs.profile, prefs.resume)
+  const recommend = recommender(
+    prefs.preferences,
+    prefs.profile,
+    prefs.resume,
+    locale,
+  )
   const highlights = pickHighlights(
     [
       ...(openJob ? [openJob] : []),
@@ -679,10 +687,10 @@ export default function App() {
           </FadeUp>
         ) : null}
 
-        {viewHint(view, savedTab, isStateView) ? (
+        {viewHint(view, savedTab, isStateView, t) ? (
           <FadeUp delay={0.03}>
             <p className="mt-3 px-1 text-xs leading-relaxed text-muted">
-              {viewHint(view, savedTab, isStateView)}
+              {viewHint(view, savedTab, isStateView, t)}
             </p>
           </FadeUp>
         ) : null}
@@ -937,13 +945,15 @@ export default function App() {
                   initial={{ opacity: 0 }}
                   transition={fadeUpTransition}
                 >
-                  {pluralOffers(total)}
+                  {pluralOffers(total, locale)}
                   {visible.length < total
-                    ? ` · mostrando ${visible.length}`
+                    ? ` · ${t('board.count.showing', { n: visible.length })}`
                     : ''}
-                  {discardedHere > 0 ? ` · ${discardedHere} descartadas` : ''}
-                  {sort === 'match' ? ' · ordenadas para vos' : ''}
-                  {sort === 'closing' ? ' · las que cierran primero' : ''}
+                  {discardedHere > 0
+                    ? ` · ${t('board.count.discarded', { n: discardedHere })}`
+                    : ''}
+                  {sort === 'match' ? ` · ${t('board.count.match')}` : ''}
+                  {sort === 'closing' ? ` · ${t('board.count.closing')}` : ''}
                 </m.span>
               ) : null}
             </div>
@@ -953,17 +963,18 @@ export default function App() {
                 <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-sky/60 bg-mist px-3.5 py-2.5">
                   <p className="text-xs leading-relaxed text-soft">
                     {prefs.dismissed.size === 1
-                      ? 'Estás viendo la oferta que descartaste.'
-                      : `Estás viendo las ${prefs.dismissed.size} ofertas que descartaste.`}{' '}
-                    Tocá el ícono de deshacer en cualquiera para devolverla a la
-                    lista.
+                      ? t('board.discarded.one')
+                      : t('board.discarded.other', {
+                          n: prefs.dismissed.size,
+                        })}{' '}
+                    {t('board.discarded.hint')}
                   </p>
                   <button
                     className="ml-auto shrink-0 rounded-lg px-2 py-1 text-xs font-medium text-muted transition-colors hover:bg-surface hover:text-ink"
                     type="button"
                     onClick={() => setReviewingDiscarded(false)}
                   >
-                    Volver
+                    {t('board.discarded.back')}
                   </button>
                 </div>
               </FadeUp>
@@ -974,7 +985,7 @@ export default function App() {
                 <section className="mb-6">
                   <h2 className="mb-3 flex items-baseline gap-2 px-1">
                     <span className="text-sm font-semibold tracking-tight text-ink">
-                      De tus fuentes
+                      {t('board.feed')}
                     </span>
                     <span className="text-xs text-muted tabular-nums">
                       {feedJobs.length}
@@ -1063,7 +1074,7 @@ export default function App() {
                             className="size-4 animate-spin"
                           />
                         ) : null}
-                        Ver más ofertas
+                        {t('board.more')}
                       </m.button>
                     </div>
                   ) : null}
