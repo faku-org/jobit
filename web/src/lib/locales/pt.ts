@@ -66,6 +66,13 @@ export const pt: Partial<Messages> = {
     'Viajam o nível de escolaridade, os anos e o salário desejado.',
   'settings.privacy.ranking.loses':
     'Se desligar, a lista é ordenada por data e não por encaixe. O resto da busca não muda.',
+  'settings.privacy.links.label': 'Ler os sites que você vincula',
+  'settings.privacy.links.hint':
+    'Se você marcar um link do perfil com “que o JobIt leia”, o conteúdo público dele é consultado para sugerir dados. O GitHub é consultado direto do seu navegador e vê a sua conexão; o seu site é pedido pela API do JobIt, que lê a página e não guarda nada.',
+  'settings.privacy.links.sends':
+    'Só se lê o link que você marcou, e só quando toca em “Ler agora”.',
+  'settings.privacy.links.loses':
+    'Se desligar, os links ficam salvos, mas nenhum é lido nem se sugerem dados.',
   'settings.privacy.showPayload': 'Ver exatamente o que é enviado',
   'settings.privacy.syncBlocked':
     'A privacidade desliga isso neste navegador: ative em Configurações → Privacidade.',
@@ -302,6 +309,52 @@ export const pt: Partial<Messages> = {
   'links.remove': 'Remover {label} {link}',
   'links.user': 'Usuário',
   'links.usernamePlaceholder': 'seu-usuario',
+  'links.read.optIn': 'Que o JobIt leia este site para sugerir dados do perfil',
+  'links.read.optIn.github':
+    'A API pública do GitHub é consultada do seu navegador, sem conta: o GitHub vê a sua conexão. Nada é guardado no JobIt.',
+  'links.read.optIn.site':
+    'O seu navegador pede a página à API do JobIt, que a lê por você e devolve só nome, cargo, cidade e links. Nada é guardado.',
+  'links.read.notice':
+    'Só se leem os links que você marcou, e só quando toca em “Ler agora”. O que se lê é sugerido dado a dado: nada muda no seu perfil até você aceitar, e o que foi lido não é guardado.',
+  'links.read.off':
+    'A leitura de links está desligada em Configurações → Privacidade.',
+  'links.read.zdr':
+    'O modo ZDR bloqueia a leitura de links. Desligue em Configurações → Privacidade.',
+  'links.read.toggle': 'Que o JobIt leia',
+  'links.read.now': 'Ler agora',
+  'links.read.reading': 'Lendo…',
+  'links.read.nothing': 'Não há nada novo para sugerir deste site.',
+  'links.read.via.github': 'API pública do GitHub, do seu navegador',
+  'links.read.via.site': 'Pela API do JobIt, sem guardar nada',
+  'links.read.linkedin':
+    'O LinkedIn não pode ser lido: não tem API aberta e o JobIt não faz scraping. Entre no seu perfil, “Mais” → “Salvar em PDF”, e envie esse arquivo em Importar CV.',
+  'links.read.linkedinGo': 'Ir para Importar CV',
+  'links.read.proposals': 'Sugestões',
+  'links.read.proposalsHint':
+    'Aceite ou descarte cada uma. Aceitar só muda esse dado.',
+  'links.read.current': 'Agora: {value}',
+  'links.read.accept': 'Aceitar',
+  'links.read.discard': 'Descartar',
+  'links.read.field.name': 'Nome',
+  'links.read.field.role': 'Cargo',
+  'links.read.field.place': 'Onde você mora',
+  'links.read.field.link': 'Link',
+  'links.read.field.skill': 'Habilidade',
+  'links.read.error.off':
+    'A leitura está desligada para este link ou em Privacidade.',
+  'links.read.error.unreadable': 'Este link não pode ser lido.',
+  'links.read.error.notfound': 'O GitHub não encontrou esse usuário.',
+  'links.read.error.rate':
+    'O GitHub pausou os pedidos da sua conexão por um tempo. Tente mais tarde.',
+  'links.read.error.blocked':
+    'Esse site não é público: o JobIt só lê páginas da internet aberta.',
+  'links.read.error.invalid':
+    'Esse endereço não pode ser lido. Tem que ser uma página http ou https pública.',
+  'links.read.error.unreachable': 'Não foi possível abrir esse site.',
+  'links.read.error.not_html': 'Esse link não é uma página web.',
+  'links.read.error.timeout': 'O site demorou demais para responder.',
+  'links.read.error.network':
+    'Não foi possível ler. Verifique a conexão e tente de novo.',
   'combobox.max': 'Você chegou ao máximo de {max}',
   'stance.wanted': 'Você quer: toque para ocultar',
   'stance.hidden': 'Oculta: toque para mostrar de novo',
@@ -806,7 +859,31 @@ export const pt: Partial<Messages> = {
   'reason.skill.manual': 'Pede {skill}, que você adicionou ao seu perfil',
 
   'reason.skillMissing': 'Pede {skill} e você não o tem cadastrado',
-
+  'ai.providerFallback': 'um provedor de IA',
+  'ai.thirdPartyFallback': 'um terceiro',
+  'ai.faq.title': 'Pergunte para {company}',
+  'ai.faq.intro':
+    'Um assistente responde com o que {company} publicou, sem inventar. Sua pergunta vai para {who} para gerar a resposta. Não fica guardada nem entra nos seus dados.',
+  'ai.faq.accept': 'Entendo que {provider} processa minha pergunta.',
+  'ai.faq.placeholder': 'O que você quer saber da vaga?',
+  'ai.faq.send': 'Perguntar',
+  'ai.faq.sources': 'Vem de: {sources}',
+  'ai.faq.credit':
+    'Resposta automática de {who}. Pode errar: na dúvida, confirme com a empresa.',
+  'ai.faq.failed': 'Não foi possível responder.',
+  'ai.draft.description': 'Redigir descrição',
+  'ai.draft.requirements': 'Sugerir requisitos',
+  'ai.draft.intro':
+    'Ao pedir um rascunho, a vaga e os dados que você preencheu vão para {who}. Você revisa antes de usar.',
+  'ai.draft.inactive':
+    'As ferramentas de IA fazem parte do plano de IA da empresa, que hoje não está vigente.',
+  'ai.draft.needTitle': 'Escreva o cargo primeiro.',
+  'ai.draft.empty': 'Não há anúncios parecidos com requisitos para sugerir.',
+  'ai.draft.truncated':
+    'O texto foi cortado por tamanho: revise antes de usar.',
+  'ai.draft.sources': 'Vem de: {sources}',
+  'ai.draft.use': 'Usar este texto',
+  'ai.draft.discard': 'Descartar',
   'offer.close': 'Fechar',
 
   'offer.description': 'Descrição',
