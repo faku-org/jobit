@@ -42,6 +42,13 @@ interface JobCardProps {
   onToggleSaved: (id: string) => void
   onToggleDismissed: (id: string) => void
   onApplied: (job: Job) => void
+  /** Modo comparar de Guardadas: la tarjeta muestra su casilla. `disabled`
+   * cuando ya se llegó al límite y esta no está marcada. */
+  compare?: {
+    selected: boolean
+    disabled: boolean
+    onToggle: () => void
+  }
 }
 
 /**
@@ -76,6 +83,7 @@ export function JobCard({
   onToggleSaved,
   onToggleDismissed,
   onApplied,
+  compare,
 }: JobCardProps) {
   const t = useT()
   const flow = useApplyFlow(job, isApplied, onApplied)
@@ -110,6 +118,28 @@ export function JobCard({
           </div>
 
           <div className="flex shrink-0 gap-1.5">
+            {compare ? (
+              <label
+                className={`inline-flex h-9 items-center gap-2 rounded-xl border px-2.5 text-xs font-medium transition-colors ${
+                  compare.selected
+                    ? 'border-panel bg-panel text-onpanel'
+                    : 'border-sky/60 text-muted'
+                } ${
+                  compare.disabled
+                    ? 'cursor-not-allowed opacity-50'
+                    : 'cursor-pointer hover:border-brand hover:text-ink'
+                }`}
+              >
+                <input
+                  checked={compare.selected}
+                  className="size-3.5 accent-panel"
+                  disabled={compare.disabled}
+                  type="checkbox"
+                  onChange={compare.onToggle}
+                />
+                {t('board.compare.pick')}
+              </label>
+            ) : null}
             <ShareMenu target={jobShare(job)} />
             <m.button
               aria-label={isSaved ? t('card.unsave') : t('card.save')}

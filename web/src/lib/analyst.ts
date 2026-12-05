@@ -136,3 +136,27 @@ export function categoryMoves(days: HistoryDay[], window = 30): CategoryMove[] {
     .filter((move) => move.delta !== 0)
     .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta))
 }
+
+/**
+ * Índice del valor más cercano a `target` en una lista ordenada de menor a
+ * mayor (las x de la serie lo están). Empate: el anterior. Vacía: -1.
+ */
+export function nearestIndex(
+  sorted: readonly number[],
+  target: number,
+): number {
+  if (sorted.length === 0) return -1
+
+  let lo = 0
+  let hi = sorted.length - 1
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1
+    if ((sorted[mid] ?? 0) < target) lo = mid + 1
+    else hi = mid
+  }
+
+  if (lo === 0) return 0
+  const before = Math.abs((sorted[lo - 1] ?? 0) - target)
+  const after = Math.abs((sorted[lo] ?? 0) - target)
+  return before <= after ? lo - 1 : lo
+}

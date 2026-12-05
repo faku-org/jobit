@@ -1,4 +1,5 @@
 import { m } from 'motion/react'
+import { useState } from 'react'
 import { fadeUpTransition, stagger } from '../../lib/motion.ts'
 
 /** One measured thing, whatever shape it ends up being drawn as. */
@@ -38,9 +39,11 @@ const sliceOpacity = (index: number, total: number): number =>
 
 function Bars({ rows }: { rows: ChartRow[] }) {
   const max = Math.max(...rows.map((row) => row.value), 0)
+  /** Al pasar por una barra, las demás dan un paso atrás (0,45). */
+  const [active, setActive] = useState<string | null>(null)
 
   return (
-    <ol className="-mx-1.5">
+    <ol className="-mx-1.5" onPointerLeave={() => setActive(null)}>
       {rows.map((row, index) => {
         const width = max === 0 ? 0 : Math.max((row.value / max) * 100, 1.5)
         const body = (
@@ -69,7 +72,16 @@ function Bars({ rows }: { rows: ChartRow[] }) {
         )
 
         return (
-          <li key={row.key}>
+          <li
+            key={row.key}
+            className="transition-opacity"
+            style={{
+              opacity: active === null || active === row.key ? 1 : 0.45,
+            }}
+            onBlur={() => setActive(null)}
+            onFocus={() => setActive(row.key)}
+            onPointerEnter={() => setActive(row.key)}
+          >
             {row.onClick ? (
               <button
                 className="w-full rounded-lg px-1.5 py-1.5 text-left transition-colors hover:bg-mist"
@@ -115,6 +127,9 @@ function foldTail(rows: ChartRow[]): ChartRow[] {
 
 function Donut({ rows: given }: { rows: ChartRow[] }) {
   const rows = foldTail(given)
+  /** La tajada bajo el puntero; su dato se lee en el centro del anillo. */
+  const [active, setActive] = useState<number | null>(null)
+  const current = active === null ? null : (rows[active] ?? null)
   const total = rows.reduce((sum, row) => sum + row.value, 0)
   /**
    * Dónde arranca cada tajada, calculado antes de dibujar. Antes era un `let`
@@ -133,50 +148,77 @@ function Donut({ rows: given }: { rows: ChartRow[] }) {
 
   return (
     <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-start">
-      <svg
-        aria-hidden
-        className="w-40 shrink-0 -rotate-90"
-        viewBox="0 0 160 160"
-      >
-        <circle
-          cx="80"
-          cy="80"
-          fill="none"
-          r={RADIUS}
-          stroke="var(--color-mist)"
-          strokeWidth={STROKE}
-        />
-        {/* The arc lengths are set outright and only the opacity is animated:
+      <div className="relative w-40 shrink-0">
+        <svg aria-hidden className="w-full -rotate-90" viewBox="0 0 160 160">
+          <circle
+            cx="80"
+            cy="80"
+            fill="none"
+            r={RADIUS}
+            stroke="var(--color-mist)"
+            strokeWidth={STROKE}
+          />
+          {/* The arc lengths are set outright and only the opacity is animated:
             a tweened dash array is a string motion re-reads on every render,
             and the slices were arriving stuck part-way. */}
-        {rows.map((row, index) => {
-          const length = share(row.value, total) * CIRCUMFERENCE
-          const offset = starts[index] ?? 0
-          return (
-            <m.circle
-              key={row.key}
-              animate={{ opacity: sliceOpacity(index, rows.length) }}
-              cx="80"
-              cy="80"
-              fill="none"
-              initial={{ opacity: 0 }}
-              r={RADIUS}
-              stroke="var(--color-brand)"
-              strokeDasharray={`${Math.max(length - SLICE_GAP, 0.5)} ${CIRCUMFERENCE - length + SLICE_GAP}`}
-              strokeDashoffset={-offset}
-              strokeWidth={STROKE}
-              transition={{
-                ...fadeUpTransition,
-                delay: stagger(index, 0.04, 0.24),
-              }}
-            />
-          )
-        })}
-      </svg>
+          {rows.map((row, index) => {
+            const length = share(row.value, total) * CIRCUMFERENCE
+            const offset = starts[index] ?? 0
+            return (
+              <m.circle
+                key={row.key}
+                animate={{
+                  opacity:
+                    active === null || active === index
+                      ? sliceOpacity(index, rows.length)
+                      : 0.45,
+                }}
+                cx="80"
+                onPointerEnter={() => setActive(index)}
+                onPointerLeave={() => setActive(null)}
+                cy="80"
+                fill="none"
+                initial={{ opacity: 0 }}
+                r={RADIUS}
+                stroke="var(--color-brand)"
+                strokeDasharray={`${Math.max(length - SLICE_GAP, 0.5)} ${CIRCUMFERENCE - length + SLICE_GAP}`}
+                strokeDashoffset={-offset}
+                strokeWidth={STROKE}
+                transition={{
+                  ...fadeUpTransition,
+                  delay: stagger(index, 0.04, 0.24),
+                }}
+              />
+            )
+          })}
+        </svg>
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-9 text-center"
+        >
+          {current ? (
+            <>
+              <span className="text-lg font-semibold text-ink tabular-nums">
+                {percent.format(share(current.value, total))}
+              </span>
+              <span className="line-clamp-2 text-[0.6875rem] leading-tight text-muted">
+                {current.label} · {counter.format(current.value)}
+              </span>
+            </>
+          ) : null}
+        </div>
+      </div>
 
       <ul className="min-w-0 flex-1 space-y-1.5">
         {rows.map((row, index) => (
-          <li key={row.key} className="flex items-baseline gap-2">
+          <li
+            key={row.key}
+            className={`flex items-baseline gap-2 transition-opacity ${
+              active !== null && active !== index ? 'opacity-45' : ''
+            }`}
+            onPointerEnter={() => setActive(index)}
+            onPointerLeave={() => setActive(null)}
+          >
             <span
               aria-hidden
               className="mt-1 size-2.5 shrink-0 rounded-full bg-brand"

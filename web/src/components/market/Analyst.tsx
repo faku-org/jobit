@@ -1,14 +1,17 @@
 import type { ContentItem } from '@jobit/worker/content/types'
 import { ExternalLink, LineChart, Newspaper, TrendingUp } from 'lucide-react'
-import { type ReactNode, useMemo } from 'react'
+import { type ReactNode, useMemo, useRef, useState } from 'react'
+import { useLocale, useT } from '../../hooks/useLocale.ts'
 import {
   type HistoryDay,
   MIN_DAYS_FOR_TREND,
   type Point,
   categoryMoves,
+  nearestIndex,
   pointsOf,
   project,
 } from '../../lib/analyst.ts'
+import { htmlLang } from '../../lib/i18n.ts'
 import { formatPesos } from '../../lib/market.ts'
 import type { MarketReport } from '../../lib/market.ts'
 import { PageHeader } from '../page/PageHeader.tsx'
@@ -71,15 +74,35 @@ const PAD = 8
  * mano y no una librería: son dos líneas y un texto alternativo, y el
  * resumen en palabras de abajo es lo que lee quien no ve el dibujo.
  */
+const DAY_MS = 86_400_000
+
+/**
+ * La serie con un punto activo por vez: el día más cercano al puntero, al dedo
+ * o a la flecha del teclado. El SVG se estira (`preserveAspectRatio="none"`), así
+ * que el puntero se pasa a coordenadas del viewBox con el rectángulo que se ve
+ * en pantalla, y el punto se elige en esas mismas x que se dibujan. El marcador
+ * y el texto se ubican en porcentajes del contenedor, que es del mismo tamaño
+ * que el SVG, así no se deforman con el estiramiento.
+ */
 function Trend({
   points,
   projection,
   label,
+  start,
+  format,
 }: {
   points: Point[]
   projection: ReturnType<typeof project>
   label: string
+  /** Día ISO del primer punto: las x son días desde ahí. */
+  start: string
+  format: (value: number) => string
 }) {
+  const t = useT()
+  const locale = useLocale()
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const [active, setActive] = useState<number | null>(null)
+
   const lastX = points.at(-1)?.x ?? 0
   const endX = projection ? lastX + HORIZON : lastX
   const ys = [...points.map((p) => p.y), projection?.at ?? 0]
@@ -94,37 +117,112 @@ function Trend({
 
   const line = points.map((p) => `${sx(p.x)},${sy(p.y)}`).join(' ')
   const last = points.at(-1)
+  const pixels = points.map((p) => sx(p.x))
+  const lastIndex = points.length - 1
+
+  const pick = (clientX: number): void => {
+    const box = wrapRef.current?.getBoundingClientRect()
+    if (!box || box.width === 0) return
+    const at = ((clientX - box.left) / box.width) * W
+    setActive(nearestIndex(pixels, at))
+  }
+
+  const moveBy = (step: number): void =>
+    setActive((current) => {
+      const from = current ?? lastIndex
+      return Math.min(Math.max(from + step, 0), lastIndex)
+    })
+
+  const focused = active === null ? null : (points[active] ?? null)
+  const dayFormat = new Intl.DateTimeFormat(htmlLang(locale), {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  })
+  const dayOf = (x: number): string =>
+    dayFormat.format(new Date(Date.parse(start) + x * DAY_MS))
 
   return (
-    <svg
-      aria-label={label}
-      className="h-36 w-full"
-      preserveAspectRatio="none"
-      role="img"
-      viewBox={`0 0 ${W} ${H}`}
+    <div
+      ref={wrapRef}
+      aria-label={`${label}. ${t('market.trend.help')}`}
+      className="relative touch-pan-y rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand"
+      role="group"
+      tabIndex={0}
+      onBlur={() => setActive(null)}
+      onFocus={() => setActive((current) => current ?? lastIndex)}
+      onKeyDown={(event) => {
+        if (event.key === 'ArrowRight') moveBy(1)
+        else if (event.key === 'ArrowLeft') moveBy(-1)
+        else if (event.key === 'Home') setActive(0)
+        else if (event.key === 'End') setActive(lastIndex)
+        else if (event.key === 'Escape') setActive(null)
+        else return
+        event.preventDefault()
+      }}
+      onPointerDown={(event) => pick(event.clientX)}
+      onPointerLeave={(event) => {
+        if (event.pointerType === 'mouse') setActive(null)
+      }}
+      onPointerMove={(event) => pick(event.clientX)}
     >
-      <polyline
-        fill="none"
-        points={line}
-        stroke="var(--color-brand)"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        vectorEffect="non-scaling-stroke"
-      />
-      {projection && last ? (
-        <line
+      <svg
+        aria-hidden
+        className="h-36 w-full"
+        preserveAspectRatio="none"
+        viewBox={`0 0 ${W} ${H}`}
+      >
+        <polyline
+          fill="none"
+          points={line}
           stroke="var(--color-brand)"
-          strokeDasharray="4 4"
-          strokeOpacity={0.6}
+          strokeLinejoin="round"
           strokeWidth={2}
           vectorEffect="non-scaling-stroke"
-          x1={sx(last.x)}
-          x2={sx(endX)}
-          y1={sy(last.y)}
-          y2={sy(projection.at)}
         />
+        {projection && last ? (
+          <line
+            stroke="var(--color-brand)"
+            strokeDasharray="4 4"
+            strokeOpacity={0.6}
+            strokeWidth={2}
+            vectorEffect="non-scaling-stroke"
+            x1={sx(last.x)}
+            x2={sx(endX)}
+            y1={sy(last.y)}
+            y2={sy(projection.at)}
+          />
+        ) : null}
+      </svg>
+
+      {focused && active !== null ? (
+        <>
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 w-px bg-sky"
+            style={{ left: `${(sx(focused.x) / W) * 100}%` }}
+          />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand ring-2 ring-surface"
+            style={{
+              left: `${(sx(focused.x) / W) * 100}%`,
+              top: `${(sy(focused.y) / H) * 100}%`,
+            }}
+          />
+          <p
+            aria-live="polite"
+            className="pointer-events-none absolute top-0 -translate-x-1/2 rounded-lg border border-sky/60 bg-surface px-2 py-1 text-xs whitespace-nowrap text-ink tabular-nums shadow-[var(--shadow-hairline)]"
+            style={{
+              left: `${Math.min(Math.max((sx(focused.x) / W) * 100, 16), 84)}%`,
+            }}
+          >
+            <span className="text-muted">{dayOf(focused.x)}</span>{' '}
+            <strong className="font-semibold">{format(focused.y)}</strong>
+          </p>
+        </>
       ) : null}
-    </svg>
+    </div>
   )
 }
 
@@ -154,9 +252,11 @@ function Series({ days }: { days: HistoryDay[] }) {
           </p>
         </div>
         <Trend
+          format={(value) => counter.format(Math.round(value))}
           label={`Ofertas por día: de ${counter.format(first.total)} a ${counter.format(last.total)}`}
           points={totals}
           projection={totalFit}
+          start={first.day}
         />
         <p className="text-xs leading-relaxed text-soft">
           Hoy hay{' '}
@@ -172,9 +272,11 @@ function Series({ days }: { days: HistoryDay[] }) {
         <div>
           <p className="text-sm text-soft">Mediana de sueldo declarado</p>
           <Trend
+            format={formatPesos}
             label={`Mediana de sueldo: de ${formatPesos(salaries[0]?.y ?? 0)} a ${formatPesos(salaries.at(-1)?.y ?? 0)}`}
             points={salaries}
             projection={salaryFit}
+            start={first.day}
           />
           <p className="text-xs leading-relaxed text-soft">
             Va de {formatPesos(salaries[0]?.y ?? 0)} a{' '}

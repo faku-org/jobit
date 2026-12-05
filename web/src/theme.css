@@ -198,13 +198,15 @@
     var(--color-brand) 6%,
     var(--aura-base, var(--color-surface))
   );
+  /* La forma: el radio de una esquina redonda llega en `--aura-radius` (nunca
+     como `border-radius`). Con squircle crece x1,6 para leerse del mismo
+     tamaño; sin `corner-shape` queda redonda con el radio tal cual. */
+  --aura-squircle: 1;
+  border-radius: calc(var(--aura-radius, 1rem) * var(--aura-squircle));
   position: relative;
   isolation: isolate;
   overflow: visible;
   border: 1.5px solid transparent;
-  background:
-    var(--aura-gradient) border-box,
-    linear-gradient(var(--aura-hair), var(--aura-hair)) border-box;
   animation: aura-spin 8s linear infinite;
 }
 
@@ -241,11 +243,25 @@
 .aura::after {
   content: '';
   position: absolute;
-  inset: 0;
+  /* El filo y el relleno van en la misma capa, por encima del halo: el halo
+     (z -2) pintaba SOBRE el fondo de `.aura`, y donde el cometa pasaba por
+     abajo el color lavaba la línea y quedaba solo el tinte. Acá el hilo y el
+     cometa son el `border-box`, el relleno el `content-box`. */
+  inset: -1.5px;
   z-index: -1;
-  border-radius: inherit;
+  padding: 1.5px;
+  border-radius: calc(var(--aura-radius, 1rem) * var(--aura-squircle) + 1.5px);
   pointer-events: none;
-  background: var(--aura-fill);
+  background:
+    linear-gradient(var(--aura-fill), var(--aura-fill)) content-box,
+    var(--aura-gradient) border-box,
+    linear-gradient(var(--aura-hair), var(--aura-hair)) border-box;
+}
+
+@supports (corner-shape: squircle) {
+  .aura {
+    --aura-squircle: 1.6;
+  }
 }
 
 /* La luz de adentro: tres capas como en el Beam. `.aura-glass` recorta a la
@@ -266,23 +282,28 @@
 .aura-glass-blur {
   position: absolute;
   inset: 0;
+  /* Sin el radio, el marco de adentro heredaba 0 y quedaba cuadrado bajo el
+     recorte redondeado de `.aura-glass`: las esquinas lo cortaban y el trazo
+     se veía más fino que en los lados. */
+  border-radius: inherit;
   filter: blur(8px);
 }
 
+/* El marco es un `border` de 7px con el cometa en el `border-box` y el relleno
+   en el `padding-box`: el navegador calcula el radio interior como
+   concentrico al exterior (y en squircle, lo mismo). Antes era un `mask`
+   rectangular sobre una caja redondeada: el hueco interior quedaba cuadrado y
+   el marco se adelgazaba en las esquinas. Sin soporte de `corner-shape` el
+   marco sigue parejo, solo pierde la superelipse. */
 .aura-glass-light {
   position: absolute;
   inset: 0;
+  border: 7px solid transparent;
   border-radius: inherit;
-  padding: 7px;
   background:
-    var(--aura-gradient), linear-gradient(var(--aura-hair), var(--aura-hair));
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
+    var(--aura-fill) padding-box,
+    var(--aura-gradient) border-box,
+    linear-gradient(var(--aura-hair), var(--aura-hair)) border-box;
 }
 
 .aura-body {
@@ -312,19 +333,14 @@
   content: '';
   position: absolute;
   inset: 0;
-  padding: 1.5px;
   border-radius: inherit;
   pointer-events: none;
+  /* Sin máscara: el cuerpo de la tarjeta (z 1, fondo opaco recortado al
+     padding-box) tapa todo menos su borde transparente, así que el filo es lo
+     único que queda a la vista. La máscara con `mask-composite` dejaba un
+     hueco en las esquinas en Firefox (Zen). */
   background:
     var(--aura-gradient), linear-gradient(var(--aura-hair), var(--aura-hair));
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
   animation: aura-spin 8s linear infinite;
 }
 

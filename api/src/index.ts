@@ -24,7 +24,11 @@ import { marketCsv, marketSheets } from './export.ts'
 import { categoryFacets, departmentFacets, filterJobs } from './filter.ts'
 import { type Limit, clientKey, take } from './limit.ts'
 import { link } from './link.ts'
-import { type MarketReport, buildMarketReport } from './market.ts'
+import {
+  type MarketReport,
+  buildMarketReport,
+  jobsOfCategory,
+} from './market.ts'
 import { marketHistory } from './market-history.ts'
 import {
   boardView,
@@ -317,12 +321,15 @@ const asText = (body: string): Response =>
 
 /** El informe del mercado, o el motivo por el que no se pudo armar. Lo piden
  * tres rutas: la que lo sirve como JSON y las dos que lo bajan como archivo. */
-async function marketReport(): Promise<Result<MarketReport>> {
+async function marketReport(category?: string): Promise<Result<MarketReport>> {
   const file = await loadFeed()
   if (!file.ok) return { ok: false, error: unavailable(file.error) }
   return {
     ok: true,
-    value: buildMarketReport(file.value.jobs, file.value.scraped_at),
+    value: buildMarketReport(
+      jobsOfCategory(file.value.jobs, category),
+      file.value.scraped_at,
+    ),
   }
 }
 
@@ -655,10 +662,14 @@ export const app = new Elysia()
     },
   )
   /** The board as a whole, with nothing in it about the person asking. */
-  .get('/api/market', async ({ status }) => {
-    const report = await marketReport()
-    return report.ok ? report.value : status(503, { error: report.error })
-  })
+  .get(
+    '/api/market',
+    async ({ query, status }) => {
+      const report = await marketReport(query.category)
+      return report.ok ? report.value : status(503, { error: report.error })
+    },
+    { query: t.Object({ category: t.Optional(t.String()) }) },
+  )
   /** La serie diaria del tablero (agregados, nunca una oferta ni una persona):
    * lo que mira la vista del analista para ver tendencia. Sin histórico es
    * una serie vacía, no un error. */
@@ -669,22 +680,30 @@ export const app = new Elysia()
     { query: t.Object({ days: t.Optional(t.Numeric()) }) },
   )
   /** El mismo informe para bajar: CSV para procesarlo, XLSX para abrirlo. */
-  .get('/api/market.csv', async ({ status }) => {
-    const report = await marketReport()
-    if (!report.ok) return status(503, { error: report.error })
-    const body = `${BOM}${marketCsv(report.value)}`
-    return download(body, 'csv', 'text/csv; charset=utf-8', report.value)
-  })
-  .get('/api/market.xlsx', async ({ status }) => {
-    const report = await marketReport()
-    if (!report.ok) return status(503, { error: report.error })
-    return download(
-      toXlsx(marketSheets(report.value)),
-      'xlsx',
-      XLSX_MIME,
-      report.value,
-    )
-  })
+  .get(
+    '/api/market.csv',
+    async ({ query, status }) => {
+      const report = await marketReport(query.category)
+      if (!report.ok) return status(503, { error: report.error })
+      const body = `${BOM}${marketCsv(report.value)}`
+      return download(body, 'csv', 'text/csv; charset=utf-8', report.value)
+    },
+    { query: t.Object({ category: t.Optional(t.String()) }) },
+  )
+  .get(
+    '/api/market.xlsx',
+    async ({ query, status }) => {
+      const report = await marketReport(query.category)
+      if (!report.ok) return status(503, { error: report.error })
+      return download(
+        toXlsx(marketSheets(report.value)),
+        'xlsx',
+        XLSX_MIME,
+        report.value,
+      )
+    },
+    { query: t.Object({ category: t.Optional(t.String()) }) },
+  )
   .post(
     '/api/stats',
     async ({ body, status }) => {
