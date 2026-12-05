@@ -83,13 +83,18 @@ alta.
   nunca la hora. La API lo recorta contra vocabularios antes de escribirlo, así
   que un archivo no puede terminar guardando texto libre.
 - El email y el secreto TOTP se cifran en reposo. El sync entre navegadores es
-  un JSON opaco que el servidor no interpreta.
+  un JSON opaco que el servidor no interpreta. El sync **entre dispositivos sin
+  cuenta** va cifrado en el navegador con una clave que el servidor nunca ve
+  (ver [`docs/sync-dispositivos.md`](docs/sync-dispositivos.md)).
 - Las métricas de una empresa son contadores por oferta y por día: dicen
   cuántas veces, nunca quién.
 - Lo opcional que sale del navegador se decide en un solo módulo
   (`web/src/lib/privacy.ts`) con un interruptor por categoría y un modo ZDR que
   apaga y bloquea todo. Todo transporte consulta `allows()` antes de armar el
   pedido; ver [`docs/privacidad.md`](docs/privacidad.md).
+- Leer un sitio enlazado del perfil es opt-in por link y pasa por un proxy de la
+  API con defensa SSRF que no guarda nada (`POST /api/link-read`); ver
+  [`docs/perfil-desde-sitios.md`](docs/perfil-desde-sitios.md).
 
 ## Correo
 

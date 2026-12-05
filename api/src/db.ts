@@ -131,6 +131,23 @@ CREATE TABLE IF NOT EXISTS user_sync (
   updated_at  TEXT NOT NULL
 );
 
+/* Sincronizar dispositivos sin cuenta (docs/sync-dispositivos.md). Nada de esto
+   toca users ni user_sync, y nada es legible: blob y wrapped llegan cifrados
+   del navegador con claves que el servidor no tiene. Solo se guarda el sha256
+   de lo que autoriza. day es AAAA-MM-DD, nunca la hora. */
+CREATE TABLE IF NOT EXISTS device_pairings (
+  lookup_hash TEXT PRIMARY KEY,
+  wrapped     TEXT NOT NULL,
+  expires_at  INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS device_sync (
+  token_hash TEXT PRIMARY KEY,
+  blob       TEXT NOT NULL,
+  version    INTEGER NOT NULL DEFAULT 1,
+  day        TEXT NOT NULL
+);
+
 /* Lo que alguien ofrece hacer, que no es una oferta de empleo y no entra en
    /api/jobs. Borrar la cuenta se lleva sus servicios: no tienen sentido sin
    quien los presta.

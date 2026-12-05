@@ -10,6 +10,7 @@ import {
   ListOrdered,
   MapPin,
   ShieldCheck,
+  Smartphone,
   Sparkles,
   Target,
   UserRound,
@@ -23,6 +24,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import type { DeviceSync } from '../../hooks/useDeviceSync.ts'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { useTestDuration } from '../../hooks/useTestDuration.ts'
 import { COURSES, DEGREES } from '../../lib/catalog.ts'
@@ -62,6 +64,7 @@ import {
   withCategoryStances,
   withDepartmentStances,
 } from '../../lib/types.ts'
+import { DeviceSyncSection } from '../account/DeviceSyncSection.tsx'
 import { Combobox } from '../ui/Combobox.tsx'
 import { Switch } from '../ui/Switch.tsx'
 import { CvImport } from './CvImport.tsx'
@@ -79,6 +82,8 @@ interface OnboardingProps {
    * demás: el onboarding solo lo prende y lo apaga. */
   privacy: Privacy
   onChangePrivacy: (privacy: Privacy) => void
+  /** Paso opcional: traer los datos de otro dispositivo con un QR o un código. */
+  deviceSync: DeviceSync
   /** Datos del CV que el paso "Tu perfil" edita: nombre, zona, idiomas, puesto. */
   resume: Resume
   categories: Facet[]
@@ -305,6 +310,7 @@ export function Onboarding({
   preferences,
   privacy,
   onChangePrivacy,
+  deviceSync,
   resume,
   categories,
   departments,
@@ -613,6 +619,20 @@ export function Onboarding({
       hint: t('onboarding.test.hint'),
       body: (
         <SelfTestStep onLater={() => goNext()} onTakeTest={() => takeTest()} />
+      ),
+    },
+    {
+      id: 'devices',
+      icon: Smartphone,
+      title: t('onboarding.devices.title'),
+      hint: t('onboarding.devices.hint'),
+      body: (
+        <div className="space-y-5">
+          <DeviceSyncSection privacy={privacy} sync={deviceSync} />
+          <p className="text-[0.6875rem] leading-relaxed text-onpanel/60">
+            {t('onboarding.devices.later')}
+          </p>
+        </div>
       ),
     },
     {

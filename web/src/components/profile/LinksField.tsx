@@ -1,5 +1,5 @@
 import { ExternalLink, Plus, X } from 'lucide-react'
-import { type ClipboardEvent, type FormEvent, useState } from 'react'
+import { type ClipboardEvent, type FormEvent, useId, useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import {
   type LinkKind,
@@ -14,6 +14,7 @@ import {
   usernameFromUrl,
   usernamePrefix,
 } from '../../lib/links.ts'
+import { readSource } from '../../lib/linkRead.ts'
 import { MAX_LINKS, type ResumeLink } from '../../lib/resume.ts'
 import {
   PanelChip,
@@ -57,6 +58,7 @@ export function LinksField({ value, onChange }: LinksFieldProps) {
   const [text, setText] = useState('')
   const [more, setMore] = useState(false)
   const [error, setError] = useState('')
+  const [read, setRead] = useState(false)
   const full = value.length >= MAX_LINKS
   const t = useT()
   /** Marcas como LinkedIn quedan igual; "Otro" y "Portfolio o web" se traducen. */
@@ -113,18 +115,41 @@ export function LinksField({ value, onChange }: LinksFieldProps) {
       /* Una URL de red conocida manda sobre la red elegida. */
       network = detectNetwork(clean) ?? kind
     }
+    const added: ResumeLink = { kind: network ?? 'other', url }
 
     if (value.some((entry) => entry.url === url)) {
       setError(t('links.error.duplicate'))
       return
     }
-    onChange([...value, { kind: network ?? 'other', url }])
+    onChange([
+      ...value,
+      readSource(added) !== null && read ? { ...added, read: true } : added,
+    ])
     setText('')
+    setRead(false)
     setKind(null)
     setError('')
   }
 
   const prefix = userKind !== null ? usernamePrefix(userKind) : ''
+
+  /* Lo que se agregaría con lo escrito hoy: de ahí sale si se puede leer. */
+  const pending = (): ResumeLink | null => {
+    const raw = text.trim()
+    if (raw === '') return null
+    if (userKind !== null) {
+      const url = urlFromUsername(userKind, raw)
+      return url === null ? null : { kind: userKind, url }
+    }
+    const clean = normalizeLinkUrl(raw)
+    return clean === ''
+      ? null
+      : { kind: detectNetwork(clean) ?? kind ?? 'other', url: clean }
+  }
+  const candidate = pending()
+  const readable = candidate !== null && readSource(candidate) !== null
+  const linkedin = (candidate?.kind ?? kind) === 'linkedin'
+  const readId = `links-read-${useId()}`
 
   return (
     <div className="space-y-3">
@@ -254,6 +279,33 @@ export function LinksField({ value, onChange }: LinksFieldProps) {
               {t('links.add')}
             </button>
           </div>
+          {readable ? (
+            <label
+              className="flex min-h-11 cursor-pointer items-start gap-2.5 sm:min-h-0"
+              htmlFor={readId}
+            >
+              <input
+                checked={read}
+                className="mt-0.5 size-4 shrink-0 accent-sky"
+                id={readId}
+                type="checkbox"
+                onChange={(event) => setRead(event.target.checked)}
+              />
+              <span className="text-xs leading-relaxed text-onpanel/85">
+                {t('links.read.optIn')}
+                <span className="block text-[0.6875rem] text-onpanel-faint">
+                  {candidate !== null && readSource(candidate) === 'github'
+                    ? t('links.read.optIn.github')
+                    : t('links.read.optIn.site')}
+                </span>
+              </span>
+            </label>
+          ) : null}
+          {linkedin ? (
+            <p className="text-[0.6875rem] leading-relaxed text-onpanel-faint">
+              {t('links.read.linkedin')}
+            </p>
+          ) : null}
           {error ? (
             <p
               className="text-[0.6875rem] text-onpanel"

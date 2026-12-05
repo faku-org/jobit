@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
+import { takePendingCode } from '../../lib/deviceSync.ts'
 import { type Display, SCALES } from '../../lib/display.ts'
 import { LOCALES, type MessageKey, isSelectable } from '../../lib/i18n.ts'
 import { THEME_OPTIONS } from '../../lib/theme-options.ts'
@@ -98,7 +99,13 @@ export function SettingsPage({
 }: SettingsPageProps) {
   const t = useT()
   const heading = useRef<HTMLHeadingElement>(null)
-  const [place, setPlace] = useState<Place>(() => placeFromHash())
+  /* El QR de otro dispositivo abre acá: el código llegó en el fragmento y ya se
+     sacó de la barra, así que se pregunta por él y no por el ancla. */
+  const [place, setPlace] = useState<Place>(() =>
+    takePendingCode() !== null
+      ? { tab: 'perfil', section: 'dispositivos' }
+      : placeFromHash(),
+  )
   const set = <K extends keyof Display>(key: K, value: Display[K]) =>
     onChangeDisplay({ ...display, [key]: value })
 

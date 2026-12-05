@@ -31,6 +31,7 @@ export const en: Partial<Messages> = {
   'settings.profile.account': 'Account',
   'settings.profile.agents': 'Agents',
   'settings.profile.privacy': 'Privacy',
+  'settings.profile.devices': 'Devices',
   'settings.privacyNote':
     'Nothing you write here leaves your browser unless you turn on account sync.',
 
@@ -47,13 +48,13 @@ export const en: Partial<Messages> = {
     'Sent in a batch, with the day and never the time.',
   'settings.privacy.stats.loses':
     'If you turn it off, JobIt stops knowing which roles get searched and which never show up: neither the summary nor the events go out.',
-  'settings.privacy.sync.label': 'Sync with your account',
+  'settings.privacy.sync.label': 'Sync across browsers and devices',
   'settings.privacy.sync.hint':
-    'Carries saved jobs, applications, preferences, sources and profile from one browser to another. The server keeps an opaque JSON it never reads.',
+    'Carries saved jobs, applications, preferences, sources and profile: through your account (the server stores an opaque JSON) or between devices linked with a QR code (the server only stores an encrypted blob it cannot read).',
   'settings.privacy.sync.sends':
-    'While it is on, this browser reads and writes your account.',
+    'While on, this browser reads and writes to your account and to linked devices.',
   'settings.privacy.sync.loses':
-    'If you turn it off, this browser neither reads nor writes your account. What is already stored there is erased from Account and sync.',
+    'If you turn it off, this browser reads and writes nothing, neither to your account nor to linked devices, and no new devices can be linked. What is already stored there is deleted from Account and sync or from Devices.',
   'settings.privacy.feeds.label': 'Read your own feeds',
   'settings.privacy.feeds.hint':
     'The feeds you added are requested by this browser straight from their server: that server sees someone from your connection asked for them.',
@@ -68,6 +69,13 @@ export const en: Partial<Messages> = {
     'Your education level, years and salary target travel.',
   'settings.privacy.ranking.loses':
     'If you turn it off, the list sorts by date instead of fit. Nothing else about the search changes.',
+  'settings.privacy.links.label': 'Read the sites you link',
+  'settings.privacy.links.hint':
+    'If you mark a profile link with “let JobIt read it”, its public content is fetched to suggest data for you. GitHub is queried straight from your browser and sees your connection; your own site is fetched through JobIt’s API, which reads the page and stores nothing.',
+  'settings.privacy.links.sends':
+    'Only the link you marked is read, and only when you tap “Read now”.',
+  'settings.privacy.links.loses':
+    'If you turn it off, links stay saved but none is read and no data is suggested.',
   'settings.privacy.showPayload': 'See exactly what is sent',
   'settings.privacy.syncBlocked':
     'Privacy turns it off in this browser: turn it on in Settings → Privacy.',
@@ -223,6 +231,11 @@ export const en: Partial<Messages> = {
     'You already took the self-assessment test. Its results already sort your recommendations.',
   'onboarding.test.now': 'Take it now',
   'onboarding.test.later': 'Later',
+  'onboarding.devices.title': 'Bring your data from another device',
+  'onboarding.devices.hint':
+    'Optional. If you already use JobIt on another device, link them with a QR code or a short code. No account, no email.',
+  'onboarding.devices.later':
+    'You can skip it: it stays in Settings → Devices for whenever you want.',
   'onboarding.summary.title': 'This is how your list will look',
   'onboarding.summary.hint':
     'Check it is what you wanted. You can change it anytime from Preferences.',
@@ -306,6 +319,50 @@ export const en: Partial<Messages> = {
   'links.remove': 'Remove {label} {link}',
   'links.user': 'Username',
   'links.usernamePlaceholder': 'your-username',
+  'links.read.optIn': 'Let JobIt read this site to suggest profile data',
+  'links.read.optIn.github':
+    'GitHub’s public API is queried from your browser, no account: GitHub sees your connection. Nothing is stored in JobIt.',
+  'links.read.optIn.site':
+    'Your browser asks JobIt’s API for the page, which reads it for you and returns only name, role, city and links. Nothing is stored.',
+  'links.read.notice':
+    'Only the links you marked are read, and only when you tap “Read now”. What is read is suggested one item at a time: nothing in your profile changes until you accept it, and what was read is not stored.',
+  'links.read.off': 'Link reading is turned off in Settings → Privacy.',
+  'links.read.zdr':
+    'ZDR mode blocks link reading. Turn it off in Settings → Privacy.',
+  'links.read.toggle': 'Let JobIt read it',
+  'links.read.now': 'Read now',
+  'links.read.reading': 'Reading…',
+  'links.read.nothing': 'Nothing new to suggest from this site.',
+  'links.read.via.github': 'GitHub’s public API, from your browser',
+  'links.read.via.site': 'Through JobIt’s API, storing nothing',
+  'links.read.linkedin':
+    'LinkedIn can’t be read: it has no open API and JobIt does not scrape. Open your profile, “More” → “Save to PDF”, and upload that file in Import CV.',
+  'links.read.linkedinGo': 'Go to Import CV',
+  'links.read.proposals': 'Suggestions',
+  'links.read.proposalsHint':
+    'Accept or discard each one. Accepting only changes that item.',
+  'links.read.current': 'Now: {value}',
+  'links.read.accept': 'Accept',
+  'links.read.discard': 'Discard',
+  'links.read.field.name': 'Name',
+  'links.read.field.role': 'Role',
+  'links.read.field.place': 'Where you live',
+  'links.read.field.link': 'Link',
+  'links.read.field.skill': 'Skill',
+  'links.read.error.off': 'Reading is turned off for this link or in Privacy.',
+  'links.read.error.unreadable': 'This link can’t be read.',
+  'links.read.error.notfound': 'GitHub did not find that user.',
+  'links.read.error.rate':
+    'GitHub paused requests from your connection for a while. Try again later.',
+  'links.read.error.blocked':
+    'That site is not public: JobIt only reads pages on the open internet.',
+  'links.read.error.invalid':
+    'That address can’t be read. It must be a public http or https page.',
+  'links.read.error.unreachable': 'That site could not be opened.',
+  'links.read.error.not_html': 'That link is not a web page.',
+  'links.read.error.timeout': 'The site took too long to respond.',
+  'links.read.error.network':
+    'Could not read it. Check your connection and try again.',
   'combobox.max': 'You reached the maximum of {max}',
   'stance.wanted': 'You want it: tap to hide it',
   'stance.hidden': 'Hidden: tap to show it again',
@@ -452,6 +509,54 @@ export const en: Partial<Messages> = {
   'changelog.title': 'JobIt news',
   'changelog.lead': 'What changed in each version and where to try it.',
   'changelog.new': 'New',
+  'deviceSync.hint':
+    'Move your data from your computer to your phone with a QR code or a short code. No account, no email.',
+  'deviceSync.blockedOff':
+    'Sync is turned off in Privacy: this browser sends and fetches nothing.',
+  'deviceSync.blockedZdr':
+    'ZDR mode keeps sync off and locked. Turn it off in Privacy to link devices.',
+  'deviceSync.blocked':
+    "This browser's privacy settings don't allow syncing right now.",
+  'deviceSync.linked.title': 'This browser is linked',
+  'deviceSync.linked.body':
+    'What you save, dismiss and apply to travels encrypted between your devices. The key lives only on them: the server stores a blob it cannot read.',
+  'deviceSync.linked.dormant':
+    "Linked, paused: privacy doesn't allow sending anything now. It resumes by itself once you allow it again.",
+  'deviceSync.show.title': 'My data is on this device',
+  'deviceSync.show.hint':
+    'Show a code and a QR; on the other device, scan the QR or type the code.',
+  'deviceSync.show.action': 'Show code and QR',
+  'deviceSync.show.another': 'Link another device',
+  'deviceSync.code.label': 'Code',
+  'deviceSync.code.expires': 'Expires in {time}',
+  'deviceSync.code.qrLabel': 'QR code to link another device',
+  'deviceSync.code.warning':
+    'It works once and expires in 5 minutes. Show it with the other device in hand: anyone who sees it can use it.',
+  'deviceSync.code.cancel': 'Cancel',
+  'deviceSync.enter.title': 'I want to bring data from another device',
+  'deviceSync.enter.hint':
+    "Scan the QR with your phone's camera or type the 8-character code.",
+  'deviceSync.enter.label': 'Link code',
+  'deviceSync.enter.action': 'Link',
+  'deviceSync.unlink.action': 'Unlink this browser',
+  'deviceSync.unlink.hint':
+    "Deletes this browser's key and the encrypted copy on the server. Your data here is not touched.",
+  'deviceSync.unlink.hintBlocked':
+    "With sync off, only this browser's key is deleted. The encrypted copy on the server is left alone: it can't be read without the key and expires by itself after 90 days unused.",
+  'deviceSync.notice.joined':
+    'Done: this browser is linked and is bringing in your data.',
+  'deviceSync.notice.claimed':
+    'Done: another device linked and now shares your data.',
+  'deviceSync.notice.expired':
+    'The code expired. Generate another one to link.',
+  'deviceSync.error.format':
+    'The code has 8 letters and numbers, for example ABCD-EFGH.',
+  'deviceSync.error.claim':
+    "The code doesn't exist, has expired or was already used. Check it or generate another one.",
+  'deviceSync.error.network': "Couldn't connect. Try again.",
+  'deviceSync.error.unreadable':
+    "What's on the server couldn't be decrypted with this browser's key. Nothing was applied.",
+
   'changelog.unseen': 'Something new',
   'changelog.where': 'Where to try it',
   'changelog.try': 'Try it',
@@ -1494,4 +1599,286 @@ export const en: Partial<Messages> = {
   'ai.draft.sources': 'From: {sources}',
   'ai.draft.use': 'Use this text',
   'ai.draft.discard': 'Discard',
+  'offer.close': 'Close',
+
+  'offer.description': 'Description',
+
+  'offer.requirements': 'Requirements',
+
+  'offer.noDescription':
+    "This offer doesn't have its description downloaded yet. It usually shows up in the next update; meanwhile you can open the original post.",
+
+  'offer.prepare': 'To get ready',
+
+  'offer.roleGuide': 'See the interview guide for this role',
+
+  'offer.applications': 'Your applications',
+
+  'offer.appliedCompany.one': 'You already applied to 1 role at {company}',
+
+  'offer.appliedCompany.other': 'You already applied to {n} roles at {company}',
+
+  'offer.appliedCategory.one': '1 application in {category}',
+
+  'offer.appliedCategory.other': '{n} applications in {category}',
+
+  'offer.source': 'Source: {source}',
+
+  'offer.vacancies': '{n} openings',
+
+  'offer.duplicates': '{n} repeated post',
+
+  'offer.inTracking': "It's in your follow-up list.",
+
+  'offer.askOnReturn': 'I ask you whether you applied when you come back.',
+
+  'offer.perks': 'Perks',
+
+  'offer.contact': 'Contact',
+
+  'offer.matchHint': 'It asks for it and you have it in your profile',
+
+  'offer.matchHintYou': 'It asks for it and you have it',
+
+  'offer.practice.title': "You're already following it. Practise?",
+
+  'offer.practice.loading':
+    'Looking for exercises and questions for your industry…',
+
+  'offer.practice.empty':
+    "We don't have questions or exercises for this industry yet. When we do, they'll show up here and on the offer sheet.",
+
+  'offer.practice.always':
+    'Always show exercises when applying. You can also practise whenever you want from',
+
+  'offer.practice.tracking': 'Follow-up',
+
+  'offer.tips.heading': 'Before you apply',
+
+  'offer.tips.exercises': 'To practise',
+
+  'offer.tips.openResource': 'Open the resource',
+
+  'offer.tips.faq': 'Frequently asked questions',
+
+  'fit.headline.short': "You're missing something it asks for",
+
+  'fit.unknownProfile':
+    'Add your studies and experience in Profile and this starts telling you, on every offer, whether you reach what they ask for.',
+
+  'fit.headline.okMatched':
+    'You meet what can be checked, and it asks for things you have',
+
+  'fit.headline.ok': 'You meet what can be checked',
+
+  'fit.headline.unknownMatched': 'It asks for things you have in your profile',
+
+  'fit.headline.unknown': 'Not enough data to tell whether you meet it',
+
+  'fit.asks.noEducation': "You didn't enter your education level",
+
+  'fit.years.none': "You didn't enter your years of experience",
+
+  'fit.years.zero': 'You have no experience',
+
+  'fit.years.some': 'You have {years}',
+
+  'fit.asks.noExperience': 'It asks for no previous experience',
+
+  'fit.asks.experience': '{years} of experience',
+
+  'fit.gap':
+    'It asks for {asks} and you entered {yours}. You can still apply: many posts list it as desirable.',
+
+  'tips.noExperience':
+    'They ask for no previous experience: list studies, courses and informal work, that is enough to get in.',
+
+  'tips.experience.one':
+    'They ask for 1 year of experience. If you are close, apply anyway and tell them the closest thing you did.',
+
+  'tips.experience.other':
+    'They ask for {n} years of experience. If you are close, apply anyway and tell them the closest thing you did.',
+
+  'tips.requirements':
+    'Repeat in your CV the same words they use in the requirements: many filters look for exact text.',
+
+  'tips.fresh':
+    'It was just posted. Applying today puts you among the first CVs.',
+
+  'tips.old':
+    'The offer is from {when}: it may be filled, do not get discouraged if they do not answer.',
+
+  'tips.remote':
+    'It is remote: state your availability and that you have a computer and stable internet.',
+
+  'tips.hybrid':
+    'It is hybrid: confirm you can be at the office on the days they ask.',
+
+  'tips.schedule':
+    'The schedule is {schedule}. Check that it works for you before sending your CV.',
+
+  'tips.salary':
+    'They publish the salary: if they ask what you expect, do not ask for less than that range.',
+
+  'tips.noSalary':
+    'They do not publish a salary for this {jobType}: go in with an expectation in mind just in case.',
+
+  'tips.vacancies': 'There are {n} openings, so they usually answer faster.',
+
+  'tips.duplicates':
+    'The same search is posted on another portal: apply only once.',
+
+  'tips.noCompany':
+    'The post does not name the company: find out who is posting before giving personal details.',
+
+  'tips.generic.pdf':
+    'Send your CV as a PDF, with the role and your name in the subject.',
+
+  'tips.generic.why':
+    'Add two or three lines on why it interests you: almost nobody writes them.',
+
+  'message.kind.formal': 'Formal',
+
+  'message.kind.short': 'Short',
+
+  'message.kind.first': 'First job',
+
+  'message.panel.edit': 'Edit',
+
+  'message.panel.preview': 'Preview',
+
+  'message.panels': 'What to show',
+
+  'message.section.edit': 'Write the message',
+
+  'message.section.preview': 'Message preview',
+
+  'message.copied': 'Message copied.',
+
+  'message.copyFailed':
+    "I couldn't copy it: select the text and copy it by hand.",
+
+  'message.savedHere': 'Saved on this device.',
+
+  'message.variant': 'Variant',
+
+  'message.name': 'Your name',
+
+  'message.namePlaceholder': 'How you want to sign',
+
+  'message.nameMissing': 'Enter your name: that is what you sign with.',
+
+  'message.attachments': 'What you attach',
+
+  'message.attachmentsPlaceholder': 'my CV',
+
+  'message.attachmentsHint':
+    'Separate them with commas: they show up as attachments on the right.',
+
+  'message.template': 'Template',
+
+  'message.templateHint':
+    'It fills itself in: you can use {nombre} {puesto} {empresa} {adjuntos} {idiomas} {links}.',
+
+  'message.keep': 'Keep as my version',
+
+  'message.restore': 'Back to the original',
+
+  'message.preview': 'Preview',
+
+  'message.previewLead':
+    'This is how it looks to whoever receives your application.',
+
+  'message.to': 'To',
+
+  'message.subject': 'Subject',
+
+  'message.noEmail': 'The original post: you paste it there',
+
+  'message.empty': 'The message is empty: write it on the left.',
+
+  'message.attachmentsLabel': 'Attachments:',
+
+  'message.send.mail': 'Open in my mail',
+
+  'message.send.copy': 'Copy and open the post',
+
+  'message.send.missingName': 'Your name is missing before it can be sent.',
+
+  'message.send.copyButton': 'Copy',
+
+  'message.send.copySr': ' message',
+
+  'message.status.noEmail':
+    'No email on the post: it is copied and the post opens.',
+
+  'message.status.long':
+    'Too long for mail: copy it and paste it into an email.',
+
+  'message.status.to': 'Going to {email}.',
+
+  'message.hint.noEmail':
+    'This post has no email: the message is copied and the post opens, where you paste it.',
+
+  'message.hint.long':
+    'It is too long to open in your mail app. Copy it and paste it into an email to {email}.',
+
+  'message.hint.attachments':
+    'You add the attachments in your mail: a mail link cannot carry them.',
+
+  'message.back': 'Back to the offer',
+
+  'message.backShort': 'Back',
+
+  'message.close': 'Close',
+
+  'perk.efectivo': 'Permanent contract',
+
+  'perk.capacitacion': 'Paid training',
+
+  'perk.crecimiento': 'Room to grow',
+
+  'perk.salud': 'Health coverage',
+
+  'perk.comisiones': 'Commissions or bonuses',
+
+  'perk.flexible': 'Flexible hours',
+
+  'perk.remoto': 'Remote or hybrid work',
+
+  'perk.viaticos': 'Travel or transport',
+
+  'perk.comida': 'Meals or canteen',
+
+  'perk.beneficios': 'Extra benefits',
+
+  'perk.estudio': 'Study support',
+
+  'perk.sin-experiencia': 'No experience needed',
+
+  'perk.capacita-sin-experiencia': 'They train you',
+
+  'perk.buen-clima': 'Good work environment',
+
+  'perk.estabilidad': 'Stable job',
+
+  'perk.have': 'You have it: {label}',
+
+  'apiSource.title': 'Sources by API',
+  'apiSource.hint':
+    'With a source key, its offers join your board like any other. The key stays in this browser: it does not travel with the account and is not stored on the server.',
+  'apiSource.getKey': 'Get a key',
+  'apiSource.enable': 'Use {name}',
+  'apiSource.keyLabel': '{name} key',
+  'apiSource.keyPlaceholder': 'Paste your key',
+  'apiSource.loading': 'Reading…',
+  'apiSource.count': '{n} offers',
+  'apiSource.private':
+    'The key never leaves this browser except toward JobIt’s relay, which stores neither it nor the query.',
+  'apiSource.error.sinClave': 'The key is missing',
+  'apiSource.error.claveInvalida': 'The key is not valid or expired',
+  'apiSource.error.sinCupo': 'The source has no balance',
+  'apiSource.error.sinRespuesta': 'No answer',
+  'apiSource.error.sinOfertas': 'It returned no offers',
+  'apiSource.error.formatoRaro': 'The answer was not understood',
 }

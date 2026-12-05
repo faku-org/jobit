@@ -76,6 +76,14 @@ Servidas por la API y puestas delante de la app por nginx: `/empleo/<id>`,
 `GET`/`PATCH`/`DELETE /api/me`, `POST`/`DELETE /api/me/totp`,
 `GET`/`PUT`/`DELETE /api/me/sync`. El login es por handle; el email es opcional.
 
+### Sincronizar dispositivos (sin cuenta)
+
+`POST /api/link/pair`, `POST /api/link/claim`, `POST /api/link/cancel` y
+`GET`/`PUT`/`DELETE /api/link/blob` (con la cabecera `x-link-token`). No piden
+sesión: el servidor guarda `sha256` de lo que autoriza y blobs que llegan
+cifrados del navegador. Cada ruta tiene su balde por dirección (`lp`, `lc`,
+`lw`). El protocolo está en [`sync-dispositivos.md`](sync-dispositivos.md).
+
 ### Panel de empresa
 
 `/api/empresas/...`. Ver [`company-panel.md`](company-panel.md) para el flujo
@@ -95,6 +103,18 @@ y edición de empresas y ofertas, `/api/admin/usage` con el uso agregado y
 | `POST /api/ingest/jobs` | Recibe el `jobs.json` (pide token). |
 | `POST /api/stats`       | Resumen anónimo de uso.             |
 | `POST /api/events`      | Lote de hasta 20 eventos anónimos.  |
+
+### Lectura de un sitio enlazado
+
+| Ruta                  | Descripción                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------------ |
+| `POST /api/link-read` | Lee una página pública y devuelve `{ site: { title, name, role, summary, city, links } }`. |
+
+Cuerpo: `{ "url": "https://…" }`. Es un proxy con defensa SSRF (solo http/https,
+puertos 80 y 443, IPs públicas revisadas tras resolver y conexión fijada a esa
+IP, redirecciones revisadas una por una, 256 KB y 8 s) y **no guarda nada**.
+Errores: `422 invalid_url`, `422 blocked`, `502 unreachable`, `502 not_html`,
+`504 timeout`. Ver [`perfil-desde-sitios.md`](perfil-desde-sitios.md).
 
 ### Fuentes por API
 
@@ -141,6 +161,7 @@ Por dirección y en memoria (`api/src/limit.ts`):
 | Escrituras               | 1 hora     | 20     |
 | Eventos                  | 1 hora     | 60     |
 | Auth (login, alta, TOTP) | 15 minutos | 10     |
+| Lectura de links         | 1 hora     | 30     |
 | Fuentes por API (treg)   | 1 minuto   | 6      |
 
 ## Test

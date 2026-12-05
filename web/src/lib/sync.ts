@@ -28,9 +28,9 @@ export interface SyncedState {
   profile: Profile
 }
 
-type Outcome<T> = { ok: true; value: T } | { ok: false; error: string }
+export type Outcome<T> = { ok: true; value: T } | { ok: false; error: string }
 
-async function send<T>(
+export async function send<T>(
   path: string,
   init: RequestInit = {},
 ): Promise<Outcome<T>> {

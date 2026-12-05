@@ -31,6 +31,7 @@ export const pt: Partial<Messages> = {
   'settings.profile.account': 'Conta',
   'settings.profile.agents': 'Agentes',
   'settings.profile.privacy': 'Privacidade',
+  'settings.profile.devices': 'Dispositivos',
   'settings.privacyNote':
     'Nada do que você escreve aqui sai do seu navegador, a menos que ative a sincronização da conta.',
 
@@ -45,13 +46,13 @@ export const pt: Partial<Messages> = {
   'settings.privacy.stats.sends': 'Vai em lote e com o dia, nunca a hora.',
   'settings.privacy.stats.loses':
     'Se desligar, o JobIt deixa de saber quais cargos são buscados e quais nunca aparecem: nem o resumo nem os eventos saem.',
-  'settings.privacy.sync.label': 'Sincronizar com a sua conta',
+  'settings.privacy.sync.label': 'Sincronizar entre navegadores e dispositivos',
   'settings.privacy.sync.hint':
-    'Leva vagas salvas, candidaturas, preferências, fontes e perfil de um navegador para o outro. O servidor guarda um JSON opaco que não interpreta.',
+    'Leva salvas, candidaturas, preferências, fontes e perfil: pela sua conta (o servidor guarda um JSON opaco) ou entre dispositivos vinculados com um QR (o servidor só guarda um bloco criptografado que não consegue ler).',
   'settings.privacy.sync.sends':
-    'Enquanto estiver ligado, este navegador lê e escreve na sua conta.',
+    'Enquanto estiver ligado, este navegador lê e escreve na sua conta e nos dispositivos vinculados.',
   'settings.privacy.sync.loses':
-    'Se desligar, este navegador não lê nem escreve nada na sua conta. O que já está guardado lá se apaga em Conta e sincronização.',
+    'Se você desligar, este navegador não lê nem escreve nada, nem na conta nem nos dispositivos vinculados, e não dá para vincular outros. O que já está guardado lá é apagado em Conta e sincronização ou em Dispositivos.',
   'settings.privacy.feeds.label': 'Ler as suas fontes próprias',
   'settings.privacy.feeds.hint':
     'As fontes que você adicionou são pedidas pelo navegador direto ao servidor delas: esse servidor vê que alguém da sua conexão as pediu.',
@@ -66,6 +67,13 @@ export const pt: Partial<Messages> = {
     'Viajam o nível de escolaridade, os anos e o salário desejado.',
   'settings.privacy.ranking.loses':
     'Se desligar, a lista é ordenada por data e não por encaixe. O resto da busca não muda.',
+  'settings.privacy.links.label': 'Ler os sites que você vincula',
+  'settings.privacy.links.hint':
+    'Se você marcar um link do perfil com “que o JobIt leia”, o conteúdo público dele é consultado para sugerir dados. O GitHub é consultado direto do seu navegador e vê a sua conexão; o seu site é pedido pela API do JobIt, que lê a página e não guarda nada.',
+  'settings.privacy.links.sends':
+    'Só se lê o link que você marcou, e só quando toca em “Ler agora”.',
+  'settings.privacy.links.loses':
+    'Se desligar, os links ficam salvos, mas nenhum é lido nem se sugerem dados.',
   'settings.privacy.showPayload': 'Ver exatamente o que é enviado',
   'settings.privacy.syncBlocked':
     'A privacidade desliga isso neste navegador: ative em Configurações → Privacidade.',
@@ -220,6 +228,11 @@ export const pt: Partial<Messages> = {
     'Você já fez o teste de autoconhecimento. Os resultados já ordenam suas recomendações.',
   'onboarding.test.now': 'Fazer agora',
   'onboarding.test.later': 'Mais tarde',
+  'onboarding.devices.title': 'Traga seus dados de outro dispositivo',
+  'onboarding.devices.hint':
+    'Opcional. Se você já usa o JobIt em outro aparelho, vincule os dois com um QR ou um código. Sem conta e sem e-mail.',
+  'onboarding.devices.later':
+    'Você pode pular: fica em Configurações → Dispositivos para quando quiser.',
   'onboarding.summary.title': 'Assim vai ficar sua lista',
   'onboarding.summary.hint':
     'Confira se é o que você queria. Dá para mudar quando quiser em Preferências.',
@@ -302,6 +315,52 @@ export const pt: Partial<Messages> = {
   'links.remove': 'Remover {label} {link}',
   'links.user': 'Usuário',
   'links.usernamePlaceholder': 'seu-usuario',
+  'links.read.optIn': 'Que o JobIt leia este site para sugerir dados do perfil',
+  'links.read.optIn.github':
+    'A API pública do GitHub é consultada do seu navegador, sem conta: o GitHub vê a sua conexão. Nada é guardado no JobIt.',
+  'links.read.optIn.site':
+    'O seu navegador pede a página à API do JobIt, que a lê por você e devolve só nome, cargo, cidade e links. Nada é guardado.',
+  'links.read.notice':
+    'Só se leem os links que você marcou, e só quando toca em “Ler agora”. O que se lê é sugerido dado a dado: nada muda no seu perfil até você aceitar, e o que foi lido não é guardado.',
+  'links.read.off':
+    'A leitura de links está desligada em Configurações → Privacidade.',
+  'links.read.zdr':
+    'O modo ZDR bloqueia a leitura de links. Desligue em Configurações → Privacidade.',
+  'links.read.toggle': 'Que o JobIt leia',
+  'links.read.now': 'Ler agora',
+  'links.read.reading': 'Lendo…',
+  'links.read.nothing': 'Não há nada novo para sugerir deste site.',
+  'links.read.via.github': 'API pública do GitHub, do seu navegador',
+  'links.read.via.site': 'Pela API do JobIt, sem guardar nada',
+  'links.read.linkedin':
+    'O LinkedIn não pode ser lido: não tem API aberta e o JobIt não faz scraping. Entre no seu perfil, “Mais” → “Salvar em PDF”, e envie esse arquivo em Importar CV.',
+  'links.read.linkedinGo': 'Ir para Importar CV',
+  'links.read.proposals': 'Sugestões',
+  'links.read.proposalsHint':
+    'Aceite ou descarte cada uma. Aceitar só muda esse dado.',
+  'links.read.current': 'Agora: {value}',
+  'links.read.accept': 'Aceitar',
+  'links.read.discard': 'Descartar',
+  'links.read.field.name': 'Nome',
+  'links.read.field.role': 'Cargo',
+  'links.read.field.place': 'Onde você mora',
+  'links.read.field.link': 'Link',
+  'links.read.field.skill': 'Habilidade',
+  'links.read.error.off':
+    'A leitura está desligada para este link ou em Privacidade.',
+  'links.read.error.unreadable': 'Este link não pode ser lido.',
+  'links.read.error.notfound': 'O GitHub não encontrou esse usuário.',
+  'links.read.error.rate':
+    'O GitHub pausou os pedidos da sua conexão por um tempo. Tente mais tarde.',
+  'links.read.error.blocked':
+    'Esse site não é público: o JobIt só lê páginas da internet aberta.',
+  'links.read.error.invalid':
+    'Esse endereço não pode ser lido. Tem que ser uma página http ou https pública.',
+  'links.read.error.unreachable': 'Não foi possível abrir esse site.',
+  'links.read.error.not_html': 'Esse link não é uma página web.',
+  'links.read.error.timeout': 'O site demorou demais para responder.',
+  'links.read.error.network':
+    'Não foi possível ler. Verifique a conexão e tente de novo.',
   'combobox.max': 'Você chegou ao máximo de {max}',
   'stance.wanted': 'Você quer: toque para ocultar',
   'stance.hidden': 'Oculta: toque para mostrar de novo',
@@ -448,6 +507,53 @@ export const pt: Partial<Messages> = {
   'changelog.title': 'Novidades do JobIt',
   'changelog.lead': 'O que mudou em cada versão e onde testar.',
   'changelog.new': 'Novo',
+  'deviceSync.hint':
+    'Leve seus dados do computador para o celular com um QR ou um código. Sem conta e sem e-mail.',
+  'deviceSync.blockedOff':
+    'A sincronização está desligada em Privacidade: este navegador não envia nem baixa nada.',
+  'deviceSync.blockedZdr':
+    'O modo ZDR mantém a sincronização desligada e bloqueada. Desligue-o em Privacidade para vincular dispositivos.',
+  'deviceSync.blocked':
+    'A privacidade deste navegador não permite sincronizar agora.',
+  'deviceSync.linked.title': 'Este navegador está vinculado',
+  'deviceSync.linked.body':
+    'O que você salva, descarta e se candidata viaja criptografado entre seus dispositivos. A chave fica só neles: o servidor guarda um bloco que não consegue ler.',
+  'deviceSync.linked.dormant':
+    'Vinculado, em pausa: a privacidade não permite enviar nada agora. Volta sozinho quando você permitir de novo.',
+  'deviceSync.show.title': 'Meus dados estão neste aparelho',
+  'deviceSync.show.hint':
+    'Mostre um código e um QR; no outro dispositivo, escaneie o QR ou digite o código.',
+  'deviceSync.show.action': 'Mostrar código e QR',
+  'deviceSync.show.another': 'Vincular outro dispositivo',
+  'deviceSync.code.label': 'Código',
+  'deviceSync.code.expires': 'Expira em {time}',
+  'deviceSync.code.qrLabel': 'QR para vincular outro dispositivo',
+  'deviceSync.code.warning':
+    'Vale uma só vez e expira em 5 minutos. Mostre com o outro dispositivo na mão: quem vir pode usá-lo.',
+  'deviceSync.code.cancel': 'Cancelar',
+  'deviceSync.enter.title': 'Quero trazer os dados de outro dispositivo',
+  'deviceSync.enter.hint':
+    'Escaneie o QR com a câmera do celular ou digite o código de 8 caracteres.',
+  'deviceSync.enter.label': 'Código de vinculação',
+  'deviceSync.enter.action': 'Vincular',
+  'deviceSync.unlink.action': 'Desvincular este navegador',
+  'deviceSync.unlink.hint':
+    'Apaga a chave deste navegador e a cópia criptografada do servidor. Seus dados aqui não são tocados.',
+  'deviceSync.unlink.hintBlocked':
+    'Com a sincronização desligada, só a chave deste navegador é apagada. A cópia criptografada do servidor não é tocada: sem a chave não dá para ler e expira sozinha após 90 dias sem uso.',
+  'deviceSync.notice.joined':
+    'Pronto: este navegador foi vinculado e está trazendo seus dados.',
+  'deviceSync.notice.claimed':
+    'Pronto: outro dispositivo foi vinculado e já compartilha seus dados.',
+  'deviceSync.notice.expired': 'O código expirou. Gere outro para vincular.',
+  'deviceSync.error.format':
+    'O código tem 8 letras e números, por exemplo ABCD-EFGH.',
+  'deviceSync.error.claim':
+    'O código não existe, expirou ou já foi usado. Confira ou gere outro.',
+  'deviceSync.error.network': 'Não foi possível conectar. Tente de novo.',
+  'deviceSync.error.unreadable':
+    'O que está no servidor não pôde ser descriptografado com a chave deste navegador. Nada foi aplicado.',
+
   'changelog.unseen': 'Tem novidades',
   'changelog.where': 'Onde testar',
   'changelog.try': 'Testar',
@@ -1485,4 +1591,282 @@ export const pt: Partial<Messages> = {
   'ai.draft.sources': 'Vem de: {sources}',
   'ai.draft.use': 'Usar este texto',
   'ai.draft.discard': 'Descartar',
+  'offer.close': 'Fechar',
+
+  'offer.description': 'Descrição',
+
+  'offer.requirements': 'Requisitos',
+
+  'offer.noDescription':
+    'Esta vaga ainda não tem a descrição baixada. Costuma aparecer na próxima atualização; enquanto isso você pode abrir o anúncio original.',
+
+  'offer.prepare': 'Para se preparar',
+
+  'offer.roleGuide': 'Ver o guia de entrevista para este cargo',
+
+  'offer.applications': 'Suas candidaturas',
+
+  'offer.appliedCompany.one': 'Você já se candidatou a 1 vaga na {company}',
+
+  'offer.appliedCompany.other':
+    'Você já se candidatou a {n} vagas na {company}',
+
+  'offer.appliedCategory.one': '1 candidatura em {category}',
+
+  'offer.appliedCategory.other': '{n} candidaturas em {category}',
+
+  'offer.source': 'Fonte: {source}',
+
+  'offer.vacancies': '{n} vagas',
+
+  'offer.duplicates': '{n} publicação repetida',
+
+  'offer.inTracking': 'Está na sua lista de acompanhamento.',
+
+  'offer.askOnReturn': 'Pergunto se você se candidatou quando voltar.',
+
+  'offer.perks': 'Pontos a favor',
+
+  'offer.contact': 'Contato',
+
+  'offer.matchHint': 'Pede e você tem no seu perfil',
+
+  'offer.matchHintYou': 'Pede e você tem',
+
+  'offer.practice.title': 'Você já acompanha. Vamos praticar?',
+
+  'offer.practice.loading': 'Buscando exercícios e perguntas da sua área…',
+
+  'offer.practice.empty':
+    'Ainda não temos perguntas nem exercícios para esta área. Quando tivermos, vão aparecer aqui e na ficha da vaga.',
+
+  'offer.practice.always':
+    'Mostrar exercícios sempre ao se candidatar. Você também pode praticar quando quiser em',
+
+  'offer.practice.tracking': 'Acompanhamento',
+
+  'offer.tips.heading': 'Antes de se candidatar',
+
+  'offer.tips.exercises': 'Para praticar',
+
+  'offer.tips.openResource': 'Abrir o recurso',
+
+  'offer.tips.faq': 'Perguntas frequentes da área',
+
+  'fit.headline.short': 'Falta algo do que pede',
+
+  'fit.unknownProfile':
+    'Cadastre seus estudos e sua experiência no Perfil e isto passa a dizer, em cada vaga, se você atende ao que pedem.',
+
+  'fit.headline.okMatched':
+    'Você cumpre o que dá para verificar, e pede coisas que você tem',
+
+  'fit.headline.ok': 'Você cumpre o que dá para verificar',
+
+  'fit.headline.unknownMatched': 'Pede coisas que você tem no seu perfil',
+
+  'fit.headline.unknown': 'Não há dados para saber se você cumpre',
+
+  'fit.asks.noEducation': 'Você não cadastrou seu nível de estudo',
+
+  'fit.years.none': 'Você não cadastrou seus anos de experiência',
+
+  'fit.years.zero': 'Você não tem experiência',
+
+  'fit.years.some': 'Você tem {years}',
+
+  'fit.asks.noExperience': 'Não pede experiência anterior',
+
+  'fit.asks.experience': '{years} de experiência',
+
+  'fit.gap':
+    'Pede {asks} e você cadastrou {yours}. Você pode se candidatar igual: muitos anúncios colocam como desejável.',
+
+  'tips.noExperience':
+    'Não pedem experiência anterior: conte estudos, cursos e trabalhos informais, basta para entrar.',
+
+  'tips.experience.one':
+    'Pedem 1 ano de experiência. Se faltar pouco, candidate-se igual e conte o mais parecido que fez.',
+
+  'tips.experience.other':
+    'Pedem {n} anos de experiência. Se faltar pouco, candidate-se igual e conte o mais parecido que fez.',
+
+  'tips.requirements':
+    'Repita no currículo as mesmas palavras que usam nos requisitos: muitos filtros buscam texto exato.',
+
+  'tips.fresh':
+    'Foi publicada agora. Se candidatar hoje te coloca entre os primeiros currículos.',
+
+  'tips.old':
+    'A vaga é de {when}: pode estar preenchida, não desanime se não responderem.',
+
+  'tips.remote':
+    'É remoto: deixe clara sua disponibilidade de horário e que você tem equipamento e internet estável.',
+
+  'tips.hybrid':
+    'É híbrido: confirme que você pode ir ao escritório nos dias que pedirem.',
+
+  'tips.schedule':
+    'O horário é {schedule}. Veja se serve para você antes de mandar o currículo.',
+
+  'tips.salary':
+    'Publicam o salário: se perguntarem suas pretensões, não peça menos do que essa faixa.',
+
+  'tips.noSalary':
+    'Não publicam salário para esta {jobType}: leve uma pretensão pensada por precaução.',
+
+  'tips.vacancies': 'São {n} vagas, então costumam responder mais rápido.',
+
+  'tips.duplicates':
+    'A mesma busca está publicada em outro portal: candidate-se uma vez só.',
+
+  'tips.noCompany':
+    'O anúncio não diz a empresa: descubra quem publica antes de dar dados pessoais.',
+
+  'tips.generic.pdf':
+    'Mande o currículo em PDF, com o nome da vaga e o seu no assunto.',
+
+  'tips.generic.why':
+    'Some duas ou três linhas contando por que te interessa: quase ninguém escreve.',
+
+  'message.kind.formal': 'Formal',
+
+  'message.kind.short': 'Curta',
+
+  'message.kind.first': 'Primeiro emprego',
+
+  'message.panel.edit': 'Editar',
+
+  'message.panel.preview': 'Prévia',
+
+  'message.panels': 'O que ver',
+
+  'message.section.edit': 'Montar a mensagem',
+
+  'message.section.preview': 'Prévia da mensagem',
+
+  'message.copied': 'Mensagem copiada.',
+
+  'message.copyFailed': 'Não consegui copiar: selecione o texto e copie à mão.',
+
+  'message.savedHere': 'Salva neste dispositivo.',
+
+  'message.variant': 'Variante',
+
+  'message.name': 'Seu nome',
+
+  'message.namePlaceholder': 'Como quer assinar',
+
+  'message.nameMissing': 'Coloque seu nome: é com ele que você assina.',
+
+  'message.attachments': 'O que você anexa',
+
+  'message.attachmentsPlaceholder': 'meu currículo',
+
+  'message.attachmentsHint':
+    'Separe com vírgula: aparecem como anexos à direita.',
+
+  'message.template': 'Modelo',
+
+  'message.templateHint':
+    'Preenche sozinho: você pode usar {nombre} {puesto} {empresa} {adjuntos} {idiomas} {links}.',
+
+  'message.keep': 'Salvar como minha versão',
+
+  'message.restore': 'Voltar ao original',
+
+  'message.preview': 'Prévia',
+
+  'message.previewLead': 'É assim que quem recebe sua candidatura vê.',
+
+  'message.to': 'Para',
+
+  'message.subject': 'Assunto',
+
+  'message.noEmail': 'O anúncio original: você cola ali',
+
+  'message.empty': 'A mensagem está vazia: escreva à esquerda.',
+
+  'message.attachmentsLabel': 'Anexos:',
+
+  'message.send.mail': 'Abrir no meu e-mail',
+
+  'message.send.copy': 'Copiar e abrir o anúncio',
+
+  'message.send.missingName': 'Falta seu nome para poder mandar.',
+
+  'message.send.copyButton': 'Copiar',
+
+  'message.send.copySr': ' mensagem',
+
+  'message.status.noEmail': 'Sem e-mail no anúncio: copia e abre o anúncio.',
+
+  'message.status.long': 'É longo para o e-mail: copie e cole em um e-mail.',
+
+  'message.status.to': 'Vai para {email}.',
+
+  'message.hint.noEmail':
+    'Este anúncio não traz e-mail: a mensagem é copiada e o anúncio abre, onde você cola.',
+
+  'message.hint.long':
+    'É longo demais para abrir no e-mail. Copie e cole em um e-mail para {email}.',
+
+  'message.hint.attachments':
+    'Os anexos você adiciona no seu e-mail: um link de e-mail não consegue levá-los.',
+
+  'message.back': 'Voltar à ficha',
+
+  'message.backShort': 'Voltar',
+
+  'message.close': 'Fechar',
+
+  'perk.efectivo': 'Contrato efetivo',
+
+  'perk.capacitacion': 'Capacitação paga',
+
+  'perk.crecimiento': 'Possibilidade de crescer',
+
+  'perk.salud': 'Cobertura de saúde',
+
+  'perk.comisiones': 'Comissões ou incentivos',
+
+  'perk.flexible': 'Horário flexível',
+
+  'perk.remoto': 'Trabalho remoto ou híbrido',
+
+  'perk.viaticos': 'Ajuda de custo ou transporte',
+
+  'perk.comida': 'Comida ou refeitório',
+
+  'perk.beneficios': 'Benefícios adicionais',
+
+  'perk.estudio': 'Apoio ao estudo',
+
+  'perk.sin-experiencia': 'Não pede experiência',
+
+  'perk.capacita-sin-experiencia': 'Ensinam o cargo',
+
+  'perk.buen-clima': 'Bom ambiente de trabalho',
+
+  'perk.estabilidad': 'Vaga estável',
+
+  'perk.have': 'Você tem: {label}',
+
+  'apiSource.title': 'Fontes por API',
+  'apiSource.hint':
+    'Com a chave de uma fonte, as ofertas dela entram no seu quadro como as demais. A chave fica neste navegador: não viaja pela conta e não é guardada no servidor.',
+  'apiSource.getKey': 'Obter chave',
+  'apiSource.enable': 'Usar {name}',
+  'apiSource.keyLabel': 'Chave de {name}',
+  'apiSource.keyPlaceholder': 'Cole sua chave',
+  'apiSource.loading': 'Lendo…',
+  'apiSource.count': '{n} ofertas',
+  'apiSource.private':
+    'A chave só sai deste navegador em direção ao repasse do JobIt, que não a guarda nem registra a consulta.',
+  'apiSource.error.sinClave': 'Falta a chave',
+  'apiSource.error.claveInvalida': 'A chave não serve ou venceu',
+  'apiSource.error.sinCupo': 'A fonte não tem saldo',
+  'apiSource.error.sinRespuesta': 'Não respondeu',
+  'apiSource.error.sinOfertas': 'Não devolveu ofertas',
+  'apiSource.error.formatoRaro': 'A resposta não foi entendida',
 }
