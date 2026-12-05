@@ -44,6 +44,7 @@ import {
   type Profile,
   withDegrees,
 } from '../../lib/profile.ts'
+import { type Privacy, withZdr } from '../../lib/privacy.ts'
 import type { Resume } from '../../lib/resume.ts'
 import { testMinutes } from '../../lib/selfTestTime.ts'
 import type {
@@ -62,6 +63,7 @@ import {
   withDepartmentStances,
 } from '../../lib/types.ts'
 import { Combobox } from '../ui/Combobox.tsx'
+import { Switch } from '../ui/Switch.tsx'
 import { CvImport } from './CvImport.tsx'
 import { ExperienceField } from './ExperienceField.tsx'
 import { PanelChip, PanelGroup, StanceChips } from './PanelControls.tsx'
@@ -73,6 +75,10 @@ import { SelfTestStep } from './onboarding/SelfTestStep.tsx'
 interface OnboardingProps {
   profile: Profile
   preferences: Preferences
+  /** El modo ZDR se ofrece acá y se decide en `lib/privacy.ts`, como todo lo
+   * demás: el onboarding solo lo prende y lo apaga. */
+  privacy: Privacy
+  onChangePrivacy: (privacy: Privacy) => void
   /** Datos del CV que el paso "Tu perfil" edita: nombre, zona, idiomas, puesto. */
   resume: Resume
   categories: Facet[]
@@ -297,6 +303,8 @@ function StepBody({ children, step }: { children: ReactNode; step: string }) {
 export function Onboarding({
   profile,
   preferences,
+  privacy,
+  onChangePrivacy,
   resume,
   categories,
   departments,
@@ -714,6 +722,15 @@ export function Onboarding({
                 </strong>
                 {t('onboarding.welcome.privacyRest')}
               </p>
+            </div>
+
+            <div className="mt-3 rounded-2xl border border-onpanel-wash px-4 py-3">
+              <Switch
+                checked={privacy.zdr}
+                hint={t('onboarding.welcome.zdrHint')}
+                label={t('onboarding.welcome.zdr')}
+                onChange={(on) => onChangePrivacy(withZdr(privacy, on))}
+              />
             </div>
 
             <div className="mt-6 sm:mt-7">

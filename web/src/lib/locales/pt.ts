@@ -33,6 +33,44 @@ export const pt: Partial<Messages> = {
   'settings.profile.privacy': 'Privacidade',
   'settings.privacyNote':
     'Nada do que você escreve aqui sai do seu navegador, a menos que ative a sincronização da conta.',
+
+  'settings.privacy.zdr.label': 'Modo ZDR: nada opcional sai deste navegador',
+  'settings.privacy.zdr.hint':
+    'Desliga e bloqueia os interruptores de baixo. A busca, o perfil e as ofertas continuam funcionando igual: só o opcional deixa de viajar. Ao sair do modo volta o que você tinha escolhido.',
+  'settings.privacy.zdr.locked':
+    'Os interruptores ficam bloqueados enquanto o modo ZDR estiver ativo.',
+  'settings.privacy.stats.label': 'Estatísticas anônimas de uso',
+  'settings.privacy.stats.hint':
+    'Uma vez por dia, seu nível de escolaridade e quantos títulos, cursos, vagas salvas e candidaturas você tem. Enquanto navega, o cargo que procura, os filtros que usa e a quais anúncios deu “Candidatar-me”. Sem nome, sem identificador e sem o texto que você escreve.',
+  'settings.privacy.stats.sends': 'Vai em lote e com o dia, nunca a hora.',
+  'settings.privacy.stats.loses':
+    'Se desligar, o JobIt deixa de saber quais cargos são buscados e quais nunca aparecem: nem o resumo nem os eventos saem.',
+  'settings.privacy.sync.label': 'Sincronizar com a sua conta',
+  'settings.privacy.sync.hint':
+    'Leva vagas salvas, candidaturas, preferências, fontes e perfil de um navegador para o outro. O servidor guarda um JSON opaco que não interpreta.',
+  'settings.privacy.sync.sends':
+    'Enquanto estiver ligado, este navegador lê e escreve na sua conta.',
+  'settings.privacy.sync.loses':
+    'Se desligar, este navegador não lê nem escreve nada na sua conta. O que já está guardado lá se apaga em Conta e sincronização.',
+  'settings.privacy.feeds.label': 'Ler as suas fontes próprias',
+  'settings.privacy.feeds.hint':
+    'As fontes que você adicionou são pedidas pelo navegador direto ao servidor delas: esse servidor vê que alguém da sua conexão as pediu.',
+  'settings.privacy.feeds.sends':
+    'São pedidas ao abrir o painel, nunca pela API do JobIt.',
+  'settings.privacy.feeds.loses':
+    'Se desligar, as fontes ficam salvas mas as ofertas delas não aparecem no painel.',
+  'settings.privacy.ranking.label': 'Ordenar a lista com o seu perfil',
+  'settings.privacy.ranking.hint':
+    'Para colocar primeiro o que serve para você, a consulta leva seu nível de escolaridade, seus anos de experiência e o salário que procura. Vai sem conta e sem identificador.',
+  'settings.privacy.ranking.sends':
+    'Viajam o nível de escolaridade, os anos e o salário desejado.',
+  'settings.privacy.ranking.loses':
+    'Se desligar, a lista é ordenada por data e não por encaixe. O resto da busca não muda.',
+  'settings.privacy.showPayload': 'Ver exatamente o que é enviado',
+  'settings.privacy.syncBlocked':
+    'A privacidade desliga isso neste navegador: ative em Configurações → Privacidade.',
+  'settings.privacy.policy': 'Política de privacidade',
+  'settings.privacy.terms': 'Termos do serviço',
   'settings.lead': 'Seu perfil, como você busca e como o app aparece.',
   'settings.sections': 'Seções de Configurações',
   'settings.tab.appearance': 'Aparência',
@@ -433,6 +471,9 @@ export const pt: Partial<Messages> = {
   'onboarding.welcome.privacyStrong': 'não é enviado para nenhuma nuvem',
   'onboarding.welcome.privacyRest':
     '. Buscar emprego não pede conta nem senha: tudo fica salvo neste navegador e as empresas não veem nada disso. A conta pede uma única coisa, publicar um serviço, e serve para poder editá-lo depois.',
+  'onboarding.welcome.zdr': 'Modo ZDR desde o começo',
+  'onboarding.welcome.zdrHint':
+    'Deixa tudo o que é opcional desligado e bloqueado: sem estatísticas, sem sincronização e sem dados do perfil na consulta. Muda quando quiser em Configurações → Privacidade.',
   'onboarding.welcome.cta': 'Entendi, vamos lá',
   'onboarding.setup.title': 'Vamos montar sua lista',
   'onboarding.setup.lead':
@@ -700,12 +741,21 @@ export const pt: Partial<Messages> = {
     'Todo o texto do mural vem do dicionário, e as datas —«há 3 dias», «encerra amanhã»— e os salários são formatados no idioma escolhido.',
   'changelog.v0330.check':
     'Nas Preferências escolha English e volte a Vagas: filtre por uma área e ligue «Só similares».',
+  'changelog.v0300.title': 'Seus dados, interruptor por interruptor',
+  'changelog.v0300.summary':
+    'Configurações → Privacidade mostra tudo o que é opcional e sai do seu navegador, com um interruptor por categoria e o que você perde ao desligar. E um modo ZDR que desliga e bloqueia tudo, oferecido também na chegada.',
+  'changelog.v0300.note':
+    'A decisão vive em um único módulo e todos os envios consultam antes: estatísticas, sincronização, fontes próprias e o perfil na consulta. Um envio desligado não chega a fazer o pedido.',
+  'changelog.v0300.check':
+    'Abra Privacidade, ative o modo ZDR e veja como ficam os interruptores.',
+
   'changelog.v0291.title': 'A aba diz JobIt',
   'changelog.v0291.summary':
     'Com o app aberto, a aba do navegador não carrega mais o título longo: diz JobIt. As páginas que se compartilham e se indexam seguem com o título descritivo.',
   'changelog.v0291.note':
     'O título longo fica nas páginas que serve a API, que são as que lê um buscador; o casco do app é só para quem já está dentro.',
   'changelog.v0291.check': 'Olhe a aba do navegador: diz JobIt e cabe inteira.',
+
   'changelog.v0290.title': 'O changelog, aqui dentro',
   'changelog.v0290.summary':
     'Cada versão do JobIt fica registrada com o que traz e onde testar. O que chegou depois da sua última visita aparece marcado, e daqui você também conecta um agente.',
