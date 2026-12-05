@@ -2,7 +2,8 @@ import { readdirSync, writeFileSync } from 'node:fs'
 
 /**
  * Genera `web/src/lib/changelog/index.ts` a partir de los archivos de
- * `entries/`. Corré `bun run changelog` después de agregar o tocar una entrada.
+ * `entries/`. El índice no se versiona: lo arma antes de cada `dev`, `build`,
+ * `typecheck`, `test` y `release`, y así dos PR nunca chocan ahí.
  */
 
 const DIR = new URL('../src/lib/changelog/', import.meta.url)

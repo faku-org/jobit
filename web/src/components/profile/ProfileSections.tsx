@@ -123,8 +123,10 @@ export function ProfileSection({
             part={CV_PARTS[section].part}
             preferences={props.preferences}
             profile={props.profile}
+            privacy={props.privacy}
             resume={props.resume}
             onChangePreferences={props.onChangePreferences}
+            onChangeProfile={props.onChangeProfile}
             onChangeResume={props.onChangeResume}
             onImportCv={props.onImportCv}
             onSearchBoard={props.onSearchBoard}
