@@ -3138,4 +3138,50 @@ export const en: Partial<Messages> = {
 
   'selftest.erase.body':
     'The {n} answers and the result are deleted from this device and cannot be recovered: JobIt keeps no copy. To see it again you have to take the test again.',
+
+  'rubro.ventas': 'Sales and business',
+
+  'rubro.atencionCliente': 'Customer service',
+
+  'rubro.administracion': 'Administration and management',
+
+  'rubro.oficios': 'Trades and construction',
+
+  'rubro.produccion': 'Production and industry',
+
+  'rubro.logistica': 'Logistics and distribution',
+
+  'rubro.contabilidadFinanzas': 'Accounting and finance',
+
+  'rubro.tecnologia': 'Technology',
+
+  'rubro.datosAnalisis': 'Analysis and research',
+
+  'rubro.salud': 'Health',
+
+  'rubro.ingenieria': 'Engineering',
+
+  'rubro.marketing': 'Marketing and advertising',
+
+  'rubro.rrhh': 'Human resources',
+
+  'rubro.educacion': 'Education',
+
+  'rubro.diseno': 'Design and creativity',
+
+  'rubro.otros': 'Others',
+
+  'language.español': 'Spanish',
+
+  'language.inglés': 'English',
+
+  'language.portugués': 'Portuguese',
+
+  'language.francés': 'French',
+
+  'language.italiano': 'Italian',
+
+  'language.alemán': 'German',
+
+  'language.lenguaSenas': 'Uruguayan Sign Language',
 }

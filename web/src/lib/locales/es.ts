@@ -3142,6 +3142,52 @@ export const es = {
 
   'selftest.erase.body':
     'Se borran las {n} respuestas y el resultado de este dispositivo, y no se pueden recuperar: JobIt no guarda una copia. Para volver a verlo tenés que hacer el test de nuevo.',
+
+  'rubro.ventas': 'Ventas y comercial',
+
+  'rubro.atencionCliente': 'Atención al cliente',
+
+  'rubro.administracion': 'Administración y gestión',
+
+  'rubro.oficios': 'Oficios y construcción',
+
+  'rubro.produccion': 'Producción e industria',
+
+  'rubro.logistica': 'Logística y distribución',
+
+  'rubro.contabilidadFinanzas': 'Contabilidad y finanzas',
+
+  'rubro.tecnologia': 'Tecnología',
+
+  'rubro.datosAnalisis': 'Análisis e investigación',
+
+  'rubro.salud': 'Salud',
+
+  'rubro.ingenieria': 'Ingeniería',
+
+  'rubro.marketing': 'Marketing y publicidad',
+
+  'rubro.rrhh': 'Recursos humanos',
+
+  'rubro.educacion': 'Educación',
+
+  'rubro.diseno': 'Diseño y creatividad',
+
+  'rubro.otros': 'Otros',
+
+  'language.español': 'Español',
+
+  'language.inglés': 'Inglés',
+
+  'language.portugués': 'Portugués',
+
+  'language.francés': 'Francés',
+
+  'language.italiano': 'Italiano',
+
+  'language.alemán': 'Alemán',
+
+  'language.lenguaSenas': 'Lengua de señas uruguaya',
 } as const
 
 export type MessageKey = keyof typeof es

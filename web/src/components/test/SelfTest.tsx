@@ -12,6 +12,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { useTestDuration } from '../../hooks/useTestDuration.ts'
 import { badgeModel } from '../../lib/badge.ts'
+import { rubroLabel } from '../../lib/rubros.ts'
 import { testDoneEvent } from '../../lib/events.ts'
 import {
   ANSWER_SCALE,
@@ -473,8 +474,10 @@ function Result({
 }) {
   const t = useT()
   const locale = useLocale()
-  const labelOf = (slug: string): string =>
-    categories.find((facet) => facet.value === slug)?.label ?? slug
+  const labelOf = (slug: string): string => {
+    const facet = categories.find((entry) => entry.value === slug)
+    return facet === undefined ? slug : rubroLabel(facet.value, facet.label, t)
+  }
   const rubros = suggestRubros(scores)
   const top = standouts(scores)
   const badge = badgeModel(scores, locale)

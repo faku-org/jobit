@@ -29,6 +29,7 @@ import { ExperienceField } from './ExperienceField.tsx'
 import { LanguagesField } from './LanguagesField.tsx'
 import { LinksField } from './LinksField.tsx'
 import { PanelChip } from './PanelControls.tsx'
+import { rubroLabel } from '../../lib/rubros.ts'
 
 /** Las auras de acá viven sobre el panel y no sobre una tarjeta. */
 const ON_PANEL = '[--aura-base:var(--color-panel)] [--aura-tone:40%]'
@@ -634,9 +635,12 @@ export function CvImport({
             <Pick
               key={slug}
               checked={kept(`category:${slug}`)}
-              label={
-                categories.find((facet) => facet.value === slug)?.label ?? slug
-              }
+              label={(() => {
+                const facet = categories.find((entry) => entry.value === slug)
+                return facet === undefined
+                  ? slug
+                  : rubroLabel(facet.value, facet.label, t)
+              })()}
               onToggle={() => toggle(`category:${slug}`)}
             />
           ))}
