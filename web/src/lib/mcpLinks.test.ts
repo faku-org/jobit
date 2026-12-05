@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import {
   CLAUDE_CONNECTORS_URL,
   MCP_SERVER_NAME,
+  PUBLIC_ORIGIN,
   base64Utf8,
   claudeCodeCommand,
   cursorInstallUrl,
@@ -10,6 +11,14 @@ import {
 } from './mcpLinks.ts'
 
 const ORIGIN = 'https://jobs.wefaber.net'
+
+describe('PUBLIC_ORIGIN', () => {
+  test('es un origen http(s) sin path', () => {
+    const url = new URL(PUBLIC_ORIGIN)
+    expect(['http:', 'https:']).toContain(url.protocol)
+    expect(url.pathname).toBe('/')
+  })
+})
 
 describe('mcpUrl', () => {
   test('arma la URL del endpoint sobre el origen', () => {

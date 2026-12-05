@@ -390,12 +390,12 @@ export const en: Partial<Messages> = {
     'Claude has no install link: tapping “Claude” copies the URL and opens Connector settings. There, choose “Add custom connector” and paste it.',
   'mcp.claudeCode': 'For Claude Code, a command in the terminal.',
   'mcp.manual': 'Manual setup',
-  'mcp.byUrl': 'Connect by URL',
+  'mcp.tabUrl': 'By URL',
   'mcp.byUrlHint':
     'Paste this into the MCP server settings of your client (Claude, Cursor, …) and restart it. No need to clone anything.',
-  'mcp.local': 'Run it on your machine',
+  'mcp.tabLocal': 'On your machine',
   'mcp.localHint':
-    'For those who prefer the local server over stdio. Requires Bun and the cloned repo; adjust the path. It points to this same API.',
+    'For those who prefer the local server over stdio. Requires Bun and the cloned repo; adjust the path. It points to the public JobIt API.',
   'mcp.tools': 'What it can do',
   'mcp.readOnly':
     'Read only: the agent writes nothing and does not touch what is saved in this browser.',
