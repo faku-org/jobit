@@ -114,9 +114,10 @@ listado. Reglas:
 
 - Configuración (`?view=settings`) es una sola view con una barra: **Perfil,
   Apariencia, Idioma, Accesibilidad**. Perfil lleva una segunda fila con sus
-  sub-secciones (Perfil, CV, Datos, Puesto, Extras, Búsqueda, Fuentes,
-  Autoconocimiento, Cuenta, Agentes, Privacidad; el CV se partió en cuatro para
-  entrar sin scroll). La sección elegida va en el ancla.
+  sub-secciones (Perfil, CV, Datos, Redes, Puesto, Extras, Búsqueda, Fuentes,
+  Autoconocimiento, Cuenta, Agentes, Privacidad; el CV se partió en cinco para
+  entrar sin scroll: "Datos" y "Redes" se separaron porque juntos no entraban a
+  1366×768 y las columnas se salían del panel). La sección elegida va en el ancla.
 - **Ninguna sección scrollea** desde `md`: la página tiene el alto de la ventana y
   cada sección es un `ConfigPanel` (`web/src/components/settings/ConfigPanel.tsx`)
   cuyo cuerpo reparte los bloques en columnas (`.config-columns`). El texto latino

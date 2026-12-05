@@ -45,7 +45,8 @@ Ningún campo nuevo llega a la API (Zero Data Policy).
   jornada y modalidad son las mismas `Preferences` que ya ordenan "Para vos";
   no hay un segundo estado. Jefatura es lo único que vive en el `resume`,
   porque las ofertas no traen ese dato y no filtra.
-- **Web y redes**: hasta 6. Sólo `http` y `https`; el tipo (LinkedIn, GitHub,
+- **Web y redes** (Configuración → Perfil → CV: tus redes): hasta 6. Sólo
+  `http` y `https`; el tipo (LinkedIn, GitHub,
   portfolio, otro) se adivina por el dominio. Un link de GitHub o de un sitio
   propio puede llevar la marca "que JobIt lo lea" (`read`): con ella y la
   categoría `links` de privacidad, **Leer ahora** propone datos del perfil, uno
@@ -109,7 +110,10 @@ sueldo, modalidad, **test de autoconocimiento** y resumen.
 
 - **Tu perfil** es opcional. Pide nombre, departamento, ciudad o barrio, puesto
   buscado e idiomas, y escribe en el mismo `resume` que Datos y Puesto. Es la
-  versión corta de esas secciones (`onboarding/PerfilStep.tsx`).
+  versión corta de esas secciones (`onboarding/PerfilStep.tsx`). Los idiomas de
+  los cursos elegidos en el paso anterior ya llegan cargados acá
+  (`bridgeCourses` en `Onboarding.tsx`), igual que los que trae un CV, para no
+  preguntar dos veces lo mismo.
 - **Test de autoconocimiento (10 min)** también es opcional. "Hacerlo ahora"
   guarda lo contestado y abre el test (`changeView('test')`); "Más tarde" sigue
   con el resumen. Si el test ya está hecho en este navegador, el paso lo dice y

@@ -104,10 +104,13 @@ describe('cobertura', () => {
 })
 
 describe('qué se puede elegir', () => {
-  test('en producción solo lo listo; en desarrollo, todo', () => {
+  test('los tres idiomas se eligen; inglés y portugués avisan que son beta', () => {
     expect(isSelectable('es', false)).toBe(true)
-    expect(isSelectable('en', false)).toBe(false)
-    expect(isSelectable('en', true)).toBe(true)
+    expect(isSelectable('en', false)).toBe(true)
+    expect(isSelectable('pt', false)).toBe(true)
+    expect(
+      LOCALES.filter((entry) => entry.beta).map((entry) => entry.code),
+    ).toEqual(['en', 'pt'])
   })
 
   test('isLocale y htmlLang', () => {

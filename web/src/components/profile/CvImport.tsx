@@ -100,7 +100,7 @@ function Pick({
       aria-pressed={checked}
       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
         checked
-          ? 'bg-brand/85 text-ink'
+          ? 'bg-sky text-ink'
           : 'bg-onpanel-wash text-onpanel-muted hover:bg-onpanel-wash'
       }`}
       type="button"

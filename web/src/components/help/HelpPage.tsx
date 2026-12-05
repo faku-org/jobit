@@ -1,5 +1,6 @@
-import { CircleHelp } from 'lucide-react'
+import { CircleHelp, Download } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useInstallPrompt } from '../../hooks/useInstallPrompt.ts'
 import { useT } from '../../hooks/useLocale.ts'
 import type { MessageKey } from '../../lib/i18n.ts'
 import { SHORTCUTS } from '../../lib/search.ts'
@@ -31,9 +32,10 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
  */
 export function HelpPage({ onBack }: { onBack: () => void }) {
   const t = useT()
+  const install = useInstallPrompt()
 
   return (
-    <div className="mt-6 max-w-2xl space-y-5">
+    <div className="mt-6 space-y-5">
       <PageHeader
         icon={<CircleHelp aria-hidden className="size-5" />}
         lead={t('help.lead')}
@@ -88,6 +90,33 @@ export function HelpPage({ onBack }: { onBack: () => void }) {
             </div>
           ))}
         </dl>
+      </Card>
+
+      <Card title={t('help.install.title')}>
+        <p className="text-sm leading-relaxed text-muted">
+          {install.installed ? t('menu.installDone') : t('help.install.body')}
+        </p>
+        {install.canInstall ? (
+          <button
+            className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-panel px-4 py-2 text-sm font-medium text-onpanel transition-opacity hover:opacity-90"
+            type="button"
+            onClick={() => void install.install()}
+          >
+            <Download aria-hidden className="size-4" />
+            {t('help.install.button')}
+          </button>
+        ) : null}
+        {install.ios && !install.installed ? (
+          <p className="mt-2 text-xs leading-relaxed text-muted">
+            {t('help.install.ios')}
+          </p>
+        ) : null}
+      </Card>
+
+      <Card title={t('help.beta.title')}>
+        <p className="text-sm leading-relaxed text-muted">
+          {t('help.beta.body')}
+        </p>
       </Card>
 
       <Card title={t('help.privacy.title')}>

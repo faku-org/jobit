@@ -24,7 +24,7 @@ import {
 import { PhotoField } from './PhotoField.tsx'
 import { ReferencesField } from './ReferencesField.tsx'
 
-export type ResumePart = 'datos' | 'puesto' | 'extra' | 'export'
+export type ResumePart = 'datos' | 'redes' | 'puesto' | 'extra' | 'export'
 
 interface ResumeSectionsProps {
   /** Qué parte del CV se dibuja: cada una es una sub-sección de Configuración
@@ -151,21 +151,29 @@ export function ResumeSections({
             onChange={(languages) => set({ languages })}
           />
         </Block>
+      </>
+    )
 
+  /** Dos bloques y no uno: juntos no entran en una columna de la ventana y la
+   * tarjeta del lector terminaba dibujada sobre la columna de al lado. */
+  if (part === 'redes')
+    return (
+      <>
         <Block title="Web y redes">
-          <div className="space-y-4">
-            <LinksField
-              value={resume.links}
-              onChange={(links) => set({ links })}
-            />
-            <LinkReader
-              privacy={privacy}
-              profile={profile}
-              resume={resume}
-              onChangeProfile={onChangeProfile}
-              onChangeResume={onChange}
-            />
-          </div>
+          <LinksField
+            value={resume.links}
+            onChange={(links) => set({ links })}
+          />
+        </Block>
+
+        <Block title="Leer los links">
+          <LinkReader
+            privacy={privacy}
+            profile={profile}
+            resume={resume}
+            onChangeProfile={onChangeProfile}
+            onChangeResume={onChange}
+          />
         </Block>
       </>
     )

@@ -79,7 +79,12 @@ const CV_PARTS = {
   'cv-datos': {
     part: 'datos',
     title: 'CV: tus datos',
-    hint: 'Foto, dónde vivís, idiomas y links. Quedan en este navegador.',
+    hint: 'Foto, dónde vivís e idiomas. Quedan en este navegador.',
+  },
+  'cv-redes': {
+    part: 'redes',
+    title: 'CV: tus redes',
+    hint: 'Links que se leen solo si los marcás, y solo cuando vos querés.',
   },
   'cv-puesto': {
     part: 'puesto',
@@ -117,6 +122,7 @@ export function ProfileSection({
       )
     case 'cv':
     case 'cv-datos':
+    case 'cv-redes':
     case 'cv-puesto':
     case 'cv-extra':
       return (

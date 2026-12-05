@@ -5,18 +5,18 @@ import { pt } from './locales/pt.ts'
 export type { MessageKey } from './locales/es.ts'
 
 /**
- * Los idiomas de la interfaz. `ready` dice si se puede elegir: un idioma pasa
- * a listo cuando toda la interfaz está traducida, no cuando su diccionario
- * cubre lo que hay en `es.ts` (que hoy es solo una parte). En desarrollo se
- * pueden elegir todos, para ver cómo queda lo que ya está traducido.
+ * Los idiomas de la interfaz. `beta` dice que la traducción está completa pero
+ * todavía no revisada: se puede elegir y la interfaz lo avisa, en vez de
+ * esconderse detrás de un "pronto". `ready` dice si se puede elegir cuando no
+ * hay nada marcado como beta.
  *
  * `lang` es lo que va en `<html lang>`: lo leen el lector de pantalla, la
  * separación en sílabas y el corrector del navegador.
  */
 export const LOCALES = [
-  { code: 'es', label: 'Español', lang: 'es-UY', ready: true },
-  { code: 'en', label: 'English', lang: 'en', ready: false },
-  { code: 'pt', label: 'Português', lang: 'pt-BR', ready: false },
+  { code: 'es', label: 'Español', lang: 'es-UY', ready: true, beta: false },
+  { code: 'en', label: 'English', lang: 'en', ready: true, beta: true },
+  { code: 'pt', label: 'Português', lang: 'pt-BR', ready: true, beta: true },
 ] as const
 
 export type Locale = (typeof LOCALES)[number]['code']
