@@ -794,7 +794,31 @@ export const es = {
   'reason.skill.manual': 'Pide {skill}, que sumaste a tu perfil',
 
   'reason.skillMissing': 'Pide {skill} y no lo tenés cargado',
-
+  'ai.providerFallback': 'un proveedor de IA',
+  'ai.thirdPartyFallback': 'un tercero',
+  'ai.faq.title': 'Preguntale a {company}',
+  'ai.faq.intro':
+    'Un asistente responde con lo que {company} publicó, sin inventar. Tu pregunta se envía a {who} para generar la respuesta. No se guarda ni se suma a tus datos.',
+  'ai.faq.accept': 'Entiendo que {provider} procesa mi pregunta.',
+  'ai.faq.placeholder': '¿Qué querés saber del puesto?',
+  'ai.faq.send': 'Preguntar',
+  'ai.faq.sources': 'Sale de: {sources}',
+  'ai.faq.credit':
+    'Respuesta automática de {who}. Puede equivocarse: ante la duda, confirmalo con la empresa.',
+  'ai.faq.failed': 'No se pudo responder.',
+  'ai.draft.description': 'Redactar descripción',
+  'ai.draft.requirements': 'Sugerir requisitos',
+  'ai.draft.intro':
+    'Al pedir un borrador, el puesto y los datos que cargaste se envían a {who}. Lo revisás vos antes de usarlo.',
+  'ai.draft.inactive':
+    'Las herramientas de IA son parte del plan de IA de la empresa, que hoy no está vigente.',
+  'ai.draft.needTitle': 'Escribí el puesto primero.',
+  'ai.draft.empty': 'No hay avisos parecidos con requisitos para sugerir.',
+  'ai.draft.truncated':
+    'El texto se cortó por largo: revisalo antes de usarlo.',
+  'ai.draft.sources': 'Sale de: {sources}',
+  'ai.draft.use': 'Usar este texto',
+  'ai.draft.discard': 'Descartar',
   'offer.close': 'Cerrar',
 
   'offer.description': 'Descripción',
