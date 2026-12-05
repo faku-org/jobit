@@ -39,6 +39,7 @@ export const VIEWS: View[] = [
   'settings',
   'help',
   'changelog',
+  'salary',
 ]
 
 /**

@@ -3,6 +3,7 @@ import {
   Building2,
   ChevronDown,
   EyeOff,
+  Calculator,
   GraduationCap,
   MapPin,
   Target,
@@ -20,6 +21,7 @@ import {
 import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { islandTransition } from '../../lib/motion.ts'
 import { jobShare } from '../../lib/share.ts'
+import { monthlyNominal } from '../../lib/salary/estimate.ts'
 import { chipClass, iconButtonClass } from '../../lib/styles.ts'
 import {
   type Application,
@@ -282,6 +284,9 @@ interface JobOfferPageProps extends OfferHeaderProps {
   composing: boolean
   reduceMotion: boolean
   onCompose: () => void
+  /** Lleva a la calculadora de sueldo líquido con el nominal de esta
+   * oferta, cuando la oferta publica uno en pesos. */
+  onOpenSalary: (nominal: number | null) => void
 }
 
 /**
@@ -298,6 +303,7 @@ export function JobOfferPage({
   composing,
   reduceMotion,
   onCompose,
+  onOpenSalary,
   ...header
 }: JobOfferPageProps) {
   const { job } = header
@@ -322,6 +328,15 @@ export function JobOfferPage({
         style={{ '--apply-pill': `${pillHeight}px` } as CSSProperties}
       >
         <JobChips actions={tagActions} job={job} />
+
+        <button
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-link transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          type="button"
+          onClick={() => onOpenSalary(monthlyNominal(job.salary))}
+        >
+          <Calculator aria-hidden className="size-3.5" />
+          {t('net.openFromJob')}
+        </button>
 
         <JobFit
           job={job}
