@@ -805,4 +805,29 @@ export const pt: Partial<Messages> = {
   'reason.skill.manual': 'Pede {skill}, que você adicionou ao seu perfil',
 
   'reason.skillMissing': 'Pede {skill} e você não o tem cadastrado',
+  'ai.providerFallback': 'um provedor de IA',
+  'ai.thirdPartyFallback': 'um terceiro',
+  'ai.faq.title': 'Pergunte para {company}',
+  'ai.faq.intro':
+    'Um assistente responde com o que {company} publicou, sem inventar. Sua pergunta vai para {who} para gerar a resposta. Não fica guardada nem entra nos seus dados.',
+  'ai.faq.accept': 'Entendo que {provider} processa minha pergunta.',
+  'ai.faq.placeholder': 'O que você quer saber da vaga?',
+  'ai.faq.send': 'Perguntar',
+  'ai.faq.sources': 'Vem de: {sources}',
+  'ai.faq.credit':
+    'Resposta automática de {who}. Pode errar: na dúvida, confirme com a empresa.',
+  'ai.faq.failed': 'Não foi possível responder.',
+  'ai.draft.description': 'Redigir descrição',
+  'ai.draft.requirements': 'Sugerir requisitos',
+  'ai.draft.intro':
+    'Ao pedir um rascunho, a vaga e os dados que você preencheu vão para {who}. Você revisa antes de usar.',
+  'ai.draft.inactive':
+    'As ferramentas de IA fazem parte do plano de IA da empresa, que hoje não está vigente.',
+  'ai.draft.needTitle': 'Escreva o cargo primeiro.',
+  'ai.draft.empty': 'Não há anúncios parecidos com requisitos para sugerir.',
+  'ai.draft.truncated':
+    'O texto foi cortado por tamanho: revise antes de usar.',
+  'ai.draft.sources': 'Vem de: {sources}',
+  'ai.draft.use': 'Usar este texto',
+  'ai.draft.discard': 'Descartar',
 }
