@@ -74,6 +74,13 @@ export const es = {
     'Viajan el nivel educativo, los años y el sueldo objetivo.',
   'settings.privacy.ranking.loses':
     'Si lo apagás, la lista se ordena por fecha y no por encaje. El resto de la búsqueda no cambia.',
+  'settings.privacy.links.label': 'Leer los sitios que enlazás',
+  'settings.privacy.links.hint':
+    'Si marcás un link de tu perfil con “que JobIt lo lea”, se pide su contenido público para proponerte datos. GitHub se consulta directo desde tu navegador y ve tu conexión; tu web se pide a través de la API de JobIt, que lee la página y no guarda nada.',
+  'settings.privacy.links.sends':
+    'Solo se lee el link que vos marcaste, y solo cuando tocás “Leer ahora”.',
+  'settings.privacy.links.loses':
+    'Si lo apagás, los links quedan guardados pero no se lee ninguno ni se proponen datos.',
   'settings.privacy.showPayload': 'Ver exactamente qué se envía',
   'settings.privacy.syncBlocked':
     'Privacidad lo apaga en este navegador: se prende en Configuración → Privacidad.',
@@ -309,6 +316,53 @@ export const es = {
   'links.remove': 'Quitar {label} {link}',
   'links.user': 'Usuario',
   'links.usernamePlaceholder': 'tu-usuario',
+  'links.read.optIn':
+    'Que JobIt lea este sitio para proponerme datos del perfil',
+  'links.read.optIn.github':
+    'Se consulta la API pública de GitHub desde tu navegador, sin cuenta: GitHub ve tu conexión. No se guarda nada en JobIt.',
+  'links.read.optIn.site':
+    'Tu navegador le pide la página a la API de JobIt, que la lee por vos y devuelve solo nombre, puesto, ciudad y links. No se guarda nada.',
+  'links.read.notice':
+    'Solo se leen los links que marcaste, y solo cuando tocás “Leer ahora”. Lo leído se propone dato por dato: nada cambia en tu perfil hasta que lo aceptás, y lo leído no se guarda.',
+  'links.read.off':
+    'La lectura de links está apagada en Configuración → Privacidad.',
+  'links.read.zdr':
+    'El modo ZDR bloquea la lectura de links. Se apaga en Configuración → Privacidad.',
+  'links.read.toggle': 'Que JobIt lo lea',
+  'links.read.now': 'Leer ahora',
+  'links.read.reading': 'Leyendo…',
+  'links.read.nothing': 'No hay nada nuevo para proponerte de este sitio.',
+  'links.read.via.github': 'API pública de GitHub, desde tu navegador',
+  'links.read.via.site': 'A través de la API de JobIt, sin guardar nada',
+  'links.read.linkedin':
+    'LinkedIn no se puede leer: no tiene una API abierta y JobIt no hace scraping. Entrá a tu perfil, “Más” → “Guardar como PDF”, y subí ese archivo en Importar CV.',
+  'links.read.linkedinGo': 'Ir a Importar CV',
+  'links.read.proposals': 'Propuestas',
+  'links.read.proposalsHint':
+    'Aceptá o descartá cada una. Aceptar solo cambia ese dato.',
+  'links.read.current': 'Ahora: {value}',
+  'links.read.accept': 'Aceptar',
+  'links.read.discard': 'Descartar',
+  'links.read.field.name': 'Nombre',
+  'links.read.field.role': 'Puesto',
+  'links.read.field.place': 'Dónde vivís',
+  'links.read.field.link': 'Link',
+  'links.read.field.skill': 'Habilidad',
+  'links.read.error.off':
+    'La lectura está apagada para este link o en Privacidad.',
+  'links.read.error.unreadable': 'Este link no se puede leer.',
+  'links.read.error.notfound': 'GitHub no encontró ese usuario.',
+  'links.read.error.rate':
+    'GitHub frenó los pedidos de tu conexión por un rato. Probá más tarde.',
+  'links.read.error.blocked':
+    'Ese sitio no es público: JobIt solo lee páginas de internet abierto.',
+  'links.read.error.invalid':
+    'Esa dirección no sirve para leer. Tiene que ser una página http o https pública.',
+  'links.read.error.unreachable': 'No se pudo abrir ese sitio.',
+  'links.read.error.not_html': 'Ese link no es una página web.',
+  'links.read.error.timeout': 'El sitio tardó demasiado en responder.',
+  'links.read.error.network':
+    'No se pudo leer. Revisá tu conexión y probá de nuevo.',
   'combobox.max': 'Llegaste al máximo de {max}',
   'stance.wanted': 'Lo querés: tocá para ocultarlo',
   'stance.hidden': 'Está oculto: tocá para volver a verlo',
@@ -811,7 +865,31 @@ export const es = {
   'reason.skill.manual': 'Pide {skill}, que sumaste a tu perfil',
 
   'reason.skillMissing': 'Pide {skill} y no lo tenés cargado',
-
+  'ai.providerFallback': 'un proveedor de IA',
+  'ai.thirdPartyFallback': 'un tercero',
+  'ai.faq.title': 'Preguntale a {company}',
+  'ai.faq.intro':
+    'Un asistente responde con lo que {company} publicó, sin inventar. Tu pregunta se envía a {who} para generar la respuesta. No se guarda ni se suma a tus datos.',
+  'ai.faq.accept': 'Entiendo que {provider} procesa mi pregunta.',
+  'ai.faq.placeholder': '¿Qué querés saber del puesto?',
+  'ai.faq.send': 'Preguntar',
+  'ai.faq.sources': 'Sale de: {sources}',
+  'ai.faq.credit':
+    'Respuesta automática de {who}. Puede equivocarse: ante la duda, confirmalo con la empresa.',
+  'ai.faq.failed': 'No se pudo responder.',
+  'ai.draft.description': 'Redactar descripción',
+  'ai.draft.requirements': 'Sugerir requisitos',
+  'ai.draft.intro':
+    'Al pedir un borrador, el puesto y los datos que cargaste se envían a {who}. Lo revisás vos antes de usarlo.',
+  'ai.draft.inactive':
+    'Las herramientas de IA son parte del plan de IA de la empresa, que hoy no está vigente.',
+  'ai.draft.needTitle': 'Escribí el puesto primero.',
+  'ai.draft.empty': 'No hay avisos parecidos con requisitos para sugerir.',
+  'ai.draft.truncated':
+    'El texto se cortó por largo: revisalo antes de usarlo.',
+  'ai.draft.sources': 'Sale de: {sources}',
+  'ai.draft.use': 'Usar este texto',
+  'ai.draft.discard': 'Descartar',
   'offer.close': 'Cerrar',
 
   'offer.description': 'Descripción',
