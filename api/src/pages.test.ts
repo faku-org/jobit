@@ -3,10 +3,15 @@ import type { ContentItem } from '@jobit/worker/content/types'
 import type { Job } from './types.ts'
 import {
   CONTACT_EMAIL,
+  DARK,
+  LIGHT,
   closingLabel,
   contactPageHtml,
+  contrastRatio,
   designPageHtml,
   escapeHtml,
+  mixWhite,
+  relativeLuminance,
   faqPageLd,
   interviewPageHtml,
   isNativeOffer,
@@ -22,6 +27,7 @@ import {
   servicePageHtml,
   similarJobs,
 } from './pages.ts'
+import { STYLESHEET } from './pages/stylesheet.ts'
 import type { JobsFile } from './types.ts'
 import type { Service } from './services.ts'
 import { buildMarketReport } from './market.ts'
@@ -176,7 +182,7 @@ describe('páginas de marca', () => {
       expect(html).toContain('<h1>')
     }
     expect(designPageHtml()).toContain('Cómo está diseñado JobIt')
-    expect(pressPageHtml()).toContain('JobIt en los medios')
+    expect(pressPageHtml()).toContain('JobIt para prensa')
     expect(investorsPageHtml()).toContain('Inversores y alianzas')
     expect(contactPageHtml()).toContain('Contacto')
   })
@@ -197,6 +203,143 @@ describe('páginas de marca', () => {
     const html = designPageHtml()
     expect(html).toContain('https://jobs.test/logo.png')
     expect(html).toContain('https://jobs.test/og.png')
+  })
+
+  test('cada archivo de marca tiene su vista previa y su descarga', () => {
+    const html = designPageHtml()
+    for (const file of [
+      'logo.png',
+      'icon-512.png',
+      'apple-touch-icon.png',
+      'og.png',
+    ]) {
+      expect(html).toContain(`<img src="https://jobs.test/${file}"`)
+      expect(html).toContain(`<a href="https://jobs.test/${file}" download>`)
+    }
+    expect(pressPageHtml()).toContain(
+      '<a href="https://jobs.test/logo.png" download>',
+    )
+  })
+
+  test('la barra de páginas marca la actual con aria-current y solo una', () => {
+    const pages: [string, string][] = [
+      ['/design', designPageHtml()],
+      ['/press', pressPageHtml()],
+      ['/investors', investorsPageHtml()],
+      ['/contacto', contactPageHtml()],
+    ]
+    for (const [path, html] of pages) {
+      expect(html.match(/aria-current="page"/g)?.length).toBe(1)
+      expect(html).toContain(
+        `<a href="https://jobs.test${path}" aria-current="page">`,
+      )
+    }
+    expect(publishPageHtml()).not.toContain('aria-current="page"')
+  })
+
+  test('publicar no entra en la barra, y enlaza a empresas desde inversores y contacto', () => {
+    expect(designPageHtml()).not.toContain(
+      'href="https://jobs.test/publicar" aria-current',
+    )
+    expect(investorsPageHtml()).toContain('href="https://jobs.test/publicar"')
+    expect(contactPageHtml()).toContain('href="https://jobs.test/publicar"')
+  })
+
+  test('el pie agrupa en JobIt, WeFaber y Legal', () => {
+    const html = notFoundPage()
+    expect(html).toContain('<footer class="site-footer">')
+    expect(html).toContain('aria-label="JobIt"')
+    expect(html).toContain('aria-label="WeFaber"')
+    expect(html).toContain('aria-label="Legal"')
+  })
+
+  test('todas las páginas traen el script que pinta el tema guardado antes del primer render', () => {
+    for (const html of [designPageHtml(), publishPageHtml(), notFoundPage()]) {
+      expect(html).toContain("localStorage.getItem('jobit.prefs.v1')")
+      expect(html).toContain('r.dataset.theme=t')
+    }
+  })
+
+  test('el tema oscuro tiene sus propios tokens y el sistema decide sin script', () => {
+    expect(STYLESHEET).toContain(`[data-theme='dark'] {`)
+    expect(STYLESHEET).toContain(
+      `@media (prefers-color-scheme: dark) { :root:not([data-theme='light'])`,
+    )
+    expect(STYLESHEET).toContain(`--link:${DARK.link}`)
+    expect(STYLESHEET).toContain(`--link:${LIGHT.link}`)
+  })
+
+  test('el CSS va en una hoja aparte, enlazada con huella y sin <style> en línea', () => {
+    for (const html of [designPageHtml(), notFoundPage()]) {
+      expect(html).toMatch(
+        /<link rel="stylesheet" href="\/pages\.css\?v=[0-9a-f]{10}"\/>/,
+      )
+      expect(html).not.toContain('<style')
+    }
+  })
+
+  test('las páginas de marca usan el contenedor ancho; las demás, la columna de lectura', () => {
+    expect(designPageHtml()).toContain('<main class="wrap wide" id="main">')
+    expect(publishPageHtml()).toContain('<main class="wrap wide" id="main">')
+    expect(notFoundPage()).toContain('<main class="wrap" id="main">')
+  })
+
+  test('/publicar tiene la isla, el CTA a empresas y las tarjetas, y sigue sin JobPosting', () => {
+    const html = publishPageHtml()
+    expect(html).toContain('<section class="island">')
+    expect(html).toContain('class="btn" href="https://jobs.test/empresas"')
+    expect(html).toContain('class="grid"')
+    expect(html).not.toContain('JobPosting')
+  })
+})
+
+describe('contraste WCAG', () => {
+  test('luminancia: blanco 1, negro 0', () => {
+    expect(relativeLuminance('#ffffff')).toBeCloseTo(1, 5)
+    expect(relativeLuminance('#000000')).toBeCloseTo(0, 5)
+  })
+
+  test('blanco contra negro da 21:1', () => {
+    expect(contrastRatio('#ffffff', '#000000')).toBeCloseTo(21, 1)
+  })
+
+  test('tinta sobre blanco pasa AA con holgura, y el azul de marca no llega a 4,5:1', () => {
+    // 8,63:1 por la fórmula de WCAG (el brief decía "9.0+", a ojo).
+    expect(contrastRatio('#0d47a1', '#ffffff')).toBeCloseTo(8.63, 1)
+    const brand = contrastRatio('#2196f3', '#ffffff')
+    expect(brand).toBeGreaterThan(3.05)
+    expect(brand).toBeLessThan(3.2)
+    expect(brand).toBeLessThan(4.5)
+  })
+
+  test('la mezcla de tinta con blanco es la de theme.css (86 %, 94 %, 80 %)', () => {
+    expect(mixWhite('#0d47a1', 0.86)).toBe(LIGHT.muted)
+    expect(LIGHT.muted).toBe('#2f61ae')
+    expect(LIGHT.soft).toBe('#1c52a7')
+    expect(LIGHT.faint).toBe('#3d6cb4')
+  })
+
+  test('la tabla de /design marca el azul de marca como no AA y la tinta como AA', () => {
+    const html = designPageHtml()
+    expect(html).toContain('<tr class="no">')
+    expect(html).toContain('No pasa AA · 3,12:1')
+    expect(html).toContain('Pasa AA')
+    expect(contrastRatio(DARK.ink, DARK.mist)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  test('los pares de texto de la app pasan AA en claro y en oscuro', () => {
+    const pairs: [keyof typeof LIGHT, keyof typeof LIGHT][] = [
+      ['ink', 'mist'],
+      ['ink', 'surface'],
+      ['muted', 'mist'],
+      ['soft', 'surface'],
+      ['link', 'surface'],
+      ['onpanel', 'panel'],
+    ]
+    for (const [text, bg] of pairs) {
+      expect(contrastRatio(LIGHT[text], LIGHT[bg])).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(DARK[text], DARK[bg])).toBeGreaterThanOrEqual(4.5)
+    }
   })
 })
 
@@ -326,7 +469,7 @@ describe('jobPageHtml', () => {
     expect(html).toContain(
       '<div class="apply-zone"><i></i><i></i><i></i><i></i><i></i>',
     )
-    expect(html).toContain('backdrop-filter:blur(16px)')
+    expect(STYLESHEET).toMatch(/backdrop-filter:\s*blur\(16px\)/)
   })
 
   test('sin requisitos no hay sección', () => {

@@ -127,6 +127,10 @@ listado. Reglas:
   cuyo cuerpo reparte los bloques en columnas (`.config-columns`). El texto latino
   corre en horizontal, así que lo que no entra en una columna sigue en la de al
   lado, no abajo. Los hijos directos del panel son los bloques que se reparten.
+- Las columnas nunca superan la cantidad de bloques: con dos bloques, dos columnas
+  anchas que llenan el panel, no tres con una vacía (`--config-blocks`, medido por
+  `ConfigPanel`). Si ese tope dejara contenido afuera (un bloque más alto que el
+  panel), se quita y la sección vuelve a repartirse por ancho.
 - Si una sección no entra en 1366×768 en columnas, se parte en sub-secciones; no
   se le agrega scroll.
 - En teléfono (debajo de `md`) las columnas pasan a una sola y la página scrollea:
@@ -191,6 +195,34 @@ Ver `web/src/empresas/settings/Settings.tsx`.
 
 Siempre `target="_blank"` con `rel="noopener noreferrer"`. Los enlaces que se
 pagan (sponsored) se rotulan en el código, no en el texto.
+
+### Páginas públicas de marca
+
+`/design`, `/press`, `/investors` y `/contacto` son obligatorias en todo producto
+de la casa (`~/.claude/standards/DESIGN.md`, "Public brand pages") y JobIt es la
+implementación de referencia: HTML del servidor sin JavaScript para leerse.
+`/publicar` usa el mismo layout sin la barra.
+
+Una página, un archivo, en `api/src/pages/`: `design.ts`, `press.ts`,
+`investors.ts`, `contact.ts`, `publish.ts` (y `job.ts`, `service.ts`,
+`listing.ts`, `interview.ts`, `sitemap.ts` para las de ofertas). Lo compartido
+vive aparte: `layout.ts`, `footer.ts` (el pie, un componente para todas),
+`nav.ts`, `components.ts`, `icons.ts`, `tokens.ts`, `contrast.ts`. `api/src/pages.ts`
+es solo un barril. Los estilos no van en cadenas: están en `pages/css/`
+(`base`, `footer`, `brand`, `job`), se arman con los tokens en
+`pages/stylesheet.ts` y se sirven en `/pages.css?v=<huella>` con caché larga
+(nginx lo manda a la API). oxfmt formatea `.ts` y `.css`, no el CSS dentro de
+una plantilla.
+
+- Isla de cabecera en `panel` con eyebrow, h1, bajada y hasta dos acciones;
+  barra de pastillas entre las cuatro con `aria-current="page"`; contenido en
+  grillas de tarjetas; pie agrupado (JobIt · WeFaber · Legal).
+- Los tokens copian los de `web/src/theme.css` por nombre y valor, en los dos
+  temas, y la página respeta el tema guardado en `jobit.prefs.v1`. Si cambia un
+  token de la app, cambia acá en el mismo PR.
+- `/design` calcula el contraste de cada par al renderizar, desde los hex reales:
+  no se escriben ratios a mano.
+- Nada se promete si no está hoy en la app; lo que viene va como "En preparación".
 
 ## Voz
 

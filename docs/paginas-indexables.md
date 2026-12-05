@@ -2,7 +2,8 @@
 
 La app es una sola URL con query params. Lo que un buscador o un scraper de
 enlaces tiene que poder leer sin ejecutar JavaScript lo sirve la API como
-documentos HTML sueltos (`api/src/pages.ts`, rutas en `api/src/site.ts`) y nginx
+documentos HTML sueltos (un archivo por página en `api/src/pages/`, rutas en
+`api/src/site.ts`) y nginx
 los pone delante de la app (`deploy/nginx.conf`, y `web/vite.config.ts` en
 desarrollo).
 
@@ -35,27 +36,38 @@ Todas las páginas llevan en el pie un enlace a `/publicar`.
 `pressPageHtml`, `investorsPageHtml` y `contactPageHtml`) son la cara pública del
 producto para quien escribe, invierte o arma una alianza:
 
-- `/design` publica la guía de diseño: principios, tokens con su rol, tipografía,
-  esquinas y movimiento, accesibilidad, y los archivos de marca (`logo.png`,
-  íconos, `og.png`) con las reglas de uso. Si la app cambia un token, cambia acá.
-- `/press` es el material de prensa: una línea, un párrafo y una tabla de datos
-  para citar. No lleva números de tracción inventados.
-- `/investors` junta la tesis, lo que está construido hoy, cómo gana dinero
-  (funciones de IA para quien publica) y las alianzas que busca —portales, ATS,
-  cámaras, formación—, con la sección de datos y el correo al final.
-- `/contacto` es un solo correo con cuatro temas: empresas, quien busca,
-  prensa e inversores. No hay formulario: no hay base de datos que llenar y nada
-  que registrar. La app tiene el mismo correo en `?view=help`
-  (`web/src/lib/contact.ts`).
+Layout común: isla de cabecera (eyebrow, h1, lede y hasta dos botones), una barra
+de pastillas con las cuatro páginas (la actual con `aria-current`, desplazable en
+teléfono) y secciones en grillas de tarjetas. `/publicar` usa la misma isla y las
+grillas, pero no está en la barra: enlaza desde inversores y contacto.
 
-El correo vive en `CONTACT_EMAIL` (`api/src/pages.ts` y
+- `/design` es la referencia: principios, colores con los hex claro y oscuro de
+  `web/src/theme.css`, tabla de contraste calculada en el render (`contrastRatio`,
+  AA 4,5:1), tipografía, esquinas y sombras, una tabla de movimiento, botones,
+  accesibilidad y los archivos de marca con vista previa y descarga. Si la app
+  cambia un token, cambia acá.
+- `/press` es el material de prensa: la línea en la isla, el párrafo, los datos
+  en `dl` y los mismos archivos de marca. No lleva números de tracción inventados.
+- `/investors` junta la tesis, lo que está construido hoy (con enlaces), cómo gana
+  dinero (gratis contra funciones de IA "en preparación", que no se presentan como
+  activas), las alianzas que busca y la sección de datos, con un cierre en isla.
+- `/contacto` es un solo correo con cuatro temas, cada uno con su botón y su
+  asunto. No hay formulario: no hay base de datos que llenar y nada que registrar.
+  La app tiene el mismo correo en `?view=help` (`web/src/lib/contact.ts`).
+
+El tema lo pinta un script inline antes del primer render, con la misma lógica que
+`web/index.html` (`jobit.prefs.v1`, escala, movimiento y alto contraste); sin
+preferencia guardada manda `prefers-color-scheme`. No hay CSP en Nginx que lo
+bloquee.
+
+El correo vive en `CONTACT_EMAIL` (`api/src/pages/components.ts` y
 `web/src/lib/contact.ts`): si cambia, cambia en los dos lados. Estas páginas no
 prometen nada que el producto no haga: lo que todavía no existe se nombra como
 parte del plan, no como una función.
 
 ## La ficha `/empleo/<id>`
 
-Es HTML sin JS (`jobPageHtml` en `api/src/pages.ts`) con el mismo orden que el
+Es HTML sin JS (`jobPageHtml` en `api/src/pages/job.ts`) con el mismo orden que el
 modal de la app: cabecera (título, empresa, lugar, fecha), chips (`JobChips`),
 sueldo y cierre destacados, **Descripción** con sus viñetas y títulos
 (`parseBlocks`, versión corta de `web/src/lib/description.ts`), una sección
@@ -108,8 +120,9 @@ OpenStreetMap y los de Google; sin ninguno de los dos ni ciudad o departamento,
 el bloque dice "Sin ubicación publicada".
 
 Los estilos copian los tokens de `DESIGN.md` como propiedades CSS, claro y
-oscuro con `prefers-color-scheme`. Texto en AA: los secundarios usan `ink` con
-menos blanco que en la app y los enlaces van en `ink` y subrayados.
+oscuro (`[data-theme='dark']`, o `prefers-color-scheme` sin script). Los tokens
+son los de la app: `muted`, `soft` y `faint` salen de la misma mezcla de
+`theme.css` y pasan AA sobre `mist` y `surface`; el enlace va en `link`, subrayado.
 
 ## `JobPosting`
 

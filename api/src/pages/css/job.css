@@ -1,0 +1,508 @@
+/* La ficha de una oferta: el mismo orden que el modal de la app. */
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.sheet {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 1.5rem;
+  box-shadow: var(--sh-card);
+  padding: 1.25rem 1.1rem 1.5rem;
+  margin-top: 0.75rem;
+}
+.sheet h1 {
+  margin-top: 0;
+  font-size: 1.375rem;
+}
+.sheet .byline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  color: var(--soft);
+  font-size: 0.9rem;
+  margin: 0.4rem 0 0;
+}
+.sheet .byline span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.sheet .byline .i,
+.sheet h2 .i {
+  color: var(--brand);
+}
+.sheet .chips {
+  margin: 1rem 0 0;
+}
+.sheet .facts {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1.1rem 0 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+}
+.fact {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  border: 1px solid var(--edge);
+  background: var(--mist);
+  border-radius: 1rem;
+  padding: 0.7rem 0.85rem;
+}
+.fact .i {
+  margin-top: 0.15rem;
+  color: var(--brand);
+}
+.fact dl {
+  margin: 0;
+  min-width: 0;
+}
+.fact dt {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.fact dd {
+  margin: 0.1rem 0 0;
+  font-weight: 600;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.fact dd small {
+  display: block;
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: var(--soft);
+}
+.fact.urgent {
+  border-color: var(--ink);
+}
+.sheet .sec {
+  margin-top: 1.75rem;
+}
+#job-fit:not(:empty) {
+  margin-top: 1.25rem;
+}
+.fact.place dd {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.fact.place {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.7rem;
+}
+.fact.place:has(.place-map:not([hidden])) {
+  grid-column: 1 / -1;
+}
+.fact.place dd.none {
+  font-weight: 400;
+  color: var(--muted);
+}
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.5rem;
+  margin-top: 0.6rem;
+  font-weight: 500;
+}
+.act {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.25rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+.act:hover {
+  border-color: var(--brand);
+}
+.place-map {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin-top: 0.6rem;
+}
+.place-map[hidden] {
+  display: none;
+}
+.fact dd small[hidden] {
+  display: none;
+}
+.sheet .sec > h2 {
+  margin: 0 0 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.rich h3 {
+  margin: 1.25rem 0 0.4rem;
+  padding-left: 0.7rem;
+  border-left: 3px solid var(--brand);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+}
+.rich h3:first-child {
+  margin-top: 0;
+}
+.rich p {
+  margin: 0.6rem 0 0;
+  color: var(--soft);
+  line-height: 1.7;
+}
+.rich ul.bullets {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.rich ul.bullets li {
+  display: flex;
+  gap: 0.65rem;
+  color: var(--soft);
+  line-height: 1.6;
+}
+.rich ul.bullets li::before {
+  content: '';
+  flex: none;
+  width: 0.375rem;
+  height: 0.375rem;
+  margin-top: 0.6rem;
+  border-radius: 999px;
+  background: var(--brand);
+}
+.rich dl.fields {
+  margin: 0.7rem 0 0;
+  padding: 0.7rem 0.85rem;
+  border-radius: 0.75rem;
+  background: var(--mist);
+  display: grid;
+  gap: 0 0.75rem;
+}
+@media (min-width: 30rem) {
+  .rich dl.fields {
+    grid-template-columns: auto 1fr;
+    gap: 0.45rem 0.75rem;
+    align-items: center;
+  }
+  .rich dl.fields dt {
+    text-align: right;
+  }
+}
+.rich dl.fields dt {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.rich dl.fields dd {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--soft);
+}
+@media (max-width: 29.99rem) {
+  .rich dl.fields dd {
+    margin-bottom: 0.55rem;
+  }
+}
+.req {
+  border: 1px solid var(--brand);
+  background: color-mix(in srgb, var(--brand) 6%, var(--surface));
+  border-radius: 1rem;
+  padding: 1rem 1rem 1.1rem;
+}
+.req > h2 {
+  color: var(--ink);
+}
+.req .rich h3 {
+  font-size: 0.85rem;
+  border-left-color: var(--ink);
+}
+ul.checks {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+ul.checks li {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+  color: var(--ink);
+  line-height: 1.55;
+  font-size: 0.9375rem;
+}
+ul.checks .tick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin-top: 0.1rem;
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--onpanel);
+}
+@media (prefers-color-scheme: dark) {
+  ul.checks .tick {
+    background: var(--brand);
+    color: var(--mist);
+  }
+}
+/* Desenfoque escalonado detrás del botón: cinco capas con más blur hacia abajo,
+   cada una enmascarada en su franja, para que el texto se vaya borrando sin un
+   corte. Sin backdrop-filter queda el degradado de color. */
+.apply-zone {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 1.25rem -1.1rem -1.5rem;
+  padding: 3.5rem 1.1rem 0.75rem;
+  pointer-events: none;
+  border-radius: 0 0 1.5rem 1.5rem;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--surface) 80%, transparent)
+  );
+}
+.apply-zone i {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.apply-zone i:nth-child(1) {
+  -webkit-backdrop-filter: blur(1px);
+  backdrop-filter: blur(1px);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0%,
+    #000 12.5%,
+    #000 25%,
+    rgba(0, 0, 0, 0) 37.5%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0%,
+    #000 12.5%,
+    #000 25%,
+    rgba(0, 0, 0, 0) 37.5%
+  );
+}
+.apply-zone i:nth-child(2) {
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 12.5%,
+    #000 25%,
+    #000 37.5%,
+    rgba(0, 0, 0, 0) 50%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 12.5%,
+    #000 25%,
+    #000 37.5%,
+    rgba(0, 0, 0, 0) 50%
+  );
+}
+.apply-zone i:nth-child(3) {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 25%,
+    #000 37.5%,
+    #000 50%,
+    rgba(0, 0, 0, 0) 62.5%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 25%,
+    #000 37.5%,
+    #000 50%,
+    rgba(0, 0, 0, 0) 62.5%
+  );
+}
+.apply-zone i:nth-child(4) {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 37.5%,
+    #000 50%,
+    #000 62.5%,
+    rgba(0, 0, 0, 0) 75%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 37.5%,
+    #000 50%,
+    #000 62.5%,
+    rgba(0, 0, 0, 0) 75%
+  );
+}
+.apply-zone i:nth-child(5) {
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 50%,
+    #000 62.5%,
+    #000 100%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 50%,
+    #000 62.5%,
+    #000 100%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+.apply {
+  position: relative;
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.6rem;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  border: 1px solid var(--edge);
+  border-radius: 1rem;
+  box-shadow: var(--sh-panel);
+}
+.apply .btn {
+  margin: 0;
+  flex: 1 1 9rem;
+}
+.apply .btn.main {
+  flex: 2 1 12rem;
+}
+.keep {
+  margin-top: 1.75rem;
+  background: var(--panel);
+  color: var(--onpanel);
+  border: 1px solid var(--edge);
+  border-radius: 1.5rem;
+  padding: 1.25rem 1.1rem;
+  box-shadow: var(--sh-panel);
+}
+.keep h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--onpanel);
+}
+.keep p {
+  color: color-mix(in srgb, var(--onpanel) 85%, transparent);
+  font-size: 0.9rem;
+}
+.keep a {
+  color: var(--onpanel);
+}
+.keep .btn {
+  background: var(--onpanel);
+  color: var(--panel);
+  border-color: var(--onpanel);
+  margin: 0.25rem 0.5rem 0.25rem 0;
+}
+.keep .btn:hover {
+  background: var(--sky);
+  border-color: var(--sky);
+  color: #0a1220;
+}
+.keep .btn.ghost {
+  background: transparent;
+  color: var(--onpanel);
+  border-color: color-mix(in srgb, var(--onpanel) 55%, transparent);
+}
+.keep .btn.ghost:hover {
+  background: color-mix(in srgb, var(--onpanel) 14%, transparent);
+  color: var(--onpanel);
+  border-color: var(--onpanel);
+}
+.keep ul {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.keep ul a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--onpanel) 14%, transparent);
+}
+.similar {
+  margin-top: 1.75rem;
+}
+.similar > h2 {
+  margin: 0 0 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.similar ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.similar li a {
+  display: block;
+  text-decoration: none;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 1rem;
+  padding: 0.75rem 0.9rem;
+  box-shadow: var(--sh-card);
+}
+.similar li a:hover {
+  border-color: var(--brand);
+}
+.similar li strong {
+  display: block;
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+.similar li span {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.source {
+  margin-top: 1.5rem;
+}
