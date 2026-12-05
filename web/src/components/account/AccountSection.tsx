@@ -269,9 +269,9 @@ function SignedIn({
         </p>
         <label className="mt-2 flex cursor-pointer items-start gap-2.5">
           <input
-            checked={sync.enabled}
+            checked={sync.enabled && !sync.blocked}
             className="mt-0.5 size-3.5 shrink-0 accent-sky"
-            disabled={!sync.known || sync.busy}
+            disabled={!sync.known || sync.busy || sync.blocked}
             type="checkbox"
             onChange={(event) =>
               void (event.target.checked ? sync.enable() : sync.disable())
@@ -285,6 +285,11 @@ function SignedIn({
             {t('account.syncAfter')}
           </span>
         </label>
+        {sync.blocked ? (
+          <p className="mt-1.5 text-[0.6875rem] leading-relaxed text-onpanel/60">
+            {t('settings.privacy.syncBlocked')}
+          </p>
+        ) : null}
         {sync.error ? (
           <p className="mt-1.5 text-[0.6875rem] leading-relaxed text-red-400">
             {sync.error}

@@ -7,7 +7,7 @@ import {
   Sun,
   UserRound,
 } from 'lucide-react'
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import { type Display, SCALES } from '../../lib/display.ts'
 import { LOCALES, type MessageKey, isSelectable } from '../../lib/i18n.ts'
@@ -22,6 +22,7 @@ import {
   type ProfileProps,
   ProfileSection,
 } from '../profile/ProfileSections.tsx'
+import { Switch } from '../ui/Switch.tsx'
 import { Tabs } from '../ui/Tabs.tsx'
 import { ConfigPanel } from './ConfigPanel.tsx'
 
@@ -79,53 +80,6 @@ function placeFromHash(previous: Place = DEFAULT_PLACE): Place {
 
 const hashOf = (place: Place): string =>
   place.tab === 'perfil' ? place.section : place.tab
-
-/** Un interruptor con su explicación al lado: lo que hace y cuándo conviene. */
-function Switch({
-  checked,
-  label,
-  hint,
-  onChange,
-}: {
-  checked: boolean
-  label: string
-  hint: ReactNode
-  onChange: (checked: boolean) => void
-}) {
-  const hintId = useId()
-
-  return (
-    <div className="flex items-start justify-between gap-4">
-      <div className="min-w-0">
-        <p className="text-sm font-medium text-onpanel">{label}</p>
-        <p
-          className="mt-0.5 text-xs leading-relaxed text-onpanel-muted"
-          id={hintId}
-        >
-          {hint}
-        </p>
-      </div>
-      <button
-        aria-checked={checked}
-        aria-describedby={hintId}
-        aria-label={label}
-        className={`relative mt-0.5 h-7 w-12 shrink-0 rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky ${
-          checked ? 'bg-sky' : 'bg-onpanel-wash'
-        }`}
-        role="switch"
-        type="button"
-        onClick={() => onChange(!checked)}
-      >
-        <span
-          aria-hidden
-          className={`absolute top-1 left-1 size-5 rounded-full transition-transform ${
-            checked ? 'translate-x-5 bg-ink' : 'bg-onpanel'
-          }`}
-        />
-      </button>
-    </div>
-  )
-}
 
 /**
  * Configuración: el perfil (con sus sub-secciones) y cómo se ve la app, en una
