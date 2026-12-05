@@ -8,6 +8,7 @@ import {
   Target,
 } from 'lucide-react'
 import type { CustomFeed, FeedResult } from '../../lib/feed.ts'
+import type { SourceSettings } from '../../lib/sources/types.ts'
 import {
   SOURCE_LABEL,
   formatScrapedAt,
@@ -32,6 +33,7 @@ import {
   withCategoryStances,
   withDepartmentStances,
 } from '../../lib/types.ts'
+import { ApiSources } from './ApiSources.tsx'
 import { CustomSources } from './CustomSources.tsx'
 import {
   PanelChip as Chip,
@@ -57,8 +59,13 @@ interface SourcesPanelProps {
   feeds: CustomFeed[]
   feedResults: FeedResult[]
   feedsLoading: boolean
+  /** Fuentes consultadas por API con la clave de la persona. */
+  apiSources: SourceSettings[]
+  apiResults: FeedResult[]
+  apiLoading: boolean
   onChangeSources: (sources: string[]) => void
   onChangeFeeds: (feeds: CustomFeed[]) => void
+  onChangeApiSources: (sources: SourceSettings[]) => void
 }
 
 const MODE_OPTIONS: { value: WorkMode; label: string }[] = [
@@ -314,8 +321,12 @@ export function SourcesPanel({
   feeds,
   feedResults,
   feedsLoading,
+  apiSources,
+  apiResults,
+  apiLoading,
   onChangeSources,
   onChangeFeeds,
+  onChangeApiSources,
 }: SourcesPanelProps) {
   const allSources = meta?.sources ?? []
 
@@ -347,6 +358,13 @@ export function SourcesPanel({
         loading={feedsLoading}
         results={feedResults}
         onChange={onChangeFeeds}
+      />
+
+      <ApiSources
+        loading={apiLoading}
+        results={apiResults}
+        sources={apiSources}
+        onChange={onChangeApiSources}
       />
     </>
   )
