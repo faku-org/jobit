@@ -9,6 +9,7 @@ import {
 import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { useDismissable } from '../../hooks/useDismissable.ts'
+import { useT } from '../../hooks/useLocale.ts'
 import { fadeUpTransition } from '../../lib/motion.ts'
 import { type ShareTarget, canShare, copyText, share } from '../../lib/share.ts'
 import {
@@ -57,6 +58,7 @@ const NOTE_MS = 1400
 export function ShareMenu({ target, align = 'right' }: ShareMenuProps) {
   const [open, setOpen] = useState(false)
   const [note, setNote] = useState('')
+  const t = useT()
   const [failed, setFailed] = useState(false)
   const container = useDismissable<HTMLSpanElement>(open, () => setOpen(false))
   const native = canShare()
@@ -73,13 +75,13 @@ export function ShareMenu({ target, align = 'right' }: ShareMenuProps) {
   const copy = (value: string, done: string) => {
     void copyText(value).then((ok) => {
       setFailed(!ok)
-      setNote(ok ? done : 'No se pudo copiar')
+      setNote(ok ? done : t('share.failed'))
     })
   }
 
   const hand = () => {
     void share(target).then((result) => {
-      if (result === 'unsupported') copy(target.url, 'Enlace copiado')
+      if (result === 'unsupported') copy(target.url, t('share.linkCopied'))
       else setOpen(false)
     })
   }
@@ -110,15 +112,15 @@ export function ShareMenu({ target, align = 'right' }: ShareMenuProps) {
           >
             {native ? (
               <MenuItem icon={Upload} onClick={hand}>
-                Compartir…
+                {t('share.open')}
               </MenuItem>
             ) : null}
 
             <MenuItem
               icon={Link2}
-              onClick={() => copy(target.url, 'Enlace copiado')}
+              onClick={() => copy(target.url, t('share.linkCopied'))}
             >
-              Copiar enlace
+              {t('share.link')}
             </MenuItem>
 
             <a
@@ -133,14 +135,14 @@ export function ShareMenu({ target, align = 'right' }: ShareMenuProps) {
                 aria-hidden
                 className="size-3.5 shrink-0 text-brand"
               />
-              Mandar por WhatsApp
+              {t('share.whatsapp')}
             </a>
 
             <MenuItem
               icon={Code2}
-              onClick={() => copy(target.embed, 'Código copiado')}
+              onClick={() => copy(target.embed, t('share.embedCopied'))}
             >
-              Copiar código para embeber
+              {t('share.embed')}
             </MenuItem>
 
             <AnimatePresence initial={false}>

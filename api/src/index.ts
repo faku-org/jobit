@@ -37,6 +37,7 @@ import { loadFeed, lookupJob } from './feed.ts'
 import { searchBoard, similarBoard } from './search.ts'
 import { employerFacets, employerProfile } from './employers.ts'
 import { site } from './site.ts'
+import { fuentes } from './fuentes.ts'
 import { support } from './support.ts'
 import { jobsFilePath } from './store.ts'
 import type {
@@ -104,6 +105,12 @@ const AUTH_LIMIT: Limit = { windowMs: 15 * MINUTE, max: 10 }
 const PAIR_LIMIT: Limit = { windowMs: HOUR, max: 10 }
 const CLAIM_LIMIT: Limit = { windowMs: 15 * MINUTE, max: 10 }
 const LINK_WRITE_LIMIT: Limit = { windowMs: HOUR, max: 120 }
+/**
+ * El proxy de fuentes (treg) llama a un gateway que cobra por llamada: el
+ * presupuesto es chico y por dirección, para que una pestaña no vacíe el saldo
+ * de la persona ni el proxy sirva de puerta abierta hacia el gateway.
+ */
+const FUENTES_LIMIT: Limit = { windowMs: MINUTE, max: 6 }
 
 /**
  * A failed read names a path on the box. That is nothing the browser can act
@@ -353,15 +360,17 @@ export const app = new Elysia()
             ? (['lc', CLAIM_LIMIT] as const)
             : path === '/api/link/blob' && request.method !== 'GET'
               ? (['lw', LINK_WRITE_LIMIT] as const)
-              : isAuth
-                ? (['a', AUTH_LIMIT] as const)
-                : crawler
-                  ? (['c', CRAWLER_LIMIT] as const)
-                  : request.method === 'POST' &&
-                      !path.startsWith('/api/admin') &&
-                      !path.startsWith('/api/empresas')
-                    ? (['w', WRITE_LIMIT] as const)
-                    : (['r', READ_LIMIT] as const)
+              : path === '/api/fuentes/treg'
+                ? (['f', FUENTES_LIMIT] as const)
+                : isAuth
+                  ? (['a', AUTH_LIMIT] as const)
+                  : crawler
+                    ? (['c', CRAWLER_LIMIT] as const)
+                    : request.method === 'POST' &&
+                        !path.startsWith('/api/admin') &&
+                        !path.startsWith('/api/empresas')
+                      ? (['w', WRITE_LIMIT] as const)
+                      : (['r', READ_LIMIT] as const)
 
     const allowance = take(`${bucket}:${key}`, limit)
     if (allowance.ok) return
@@ -382,6 +391,8 @@ export const app = new Elysia()
   .use(ratings)
   .use(catalog)
   .use(support)
+  .use(fuentes)
+  .use(fuentes)
   .use(empresas)
   .use(ingest)
   .get(

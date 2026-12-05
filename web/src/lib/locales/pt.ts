@@ -507,4 +507,355 @@ export const pt: Partial<Messages> = {
   'changelog.agent.title': 'Leve para o seu agente',
   'changelog.agent.lead':
     'A mesma busca do JobIt dentro do Claude, Cursor ou VS Code: por MCP e sem conta.',
+  'apiSource.title': 'Fontes por API',
+  'apiSource.hint':
+    'Com a chave de uma fonte, as ofertas dela entram no seu quadro como as demais. A chave fica neste navegador: não viaja pela conta e não é guardada no servidor.',
+  'apiSource.getKey': 'Obter chave',
+  'apiSource.enable': 'Usar {name}',
+  'apiSource.keyLabel': 'Chave de {name}',
+  'apiSource.keyPlaceholder': 'Cole sua chave',
+  'apiSource.loading': 'Lendo…',
+  'apiSource.count': '{n} ofertas',
+  'apiSource.private':
+    'A chave só sai deste navegador em direção ao repasse do JobIt, que não a guarda nem registra a consulta.',
+  'apiSource.error.sinClave': 'Falta a chave',
+  'apiSource.error.claveInvalida': 'A chave não serve ou venceu',
+  'apiSource.error.sinCupo': 'A fonte não tem saldo',
+  'apiSource.error.sinRespuesta': 'Não respondeu',
+  'apiSource.error.sinOfertas': 'Não devolveu ofertas',
+  'apiSource.error.formatoRaro': 'A resposta não foi entendida',
+  'tabs.label': 'Listas do mural',
+
+  'tabs.all': 'Vagas',
+
+  'tabs.services': 'Serviços',
+
+  'tabs.saved': 'Salvas',
+
+  'tabs.market': 'Mercado',
+
+  'tabs.savedGroup': 'Salvas e acompanhamento',
+
+  'tabs.tracking': 'Acompanhamento',
+
+  'tabs.chips.all': 'Todas',
+
+  'filters.category': 'Área',
+
+  'filters.categoryAll': 'Todas as áreas',
+
+  'filters.department': 'Departamento',
+
+  'filters.departmentAll': 'Todo o país',
+
+  'filters.company': 'Empresa',
+
+  'filters.companyAll': 'Todas as empresas',
+
+  'filters.jobType': 'Jornada',
+
+  'filters.jobTypeAll': 'Qualquer jornada',
+
+  'filters.level': 'Nível',
+
+  'filters.levelAll': 'Qualquer nível',
+
+  'filters.mode': 'Modalidade',
+
+  'filters.modeAll': 'Qualquer modalidade',
+
+  'filters.days': 'Publicadas',
+
+  'filters.daysAll': 'Qualquer data',
+
+  'filters.days3': 'Últimos 3 dias',
+
+  'filters.days7': 'Últimos 7 dias',
+
+  'filters.days14': 'Últimos 14 dias',
+
+  'filters.days30': 'Últimos 30 dias',
+
+  'filters.state': 'Setor público',
+
+  'filters.similar': 'Só similares',
+
+  'filters.noExperience': 'Sem experiência',
+
+  'filters.myCompanies': 'Da minha experiência',
+
+  'filters.reviewDiscarded': 'Ver as que você descartou ({n})',
+
+  'filters.backToOffers': 'Voltar às vagas',
+
+  'filters.clear': 'Limpar filtros',
+
+  'filters.removeToken': 'Remover {label}',
+
+  'search.label': 'Buscar vagas',
+
+  'search.placeholder':
+    'Busque por cargo, empresa, cidade ou palavra da descrição',
+
+  'search.clear': 'Limpar busca',
+
+  'search.shortcuts': 'Atalhos da busca',
+
+  'search.helpLead':
+    'Escreva-os na busca; o texto solto continua buscando como sempre. Você pode misturar vários, por exemplo',
+
+  'search.close': 'Fechar',
+
+  'search.short.mention': 'As vagas dessa empresa.',
+
+  'search.short.title': 'Só o título do cargo.',
+
+  'search.short.location': 'Cidade ou departamento.',
+
+  'search.short.category': 'A área.',
+
+  'search.short.level': 'Júnior, pleno ou sênior.',
+
+  'search.short.mode': 'Presencial, remoto ou híbrido.',
+
+  'search.short.jobType': 'Integral, meio período ou estágio.',
+
+  'search.short.salary': 'A partir desse salário.',
+
+  'search.short.noExperience': 'Que não peçam experiência.',
+
+  'search.short.days': 'Publicadas nos últimos N dias.',
+
+  'board.count.showing': 'mostrando {n}',
+
+  'board.count.discarded': '{n} descartadas',
+
+  'board.count.match': 'ordenadas para você',
+
+  'board.count.closing': 'as que encerram primeiro',
+
+  'board.hint.state':
+    'Chamadas públicas do Uruguay Concursa, ordenadas pela que encerra primeiro.',
+
+  'board.hint.tracking':
+    'As que você já mandou, com o estado de cada uma. Toque em uma para ver a vaga.',
+
+  'board.hint.saved':
+    'As que você marcou para pensar. Quando se candidata, passam sozinhas para Acompanhamento.',
+
+  'board.discarded.one': 'Você está vendo a vaga que descartou.',
+
+  'board.discarded.other': 'Você está vendo as {n} vagas que descartou.',
+
+  'board.discarded.hint':
+    'Toque no ícone de desfazer em qualquer uma para devolvê-la à lista.',
+
+  'board.discarded.back': 'Voltar',
+
+  'board.feed': 'Das suas fontes',
+
+  'board.more': 'Ver mais vagas',
+
+  'board.prep.title': 'Prepare sua entrevista de {label}',
+
+  'board.prep.link': 'Ver o guia completo de {label}',
+
+  'board.resources.title': 'Recursos para praticar em {label}',
+
+  'board.resources.link': 'Ver a página de recursos de {label}',
+
+  'states.loading': 'Carregando vagas',
+
+  'states.empty.saved.title': 'Você ainda não salvou nenhuma vaga',
+
+  'states.empty.saved.hint':
+    'Use o marcador em cada vaga para montar sua lista.',
+
+  'states.empty.state.title': 'Não há chamadas do Estado para estes filtros',
+
+  'states.empty.state.hidden':
+    'Pode ser por causa das áreas ou regiões que você ocultou nas Preferências.',
+
+  'states.empty.state.hint':
+    'O Uruguay Concursa publica em lotes: tente sem filtros ou volte em alguns dias.',
+
+  'states.empty.similar.title': 'Nenhuma vaga corresponde às suas preferências',
+
+  'states.empty.similar.hint':
+    'Ajuste as preferências no cabeçalho ou desligue “Só similares”.',
+
+  'states.empty.title': 'Não há vagas para estes filtros',
+
+  'states.empty.hidden.one':
+    'Atenção: você tem 1 área ou região oculta nas Preferências.',
+
+  'states.empty.hidden.other':
+    'Atenção: você tem {n} áreas ou regiões ocultas nas Preferências.',
+
+  'states.empty.hint': 'Tente ampliar a busca ou remover filtros.',
+
+  'states.error.title': 'Não foi possível carregar as vagas',
+
+  'states.error.unknown': 'Erro desconhecido',
+
+  'card.match': 'Para você',
+
+  'card.save': 'Salvar vaga',
+
+  'card.unsave': 'Remover das salvas',
+
+  'card.dismiss': 'Descartar vaga',
+
+  'card.restore': 'Recuperar vaga',
+
+  'card.describe': 'Ver descrição e dicas',
+
+  'card.worked': 'Você já trabalhou aqui',
+
+  'card.tracking': 'Em acompanhamento',
+
+  'card.compose': 'Montar mensagem',
+
+  'card.apply': 'Candidatar-me',
+
+  'card.viewPost': 'Ver o anúncio',
+
+  'card.asked': 'Você acabou se candidatando?',
+
+  'card.askedYes': 'Sim, acompanhar esta',
+
+  'card.askedNo': 'Ainda não',
+
+  'card.chip.filter': 'Ver vagas assim',
+
+  'card.chip.prefer': 'Priorizar esta tag',
+
+  'card.chip.unprefer': 'Remover das prioridades',
+
+  'card.education.meets': 'Você atende ao nível de estudo pedido',
+
+  'card.education.missing':
+    'Pede mais nível de estudo do que você cadastrou no perfil',
+
+  'card.noExperience': 'Sem experiência',
+
+  'tracking.empty.title': 'Você ainda não acompanha nenhuma candidatura',
+
+  'tracking.empty.hint':
+    'Quando você clicar em “Candidatar-me” eu pergunto se mandou o currículo, e a vaga aparece aqui.',
+
+  'tracking.empty.savedStrong': 'Salvas',
+
+  'tracking.empty.savedRest': ' são as que você está pensando;',
+
+  'tracking.empty.trackingStrong': 'Acompanhamento',
+
+  'tracking.empty.trackingRest':
+    ' são as que você já mandou, com o estado de cada uma. Uma vaga passa sozinha de uma lista para a outra quando você se candidata.',
+
+  'tracking.appliedOn': 'candidatado em {date}',
+
+  'tracking.gone':
+    'O anúncio não está mais publicado. Fica aqui o que guardamos quando você se candidatou.',
+
+  'tracking.open': 'Ver a vaga completa',
+
+  'tracking.apply': 'Abrir o anúncio',
+
+  'tracking.remove': 'Remover do acompanhamento',
+
+  'tracking.notes': 'Notas e entrevistas',
+
+  'tracking.practice': 'Praticar',
+
+  'tracking.confirm':
+    'Ao remover a candidatura se apagam suas {n} notas e entrevistas, sem cópia. Remover?',
+
+  'confirm.yes': 'Sim, apagar',
+
+  'confirm.cancel': 'Cancelar',
+
+  'status.applied': 'Candidatado',
+
+  'status.interview': 'Em processo',
+
+  'status.closed': 'Encerrada',
+
+  'share.open': 'Compartilhar…',
+
+  'share.link': 'Copiar link',
+
+  'share.whatsapp': 'Mandar no WhatsApp',
+
+  'share.embed': 'Copiar código para incorporar',
+
+  'share.linkCopied': 'Link copiado',
+
+  'share.embedCopied': 'Código copiado',
+
+  'share.failed': 'Não foi possível copiar',
+
+  'dates.today': 'hoje',
+
+  'dates.yesterday': 'ontem',
+
+  'dates.daysAgo': 'há {n} dias',
+
+  'dates.weekAgo': 'há 1 semana',
+
+  'dates.weeksAgo': 'há {n} semanas',
+
+  'dates.monthAgo': 'há 1 mês',
+
+  'dates.monthsAgo': 'há {n} meses',
+
+  'dates.closed': 'encerrada',
+
+  'dates.closesToday': 'encerra hoje',
+
+  'dates.closesTomorrow': 'encerra amanhã',
+
+  'dates.closesInDays': 'encerra em {n} dias',
+
+  'dates.closesOn': 'encerra {date}',
+
+  'salary.range': '{symbol} {min} a {max}',
+
+  'dates.offers.one': '1 vaga',
+
+  'dates.offers.other': '{n} vagas',
+
+  'dates.years.one': '1 ano',
+
+  'dates.years.other': '{n} anos',
+
+  'reason.category': 'É de {category}, sua área',
+
+  'reason.department': 'É em {department}, sua região',
+
+  'reason.mode': 'É {mode}, como você prefere',
+
+  'reason.levelWanted': 'É nível {level}, o que você busca',
+
+  'reason.jobType': 'É a jornada que você prefere',
+
+  'reason.noExperience': 'Não pede experiência anterior',
+
+  'reason.experience': 'Pede {asks} e você tem {have}',
+
+  'reason.experienceNone': 'Pede {asks} e você não tem nenhum',
+
+  'reason.levelFit': 'É nível {level}, de acordo com seus anos',
+
+  'reason.levelFar': 'É nível {level} e fica longe dos seus anos',
+
+  'reason.education': 'Pede {asks} e você tem {yours}',
+
+  'reason.educationShort': 'Pede {asks} e você cadastrou {yours}',
+
+  'reason.skill.cv': 'Pede {skill}, que está no seu currículo',
+
+  'reason.skill.manual': 'Pede {skill}, que você adicionou ao seu perfil',
+
+  'reason.skillMissing': 'Pede {skill} e você não o tem cadastrado',
 }
