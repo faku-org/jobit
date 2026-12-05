@@ -1,7 +1,8 @@
 import { useMotionValueEvent, useReducedMotion, useSpring } from 'motion/react'
 import { useEffect, useId, useMemo, useState } from 'react'
+import { useT } from '../../hooks/useLocale.ts'
 import { radarGeometry, toPoints } from '../../lib/radar.ts'
-import { TRAITS, type TraitScore, levelPhrase } from '../../lib/selfTest.ts'
+import { TRAITS, type TraitScore, phraseText } from '../../lib/selfTest.ts'
 
 const SIZE = { width: 400, height: 310 }
 const CENTER = { x: SIZE.width / 2, y: 158 }
@@ -16,6 +17,7 @@ const CENTER = { x: SIZE.width / 2, y: 158 }
  * completo.
  */
 export function Radar({ scores }: { scores: TraitScore[] }) {
+  const t = useT()
   const captionId = useId()
   const reduced = useReducedMotion()
   const geometry = useMemo(
@@ -101,34 +103,35 @@ export function Radar({ scores }: { scores: TraitScore[] }) {
             x={axis.labelAt.x}
             y={axis.labelAt.y + Math.sin(axis.angle) * 4}
           >
-            {axis.label}
+            {t(axis.labelKey)}
           </text>
         ))}
       </svg>
 
       <figcaption className="sr-only" id={captionId}>
-        Tus cinco rasgos de 0 a 100 en un gráfico de radar. El mismo contenido,
-        en tabla.
+        {t('selftest.chart.caption')}
       </figcaption>
       {/* El recorte de sr-only no alcanza a una tabla: va en un div. */}
       <div className="sr-only">
         <table aria-labelledby={captionId}>
           <thead>
             <tr>
-              <th scope="col">Rasgo</th>
-              <th scope="col">Puntaje de 0 a 100</th>
-              <th scope="col">Lectura</th>
+              <th scope="col">{t('selftest.chart.trait')}</th>
+              <th scope="col">{t('selftest.chart.score')}</th>
+              <th scope="col">{t('selftest.chart.reading')}</th>
             </tr>
           </thead>
           <tbody>
             {scores.map((score) => (
               <tr key={score.key}>
                 <th scope="row">
-                  {TRAITS.find((trait) => trait.key === score.key)?.label ??
-                    score.key}
+                  {t(
+                    TRAITS.find((trait) => trait.key === score.key)?.label ??
+                      'selftest.chart.trait',
+                  )}
                 </th>
                 <td>{score.percent}</td>
-                <td>{levelPhrase(score)}</td>
+                <td>{phraseText(score, t)}</td>
               </tr>
             ))}
           </tbody>

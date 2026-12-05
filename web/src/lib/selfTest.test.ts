@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { CATEGORIES } from '@jobit/worker/categories'
+import { LOCALES, translate } from './i18n.ts'
 import {
   type Answer,
   type Answers,
@@ -56,9 +57,20 @@ describe('los ítems', () => {
     }
   })
 
-  test('los ids no se repiten y las frases tampoco', () => {
+  test('los ids no se repiten y las frases tampoco, en ningún idioma', () => {
     expect(new Set(ITEMS.map((entry) => entry.id)).size).toBe(50)
-    expect(new Set(ITEMS.map((entry) => entry.text)).size).toBe(50)
+    expect(new Set(ITEMS.map((entry) => entry.key)).size).toBe(50)
+    for (const { code } of LOCALES) {
+      const phrases = ITEMS.map((entry) => translate(code, entry.key))
+      expect({ code, unique: new Set(phrases).size }).toEqual({
+        code,
+        unique: 50,
+      })
+      expect({
+        code,
+        empty: phrases.filter((text) => text.trim() === ''),
+      }).toEqual({ code, empty: [] })
+    }
   })
 
   test('cada rasgo mezcla frases directas e invertidas', () => {
