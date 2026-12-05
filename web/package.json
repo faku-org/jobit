@@ -10,7 +10,9 @@
     "build": "tsc -b && vite build",
     "icons": "bun scripts/icons.ts",
     "preview": "vite preview",
-    "typecheck": "tsc -b --noEmit"
+    "typecheck": "tsc -b --noEmit",
+    "changelog": "bun run scripts/changelog.ts",
+    "release": "bun run scripts/release.ts"
   },
   "dependencies": {
     "@jobit/worker": "workspace:*",
