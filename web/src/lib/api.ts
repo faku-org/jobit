@@ -3,6 +3,7 @@ import type { MarketReport } from './market.ts'
 import { type Ranking, isEmptyRanking } from './ranking.ts'
 import type { UsageEvent } from './events.ts'
 import type { TestDuration } from './selfTestTime.ts'
+import { type Privacy, allows } from './privacy.ts'
 import type { AnonymousStats } from './stats.ts'
 import type {
   Filters,
@@ -41,6 +42,9 @@ export interface JobsQueryOptions {
   sort?: Sort
   /** Read only by the "match" sort: what to put first. */
   ranking?: Ranking
+  /** Lo que dice si el perfil puede viajar en la consulta. Sin esto no se
+   * ordena por encaje: el orden del perfil es opcional, la búsqueda no. */
+  privacy?: Privacy
 }
 
 export interface JobsRequest extends JobsQueryOptions {
@@ -89,8 +93,17 @@ function appendRanking(params: URLSearchParams, ranking: Ranking): void {
 }
 
 function buildQuery(request: JobsRequest): string {
-  const { filters, offset, ids, preferences, salary, sources, sort, ranking } =
-    request
+  const {
+    filters,
+    offset,
+    ids,
+    preferences,
+    salary,
+    sources,
+    sort,
+    ranking,
+    privacy,
+  } = request
   const params = new URLSearchParams()
   const dimensions: [string, string, string[]][] = [
     ['category', filters.category, preferences?.categories ?? []],
@@ -138,9 +151,17 @@ function buildQuery(request: JobsRequest): string {
   if (filters.salaryMin !== null)
     params.set('salary_min', String(filters.salaryMin))
 
-  if (sort) params.set('sort', sort)
-  if (sort === 'match' && ranking && !isEmptyRanking(ranking))
-    appendRanking(params, ranking)
+  /** Ordenar por encaje manda el perfil en la consulta; sin permiso no se
+   * pide ese orden, que al final es solo el orden. */
+  const byFit =
+    sort === 'match' &&
+    ranking !== undefined &&
+    !isEmptyRanking(ranking) &&
+    privacy !== undefined &&
+    allows(privacy, 'ranking')
+
+  if (sort && (sort !== 'match' || byFit)) params.set('sort', sort)
+  if (byFit) appendRanking(params, ranking)
 
   if (filters.q.trim()) params.set('q', filters.q.trim())
   if (filters.department) params.set('department', filters.department)
@@ -213,7 +234,12 @@ export function fetchTestDuration(signal?: AbortSignal): Promise<TestDuration> {
 
 /** The one request that carries anything about the person, and it carries no
  * identifier: see stats.ts for the whole payload. */
-export async function sendStats(payload: AnonymousStats): Promise<void> {
+export async function sendStats(
+  payload: AnonymousStats,
+  privacy: Privacy,
+): Promise<void> {
+  if (!allows(privacy, 'stats')) return
+
   const response = await fetch('/api/stats', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -226,7 +252,9 @@ export async function sendStats(payload: AnonymousStats): Promise<void> {
 /** Los eventos de uso se mandan al irse de la pestaña, así que `sendBeacon`:
  * es el único envío que el navegador garantiza mientras descarga la página.
  * No devuelve nada porque no hay a quién avisarle si falló. */
-export function sendEvents(events: UsageEvent[]): void {
+export function sendEvents(events: UsageEvent[], privacy: Privacy): void {
+  if (!allows(privacy, 'stats')) return
+
   const body = JSON.stringify({ events })
 
   if (
