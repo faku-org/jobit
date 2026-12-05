@@ -9,7 +9,8 @@ para que lo que se sume después no contradiga lo que ya hay.
 Quien busca trabajo usa todo gratis y sin cuenta. Los ingresos vienen de quien
 publica: **empresas, emprendedores y oficios** que pagan por las funciones
 avanzadas con IA (secciones 4 a 7). El tablero, la búsqueda, el perfil básico y
-publicar una oferta o un servicio siguen siendo gratis.
+publicar una oferta o un servicio siguen siendo gratis. El modelo completo, con
+los planes y lo que falta decidir, está en [`pricing.md`](pricing.md).
 
 ## 1. Algoritmo de recomendación personalizado
 
