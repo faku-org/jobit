@@ -379,78 +379,81 @@ export const pt: Partial<Messages> = {
   'cv.coursesPlaceholder':
     'Busque: inglês, Excel, habilitação, primeiros socorros…',
   'cv.noExperience': 'Sem experiência',
+  /* Salário líquido: do nominal de uma oferta ao que sobra por mês. */
+  'net.title': 'Salário líquido',
+  'net.lead':
+    'Do salário que a oferta publica ao que sobra cada mês, com os descontos e o deslocamento já tirados.',
+  'net.privacy':
+    'O que você escreve aqui não é guardado e não sai do seu navegador: a conta é feita enquanto você digita e vai embora ao fechar a página.',
+  'net.areas': 'Seções do salário líquido',
+  'net.area.calc': 'Calculadora',
+  'net.area.compare': 'Comparador',
+  'net.form.title': 'Seus dados',
+  'net.nominal': 'Salário nominal',
+  'net.nominalHint': 'O valor mensal antes dos descontos, em pesos.',
+  'net.children': 'Filhos a cargo',
+  'net.childrenHint':
+    'Menores de 18 a cargo. Cada um desconta imposto de renda.',
+  'net.spouse': 'Cônjuge ou companheiro',
+  'net.spouseHint':
+    'Com companheiro o desconto de saúde sobe, a não ser que você já tenha cobertura médica por conta própria.',
+  'net.yes': 'Sim',
+  'net.no': 'Não',
+  'net.commute': 'Como você vai',
+  'net.commuteHint':
+    'A passagem e a gasolina não saem do salário, mas saem do bolso.',
+  'net.mode.none': 'Sem deslocamento',
+  'net.mode.bus': 'Ônibus (STM)',
+  'net.mode.car': 'Carro',
+  'net.trips': 'Viagens por dia',
+  'net.tripsHint': 'Ida e volta são duas.',
+  'net.days': 'Dias por mês',
+  'net.daysHint': 'Os dias em que você vai trabalhar.',
+  'net.km': 'Quilômetros por dia',
+  'net.kmHint': 'Ida e volta juntos.',
+  'net.consumption': 'Consumo (L/100 km)',
+  'net.consumptionHint': 'O do carro. Se não souber, 8 é um número comum.',
+  'net.result.title': 'O que sobra',
+  'net.row.nominal': 'Nominal',
+  'net.row.bps': 'Contribuições BPS',
+  'net.row.frl': 'Fundo de requalificação',
+  'net.row.fonasa': 'Saúde ({rate})',
+  'net.row.irpf': 'Imposto de renda',
+  'net.row.contributions': 'Descontos',
+  'net.row.net': 'Líquido',
+  'net.row.commute': 'Deslocamento',
+  'net.row.left': 'Sobra por mês',
+  'net.estimate':
+    'É uma estimativa com os valores de {year}: não é uma folha de pagamento oficial nem substitui a que a empresa te dá.',
+  'net.notCovered':
+    'Supõe um mês completo com a situação que você escolheu. Não inclui décimo terceiro, férias, horas extras nem outras parcelas.',
+  'net.sources': 'Com o que se calcula',
+  'net.source.bpc': 'IMPO: decreto da BPC 2026',
+  'net.source.bps': 'BPS: valores vigentes',
+  'net.source.irpf': 'BPS: escala do IRPF 2026',
+  'net.source.dgi': 'DGI: IRPF para trabalhadores dependentes',
+  'net.source.bus': 'Prefeitura de Montevidéu: tarifas STM',
+  'net.source.fuel': 'MIEM: preço da gasolina',
+  'net.compare.lead':
+    'Até {n} ofertas guardadas que publiquem salário em pesos, com a mesma situação e o mesmo deslocamento que você escolheu na calculadora.',
+  'net.compare.empty':
+    'Ainda não há nada para comparar. Guarde ofertas na lista e volte: elas aparecem lado a lado aqui.',
+  'net.compare.loading': 'Trazendo suas ofertas guardadas…',
+  'net.compare.missing': 'Nenhuma das suas guardadas publica salário em pesos.',
+  'net.compare.caption': 'Salário líquido das ofertas guardadas',
+  'net.compare.offer': 'Oferta',
+  'net.compare.skipped': 'Ficaram fora da tabela {n} ofertas guardadas.',
+  'net.openFromJob': 'Ver quanto sobra',
+
   'changelog.title': 'Novidades do JobIt',
   'changelog.lead': 'O que mudou em cada versão e onde testar.',
-  'changelog.where': 'Onde testar',
-  'changelog.try': 'Testar',
   'changelog.new': 'Novo',
   'changelog.unseen': 'Tem novidades',
+  'changelog.where': 'Onde testar',
+  'changelog.try': 'Testar',
   'changelog.agent.title': 'Leve para o seu agente',
   'changelog.agent.lead':
     'A mesma busca do JobIt dentro do Claude, Cursor ou VS Code: por MCP e sem conta.',
-
-  'changelog.v0300.title': 'Seus dados, interruptor por interruptor',
-  'changelog.v0300.summary':
-    'Configurações → Privacidade mostra tudo o que é opcional e sai do seu navegador, com um interruptor por categoria e o que você perde ao desligar. E um modo ZDR que desliga e bloqueia tudo, oferecido também na chegada.',
-  'changelog.v0300.note':
-    'A decisão vive em um único módulo e todos os envios consultam antes: estatísticas, sincronização, fontes próprias e o perfil na consulta. Um envio desligado não chega a fazer o pedido.',
-  'changelog.v0300.check':
-    'Abra Privacidade, ative o modo ZDR e veja como ficam os interruptores.',
-
-  'changelog.v0291.title': 'A aba diz JobIt',
-  'changelog.v0291.summary':
-    'Com o app aberto, a aba do navegador não carrega mais o título longo: diz JobIt. As páginas que se compartilham e se indexam seguem com o título descritivo.',
-  'changelog.v0291.note':
-    'O título longo fica nas páginas que serve a API, que são as que lê um buscador; o casco do app é só para quem já está dentro.',
-  'changelog.v0291.check': 'Olhe a aba do navegador: diz JobIt e cabe inteira.',
-
-  'changelog.v0290.title': 'O changelog, aqui dentro',
-  'changelog.v0290.summary':
-    'Cada versão do JobIt fica registrada com o que traz e onde testar. O que chegou depois da sua última visita aparece marcado, e daqui você também conecta um agente.',
-  'changelog.v0290.note':
-    'As entradas são dados tipados: o check do repositório exige que a versão do package.json tenha a sua e que cada destino exista.',
-  'changelog.v0290.check':
-    'Você está aqui. No desenvolvimento, escolha uma versão anterior e toque em «Testar».',
-
-  'changelog.v0270.title': 'JobIt no iPhone',
-  'changelog.v0270.summary':
-    'Instalado como app web respeita a ilha e a borda do iPhone. O onboarding monta o perfil e oferece o teste, as redes carregam com o seu usuário e o servidor MCP é adicionado em um clique.',
-  'changelog.v0270.note':
-    'Os HTML levam viewport-fit=cover e a barra e o conteúdo respeitam a safe area; o onboarding e a importação do CV passaram para o dicionário.',
-  'changelog.v0270.check':
-    'Abra Configurações → Agentes e teste «Adicionar ao Cursor» ou copie a URL do servidor.',
-
-  'changelog.v0280.title': 'Cada oferta sabe onde fica',
-  'changelog.v0280.summary':
-    'A localização das ofertas é resolvida com Google Places ou Serper, por empresa ou por endereço: a zona vem do anúncio e não do texto livre.',
-  'changelog.v0280.note':
-    'A chave fica no servidor e o worker guarda o que resolveu para não repetir consultas.',
-  'changelog.v0280.check':
-    'Filtre Ofertas por zona e veja como elas se ordenam.',
-
-  'changelog.v0240.title': 'Descrição legível e o encaixe à vista',
-  'changelog.v0240.summary':
-    'A página da oferta e o modal mostram a descrição com formatação e somam «Onde você encaixa», comparando a oferta com o seu perfil sem sair da página.',
-  'changelog.v0240.note':
-    'A ilha do encaixe é montada com o manifest do Vite; sem ele a página sai igual, sem a ilha.',
-  'changelog.v0240.check':
-    'Abra uma oferta com o perfil preenchido e veja o bloco do encaixe.',
-
-  'changelog.v0230.title': 'Onde se trabalha, quanto dura e quais leis valem',
-  'changelog.v0230.summary':
-    'Endereço e horário saem do texto da oferta, o lugar linka para o OpenStreetMap, o cargo mostra sua duração e as leis citadas levam ao texto no IMPO.',
-  'changelog.v0230.note':
-    'Leis sem ano ficam sem link: o endereço do IMPO precisa do ano.',
-  'changelog.v0230.check':
-    'Abra uma oferta com endereço e veja o bloco «Onde se trabalha».',
-
-  'changelog.v0220.title': 'A página da oferta se lê como página',
-  'changelog.v0220.summary':
-    'Cabeçalho com empresa, lugar e data; os chips do mural; salário e encerramento em destaque; os requisitos na própria caixa e o botão de se candidatar fixo embaixo.',
-  'changelog.v0220.note':
-    'A capa também ficou mais leve na auditoria do PageSpeed.',
-  'changelog.v0220.check': 'Abra qualquer oferta desde Ofertas.',
-
   'apiSource.title': 'Fontes por API',
   'apiSource.hint':
     'Com a chave de uma fonte, as ofertas dela entram no seu quadro como as demais. A chave fica neste navegador: não viaja pela conta e não é guardada no servidor.',
@@ -468,11 +471,4 @@ export const pt: Partial<Messages> = {
   'apiSource.error.sinRespuesta': 'Não respondeu',
   'apiSource.error.sinOfertas': 'Não devolveu ofertas',
   'apiSource.error.formatoRaro': 'A resposta não foi entendida',
-  'changelog.v0320.title': 'Fontes por API com a sua chave',
-  'changelog.v0320.summary':
-    'Em Configurações → Fontes você cola a chave do Treg e as ofertas dele entram no quadro como as demais, com a origem visível. A chave fica no seu navegador e não viaja pela conta.',
-  'changelog.v0320.note':
-    'A consulta passa por um repasse próprio que não guarda nem registra nada, porque o gateway não abre CORS. O mapeamento das ofertas é o mesmo do scraper.',
-  'changelog.v0320.check':
-    'Abra Configurações → Fontes, cole a sua chave do Treg e volte ao quadro: as ofertas aparecem em "Das suas fontes".',
 }

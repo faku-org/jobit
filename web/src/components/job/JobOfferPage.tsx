@@ -1,6 +1,7 @@
 import {
   Bookmark,
   Building2,
+  Calculator,
   ChevronDown,
   EyeOff,
   GraduationCap,
@@ -19,6 +20,7 @@ import {
 } from '../../lib/format.ts'
 import { islandTransition } from '../../lib/motion.ts'
 import { jobShare } from '../../lib/share.ts'
+import { monthlyNominal } from '../../lib/salary/estimate.ts'
 import { chipClass, iconButtonClass } from '../../lib/styles.ts'
 import {
   type Application,
@@ -35,6 +37,7 @@ import { JobChips, type TagActions } from './JobChips.tsx'
 import { JobDescription } from './JobDescription.tsx'
 import { JobFit } from './JobFit.tsx'
 import type { Recommendation } from '../../lib/recommend.ts'
+import { useT } from '../../hooks/useLocale.ts'
 import { PrepTips } from './PrepTips.tsx'
 import { WorkedBadge } from './WorkedBadge.tsx'
 
@@ -265,6 +268,9 @@ interface JobOfferPageProps extends OfferHeaderProps {
   composing: boolean
   reduceMotion: boolean
   onCompose: () => void
+  /** Lleva a la calculadora de sueldo líquido con el nominal de esta oferta,
+   * cuando la oferta publica uno en pesos. */
+  onOpenSalary: (nominal: number | null) => void
 }
 
 /**
@@ -281,10 +287,12 @@ export function JobOfferPage({
   composing,
   reduceMotion,
   onCompose,
+  onOpenSalary,
   ...header
 }: JobOfferPageProps) {
   const { job } = header
   const [pillRef, pillHeight] = usePillHeight()
+  const t = useT()
 
   return (
     <m.div
@@ -304,6 +312,15 @@ export function JobOfferPage({
         style={{ '--apply-pill': `${pillHeight}px` } as CSSProperties}
       >
         <JobChips actions={tagActions} job={job} />
+
+        <button
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-link transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          type="button"
+          onClick={() => onOpenSalary(monthlyNominal(job.salary))}
+        >
+          <Calculator aria-hidden className="size-3.5" />
+          {t('net.openFromJob')}
+        </button>
 
         <JobFit
           job={job}

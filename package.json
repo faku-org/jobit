@@ -1,6 +1,6 @@
 {
   "name": "jobit",
-  "version": "0.32.0",
+  "version": "0.42.0",
   "private": true,
   "license": "Apache-2.0",
   "workspaces": [
@@ -20,6 +20,8 @@
     "test": "bun run --cwd api test && bun run --cwd web test && bun run --cwd worker test && bun run --cwd mcp test",
     "check": "bun run typecheck && bun run lint && bun run format:check && bun run test",
     "format": "oxfmt",
+    "changelog": "bun run --cwd web changelog",
+    "release": "bun run --cwd web changelog && bun run --cwd web release",
     "format:check": "oxfmt --check",
     "scrape": "bun run --cwd worker scrape",
     "content": "bun run --cwd worker content",
