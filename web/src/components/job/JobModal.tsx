@@ -44,6 +44,8 @@ interface JobModalProps {
   onClose: () => void
   /** Abre el stand de la empresa de esta oferta. */
   onOpenEmployer?: () => void
+  /** Abre la calculadora de sueldo líquido con el nominal de esta oferta. */
+  onOpenSalary: (nominal: number | null) => void
 }
 
 /**
@@ -69,6 +71,7 @@ export function JobModal({
   startComposing = false,
   onClose,
   onOpenEmployer,
+  onOpenSalary,
 }: JobModalProps) {
   /** The sheet plays its own exit and then asks to be unmounted. */
   const [closing, setClosing] = useState(false)
@@ -204,6 +207,7 @@ export function JobModal({
             onClose={close}
             onCompose={goCompose}
             onOpenEmployer={onOpenEmployer}
+            onOpenSalary={onOpenSalary}
             onToggleDismissed={onToggleDismissed}
             onToggleSaved={onToggleSaved}
           />

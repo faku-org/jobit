@@ -126,560 +126,6 @@ export const es = {
   'map.zoomIn': 'Acercar',
   'map.zoomOut': 'Alejar',
 
-  /* Tablero: pestañas, filtros, tarjetas, estados vacíos y ayudas. */
-  'tabs.label': 'Listas del tablero',
-  'tabs.all': 'Ofertas',
-  'tabs.services': 'Servicios',
-  'tabs.saved': 'Guardadas',
-  'tabs.market': 'Mercado',
-  'tabs.savedGroup': 'Guardadas y seguimiento',
-  'tabs.tracking': 'Seguimiento',
-  'tabs.chips.all': 'Todos',
-
-  'filters.category': 'Rubro',
-  'filters.categoryAll': 'Todos los rubros',
-  'filters.department': 'Departamento',
-  'filters.departmentAll': 'Todo el país',
-  'filters.company': 'Empresa',
-  'filters.companyAll': 'Todas las empresas',
-  'filters.jobType': 'Jornada',
-  'filters.jobTypeAll': 'Cualquier jornada',
-  'filters.level': 'Nivel',
-  'filters.levelAll': 'Cualquier nivel',
-  'filters.mode': 'Modalidad',
-  'filters.modeAll': 'Cualquier modalidad',
-  'filters.days': 'Publicadas',
-  'filters.daysAll': 'Cualquier fecha',
-  'filters.days3': 'Últimos 3 días',
-  'filters.days7': 'Últimos 7 días',
-  'filters.days14': 'Últimos 14 días',
-  'filters.days30': 'Últimos 30 días',
-  'filters.state': 'Estado',
-  'filters.similar': 'Solo similares',
-  'filters.noExperience': 'Sin experiencia',
-  'filters.myCompanies': 'De mi experiencia',
-  'filters.reviewDiscarded': 'Ver las que descartaste ({n})',
-  'filters.backToOffers': 'Volver a las ofertas',
-  'filters.clear': 'Limpiar filtros',
-  'filters.removeToken': 'Quitar {label}',
-
-  'search.label': 'Buscar ofertas',
-  'search.placeholder':
-    'Buscar por puesto, empresa, ciudad o palabra de la descripción',
-  'search.clear': 'Limpiar búsqueda',
-  'search.shortcuts': 'Atajos del buscador',
-  'search.helpLead':
-    'Escribilos en el buscador; el texto suelto sigue buscando como siempre. Podés mezclar varios, por ejemplo',
-  'search.close': 'Cerrar',
-  'search.short.mention': 'Las ofertas de esa empresa.',
-  'search.short.title': 'Solo el título del puesto.',
-  'search.short.location': 'Ciudad o departamento.',
-  'search.short.category': 'El rubro.',
-  'search.short.level': 'Junior, semi o senior.',
-  'search.short.mode': 'Presencial, remoto o híbrido.',
-  'search.short.jobType': 'Completa, medio horario o pasantía.',
-  'search.short.salary': 'Desde ese sueldo.',
-  'search.short.noExperience': 'Que no pidan experiencia.',
-  'search.short.days': 'Publicadas en los últimos N días.',
-
-  'board.count.showing': 'mostrando {n}',
-  'board.count.discarded': '{n} descartadas',
-  'board.count.match': 'ordenadas para vos',
-  'board.count.closing': 'las que cierran primero',
-  'board.hint.state':
-    'Llamados públicos de Uruguay Concursa, ordenados por el que cierra primero.',
-  'board.hint.tracking':
-    'Las que ya mandaste, con el estado de cada una. Tocá una para ver la oferta.',
-  'board.hint.saved':
-    'Las que marcaste para pensar. Cuando te postulás pasan solas a Seguimiento.',
-  'board.discarded.one': 'Estás viendo la oferta que descartaste.',
-  'board.discarded.other': 'Estás viendo las {n} ofertas que descartaste.',
-  'board.discarded.hint':
-    'Tocá el ícono de deshacer en cualquiera para devolverla a la lista.',
-  'board.discarded.back': 'Volver',
-  'board.feed': 'De tus fuentes',
-  'board.more': 'Ver más ofertas',
-  'board.prep.title': 'Prepará tu entrevista de {label}',
-  'board.prep.link': 'Ver la guía completa de {label}',
-  'board.resources.title': 'Recursos para practicar en {label}',
-  'board.resources.link': 'Ver la página de recursos de {label}',
-
-  'states.loading': 'Cargando ofertas',
-  'states.empty.saved.title': 'Todavía no guardaste ninguna oferta',
-  'states.empty.saved.hint':
-    'Usá el marcador en cada oferta para armar tu lista.',
-  'states.empty.state.title': 'No hay llamados del Estado para estos filtros',
-  'states.empty.state.hidden':
-    'Puede ser por los rubros o las zonas que ocultaste en Preferencias.',
-  'states.empty.state.hint':
-    'Uruguay Concursa publica por tandas: probá sin filtros o volvé en unos días.',
-  'states.empty.similar.title': 'Ninguna oferta coincide con tus preferencias',
-  'states.empty.similar.hint':
-    'Ajustá las preferencias en el encabezado o apagá “Solo similares”.',
-  'states.empty.title': 'No hay ofertas para estos filtros',
-  'states.empty.hidden.one':
-    'Ojo que tenés 1 rubro o zona oculta en Preferencias.',
-  'states.empty.hidden.other':
-    'Ojo que tenés {n} rubros o zonas ocultas en Preferencias.',
-  'states.empty.hint': 'Probá ampliar la búsqueda o quitar filtros.',
-  'states.error.title': 'No se pudieron cargar las ofertas',
-  'states.error.unknown': 'Error desconocido',
-
-  'card.match': 'Para vos',
-  'card.save': 'Guardar oferta',
-  'card.unsave': 'Quitar de guardadas',
-  'card.dismiss': 'Descartar oferta',
-  'card.restore': 'Recuperar oferta',
-  'card.describe': 'Ver descripción y tips',
-  'card.worked': 'Ya trabajaste acá',
-  'card.tracking': 'En seguimiento',
-  'card.compose': 'Armar mensaje',
-  'card.apply': 'Postularme',
-  'card.viewPost': 'Ver el aviso',
-  'card.asked': '¿Te postulaste finalmente?',
-  'card.askedYes': 'Sí, seguir esta',
-  'card.askedNo': 'Todavía no',
-  'card.chip.filter': 'Ver ofertas así',
-  'card.chip.prefer': 'Priorizar este tag',
-  'card.chip.unprefer': 'Quitar de prioridades',
-  'card.education.meets': 'Cumplís con el nivel educativo pedido',
-  'card.education.missing':
-    'Pide más nivel educativo del que cargaste en tu perfil',
-  'card.noExperience': 'Sin experiencia',
-
-  'tracking.empty.title': 'Todavía no seguís ninguna postulación',
-  'tracking.empty.hint':
-    'Cuando le des a “Postularme” te pregunto si finalmente mandaste el CV, y la oferta aparece acá.',
-  'tracking.empty.savedStrong': 'Guardadas',
-  'tracking.empty.savedRest': ' son las que estás pensando;',
-  'tracking.empty.trackingStrong': 'Seguimiento',
-  'tracking.empty.trackingRest':
-    ' son las que ya mandaste, con el estado de cada una. Una oferta pasa sola de una lista a la otra cuando te postulás.',
-  'tracking.appliedOn': 'postulado el {date}',
-  'tracking.gone':
-    'El aviso ya no está publicado. Queda acá lo que guardamos cuando te postulaste.',
-  'tracking.open': 'Ver la oferta completa',
-  'tracking.apply': 'Abrir el aviso',
-  'tracking.remove': 'Quitar del seguimiento',
-  'tracking.notes': 'Notas y entrevistas',
-  'tracking.practice': 'Practicar',
-  'tracking.confirm':
-    'Con la postulación se borran sus {n} notas y entrevistas, y no hay copia. ¿Quitarla?',
-  'confirm.yes': 'Sí, borrar',
-  'confirm.cancel': 'Cancelar',
-
-  'status.applied': 'Postulado',
-  'status.interview': 'En proceso',
-  'status.closed': 'Cerrada',
-
-  'share.open': 'Compartir…',
-  'share.link': 'Copiar enlace',
-  'share.whatsapp': 'Mandar por WhatsApp',
-  'share.embed': 'Copiar código para embeber',
-  'share.linkCopied': 'Enlace copiado',
-  'share.embedCopied': 'Código copiado',
-  'share.failed': 'No se pudo copiar',
-
-  'dates.today': 'hoy',
-  'dates.yesterday': 'ayer',
-  'dates.daysAgo': 'hace {n} días',
-  'dates.weekAgo': 'hace 1 semana',
-  'dates.weeksAgo': 'hace {n} semanas',
-  'dates.monthAgo': 'hace 1 mes',
-  'dates.monthsAgo': 'hace {n} meses',
-  'dates.closed': 'cerrada',
-  'dates.closesToday': 'cierra hoy',
-  'dates.closesTomorrow': 'cierra mañana',
-  'dates.closesInDays': 'cierra en {n} días',
-  'dates.closesOn': 'cierra {date}',
-  'salary.range': '{symbol} {min} a {max}',
-  'dates.offers.one': '1 oferta',
-  'dates.offers.other': '{n} ofertas',
-  'dates.years.one': '1 año',
-  'dates.years.other': '{n} años',
-
-  'reason.category': 'Es de {category}, tu rubro',
-  'reason.department': 'Es en {department}, tu zona',
-  'reason.mode': 'Es {mode}, como preferís',
-  'reason.levelWanted': 'Es nivel {level}, el que buscás',
-  'reason.jobType': 'Es la jornada que preferís',
-  'reason.noExperience': 'No pide experiencia previa',
-  'reason.experience': 'Pide {asks} y tenés {have}',
-  'reason.experienceNone': 'Pide {asks} y tenés ninguno',
-  'reason.levelFit': 'Es nivel {level}, acorde a tus años',
-  'reason.levelFar': 'Es nivel {level} y queda lejos de tus años',
-  'reason.education': 'Pide {asks} y tenés {yours}',
-  'reason.educationShort': 'Pide {asks} y cargaste {yours}',
-  'reason.skill.cv': 'Pide {skill}, que está en tu CV',
-  'reason.skill.manual': 'Pide {skill}, que sumaste a tu perfil',
-  'reason.skillMissing': 'Pide {skill} y no lo tenés cargado',
-
-  /* Ficha de la oferta y armado del mensaje. */
-  'offer.close': 'Cerrar',
-  'offer.description': 'Descripción',
-  'offer.requirements': 'Requisitos',
-  'offer.noDescription':
-    'Esta oferta todavía no tiene la descripción descargada. Suele aparecer en la próxima actualización; mientras tanto podés abrir el aviso original.',
-  'offer.prepare': 'Para prepararte',
-  'offer.roleGuide': 'Ver la guía de entrevista para este puesto',
-  'offer.applications': 'Tus postulaciones',
-  'offer.appliedCompany.one': 'Ya te postulaste a 1 puesto en {company}',
-  'offer.appliedCompany.other': 'Ya te postulaste a {n} puestos en {company}',
-  'offer.appliedCategory.one': '1 postulación en {category}',
-  'offer.appliedCategory.other': '{n} postulaciones en {category}',
-  'offer.source': 'Fuente: {source}',
-  'offer.vacancies': '{n} vacantes',
-  'offer.duplicates': '{n} publicación repetida',
-  'offer.inTracking': 'Está en tu lista de seguimiento.',
-  'offer.askOnReturn': 'Te pregunto si te postulaste al volver.',
-  'offer.perks': 'Puntos a favor',
-  'offer.contact': 'Contacto',
-  'offer.matchHint': 'Lo pide y vos lo tenés en tu perfil',
-  'offer.matchHintYou': 'Lo pide y lo tenés en tu perfil',
-  'offer.practice.title': 'Ya la seguís. ¿Practicamos?',
-  'offer.practice.loading': 'Buscando ejercicios y preguntas de tu rubro…',
-  'offer.practice.empty':
-    'Todavía no tenemos preguntas ni ejercicios para este rubro. Cuando los tengamos, van a aparecer acá y en la ficha de la oferta.',
-  'offer.practice.always':
-    'Mostrar ejercicios siempre al postular. También podés practicar cuando quieras desde',
-  'offer.practice.tracking': 'Seguimiento',
-  'offer.tips.heading': 'Antes de postularte',
-  'offer.tips.exercises': 'Para practicar',
-  'offer.tips.openResource': 'Abrir el recurso',
-  'offer.tips.faq': 'Preguntas frecuentes del área',
-
-  'fit.headline.short': 'Te falta algo de lo que pide',
-  'fit.unknownProfile':
-    'Cargá tus estudios y tu experiencia en Perfil y esto pasa a decirte, en cada oferta, si llegás a lo que piden.',
-  'fit.headline.okMatched':
-    'Cumplís lo que se puede verificar, y pide cosas que tenés',
-  'fit.headline.ok': 'Cumplís lo que se puede verificar',
-  'fit.headline.unknownMatched': 'Pide cosas que tenés en tu perfil',
-  'fit.headline.unknown': 'No hay datos para saber si cumplís',
-  'fit.asks.noEducation': 'No cargaste tu nivel educativo',
-  'fit.years.none': 'No cargaste tus años de experiencia',
-  'fit.years.zero': 'No tenés experiencia',
-  'fit.years.some': 'Tenés {years}',
-  'fit.asks.noExperience': 'No pide experiencia previa',
-  'fit.asks.experience': '{years} de experiencia',
-  'fit.gap':
-    'Pide {asks} y cargaste {yours}. Igual podés postularte: muchos avisos lo ponen como deseable.',
-
-  'tips.noExperience':
-    'No piden experiencia previa: contá estudios, cursos y trabajos informales, alcanza para entrar.',
-  'tips.experience.one':
-    'Piden 1 año de experiencia. Si te falta poco, postulate igual y contá lo más parecido que hiciste.',
-  'tips.experience.other':
-    'Piden {n} años de experiencia. Si te falta poco, postulate igual y contá lo más parecido que hiciste.',
-  'tips.requirements':
-    'Repetí en tu CV las mismas palabras que usan en los requisitos: muchos filtros buscan texto exacto.',
-  'tips.fresh':
-    'Se publicó recién. Postularte hoy te deja entre los primeros currículums.',
-  'tips.old':
-    'La oferta es de {when}: puede estar cubierta, no te desanimes si no contestan.',
-  'tips.remote':
-    'Es remoto: aclará tu disponibilidad horaria y que tenés equipo e internet estable.',
-  'tips.hybrid':
-    'Es híbrido: confirmá que podés ir a la oficina los días que pidan.',
-  'tips.schedule':
-    'El horario es {schedule}. Chequeá que te sirva antes de mandar el CV.',
-  'tips.salary':
-    'Publican el sueldo: si te preguntan pretensiones, no pidas menos de ese rango.',
-  'tips.noSalary':
-    'No publican sueldo para esta {jobType}: llevá una pretensión pensada por las dudas.',
-  'tips.vacancies': 'Hay {n} vacantes, así que suelen responder más rápido.',
-  'tips.duplicates':
-    'La misma búsqueda está publicada en otro portal: postulate una sola vez.',
-  'tips.noCompany':
-    'El aviso no dice la empresa: averiguá quién publica antes de dar datos personales.',
-  'tips.generic.pdf':
-    'Mandá el CV en PDF, con el nombre del puesto y el tuyo en el asunto.',
-  'tips.generic.why':
-    'Sumá dos o tres líneas contando por qué te interesa: casi nadie las escribe.',
-
-  'message.kind.formal': 'Formal',
-  'message.kind.short': 'Corta',
-  'message.kind.first': 'Primer empleo',
-  'message.panel.edit': 'Editar',
-  'message.panel.preview': 'Vista previa',
-  'message.panels': 'Qué ver',
-  'message.section.edit': 'Armar el mensaje',
-  'message.section.preview': 'Vista previa del mensaje',
-  'message.copied': 'Mensaje copiado.',
-  'message.copyFailed':
-    'No pude copiarlo: seleccioná el texto y copialo a mano.',
-  'message.savedHere': 'Guardada en este dispositivo.',
-  'message.variant': 'Variante',
-  'message.name': 'Tu nombre',
-  'message.namePlaceholder': 'Como querés firmar',
-  'message.nameMissing': 'Poné tu nombre: es con el que firmás.',
-  'message.attachments': 'Qué adjuntás',
-  'message.attachmentsPlaceholder': 'mi CV',
-  'message.attachmentsHint':
-    'Separalos con coma: aparecen como adjuntos a la derecha.',
-  'message.template': 'Plantilla',
-  'message.templateHint':
-    'Se completa sola: podés usar {nombre} {puesto} {empresa} {adjuntos} {idiomas} {links}.',
-  'message.keep': 'Guardar como mi versión',
-  'message.restore': 'Volver al original',
-  'message.preview': 'Vista previa',
-  'message.previewLead': 'Así lo ve quien recibe tu postulación.',
-  'message.to': 'Para',
-  'message.subject': 'Asunto',
-  'message.noEmail': 'El aviso original: lo pegás ahí',
-  'message.empty': 'El mensaje está vacío: escribilo a la izquierda.',
-  'message.attachmentsLabel': 'Adjuntos:',
-  'message.send.mail': 'Abrir en mi correo',
-  'message.send.copy': 'Copiar y abrir el aviso',
-  'message.send.missingName': 'Falta tu nombre para poder mandarlo.',
-  'message.send.copyButton': 'Copiar',
-  'message.send.copySr': ' mensaje',
-  'message.status.noEmail':
-    'Sin mail en el aviso: se copia y se abre el aviso.',
-  'message.status.long':
-    'Es largo para el correo: copialo y pegalo en un mail.',
-  'message.status.to': 'Va a {email}.',
-  'message.hint.noEmail':
-    'Este aviso no trae un mail: se copia el mensaje y se abre el aviso, donde lo pegás.',
-  'message.hint.long':
-    'Es demasiado largo para abrirlo en el correo. Copialo y pegalo en un mail a {email}.',
-  'message.hint.attachments':
-    'Los adjuntos los sumás vos en tu correo: un enlace de mail no puede llevarlos.',
-  'message.back': 'Volver a la ficha',
-  'message.backShort': 'Volver',
-  'message.close': 'Cerrar',
-
-  'perk.efectivo': 'Contrato efectivo',
-  'perk.capacitacion': 'Capacitación paga',
-  'perk.crecimiento': 'Posibilidad de crecer',
-  'perk.salud': 'Cobertura de salud',
-  'perk.comisiones': 'Comisiones o incentivos',
-  'perk.flexible': 'Horario flexible',
-  'perk.remoto': 'Trabajo remoto o híbrido',
-  'perk.viaticos': 'Viáticos o transporte',
-  'perk.comida': 'Comida o comedor',
-  'perk.beneficios': 'Beneficios adicionales',
-  'perk.estudio': 'Apoyo al estudio',
-  'perk.sin-experiencia': 'No pide experiencia',
-  'perk.capacita-sin-experiencia': 'Te enseñan el puesto',
-  'perk.buen-clima': 'Buen ambiente de trabajo',
-  'perk.estabilidad': 'Puesto estable',
-  'perk.have': 'Lo tenés: {label}',
-
-  /* Servicios: lista, filtros, ficha, calificaciones y lo propio. */
-  'svc.featured.label': 'Destacado',
-  'svc.featured.hint':
-    'Este servicio aparece primero porque está destacado. Dentro de cada grupo, el orden es el de siempre.',
-  'svc.sort.recent': 'Lo último',
-  'svc.sort.rating': 'Mejor calificados',
-  'svc.sort.price': 'Más baratos',
-  'svc.status.draft': 'Borrador',
-  'svc.status.pending': 'En revisión',
-  'svc.status.published': 'Publicado',
-  'svc.status.suspended': 'Suspendido',
-  'svc.style.individual': 'Por cuenta propia',
-  'svc.style.equipo': 'Con equipo',
-  'svc.style.empresa': 'Empresa',
-  'svc.response.mismo-dia': 'Contesta el mismo día',
-  'svc.response.48-horas': 'Contesta en 48 horas',
-  'svc.response.semana': 'Contesta en la semana',
-  'svc.unit.hora': 'por hora',
-  'svc.unit.jornada': 'por jornada',
-  'svc.unit.semana': 'por semana',
-  'svc.unit.mes': 'por mes',
-  'svc.unit.proyecto': 'por proyecto',
-  'svc.unit.unidad': 'por unidad',
-  'svc.weekday.0': 'Domingo',
-  'svc.weekday.1': 'Lunes',
-  'svc.weekday.2': 'Martes',
-  'svc.weekday.3': 'Miércoles',
-  'svc.weekday.4': 'Jueves',
-  'svc.weekday.5': 'Viernes',
-  'svc.weekday.6': 'Sábado',
-  'svc.report.spam': 'Es spam o publicidad',
-  'svc.report.enganoso': 'Engaña sobre lo que ofrece',
-  'svc.report.inapropiado': 'Tiene contenido inapropiado',
-  'svc.report.no-es-un-servicio': 'No es un servicio',
-  'svc.report.done': 'Gracias: alguien lo va a mirar.',
-  'svc.rating.1': 'Muy malo',
-  'svc.rating.2': 'Malo',
-  'svc.rating.3': 'Regular',
-  'svc.rating.4': 'Bueno',
-  'svc.rating.5': 'Muy bueno',
-  'svc.price.from': 'desde {price}',
-  'svc.price.agree': 'Precio a convenir',
-  'svc.price.fixed': 'Precio cerrado',
-  'svc.price.reference':
-    'El precio es de referencia: se termina de acordar con la persona.',
-  'svc.location.remote': 'A distancia',
-  'svc.hours.range': '{from} a {to}',
-  'svc.count.one': '1 servicio',
-  'svc.count.other': '{n} servicios',
-  'svc.years.one': '1 año de experiencia',
-  'svc.years.other': '{n} años de experiencia',
-  'svc.rating.none': 'Todavía sin calificaciones',
-  'svc.rating.summary': '{average} de {max}, {count} {opinions}',
-  'svc.rating.opinion.one': 'opinión',
-  'svc.rating.opinion.other': 'opiniones',
-  'svc.rating.pick': 'Elegí una nota',
-  'svc.rating.stars.one': '{n} estrella: {label}',
-  'svc.rating.stars.other': '{n} estrellas: {label}',
-  'svc.rating.of': '{rating} de {max}',
-
-  'svc.list.lead':
-    'Lo que la gente ofrece hacer: oficios, clases, trabajo por cuenta propia. Se revisa antes de publicarse.',
-  'svc.list.publish': 'Publicar un servicio',
-  'svc.list.logout': 'Cerrar sesión',
-  'svc.list.count.showing': 'mostrando {n}',
-  'svc.list.loading': 'Cargando servicios',
-  'svc.list.error': 'No se pudieron cargar los servicios',
-  'svc.list.empty.title': 'Todavía no hay servicios',
-  'svc.list.empty.hint':
-    'La sección recién arranca. Si ofrecés algo, podés ser el primero.',
-  'svc.list.emptyFiltered.title': 'No hay servicios para estos filtros',
-  'svc.list.more': 'Ver más servicios',
-  'svc.list.saved.pending':
-    'Quedó en revisión. Cuando alguien lo apruebe aparece en la lista.',
-  'svc.list.saved.published': 'Quedó publicado.',
-  'svc.list.saved.draft':
-    'Quedó guardado como borrador: nadie lo ve hasta que lo mandes a revisión.',
-  'svc.account.publish':
-    'Publicar necesita una cuenta: es lo que te deja volver a editar lo tuyo.',
-  'svc.account.review':
-    'Calificar necesita una cuenta: es lo que evita que la misma persona vote diez veces.',
-
-  'svc.filters.search': 'Buscar servicios',
-  'svc.filters.placeholder':
-    'Buscar por oficio, habilidad o palabra de la descripción',
-  'svc.filters.clearSearch': 'Limpiar búsqueda',
-  'svc.filters.price': 'Precio',
-  'svc.filters.currency': 'Moneda del tope',
-  'svc.filters.rating': 'Calificación',
-  'svc.filters.sort': 'Ordenar',
-  'svc.filters.department': 'Departamento',
-  'svc.filters.mode': 'Modalidad',
-  'svc.filters.priceAny': 'Cualquier precio',
-  'svc.filters.priceUpTo': 'Hasta {price}',
-  'svc.filters.pesos': 'En pesos',
-  'svc.filters.dolares': 'En dólares',
-  'svc.filters.ratingAny': 'Cualquier calificación',
-  'svc.filters.rating3': '3 estrellas o más',
-  'svc.filters.rating4': '4 estrellas o más',
-  'svc.filters.rating45': '4 y media o más',
-  'svc.filters.rate':
-    'Los precios en dólares se comparan a $ {rate} por dólar. Es aproximado y solo para ordenar: cada servicio cobra en la moneda que publicó.',
-
-  'svc.card.open': 'Ver el servicio',
-  'svc.support.text':
-    'Publicar en JobIt es gratis y no vende tu información. Si querés, podés apoyar el proyecto. No te da nada a cambio: ni distintivo, ni lugar en la lista.',
-  'svc.support.cta': 'Apoyar a JobIt',
-  'svc.embed.gone': 'Este servicio ya no está disponible.',
-  'svc.embed.search': 'Buscar en JobIt',
-
-  'svc.modal.report': 'Denunciar',
-  'svc.modal.close': 'Cerrar',
-  'svc.modal.what': 'Qué hace',
-  'svc.modal.skills': 'Habilidades',
-  'svc.modal.prices': 'Precios',
-  'svc.modal.extras': 'Extras',
-  'svc.modal.hours': 'Horarios',
-  'svc.modal.features': 'Características',
-  'svc.modal.rating': 'Calificación',
-  'svc.modal.owner': 'Quién lo ofrece',
-  'svc.modal.noContact':
-    'JobIt no guarda datos de contacto de quien publica: lo que haya para escribirle está en la ficha.',
-  'svc.modal.publishedAt': 'Publicado el {date}',
-
-  'svc.reviews.write': 'Calificar este servicio',
-  'svc.reviews.comment': 'Contá cómo fue (opcional)',
-  'svc.reviews.commentLabel': 'Contá cómo fue',
-  'svc.reviews.save': 'Guardar la corrección',
-  'svc.reviews.publish': 'Publicar calificación',
-  'svc.reviews.once': 'Se puede corregir una sola vez.',
-  'svc.reviews.deleted': 'Cuenta borrada',
-  'svc.reviews.edited': 'corregida',
-  'svc.reviews.own': 'tuya',
-  'svc.reviews.replyBy': 'Respuesta de {name}',
-  'svc.reviews.edit': 'Corregir',
-  'svc.reviews.delete': 'Borrar',
-  'svc.reviews.reply': 'Responder',
-  'svc.reviews.replyOnce': 'Responder una vez',
-  'svc.reviews.replyLabel': 'Tu respuesta',
-  'svc.reviews.replyPlaceholder': 'Tu versión, una sola vez.',
-  'svc.reviews.reportAria': 'Denunciar esta calificación',
-  'svc.reviews.thanks': 'Gracias: tu calificación ya está.',
-  'svc.reviews.fixed': 'Quedó corregida.',
-  'svc.reviews.deletedMine': 'Borraste tu calificación.',
-  'svc.reviews.replied': 'Quedó tu respuesta.',
-  'svc.reviews.loadError': 'No se pudieron cargar',
-  'svc.reviews.failed': 'No se pudo, probá de nuevo',
-  'svc.reviews.hidden':
-    'Tu calificación la bajó la moderación, así que no se ve en la ficha.',
-  'svc.reviews.owner':
-    'Un servicio propio no se califica. Podés responder una vez cada opinión.',
-
-  'svc.mine.title': 'Lo que publicaste',
-  'svc.mine.loading': 'Cargando lo tuyo…',
-  'svc.mine.new': 'Publicar otro',
-  'svc.mine.full':
-    'Llegaste al tope de {n} servicios por cuenta. Borrá alguno para publicar otro.',
-  'svc.mine.empty': 'Todavía no publicaste nada.',
-  'svc.mine.featuredUntil': '{label} hasta el {date}',
-  'svc.mine.edit': 'Editar {title}',
-  'svc.mine.delete': 'Borrar {title}',
-
-  /* Servicios: el formulario de alta. */
-  'svc.form.newTitle': 'Publicar un servicio',
-  'svc.form.editTitle': 'Editar el servicio',
-  'svc.form.lead':
-    'Lo que mandes a revisión lo mira alguien antes de que se vea. Mientras tanto podés guardarlo como borrador y seguir después.',
-  'svc.form.title': 'Qué ofrecés',
-  'svc.form.titlePlaceholder': 'Electricista a domicilio',
-  'svc.form.summary': 'En una línea',
-  'svc.form.summaryPlaceholder': 'Tableros, tomas y luces en el día',
-  'svc.form.description': 'Contalo en detalle',
-  'svc.form.descriptionPlaceholder': 'Qué hacés, cómo trabajás y qué incluye.',
-  'svc.form.category': 'Rubro',
-  'svc.form.department': 'Departamento',
-  'svc.form.departmentAll': 'Todo el país',
-  'svc.form.city': 'Ciudad o barrio',
-  'svc.form.mode': 'Modalidad',
-  'svc.form.style': 'Cómo trabajás',
-  'svc.form.response': 'Cuánto tardás en contestar',
-  'svc.form.responseNone': 'Sin decir',
-  'svc.form.responseSameDay': 'El mismo día',
-  'svc.form.response48': 'En 48 horas',
-  'svc.form.responseWeek': 'En la semana',
-  'svc.form.experience': 'Años de experiencia',
-  'svc.form.skills': 'Habilidades, separadas por coma',
-  'svc.form.skillsPlaceholder': 'Tableros, luminarias, domótica',
-  'svc.form.prices': 'Precios',
-  'svc.form.priceLabel': 'Qué incluye',
-  'svc.form.priceBasePlaceholder': 'Hora de trabajo',
-  'svc.form.priceExtraPlaceholder': 'Salida fuera de zona',
-  'svc.form.amount': 'Monto',
-  'svc.form.currency': 'Moneda',
-  'svc.form.unit': 'Unidad',
-  'svc.form.unitNone': 'Sin unidad',
-  'svc.form.pesos': 'Pesos',
-  'svc.form.dolares': 'Dólares',
-  'svc.form.removePrice': 'Quitar precio',
-  'svc.form.addPrice': 'Agregar precio',
-  'svc.form.addExtra': 'Agregar extra',
-  'svc.form.fixed': 'El precio es cerrado, no una referencia',
-  'svc.form.hours': 'Horarios',
-  'svc.form.day': 'Día',
-  'svc.form.from': 'Desde',
-  'svc.form.to': 'Hasta',
-  'svc.form.removeHour': 'Quitar horario',
-  'svc.form.addDay': 'Agregar día',
-  'svc.form.availability': 'Aclaración sobre la disponibilidad',
-  'svc.form.availabilityPlaceholder':
-    'Fuera de ese horario, urgencias con recargo.',
-  'svc.form.submit': 'Mandar a revisión',
-  'svc.form.draft': 'Guardar borrador',
-  'svc.form.cancel': 'Cancelar',
-
   /* Interfaz: el resto del CV, el perfil y el onboarding. */
   'selftest.time.measured': 'Unos {min} min (promedio de {n} personas)',
   'selftest.time.estimated': 'Unos {min} min, aproximado',
@@ -938,97 +384,1070 @@ export const es = {
   'cv.degreesPlaceholder': 'Buscá tu título: bachillerato, UTU, licenciatura…',
   'cv.coursesPlaceholder': 'Buscá: inglés, Excel, libreta, primeros auxilios…',
   'cv.noExperience': 'Sin experiencia',
+  /* Sueldo líquido: del nominal de una oferta a lo que queda por mes. */
+  'net.title': 'Sueldo líquido',
+  'net.lead':
+    'Del sueldo que publica la oferta a lo que te queda cada mes, con los aportes y el viaje al trabajo descontados.',
+  'net.privacy':
+    'Lo que escribís acá no se guarda ni sale de tu navegador: la cuenta se hace mientras escribís y se va al cerrar la página.',
+  'net.areas': 'Secciones del sueldo líquido',
+  'net.area.calc': 'Calculadora',
+  'net.area.compare': 'Comparador',
+  'net.form.title': 'Tus datos',
+  'net.nominal': 'Sueldo nominal',
+  'net.nominalHint': 'El monto mensual antes de descuentos, en pesos.',
+  'net.children': 'Hijos a cargo',
+  'net.childrenHint': 'Menores de 18 a cargo. Cada uno descuenta IRPF.',
+  'net.spouse': 'Cónyuge o concubino',
+  'net.spouseHint':
+    'Con pareja el aporte a FONASA sube, salvo que la cobertura médica la tengas por tu cuenta.',
+  'net.yes': 'Sí',
+  'net.no': 'No',
+  'net.commute': 'Cómo llegás',
+  'net.commuteHint':
+    'El boleto y la nafta no salen del sueldo, pero sí del bolsillo.',
+  'net.mode.none': 'Sin traslado',
+  'net.mode.bus': 'Ómnibus (STM)',
+  'net.mode.car': 'Auto',
+  'net.trips': 'Viajes por día',
+  'net.tripsHint': 'Ida y vuelta son dos.',
+  'net.days': 'Días por mes',
+  'net.daysHint': 'Los días que vas a trabajar.',
+  'net.km': 'Kilómetros por día',
+  'net.kmHint': 'Ida y vuelta juntos.',
+  'net.consumption': 'Consumo (L/100 km)',
+  'net.consumptionHint':
+    'El del auto. Si no lo sabés, 8 es un número habitual.',
+  'net.result.title': 'Lo que te queda',
+  'net.row.nominal': 'Nominal',
+  'net.row.bps': 'Aportes BPS',
+  'net.row.frl': 'Fondo de reconversión',
+  'net.row.fonasa': 'FONASA ({rate})',
+  'net.row.irpf': 'IRPF',
+  'net.row.contributions': 'Aportes',
+  'net.row.net': 'Líquido',
+  'net.row.commute': 'Traslado',
+  'net.row.left': 'Te queda por mes',
+  'net.estimate':
+    'Es una estimación con los valores de {year}: no es una liquidación oficial ni reemplaza la que te da tu empresa.',
+  'net.notCovered':
+    'Supone un mes completo con la situación que elegiste. No incluye aguinaldo, salario vacacional, horas extra ni otras partidas.',
+  'net.sources': 'Con qué se calcula',
+  'net.source.bpc': 'IMPO: decreto de la BPC 2026',
+  'net.source.bps': 'BPS: valores vigentes',
+  'net.source.irpf': 'BPS: escala del IRPF 2026',
+  'net.source.dgi': 'DGI: IRPF para trabajadores dependientes',
+  'net.source.bus': 'Intendencia de Montevideo: tarifas STM',
+  'net.source.fuel': 'MIEM: precio de la nafta',
+  'net.compare.lead':
+    'Hasta {n} ofertas guardadas que publiquen sueldo en pesos, con la misma situación y el mismo viaje que elegiste en la calculadora.',
+  'net.compare.empty':
+    'Todavía no hay nada para comparar. Guardá ofertas desde la lista y volvé: acá se ponen lado a lado.',
+  'net.compare.loading': 'Trayendo tus guardadas…',
+  'net.compare.missing': 'Ninguna de tus guardadas publica un sueldo en pesos.',
+  'net.compare.caption': 'Sueldo líquido de las ofertas guardadas',
+  'net.compare.offer': 'Oferta',
+  'net.compare.skipped': 'Quedaron afuera de la tabla {n} guardadas.',
+  'net.openFromJob': 'Ver cuánto te queda',
+
   'changelog.title': 'Novedades de JobIt',
   'changelog.lead': 'Lo que cambió en cada versión y dónde probarlo.',
-  'changelog.where': 'Dónde probarlo',
-  'changelog.try': 'Probar',
   'changelog.new': 'Nuevo',
   'changelog.unseen': 'Hay novedades',
+  'changelog.where': 'Dónde probarlo',
+  'changelog.try': 'Probar',
   'changelog.agent.title': 'Llevalo a tu agente',
   'changelog.agent.lead':
     'La misma búsqueda de JobIt, adentro de Claude, Cursor o VS Code: por MCP y sin cuenta.',
 
-  'changelog.v0380.title': 'Los servicios, también en tres idiomas',
-  'changelog.v0380.summary':
-    'La lista, los filtros, la ficha de cada servicio, sus calificaciones y el formulario de alta se leen en español, inglés o portugués. Los precios y las fechas se formatean con el idioma elegido.',
-  'changelog.v0380.note':
-    'Los rótulos de un servicio —modalidad, tiempo de respuesta, unidad de precio, días de la semana— salen del diccionario; el aviso de un servicio no cambia.',
-  'changelog.v0380.check':
-    'Abrí Servicios y mirá los filtros; después elegí English en Preferencias y volvé.',
-  'changelog.v0340.title': 'La ficha de la oferta y el mensaje, también',
-  'changelog.v0340.summary':
-    'El encaje, los consejos, la descripción con sus beneficios y el armado del mensaje se leen en los tres idiomas. La plantilla que mandás a la empresa sigue en español.',
-  'changelog.v0340.note':
-    'Las razones del encaje y los consejos se arman ya traducidos, así que cambiar de idioma no deja frases a medio camino.',
-  'changelog.v0340.check':
-    'Abrí una oferta y mirá «Antes de postularte»; después tocá «Armar mensaje».',
-  'changelog.v0330.title': 'El tablero, en tres idiomas',
-  'changelog.v0330.summary':
-    'Las pestañas, los filtros, las tarjetas y el seguimiento se leen en español, inglés o portugués. Cambiá el idioma en Preferencias: las ofertas siguen en el idioma en que se publicaron.',
-  'changelog.v0330.note':
-    'Todo el texto del tablero sale del diccionario, y las fechas —«hace 3 días», «cierra mañana»— y los sueldos se formatean con el idioma elegido.',
-  'changelog.v0330.check':
-    'En Preferencias elegí English y volvé a Ofertas: filtrá por un rubro y prendé «Only similar».',
-  'changelog.v0300.title': 'Tus datos, interruptor por interruptor',
-  'changelog.v0300.summary':
-    'Configuración → Privacidad muestra todo lo opcional que sale de tu navegador, con un interruptor por categoría y lo que perdés al apagarlo. Y un modo ZDR que lo apaga y lo bloquea todo, que también se ofrece al arrancar.',
-  'changelog.v0300.note':
-    'La decisión vive en un solo módulo y la consultan todos los envíos: estadísticas, sincronización, fuentes propias y el perfil en la consulta. Un envío apagado no llega a hacer el pedido.',
-  'changelog.v0300.check':
-    'Abrí Privacidad, prendé el modo ZDR y mirá cómo quedan los interruptores.',
+  'tabs.label': 'Listas del tablero',
 
-  'changelog.v0291.title': 'La pestaña dice JobIt',
-  'changelog.v0291.summary':
-    'Con la app abierta, la pestaña del navegador ya no arrastra el título largo: dice JobIt. Las páginas que se comparten y se indexan siguen con el título descriptivo.',
-  'changelog.v0291.note':
-    'El título largo se queda en las páginas que sirve la API, que son las que lee un buscador; el armazón de la app es solo para quien ya está adentro.',
-  'changelog.v0291.check':
-    'Mirá la pestaña del navegador: dice JobIt y entra entera.',
-  'changelog.v0290.title': 'El changelog, acá adentro',
-  'changelog.v0290.summary':
-    'Cada versión de JobIt queda anotada con lo que trae y dónde probarla. Lo que llegó después de tu última visita aparece marcado, y desde acá también conectás un agente.',
-  'changelog.v0290.note':
-    'Las entradas son datos tipados: el check del repo exige que la versión de package.json tenga la suya y que cada destino exista.',
-  'changelog.v0290.check':
-    'Estás en el changelog. En desarrollo, elegí una versión anterior y tocá «Probar».',
+  'tabs.all': 'Ofertas',
 
-  'changelog.v0270.title': 'JobIt en el iPhone',
-  'changelog.v0270.summary':
-    'Instalada como app web respeta la isla y el borde del iPhone. El onboarding arma el perfil y ofrece el test, las redes se cargan con tu usuario y el servidor MCP se agrega en un clic.',
-  'changelog.v0270.note':
-    'Los HTML llevan viewport-fit=cover y la barra y el contenido respetan el safe area; el onboarding y la carga del CV pasaron al diccionario.',
-  'changelog.v0270.check':
-    'Abrí Configuración → Agentes y probá «Agregar a Cursor» o copiar la URL del servidor.',
+  'tabs.services': 'Servicios',
 
-  'changelog.v0280.title': 'Cada oferta sabe dónde queda',
-  'changelog.v0280.summary':
-    'La ubicación de las ofertas se resuelve con Google Places o Serper, por empresa o por dirección: la zona sale del aviso y no del texto libre.',
-  'changelog.v0280.note':
-    'La clave vive en el servidor y el worker guarda lo que resolvió para no repetir consultas.',
-  'changelog.v0280.check': 'Filtrá Ofertas por zona y mirá cómo se ordenan.',
+  'tabs.saved': 'Guardadas',
 
-  'changelog.v0240.title': 'Descripción legible y encaje a la vista',
-  'changelog.v0240.summary':
-    'La ficha y el modal muestran la descripción con formato y suman «En qué encajás», que compara la oferta con tu perfil sin salir de la página.',
-  'changelog.v0240.note':
-    'La isla del encaje se arma con el manifest de Vite; sin él la ficha sale igual, sin la isla.',
-  'changelog.v0240.check':
-    'Abrí una oferta con el perfil cargado y mirá el bloque del encaje.',
+  'tabs.market': 'Mercado',
 
-  'changelog.v0230.title': 'Dónde se trabaja, cuánto dura y qué leyes aplican',
-  'changelog.v0230.summary':
-    'La dirección y el horario salen del texto de la oferta, el lugar enlaza en OpenStreetMap, el cargo muestra su duración y las leyes citadas llevan a su texto en IMPO.',
-  'changelog.v0230.note':
-    'Las leyes sin año quedan sin enlace: la dirección de IMPO necesita el año.',
-  'changelog.v0230.check':
-    'Abrí una oferta con dirección y mirá el bloque «Dónde se trabaja».',
+  'tabs.savedGroup': 'Guardadas y seguimiento',
 
-  'changelog.v0220.title': 'La ficha de la oferta se lee como una página',
-  'changelog.v0220.summary':
-    'Cabecera con empresa, lugar y fecha; los chips del tablero; sueldo y cierre destacados; los requisitos en su propia caja y el botón de postularse fijo abajo.',
-  'changelog.v0220.note':
-    'La portada también bajó de peso en la auditoría de PageSpeed.',
-  'changelog.v0220.check': 'Abrí cualquier oferta desde Ofertas.',
+  'tabs.tracking': 'Seguimiento',
+
+  'tabs.chips.all': 'Todos',
+
+  'filters.category': 'Rubro',
+
+  'filters.categoryAll': 'Todos los rubros',
+
+  'filters.department': 'Departamento',
+
+  'filters.departmentAll': 'Todo el país',
+
+  'filters.company': 'Empresa',
+
+  'filters.companyAll': 'Todas las empresas',
+
+  'filters.jobType': 'Jornada',
+
+  'filters.jobTypeAll': 'Cualquier jornada',
+
+  'filters.level': 'Nivel',
+
+  'filters.levelAll': 'Cualquier nivel',
+
+  'filters.mode': 'Modalidad',
+
+  'filters.modeAll': 'Cualquier modalidad',
+
+  'filters.days': 'Publicadas',
+
+  'filters.daysAll': 'Cualquier fecha',
+
+  'filters.days3': 'Últimos 3 días',
+
+  'filters.days7': 'Últimos 7 días',
+
+  'filters.days14': 'Últimos 14 días',
+
+  'filters.days30': 'Últimos 30 días',
+
+  'filters.state': 'Estado',
+
+  'filters.similar': 'Solo similares',
+
+  'filters.noExperience': 'Sin experiencia',
+
+  'filters.myCompanies': 'De mi experiencia',
+
+  'filters.reviewDiscarded': 'Ver las que descartaste ({n})',
+
+  'filters.backToOffers': 'Volver a las ofertas',
+
+  'filters.clear': 'Limpiar filtros',
+
+  'filters.removeToken': 'Quitar {label}',
+
+  'search.label': 'Buscar ofertas',
+
+  'search.placeholder':
+    'Buscar por puesto, empresa, ciudad o palabra de la descripción',
+
+  'search.clear': 'Limpiar búsqueda',
+
+  'search.shortcuts': 'Atajos del buscador',
+
+  'search.helpLead':
+    'Escribilos en el buscador; el texto suelto sigue buscando como siempre. Podés mezclar varios, por ejemplo',
+
+  'search.close': 'Cerrar',
+
+  'search.short.mention': 'Las ofertas de esa empresa.',
+
+  'search.short.title': 'Solo el título del puesto.',
+
+  'search.short.location': 'Ciudad o departamento.',
+
+  'search.short.category': 'El rubro.',
+
+  'search.short.level': 'Junior, semi o senior.',
+
+  'search.short.mode': 'Presencial, remoto o híbrido.',
+
+  'search.short.jobType': 'Completa, medio horario o pasantía.',
+
+  'search.short.salary': 'Desde ese sueldo.',
+
+  'search.short.noExperience': 'Que no pidan experiencia.',
+
+  'search.short.days': 'Publicadas en los últimos N días.',
+
+  'board.count.showing': 'mostrando {n}',
+
+  'board.count.discarded': '{n} descartadas',
+
+  'board.count.match': 'ordenadas para vos',
+
+  'board.count.closing': 'las que cierran primero',
+
+  'board.hint.state':
+    'Llamados públicos de Uruguay Concursa, ordenados por el que cierra primero.',
+
+  'board.hint.tracking':
+    'Las que ya mandaste, con el estado de cada una. Tocá una para ver la oferta.',
+
+  'board.hint.saved':
+    'Las que marcaste para pensar. Cuando te postulás pasan solas a Seguimiento.',
+
+  'board.discarded.one': 'Estás viendo la oferta que descartaste.',
+
+  'board.discarded.other': 'Estás viendo las {n} ofertas que descartaste.',
+
+  'board.discarded.hint':
+    'Tocá el ícono de deshacer en cualquiera para devolverla a la lista.',
+
+  'board.discarded.back': 'Volver',
+
+  'board.feed': 'De tus fuentes',
+
+  'board.more': 'Ver más ofertas',
+
+  'board.prep.title': 'Prepará tu entrevista de {label}',
+
+  'board.prep.link': 'Ver la guía completa de {label}',
+
+  'board.resources.title': 'Recursos para practicar en {label}',
+
+  'board.resources.link': 'Ver la página de recursos de {label}',
+
+  'states.loading': 'Cargando ofertas',
+
+  'states.empty.saved.title': 'Todavía no guardaste ninguna oferta',
+
+  'states.empty.saved.hint':
+    'Usá el marcador en cada oferta para armar tu lista.',
+
+  'states.empty.state.title': 'No hay llamados del Estado para estos filtros',
+
+  'states.empty.state.hidden':
+    'Puede ser por los rubros o las zonas que ocultaste en Preferencias.',
+
+  'states.empty.state.hint':
+    'Uruguay Concursa publica por tandas: probá sin filtros o volvé en unos días.',
+
+  'states.empty.similar.title': 'Ninguna oferta coincide con tus preferencias',
+
+  'states.empty.similar.hint':
+    'Ajustá las preferencias en el encabezado o apagá “Solo similares”.',
+
+  'states.empty.title': 'No hay ofertas para estos filtros',
+
+  'states.empty.hidden.one':
+    'Ojo que tenés 1 rubro o zona oculta en Preferencias.',
+
+  'states.empty.hidden.other':
+    'Ojo que tenés {n} rubros o zonas ocultas en Preferencias.',
+
+  'states.empty.hint': 'Probá ampliar la búsqueda o quitar filtros.',
+
+  'states.error.title': 'No se pudieron cargar las ofertas',
+
+  'states.error.unknown': 'Error desconocido',
+
+  'card.match': 'Para vos',
+
+  'card.save': 'Guardar oferta',
+
+  'card.unsave': 'Quitar de guardadas',
+
+  'card.dismiss': 'Descartar oferta',
+
+  'card.restore': 'Recuperar oferta',
+
+  'card.describe': 'Ver descripción y tips',
+
+  'card.worked': 'Ya trabajaste acá',
+
+  'card.tracking': 'En seguimiento',
+
+  'card.compose': 'Armar mensaje',
+
+  'card.apply': 'Postularme',
+
+  'card.viewPost': 'Ver el aviso',
+
+  'card.asked': '¿Te postulaste finalmente?',
+
+  'card.askedYes': 'Sí, seguir esta',
+
+  'card.askedNo': 'Todavía no',
+
+  'card.chip.filter': 'Ver ofertas así',
+
+  'card.chip.prefer': 'Priorizar este tag',
+
+  'card.chip.unprefer': 'Quitar de prioridades',
+
+  'card.education.meets': 'Cumplís con el nivel educativo pedido',
+
+  'card.education.missing':
+    'Pide más nivel educativo del que cargaste en tu perfil',
+
+  'card.noExperience': 'Sin experiencia',
+
+  'tracking.empty.title': 'Todavía no seguís ninguna postulación',
+
+  'tracking.empty.hint':
+    'Cuando le des a “Postularme” te pregunto si finalmente mandaste el CV, y la oferta aparece acá.',
+
+  'tracking.empty.savedStrong': 'Guardadas',
+
+  'tracking.empty.savedRest': ' son las que estás pensando;',
+
+  'tracking.empty.trackingStrong': 'Seguimiento',
+
+  'tracking.empty.trackingRest':
+    ' son las que ya mandaste, con el estado de cada una. Una oferta pasa sola de una lista a la otra cuando te postulás.',
+
+  'tracking.appliedOn': 'postulado el {date}',
+
+  'tracking.gone':
+    'El aviso ya no está publicado. Queda acá lo que guardamos cuando te postulaste.',
+
+  'tracking.open': 'Ver la oferta completa',
+
+  'tracking.apply': 'Abrir el aviso',
+
+  'tracking.remove': 'Quitar del seguimiento',
+
+  'tracking.notes': 'Notas y entrevistas',
+
+  'tracking.practice': 'Practicar',
+
+  'tracking.confirm':
+    'Con la postulación se borran sus {n} notas y entrevistas, y no hay copia. ¿Quitarla?',
+
+  'confirm.yes': 'Sí, borrar',
+
+  'confirm.cancel': 'Cancelar',
+
+  'status.applied': 'Postulado',
+
+  'status.interview': 'En proceso',
+
+  'status.closed': 'Cerrada',
+
+  'share.open': 'Compartir…',
+
+  'share.link': 'Copiar enlace',
+
+  'share.whatsapp': 'Mandar por WhatsApp',
+
+  'share.embed': 'Copiar código para embeber',
+
+  'share.linkCopied': 'Enlace copiado',
+
+  'share.embedCopied': 'Código copiado',
+
+  'share.failed': 'No se pudo copiar',
+
+  'dates.today': 'hoy',
+
+  'dates.yesterday': 'ayer',
+
+  'dates.daysAgo': 'hace {n} días',
+
+  'dates.weekAgo': 'hace 1 semana',
+
+  'dates.weeksAgo': 'hace {n} semanas',
+
+  'dates.monthAgo': 'hace 1 mes',
+
+  'dates.monthsAgo': 'hace {n} meses',
+
+  'dates.closed': 'cerrada',
+
+  'dates.closesToday': 'cierra hoy',
+
+  'dates.closesTomorrow': 'cierra mañana',
+
+  'dates.closesInDays': 'cierra en {n} días',
+
+  'dates.closesOn': 'cierra {date}',
+
+  'salary.range': '{symbol} {min} a {max}',
+
+  'dates.offers.one': '1 oferta',
+
+  'dates.offers.other': '{n} ofertas',
+
+  'dates.years.one': '1 año',
+
+  'dates.years.other': '{n} años',
+
+  'reason.category': 'Es de {category}, tu rubro',
+
+  'reason.department': 'Es en {department}, tu zona',
+
+  'reason.mode': 'Es {mode}, como preferís',
+
+  'reason.levelWanted': 'Es nivel {level}, el que buscás',
+
+  'reason.jobType': 'Es la jornada que preferís',
+
+  'reason.noExperience': 'No pide experiencia previa',
+
+  'reason.experience': 'Pide {asks} y tenés {have}',
+
+  'reason.experienceNone': 'Pide {asks} y tenés ninguno',
+
+  'reason.levelFit': 'Es nivel {level}, acorde a tus años',
+
+  'reason.levelFar': 'Es nivel {level} y queda lejos de tus años',
+
+  'reason.education': 'Pide {asks} y tenés {yours}',
+
+  'reason.educationShort': 'Pide {asks} y cargaste {yours}',
+
+  'reason.skill.cv': 'Pide {skill}, que está en tu CV',
+
+  'reason.skill.manual': 'Pide {skill}, que sumaste a tu perfil',
+
+  'reason.skillMissing': 'Pide {skill} y no lo tenés cargado',
+
+  'offer.close': 'Cerrar',
+
+  'offer.description': 'Descripción',
+
+  'offer.requirements': 'Requisitos',
+
+  'offer.noDescription':
+    'Esta oferta todavía no tiene la descripción descargada. Suele aparecer en la próxima actualización; mientras tanto podés abrir el aviso original.',
+
+  'offer.prepare': 'Para prepararte',
+
+  'offer.roleGuide': 'Ver la guía de entrevista para este puesto',
+
+  'offer.applications': 'Tus postulaciones',
+
+  'offer.appliedCompany.one': 'Ya te postulaste a 1 puesto en {company}',
+
+  'offer.appliedCompany.other': 'Ya te postulaste a {n} puestos en {company}',
+
+  'offer.appliedCategory.one': '1 postulación en {category}',
+
+  'offer.appliedCategory.other': '{n} postulaciones en {category}',
+
+  'offer.source': 'Fuente: {source}',
+
+  'offer.vacancies': '{n} vacantes',
+
+  'offer.duplicates': '{n} publicación repetida',
+
+  'offer.inTracking': 'Está en tu lista de seguimiento.',
+
+  'offer.askOnReturn': 'Te pregunto si te postulaste al volver.',
+
+  'offer.perks': 'Puntos a favor',
+
+  'offer.contact': 'Contacto',
+
+  'offer.matchHint': 'Lo pide y vos lo tenés en tu perfil',
+
+  'offer.matchHintYou': 'Lo pide y lo tenés en tu perfil',
+
+  'offer.practice.title': 'Ya la seguís. ¿Practicamos?',
+
+  'offer.practice.loading': 'Buscando ejercicios y preguntas de tu rubro…',
+
+  'offer.practice.empty':
+    'Todavía no tenemos preguntas ni ejercicios para este rubro. Cuando los tengamos, van a aparecer acá y en la ficha de la oferta.',
+
+  'offer.practice.always':
+    'Mostrar ejercicios siempre al postular. También podés practicar cuando quieras desde',
+
+  'offer.practice.tracking': 'Seguimiento',
+
+  'offer.tips.heading': 'Antes de postularte',
+
+  'offer.tips.exercises': 'Para practicar',
+
+  'offer.tips.openResource': 'Abrir el recurso',
+
+  'offer.tips.faq': 'Preguntas frecuentes del área',
+
+  'fit.headline.short': 'Te falta algo de lo que pide',
+
+  'fit.unknownProfile':
+    'Cargá tus estudios y tu experiencia en Perfil y esto pasa a decirte, en cada oferta, si llegás a lo que piden.',
+
+  'fit.headline.okMatched':
+    'Cumplís lo que se puede verificar, y pide cosas que tenés',
+
+  'fit.headline.ok': 'Cumplís lo que se puede verificar',
+
+  'fit.headline.unknownMatched': 'Pide cosas que tenés en tu perfil',
+
+  'fit.headline.unknown': 'No hay datos para saber si cumplís',
+
+  'fit.asks.noEducation': 'No cargaste tu nivel educativo',
+
+  'fit.years.none': 'No cargaste tus años de experiencia',
+
+  'fit.years.zero': 'No tenés experiencia',
+
+  'fit.years.some': 'Tenés {years}',
+
+  'fit.asks.noExperience': 'No pide experiencia previa',
+
+  'fit.asks.experience': '{years} de experiencia',
+
+  'fit.gap':
+    'Pide {asks} y cargaste {yours}. Igual podés postularte: muchos avisos lo ponen como deseable.',
+
+  'tips.noExperience':
+    'No piden experiencia previa: contá estudios, cursos y trabajos informales, alcanza para entrar.',
+
+  'tips.experience.one':
+    'Piden 1 año de experiencia. Si te falta poco, postulate igual y contá lo más parecido que hiciste.',
+
+  'tips.experience.other':
+    'Piden {n} años de experiencia. Si te falta poco, postulate igual y contá lo más parecido que hiciste.',
+
+  'tips.requirements':
+    'Repetí en tu CV las mismas palabras que usan en los requisitos: muchos filtros buscan texto exacto.',
+
+  'tips.fresh':
+    'Se publicó recién. Postularte hoy te deja entre los primeros currículums.',
+
+  'tips.old':
+    'La oferta es de {when}: puede estar cubierta, no te desanimes si no contestan.',
+
+  'tips.remote':
+    'Es remoto: aclará tu disponibilidad horaria y que tenés equipo e internet estable.',
+
+  'tips.hybrid':
+    'Es híbrido: confirmá que podés ir a la oficina los días que pidan.',
+
+  'tips.schedule':
+    'El horario es {schedule}. Chequeá que te sirva antes de mandar el CV.',
+
+  'tips.salary':
+    'Publican el sueldo: si te preguntan pretensiones, no pidas menos de ese rango.',
+
+  'tips.noSalary':
+    'No publican sueldo para esta {jobType}: llevá una pretensión pensada por las dudas.',
+
+  'tips.vacancies': 'Hay {n} vacantes, así que suelen responder más rápido.',
+
+  'tips.duplicates':
+    'La misma búsqueda está publicada en otro portal: postulate una sola vez.',
+
+  'tips.noCompany':
+    'El aviso no dice la empresa: averiguá quién publica antes de dar datos personales.',
+
+  'tips.generic.pdf':
+    'Mandá el CV en PDF, con el nombre del puesto y el tuyo en el asunto.',
+
+  'tips.generic.why':
+    'Sumá dos o tres líneas contando por qué te interesa: casi nadie las escribe.',
+
+  'message.kind.formal': 'Formal',
+
+  'message.kind.short': 'Corta',
+
+  'message.kind.first': 'Primer empleo',
+
+  'message.panel.edit': 'Editar',
+
+  'message.panel.preview': 'Vista previa',
+
+  'message.panels': 'Qué ver',
+
+  'message.section.edit': 'Armar el mensaje',
+
+  'message.section.preview': 'Vista previa del mensaje',
+
+  'message.copied': 'Mensaje copiado.',
+
+  'message.copyFailed':
+    'No pude copiarlo: seleccioná el texto y copialo a mano.',
+
+  'message.savedHere': 'Guardada en este dispositivo.',
+
+  'message.variant': 'Variante',
+
+  'message.name': 'Tu nombre',
+
+  'message.namePlaceholder': 'Como querés firmar',
+
+  'message.nameMissing': 'Poné tu nombre: es con el que firmás.',
+
+  'message.attachments': 'Qué adjuntás',
+
+  'message.attachmentsPlaceholder': 'mi CV',
+
+  'message.attachmentsHint':
+    'Separalos con coma: aparecen como adjuntos a la derecha.',
+
+  'message.template': 'Plantilla',
+
+  'message.templateHint':
+    'Se completa sola: podés usar {nombre} {puesto} {empresa} {adjuntos} {idiomas} {links}.',
+
+  'message.keep': 'Guardar como mi versión',
+
+  'message.restore': 'Volver al original',
+
+  'message.preview': 'Vista previa',
+
+  'message.previewLead': 'Así lo ve quien recibe tu postulación.',
+
+  'message.to': 'Para',
+
+  'message.subject': 'Asunto',
+
+  'message.noEmail': 'El aviso original: lo pegás ahí',
+
+  'message.empty': 'El mensaje está vacío: escribilo a la izquierda.',
+
+  'message.attachmentsLabel': 'Adjuntos:',
+
+  'message.send.mail': 'Abrir en mi correo',
+
+  'message.send.copy': 'Copiar y abrir el aviso',
+
+  'message.send.missingName': 'Falta tu nombre para poder mandarlo.',
+
+  'message.send.copyButton': 'Copiar',
+
+  'message.send.copySr': ' mensaje',
+
+  'message.status.noEmail':
+    'Sin mail en el aviso: se copia y se abre el aviso.',
+
+  'message.status.long':
+    'Es largo para el correo: copialo y pegalo en un mail.',
+
+  'message.status.to': 'Va a {email}.',
+
+  'message.hint.noEmail':
+    'Este aviso no trae un mail: se copia el mensaje y se abre el aviso, donde lo pegás.',
+
+  'message.hint.long':
+    'Es demasiado largo para abrirlo en el correo. Copialo y pegalo en un mail a {email}.',
+
+  'message.hint.attachments':
+    'Los adjuntos los sumás vos en tu correo: un enlace de mail no puede llevarlos.',
+
+  'message.back': 'Volver a la ficha',
+
+  'message.backShort': 'Volver',
+
+  'message.close': 'Cerrar',
+
+  'perk.efectivo': 'Contrato efectivo',
+
+  'perk.capacitacion': 'Capacitación paga',
+
+  'perk.crecimiento': 'Posibilidad de crecer',
+
+  'perk.salud': 'Cobertura de salud',
+
+  'perk.comisiones': 'Comisiones o incentivos',
+
+  'perk.flexible': 'Horario flexible',
+
+  'perk.remoto': 'Trabajo remoto o híbrido',
+
+  'perk.viaticos': 'Viáticos o transporte',
+
+  'perk.comida': 'Comida o comedor',
+
+  'perk.beneficios': 'Beneficios adicionales',
+
+  'perk.estudio': 'Apoyo al estudio',
+
+  'perk.sin-experiencia': 'No pide experiencia',
+
+  'perk.capacita-sin-experiencia': 'Te enseñan el puesto',
+
+  'perk.buen-clima': 'Buen ambiente de trabajo',
+
+  'perk.estabilidad': 'Puesto estable',
+
+  'perk.have': 'Lo tenés: {label}',
+
+  'svc.featured.label': 'Destacado',
+
+  'svc.featured.hint':
+    'Este servicio aparece primero porque está destacado. Dentro de cada grupo, el orden es el de siempre.',
+
+  'svc.sort.recent': 'Lo último',
+
+  'svc.sort.rating': 'Mejor calificados',
+
+  'svc.sort.price': 'Más baratos',
+
+  'svc.status.draft': 'Borrador',
+
+  'svc.status.pending': 'En revisión',
+
+  'svc.status.published': 'Publicado',
+
+  'svc.status.suspended': 'Suspendido',
+
+  'svc.style.individual': 'Por cuenta propia',
+
+  'svc.style.equipo': 'Con equipo',
+
+  'svc.style.empresa': 'Empresa',
+
+  'svc.response.mismo-dia': 'Contesta el mismo día',
+
+  'svc.response.48-horas': 'Contesta en 48 horas',
+
+  'svc.response.semana': 'Contesta en la semana',
+
+  'svc.unit.hora': 'por hora',
+
+  'svc.unit.jornada': 'por jornada',
+
+  'svc.unit.semana': 'por semana',
+
+  'svc.unit.mes': 'por mes',
+
+  'svc.unit.proyecto': 'por proyecto',
+
+  'svc.unit.unidad': 'por unidad',
+
+  'svc.weekday.0': 'Domingo',
+
+  'svc.weekday.1': 'Lunes',
+
+  'svc.weekday.2': 'Martes',
+
+  'svc.weekday.3': 'Miércoles',
+
+  'svc.weekday.4': 'Jueves',
+
+  'svc.weekday.5': 'Viernes',
+
+  'svc.weekday.6': 'Sábado',
+
+  'svc.report.spam': 'Es spam o publicidad',
+
+  'svc.report.enganoso': 'Engaña sobre lo que ofrece',
+
+  'svc.report.inapropiado': 'Tiene contenido inapropiado',
+
+  'svc.report.no-es-un-servicio': 'No es un servicio',
+
+  'svc.report.done': 'Gracias: alguien lo va a mirar.',
+
+  'svc.rating.1': 'Muy malo',
+
+  'svc.rating.2': 'Malo',
+
+  'svc.rating.3': 'Regular',
+
+  'svc.rating.4': 'Bueno',
+
+  'svc.rating.5': 'Muy bueno',
+
+  'svc.price.from': 'desde {price}',
+
+  'svc.price.agree': 'Precio a convenir',
+
+  'svc.price.fixed': 'Precio cerrado',
+
+  'svc.price.reference':
+    'El precio es de referencia: se termina de acordar con la persona.',
+
+  'svc.location.remote': 'A distancia',
+
+  'svc.hours.range': '{from} a {to}',
+
+  'svc.count.one': '1 servicio',
+
+  'svc.count.other': '{n} servicios',
+
+  'svc.years.one': '1 año de experiencia',
+
+  'svc.years.other': '{n} años de experiencia',
+
+  'svc.rating.none': 'Todavía sin calificaciones',
+
+  'svc.rating.summary': '{average} de {max}, {count} {opinions}',
+
+  'svc.rating.opinion.one': 'opinión',
+
+  'svc.rating.opinion.other': 'opiniones',
+
+  'svc.rating.pick': 'Elegí una nota',
+
+  'svc.rating.stars.one': '{n} estrella: {label}',
+
+  'svc.rating.stars.other': '{n} estrellas: {label}',
+
+  'svc.rating.of': '{rating} de {max}',
+
+  'svc.list.lead':
+    'Lo que la gente ofrece hacer: oficios, clases, trabajo por cuenta propia. Se revisa antes de publicarse.',
+
+  'svc.list.publish': 'Publicar un servicio',
+
+  'svc.list.logout': 'Cerrar sesión',
+
+  'svc.list.count.showing': 'mostrando {n}',
+
+  'svc.list.loading': 'Cargando servicios',
+
+  'svc.list.error': 'No se pudieron cargar los servicios',
+
+  'svc.list.empty.title': 'Todavía no hay servicios',
+
+  'svc.list.empty.hint':
+    'La sección recién arranca. Si ofrecés algo, podés ser el primero.',
+
+  'svc.list.emptyFiltered.title': 'No hay servicios para estos filtros',
+
+  'svc.list.more': 'Ver más servicios',
+
+  'svc.list.saved.pending':
+    'Quedó en revisión. Cuando alguien lo apruebe aparece en la lista.',
+
+  'svc.list.saved.published': 'Quedó publicado.',
+
+  'svc.list.saved.draft':
+    'Quedó guardado como borrador: nadie lo ve hasta que lo mandes a revisión.',
+
+  'svc.account.publish':
+    'Publicar necesita una cuenta: es lo que te deja volver a editar lo tuyo.',
+
+  'svc.account.review':
+    'Calificar necesita una cuenta: es lo que evita que la misma persona vote diez veces.',
+
+  'svc.filters.search': 'Buscar servicios',
+
+  'svc.filters.placeholder':
+    'Buscar por oficio, habilidad o palabra de la descripción',
+
+  'svc.filters.clearSearch': 'Limpiar búsqueda',
+
+  'svc.filters.price': 'Precio',
+
+  'svc.filters.currency': 'Moneda del tope',
+
+  'svc.filters.rating': 'Calificación',
+
+  'svc.filters.sort': 'Ordenar',
+
+  'svc.filters.department': 'Departamento',
+
+  'svc.filters.mode': 'Modalidad',
+
+  'svc.filters.priceAny': 'Cualquier precio',
+
+  'svc.filters.priceUpTo': 'Hasta {price}',
+
+  'svc.filters.pesos': 'En pesos',
+
+  'svc.filters.dolares': 'En dólares',
+
+  'svc.filters.ratingAny': 'Cualquier calificación',
+
+  'svc.filters.rating3': '3 estrellas o más',
+
+  'svc.filters.rating4': '4 estrellas o más',
+
+  'svc.filters.rating45': '4 y media o más',
+
+  'svc.filters.rate':
+    'Los precios en dólares se comparan a $ {rate} por dólar. Es aproximado y solo para ordenar: cada servicio cobra en la moneda que publicó.',
+
+  'svc.card.open': 'Ver el servicio',
+
+  'svc.support.text':
+    'Publicar en JobIt es gratis y no vende tu información. Si querés, podés apoyar el proyecto. No te da nada a cambio: ni distintivo, ni lugar en la lista.',
+
+  'svc.support.cta': 'Apoyar a JobIt',
+
+  'svc.embed.gone': 'Este servicio ya no está disponible.',
+
+  'svc.embed.search': 'Buscar en JobIt',
+
+  'svc.modal.report': 'Denunciar',
+
+  'svc.modal.close': 'Cerrar',
+
+  'svc.modal.what': 'Qué hace',
+
+  'svc.modal.skills': 'Habilidades',
+
+  'svc.modal.prices': 'Precios',
+
+  'svc.modal.extras': 'Extras',
+
+  'svc.modal.hours': 'Horarios',
+
+  'svc.modal.features': 'Características',
+
+  'svc.modal.rating': 'Calificación',
+
+  'svc.modal.owner': 'Quién lo ofrece',
+
+  'svc.modal.noContact':
+    'JobIt no guarda datos de contacto de quien publica: lo que haya para escribirle está en la ficha.',
+
+  'svc.modal.publishedAt': 'Publicado el {date}',
+
+  'svc.reviews.write': 'Calificar este servicio',
+
+  'svc.reviews.comment': 'Contá cómo fue (opcional)',
+
+  'svc.reviews.commentLabel': 'Contá cómo fue',
+
+  'svc.reviews.save': 'Guardar la corrección',
+
+  'svc.reviews.publish': 'Publicar calificación',
+
+  'svc.reviews.once': 'Se puede corregir una sola vez.',
+
+  'svc.reviews.deleted': 'Cuenta borrada',
+
+  'svc.reviews.edited': 'corregida',
+
+  'svc.reviews.own': 'tuya',
+
+  'svc.reviews.replyBy': 'Respuesta de {name}',
+
+  'svc.reviews.edit': 'Corregir',
+
+  'svc.reviews.delete': 'Borrar',
+
+  'svc.reviews.reply': 'Responder',
+
+  'svc.reviews.replyOnce': 'Responder una vez',
+
+  'svc.reviews.replyLabel': 'Tu respuesta',
+
+  'svc.reviews.replyPlaceholder': 'Tu versión, una sola vez.',
+
+  'svc.reviews.reportAria': 'Denunciar esta calificación',
+
+  'svc.reviews.thanks': 'Gracias: tu calificación ya está.',
+
+  'svc.reviews.fixed': 'Quedó corregida.',
+
+  'svc.reviews.deletedMine': 'Borraste tu calificación.',
+
+  'svc.reviews.replied': 'Quedó tu respuesta.',
+
+  'svc.reviews.loadError': 'No se pudieron cargar',
+
+  'svc.reviews.failed': 'No se pudo, probá de nuevo',
+
+  'svc.reviews.hidden':
+    'Tu calificación la bajó la moderación, así que no se ve en la ficha.',
+
+  'svc.reviews.owner':
+    'Un servicio propio no se califica. Podés responder una vez cada opinión.',
+
+  'svc.mine.title': 'Lo que publicaste',
+
+  'svc.mine.loading': 'Cargando lo tuyo…',
+
+  'svc.mine.new': 'Publicar otro',
+
+  'svc.mine.full':
+    'Llegaste al tope de {n} servicios por cuenta. Borrá alguno para publicar otro.',
+
+  'svc.mine.empty': 'Todavía no publicaste nada.',
+
+  'svc.mine.featuredUntil': '{label} hasta el {date}',
+
+  'svc.mine.edit': 'Editar {title}',
+
+  'svc.mine.delete': 'Borrar {title}',
+
+  'svc.form.newTitle': 'Publicar un servicio',
+
+  'svc.form.editTitle': 'Editar el servicio',
+
+  'svc.form.lead':
+    'Lo que mandes a revisión lo mira alguien antes de que se vea. Mientras tanto podés guardarlo como borrador y seguir después.',
+
+  'svc.form.title': 'Qué ofrecés',
+
+  'svc.form.titlePlaceholder': 'Electricista a domicilio',
+
+  'svc.form.summary': 'En una línea',
+
+  'svc.form.summaryPlaceholder': 'Tableros, tomas y luces en el día',
+
+  'svc.form.description': 'Contalo en detalle',
+
+  'svc.form.descriptionPlaceholder': 'Qué hacés, cómo trabajás y qué incluye.',
+
+  'svc.form.category': 'Rubro',
+
+  'svc.form.department': 'Departamento',
+
+  'svc.form.departmentAll': 'Todo el país',
+
+  'svc.form.city': 'Ciudad o barrio',
+
+  'svc.form.mode': 'Modalidad',
+
+  'svc.form.style': 'Cómo trabajás',
+
+  'svc.form.response': 'Cuánto tardás en contestar',
+
+  'svc.form.responseNone': 'Sin decir',
+
+  'svc.form.responseSameDay': 'El mismo día',
+
+  'svc.form.response48': 'En 48 horas',
+
+  'svc.form.responseWeek': 'En la semana',
+
+  'svc.form.experience': 'Años de experiencia',
+
+  'svc.form.skills': 'Habilidades, separadas por coma',
+
+  'svc.form.skillsPlaceholder': 'Tableros, luminarias, domótica',
+
+  'svc.form.prices': 'Precios',
+
+  'svc.form.priceLabel': 'Qué incluye',
+
+  'svc.form.priceBasePlaceholder': 'Hora de trabajo',
+
+  'svc.form.priceExtraPlaceholder': 'Salida fuera de zona',
+
+  'svc.form.amount': 'Monto',
+
+  'svc.form.currency': 'Moneda',
+
+  'svc.form.unit': 'Unidad',
+
+  'svc.form.unitNone': 'Sin unidad',
+
+  'svc.form.pesos': 'Pesos',
+
+  'svc.form.dolares': 'Dólares',
+
+  'svc.form.removePrice': 'Quitar precio',
+
+  'svc.form.addPrice': 'Agregar precio',
+
+  'svc.form.addExtra': 'Agregar extra',
+
+  'svc.form.fixed': 'El precio es cerrado, no una referencia',
+
+  'svc.form.hours': 'Horarios',
+
+  'svc.form.day': 'Día',
+
+  'svc.form.from': 'Desde',
+
+  'svc.form.to': 'Hasta',
+
+  'svc.form.removeHour': 'Quitar horario',
+
+  'svc.form.addDay': 'Agregar día',
+
+  'svc.form.availability': 'Aclaración sobre la disponibilidad',
+
+  'svc.form.availabilityPlaceholder':
+    'Fuera de ese horario, urgencias con recargo.',
+
+  'svc.form.submit': 'Mandar a revisión',
+
+  'svc.form.draft': 'Guardar borrador',
+
+  'svc.form.cancel': 'Cancelar',
 } as const
 
 export type MessageKey = keyof typeof es

@@ -1,15 +1,11 @@
 import { describe, expect, test } from 'bun:test'
+import { readdirSync } from 'node:fs'
 import { PROFILE_SECTIONS } from '../components/profile/profile-sections.ts'
-import { en } from './locales/en.ts'
-import { es } from './locales/es.ts'
-import { pt } from './locales/pt.ts'
 import {
   CHANGELOG,
-  type ChangelogEntry,
   LATEST,
-  entriesSince,
   isNewer,
-  latestVersion,
+  entriesSince,
   releaseDay,
   whereHref,
 } from './changelog.ts'
@@ -17,9 +13,10 @@ import { VIEWS } from './url.ts'
 
 /**
  * El changelog es la cara pública de cada versión, así que se revisa como
- * código: la versión que está en la calle tiene que estar anotada, cada texto
- * tiene que existir en los tres idiomas y cada destino tiene que abrir algo.
- * Lo que falla acá es un release sin entrada o un enlace que no existe.
+ * código: cada entrada vive en su archivo, el índice tiene que estar generado,
+ * cada texto tiene que estar en los tres idiomas y cada destino tiene que
+ * abrir algo. Lo que falla acá es un release sin nota o un enlace que no
+ * existe.
  */
 
 const manifest = (await Bun.file(
@@ -28,30 +25,36 @@ const manifest = (await Bun.file(
   version: string
 }
 
-const keys = (entry: ChangelogEntry): string[] => [
+const files = readdirSync(`${import.meta.dir}/changelog/entries`)
+  .filter((file) => file.endsWith('.ts'))
+  .map((file) => file.replace(/\.ts$/, ''))
+  .sort((one, other) => (isNewer(one, other) ? -1 : 1))
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/
+
+const texts = (entry: (typeof CHANGELOG)[number]) => [
   entry.title,
   entry.summary,
   ...entry.notes,
   entry.where.check,
 ]
 
-const DATE = /^\d{4}-\d{2}-\d{2}$/
-
 describe('changelog', () => {
-  test('la versión del package.json tiene su entrada', () => {
+  test('hay una entrada por archivo y el índice las tiene todas', () => {
     const versions = CHANGELOG.map((entry) => entry.version)
-    expect(versions).toContain(manifest.version)
-    expect(latestVersion).toBe(manifest.version)
+    expect(versions).toEqual(files)
+    expect(new Set(versions).size).toBe(versions.length)
   })
 
-  test('cada versión aparece una sola vez, de la más nueva a la más vieja', () => {
-    const versions = CHANGELOG.map((entry) => entry.version)
-    expect(new Set(versions).size).toBe(versions.length)
+  test('la versión del archivo es la de la entrada', () => {
+    for (const version of files) {
+      const found = CHANGELOG.find((entry) => entry.version === version)
+      expect(found?.version).toBe(version)
+    }
+  })
 
-    const sorted = [...CHANGELOG].sort((one, other) =>
-      isNewer(other.version, one.version) ? 1 : -1,
-    )
-    expect(versions).toEqual(sorted.map((entry) => entry.version))
+  test('la última entrada no es más vieja que la versión publicada', () => {
+    expect(isNewer(manifest.version, LATEST.version)).toBe(false)
   })
 
   test('la fecha de cada entrada es un día real', () => {
@@ -59,7 +62,6 @@ describe('changelog', () => {
       expect(entry.date).toMatch(DATE)
       const at = Date.parse(`${entry.date}T12:00:00Z`)
       expect(Number.isNaN(at)).toBe(false)
-      /* El mismo día ida y vuelta: descarta un 31 de febrero escrito a mano. */
       expect(new Date(at).toISOString().slice(0, 10)).toBe(entry.date)
     }
   })
@@ -75,12 +77,12 @@ describe('changelog', () => {
     }
   })
 
-  test('cada texto existe en español, inglés y portugués', () => {
+  test('cada texto está en español, inglés y portugués', () => {
     for (const entry of CHANGELOG) {
-      for (const key of keys(entry)) {
-        expect(Object.hasOwn(es, key)).toBe(true)
-        expect(Object.hasOwn(en, key)).toBe(true)
-        expect(Object.hasOwn(pt, key)).toBe(true)
+      for (const text of texts(entry)) {
+        for (const locale of ['es', 'en', 'pt'] as const) {
+          expect(text[locale]?.trim()).not.toBe('')
+        }
       }
     }
   })
@@ -96,33 +98,31 @@ describe('changelog', () => {
   })
 
   test('el destino se escribe como la dirección de la app', () => {
-    expect(whereHref({ view: 'all', check: 'changelog.v0220.check' })).toBe(
+    expect(whereHref({ view: 'all', check: { es: '', en: '', pt: '' } })).toBe(
       '?view=all',
     )
     expect(
       whereHref({
         view: 'settings',
         section: 'fuentes',
-        check: 'changelog.v0270.check',
+        check: { es: '', en: '', pt: '' },
       }),
     ).toBe('?view=settings#fuentes')
   })
 })
 
 describe('lo nuevo desde la última visita', () => {
-  const last = LATEST.version
-
   test('sin versión guardada no se anuncia nada', () => {
-    expect(entriesSince(null)).toEqual([])
-    expect(entriesSince('')).toEqual([])
+    expect(entriesSince(null, CHANGELOG)).toEqual([])
+    expect(entriesSince('', CHANGELOG)).toEqual([])
   })
 
   test('la versión que ya vio no vuelve a aparecer', () => {
-    expect(entriesSince(last)).toEqual([])
+    expect(entriesSince(LATEST.version, CHANGELOG)).toEqual([])
   })
 
-  test('una versión anterior trae la que está en la calle', () => {
-    const unseen = entriesSince('0.0.1')
+  test('una versión anterior trae lo que vino después', () => {
+    const unseen = entriesSince('0.0.1', CHANGELOG)
     expect(unseen.length).toBe(CHANGELOG.length)
     expect(unseen[0]).toBe(LATEST)
   })
