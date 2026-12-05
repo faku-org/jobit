@@ -1,3 +1,4 @@
+import { useT } from '../../hooks/useLocale.ts'
 import type { SavedTab } from '../../lib/types.ts'
 import { Tabs } from '../ui/Tabs.tsx'
 
@@ -22,17 +23,19 @@ export function SavedTabs({
   onChange,
   onPrefetchTracking,
 }: SavedTabsProps) {
+  const t = useT()
+
   return (
     <Tabs
       className="mt-3"
       fill={false}
-      label="Guardadas y seguimiento"
+      label={t('tabs.savedGroup')}
       layoutId="saved-tab"
       options={[
-        { value: 'saved', label: 'Guardadas', count: savedCount },
+        { value: 'saved', label: t('tabs.saved'), count: savedCount },
         {
           value: 'tracking',
-          label: 'Seguimiento',
+          label: t('tabs.tracking'),
           count: trackedCount,
           onPrefetch: onPrefetchTracking,
         },

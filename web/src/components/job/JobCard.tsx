@@ -95,7 +95,7 @@ export function JobCard({
                 transition={fadeUpTransition}
               >
                 <Target aria-hidden className="size-3.5" />
-                Para vos
+                {t('card.match')}
               </m.span>
             ) : null}
             <h2 className="text-[1.0625rem] leading-snug font-medium tracking-tight text-ink">
@@ -112,7 +112,7 @@ export function JobCard({
           <div className="flex shrink-0 gap-1.5">
             <ShareMenu target={jobShare(job)} />
             <m.button
-              aria-label={isSaved ? 'Quitar de guardadas' : 'Guardar oferta'}
+              aria-label={isSaved ? t('card.unsave') : t('card.save')}
               aria-pressed={isSaved}
               className={`${iconButtonClass} ${
                 isSaved
@@ -129,7 +129,7 @@ export function JobCard({
               />
             </m.button>
             <m.button
-              aria-label={isDismissed ? 'Recuperar oferta' : 'Descartar oferta'}
+              aria-label={isDismissed ? t('card.restore') : t('card.dismiss')}
               className={iconButtonClass}
               type="button"
               whileTap={{ scale: 0.9 }}
@@ -194,7 +194,7 @@ export function JobCard({
                 type="button"
                 onClick={() => onOpen(job)}
               >
-                Ver descripción y tips
+                {t('card.describe')}
               </button>
             }
             onCompose={() => onCompose(job)}

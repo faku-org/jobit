@@ -1,5 +1,7 @@
 import { Bookmark, ChartColumn, LayoutList, Wrench } from 'lucide-react'
 import { m } from 'motion/react'
+import { useT } from '../../hooks/useLocale.ts'
+import type { MessageKey } from '../../lib/i18n.ts'
 import { islandTransition } from '../../lib/motion.ts'
 import type { View } from '../../lib/types.ts'
 
@@ -17,11 +19,11 @@ interface ViewTabsProps {
   onPrefetch: (view: TabView) => void
 }
 
-const TABS: { value: TabView; label: string; icon: typeof LayoutList }[] = [
-  { value: 'all', label: 'Ofertas', icon: LayoutList },
-  { value: 'services', label: 'Servicios', icon: Wrench },
-  { value: 'saved', label: 'Guardadas', icon: Bookmark },
-  { value: 'market', label: 'Mercado', icon: ChartColumn },
+const TABS: { value: TabView; label: MessageKey; icon: typeof LayoutList }[] = [
+  { value: 'all', label: 'tabs.all', icon: LayoutList },
+  { value: 'services', label: 'tabs.services', icon: Wrench },
+  { value: 'saved', label: 'tabs.saved', icon: Bookmark },
+  { value: 'market', label: 'tabs.market', icon: ChartColumn },
 ]
 
 /** Cambia el área principal entre el listado, los servicios, lo guardado (con
@@ -32,8 +34,11 @@ export function ViewTabs({
   onChange,
   onPrefetch,
 }: ViewTabsProps) {
+  const t = useT()
+
   return (
     <div
+      aria-label={t('tabs.label')}
       className="grid grid-cols-4 gap-1 rounded-2xl border border-sky/50 bg-surface p-1 shadow-[var(--shadow-hairline)] md:flex"
       role="tablist"
     >
@@ -70,7 +75,7 @@ export function ViewTabs({
                 aria-hidden
                 className="hidden size-3.5 shrink-0 md:block"
               />
-              {tab.label}
+              {t(tab.label)}
               {count > 0 ? (
                 <span className="tabular-nums">({count})</span>
               ) : null}
