@@ -8,7 +8,8 @@ import {
   TriangleAlert,
 } from 'lucide-react'
 import { useState } from 'react'
-import { passwordOk, passwordRules } from '../../lib/password.ts'
+import { useT } from '../../hooks/useLocale.ts'
+import { MIN_PASSWORD, passwordOk, passwordRules } from '../../lib/password.ts'
 import type { Company } from '../api.ts'
 import {
   type TotpDone,
@@ -45,10 +46,11 @@ const errorOf = (cause: unknown): string =>
 /** Los códigos de respaldo se muestran una sola vez, así que cuando aparecen
  * vienen con su aviso. */
 function RecoveryCodes({ codes }: { codes: string[] }) {
+  const t = useT()
   return (
     <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
       <p className="text-xs font-medium text-emerald-900">
-        Guardá estos códigos de respaldo. No se vuelven a mostrar.
+        {t('panel.security.codes')}
       </p>
       <ul className="mt-2 grid grid-cols-2 gap-1.5">
         {codes.map((value) => (
@@ -89,6 +91,7 @@ export function AreaSecurity({
 /** Cambiar el segundo paso: se pide la contraseña, se muestra el QR nuevo y el
  * código lo confirma. El 2FA viejo sigue valiendo hasta ese momento. */
 function TotpCard({ company, onUpdated, onFail }: Omit<AreaProps, 'onLeft'>) {
+  const t = useT()
   const [phase, setPhase] = useState<'idle' | 'password' | 'scan' | 'done'>(
     'idle',
   )
@@ -151,8 +154,8 @@ function TotpCard({ company, onUpdated, onFail }: Omit<AreaProps, 'onLeft'>) {
 
   return (
     <AreaCard
-      title="Segundo paso (2FA)"
-      description="El código de tu app de autenticación. Cambialo si querés pasarlo a otro teléfono o si creés que alguien más lo tiene."
+      title={t('panel.security.totp.title')}
+      description={t('panel.security.totp.description')}
     >
       <div className="flex items-start gap-2.5 rounded-xl bg-mist px-3 py-2.5">
         <ShieldCheck
@@ -162,13 +165,16 @@ function TotpCard({ company, onUpdated, onFail }: Omit<AreaProps, 'onLeft'>) {
         <p className="text-[11px] leading-relaxed text-soft">
           {company.totp_enabled ? (
             <>
-              El{' '}
-              <strong className="font-medium">segundo paso está activo</strong>{' '}
-              y es obligatorio. Te quedan {company.recovery_codes_left} códigos
-              de respaldo sin usar.
+              {t('panel.security.totp.before')}{' '}
+              <strong className="font-medium">
+                {t('panel.security.totp.active')}
+              </strong>{' '}
+              {t('panel.security.totp.after', {
+                n: company.recovery_codes_left,
+              })}
             </>
           ) : (
-            <>El segundo paso todavía no está activo en esta cuenta.</>
+            <>{t('panel.security.totp.off')}</>
           )}
         </p>
       </div>
@@ -180,14 +186,14 @@ function TotpCard({ company, onUpdated, onFail }: Omit<AreaProps, 'onLeft'>) {
           onClick={() => setPhase('password')}
         >
           <Smartphone aria-hidden className="size-3.5" />
-          Cambiar 2FA
+          {t('panel.security.totp.change')}
         </button>
       ) : null}
 
       {phase === 'password' ? (
         <form className="mt-4" onSubmit={start}>
           <label className={labelClass} htmlFor="totp-password">
-            Confirmá con tu contraseña
+            {t('panel.security.confirmPassword')}
           </label>
           <input
             autoComplete="current-password"
@@ -209,10 +215,10 @@ function TotpCard({ company, onUpdated, onFail }: Omit<AreaProps, 'onLeft'>) {
               {busy ? (
                 <Loader2 aria-hidden className="size-4 animate-spin" />
               ) : null}
-              Continuar
+              {t('panel.continue')}
             </button>
             <button className={quietButton} type="button" onClick={reset}>
-              Cancelar
+              {t('panel.cancel')}
             </button>
           </div>
         </form>
@@ -221,9 +227,7 @@ function TotpCard({ company, onUpdated, onFail }: Omit<AreaProps, 'onLeft'>) {
       {phase === 'scan' && setup ? (
         <form className="mt-4" onSubmit={confirm}>
           <p className="text-xs leading-relaxed text-muted">
-            Escaneá el código con la app de autenticación y poné el de seis
-            dígitos para confirmar el cambio. El código viejo sigue andando
-            hasta que confirmes.
+            {t('panel.security.totp.scan')}
           </p>
           <div className="mt-3">
             <TotpQr
@@ -234,14 +238,14 @@ function TotpCard({ company, onUpdated, onFail }: Omit<AreaProps, 'onLeft'>) {
             />
           </div>
           <p className="mt-3 text-[11px] leading-relaxed text-muted">
-            ¿No podés escanear? Cargá esta clave a mano:
+            {t('panel.security.totp.manual')}
           </p>
           <p className="rounded-lg bg-mist px-2 py-1.5 font-mono text-xs tracking-wide text-ink">
             {setup.secret}
           </p>
 
           <label className={`${labelClass} mt-4`} htmlFor="totp-new-code">
-            Código de la app nueva
+            {t('panel.security.totp.newCode')}
           </label>
           <input
             autoComplete="one-time-code"
@@ -265,10 +269,10 @@ function TotpCard({ company, onUpdated, onFail }: Omit<AreaProps, 'onLeft'>) {
               {busy ? (
                 <Loader2 aria-hidden className="size-4 animate-spin" />
               ) : null}
-              Confirmar cambio
+              {t('panel.security.totp.confirm')}
             </button>
             <button className={quietButton} type="button" onClick={reset}>
-              Cancelar
+              {t('panel.cancel')}
             </button>
           </div>
         </form>
@@ -277,12 +281,11 @@ function TotpCard({ company, onUpdated, onFail }: Omit<AreaProps, 'onLeft'>) {
       {phase === 'done' ? (
         <div className="mt-4 space-y-3">
           <p className="text-xs leading-relaxed text-emerald-700">
-            Segundo paso cambiado. Se cerró la sesión en los demás dispositivos
-            y se renovaron tus códigos de respaldo.
+            {t('panel.security.totp.done')}
           </p>
           <RecoveryCodes codes={codes} />
           <button className={quietButton} type="button" onClick={reset}>
-            Listo
+            {t('panel.done')}
           </button>
         </div>
       ) : null}
@@ -296,6 +299,7 @@ function PasswordCard({
   onUpdated,
   onFail,
 }: Pick<AreaProps, 'onUpdated' | 'onFail'>) {
+  const t = useT()
   const [current, setCurrent] = useState('')
   const [totpCode, setTotpCode] = useState('')
   const [emailCode, setEmailCode] = useState('')
@@ -356,12 +360,12 @@ function PasswordCard({
 
   return (
     <AreaCard
-      title="Contraseña"
-      description="Para cambiarla hacen falta tu contraseña actual, el código de tu app de autenticación y un código que mandamos al correo verificado."
+      title={t('panel.security.password.title')}
+      description={t('panel.security.password.description')}
     >
       <form onSubmit={change}>
         <label className={labelClass} htmlFor="current">
-          Contraseña actual
+          {t('panel.security.password.current')}
         </label>
         <input
           autoComplete="current-password"
@@ -373,7 +377,7 @@ function PasswordCard({
         />
 
         <label className={`${labelClass} mt-4`} htmlFor="totp-code">
-          Código de la app (2FA)
+          {t('panel.security.appCode')}
         </label>
         <input
           autoComplete="one-time-code"
@@ -386,7 +390,7 @@ function PasswordCard({
         />
 
         <label className={`${labelClass} mt-4`} htmlFor="email-code">
-          Código del correo
+          {t('panel.security.password.emailCode')}
         </label>
         <div className="flex items-center gap-2">
           <input
@@ -408,21 +412,23 @@ function PasswordCard({
             ) : (
               <Mail aria-hidden className="size-3.5" />
             )}
-            {mailSent ? 'Reenviar' : 'Mandar código'}
+            {mailSent
+              ? t('panel.security.password.resend')
+              : t('panel.security.password.sendCode')}
           </button>
         </div>
         {mailSent ? (
           <p className="mt-1 text-[11px] text-emerald-700">
-            Código enviado a {mailSent}.
+            {t('panel.security.password.sentTo', { email: mailSent })}
           </p>
         ) : (
           <p className="mt-1 text-[11px] text-faint">
-            Se manda al primer correo verificado de la empresa.
+            {t('panel.security.password.sentHint')}
           </p>
         )}
 
         <label className={`${labelClass} mt-4`} htmlFor="next">
-          Contraseña nueva
+          {t('panel.security.password.next')}
         </label>
         <input
           autoComplete="new-password"
@@ -435,17 +441,17 @@ function PasswordCard({
         <ul className="mt-2 space-y-1">
           {rules.map((rule) => (
             <li
-              key={rule.label}
+              key={rule.key}
               className={`flex items-center gap-1.5 text-[11px] ${rule.ok ? 'text-emerald-700' : 'text-faint'}`}
             >
               <span aria-hidden>{rule.ok ? '✓' : '•'}</span>
-              {rule.label}
+              {t(rule.key, { n: MIN_PASSWORD })}
             </li>
           ))}
         </ul>
 
         <label className={`${labelClass} mt-4`} htmlFor="repeat">
-          Repetí la contraseña nueva
+          {t('panel.security.password.repeat')}
         </label>
         <input
           autoComplete="new-password"
@@ -457,7 +463,7 @@ function PasswordCard({
         />
         {repeat !== '' && repeat !== next ? (
           <p className="mt-1 text-[11px] text-red-600">
-            Las contraseñas no coinciden.
+            {t('panel.security.password.mismatch')}
           </p>
         ) : null}
 
@@ -465,7 +471,9 @@ function PasswordCard({
           <p className="mt-3 text-xs leading-relaxed text-red-600">{error}</p>
         ) : null}
         {done ? (
-          <p className="mt-3 text-xs text-emerald-700">Contraseña cambiada.</p>
+          <p className="mt-3 text-xs text-emerald-700">
+            {t('panel.security.password.done')}
+          </p>
         ) : null}
 
         <div className="mt-4 flex items-center gap-3">
@@ -477,7 +485,7 @@ function PasswordCard({
             {sending ? (
               <Loader2 aria-hidden className="size-4 animate-spin" />
             ) : null}
-            Cambiar contraseña
+            {t('panel.security.password.change')}
           </button>
           <Saved show={done} />
         </div>
@@ -492,6 +500,7 @@ function LockdownCard({
   onFail,
   onLeft,
 }: Pick<AreaProps, 'onFail' | 'onLeft'>) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const [password, setPassword] = useState('')
   const [totpCode, setTotpCode] = useState('')
@@ -516,27 +525,26 @@ function LockdownCard({
 
   return (
     <AreaCard
-      title="Sesiones y emergencia (lockdown)"
-      description="Si creés que alguien más tiene acceso, cerrá la sesión en todos los dispositivos y renová tus códigos de respaldo."
+      title={t('panel.security.lockdown.title')}
+      description={t('panel.security.lockdown.description')}
     >
       {codes ? (
         <div className="space-y-3">
           <div className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5">
             <Lock aria-hidden className="mt-0.5 size-4 shrink-0 text-red-700" />
             <p className="text-[11px] leading-relaxed text-red-800">
-              Se cerró la sesión en todos los dispositivos, incluida esta. Volvé
-              a entrar con tu contraseña y tu segundo paso.
+              {t('panel.security.lockdown.done')}
             </p>
           </div>
           <RecoveryCodes codes={codes} />
           <button className={primaryButton} type="button" onClick={onLeft}>
-            Volver a entrar
+            {t('panel.security.enterAgain')}
           </button>
         </div>
       ) : open ? (
         <form onSubmit={submit}>
           <label className={labelClass} htmlFor="lockdown-password">
-            Contraseña
+            {t('panel.security.passwordLabel')}
           </label>
           <input
             autoComplete="current-password"
@@ -548,7 +556,7 @@ function LockdownCard({
           />
 
           <label className={`${labelClass} mt-4`} htmlFor="lockdown-totp">
-            Código de la app (2FA)
+            {t('panel.security.appCode')}
           </label>
           <input
             autoComplete="one-time-code"
@@ -574,14 +582,14 @@ function LockdownCard({
               ) : (
                 <Lock aria-hidden className="size-4" />
               )}
-              Cerrar todo y renovar códigos
+              {t('panel.security.lockdown.submit')}
             </button>
             <button
               className={quietButton}
               type="button"
               onClick={() => setOpen(false)}
             >
-              Cancelar
+              {t('panel.cancel')}
             </button>
           </div>
         </form>
@@ -592,7 +600,7 @@ function LockdownCard({
           onClick={() => setOpen(true)}
         >
           <Lock aria-hidden className="size-3.5" />
-          Cerrar sesión en todos los dispositivos
+          {t('panel.security.lockdown.open')}
         </button>
       )}
     </AreaCard>
@@ -606,6 +614,7 @@ function DeactivateCard({
   onFail,
   onLeft,
 }: Omit<AreaProps, 'onUpdated'>) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const [password, setPassword] = useState('')
   const [totpCode, setTotpCode] = useState('')
@@ -633,26 +642,25 @@ function DeactivateCard({
 
   return (
     <AreaCard
-      title="Desactivar cuenta"
-      description="Apaga la cuenta y sus publicaciones hasta que la recuperes por el correo alterno. No borra nada: podés volver cuando quieras."
+      title={t('panel.security.deactivate.title')}
+      description={t('panel.security.deactivate.description')}
     >
       {sentTo ? (
         <div className="space-y-3">
           <p className="text-xs leading-relaxed text-soft">
-            La cuenta quedó desactivada. Te mandamos un enlace a{' '}
-            <strong className="font-medium">{sentTo}</strong> para elegir una
-            contraseña nueva y volver a entrar. Vence en 30 minutos.
+            {t('panel.security.deactivate.before')}{' '}
+            <strong className="font-medium">{sentTo}</strong>
+            {t('panel.security.deactivate.after')}
           </p>
           <button className={primaryButton} type="button" onClick={onLeft}>
-            Volver a entrar
+            {t('panel.security.enterAgain')}
           </button>
         </div>
       ) : !canDeactivate ? (
         <p className="text-xs leading-relaxed text-muted">
-          Para desactivar la cuenta primero cargá y verificá un correo de
-          recuperación en la sección{' '}
-          <strong className="font-medium">Correos</strong>: es la única puerta
-          para volver.
+          {t('panel.security.deactivate.beforeEmails')}{' '}
+          <strong className="font-medium">{t('panel.area.emails')}</strong>
+          {t('panel.security.deactivate.afterEmails')}
         </p>
       ) : open ? (
         <form onSubmit={submit}>
@@ -662,13 +670,12 @@ function DeactivateCard({
               className="mt-0.5 size-4 shrink-0 text-amber-700"
             />
             <p className="text-[11px] leading-relaxed text-amber-800">
-              Tus publicaciones dejan de verse y no vas a poder entrar hasta
-              recuperar la cuenta.
+              {t('panel.security.deactivate.warning')}
             </p>
           </div>
 
           <label className={`${labelClass} mt-4`} htmlFor="deactivate-password">
-            Contraseña
+            {t('panel.security.passwordLabel')}
           </label>
           <input
             autoComplete="current-password"
@@ -680,7 +687,7 @@ function DeactivateCard({
           />
 
           <label className={`${labelClass} mt-4`} htmlFor="deactivate-totp">
-            Código de la app (2FA)
+            {t('panel.security.appCode')}
           </label>
           <input
             autoComplete="one-time-code"
@@ -706,14 +713,14 @@ function DeactivateCard({
               ) : (
                 <TriangleAlert aria-hidden className="size-4" />
               )}
-              Desactivar la cuenta
+              {t('panel.security.deactivate.submit')}
             </button>
             <button
               className={quietButton}
               type="button"
               onClick={() => setOpen(false)}
             >
-              Cancelar
+              {t('panel.cancel')}
             </button>
           </div>
         </form>
@@ -724,7 +731,7 @@ function DeactivateCard({
           onClick={() => setOpen(true)}
         >
           <KeyRound aria-hidden className="size-3.5" />
-          Desactivar la cuenta
+          {t('panel.security.deactivate.submit')}
         </button>
       )}
     </AreaCard>

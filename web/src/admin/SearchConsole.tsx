@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useT } from '../hooks/useLocale.ts'
 import { type SearchConsoleReport, getSearchConsole } from './api.ts'
 
 const counter = new Intl.NumberFormat('es-UY')
@@ -19,6 +20,7 @@ export function SearchConsole({
   days: number
   onFail: (cause: unknown) => void
 }) {
+  const t = useT()
   const [report, setReport] = useState<SearchConsoleReport | null>(null)
   const [error, setError] = useState('')
 
@@ -37,54 +39,62 @@ export function SearchConsole({
           onFail(cause)
           return
         }
-        setError(cause instanceof Error ? cause.message : 'no se pudo leer')
+        setError(cause instanceof Error ? cause.message : t('admin.gsc.failed'))
       })
     return () => {
       live = false
     }
-  }, [days, onFail])
+  }, [days, onFail, t])
 
   return (
     <section className="mt-4 rounded-xl border border-sky/70 bg-surface p-4">
       <h2 className="text-xs font-semibold tracking-tight text-ink">
-        Búsquedas en Google
+        {t('admin.gsc.title')}
       </h2>
       <p className="mt-0.5 text-[0.6875rem] text-muted">
-        Consultas que llevaron a JobIt desde Google Search Console. Opcional.
+        {t('admin.gsc.hint')}
       </p>
 
       <div className="mt-3">
         {error ? (
           <p className="text-[0.6875rem] text-red-600">{error}</p>
         ) : report === null ? (
-          <p className="text-[0.6875rem] text-muted">Cargando…</p>
+          <p className="text-[0.6875rem] text-muted">{t('panel.loading')}</p>
         ) : !report.enabled ? (
           <p className="text-[0.6875rem] leading-relaxed text-muted">
-            Apagado. Se prende con <code>GSC_SITE_URL</code> y{' '}
-            <code>GSC_SERVICE_ACCOUNT_FILE</code> en <code>api/.env</code>; la
-            guía está en <code>docs/search-console.md</code>.
+            {t('admin.gsc.off')}
           </p>
         ) : report.rows.length === 0 ? (
           <p className="text-[0.6875rem] text-muted">
-            Google todavía no devolvió consultas para {report.from} a{' '}
-            {report.to}.
+            {t('admin.gsc.empty', { from: report.from, to: report.to })}
           </p>
         ) : (
           <>
             <p className="mb-2 text-[0.6875rem] text-muted">
-              {report.from} a {report.to} ·{' '}
-              {counter.format(report.totals.clicks)} clics y{' '}
-              {counter.format(report.totals.impressions)} impresiones en las{' '}
-              {report.rows.length} consultas de arriba.
+              {t('admin.gsc.totals', {
+                from: report.from,
+                to: report.to,
+                clicks: counter.format(report.totals.clicks),
+                impressions: counter.format(report.totals.impressions),
+                rows: report.rows.length,
+              })}
             </p>
             <table className="w-full text-left text-xs">
               <thead className="text-[0.6875rem] text-muted">
                 <tr>
-                  <th className="pb-1 font-medium">Consulta</th>
-                  <th className="pb-1 text-right font-medium">Clics</th>
-                  <th className="pb-1 text-right font-medium">Impr.</th>
-                  <th className="pb-1 text-right font-medium">CTR</th>
-                  <th className="pb-1 text-right font-medium">Pos.</th>
+                  <th className="pb-1 font-medium">{t('admin.gsc.query')}</th>
+                  <th className="pb-1 text-right font-medium">
+                    {t('admin.gsc.clicks')}
+                  </th>
+                  <th className="pb-1 text-right font-medium">
+                    {t('admin.gsc.impressions')}
+                  </th>
+                  <th className="pb-1 text-right font-medium">
+                    {t('admin.gsc.ctr')}
+                  </th>
+                  <th className="pb-1 text-right font-medium">
+                    {t('admin.gsc.position')}
+                  </th>
                 </tr>
               </thead>
               <tbody className="tabular-nums">

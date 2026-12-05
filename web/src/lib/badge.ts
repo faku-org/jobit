@@ -7,8 +7,9 @@
  * lo que se muestra en la imagen solo sale si la persona lo manda a alguien.
  */
 
+import { DEFAULT_LOCALE, type Locale, translate } from './i18n.ts'
 import { radarGeometry } from './radar.ts'
-import { TRAITS, type TraitScore, levelPhrase } from './selfTest.ts'
+import { TRAITS, type TraitScore, phraseText } from './selfTest.ts'
 
 export const BADGE_WIDTH = 1080
 export const BADGE_HEIGHT = 1350
@@ -40,9 +41,15 @@ export interface BadgeModel {
   scores: TraitScore[]
   /** La descripción para quien no ve la imagen. */
   alt: string
+  /** El idioma con el que se armaron los textos: el mismo dibuja el canvas. */
+  locale: Locale
 }
 
-export function badgeModel(scores: TraitScore[]): BadgeModel | null {
+/** Sin idioma, español: es el de origen y con el que se dibuja por defecto. */
+export function badgeModel(
+  scores: TraitScore[],
+  locale: Locale = DEFAULT_LOCALE,
+): BadgeModel | null {
   let top: TraitScore | undefined
   for (const score of scores) {
     if (!top || score.percent > top.percent) top = score
@@ -50,15 +57,25 @@ export function badgeModel(scores: TraitScore[]): BadgeModel | null {
   if (!top) return null
 
   const trait = TRAITS.find((entry) => entry.key === top.key)
-  const traitLabel = trait?.label ?? top.key
-  const phrase = levelPhrase(top)
+  const t = (
+    key: Parameters<typeof translate>[1],
+    params?: Record<string, string | number>,
+  ) => translate(locale, key, params)
+
+  const traitLabel = trait === undefined ? top.key : t(trait.label)
+  const phrase = phraseText(top, t)
 
   return {
     top,
     traitLabel,
     phrase,
     scores,
-    alt: `Mi perfil laboral en JobIt. Lo que más se nota en mí: ${traitLabel}, ${top.percent} de 100. ${phrase}.`,
+    locale,
+    alt: t('selftest.badge.alt', {
+      trait: traitLabel,
+      percent: top.percent,
+      phrase,
+    }),
   }
 }
 
@@ -125,16 +142,21 @@ export function drawBadge(
   ctx.font = `800 64px ${family}`
   ctx.fillText('JobIt', margin, 148)
 
+  const t = (
+    key: Parameters<typeof translate>[1],
+    params?: Record<string, string | number>,
+  ): string => translate(model.locale, key, params)
+
   ctx.textAlign = 'right'
   ctx.fillStyle = palette.muted
   ctx.font = `500 30px ${family}`
-  ctx.fillText('Test de autoconocimiento', width - margin, 146)
+  ctx.fillText(t('selftest.badge.test'), width - margin, 146)
 
   /* El rasgo que más se nota. */
   ctx.textAlign = 'left'
   ctx.fillStyle = palette.muted
   ctx.font = `600 30px ${family}`
-  ctx.fillText('Lo que más se nota en mí', margin, 272)
+  ctx.fillText(t('selftest.badge.top'), margin, 272)
 
   ctx.fillStyle = palette.text
   fitFont(ctx, model.traitLabel, 800, 96, family, width - margin * 2)
@@ -142,7 +164,14 @@ export function drawBadge(
 
   ctx.fillStyle = palette.muted
   ctx.font = `500 40px ${family}`
-  ctx.fillText(`${model.phrase} · ${model.top.percent} de 100`, margin, 436)
+  ctx.fillText(
+    t('selftest.badge.score', {
+      phrase: model.phrase,
+      n: model.top.percent,
+    }),
+    margin,
+    436,
+  )
 
   /* El radar chico, con los mismos datos que el de la pantalla. */
   const geometry = radarGeometry(model.scores, {
@@ -202,7 +231,7 @@ export function drawBadge(
     ctx.textAlign = axis.anchor === 'middle' ? 'center' : axis.anchor
     /* Arriba y abajo el rótulo se corre un poco para no pisar el anillo. */
     const nudge = Math.sin(axis.angle) * 10
-    ctx.fillText(axis.label, axis.labelAt.x, axis.labelAt.y + nudge)
+    ctx.fillText(t(axis.labelKey), axis.labelAt.x, axis.labelAt.y + nudge)
   }
 
   /* Pie: el aviso va en la imagen, no solo en la pantalla. */
@@ -217,10 +246,10 @@ export function drawBadge(
   ctx.textAlign = 'left'
   ctx.fillStyle = palette.text
   ctx.font = `600 30px ${family}`
-  ctx.fillText('No es un psicotécnico ni un diagnóstico.', margin, 1252)
+  ctx.fillText(t('selftest.notice.strong'), margin, 1252)
   ctx.fillStyle = palette.muted
   ctx.font = `500 28px ${family}`
-  ctx.fillText('Una guía para conocerme mejor.', margin, 1294)
+  ctx.fillText(t('selftest.badge.footer'), margin, 1294)
 
   ctx.textAlign = 'right'
   ctx.fillStyle = palette.text
@@ -273,12 +302,13 @@ export async function shareBadge(
   blob: Blob,
   text: string,
   env: ShareEnv,
+  title = '',
 ): Promise<BadgeShareResult> {
   const file = new File([blob], BADGE_FILE_NAME, { type: 'image/png' })
 
   if (env.canShareFile(file)) {
     try {
-      await env.share({ files: [file], title: 'Mi perfil laboral', text })
+      await env.share({ files: [file], title, text })
       return 'shared'
     } catch (error) {
       if (isAbort(error)) return 'cancelled'
