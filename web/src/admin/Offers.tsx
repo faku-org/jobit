@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useT } from '../hooks/useLocale.ts'
 import {
   type Company,
   OFFER_STATUSES,
@@ -26,6 +27,7 @@ interface Props {
 }
 
 export function Offers({ onFail }: Props) {
+  const t = useT()
   const [offers, setOffers] = useState<Offer[]>([])
   const [counts, setCounts] = useState(NO_COUNTS)
   /** Solo las aprobadas: colgarle una oferta a una empresa suspendida es
@@ -75,7 +77,7 @@ export function Offers({ onFail }: Props) {
           type="button"
           onClick={() => setStatus('')}
         >
-          Todas
+          {t('panel.offers.all')}
         </button>
         {OFFER_STATUSES.map((value) => (
           <button
@@ -84,7 +86,7 @@ export function Offers({ onFail }: Props) {
             type="button"
             onClick={() => setStatus(value)}
           >
-            {OFFER_STATUS_LABEL[value]}
+            {t(OFFER_STATUS_LABEL[value])}
             <span className="ml-1.5 tabular-nums opacity-60">
               {counts[value]}
             </span>
@@ -97,14 +99,14 @@ export function Offers({ onFail }: Props) {
       </div>
 
       {loading ? (
-        <p className="mt-6 text-xs text-muted">Cargando…</p>
+        <p className="mt-6 text-xs text-muted">{t('panel.loading')}</p>
       ) : offers.length === 0 ? (
         <p className="mt-6 rounded-xl border border-dashed border-sky/70 px-4 py-8 text-center text-xs text-muted">
           {status
-            ? 'Nada en ese estado.'
+            ? t('panel.offers.emptyFilter')
             : companies.length === 0
-              ? 'Aprobá una empresa y vas a poder publicarle ofertas.'
-              : 'Todavía no hay ofertas propias.'}
+              ? t('admin.offers.noCompany')
+              : t('admin.offers.empty')}
         </p>
       ) : (
         <ul className="mt-4 space-y-3">

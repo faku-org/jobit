@@ -1,10 +1,12 @@
+import type { MessageKey } from '../lib/i18n.ts'
+
 export const COMPANY_STATUSES = ['pending', 'approved', 'suspended'] as const
 export type CompanyStatus = (typeof COMPANY_STATUSES)[number]
 
-export const STATUS_LABEL: Record<CompanyStatus, string> = {
-  pending: 'Pendiente',
-  approved: 'Aprobada',
-  suspended: 'Suspendida',
+export const STATUS_LABEL: Record<CompanyStatus, MessageKey> = {
+  pending: 'panel.company.pendingShort',
+  approved: 'panel.company.approved',
+  suspended: 'panel.company.suspended',
 }
 
 export interface Company {
@@ -91,10 +93,10 @@ export const deleteCompany = (id: string): Promise<{ status: string }> =>
 export const OFFER_STATUSES = ['draft', 'published', 'archived'] as const
 export type OfferStatus = (typeof OFFER_STATUSES)[number]
 
-export const OFFER_STATUS_LABEL: Record<OfferStatus, string> = {
-  draft: 'Borrador',
-  published: 'Publicada',
-  archived: 'Archivada',
+export const OFFER_STATUS_LABEL: Record<OfferStatus, MessageKey> = {
+  draft: 'panel.offer.draft',
+  published: 'panel.offer.published',
+  archived: 'panel.offer.archived',
 }
 
 export interface Offer {
@@ -289,11 +291,11 @@ export const SERVICE_STATUSES = [
 ] as const
 export type ServiceStatus = (typeof SERVICE_STATUSES)[number]
 
-export const SERVICE_STATUS_LABEL: Record<ServiceStatus, string> = {
-  draft: 'Borrador',
-  pending: 'Esperando',
-  published: 'Publicado',
-  suspended: 'Suspendido',
+export const SERVICE_STATUS_LABEL: Record<ServiceStatus, MessageKey> = {
+  draft: 'panel.service.draft',
+  pending: 'panel.service.pending',
+  published: 'panel.service.published',
+  suspended: 'panel.service.suspended',
 }
 
 export interface ServicePrice {

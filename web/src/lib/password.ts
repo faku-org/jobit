@@ -5,35 +5,22 @@
  */
 export const MIN_PASSWORD = 10
 
+import type { MessageKey } from './i18n.ts'
+
 export interface PasswordRule {
-  label: string
+  key: MessageKey
   ok: boolean
 }
 
-import type { MessageKey } from './i18n.ts'
-
-/**
- * Las reglas, con su clave del diccionario y su texto en español: el panel de
- * empresas todavía lee `label`, hasta que esa zona se migre.
- */
-export function passwordRules(
-  value: string,
-): { key: MessageKey; label: string; ok: boolean }[] {
+/** Las reglas, con su clave del diccionario: el texto lo pone cada pantalla. */
+export function passwordRules(value: string): PasswordRule[] {
   const classes = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/].filter((pattern) =>
     pattern.test(value),
   ).length
 
   return [
-    {
-      key: 'account.rule.length',
-      label: `Al menos ${MIN_PASSWORD} caracteres`,
-      ok: value.length >= MIN_PASSWORD,
-    },
-    {
-      key: 'account.rule.classes',
-      label: 'Mayúsculas, minúsculas, números o símbolos (dos tipos)',
-      ok: classes >= 2,
-    },
+    { key: 'account.rule.length', ok: value.length >= MIN_PASSWORD },
+    { key: 'account.rule.classes', ok: classes >= 2 },
   ]
 }
 

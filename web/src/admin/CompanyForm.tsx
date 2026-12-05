@@ -1,5 +1,6 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
+import { useT } from '../hooks/useLocale.ts'
 import type { CompanyInput } from './api.ts'
 
 const EMPTY = { name: '', email: '', website: '' }
@@ -9,6 +10,7 @@ export function CompanyForm({
 }: {
   onCreate: (input: CompanyInput) => Promise<void>
 }) {
+  const t = useT()
   const [form, setForm] = useState(EMPTY)
   const [open, setOpen] = useState(false)
   const [sending, setSending] = useState(false)
@@ -36,7 +38,7 @@ export function CompanyForm({
         setOpen(false)
       })
       .catch((cause: unknown) =>
-        setError(cause instanceof Error ? cause.message : 'no se pudo'),
+        setError(cause instanceof Error ? cause.message : t('panel.failed')),
       )
       .finally(() => setSending(false))
   }
@@ -49,7 +51,7 @@ export function CompanyForm({
         onClick={() => setOpen(true)}
       >
         <Plus aria-hidden className="size-4" />
-        Agregar empresa
+        {t('admin.company.add')}
       </button>
     )
   }
@@ -66,19 +68,19 @@ export function CompanyForm({
         <input
           autoFocus
           className={input}
-          placeholder="Nombre"
+          placeholder={t('admin.company.name')}
           required
           {...field('name')}
         />
         <input
           className={input}
-          placeholder="Correo"
+          placeholder={t('admin.company.email')}
           type="email"
           {...field('email')}
         />
         <input
           className={input}
-          placeholder="https://sitio.com"
+          placeholder={t('admin.company.website')}
           {...field('website')}
         />
       </div>
@@ -91,7 +93,7 @@ export function CompanyForm({
           disabled={sending || !form.name.trim()}
           type="submit"
         >
-          Crear
+          {t('admin.company.create')}
         </button>
         <button
           className="rounded-lg px-3 py-1.5 text-xs font-medium text-muted hover:bg-mist"
@@ -101,10 +103,10 @@ export function CompanyForm({
             setError('')
           }}
         >
-          Cancelar
+          {t('panel.cancel')}
         </button>
         <span className="ml-auto text-[0.6875rem] text-faint">
-          Entra como pendiente
+          {t('admin.company.pendingHint')}
         </span>
       </div>
     </form>
