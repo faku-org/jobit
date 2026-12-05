@@ -3,6 +3,12 @@
  * la pantalla y el canvas del badge, así los dos dibujan exactamente lo mismo.
  */
 
+import {
+  DEFAULT_LOCALE,
+  type Locale,
+  type MessageKey,
+  translate,
+} from './i18n.ts'
 import type { TraitKey, TraitScore } from './selfTest.ts'
 
 export interface Point {
@@ -10,13 +16,14 @@ export interface Point {
   y: number
 }
 
-/** Nombres cortos para las puntas: "Estabilidad emocional" no entra en 390 px. */
-export const SHORT_LABEL: Record<TraitKey, string> = {
-  extroversion: 'Extroversión',
-  amabilidad: 'Amabilidad',
-  responsabilidad: 'Responsabilidad',
-  estabilidad: 'Estabilidad',
-  apertura: 'Apertura',
+/** Nombres cortos para las puntas: "Estabilidad emocional" no entra en 390 px.
+ * Va la clave: el texto lo pone el SVG en la pantalla y el canvas del badge. */
+export const SHORT_LABEL: Record<TraitKey, MessageKey> = {
+  extroversion: 'selftest.short.extroversion',
+  amabilidad: 'selftest.short.amabilidad',
+  responsabilidad: 'selftest.short.responsabilidad',
+  estabilidad: 'selftest.short.estabilidad',
+  apertura: 'selftest.short.apertura',
 }
 
 /** Los anillos de la grilla, en porcentaje de la escala. */
@@ -41,7 +48,7 @@ export type Anchor = 'start' | 'middle' | 'end'
 
 export interface RadarAxis {
   key: TraitKey
-  label: string
+  labelKey: MessageKey
   percent: number
   angle: number
   /** Donde termina el eje (el 100 %). */
@@ -88,7 +95,7 @@ export function radarGeometry(
     const cos = Math.cos(angle)
     return {
       key: score.key,
-      label: SHORT_LABEL[score.key],
+      labelKey: SHORT_LABEL[score.key],
       percent: score.percent,
       angle,
       end: polar(center, radius, angle),
@@ -125,7 +132,15 @@ export function radarGeometry(
 }
 
 /** La misma información que el dibujo, para quien no lo ve. */
-export const radarSummary = (scores: TraitScore[]): string =>
+export const radarSummary = (
+  scores: TraitScore[],
+  locale: Locale = DEFAULT_LOCALE,
+): string =>
   scores
-    .map((score) => `${SHORT_LABEL[score.key]} ${score.percent} de 100`)
+    .map((score) =>
+      translate(locale, 'selftest.radarSummary', {
+        trait: translate(locale, SHORT_LABEL[score.key]),
+        percent: score.percent,
+      }),
+    )
     .join(', ')

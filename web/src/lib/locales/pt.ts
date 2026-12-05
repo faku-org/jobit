@@ -2742,4 +2742,339 @@ export const pt: Partial<Messages> = {
   'admin.usage.unmetEmpty': 'Toda área buscada tem serviços.',
 
   'admin.usage.unmetNote': 'Foram buscadas e não há nem um serviço publicado.',
+
+  'selftest.answer.1': 'Nada',
+
+  'selftest.answer.2': 'Pouco',
+
+  'selftest.answer.3': 'Mais ou menos',
+
+  'selftest.answer.4': 'Bastante',
+
+  'selftest.answer.5': 'Totalmente',
+
+  'selftest.item.e1': 'Sou a alma da festa.',
+
+  'selftest.item.n1': 'Me estresso com facilidade.',
+
+  'selftest.item.a1': 'Me preocupo pouco com as outras pessoas.',
+
+  'selftest.item.c1': 'Sempre chego com tudo preparado.',
+
+  'selftest.item.o1': 'Tenho um vocabulário amplo.',
+
+  'selftest.item.e2': 'Não sou de falar muito.',
+
+  'selftest.item.n2': 'Quase sempre me sinto em calma.',
+
+  'selftest.item.a2': 'As pessoas me interessam.',
+
+  'selftest.item.c2': 'Deixo minhas coisas espalhadas por qualquer lugar.',
+
+  'selftest.item.o2': 'Tenho dificuldade para entender ideias abstratas.',
+
+  'selftest.item.e3': 'Me sinto à vontade entre as pessoas.',
+
+  'selftest.item.n3': 'Me preocupo com as coisas.',
+
+  'selftest.item.a3': 'Digo coisas que ofendem as pessoas.',
+
+  'selftest.item.c3': 'Presto atenção aos detalhes.',
+
+  'selftest.item.o3': 'Tenho uma imaginação vívida.',
+
+  'selftest.item.e4': 'Prefiro ficar em segundo plano.',
+
+  'selftest.item.n4': 'Raramente me sinto triste.',
+
+  'selftest.item.a4': 'Me coloco no lugar das outras pessoas.',
+
+  'selftest.item.c4': 'Desorganizo tudo o que toco.',
+
+  'selftest.item.o4': 'Não me interessam as ideias abstratas.',
+
+  'selftest.item.e5': 'Costumo iniciar as conversas.',
+
+  'selftest.item.n5': 'Fico inquieto com facilidade.',
+
+  'selftest.item.a5': 'Não me interessam os problemas das outras pessoas.',
+
+  'selftest.item.c5': 'Faço as tarefas na hora.',
+
+  'selftest.item.o5': 'Tenho ideias muito boas.',
+
+  'selftest.item.e6': 'Tenho pouco a dizer.',
+
+  'selftest.item.n6': 'Me aborreço com facilidade.',
+
+  'selftest.item.a6': 'Tenho um bom coração.',
+
+  'selftest.item.c6': 'Esqueço com frequência de guardar as coisas no lugar.',
+
+  'selftest.item.o6': 'Não tenho boa imaginação.',
+
+  'selftest.item.e7': 'Em festas falo com muitas pessoas diferentes.',
+
+  'selftest.item.n7': 'Meu humor muda muito.',
+
+  'selftest.item.a7': 'Na verdade não me interessam os outros.',
+
+  'selftest.item.c7': 'Gosto de ordem.',
+
+  'selftest.item.o7': 'Entendo as coisas rápido.',
+
+  'selftest.item.e8': 'Não gosto de chamar a atenção.',
+
+  'selftest.item.n8': 'Tenho mudanças de humor frequentes.',
+
+  'selftest.item.a8': 'Dedico tempo aos outros.',
+
+  'selftest.item.c8': 'Fujo das minhas obrigações.',
+
+  'selftest.item.o8': 'Uso palavras difíceis.',
+
+  'selftest.item.e9': 'Não me incomoda ser o centro das atenções.',
+
+  'selftest.item.n9': 'Me irrito com facilidade.',
+
+  'selftest.item.a9': 'Percebo o que os outros sentem.',
+
+  'selftest.item.c9': 'Sigo um horário.',
+
+  'selftest.item.o9': 'Tiro tempo para refletir sobre as coisas.',
+
+  'selftest.item.e10': 'Fico em silêncio diante de pessoas desconhecidas.',
+
+  'selftest.item.n10': 'Muitas vezes me sinto triste.',
+
+  'selftest.item.a10': 'Faço as pessoas se sentirem à vontade.',
+
+  'selftest.item.c10': 'Sou exigente com meu trabalho.',
+
+  'selftest.item.o10': 'Tenho muitas ideias.',
+
+  'selftest.trait.extroversion': 'Extroversão',
+
+  'selftest.trait.extroversion.low': 'Reserva',
+
+  'selftest.trait.extroversion.high': 'Sociabilidade',
+
+  'selftest.trait.amabilidad': 'Amabilidade',
+
+  'selftest.trait.amabilidad.low': 'Franqueza',
+
+  'selftest.trait.amabilidad.high': 'Cooperação',
+
+  'selftest.trait.responsabilidad': 'Responsabilidade',
+
+  'selftest.trait.responsabilidad.low': 'Flexibilidade',
+
+  'selftest.trait.responsabilidad.high': 'Método',
+
+  'selftest.trait.estabilidad': 'Estabilidade emocional',
+
+  'selftest.trait.estabilidad.low': 'Sensibilidade',
+
+  'selftest.trait.estabilidad.high': 'Serenidade',
+
+  'selftest.trait.apertura': 'Abertura ao novo',
+
+  'selftest.trait.apertura.low': 'Praticidade',
+
+  'selftest.trait.apertura.high': 'Curiosidade',
+
+  'selftest.phrase.mid': 'No meio',
+
+  'selftest.phrase.side': 'Mais perto de {trait}',
+
+  'selftest.reading.extroversion.low':
+    'Você rende melhor com calma e aos poucos. Trabalhar sozinho ou em um grupo pequeno pesa menos, e a entrevista costuma pedir um pouco mais de energia do que você põe no dia a dia.',
+
+  'selftest.reading.extroversion.mid':
+    'Você se move bem tanto com gente quanto sozinho. Consegue se adaptar a um trabalho de muito contato ou a um mais tranquilo sem que isso pese.',
+
+  'selftest.reading.extroversion.high':
+    'Você ganha energia no trato com outras pessoas. Falar, se apresentar e tomar a iniciativa em uma equipe é natural para você.',
+
+  'selftest.reading.amabilidad.low':
+    'Você diz as coisas como são e coloca o resultado na frente. Ajuda onde é preciso decidir, negociar ou marcar um limite; vale cuidar do tom com a equipe.',
+
+  'selftest.reading.amabilidad.mid':
+    'Você sabe ceder quando é preciso e também defender sua posição. Fica em um ponto médio entre colaborar e marcar sua opinião.',
+
+  'selftest.reading.amabilidad.high':
+    'Você se importa com como as pessoas estão e tende a colaborar e ajudar. É uma vantagem onde é preciso cuidar, escutar ou manter um bom clima de trabalho.',
+
+  'selftest.reading.responsabilidad.low':
+    'Você se move com flexibilidade e se adapta rápido às mudanças. Manter rotinas e papéis muito rígidos pesa mais; listas e lembretes ajudam.',
+
+  'selftest.reading.responsabilidad.mid':
+    'Você combina ordem com espaço para improvisar. Cumpre o que é importante sem precisar que tudo esteja planejado no detalhe.',
+
+  'selftest.reading.responsabilidad.high':
+    'Você tende ao método: planeja, cumpre os prazos e cuida dos detalhes. Trabalhos com procedimentos claros e que pedem constância vão parecer naturais para você.',
+
+  'selftest.reading.estabilidad.low':
+    'Você sente as coisas com intensidade e os imprevistos mexem com você. Isso também te deixa atento ao que pode dar errado; ajuda escolher ambientes com apoio e ritmos previsíveis.',
+
+  'selftest.reading.estabilidad.mid':
+    'Você leva bem a pressão do dia a dia, embora algumas situações pesem mais que outras. É uma base pareja para quase qualquer trabalho.',
+
+  'selftest.reading.estabilidad.high':
+    'Você mantém a calma sob pressão e se recupera rápido de um dia ruim. É útil em trabalhos com pressa, reclamações ou muita incerteza.',
+
+  'selftest.reading.apertura.low':
+    'Você prefere o conhecido e o concreto: o que já foi testado e funciona. Rende bem onde é preciso fazer as coisas com método e sem rodeios.',
+
+  'selftest.reading.apertura.mid':
+    'Ideias novas te interessam sem deixar de lado o prático. Você pode aprender algo diferente ou seguir um procedimento, conforme o trabalho pedir.',
+
+  'selftest.reading.apertura.high':
+    'Você é atraído por aprender, imaginar e testar formas diferentes de fazer as coisas. Vai se entediar antes em um trabalho sempre igual do que em um que muda.',
+
+  'selftest.notice.strong': 'Não é um psicotécnico nem um diagnóstico.',
+
+  'selftest.notice.body':
+    'É um guia para você se conhecer melhor e pensar que tipo de trabalho fica confortável. Nenhuma empresa vê nem pede, e não substitui a opinião de um profissional.',
+
+  'selftest.intro.saved.before': 'Suas respostas são guardadas',
+
+  'selftest.intro.saved.strong': 'só neste dispositivo',
+
+  'selftest.intro.saved.after':
+    ', para você poder pausar e continuar outro dia. Não são enviadas a nenhum servidor, e se você apagar os dados do navegador elas vão junto.',
+
+  'selftest.start': 'Começar',
+
+  'selftest.resume': 'Continuar de onde parei',
+
+  'selftest.restart': 'Começar de zero',
+
+  'selftest.repeat': 'Repetir o teste',
+
+  'selftest.answered': '{n} de {total} respondidas',
+
+  'selftest.part': 'Parte {n} de {total}',
+
+  'selftest.questions.hint':
+    'Responda o quanto cada frase te descreve, pensando em como você é em geral e não em um dia específico. Não há respostas certas.',
+
+  'selftest.progress': 'Avanço do teste',
+
+  'selftest.missing.one': 'Esta falta responder.',
+
+  'selftest.missing.prefixOne': 'Ainda falta {n} por responder nesta parte:',
+
+  'selftest.missing.prefixOther': 'Ainda faltam {n} por responder nesta parte:',
+
+  'selftest.missing.item': 'a {n}',
+
+  'selftest.previous': 'Anterior',
+
+  'selftest.next': 'Seguinte',
+
+  'selftest.seeResult': 'Ver meu resultado',
+
+  'selftest.pause': 'Pausar e continuar depois',
+
+  'selftest.pauseHint':
+    'Ao pausar, o que você respondeu fica guardado neste dispositivo.',
+
+  'selftest.result.title': 'Seu resultado',
+
+  'selftest.result.lead':
+    'Cinco traços, cada um de 0 a 100 na escala do próprio teste. Nenhum é melhor que outro: cada ponto do meio ou dos extremos fica confortável para trabalhos diferentes.',
+
+  'selftest.chart.card': 'Seu perfil em um gráfico',
+
+  'selftest.chart.title': 'Seu perfil de relance',
+
+  'selftest.chart.hint':
+    'Quanto mais longe do centro, mais perto do extremo que o traço nomeia. Não há uma forma melhor que outra.',
+
+  'selftest.chart.caption':
+    'Seus cinco traços de 0 a 100 em um gráfico de radar. O mesmo conteúdo, em tabela.',
+
+  'selftest.chart.trait': 'Traço',
+
+  'selftest.chart.score': 'Pontuação de 0 a 100',
+
+  'selftest.chart.reading': 'Leitura',
+
+  'selftest.traits.card': 'Os cinco traços',
+
+  'selftest.traits.highlight': 'Nota-se mais',
+
+  'selftest.rubros.card': 'Áreas sugeridas',
+
+  'selftest.rubros.title': 'Áreas que costumam combinar com este perfil',
+
+  'selftest.rubros.hint':
+    'São orientações de bom senso, não uma lista do que você pode ou não fazer. Toque uma para ver as ofertas.',
+
+  'selftest.rubros.empty':
+    'Seu perfil fica parejo e nenhuma área se destaca das outras. Olhe todas as ofertas e escolha pelo que mais te interessa.',
+
+  'selftest.badge.card': 'Seu badge',
+
+  'selftest.badge.hint':
+    'Uma imagem com seu traço mais marcado, para guardar ou enviar. É montada no seu navegador: não é enviada a lugar nenhum e o JobIt não fica sabendo. O que mostra é visto por quem receber, então compartilhe se quiser.',
+
+  'selftest.badge.alt':
+    'Meu perfil de trabalho no JobIt. O que mais se nota em mim: {trait}, {percent} de 100. {phrase}.',
+
+  'selftest.erase': 'Apagar minhas respostas',
+
+  'selftest.erase.confirm': 'Sim, apagar',
+
+  'selftest.erase.title': 'Apagar suas respostas?',
+
+  'selftest.short.extroversion': 'Extroversão',
+
+  'selftest.short.amabilidad': 'Amabilidade',
+
+  'selftest.short.responsabilidad': 'Responsabilidade',
+
+  'selftest.short.estabilidad': 'Estabilidade',
+
+  'selftest.short.apertura': 'Abertura',
+
+  'selftest.badge.test': 'Teste de autoconhecimento',
+
+  'selftest.badge.top': 'O que mais se nota em mim',
+
+  'selftest.badge.score': '{phrase} · {n} de 100',
+
+  'selftest.badge.footer': 'Um guia para me conhecer melhor.',
+
+  'selftest.badge.share':
+    'Meu perfil de trabalho, do teste de autoconhecimento do JobIt.',
+
+  'selftest.badge.shareTitle': 'Meu perfil de trabalho',
+
+  'selftest.badge.shared': 'Pronto, abriu o menu de compartilhar.',
+
+  'selftest.badge.copied': 'Imagem copiada. Cole onde quiser compartilhar.',
+
+  'selftest.badge.downloaded':
+    'Seu navegador não deixa compartilhar nem copiar: a imagem foi baixada.',
+
+  'selftest.badge.failed': 'Não foi possível montar a imagem. Tente de novo.',
+
+  'selftest.badge.downloadedNow': 'A imagem foi baixada no seu dispositivo.',
+
+  'selftest.badge.shareButton': 'Compartilhar',
+
+  'selftest.badge.download': 'Baixar PNG',
+
+  'selftest.badge.cancelled': '',
+
+  'selftest.itemOf': 'Frase {n} de {total}: {text}',
+
+  'selftest.traitAria': '{trait}: {percent} de 100. {phrase}',
+
+  'selftest.radarSummary': '{trait} {percent} de 100',
+
+  'selftest.erase.body':
+    'As {n} respostas e o resultado são apagados deste dispositivo e não podem ser recuperados: o JobIt não guarda uma cópia. Para ver de novo você tem que fazer o teste outra vez.',
 }
