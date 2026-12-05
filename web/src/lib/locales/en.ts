@@ -382,83 +382,80 @@ export const en: Partial<Messages> = {
     'Search your degree: high school, UTU, bachelor degree…',
   'cv.coursesPlaceholder': 'Search: English, Excel, licence, first aid…',
   'cv.noExperience': 'No experience',
+  /* Take-home pay: from an offer's nominal salary to what is left each month. */
+  'net.title': 'Take-home pay',
+  'net.lead':
+    'From the salary an offer publishes to what you keep each month, with contributions and the commute taken off.',
+  'net.privacy':
+    'What you type here is not stored and never leaves your browser: the maths runs as you type and goes away when you close the page.',
+  'net.areas': 'Take-home pay sections',
+  'net.area.calc': 'Calculator',
+  'net.area.compare': 'Comparison',
+  'net.form.title': 'Your details',
+  'net.nominal': 'Nominal salary',
+  'net.nominalHint': 'The monthly amount before deductions, in pesos.',
+  'net.children': 'Dependent children',
+  'net.childrenHint': 'Under 18 in your care. Each one lowers income tax.',
+  'net.spouse': 'Spouse or partner',
+  'net.spouseHint':
+    'With a partner the health contribution goes up, unless you already have medical cover on your own.',
+  'net.yes': 'Yes',
+  'net.no': 'No',
+  'net.commute': 'How you get there',
+  'net.commuteHint':
+    'The bus fare and the petrol do not come out of your salary, but they do come out of your pocket.',
+  'net.mode.none': 'No commute',
+  'net.mode.bus': 'Bus (STM)',
+  'net.mode.car': 'Car',
+  'net.trips': 'Trips per day',
+  'net.tripsHint': 'There and back is two.',
+  'net.days': 'Days per month',
+  'net.daysHint': 'The days you go to work.',
+  'net.km': 'Kilometres per day',
+  'net.kmHint': 'There and back together.',
+  'net.consumption': 'Consumption (L/100 km)',
+  'net.consumptionHint':
+    'Your car consumption. If you do not know it, 8 is a common figure.',
+  'net.result.title': 'What you keep',
+  'net.row.nominal': 'Nominal',
+  'net.row.bps': 'BPS contributions',
+  'net.row.frl': 'Retraining fund',
+  'net.row.fonasa': 'Health cover ({rate})',
+  'net.row.irpf': 'Income tax',
+  'net.row.contributions': 'Contributions',
+  'net.row.net': 'Take-home',
+  'net.row.commute': 'Commute',
+  'net.row.left': 'Left each month',
+  'net.estimate':
+    'This is an estimate with {year} values: it is not an official payroll and does not replace the one your employer gives you.',
+  'net.notCovered':
+    'It assumes a full month with the situation you picked. It leaves out the thirteenth-month bonus, holiday pay, overtime and other items.',
+  'net.sources': 'What it is based on',
+  'net.source.bpc': 'IMPO: 2026 BPC decree',
+  'net.source.bps': 'BPS: current values',
+  'net.source.irpf': 'BPS: 2026 income tax scale',
+  'net.source.dgi': 'DGI: income tax for employees',
+  'net.source.bus': 'Montevideo City Hall: STM fares',
+  'net.source.fuel': 'MIEM: petrol price',
+  'net.compare.lead':
+    'Up to {n} saved offers that publish a salary in pesos, with the same situation and commute you chose in the calculator.',
+  'net.compare.empty':
+    'Nothing to compare yet. Save some offers from the list and come back: they line up here.',
+  'net.compare.loading': 'Fetching your saved offers…',
+  'net.compare.missing':
+    'None of your saved offers publishes a salary in pesos.',
+  'net.compare.caption': 'Take-home pay of the saved offers',
+  'net.compare.offer': 'Offer',
+  'net.compare.skipped': 'Left out of the table: {n} saved offers.',
+  'net.openFromJob': 'See what you keep',
+
   'changelog.title': 'JobIt news',
   'changelog.lead': 'What changed in each version and where to try it.',
-  'changelog.where': 'Where to try it',
-  'changelog.try': 'Try it',
   'changelog.new': 'New',
   'changelog.unseen': 'Something new',
+  'changelog.where': 'Where to try it',
+  'changelog.try': 'Try it',
   'changelog.agent.title': 'Take it to your agent',
   'changelog.agent.lead':
     'The same JobIt search inside Claude, Cursor or VS Code: over MCP and without an account.',
-
-  'changelog.v0350.title': 'The roadmap, with what is next',
-  'changelog.v0350.summary':
-    'The product plan gains four fronts: company learning paths, automatic application analysis, an upgraded profile with a feed, and services for entrepreneurs and trades. Where the AI comes from is written down too.',
-  'changelog.v0350.note':
-    'Documentation only: the revenue model does not change (job seekers stay free) and the new phases are ordered in docs/estado-y-expansion.md.',
-  'changelog.v0350.check':
-    'Open the changelog and then docs/roadmap.md in the repo: sections 5 to 9 are the new ones.',
-  'changelog.v0300.title': 'Your data, switch by switch',
-  'changelog.v0300.summary':
-    'Settings → Privacy now shows everything optional that leaves your browser, with one switch per category and what you lose by turning it off. Plus a ZDR mode that turns it all off and locks it, also offered on the way in.',
-  'changelog.v0300.note':
-    'The decision lives in a single module and every send asks it first: statistics, sync, your own feeds and the profile in the query. A switched-off send never makes the request.',
-  'changelog.v0300.check':
-    'Open Privacy, turn on ZDR mode and see what happens to the switches.',
-
-  'changelog.v0291.title': 'The tab says JobIt',
-  'changelog.v0291.summary':
-    'With the app open, the browser tab no longer carries the long title: it says JobIt. The pages people share and search engines index keep the descriptive title.',
-  'changelog.v0291.note':
-    'The long title stays on the pages the API serves, which are the ones a crawler reads; the app shell is only for whoever is already inside.',
-  'changelog.v0291.check':
-    'Look at the browser tab: it says JobIt and fits whole.',
-  'changelog.v0290.title': 'The changelog, right here',
-  'changelog.v0290.summary':
-    'Every JobIt version is listed with what it brings and where to try it. Whatever landed after your last visit is marked, and you can connect an agent from here too.',
-  'changelog.v0290.note':
-    'Entries are typed data: the repo check requires the package.json version to have its own and every destination to exist.',
-  'changelog.v0290.check':
-    'You are here. In development, pick an earlier version and hit “Try it”.',
-
-  'changelog.v0270.title': 'JobIt on the iPhone',
-  'changelog.v0270.summary':
-    "Installed as a web app it respects the iPhone's notch and edges. Onboarding now builds your profile and offers the test, links load from your handle and the MCP server is added in one click.",
-  'changelog.v0270.note':
-    'Every HTML carries viewport-fit=cover and the bar and content respect the safe area; onboarding and CV import moved into the dictionary.',
-  'changelog.v0270.check':
-    'Open Settings → Agents and try “Add to Cursor” or copy the server URL.',
-
-  'changelog.v0280.title': 'Every offer knows where it is',
-  'changelog.v0280.summary':
-    'Offer locations are resolved with Google Places or Serper, by company or by address: the area comes from the notice and not from free text.',
-  'changelog.v0280.note':
-    "The key lives on the server and the worker keeps what it resolved so it doesn't ask twice.",
-  'changelog.v0280.check':
-    'Filter Offers by area and watch how the offers sort.',
-
-  'changelog.v0240.title': 'Readable description and the fit at a glance',
-  'changelog.v0240.summary':
-    'The offer page and modal format the description and add “Where you fit”, comparing the offer with your profile without leaving the page.',
-  'changelog.v0240.note':
-    "The fit island is built from Vite's manifest; without it the page still renders, just without the island.",
-  'changelog.v0240.check':
-    'Open an offer with your profile filled in and look at the fit block.',
-
-  'changelog.v0230.title':
-    'Where you work, how long it lasts and which laws apply',
-  'changelog.v0230.summary':
-    'Address and hours come out of the offer text, the place links to OpenStreetMap, the role shows its duration and cited laws link to their text at IMPO.',
-  'changelog.v0230.note':
-    "Laws without a year stay unlinked: IMPO's address needs the year.",
-  'changelog.v0230.check':
-    'Open an offer with an address and look at “Where you work”.',
-
-  'changelog.v0220.title': 'The offer page reads like a page',
-  'changelog.v0220.summary':
-    "Header with company, place and date; the board's chips; salary and closing highlighted; requirements in their own box and the apply button pinned at the bottom.",
-  'changelog.v0220.note':
-    'The landing page also got lighter in the PageSpeed audit.',
-  'changelog.v0220.check': 'Open any offer from Offers.',
 }

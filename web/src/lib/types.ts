@@ -170,6 +170,7 @@ export type View =
   | 'settings'
   | 'help'
   | 'changelog'
+  | 'salary'
 
 /** Las dos listas que viven bajo Guardadas. */
 export type SavedTab = 'saved' | 'tracking'
