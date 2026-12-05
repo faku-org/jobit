@@ -11,8 +11,10 @@ import type { Profile } from './profile.ts'
  * - `sync`: el estado de la cuenta entre navegadores (`/api/me/sync`).
  * - `feeds`: las fuentes propias, que piden ofertas a un servidor de terceros.
  * - `ranking`: qué tanto pesa el perfil en el orden de la lista (`sort=match`).
+ * - `links`: leer los sitios que la persona enlazó en su perfil (GitHub y su
+ *   web). Aun con el interruptor prendido solo se lee el link que ella marcó.
  */
-export type PrivacyCategory = 'stats' | 'sync' | 'feeds' | 'ranking'
+export type PrivacyCategory = 'stats' | 'sync' | 'feeds' | 'ranking' | 'links'
 
 /** En el orden en que se muestran. */
 export const PRIVACY_CATEGORIES: readonly PrivacyCategory[] = [
@@ -20,6 +22,7 @@ export const PRIVACY_CATEGORIES: readonly PrivacyCategory[] = [
   'sync',
   'feeds',
   'ranking',
+  'links',
 ]
 
 /**
@@ -36,6 +39,7 @@ export interface PrivacySettings {
   sync: boolean
   feeds: boolean
   ranking: boolean
+  links: boolean
 }
 
 /** Una elección nueva no apaga nada: la privacidad es opt-in. */
@@ -44,6 +48,7 @@ export const DEFAULT_PRIVACY: PrivacySettings = {
   sync: true,
   feeds: true,
   ranking: true,
+  links: true,
 }
 
 /** La decisión completa para un navegador, con el interruptor del perfil. */
@@ -72,6 +77,8 @@ export function allows(privacy: Privacy, category: PrivacyCategory): boolean {
       return privacy.feeds
     case 'ranking':
       return privacy.ranking
+    case 'links':
+      return privacy.links
   }
 }
 
@@ -98,6 +105,8 @@ export function withCategory(
       return { ...privacy, feeds: on }
     case 'ranking':
       return { ...privacy, ranking: on }
+    case 'links':
+      return { ...privacy, links: on }
   }
 }
 
@@ -113,6 +122,7 @@ export const settingsOf = (privacy: Privacy): PrivacySettings => ({
   sync: privacy.sync,
   feeds: privacy.feeds,
   ranking: privacy.ranking,
+  links: privacy.links,
 })
 
 const read = (value: unknown, fallback: boolean): boolean =>
@@ -128,5 +138,6 @@ export function readPrivacy(value: unknown): PrivacySettings {
     sync: read(raw.sync, DEFAULT_PRIVACY.sync),
     feeds: read(raw.feeds, DEFAULT_PRIVACY.feeds),
     ranking: read(raw.ranking, DEFAULT_PRIVACY.ranking),
+    links: read(raw.links, DEFAULT_PRIVACY.links),
   }
 }

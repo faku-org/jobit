@@ -92,6 +92,9 @@ alta.
   (`web/src/lib/privacy.ts`) con un interruptor por categoría y un modo ZDR que
   apaga y bloquea todo. Todo transporte consulta `allows()` antes de armar el
   pedido; ver [`docs/privacidad.md`](docs/privacidad.md).
+- Leer un sitio enlazado del perfil es opt-in por link y pasa por un proxy de la
+  API con defensa SSRF que no guarda nada (`POST /api/link-read`); ver
+  [`docs/perfil-desde-sitios.md`](docs/perfil-desde-sitios.md).
 
 ## Correo
 

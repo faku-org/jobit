@@ -24,6 +24,8 @@ foráneas en cascada.
 | `user_sessions`, `user_recovery_codes`, `user_sync` | Sesiones, códigos y sync de esas cuentas.                                                                                                                                         |
 | `device_pairings`, `device_sync`                    | Sync de dispositivos sin cuenta: el emparejamiento (vence en 5 minutos y se borra al usarse) y el blob cifrado por `sha256(token)`. Sin ninguna columna que los una a una cuenta. |
 | `admin_sessions`                                    | Sesiones del panel de administración.                                                                                                                                             |
+| `company_ai`                                        | Plan de IA de la empresa (hasta qué día) y sus claves propias cifradas (BYOK).                                                                                                    |
+| `offer_video`                                       | Guion del video de un puesto, si hay audio y si está publicado. El audio es un archivo en disco.                                                                                  |
 
 El JSON del scraper **no** está acá: se reescribe entero en cada corrida y no
 tiene transacciones, así que vive aparte.
