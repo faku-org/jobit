@@ -1,5 +1,6 @@
 import { ArrowUpRight, Laptop, MapPin, UserRound, Wallet } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { useTheme } from '../../hooks/useTheme.ts'
 import { isAbortError } from '../../lib/api.ts'
 import {
@@ -30,6 +31,8 @@ function Frame({ children }: { children: React.ReactNode }) {
 }
 
 function Card({ service }: { service: Service }) {
+  const locale = useLocale()
+  const t = useT()
   const price = basePrice(service)
   const link = serviceLink(service.slug)
 
@@ -56,7 +59,7 @@ function Card({ service }: { service: Service }) {
         </span>
         <span className="inline-flex items-center gap-1.5">
           <MapPin aria-hidden className="size-3.5 shrink-0 text-brand" />
-          {serviceLocation(service)}
+          {serviceLocation(service, locale)}
         </span>
       </div>
 
@@ -64,15 +67,15 @@ function Card({ service }: { service: Service }) {
         <span className={mutedChip}>{serviceCategoryLabel(service)}</span>
         <span className={`${chipClass} bg-sky/40 text-ink`}>
           <Laptop aria-hidden className="size-3.5" />
-          {serviceModeLabel(service)}
+          {serviceModeLabel(service, locale)}
         </span>
         {price ? (
           <span className={`${chipClass} bg-wash text-ink`}>
             <Wallet aria-hidden className="size-3.5" />
-            {formatPrice(price)}
+            {formatPrice(price, locale)}
           </span>
         ) : (
-          <span className={mutedChip}>Precio a convenir</span>
+          <span className={mutedChip}>{t('svc.price.agree')}</span>
         )}
       </div>
 
@@ -83,7 +86,7 @@ function Card({ service }: { service: Service }) {
           rel="noreferrer noopener"
           target="_blank"
         >
-          Ver el servicio
+          {t('svc.card.open')}
           <ArrowUpRight aria-hidden className="size-4" />
         </a>
       </div>
@@ -96,6 +99,7 @@ function Card({ service }: { service: Service }) {
  * Solo enlaza hacia afuera: no toca nada de lo guardado en el navegador.
  */
 export function ServiceEmbed({ slug, theme }: ServiceEmbedProps) {
+  const t = useT()
   const [service, setService] = useState<Service | null>(null)
   const [error, setError] = useState(false)
 
@@ -115,16 +119,14 @@ export function ServiceEmbed({ slug, theme }: ServiceEmbedProps) {
   if (error) {
     return (
       <Frame>
-        <p className="text-sm text-soft">
-          Este servicio ya no está disponible.
-        </p>
+        <p className="text-sm text-soft">{t('svc.embed.gone')}</p>
         <a
           className="mt-1 inline-block text-sm font-medium text-link"
           href={serviceLink(slug)}
           rel="noreferrer noopener"
           target="_blank"
         >
-          Buscar en JobIt
+          {t('svc.embed.search')}
         </a>
       </Frame>
     )

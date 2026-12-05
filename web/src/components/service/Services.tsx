@@ -3,6 +3,7 @@ import { m } from 'motion/react'
 import { useState } from 'react'
 import { useAccount } from '../../hooks/useAccount.ts'
 import { useDebounced } from '../../hooks/useDebounced.ts'
+import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { useServices, useServicesMeta } from '../../hooks/useServices.ts'
 import { fadeUpTransition, stagger } from '../../lib/motion.ts'
 import {
@@ -30,8 +31,10 @@ interface ServicesProps {
 type Panel = 'none' | 'account' | 'form' | 'mine'
 
 function Skeleton() {
+  const t = useT()
+
   return (
-    <div aria-label="Cargando servicios" className="space-y-3" role="status">
+    <div aria-label={t('svc.list.loading')} className="space-y-3" role="status">
       {Array.from({ length: 4 }, (_, index) => (
         <FadeUp key={index} delay={stagger(index)}>
           <div className="animate-pulse rounded-2xl border border-sky/50 bg-surface p-5">
@@ -53,6 +56,8 @@ function Skeleton() {
  * empleo y por eso tiene su propia lista, sus propios filtros y su propia alta.
  */
 export function Services({ active, onOpen }: ServicesProps) {
+  const locale = useLocale()
+  const t = useT()
   const [filters, setFilters] = useState<Filters>(EMPTY_SERVICE_FILTERS)
   const [panel, setPanel] = useState<Panel>('none')
   const [editing, setEditing] = useState<Service | null>(null)
@@ -80,8 +85,7 @@ export function Services({ active, onOpen }: ServicesProps) {
       <FadeUp>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs leading-relaxed text-muted">
-            Lo que la gente ofrece hacer: oficios, clases, trabajo por cuenta
-            propia. Se revisa antes de publicarse.
+            {t('svc.list.lead')}
           </p>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -111,7 +115,7 @@ export function Services({ active, onOpen }: ServicesProps) {
               ) : (
                 <Plus aria-hidden className="size-3.5" />
               )}
-              Publicar un servicio
+              {t('svc.list.publish')}
             </m.button>
           </div>
         </div>
@@ -128,7 +132,7 @@ export function Services({ active, onOpen }: ServicesProps) {
       {panel === 'account' ? (
         <FadeUp>
           <AccountPanel
-            reason="Publicar necesita una cuenta: es lo que te deja volver a editar lo tuyo."
+            reason={t('svc.account.publish')}
             onCancel={() => setPanel('none')}
             onReady={(ready) => {
               account.setAccount(ready)
@@ -150,10 +154,10 @@ export function Services({ active, onOpen }: ServicesProps) {
               setPanel('mine')
               setNote(
                 service.status === 'pending'
-                  ? 'Quedó en revisión. Cuando alguien lo apruebe aparece en la lista.'
+                  ? t('svc.list.saved.pending')
                   : service.status === 'published'
-                    ? 'Quedó publicado.'
-                    : 'Quedó guardado como borrador: nadie lo ve hasta que lo mandes a revisión.',
+                    ? t('svc.list.saved.published')
+                    : t('svc.list.saved.draft'),
               )
             }}
           />
@@ -182,7 +186,7 @@ export function Services({ active, onOpen }: ServicesProps) {
                 setPanel('none')
               }}
             >
-              Cerrar sesión
+              {t('svc.list.logout')}
             </button>
           </div>
         </FadeUp>
@@ -209,9 +213,9 @@ export function Services({ active, onOpen }: ServicesProps) {
             initial={{ opacity: 0 }}
             transition={fadeUpTransition}
           >
-            {pluralServices(list.total)}
+            {pluralServices(list.total, locale)}
             {list.services.length < list.total
-              ? ` · mostrando ${list.services.length}`
+              ? ` · ${t('svc.list.count.showing', { n: list.services.length })}`
               : ''}
           </m.span>
         ) : null}
@@ -223,7 +227,7 @@ export function Services({ active, onOpen }: ServicesProps) {
         <div className="rounded-2xl border border-brand bg-mist px-6 py-12 text-center">
           <TriangleAlert aria-hidden className="mx-auto size-7 text-brand" />
           <p className="mt-4 text-[0.9375rem] font-medium text-ink">
-            No se pudieron cargar los servicios
+            {t('svc.list.error')}
           </p>
           <p className="mt-1 text-sm text-soft">{list.error}</p>
         </div>
@@ -237,13 +241,11 @@ export function Services({ active, onOpen }: ServicesProps) {
             <SearchX aria-hidden className="mx-auto size-7 text-brand" />
             <p className="mt-4 text-[0.9375rem] font-medium text-ink">
               {isDirty
-                ? 'No hay servicios para estos filtros'
-                : 'Todavía no hay servicios'}
+                ? t('svc.list.emptyFiltered.title')
+                : t('svc.list.empty.title')}
             </p>
             <p className="mt-1 text-sm text-muted">
-              {isDirty
-                ? 'Probá ampliar la búsqueda o quitar filtros.'
-                : 'La sección recién arranca. Si ofrecés algo, podés ser el primero.'}
+              {isDirty ? t('states.empty.hint') : t('svc.list.empty.hint')}
             </p>
             {isDirty ? (
               <button
@@ -251,7 +253,7 @@ export function Services({ active, onOpen }: ServicesProps) {
                 type="button"
                 onClick={() => setFilters(EMPTY_SERVICE_FILTERS)}
               >
-                Limpiar filtros
+                {t('filters.clear')}
               </button>
             ) : null}
           </div>
@@ -280,7 +282,7 @@ export function Services({ active, onOpen }: ServicesProps) {
             {list.status === 'loadingMore' ? (
               <Loader2 aria-hidden className="size-4 animate-spin" />
             ) : null}
-            Ver más servicios
+            {t('svc.list.more')}
           </m.button>
         </div>
       ) : null}

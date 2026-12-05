@@ -1,5 +1,6 @@
 import { Megaphone } from 'lucide-react'
-import { FEATURED_HINT, FEATURED_LABEL } from '../../lib/services.ts'
+import { useT } from '../../hooks/useLocale.ts'
+import { FEATURED_HINT_KEY, FEATURED_KEY } from '../../lib/services.ts'
 import { chipClass } from '../../lib/styles.ts'
 
 /**
@@ -8,11 +9,14 @@ import { chipClass } from '../../lib/styles.ts'
  * lo contrario, algo que no tiene que ver con cómo le fue a nadie.
  */
 export function FeaturedBadge() {
+  const t = useT()
+  const hint = t(FEATURED_HINT_KEY)
+
   return (
-    <span className={`${chipClass} bg-mist text-link`} title={FEATURED_HINT}>
+    <span className={`${chipClass} bg-mist text-link`} title={hint}>
       <Megaphone aria-hidden className="size-3.5" />
-      {FEATURED_LABEL}
-      <span className="sr-only">. {FEATURED_HINT}</span>
+      {t(FEATURED_KEY)}
+      <span className="sr-only">. {hint}</span>
     </span>
   )
 }

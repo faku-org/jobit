@@ -1,3 +1,4 @@
+import type { MessageKey } from './i18n.ts'
 import type { ReportReason } from './services.ts'
 
 /**
@@ -36,12 +37,12 @@ export const MIN_RATING = 1
 export const MAX_RATING = 5
 
 /** Lo que quiere decir cada estrella, para que poner una no sea a ciegas. */
-export const RATING_LABEL: Record<number, string> = {
-  1: 'Muy malo',
-  2: 'Malo',
-  3: 'Regular',
-  4: 'Bueno',
-  5: 'Muy bueno',
+export const RATING_KEY: Record<number, MessageKey> = {
+  1: 'svc.rating.1',
+  2: 'svc.rating.2',
+  3: 'svc.rating.3',
+  4: 'svc.rating.4',
+  5: 'svc.rating.5',
 }
 
 async function send<T>(path: string, init: RequestInit = {}): Promise<T> {

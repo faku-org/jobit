@@ -1,4 +1,6 @@
 import { Star } from 'lucide-react'
+import { useLocale, useT } from '../../hooks/useLocale.ts'
+import { htmlLang } from '../../lib/i18n.ts'
 
 interface RatingProps {
   average: number
@@ -9,10 +11,18 @@ interface RatingProps {
 
 const STARS = 5
 
-const formatter = new Intl.NumberFormat('es-UY', {
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-})
+const FORMATTERS = new Map<string, Intl.NumberFormat>()
+
+const formatter = (locale: 'es' | 'en' | 'pt'): Intl.NumberFormat => {
+  const cached = FORMATTERS.get(locale)
+  if (cached) return cached
+  const format = new Intl.NumberFormat(htmlLang(locale), {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })
+  FORMATTERS.set(locale, format)
+  return format
+}
 
 /**
  * La calificación como la ve quien busca: las estrellas llenas hasta el
@@ -21,17 +31,26 @@ const formatter = new Intl.NumberFormat('es-UY', {
  * cero que nadie puso.
  */
 export function Rating({ average, count, size = 'sm' }: RatingProps) {
+  const locale = useLocale()
+  const t = useT()
   const icon = size === 'md' ? 'size-4' : 'size-3.5'
 
   if (count === 0) {
-    return (
-      <span className="text-xs text-muted">Todavía sin calificaciones</span>
-    )
+    return <span className="text-xs text-muted">{t('svc.rating.none')}</span>
   }
+
+  const number = formatter(locale)
 
   return (
     <span
-      aria-label={`${formatter.format(average)} de ${STARS}, ${count} ${count === 1 ? 'opinión' : 'opiniones'}`}
+      aria-label={t('svc.rating.summary', {
+        average: number.format(average),
+        max: STARS,
+        count,
+        opinions: t(
+          count === 1 ? 'svc.rating.opinion.one' : 'svc.rating.opinion.other',
+        ),
+      })}
       className="inline-flex items-center gap-1"
     >
       <span aria-hidden className="inline-flex">
@@ -45,7 +64,7 @@ export function Rating({ average, count, size = 'sm' }: RatingProps) {
       <span
         className={`${size === 'md' ? 'text-sm' : 'text-xs'} text-soft tabular-nums`}
       >
-        {formatter.format(average)}
+        {number.format(average)}
         <span className="text-muted"> ({count})</span>
       </span>
     </span>

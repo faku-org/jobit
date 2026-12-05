@@ -1,5 +1,6 @@
 import { Heart } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useT } from '../../hooks/useLocale.ts'
 import { fetchSupportUrl } from '../../lib/services.ts'
 
 /**
@@ -10,6 +11,7 @@ import { fetchSupportUrl } from '../../lib/services.ts'
  * algo a cambio dejaría de ser apoyo y pasaría a ser un plan pago.
  */
 export function SupportLink() {
+  const t = useT()
   const [url, setUrl] = useState<string | null>(null)
 
   useEffect(() => {
@@ -24,11 +26,7 @@ export function SupportLink() {
 
   return (
     <aside className="rounded-2xl border border-dashed border-sky bg-surface/60 px-5 py-4 text-sm text-soft">
-      <p>
-        Publicar en JobIt es gratis y no vende tu información. Si querés, podés
-        apoyar el proyecto. No te da nada a cambio: ni distintivo, ni lugar en
-        la lista.
-      </p>
+      <p>{t('svc.support.text')}</p>
       <a
         className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl border border-sky/70 bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-brand hover:bg-mist"
         href={url}
@@ -36,7 +34,7 @@ export function SupportLink() {
         target="_blank"
       >
         <Heart aria-hidden className="size-4 text-brand" />
-        Apoyar a JobIt
+        {t('svc.support.cta')}
       </a>
     </aside>
   )
