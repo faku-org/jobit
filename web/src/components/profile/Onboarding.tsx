@@ -40,6 +40,7 @@ import {
 } from '../../lib/motion.ts'
 import { htmlLang, type MessageKey } from '../../lib/i18n.ts'
 import { EDUCATION_KEY } from '../../lib/education.ts'
+import { addedCourses, bridgeCourses } from '../../lib/languages.ts'
 import {
   EDUCATION_LEVELS,
   type EducationLevel,
@@ -382,6 +383,17 @@ export function Onboarding({
       education: current.education === level ? '' : level,
     }))
 
+  /** Un curso de idiomas ya dice lo que dice el CV: lo elegido en "¿Y qué sabés
+   * hacer?" se suma a los idiomas de "Tu perfil" para no preguntar dos veces lo
+   * mismo. Solo entra lo que se agrega en esta pasada, así quitar un idioma de
+   * Datos no lo trae de vuelta. */
+  const pickCourses = (courses: string[]) => {
+    setDraftResume((current) =>
+      bridgeCourses(current, addedCourses(draftProfile.courses, courses)),
+    )
+    setDraftProfile((current) => ({ ...current, courses }))
+  }
+
   /** Lo que sugiere el perfil: va primero en los pasos de rubros y de zona. */
   const rubros = splitRubros(
     categories,
@@ -439,9 +451,7 @@ export function Onboarding({
             label={t('onboarding.skills.courses')}
             placeholder={t('onboarding.skills.coursesPlaceholder')}
             selected={draftProfile.courses}
-            onChange={(courses) =>
-              setDraftProfile((current) => ({ ...current, courses }))
-            }
+            onChange={pickCourses}
           />
 
           <ExperienceField
@@ -693,8 +703,12 @@ export function Onboarding({
   }
 
   /** Arranca las preguntas sacando del recorrido las que ya están contestadas,
-   * así una lectura completa deja solo lo que el CV no puede saber. */
-  const startSteps = (answered: string[]) => {
+   * así una lectura completa deja solo lo que el CV no puede saber. Los cursos
+   * que trajo el CV se vuelven idiomas del perfil, igual que a mano. */
+  const startSteps = (answered: string[], courses: string[]) => {
+    setDraftResume((current) =>
+      bridgeCourses(current, addedCourses(profile.courses, courses)),
+    )
     setSkipped(answered)
     setIndex(0)
     setPhase('steps')
@@ -816,11 +830,14 @@ export function Onboarding({
                 onApply={(profile, preferences) => {
                   setDraftProfile(profile)
                   setDraftPreferences(preferences)
-                  startSteps(answeredSteps(profile, preferences))
+                  startSteps(
+                    answeredSteps(profile, preferences),
+                    profile.courses,
+                  )
                 }}
                 onEmpty={() => {
                   setCvMissed(true)
-                  startSteps([])
+                  startSteps([], draftProfile.courses)
                 }}
               />
             </div>

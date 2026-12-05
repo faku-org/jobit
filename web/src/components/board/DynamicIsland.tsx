@@ -2,6 +2,7 @@ import { Bell, HelpCircle } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { useState } from 'react'
 import { useDismissable } from '../../hooks/useDismissable.ts'
+import { useInstallPrompt } from '../../hooks/useInstallPrompt.ts'
 import { useT } from '../../hooks/useLocale.ts'
 import { useScrolledPast } from '../../hooks/useScrolledPast.ts'
 import type { Display } from '../../lib/display.ts'
@@ -65,6 +66,7 @@ export function DynamicIsland({
 }: DynamicIslandProps) {
   const t = useT()
   const compact = useScrolledPast(24)
+  const install = useInstallPrompt()
   const [menuOpen, setMenuOpen] = useState(false)
   // El contenedor abarca la isla y el menú: tocar el menú no cuenta como "afuera".
   const container = useDismissable<HTMLDivElement>(menuOpen, () =>
@@ -113,8 +115,14 @@ export function DynamicIsland({
             </m.span>
 
             <m.div layout className="min-w-0 flex-1">
-              <p className="text-[0.9375rem] leading-tight font-semibold tracking-tight">
+              <p className="flex items-baseline gap-1.5 text-[0.9375rem] leading-tight font-semibold tracking-tight">
                 JobIt
+                <span
+                  className="rounded-full bg-onpanel-wash px-1.5 py-0.5 text-[0.625rem] font-semibold tracking-wide text-onpanel/70 uppercase"
+                  title={t('island.beta')}
+                >
+                  {t('menu.beta')}
+                </span>
               </p>
               <AnimatePresence initial={false} mode="popLayout">
                 {compact ? null : (
@@ -171,6 +179,7 @@ export function DynamicIsland({
 
         <PreferencesPopover
           display={display}
+          install={install}
           open={menuOpen}
           theme={theme}
           onChangeDisplay={onChangeDisplay}

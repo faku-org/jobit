@@ -701,7 +701,7 @@ export default function App() {
         /* Con viewport-fit=cover el contenido llega al borde: el padding de
             arriba suma el safe area para no quedar bajo la isla; los costados
             respetan el notch en landscape. Sin inset es lo de siempre. */
-        className={`mx-auto pt-[calc(6rem+env(safe-area-inset-top))] pr-[max(1.25rem,env(safe-area-inset-right))] pl-[max(1.25rem,env(safe-area-inset-left))] sm:pt-[calc(7rem+env(safe-area-inset-top))] ${
+        className={`mx-auto pt-[calc(6rem+env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] sm:pt-[calc(7rem+env(safe-area-inset-top))] ${
           /* Configuración usa el ancho para repartir en columnas lo que en
              una sola no entra, y el alto de la ventana: no scrollea. */
           isSettingsView ? 'max-w-6xl pb-4' : 'max-w-3xl pb-16'

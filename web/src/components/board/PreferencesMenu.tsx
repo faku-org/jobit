@@ -1,5 +1,12 @@
-import { Check, ChevronRight, SlidersHorizontal, Sparkles } from 'lucide-react'
+import {
+  Check,
+  ChevronRight,
+  Download,
+  SlidersHorizontal,
+  Sparkles,
+} from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
+import type { InstallPrompt } from '../../hooks/useInstallPrompt.ts'
 import { useT } from '../../hooks/useLocale.ts'
 import type { Display } from '../../lib/display.ts'
 import { LOCALES, isSelectable } from '../../lib/i18n.ts'
@@ -70,6 +77,8 @@ interface PreferencesPopoverProps {
   unseen: boolean
   onPrefetchSettings: () => void
   onPrefetchChangelog: () => void
+  /** Instalar la app web, cuando el navegador la ofrece. */
+  install: InstallPrompt
   onClose: () => void
 }
 
@@ -92,6 +101,7 @@ export function PreferencesPopover({
   unseen,
   onPrefetchSettings,
   onPrefetchChangelog,
+  install,
   onClose,
 }: PreferencesPopoverProps) {
   const t = useT()
@@ -159,11 +169,11 @@ export function PreferencesPopover({
                   }
                 >
                   <span className="flex-1">{language.label}</span>
-                  {selectable ? null : (
+                  {language.beta ? (
                     <span className="text-[0.6875rem] text-muted">
-                      {t('menu.soon')}
+                      {t('menu.beta')}
                     </span>
-                  )}
+                  ) : null}
                   {selected ? (
                     <Check aria-hidden className="size-3.5 text-brand" />
                   ) : null}
@@ -224,6 +234,31 @@ export function PreferencesPopover({
               )}
             </button>
           </div>
+
+          {install.canInstall ? (
+            <div className="mt-1 border-t border-line pt-1">
+              <button
+                className={menuItemClass}
+                role="menuitem"
+                type="button"
+                onClick={() => {
+                  void install.install()
+                  onClose()
+                }}
+              >
+                <Download
+                  aria-hidden
+                  className="size-3.5 shrink-0 text-brand"
+                />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span>{t('menu.install')}</span>
+                  <span className="truncate text-[0.6875rem] font-normal text-muted">
+                    {t('menu.installHint')}
+                  </span>
+                </span>
+              </button>
+            </div>
+          ) : null}
         </m.div>
       ) : null}
     </AnimatePresence>
