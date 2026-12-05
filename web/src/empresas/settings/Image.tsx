@@ -1,5 +1,6 @@
 import { ImagePlus, Loader2, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
+import { useT } from '../../hooks/useLocale.ts'
 import type { Company } from '../api.ts'
 import { removeMedia, uploadMedia } from '../api.ts'
 import { AreaCard, quietButton } from './shared.tsx'
@@ -18,10 +19,11 @@ const LOGO_SIZES = [24, 32, 48, 64]
  * banner es apaisado y en dos columnas se desbordaba. Se guardan al subirlos,
  * no hay botón de guardar. */
 export function AreaImage({ company, onUpdated, onFail }: AreaProps) {
+  const t = useT()
   return (
     <AreaCard
-      title="Imagen"
-      description="El logo y el banner de la empresa. Se guardan solos al subirlos. PNG, JPG, WEBP o GIF."
+      title={t('panel.area.image')}
+      description={t('panel.image.description')}
     >
       <div className="space-y-6">
         <LogoPicker company={company} onUpdated={onUpdated} onFail={onFail} />
@@ -37,6 +39,7 @@ function useImage(
   onUpdated: (company: Company) => void,
   onFail: (cause: unknown) => void,
 ) {
+  const t = useT()
   const inputRef = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const url = kind === 'logo' ? company.logo : company.banner
@@ -76,11 +79,15 @@ function useImage(
         ) : (
           <ImagePlus aria-hidden className="size-3.5" />
         )}
-        {url ? 'Cambiar' : 'Subir'}
+        {url ? t('panel.image.change') : t('panel.image.upload')}
       </button>
       {url ? (
         <button
-          aria-label={`Quitar ${kind === 'logo' ? 'el logo' : 'el banner'}`}
+          aria-label={
+            kind === 'logo'
+              ? t('panel.image.removeLogo')
+              : t('panel.image.removeBanner')
+          }
           className="rounded-lg p-2 text-muted hover:bg-mist hover:text-red-600 disabled:opacity-60"
           disabled={busy}
           type="button"
@@ -108,16 +115,17 @@ function LogoPicker({ company, onUpdated, onFail }: AreaProps) {
     onUpdated,
     onFail,
   )
+  const t = useT()
 
   return (
     <div>
-      <p className="text-xs font-medium text-soft">Logo</p>
+      <p className="text-xs font-medium text-soft">{t('panel.image.logo')}</p>
       <div className="mt-1.5 flex flex-wrap items-start gap-5">
         <div className="shrink-0">
           <div className="grid size-24 place-items-center overflow-hidden rounded-2xl border border-dashed border-sky/70 bg-mist">
             {imageSrc ? (
               <img
-                alt="Logo"
+                alt={t('panel.image.logo')}
                 className="size-full object-cover"
                 src={imageSrc}
               />
@@ -130,7 +138,7 @@ function LogoPicker({ company, onUpdated, onFail }: AreaProps) {
 
         {imageSrc ? (
           <div className="min-w-0">
-            <p className="text-[11px] text-faint">Así se ve a cada tamaño:</p>
+            <p className="text-[11px] text-faint">{t('panel.image.sizes')}</p>
             <div className="mt-2 flex items-end gap-3">
               {LOGO_SIZES.map((size) => (
                 <span key={size} className="flex flex-col items-center gap-1.5">
@@ -139,7 +147,7 @@ function LogoPicker({ company, onUpdated, onFail }: AreaProps) {
                     style={{ width: size, height: size }}
                   >
                     <img
-                      alt={`Logo a ${size} píxeles`}
+                      alt={t('panel.image.logoAt', { size })}
                       className="size-full object-cover"
                       src={imageSrc}
                     />
@@ -165,13 +173,18 @@ function BannerPicker({ company, onUpdated, onFail }: AreaProps) {
     onUpdated,
     onFail,
   )
+  const t = useT()
 
   return (
     <div>
-      <p className="text-xs font-medium text-soft">Banner</p>
+      <p className="text-xs font-medium text-soft">{t('panel.image.banner')}</p>
       <div className="mt-1.5 grid aspect-[16/5] w-full place-items-center overflow-hidden rounded-xl border border-dashed border-sky/70 bg-mist">
         {imageSrc ? (
-          <img alt="Banner" className="size-full object-cover" src={imageSrc} />
+          <img
+            alt={t('panel.image.banner')}
+            className="size-full object-cover"
+            src={imageSrc}
+          />
         ) : (
           <ImagePlus aria-hidden className="size-5 text-faint" />
         )}

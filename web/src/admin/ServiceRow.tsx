@@ -1,4 +1,5 @@
 import { Ban, Check, Flag, Loader2, X } from 'lucide-react'
+import { useT } from '../hooks/useLocale.ts'
 import {
   CATEGORIES,
   type Decision,
@@ -44,6 +45,7 @@ interface Props {
 }
 
 export function ServiceRow({ item, busy, onDecide, onDecideReview }: Props) {
+  const t = useT()
   const { service, review, reports, reported_reviews: flagged } = item
 
   const meta = [
@@ -65,7 +67,7 @@ export function ServiceRow({ item, busy, onDecide, onDecideReview }: Props) {
         <span
           className={`rounded-md px-1.5 py-0.5 text-[0.6875rem] font-medium ${BADGE[service.status]}`}
         >
-          {SERVICE_STATUS_LABEL[service.status]}
+          {t(SERVICE_STATUS_LABEL[service.status])}
         </span>
         <span
           className={`rounded-md px-1.5 py-0.5 text-[0.6875rem] font-medium tabular-nums ${scoreTone(review?.score ?? 0)}`}
@@ -105,7 +107,7 @@ export function ServiceRow({ item, busy, onDecide, onDecideReview }: Props) {
               key={`${value.kind}-${index}`}
               className="rounded-md bg-wash px-1.5 py-0.5 text-[0.6875rem] text-muted"
             >
-              {value.kind === 'extra' ? 'Extra: ' : ''}
+              {value.kind === 'extra' ? t('admin.services.extra') : ''}
               {price(value)}
             </li>
           ))}
@@ -128,7 +130,7 @@ export function ServiceRow({ item, busy, onDecide, onDecideReview }: Props) {
 
       {autoRejected ? (
         <p className="mt-2 text-[0.6875rem] text-amber-700">
-          El filtro lo devolvió a borrador solo. Se puede aprobar igual.
+          {t('admin.services.autoRejected')}
         </p>
       ) : null}
 
@@ -136,8 +138,8 @@ export function ServiceRow({ item, busy, onDecide, onDecideReview }: Props) {
         <div className="mt-3 rounded-lg border border-red-200 bg-red-50/60 p-2.5">
           <p className="text-[0.6875rem] font-medium text-red-800">
             {flagged.length === 1
-              ? 'Una calificación denunciada'
-              : `${flagged.length} calificaciones denunciadas`}
+              ? t('admin.services.flaggedOne')
+              : t('admin.services.flagged', { n: flagged.length })}
           </p>
 
           <ul className="mt-2 space-y-2">
@@ -148,9 +150,9 @@ export function ServiceRow({ item, busy, onDecide, onDecideReview }: Props) {
               >
                 <p className="text-[0.6875rem] text-muted">
                   {flaggedReview.rating}/5 ·{' '}
-                  {flaggedReview.author_name || 'cuenta borrada'} ·{' '}
+                  {flaggedReview.author_name || t('admin.services.deleted')} ·{' '}
                   {flaggedReview.created_at}
-                  {flaggedReview.edited ? ' · corregida' : ''}
+                  {flaggedReview.edited ? t('admin.services.edited') : ''}
                 </p>
                 {flaggedReview.comment ? (
                   <p className="mt-1 whitespace-pre-line text-xs text-ink">
@@ -158,12 +160,12 @@ export function ServiceRow({ item, busy, onDecide, onDecideReview }: Props) {
                   </p>
                 ) : (
                   <p className="mt-1 text-xs text-muted italic">
-                    Sin texto: es solo la nota.
+                    {t('admin.services.noText')}
                   </p>
                 )}
                 {flaggedReview.reply ? (
                   <p className="mt-1 border-l-2 border-sky/60 pl-2 text-[0.6875rem] text-muted">
-                    Respondió: {flaggedReview.reply}
+                    {t('admin.services.reply', { text: flaggedReview.reply })}
                   </p>
                 ) : null}
 
@@ -175,7 +177,7 @@ export function ServiceRow({ item, busy, onDecide, onDecideReview }: Props) {
                     onClick={() => onDecideReview(flaggedReview.id, 'hidden')}
                   >
                     <Ban aria-hidden className="size-3" />
-                    Bajar
+                    {t('admin.services.demote')}
                   </button>
                   <button
                     className="inline-flex items-center gap-1.5 rounded-lg border border-sky/70 px-2 py-1 text-[0.6875rem] font-medium text-ink hover:bg-mist disabled:opacity-50"
@@ -184,7 +186,7 @@ export function ServiceRow({ item, busy, onDecide, onDecideReview }: Props) {
                     onClick={() => onDecideReview(flaggedReview.id, 'visible')}
                   >
                     <Check aria-hidden className="size-3" />
-                    Dejarla
+                    {t('admin.services.keep')}
                   </button>
                 </div>
               </li>
@@ -192,7 +194,7 @@ export function ServiceRow({ item, busy, onDecide, onDecideReview }: Props) {
           </ul>
 
           <p className="mt-2 text-[0.6875rem] text-muted">
-            Bajarla la saca del promedio. Dejarla solo cierra la denuncia.
+            {t('admin.services.reviewHint')}
           </p>
         </div>
       ) : null}
@@ -205,7 +207,7 @@ export function ServiceRow({ item, busy, onDecide, onDecideReview }: Props) {
           onClick={() => onDecide('approved')}
         >
           <Check aria-hidden className="size-3.5" />
-          Aprobar
+          {t('admin.services.approve')}
         </button>
         <button
           className="inline-flex items-center gap-1.5 rounded-lg border border-sky/70 px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-mist disabled:opacity-50"
@@ -214,7 +216,7 @@ export function ServiceRow({ item, busy, onDecide, onDecideReview }: Props) {
           onClick={() => onDecide('rejected')}
         >
           <X aria-hidden className="size-3.5" />
-          Rechazar
+          {t('admin.services.reject')}
         </button>
         <button
           className="inline-flex items-center gap-1.5 rounded-lg border border-sky/70 px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-mist disabled:opacity-50"
@@ -223,7 +225,7 @@ export function ServiceRow({ item, busy, onDecide, onDecideReview }: Props) {
           onClick={() => onDecide('suspended')}
         >
           <Ban aria-hidden className="size-3.5" />
-          Suspender
+          {t('admin.company.suspend')}
         </button>
       </div>
     </li>

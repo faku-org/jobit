@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useT } from '../hooks/useLocale.ts'
 import {
   COMPANY_STATUSES,
   type Company,
@@ -22,6 +23,7 @@ interface Props {
 }
 
 export function Companies({ onFail, onCount }: Props) {
+  const t = useT()
   const [companies, setCompanies] = useState<Company[]>([])
   const [counts, setCounts] = useState<Counts>(NO_COUNTS)
   const [status, setStatus] = useState<CompanyStatus | ''>('')
@@ -69,7 +71,7 @@ export function Companies({ onFail, onCount }: Props) {
           type="button"
           onClick={() => setStatus('')}
         >
-          Todas
+          {t('panel.offers.all')}
         </button>
         {COMPANY_STATUSES.map((value) => (
           <button
@@ -78,7 +80,7 @@ export function Companies({ onFail, onCount }: Props) {
             type="button"
             onClick={() => setStatus(value)}
           >
-            {STATUS_LABEL[value]}
+            {t(STATUS_LABEL[value])}
             <span className="ml-1.5 tabular-nums opacity-60">
               {counts[value]}
             </span>
@@ -87,7 +89,7 @@ export function Companies({ onFail, onCount }: Props) {
 
         <input
           className="ml-auto w-44 rounded-lg border border-sky/70 bg-surface px-2.5 py-1.5 text-xs text-ink outline-none focus:border-brand"
-          placeholder="Buscar"
+          placeholder={t('admin.search')}
           value={q}
           onChange={(event) => setQ(event.target.value)}
         />
@@ -98,12 +100,10 @@ export function Companies({ onFail, onCount }: Props) {
       </div>
 
       {loading ? (
-        <p className="mt-6 text-xs text-muted">Cargando…</p>
+        <p className="mt-6 text-xs text-muted">{t('panel.loading')}</p>
       ) : companies.length === 0 ? (
         <p className="mt-6 rounded-xl border border-dashed border-sky/70 px-4 py-8 text-center text-xs text-muted">
-          {q || status
-            ? 'Nada que coincida con eso.'
-            : 'Todavía no hay empresas. Agregá la primera.'}
+          {q || status ? t('admin.emptyFilter') : t('admin.empty')}
         </p>
       ) : (
         <ul className="mt-4 space-y-3">
