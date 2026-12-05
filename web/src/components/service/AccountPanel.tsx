@@ -7,6 +7,7 @@ import {
   register as sendRegister,
   submitTotp,
 } from '../../lib/account.ts'
+import { useT } from '../../hooks/useLocale.ts'
 import { fieldClass } from '../../lib/styles.ts'
 
 interface AccountPanelProps {
@@ -57,6 +58,7 @@ function Field({
  * correo es opcional y se dice con todas las letras qué implica no ponerlo.
  */
 export function AccountPanel({ reason, onReady, onCancel }: AccountPanelProps) {
+  const t = useT()
   const [mode, setMode] = useState<Mode>('login')
   const [handle, setHandle] = useState('')
   const [displayName, setDisplayName] = useState('')
@@ -74,7 +76,7 @@ export function AccountPanel({ reason, onReady, onCancel }: AccountPanelProps) {
     work()
       .catch((cause: unknown) => {
         setError(
-          cause instanceof Error ? cause.message : 'No se pudo, probá de nuevo',
+          cause instanceof Error ? cause.message : t('svc.reviews.failed'),
         )
       })
       .finally(() => setBusy(false))
@@ -126,12 +128,9 @@ export function AccountPanel({ reason, onReady, onCancel }: AccountPanelProps) {
       <div className="rounded-2xl border border-sky/50 bg-surface p-5 shadow-[var(--shadow-hairline)]">
         <h2 className="flex items-center gap-2 text-[0.9375rem] font-semibold text-ink">
           <KeyRound aria-hidden className="size-4 text-brand" />
-          Guardá estos códigos
+          {t('account.panel.codesTitle')}
         </h2>
-        <p className="mt-1 text-sm text-soft">
-          Son la única forma de volver a entrar si perdés la contraseña. Se
-          muestran una sola vez: de acá en adelante solo queda su huella.
-        </p>
+        <p className="mt-1 text-sm text-soft">{t('account.panel.codesHint')}</p>
         <ul className="mt-3 grid grid-cols-2 gap-2 rounded-xl border border-sky/50 bg-mist px-3 py-3 font-mono text-sm text-ink">
           {codes.map((entry) => (
             <li key={entry}>{entry}</li>
@@ -144,7 +143,7 @@ export function AccountPanel({ reason, onReady, onCancel }: AccountPanelProps) {
             if (pending) onReady(pending)
           }}
         >
-          Ya los guardé
+          {t('account.codesKept')}
         </button>
       </div>
     )
@@ -158,12 +157,12 @@ export function AccountPanel({ reason, onReady, onCancel }: AccountPanelProps) {
       <h2 className="flex items-center gap-2 text-[0.9375rem] font-semibold text-ink">
         <ShieldCheck aria-hidden className="size-4 text-brand" />
         {mode === 'register'
-          ? 'Creá tu cuenta'
+          ? t('account.panel.register')
           : mode === 'totp'
-            ? 'Segundo paso'
+            ? t('account.panel.totp')
             : mode === 'recover'
-              ? 'Recuperar la cuenta'
-              : 'Entrá a tu cuenta'}
+              ? t('account.panel.recover')
+              : t('account.panel.login')}
       </h2>
       <p className="mt-1 text-sm text-soft">{reason}</p>
 
@@ -171,8 +170,8 @@ export function AccountPanel({ reason, onReady, onCancel }: AccountPanelProps) {
         {mode === 'totp' ? (
           <Field
             autoComplete="one-time-code"
-            hint="Los seis dígitos de tu app de autenticación."
-            label="Código"
+            hint={t('account.panel.codeHint')}
+            label={t('account.panel.code')}
             value={code}
             onChange={setCode}
           />
@@ -181,11 +180,9 @@ export function AccountPanel({ reason, onReady, onCancel }: AccountPanelProps) {
             <Field
               autoComplete="username"
               hint={
-                mode === 'register'
-                  ? 'De 3 a 24 letras, números o guiones. Es lo que se ve junto a tu servicio.'
-                  : undefined
+                mode === 'register' ? t('account.panel.userHint') : undefined
               }
-              label="Usuario"
+              label={t('account.panel.user')}
               value={handle}
               onChange={setHandle}
             />
@@ -193,7 +190,7 @@ export function AccountPanel({ reason, onReady, onCancel }: AccountPanelProps) {
             {mode === 'register' ? (
               <Field
                 autoComplete="name"
-                label="Nombre para mostrar"
+                label={t('account.panel.name')}
                 value={displayName}
                 onChange={setDisplayName}
               />
@@ -201,8 +198,8 @@ export function AccountPanel({ reason, onReady, onCancel }: AccountPanelProps) {
 
             {mode === 'recover' ? (
               <Field
-                hint="Uno de los que se muestran una sola vez, al crear la cuenta."
-                label="Código de respaldo"
+                hint={t('account.panel.recoveryHint')}
+                label={t('account.panel.recoveryCode')}
                 value={code}
                 onChange={setCode}
               />
@@ -211,7 +208,7 @@ export function AccountPanel({ reason, onReady, onCancel }: AccountPanelProps) {
                 autoComplete={
                   mode === 'login' ? 'current-password' : 'new-password'
                 }
-                label="Contraseña"
+                label={t('account.field.password')}
                 type="password"
                 value={password}
                 onChange={setPassword}
@@ -221,8 +218,8 @@ export function AccountPanel({ reason, onReady, onCancel }: AccountPanelProps) {
             {mode === 'register' ? (
               <Field
                 autoComplete="email"
-                hint="Opcional, y solo para recuperar la cuenta. Sin correo, los códigos de respaldo son la única vuelta: si los perdés, la cuenta no se recupera."
-                label="Correo"
+                hint={t('account.panel.emailHint')}
+                label={t('account.panel.email')}
                 type="email"
                 value={email}
                 onChange={setEmail}
@@ -244,17 +241,17 @@ export function AccountPanel({ reason, onReady, onCancel }: AccountPanelProps) {
             <Loader2 aria-hidden className="size-4 animate-spin" />
           ) : null}
           {mode === 'register'
-            ? 'Crear cuenta'
+            ? t('account.create')
             : mode === 'totp'
-              ? 'Confirmar'
-              : 'Entrar'}
+              ? t('account.confirm')
+              : t('account.enter')}
         </button>
         <button
           className="rounded-xl px-3 py-2.5 text-sm font-medium text-muted transition-colors hover:text-ink"
           type="button"
           onClick={onCancel}
         >
-          Cancelar
+          {t('confirm.cancel')}
         </button>
       </div>
 
@@ -268,7 +265,9 @@ export function AccountPanel({ reason, onReady, onCancel }: AccountPanelProps) {
               setMode(mode === 'register' ? 'login' : 'register')
             }}
           >
-            {mode === 'register' ? 'Ya tengo cuenta' : 'No tengo cuenta'}
+            {mode === 'register'
+              ? t('account.panel.haveAccount')
+              : t('account.panel.noAccount')}
           </button>
           <button
             className="transition-colors hover:text-ink"
@@ -278,7 +277,9 @@ export function AccountPanel({ reason, onReady, onCancel }: AccountPanelProps) {
               setMode(mode === 'recover' ? 'login' : 'recover')
             }}
           >
-            {mode === 'recover' ? 'Volver a entrar' : 'Perdí la contraseña'}
+            {mode === 'recover'
+              ? t('account.panel.backToLogin')
+              : t('account.panel.lostPassword')}
           </button>
         </div>
       )}

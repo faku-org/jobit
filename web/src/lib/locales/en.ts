@@ -576,6 +576,23 @@ export const en: Partial<Messages> = {
 
   'tabs.savedGroup': 'Saved and follow-up',
 
+  'apiSource.title': 'Sources by API',
+  'apiSource.hint':
+    'With a source key, its offers join your board like any other. The key stays in this browser: it does not travel with the account and is not stored on the server.',
+  'apiSource.getKey': 'Get a key',
+  'apiSource.enable': 'Use {name}',
+  'apiSource.keyLabel': '{name} key',
+  'apiSource.keyPlaceholder': 'Paste your key',
+  'apiSource.loading': 'Reading…',
+  'apiSource.count': '{n} offers',
+  'apiSource.private':
+    'The key never leaves this browser except toward JobIt’s relay, which stores neither it nor the query.',
+  'apiSource.error.sinClave': 'The key is missing',
+  'apiSource.error.claveInvalida': 'The key is not valid or expired',
+  'apiSource.error.sinCupo': 'The source has no balance',
+  'apiSource.error.sinRespuesta': 'No answer',
+  'apiSource.error.sinOfertas': 'It returned no offers',
+  'apiSource.error.formatoRaro': 'The answer was not understood',
   'tabs.tracking': 'Follow-up',
 
   'tabs.chips.all': 'All',
@@ -2334,4 +2351,275 @@ export const en: Partial<Messages> = {
   'apiSource.error.sinRespuesta': 'No answer',
   'apiSource.error.sinOfertas': 'It returned no offers',
   'apiSource.error.formatoRaro': 'The answer was not understood',
+  'account.loading': 'Loading your account…',
+
+  'account.onlyServer':
+    'This account is the only part of the panel that lives on the server; everything else stays in this browser. We keep the minimum and you can erase it all whenever you want.',
+
+  'account.forPublish': 'To publish',
+
+  'account.forPublishHint':
+    'Publishing services needs an account: a handle, your display name and a password. Email is optional and only used to recover it.',
+
+  'account.create': 'Create account',
+
+  'account.enter': 'Sign in',
+
+  'account.confirm': 'Confirm',
+
+  'account.recover': 'Recover',
+
+  'account.save': 'Save',
+
+  'account.enable': 'Turn on',
+
+  'account.disable': 'Turn off',
+
+  'account.deleteAll': 'Delete everything',
+
+  'account.codesKept': 'I saved them',
+
+  'account.noAccess': "Can't sign in?",
+
+  'account.noAccessHint':
+    'If you lost your password, a recovery code gets you in. Without an email there is no other way to recover the account.',
+
+  'account.lostAccess': 'I lost access',
+
+  'account.since': 'account since {date}',
+
+  'account.totpOn': '2FA on',
+
+  'account.totpOff': 'No 2FA',
+
+  'account.serverData': 'Data kept on the server',
+
+  'account.row.handle': 'Handle',
+
+  'account.row.name': 'Display name',
+
+  'account.row.email': 'Recovery email',
+
+  'account.row.totp': 'Second step (TOTP)',
+
+  'account.row.codes': 'Recovery codes',
+
+  'account.row.created': 'Created',
+
+  'account.loaded': 'Set',
+
+  'account.notLoaded': 'Not set',
+
+  'account.enabled': 'On',
+
+  'account.disabled': 'Off',
+
+  'account.codesLeft': '{n} unused',
+
+  'account.privacyNote':
+    'No IP, user agent or sign-in history: rows are stamped with the day and never the hour. The email and the second-step key are encrypted.',
+
+  'account.security': 'Security and access',
+
+  'account.changePassword': 'Change password',
+
+  'account.changeEmail': 'Change email',
+
+  'account.addEmail': 'Add email',
+
+  'account.totpDisable': 'Turn off the second step',
+
+  'account.totpEnable': 'Turn on the second step',
+
+  'account.logout': 'Sign out',
+
+  'account.sync': 'Syncing',
+
+  'account.syncBefore':
+    'Carry my data across browsers. It keeps in your account what you marked, your applications, your preferences and your profile, so you have them in any browser you sign in from. On the server it goes',
+
+  'account.syncCipher': 'encrypted',
+
+  'account.syncAfter': ', and turning it off deletes it.',
+
+  'account.danger': 'Danger zone',
+
+  'account.dangerBody':
+    'Deleting the account takes your user, your sessions, your codes and whatever you published off the server. It cannot be undone.',
+
+  'account.delete': 'Delete my account',
+
+  'account.policy': 'Privacy policy',
+
+  'account.view.register.title': 'Create account',
+
+  'account.view.register.hint':
+    'We keep the minimum: a handle, your display name and a password.',
+
+  'account.view.login.title': 'Sign in',
+
+  'account.view.login.hint': 'With your handle and your password.',
+
+  'account.view.totp.title': 'Second step',
+
+  'account.view.totp.hint':
+    'Enter the six-digit code from your authenticator app.',
+
+  'account.view.recover.title': 'Recover access',
+
+  'account.view.recover.hint':
+    'With your handle and one of the recovery codes you saved.',
+
+  'account.view.codes.title': 'Your recovery codes',
+
+  'account.view.codes.hint':
+    'They are shown only once. Keep them somewhere safe.',
+
+  'account.view.password.title': 'Change password',
+
+  'account.view.password.hint': 'Changing it needs the current one.',
+
+  'account.view.email.title': 'Recovery email',
+
+  'account.view.email.hint':
+    'Only used to recover the account. It travels encrypted to the server.',
+
+  'account.view.totpOn.title': 'Turn on the second step',
+
+  'account.view.totpOn.hint':
+    'Scan the code with your authenticator app and confirm with the code it shows you.',
+
+  'account.view.totpOff.title': 'Turn off the second step',
+
+  'account.view.totpOff.hint':
+    'It asks for your password. Afterwards you can sign in with just that.',
+
+  'account.view.delete.title': 'Delete my account',
+
+  'account.view.delete.hint': 'It is really deleted and cannot be undone.',
+
+  'account.field.handle': 'Handle',
+
+  'account.field.handleRegister': 'Handle (your sign-in name)',
+
+  'account.field.visibleName': 'Display name (how people will see you)',
+
+  'account.field.handleHint':
+    'The handle is your sign-in name: unique and with an @. The display name is what people see.',
+
+  'account.field.password': 'Password',
+
+  'account.field.repeat': 'Repeat the password',
+
+  'account.field.recoveryCode': 'recovery code',
+
+  'account.field.emailRegister': 'Email (optional, for recovery)',
+
+  'account.field.passwordMismatch': 'The passwords do not match.',
+
+  'account.forgot': 'I forgot my password or my handle',
+
+  'account.codesHint':
+    'Each one gets you in once, if you lose your password. They are not shown again.',
+
+  'account.field.currentPassword': 'current password',
+
+  'account.field.newPassword': 'new password',
+
+  'account.field.email': 'email',
+
+  'account.emailReplace': 'Adding a new one replaces the previous one.',
+
+  'account.emailOnlyCodes':
+    'Without an email, the recovery codes stay the only way back in.',
+
+  'account.scan':
+    'Scan this code with your authenticator app and then enter the code it shows you.',
+
+  'account.cantScan': "Can't scan? Add this key by hand:",
+
+  'account.otpauth': 'See the otpauth link',
+
+  'account.generating': 'Generating your key…',
+
+  'account.field.yourPassword': 'your password',
+
+  'account.deleteBody':
+    'Your account, your sessions, your recovery codes and everything you published on the server are deleted. What you saved in this browser is untouched.',
+
+  'account.deleteConfirm': 'I understand it cannot be undone',
+
+  'account.busy': 'One moment…',
+
+  'account.download': 'Download',
+
+  'account.copy': 'Copy',
+
+  'account.back': 'Back',
+
+  'account.close': 'Close',
+
+  'account.file.title': 'JobIt — recovery codes',
+
+  'account.file.account': 'Account: @{handle}',
+
+  'account.file.line1': 'Each code gets you in once if you lose your password.',
+
+  'account.file.line2':
+    'They are not shown again: keep this file somewhere safe.',
+
+  'account.minChars': 'At least {n} characters.',
+
+  'account.rule.length': 'At least {n} characters',
+
+  'account.rule.classes':
+    'Upper and lower case, numbers or symbols (two kinds)',
+
+  'account.panel.codesTitle': 'Save these codes',
+
+  'account.panel.codesHint':
+    'They are the only way back in if you lose your password. They are shown only once: from here on only their fingerprint remains.',
+
+  'account.panel.register': 'Create your account',
+
+  'account.panel.totp': 'Second step',
+
+  'account.panel.recover': 'Recover the account',
+
+  'account.panel.login': 'Sign in to your account',
+
+  'account.panel.code': 'Code',
+
+  'account.panel.codeHint': 'The six digits from your authenticator app.',
+
+  'account.panel.user': 'Username',
+
+  'account.panel.userHint':
+    '3 to 24 letters, numbers or dashes. It is what shows next to your service.',
+
+  'account.panel.name': 'Display name',
+
+  'account.panel.recoveryCode': 'Recovery code',
+
+  'account.panel.recoveryHint':
+    'One of the ones shown only once, when the account was created.',
+
+  'account.panel.email': 'Email',
+
+  'account.panel.emailHint':
+    'Optional, and only to recover the account. Without an email the recovery codes are the only way back: if you lose them, the account is gone.',
+
+  'account.panel.haveAccount': 'I already have an account',
+
+  'account.panel.noAccount': "I don't have an account",
+
+  'account.panel.backToLogin': 'Back to sign in',
+
+  'account.panel.lostPassword': 'I lost my password',
+
+  'account.qr.aria': 'QR code for the authenticator app',
+
+  'account.qr.expand': 'Enlarge the QR code',
+
+  'account.qr.collapse': 'Enlarged QR code',
 }

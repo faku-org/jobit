@@ -579,6 +579,23 @@ export const es = {
 
   'tabs.savedGroup': 'Guardadas y seguimiento',
 
+  'apiSource.title': 'Fuentes por API',
+  'apiSource.hint':
+    'Con la clave de una fuente, sus ofertas entran en tu tablero como las demás. La clave queda en este navegador: no viaja por la cuenta ni se guarda en el servidor.',
+  'apiSource.getKey': 'Sacar clave',
+  'apiSource.enable': 'Usar {name}',
+  'apiSource.keyLabel': 'Clave de {name}',
+  'apiSource.keyPlaceholder': 'Pegá tu clave',
+  'apiSource.loading': 'Leyendo…',
+  'apiSource.count': '{n} ofertas',
+  'apiSource.private':
+    'La clave no sale de este navegador salvo hacia el reenvío de JobIt, que no la guarda ni registra la consulta.',
+  'apiSource.error.sinClave': 'Falta la clave',
+  'apiSource.error.claveInvalida': 'La clave no sirve o venció',
+  'apiSource.error.sinCupo': 'La fuente no tiene saldo',
+  'apiSource.error.sinRespuesta': 'No respondió',
+  'apiSource.error.sinOfertas': 'No devolvió ofertas',
+  'apiSource.error.formatoRaro': 'La respuesta no se entendió',
   'tabs.tracking': 'Seguimiento',
 
   'tabs.chips.all': 'Todos',
@@ -2331,6 +2348,278 @@ export const es = {
   'apiSource.error.sinRespuesta': 'No respondió',
   'apiSource.error.sinOfertas': 'No devolvió ofertas',
   'apiSource.error.formatoRaro': 'La respuesta no se entendió',
+  'account.loading': 'Cargando tu cuenta…',
+
+  'account.onlyServer':
+    'Esta cuenta es lo único del panel que vive en el servidor; todo lo demás queda en este navegador. Se guarda lo mínimo y se puede borrar entero cuando quieras.',
+
+  'account.forPublish': 'Para publicar',
+
+  'account.forPublishHint':
+    'Publicar servicios va a pedir una cuenta: un handle, tu nombre visible y una contraseña. El email es opcional y solo sirve para recuperarla.',
+
+  'account.create': 'Crear cuenta',
+
+  'account.enter': 'Entrar',
+
+  'account.confirm': 'Confirmar',
+
+  'account.recover': 'Recuperar',
+
+  'account.save': 'Guardar',
+
+  'account.enable': 'Activar',
+
+  'account.disable': 'Desactivar',
+
+  'account.deleteAll': 'Borrar todo',
+
+  'account.codesKept': 'Ya los guardé',
+
+  'account.noAccess': '¿No podés entrar?',
+
+  'account.noAccessHint':
+    'Si perdiste la contraseña se entra con un código de respaldo. Sin email cargado no hay otra forma de recuperar la cuenta.',
+
+  'account.lostAccess': 'Perdí el acceso',
+
+  'account.since': 'cuenta desde {date}',
+
+  'account.totpOn': '2FA activo',
+
+  'account.totpOff': 'Sin 2FA',
+
+  'account.serverData': 'Datos guardados en el servidor',
+
+  'account.row.handle': 'Handle',
+
+  'account.row.name': 'Nombre visible',
+
+  'account.row.email': 'Email de recuperación',
+
+  'account.row.totp': 'Segundo paso (TOTP)',
+
+  'account.row.codes': 'Códigos de respaldo',
+
+  'account.row.created': 'Creada',
+
+  'account.loaded': 'Cargado',
+
+  'account.notLoaded': 'Sin cargar',
+
+  'account.enabled': 'Activado',
+
+  'account.disabled': 'Apagado',
+
+  'account.codesLeft': '{n} sin usar',
+
+  'account.privacyNote':
+    'Nada de IP, user agent ni historial de inicios: las filas se estampan con el día y nunca con la hora. El email y la clave del segundo paso van cifrados.',
+
+  'account.security': 'Seguridad y acceso',
+
+  'account.changePassword': 'Cambiar contraseña',
+
+  'account.changeEmail': 'Cambiar email',
+
+  'account.addEmail': 'Cargar email',
+
+  'account.totpDisable': 'Desactivar segundo paso',
+
+  'account.totpEnable': 'Activar segundo paso',
+
+  'account.logout': 'Cerrar sesión',
+
+  'account.sync': 'Sincronización',
+
+  'account.syncBefore':
+    'Llevar mis datos entre navegadores. Guarda en tu cuenta lo que marcaste, tus postulaciones, tus preferencias y tu perfil, para tenerlos en cualquier navegador donde entres. En el servidor va',
+
+  'account.syncCipher': 'cifrado',
+
+  'account.syncAfter': ', y apagarlo lo borra.',
+
+  'account.danger': 'Zona peligrosa',
+
+  'account.dangerBody':
+    'Borrar la cuenta se lleva del servidor tu usuario, tus sesiones, tus códigos y lo que hayas publicado. No se puede deshacer.',
+
+  'account.delete': 'Borrar mi cuenta',
+
+  'account.policy': 'Política de privacidad',
+
+  'account.view.register.title': 'Crear cuenta',
+
+  'account.view.register.hint':
+    'Se guarda lo mínimo: un handle, tu nombre visible y una contraseña.',
+
+  'account.view.login.title': 'Entrar',
+
+  'account.view.login.hint': 'Con tu handle y tu contraseña.',
+
+  'account.view.totp.title': 'Segundo paso',
+
+  'account.view.totp.hint':
+    'Poné el código de seis dígitos de tu app de autenticación.',
+
+  'account.view.recover.title': 'Recuperar el acceso',
+
+  'account.view.recover.hint':
+    'Con tu handle y uno de los códigos de respaldo que guardaste.',
+
+  'account.view.codes.title': 'Tus códigos de respaldo',
+
+  'account.view.codes.hint':
+    'Se muestran una sola vez. Guardalos en un lugar seguro.',
+
+  'account.view.password.title': 'Cambiar contraseña',
+
+  'account.view.password.hint': 'Para cambiarla hace falta la actual.',
+
+  'account.view.email.title': 'Email de recuperación',
+
+  'account.view.email.hint':
+    'Solo sirve para recuperar la cuenta. Va cifrado en el servidor.',
+
+  'account.view.totpOn.title': 'Activar el segundo paso',
+
+  'account.view.totpOn.hint':
+    'Escaneá el código con tu app de autenticación y confirmá con el código que te muestre.',
+
+  'account.view.totpOff.title': 'Desactivar el segundo paso',
+
+  'account.view.totpOff.hint':
+    'Pide tu contraseña. Después vas a poder entrar solo con ella.',
+
+  'account.view.delete.title': 'Borrar mi cuenta',
+
+  'account.view.delete.hint': 'Se borra de verdad y no se puede deshacer.',
+
+  'account.field.handle': 'Handle',
+
+  'account.field.handleRegister': 'Handle (tu usuario para entrar)',
+
+  'account.field.visibleName': 'Nombre visible (como te van a ver)',
+
+  'account.field.handleHint':
+    'El handle es tu usuario para entrar: único y con @. El nombre visible es lo que ve la gente.',
+
+  'account.field.password': 'Contraseña',
+
+  'account.field.repeat': 'Repetí la contraseña',
+
+  'account.field.recoveryCode': 'código de respaldo',
+
+  'account.field.emailRegister': 'Email (opcional, para recuperar)',
+
+  'account.field.passwordMismatch': 'Las contraseñas no coinciden.',
+
+  'account.forgot': 'Olvidé mi contraseña o mi handle',
+
+  'account.codesHint':
+    'Cada uno sirve para entrar una vez, si perdés la contraseña. No se vuelven a mostrar.',
+
+  'account.field.currentPassword': 'contraseña actual',
+
+  'account.field.newPassword': 'contraseña nueva',
+
+  'account.field.email': 'email',
+
+  'account.emailReplace': 'Cargar uno nuevo reemplaza el anterior.',
+
+  'account.emailOnlyCodes':
+    'Sin email, los códigos de respaldo siguen siendo la única salida.',
+
+  'account.scan':
+    'Escaneá este código con tu app de autenticación y después poné el código que te muestre.',
+
+  'account.cantScan': '¿No podés escanear? Cargá esta clave a mano:',
+
+  'account.otpauth': 'Ver el enlace otpauth',
+
+  'account.generating': 'Generando tu clave…',
+
+  'account.field.yourPassword': 'tu contraseña',
+
+  'account.deleteBody':
+    'Se borran tu cuenta, tus sesiones, tus códigos de respaldo y todo lo que hayas publicado en el servidor. Lo que guardaste en este navegador no se toca.',
+
+  'account.deleteConfirm': 'Entiendo que no se puede deshacer',
+
+  'account.busy': 'Un momento…',
+
+  'account.download': 'Descargar',
+
+  'account.copy': 'Copiar',
+
+  'account.back': 'Volver',
+
+  'account.close': 'Cerrar',
+
+  'account.file.title': 'JobIt — códigos de respaldo',
+
+  'account.file.account': 'Cuenta: @{handle}',
+
+  'account.file.line1':
+    'Cada código sirve para entrar una sola vez si perdés la contraseña.',
+
+  'account.file.line2':
+    'No se vuelven a mostrar: guardá este archivo en un lugar seguro.',
+
+  'account.minChars': 'Mínimo {n} caracteres.',
+
+  'account.rule.length': 'Al menos {n} caracteres',
+
+  'account.rule.classes':
+    'Mayúsculas, minúsculas, números o símbolos (dos tipos)',
+
+  'account.panel.codesTitle': 'Guardá estos códigos',
+
+  'account.panel.codesHint':
+    'Son la única forma de volver a entrar si perdés la contraseña. Se muestran una sola vez: de acá en adelante solo queda su huella.',
+
+  'account.panel.register': 'Creá tu cuenta',
+
+  'account.panel.totp': 'Segundo paso',
+
+  'account.panel.recover': 'Recuperar la cuenta',
+
+  'account.panel.login': 'Entrá a tu cuenta',
+
+  'account.panel.code': 'Código',
+
+  'account.panel.codeHint': 'Los seis dígitos de tu app de autenticación.',
+
+  'account.panel.user': 'Usuario',
+
+  'account.panel.userHint':
+    'De 3 a 24 letras, números o guiones. Es lo que se ve junto a tu servicio.',
+
+  'account.panel.name': 'Nombre para mostrar',
+
+  'account.panel.recoveryCode': 'Código de respaldo',
+
+  'account.panel.recoveryHint':
+    'Uno de los que se muestran una sola vez, al crear la cuenta.',
+
+  'account.panel.email': 'Correo',
+
+  'account.panel.emailHint':
+    'Opcional, y solo para recuperar la cuenta. Sin correo, los códigos de respaldo son la única vuelta: si los perdés, la cuenta no se recupera.',
+
+  'account.panel.haveAccount': 'Ya tengo cuenta',
+
+  'account.panel.noAccount': 'No tengo cuenta',
+
+  'account.panel.backToLogin': 'Volver a entrar',
+
+  'account.panel.lostPassword': 'Perdí la contraseña',
+
+  'account.qr.aria': 'Código QR para la app de autenticación',
+
+  'account.qr.expand': 'Ampliar el código QR',
+
+  'account.qr.collapse': 'Código QR ampliado',
 } as const
 
 export type MessageKey = keyof typeof es

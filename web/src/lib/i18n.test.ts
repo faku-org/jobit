@@ -62,6 +62,7 @@ const ZONES = [
   'svc.',
   'help.',
   'page.',
+  'account.',
 ]
 
 const inZones = (key: MessageKey): boolean =>
@@ -164,6 +165,10 @@ const MIGRATED = [
   'components/service/SupportLink.tsx',
   'components/help/HelpPage.tsx',
   'components/page/PageHeader.tsx',
+  'components/account/AccountDialog.tsx',
+  'components/account/AccountSection.tsx',
+  'components/account/TotpQr.tsx',
+  'components/service/AccountPanel.tsx',
   'components/ui/Select.tsx',
   'components/ui/ShareMenu.tsx',
   'components/ui/Tabs.tsx',
