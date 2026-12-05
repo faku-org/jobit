@@ -442,6 +442,14 @@ export const pt: Partial<Messages> = {
   'changelog.agent.lead':
     'A mesma busca do JobIt dentro do Claude, Cursor ou VS Code: por MCP e sem conta.',
 
+  'changelog.v0390.title': 'Vincule seu celular com um QR',
+  'changelog.v0390.summary':
+    'Em Configurações → Dispositivos o computador mostra um QR e um código; o celular escaneia ou digita e os dois compartilham o que você salvou, suas candidaturas e seu perfil. Sem conta e sem e-mail, e também como passo opcional no começo.',
+  'changelog.v0390.note':
+    'O navegador deriva a chave do código e criptografa tudo antes de enviar: o servidor guarda um bloco que não consegue ler, o código vale uma vez e expira em 5 minutos. Conta como sincronização em Privacidade: com ZDR fica desligada e bloqueada.',
+  'changelog.v0390.check':
+    'Abra Dispositivos, mostre o código e veja o QR e a contagem regressiva; com ZDR ligado, que fique bloqueado.',
+
   'changelog.v0300.title': 'Seus dados, interruptor por interruptor',
   'changelog.v0300.summary':
     'Configurações → Privacidade mostra tudo o que é opcional e sai do seu navegador, com um interruptor por categoria e o que você perde ao desligar. E um modo ZDR que desliga e bloqueia tudo, oferecido também na chegada.',

@@ -446,6 +446,14 @@ export const en: Partial<Messages> = {
   'changelog.agent.lead':
     'The same JobIt search inside Claude, Cursor or VS Code: over MCP and without an account.',
 
+  'changelog.v0390.title': 'Link your phone with a QR code',
+  'changelog.v0390.summary':
+    'In Settings → Devices your computer shows a QR code and a short code; your phone scans or types it and both share what you saved, your applications and your profile. No account, no email, and also an optional step at the start.',
+  'changelog.v0390.note':
+    'The browser derives the key from the code and encrypts everything before sending: the server stores a blob it cannot read, the code works once and expires in 5 minutes. It counts as sync in Privacy: with ZDR it stays off and locked.',
+  'changelog.v0390.check':
+    'Open Devices, show the code and check that the QR and the countdown appear; with ZDR on, that it is locked.',
+
   'changelog.v0300.title': 'Your data, switch by switch',
   'changelog.v0300.summary':
     'Settings → Privacy now shows everything optional that leaves your browser, with one switch per category and what you lose by turning it off. Plus a ZDR mode that turns it all off and locks it, also offered on the way in.',

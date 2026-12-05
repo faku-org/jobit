@@ -447,6 +447,14 @@ export const es = {
   'changelog.agent.lead':
     'La misma búsqueda de JobIt, adentro de Claude, Cursor o VS Code: por MCP y sin cuenta.',
 
+  'changelog.v0390.title': 'Vinculá tu celular con un QR',
+  'changelog.v0390.summary':
+    'En Configuración → Dispositivos la PC muestra un QR y un código; el celular lo escanea o lo tipea y los dos comparten lo guardado, las postulaciones y el perfil. Sin cuenta y sin correo, y también como paso opcional al arrancar.',
+  'changelog.v0390.note':
+    'El navegador deriva la clave del código y cifra todo antes de enviar: el servidor guarda un bloque que no puede leer, el código sirve una sola vez y vence en 5 minutos. Cuenta como sincronización en Privacidad: con ZDR queda apagada y bloqueada.',
+  'changelog.v0390.check':
+    'Abrí Dispositivos, mostrá el código y mirá que el QR y el vencimiento aparezcan; con ZDR prendido, que quede bloqueado.',
+
   'changelog.v0300.title': 'Tus datos, interruptor por interruptor',
   'changelog.v0300.summary':
     'Configuración → Privacidad muestra todo lo opcional que sale de tu navegador, con un interruptor por categoría y lo que perdés al apagarlo. Y un modo ZDR que lo apaga y lo bloquea todo, que también se ofrece al arrancar.',
