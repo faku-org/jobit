@@ -33,7 +33,7 @@ describe('checkUrl: lo que se rechaza sin resolver nada', () => {
     'gopher://ana.dev/',
     'javascript:alert(1)',
     'data:text/html,hola',
-    'ws://ana.dev/',
+    'wss://ana.dev/',
     'blob:https://ana.dev/uuid',
   ])('esquema que no es http(s): %s', (raw) => {
     expect(blocked(raw)).toBe('scheme')
