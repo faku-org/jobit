@@ -1,6 +1,7 @@
 import type { AccountSync } from '../../hooks/useAccountSync.ts'
 import type { CustomFeed, FeedResult } from '../../lib/feed.ts'
 import type { Privacy } from '../../lib/privacy.ts'
+import type { SourceSettings } from '../../lib/sources/types.ts'
 import type { Profile } from '../../lib/profile.ts'
 import type { Resume, ResumeFound } from '../../lib/resume.ts'
 import type { SessionUser } from '../../lib/session.ts'
@@ -27,6 +28,9 @@ export interface ProfileProps {
   feeds: CustomFeed[]
   feedResults: FeedResult[]
   feedsLoading: boolean
+  apiSources: SourceSettings[]
+  apiResults: FeedResult[]
+  apiLoading: boolean
   profile: Profile
   /** Qué puede salir del navegador; la decide `lib/privacy.ts`. */
   privacy: Privacy
@@ -45,6 +49,7 @@ export interface ProfileProps {
   onChangePreferences: (preferences: Preferences) => void
   onChangeSources: (sources: string[]) => void
   onChangeFeeds: (feeds: CustomFeed[]) => void
+  onChangeApiSources: (sources: SourceSettings[]) => void
   onChangeProfile: (profile: Profile) => void
   onChangePrivacy: (privacy: Privacy) => void
   onChangeResume: (resume: Resume) => void
@@ -150,11 +155,15 @@ export function ProfileSection({
           title="Fuentes"
         >
           <SourcesPanel
+            apiLoading={props.apiLoading}
+            apiResults={props.apiResults}
+            apiSources={props.apiSources}
             feedResults={props.feedResults}
             feeds={props.feeds}
             feedsLoading={props.feedsLoading}
             meta={props.meta}
             sources={props.sources}
+            onChangeApiSources={props.onChangeApiSources}
             onChangeFeeds={props.onChangeFeeds}
             onChangeSources={props.onChangeSources}
           />
