@@ -37,6 +37,7 @@ export const es = {
   'settings.profile.account': 'Cuenta',
   'settings.profile.agents': 'Agentes',
   'settings.profile.privacy': 'Privacidad',
+  'settings.profile.devices': 'Dispositivos',
   'settings.privacyNote':
     'Nada de lo que escribís acá sale de tu navegador, salvo que prendas la sincronización de tu cuenta.',
 
@@ -53,13 +54,13 @@ export const es = {
     'Se manda en lote y con el día, nunca la hora.',
   'settings.privacy.stats.loses':
     'Si lo apagás, JobIt deja de saber qué puestos se buscan y cuáles no aparecen: no sale el resumen ni los eventos.',
-  'settings.privacy.sync.label': 'Sincronizar con tu cuenta',
+  'settings.privacy.sync.label': 'Sincronizar entre navegadores y dispositivos',
   'settings.privacy.sync.hint':
-    'Lleva guardadas, postulaciones, preferencias, fuentes y perfil de un navegador al otro. El servidor guarda un JSON opaco que no interpreta.',
+    'Lleva guardadas, postulaciones, preferencias, fuentes y perfil: por tu cuenta (el servidor guarda un JSON opaco) o entre dispositivos vinculados con un QR (el servidor solo guarda un bloque cifrado que no puede leer).',
   'settings.privacy.sync.sends':
-    'Mientras esté prendido, este navegador lee y escribe en tu cuenta.',
+    'Mientras esté prendido, este navegador lee y escribe en tu cuenta y en los dispositivos vinculados.',
   'settings.privacy.sync.loses':
-    'Si lo apagás, este navegador no lee ni escribe nada en tu cuenta. Lo que ya está guardado allá se borra desde Cuenta y sincronización.',
+    'Si lo apagás, este navegador no lee ni escribe nada, ni en tu cuenta ni en los dispositivos vinculados, y no se pueden vincular otros. Lo que ya está guardado allá se borra desde Cuenta y sincronización o desde Dispositivos.',
   'settings.privacy.feeds.label': 'Leer tus fuentes propias',
   'settings.privacy.feeds.hint':
     'Las fuentes que agregaste se piden desde el navegador directo a su servidor: ese servidor ve que alguien desde tu conexión las pidió.',
@@ -235,6 +236,11 @@ export const es = {
     'Ya hiciste el test de autoconocimiento. Sus resultados ya ordenan tus recomendaciones.',
   'onboarding.test.now': 'Hacerlo ahora',
   'onboarding.test.later': 'Más tarde',
+  'onboarding.devices.title': 'Traé tus datos de otro dispositivo',
+  'onboarding.devices.hint':
+    'Opcional. Si ya usás JobIt en otro equipo, vinculalos con un QR o un código. Sin cuenta y sin correo.',
+  'onboarding.devices.later':
+    'Podés saltearlo: queda en Configuración → Dispositivos para cuando quieras.',
   'onboarding.summary.title': 'Así va a quedar tu lista',
   'onboarding.summary.hint':
     'Revisá que sea lo que querías. Se cambia cuando quieras desde Preferencias.',
@@ -507,6 +513,53 @@ export const es = {
   'changelog.title': 'Novedades de JobIt',
   'changelog.lead': 'Lo que cambió en cada versión y dónde probarlo.',
   'changelog.new': 'Nuevo',
+  'deviceSync.hint':
+    'Llevá tus datos de la PC al celular con un QR o un código. Sin cuenta y sin correo.',
+  'deviceSync.blockedOff':
+    'La sincronización está apagada en Privacidad: este navegador no manda ni baja nada.',
+  'deviceSync.blockedZdr':
+    'El modo ZDR tiene la sincronización apagada y bloqueada. Apagalo en Privacidad para vincular dispositivos.',
+  'deviceSync.blocked':
+    'La privacidad de este navegador no deja sincronizar ahora.',
+  'deviceSync.linked.title': 'Este navegador está vinculado',
+  'deviceSync.linked.body':
+    'Lo que guardás, descartás y postulás viaja cifrado entre tus dispositivos. La clave vive solo en ellos: el servidor guarda un bloque que no puede leer.',
+  'deviceSync.linked.dormant':
+    'Vinculado, en pausa: la privacidad no deja mandar nada ahora. Al volver a permitirlo sigue solo.',
+  'deviceSync.show.title': 'Tengo mis datos en este equipo',
+  'deviceSync.show.hint':
+    'Mostrá un código y un QR; en el otro dispositivo escaneá el QR o tipeá el código.',
+  'deviceSync.show.action': 'Mostrar código y QR',
+  'deviceSync.show.another': 'Vincular otro dispositivo',
+  'deviceSync.code.label': 'Código',
+  'deviceSync.code.expires': 'Vence en {time}',
+  'deviceSync.code.qrLabel': 'Código QR para vincular otro dispositivo',
+  'deviceSync.code.warning':
+    'Sirve una sola vez y vence en 5 minutos. Mostralo con el otro dispositivo en la mano: quien lo vea puede usarlo.',
+  'deviceSync.code.cancel': 'Cancelar',
+  'deviceSync.enter.title': 'Quiero traer los datos de otro dispositivo',
+  'deviceSync.enter.hint':
+    'Escaneá el QR con la cámara del celular o tipeá el código de 8 caracteres.',
+  'deviceSync.enter.label': 'Código de vinculación',
+  'deviceSync.enter.action': 'Vincular',
+  'deviceSync.unlink.action': 'Desenlazar este navegador',
+  'deviceSync.unlink.hint':
+    'Borra la clave de este navegador y la copia cifrada del servidor. Tus datos acá no se tocan.',
+  'deviceSync.unlink.hintBlocked':
+    'Con la sincronización apagada se borra la clave de este navegador. La copia cifrada del servidor no se toca: sin la clave no se puede leer y vence sola a los 90 días sin uso.',
+  'deviceSync.notice.joined':
+    'Listo: este navegador quedó vinculado y está trayendo tus datos.',
+  'deviceSync.notice.claimed':
+    'Listo: otro dispositivo se vinculó y ya comparten datos.',
+  'deviceSync.notice.expired': 'El código venció. Generá otro para vincular.',
+  'deviceSync.error.format':
+    'El código tiene 8 letras y números, por ejemplo ABCD-EFGH.',
+  'deviceSync.error.claim':
+    'El código no existe, venció o ya se usó. Revisalo o generá otro.',
+  'deviceSync.error.network': 'No se pudo conectar. Probá de nuevo.',
+  'deviceSync.error.unreadable':
+    'Lo que hay en el servidor no se pudo descifrar con la clave de este navegador. No se aplicó nada.',
+
   'changelog.unseen': 'Hay novedades',
   'changelog.where': 'Dónde probarlo',
   'changelog.try': 'Probar',
