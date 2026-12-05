@@ -1,5 +1,7 @@
 import { type CSSProperties, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
+import { type MessageKey } from '../../lib/i18n.ts'
+import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { usePillHeight } from '../../hooks/usePillHeight.ts'
 import {
   attachmentList,
@@ -29,12 +31,12 @@ interface ApplyMessageProps {
 
 type Panel = 'edit' | 'preview'
 
-const PANELS = [
-  ['edit', 'Editar'],
-  ['preview', 'Vista previa'],
-] as const
+const PANELS: [Panel, MessageKey][] = [
+  ['edit', 'message.panel.edit'],
+  ['preview', 'message.panel.preview'],
+]
 
-const COPIED = 'Mensaje copiado.'
+const COPIED: MessageKey = 'message.copied'
 
 /** Deja `kind` afuera de lo que se está escribiendo sin guardar. */
 const without = (
@@ -57,6 +59,9 @@ export function ApplyMessage({
   onChangeResume,
   onSend,
 }: ApplyMessageProps) {
+  const locale = useLocale()
+  const t = useT()
+  const copied = t(COPIED)
   const nameRef = useRef<HTMLInputElement>(null)
   const [pillRef, pillHeight] = usePillHeight()
   const [kind, setKind] = useState<MessageKind>('formal')
@@ -85,7 +90,7 @@ export function ApplyMessage({
     else next[kind] = template
     onChangeResume({ ...resume, messages: next })
     setEdits((current) => without(current, kind))
-    setNote('Guardada en este dispositivo.')
+    setNote(t('message.savedHere'))
   }
 
   const restore = () => {
@@ -98,9 +103,9 @@ export function ApplyMessage({
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(message)
-      setNote(COPIED)
+      setNote(copied)
     } catch {
-      setNote('No pude copiarlo: seleccioná el texto y copialo a mano.')
+      setNote(t('message.copyFailed'))
     }
   }
 
@@ -118,7 +123,7 @@ export function ApplyMessage({
       style={{ '--apply-pill': `${pillHeight}px` } as CSSProperties}
     >
       <div
-        aria-label="Qué ver"
+        aria-label={t('message.panels')}
         className="flex gap-1.5 border-b border-sky/40 px-4 py-2 lg:hidden"
         role="group"
       >
@@ -134,14 +139,14 @@ export function ApplyMessage({
             type="button"
             onClick={() => setPanel(value)}
           >
-            {label}
+            {t(label)}
           </button>
         ))}
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain lg:grid lg:grid-cols-2 lg:overflow-hidden">
         <section
-          aria-label="Armar el mensaje"
+          aria-label={t('message.section.edit')}
           className={`${panel === 'edit' ? 'block' : 'hidden'} space-y-4 px-4 pt-4 pb-[calc(var(--apply-pill,5rem)+1.5rem+env(safe-area-inset-bottom))] lg:block lg:overflow-y-auto lg:overscroll-contain lg:px-5 lg:pt-5`}
         >
           <ComposeForm
@@ -168,7 +173,7 @@ export function ApplyMessage({
         </section>
 
         <section
-          aria-label="Vista previa del mensaje"
+          aria-label={t('message.section.preview')}
           className={`${panel === 'preview' ? 'block' : 'hidden'} bg-mist/50 px-4 pt-4 pb-[calc(var(--apply-pill,5rem)+1.5rem+env(safe-area-inset-bottom))] lg:block lg:overflow-y-auto lg:overscroll-contain lg:border-l lg:border-sky/40 lg:px-5 lg:pt-5`}
         >
           <MessagePreview
@@ -177,19 +182,19 @@ export function ApplyMessage({
             subject={mailSubject(job, resume.name)}
             to={email}
           >
-            {sendHint(email, mailto)}
+            {sendHint(email, mailto, locale)}
           </MessagePreview>
         </section>
       </div>
 
       <SendBar
-        copied={note === COPIED}
+        copied={note === copied}
         email={email}
         job={job}
         mailto={mailto}
         pillRef={pillRef}
         ready={ready}
-        status={sendStatus(note, ready, email, mailto)}
+        status={sendStatus(note, ready, email, mailto, locale)}
         onAskName={askForName}
         onCopy={() => void copy()}
         onSend={onSend}

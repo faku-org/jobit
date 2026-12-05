@@ -1,3 +1,4 @@
+import { type Locale, type MessageKey, translate } from './i18n.ts'
 import {
   LANGUAGE_LEVEL_LABEL,
   type MessageKind,
@@ -5,10 +6,11 @@ import {
 } from './resume.ts'
 import type { Job } from './types.ts'
 
-export const MESSAGE_LABEL: Record<MessageKind, string> = {
-  formal: 'Formal',
-  short: 'Corta',
-  first: 'Primer empleo',
+/** El nombre de cada variante; el texto de la plantilla es el que se manda. */
+export const MESSAGE_KEY: Record<MessageKind, MessageKey> = {
+  formal: 'message.kind.formal',
+  short: 'message.kind.short',
+  first: 'message.kind.first',
 }
 
 /** Las plantillas de fábrica. Lo que la persona guarda las reemplaza, y puede
@@ -164,21 +166,22 @@ export function sendStatus(
   ready: boolean,
   email: string | null,
   mailto: string | null,
+  locale: Locale = 'es',
 ): string | null {
   if (note) return note
   if (!ready) return null
-  if (email === null)
-    return 'Sin mail en el aviso: se copia y se abre el aviso.'
-  if (mailto === null)
-    return 'Es largo para el correo: copialo y pegalo en un mail.'
-  return `Va a ${email}.`
+  if (email === null) return translate(locale, 'message.status.noEmail')
+  if (mailto === null) return translate(locale, 'message.status.long')
+  return translate(locale, 'message.status.to', { email })
 }
 
 /** La aclaración bajo la vista previa: cómo sale y qué queda de tu lado. */
-export function sendHint(email: string | null, mailto: string | null): string {
-  if (email === null)
-    return 'Este aviso no trae un mail: se copia el mensaje y se abre el aviso, donde lo pegás.'
-  if (mailto === null)
-    return `Es demasiado largo para abrirlo en el correo. Copialo y pegalo en un mail a ${email}.`
-  return 'Los adjuntos los sumás vos en tu correo: un enlace de mail no puede llevarlos.'
+export function sendHint(
+  email: string | null,
+  mailto: string | null,
+  locale: Locale = 'es',
+): string {
+  if (email === null) return translate(locale, 'message.hint.noEmail')
+  if (mailto === null) return translate(locale, 'message.hint.long', { email })
+  return translate(locale, 'message.hint.attachments')
 }

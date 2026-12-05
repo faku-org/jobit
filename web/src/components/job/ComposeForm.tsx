@@ -1,6 +1,7 @@
 import { RotateCcw, Save } from 'lucide-react'
 import { type Ref, useId } from 'react'
-import { DEFAULT_TEMPLATES, MESSAGE_LABEL } from '../../lib/message.ts'
+import { useT } from '../../hooks/useLocale.ts'
+import { DEFAULT_TEMPLATES, MESSAGE_KEY } from '../../lib/message.ts'
 import {
   MAX_MESSAGE_CHARS,
   MESSAGE_KINDS,
@@ -53,11 +54,12 @@ export function ComposeForm({
   onNameTouched,
 }: ComposeFormProps) {
   const id = useId()
+  const t = useT()
 
   return (
     <>
       <div
-        aria-label="Variante"
+        aria-label={t('message.variant')}
         className="flex flex-wrap gap-1.5"
         role="group"
       >
@@ -73,7 +75,7 @@ export function ComposeForm({
             type="button"
             onClick={() => onKind(option)}
           >
-            {MESSAGE_LABEL[option]}
+            {t(MESSAGE_KEY[option])}
             {resume.messages[option] !== undefined ? ' *' : ''}
           </button>
         ))}
@@ -85,7 +87,7 @@ export function ComposeForm({
             className="block text-xs font-medium text-soft"
             htmlFor={`${id}-name`}
           >
-            Tu nombre
+            {t('message.name')}
           </label>
           <input
             ref={nameRef}
@@ -95,7 +97,7 @@ export function ComposeForm({
             className={`${fieldClass} ${missingName ? 'border-red-600 dark:border-red-400' : ''}`}
             id={`${id}-name`}
             maxLength={80}
-            placeholder="Como querés firmar"
+            placeholder={t('message.namePlaceholder')}
             type="text"
             value={resume.name}
             onBlur={onNameTouched}
@@ -108,7 +110,7 @@ export function ComposeForm({
               className="text-xs text-red-600 dark:text-red-400"
               id={`${id}-name-error`}
             >
-              Poné tu nombre: es con el que firmás.
+              {t('message.nameMissing')}
             </p>
           ) : null}
         </div>
@@ -118,23 +120,21 @@ export function ComposeForm({
             className="block text-xs font-medium text-soft"
             htmlFor={`${id}-attachments`}
           >
-            Qué adjuntás
+            {t('message.attachments')}
           </label>
           <input
             autoComplete="off"
             className={fieldClass}
             id={`${id}-attachments`}
             maxLength={120}
-            placeholder="mi CV"
+            placeholder={t('message.attachmentsPlaceholder')}
             type="text"
             value={resume.attachments}
             onChange={(event) =>
               onChangeResume({ ...resume, attachments: event.target.value })
             }
           />
-          <p className="text-xs text-muted">
-            Separalos con coma: aparecen como adjuntos a la derecha.
-          </p>
+          <p className="text-xs text-muted">{t('message.attachmentsHint')}</p>
         </div>
       </div>
 
@@ -143,7 +143,7 @@ export function ComposeForm({
           className="block text-xs font-medium text-soft"
           htmlFor={`${id}-template`}
         >
-          Plantilla
+          {t('message.template')}
         </label>
         <textarea
           className={`${fieldClass} min-h-40 resize-y leading-relaxed lg:min-h-56`}
@@ -153,10 +153,7 @@ export function ComposeForm({
           value={template}
           onChange={(event) => onTemplate(event.target.value)}
         />
-        <p className="text-xs text-muted">
-          Se completa sola: podés usar {'{nombre}'} {'{puesto}'} {'{empresa}'}{' '}
-          {'{adjuntos}'} {'{idiomas}'} {'{links}'}.
-        </p>
+        <p className="text-xs text-muted">{t('message.templateHint')}</p>
       </div>
 
       <div className="flex flex-wrap items-center gap-1">
@@ -167,7 +164,7 @@ export function ComposeForm({
           onClick={onKeep}
         >
           <Save aria-hidden className="size-3.5" />
-          Guardar como mi versión
+          {t('message.keep')}
         </button>
         <button
           className={smallClass}
@@ -176,7 +173,7 @@ export function ComposeForm({
           onClick={onRestore}
         >
           <RotateCcw aria-hidden className="size-3.5" />
-          Volver al original
+          {t('message.restore')}
         </button>
       </div>
     </>

@@ -1,5 +1,7 @@
+import { EDUCATION_KEY } from './education.ts'
+import { type Locale, translate } from './i18n.ts'
 import { findProfileMatches } from './perks.ts'
-import { EDUCATION_LABEL, type Profile, meetsEducation } from './profile.ts'
+import { type Profile, meetsEducation } from './profile.ts'
 import type { Job } from './types.ts'
 
 /**
@@ -29,7 +31,11 @@ export interface Fit {
   unknownProfile: boolean
 }
 
-function educationCheck(job: Job, profile: Profile): Check | null {
+function educationCheck(
+  job: Job,
+  profile: Profile,
+  locale: Locale,
+): Check | null {
   if (!job.education_level) return null
   const meets = meetsEducation(job, profile)
 
@@ -38,26 +44,32 @@ function educationCheck(job: Job, profile: Profile): Check | null {
     asks: job.education_level,
     yours:
       profile.education === ''
-        ? 'No cargaste tu nivel educativo'
-        : EDUCATION_LABEL[profile.education],
+        ? translate(locale, 'fit.asks.noEducation')
+        : translate(locale, EDUCATION_KEY[profile.education]),
     status: meets === null ? 'unknown' : meets ? 'ok' : 'short',
   }
 }
 
-const years = (count: number): string =>
-  count === 1 ? '1 año' : `${count} años`
+const years = (count: number, locale: Locale): string =>
+  count === 1
+    ? translate(locale, 'dates.years.one')
+    : translate(locale, 'dates.years.other', { n: count })
 
-const yoursExperience = (count: number | null): string => {
-  if (count === null) return 'No cargaste tus años de experiencia'
-  if (count === 0) return 'No tenés experiencia'
-  return `Tenés ${years(count)}`
+const yoursExperience = (count: number | null, locale: Locale): string => {
+  if (count === null) return translate(locale, 'fit.years.none')
+  if (count === 0) return translate(locale, 'fit.years.zero')
+  return translate(locale, 'fit.years.some', { years: years(count, locale) })
 }
 
-function experienceCheck(job: Job, profile: Profile): Check | null {
+function experienceCheck(
+  job: Job,
+  profile: Profile,
+  locale: Locale,
+): Check | null {
   if (job.no_experience) {
     return {
       id: 'experience',
-      asks: 'No pide experiencia previa',
+      asks: translate(locale, 'fit.asks.noExperience'),
       yours: '',
       status: 'ok',
     }
@@ -67,8 +79,10 @@ function experienceCheck(job: Job, profile: Profile): Check | null {
 
   return {
     id: 'experience',
-    asks: `${years(job.experience_years_min)} de experiencia`,
-    yours: yoursExperience(profile.experienceYears),
+    asks: translate(locale, 'fit.asks.experience', {
+      years: years(job.experience_years_min, locale),
+    }),
+    yours: yoursExperience(profile.experienceYears, locale),
     status:
       profile.experienceYears === null
         ? 'unknown'
@@ -82,10 +96,14 @@ function experienceCheck(job: Job, profile: Profile): Check | null {
 const requirementText = (job: Job): string =>
   [job.requirements ?? '', job.description].join('\n')
 
-export function assessFit(job: Job, profile: Profile): Fit {
+export function assessFit(
+  job: Job,
+  profile: Profile,
+  locale: Locale = 'es',
+): Fit {
   const checks = [
-    educationCheck(job, profile),
-    experienceCheck(job, profile),
+    educationCheck(job, profile, locale),
+    experienceCheck(job, profile, locale),
   ].filter((check): check is Check => check !== null)
 
   const matched = findProfileMatches(requirementText(job), profile)
@@ -104,15 +122,16 @@ export function assessFit(job: Job, profile: Profile): Fit {
 }
 
 /** The one line at the top of the sheet, before anything is read in detail. */
-export function fitHeadline(fit: Fit): string {
-  if (fit.status === 'short') return 'Te falta algo de lo que pide'
+export function fitHeadline(fit: Fit, locale: Locale = 'es'): string {
+  if (fit.status === 'short') return translate(locale, 'fit.headline.short')
   if (fit.status === 'ok') {
     return fit.matched.length > 0
-      ? 'Cumplís lo que se puede verificar, y pide cosas que tenés'
-      : 'Cumplís lo que se puede verificar'
+      ? translate(locale, 'fit.headline.okMatched')
+      : translate(locale, 'fit.headline.ok')
   }
-  if (fit.matched.length > 0) return 'Pide cosas que tenés en tu perfil'
-  return 'No hay datos para saber si cumplís'
+  if (fit.matched.length > 0)
+    return translate(locale, 'fit.headline.unknownMatched')
+  return translate(locale, 'fit.headline.unknown')
 }
 
 /** Whether the sheet has anything worth saying about the fit at all. */
@@ -120,11 +139,16 @@ export const hasFit = (fit: Fit): boolean =>
   fit.checks.length > 0 || fit.matched.length > 0
 
 /** The education gap in plain words, for the one case people ask about most. */
-export function educationGap(job: Job, profile: Profile): string | null {
+export function educationGap(
+  job: Job,
+  profile: Profile,
+  locale: Locale = 'es',
+): string | null {
   if (!job.education_level || profile.education === '') return null
   const meets = meetsEducation(job, profile)
   if (meets !== false) return null
-  return `Pide ${job.education_level.toLowerCase()} y cargaste ${EDUCATION_LABEL[
-    profile.education
-  ].toLowerCase()}. Igual podés postularte: muchos avisos lo ponen como deseable.`
+  return translate(locale, 'fit.gap', {
+    asks: job.education_level.toLowerCase(),
+    yours: translate(locale, EDUCATION_KEY[profile.education]).toLowerCase(),
+  })
 }

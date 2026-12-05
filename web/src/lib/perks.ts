@@ -6,6 +6,7 @@ import {
   foldWithIndex,
 } from './catalog.ts'
 import type { Mark } from './description.ts'
+import { type Locale, type MessageKey, translate } from './i18n.ts'
 import type { Profile } from './profile.ts'
 
 /**
@@ -15,97 +16,98 @@ import type { Profile } from './profile.ts'
  */
 export interface Perk {
   id: string
-  label: string
+  /** Cómo se llama el beneficio en el diccionario: el aviso no cambia. */
+  key: MessageKey
   pattern: RegExp
 }
 
 export const PERKS: Perk[] = [
   {
     id: 'efectivo',
-    label: 'Contrato efectivo',
+    key: 'perk.efectivo',
     pattern:
       /(?:contrato|pase|ingreso|incorporaci[oó]n)\s+(?:a\s+)?(?:efectiv[oa]|planilla|plantilla)|relaci[oó]n de dependencia|efectividad/g,
   },
   {
     id: 'capacitacion',
-    label: 'Capacitación paga',
+    key: 'perk.capacitacion',
     pattern:
       /capacitaci[oó]n(?:\s+(?:paga|constante|continua|a cargo|interna|inicial))?|se brinda formaci[oó]n|formaci[oó]n a cargo/g,
   },
   {
     id: 'crecimiento',
-    label: 'Posibilidad de crecer',
+    key: 'perk.crecimiento',
     pattern:
       /(?:posibilidad(?:es)? de\s+)?(?:crecimiento|desarrollo)\s+(?:profesional|laboral|interno)|plan de carrera|promoci[oó]n interna|l[ií]nea de carrera/g,
   },
   {
     id: 'salud',
-    label: 'Cobertura de salud',
+    key: 'perk.salud',
     pattern:
       /mutualista|cobertura m[eé]dica|seguro de salud|emergencia m[oó]vil|obra social/g,
   },
   {
     id: 'comisiones',
-    label: 'Comisiones o incentivos',
+    key: 'perk.comisiones',
     pattern:
       /comisiones|incentivos|bonos? por (?:objetivos|productividad|cumplimiento)|premios? por/g,
   },
   {
     id: 'flexible',
-    label: 'Horario flexible',
+    key: 'perk.flexible',
     pattern:
       /horario\s+flexible|flexibilidad horaria|horarios? a convenir|part[- ]time/g,
   },
   {
     id: 'remoto',
-    label: 'Trabajo remoto o híbrido',
+    key: 'perk.remoto',
     pattern:
       /home ?office|teletrabajo|trabajo remoto|modalidad h[ií]brida|100% remoto/g,
   },
   {
     id: 'viaticos',
-    label: 'Viáticos o transporte',
+    key: 'perk.viaticos',
     pattern:
       /vi[aá]ticos|transporte (?:incluido|de la empresa|propio de la empresa)|traslado (?:incluido|a cargo)/g,
   },
   {
     id: 'comida',
-    label: 'Comida o comedor',
+    key: 'perk.comida',
     pattern:
       /comedor|almuerzo (?:incluido|a cargo)|vianda|desayuno incluido|t[ií]cket alimentaci[oó]n/g,
   },
   {
     id: 'beneficios',
-    label: 'Beneficios adicionales',
+    key: 'perk.beneficios',
     pattern:
       /beneficios? (?:corporativ|adicional|de la empresa|para colaborador)|descuentos? para (?:emplead|colaborador)|club de beneficios/g,
   },
   {
     id: 'estudio',
-    label: 'Apoyo al estudio',
+    key: 'perk.estudio',
     pattern:
       /licencia por estudio|d[ií]as de estudio|apoyo (?:al|para el) estudio|beca de estudio/g,
   },
   {
     id: 'sin-experiencia',
-    label: 'No pide experiencia',
+    key: 'perk.sin-experiencia',
     pattern:
       /(?:sin|no requiere|no se requiere|no es necesaria)\s+experiencia(?:\s+previa)?|primer empleo|primera experiencia laboral/g,
   },
   {
     id: 'capacita-sin-experiencia',
-    label: 'Te enseñan el puesto',
+    key: 'perk.capacita-sin-experiencia',
     pattern:
       /te ense[ñn]amos|no import[ae] la experiencia|nosotros te capacitamos|se capacita/g,
   },
   {
     id: 'buen-clima',
-    label: 'Buen ambiente de trabajo',
+    key: 'perk.buen-clima',
     pattern: /buen (?:clima|ambiente) (?:laboral|de trabajo)|excelente clima/g,
   },
   {
     id: 'estabilidad',
-    label: 'Puesto estable',
+    key: 'perk.estabilidad',
     pattern: /puesto estable|estabilidad laboral|trabajo estable|largo plazo/g,
   },
 ]
@@ -157,7 +159,11 @@ function withoutOverlaps(marks: Mark[]): Mark[] {
  * The search runs on the folded text and the hits are mapped back, so the
  * offsets returned index the string the person is actually reading.
  */
-export function findMarks(text: string, profile: Profile): Mark[] {
+export function findMarks(
+  text: string,
+  profile: Profile,
+  locale: Locale = 'es',
+): Mark[] {
   const { text: haystack, map } = foldWithIndex(text)
   const marks: Mark[] = []
 
@@ -169,7 +175,11 @@ export function findMarks(text: string, profile: Profile): Mark[] {
 
   for (const perk of PERKS) {
     for (const at of scan(perk.pattern, haystack)) {
-      marks.push({ ...locate(at), note: perk.label, tone: 'perk' })
+      marks.push({
+        ...locate(at),
+        note: translate(locale, perk.key),
+        tone: 'perk',
+      })
     }
   }
 
@@ -179,7 +189,7 @@ export function findMarks(text: string, profile: Profile): Mark[] {
     for (const at of scan(catalogPattern(entry), haystack)) {
       marks.push({
         ...locate(at),
-        note: `Lo tenés: ${entry.label}`,
+        note: translate(locale, 'perk.have', { label: entry.label }),
         tone: 'match',
       })
     }

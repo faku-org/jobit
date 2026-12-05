@@ -1,6 +1,7 @@
 import { ArrowLeft, X } from 'lucide-react'
 import { m } from 'motion/react'
 import { Suspense, lazy } from 'react'
+import { useT } from '../../hooks/useLocale.ts'
 import { islandTransition } from '../../lib/motion.ts'
 import type { Resume } from '../../lib/resume.ts'
 import { iconButtonClass } from '../../lib/styles.ts'
@@ -42,6 +43,8 @@ export function JobComposePage({
   onClose,
   onSend,
 }: JobComposePageProps) {
+  const t = useT()
+
   return (
     <m.div
       animate={{
@@ -62,8 +65,8 @@ export function JobComposePage({
           onClick={onBack}
         >
           <ArrowLeft aria-hidden className="size-4" />
-          <span className="hidden sm:inline">Volver a la ficha</span>
-          <span className="sm:hidden">Volver</span>
+          <span className="hidden sm:inline">{t('message.back')}</span>
+          <span className="sm:hidden">{t('message.backShort')}</span>
         </button>
         <div className="min-w-0 flex-1">
           <h2
@@ -71,7 +74,7 @@ export function JobComposePage({
             id="apply-title"
             tabIndex={-1}
           >
-            Armar mensaje
+            {t('card.compose')}
           </h2>
           <p className="mt-0.5 truncate text-sm text-soft">
             {job.title}
@@ -79,7 +82,7 @@ export function JobComposePage({
           </p>
         </div>
         <m.button
-          aria-label="Cerrar"
+          aria-label={t('message.close')}
           className={iconButtonClass}
           type="button"
           whileTap={{ scale: 0.9 }}

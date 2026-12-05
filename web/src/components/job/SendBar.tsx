@@ -1,5 +1,6 @@
 import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react'
 import type { Ref } from 'react'
+import { useT } from '../../hooks/useLocale.ts'
 import type { Job } from '../../lib/types.ts'
 
 /* `float-pill-action`: el radio de los botones sigue al de la pastilla con
@@ -37,15 +38,16 @@ function SendAction({
   onCopy,
   onSend,
 }: Omit<SendBarProps, 'status' | 'copied' | 'pillRef'>) {
+  const t = useT()
   const byMail = email !== null && mailto !== null
   const content = byMail ? (
     <>
       <Mail aria-hidden className="size-4" />
-      Abrir en mi correo
+      {t('message.send.mail')}
     </>
   ) : (
     <>
-      Copiar y abrir el aviso
+      {t('message.send.copy')}
       <ArrowUpRight aria-hidden className="size-4" />
     </>
   )
@@ -96,6 +98,8 @@ export function SendBar({
   onSend,
   pillRef,
 }: SendBarProps) {
+  const t = useT()
+
   /* Pastilla con radio concéntrico a la esquina del iPhone (float-pill) y
      márgenes laterales que respetan el safe area en landscape. */
   return (
@@ -113,7 +117,7 @@ export function SendBar({
             type="button"
             onClick={onAskName}
           >
-            Falta tu nombre para poder mandarlo.
+            {t('message.send.missingName')}
           </button>
         )}
       </p>
@@ -139,8 +143,8 @@ export function SendBar({
           ) : (
             <Copy aria-hidden className="size-4" />
           )}
-          Copiar
-          <span className="sr-only"> mensaje</span>
+          {t('message.send.copyButton')}
+          <span className="sr-only">{t('message.send.copySr')}</span>
         </button>
       </div>
     </div>
