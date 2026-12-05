@@ -2,6 +2,10 @@ import { cors } from '@elysiajs/cors'
 import { Elysia, t } from 'elysia'
 import { account } from './account.ts'
 import { admin } from './admin.ts'
+import { aiAdmin } from './ai/admin-routes.ts'
+import { aiFaq } from './ai/faq-routes.ts'
+import { aiCompany } from './ai/routes.ts'
+import { aiVideo } from './ai/video-routes.ts'
 import { adminEnabled } from './auth.ts'
 import { catalog } from './catalog.ts'
 import { ingest, ingestEnabled } from './ingest.ts'
@@ -375,9 +379,12 @@ export const app = new Elysia()
   .use(catalog)
   .use(support)
   .use(fuentes)
-  .use(fuentes)
   .use(empresas)
   .use(ingest)
+  .use(aiCompany)
+  .use(aiAdmin)
+  .use(aiFaq)
+  .use(aiVideo)
   .get(
     '/api/jobs',
     async ({ query, request, status }) => {
