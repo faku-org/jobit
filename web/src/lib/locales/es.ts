@@ -394,6 +394,14 @@ export const es = {
   'changelog.agent.lead':
     'La misma búsqueda de JobIt, adentro de Claude, Cursor o VS Code: por MCP y sin cuenta.',
 
+  'changelog.v0410.title': 'Términos y privacidad al día',
+  'changelog.v0410.summary':
+    'Los términos y la política de privacidad ahora dicen lo que la app hace de verdad: qué queda en tu navegador, qué sale y con qué interruptor, el modo ZDR, la sincronización por cuenta y por QR, las cuentas de empresa, las cookies y los terceros.',
+  'changelog.v0410.note':
+    'Cada afirmación se revisó contra el código y quedó anotada en docs/legal.md. Se corrigió lo que ya no era cierto, como que nada se guarda en un servidor. Las dos páginas siguen solo en español.',
+  'changelog.v0410.check':
+    'Abrí Privacidad y entrá a la política de privacidad y a los términos: mirá la fecha de arriba y el punto 5.',
+
   'changelog.v0300.title': 'Tus datos, interruptor por interruptor',
   'changelog.v0300.summary':
     'Configuración → Privacidad muestra todo lo opcional que sale de tu navegador, con un interruptor por categoría y lo que perdés al apagarlo. Y un modo ZDR que lo apaga y lo bloquea todo, que también se ofrece al arrancar.',

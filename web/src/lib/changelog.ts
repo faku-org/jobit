@@ -39,6 +39,19 @@ export interface ChangelogEntry {
 /** De la más nueva a la más vieja: la primera es la que está en la calle. */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '0.41.0',
+    date: '2026-12-04',
+    title: 'changelog.v0410.title',
+    summary: 'changelog.v0410.summary',
+    notes: ['changelog.v0410.note'],
+    issues: [132],
+    where: {
+      view: 'settings',
+      section: 'privacidad',
+      check: 'changelog.v0410.check',
+    },
+  },
+  {
     version: '0.30.0',
     date: '2026-12-04',
     title: 'changelog.v0300.title',

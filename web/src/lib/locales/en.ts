@@ -392,6 +392,14 @@ export const en: Partial<Messages> = {
   'changelog.agent.lead':
     'The same JobIt search inside Claude, Cursor or VS Code: over MCP and without an account.',
 
+  'changelog.v0410.title': 'Terms and privacy, up to date',
+  'changelog.v0410.summary':
+    'The terms and the privacy policy now say what the app really does: what stays in your browser, what leaves and behind which switch, ZDR mode, account and QR sync, company accounts, cookies and third parties.',
+  'changelog.v0410.note':
+    'Every claim was checked against the code and listed in docs/legal.md. What was no longer true was corrected, such as nothing ever being stored on a server. Both pages are still Spanish only.',
+  'changelog.v0410.check':
+    'Open Privacy and follow the links to the privacy policy and the terms: look at the date at the top and at section 5.',
+
   'changelog.v0300.title': 'Your data, switch by switch',
   'changelog.v0300.summary':
     'Settings → Privacy now shows everything optional that leaves your browser, with one switch per category and what you lose by turning it off. Plus a ZDR mode that turns it all off and locks it, also offered on the way in.',

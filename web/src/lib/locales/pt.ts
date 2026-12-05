@@ -389,6 +389,14 @@ export const pt: Partial<Messages> = {
   'changelog.agent.lead':
     'A mesma busca do JobIt dentro do Claude, Cursor ou VS Code: por MCP e sem conta.',
 
+  'changelog.v0410.title': 'Termos e privacidade em dia',
+  'changelog.v0410.summary':
+    'Os termos e a política de privacidade agora dizem o que o app realmente faz: o que fica no seu navegador, o que sai e com qual interruptor, o modo ZDR, a sincronização por conta e por QR, as contas de empresa, os cookies e os terceiros.',
+  'changelog.v0410.note':
+    'Cada afirmação foi conferida com o código e anotada em docs/legal.md. Foi corrigido o que já não era verdade, como nada ser guardado em um servidor. As duas páginas continuam só em espanhol.',
+  'changelog.v0410.check':
+    'Abra Privacidade e entre na política de privacidade e nos termos: veja a data no topo e o ponto 5.',
+
   'changelog.v0300.title': 'Seus dados, interruptor por interruptor',
   'changelog.v0300.summary':
     'Configurações → Privacidade mostra tudo o que é opcional e sai do seu navegador, com um interruptor por categoria e o que você perde ao desligar. E um modo ZDR que desliga e bloqueia tudo, oferecido também na chegada.',
