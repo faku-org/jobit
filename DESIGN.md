@@ -200,8 +200,19 @@ pagan (sponsored) se rotulan en el código, no en el texto.
 
 `/design`, `/press`, `/investors` y `/contacto` son obligatorias en todo producto
 de la casa (`~/.claude/standards/DESIGN.md`, "Public brand pages") y JobIt es la
-implementación de referencia: `api/src/pages.ts`, HTML del servidor sin
-JavaScript para leerse. `/publicar` usa el mismo layout sin la barra.
+implementación de referencia: HTML del servidor sin JavaScript para leerse.
+`/publicar` usa el mismo layout sin la barra.
+
+Una página, un archivo, en `api/src/pages/`: `design.ts`, `press.ts`,
+`investors.ts`, `contact.ts`, `publish.ts` (y `job.ts`, `service.ts`,
+`listing.ts`, `interview.ts`, `sitemap.ts` para las de ofertas). Lo compartido
+vive aparte: `layout.ts`, `footer.ts` (el pie, un componente para todas),
+`nav.ts`, `components.ts`, `icons.ts`, `tokens.ts`, `contrast.ts`. `api/src/pages.ts`
+es solo un barril. Los estilos no van en cadenas: están en `pages/css/`
+(`base`, `footer`, `brand`, `job`), se arman con los tokens en
+`pages/stylesheet.ts` y se sirven en `/pages.css?v=<huella>` con caché larga
+(nginx lo manda a la API). oxfmt formatea `.ts` y `.css`, no el CSS dentro de
+una plantilla.
 
 - Isla de cabecera en `panel` con eyebrow, h1, bajada y hasta dos acciones;
   barra de pastillas entre las cuatro con `aria-current="page"`; contenido en

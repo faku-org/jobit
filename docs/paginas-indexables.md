@@ -2,7 +2,8 @@
 
 La app es una sola URL con query params. Lo que un buscador o un scraper de
 enlaces tiene que poder leer sin ejecutar JavaScript lo sirve la API como
-documentos HTML sueltos (`api/src/pages.ts`, rutas en `api/src/site.ts`) y nginx
+documentos HTML sueltos (un archivo por página en `api/src/pages/`, rutas en
+`api/src/site.ts`) y nginx
 los pone delante de la app (`deploy/nginx.conf`, y `web/vite.config.ts` en
 desarrollo).
 
@@ -59,14 +60,14 @@ El tema lo pinta un script inline antes del primer render, con la misma lógica 
 preferencia guardada manda `prefers-color-scheme`. No hay CSP en Nginx que lo
 bloquee.
 
-El correo vive en `CONTACT_EMAIL` (`api/src/pages.ts` y
+El correo vive en `CONTACT_EMAIL` (`api/src/pages/components.ts` y
 `web/src/lib/contact.ts`): si cambia, cambia en los dos lados. Estas páginas no
 prometen nada que el producto no haga: lo que todavía no existe se nombra como
 parte del plan, no como una función.
 
 ## La ficha `/empleo/<id>`
 
-Es HTML sin JS (`jobPageHtml` en `api/src/pages.ts`) con el mismo orden que el
+Es HTML sin JS (`jobPageHtml` en `api/src/pages/job.ts`) con el mismo orden que el
 modal de la app: cabecera (título, empresa, lugar, fecha), chips (`JobChips`),
 sueldo y cierre destacados, **Descripción** con sus viñetas y títulos
 (`parseBlocks`, versión corta de `web/src/lib/description.ts`), una sección

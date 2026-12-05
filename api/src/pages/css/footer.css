@@ -1,0 +1,87 @@
+.site-footer {
+  border-top: 1px solid var(--edge);
+  background: var(--surface);
+  margin-top: 2rem;
+}
+.foot-main {
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 2.5rem 1rem 2rem;
+}
+.foot-brand {
+  grid-column: 1 / -1;
+  max-width: 26rem;
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+}
+@media (min-width: 48rem) {
+  .foot-main {
+    grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+  }
+  .foot-brand {
+    grid-column: auto;
+  }
+}
+.foot-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+  font-size: 1.125rem;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-decoration: none;
+}
+.foot-logo img {
+  border-radius: 0.5rem;
+}
+.foot-brand p {
+  margin: 0;
+  color: var(--soft);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.foot-mail {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.foot-col p {
+  margin: 0 0 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.foot-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+}
+.foot-col a {
+  color: var(--ink);
+}
+.foot-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.35rem 1.5rem;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.foot-bar p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}

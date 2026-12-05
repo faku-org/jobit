@@ -27,6 +27,7 @@ import {
   servicePageHtml,
   similarJobs,
 } from './pages.ts'
+import { STYLESHEET } from './pages/stylesheet.ts'
 import type { JobsFile } from './types.ts'
 import type { Service } from './services.ts'
 import { buildMarketReport } from './market.ts'
@@ -246,7 +247,8 @@ describe('páginas de marca', () => {
 
   test('el pie agrupa en JobIt, WeFaber y Legal', () => {
     const html = notFoundPage()
-    expect(html).toContain('<div class="groups">')
+    expect(html).toContain('<footer class="site-footer">')
+    expect(html).toContain('aria-label="JobIt"')
     expect(html).toContain('aria-label="WeFaber"')
     expect(html).toContain('aria-label="Legal"')
   })
@@ -259,13 +261,21 @@ describe('páginas de marca', () => {
   })
 
   test('el tema oscuro tiene sus propios tokens y el sistema decide sin script', () => {
-    const html = designPageHtml()
-    expect(html).toContain(`[data-theme='dark'] {`)
-    expect(html).toContain(
+    expect(STYLESHEET).toContain(`[data-theme='dark'] {`)
+    expect(STYLESHEET).toContain(
       `@media (prefers-color-scheme: dark) { :root:not([data-theme='light'])`,
     )
-    expect(html).toContain(`--link:${DARK.link}`)
-    expect(html).toContain(`--link:${LIGHT.link}`)
+    expect(STYLESHEET).toContain(`--link:${DARK.link}`)
+    expect(STYLESHEET).toContain(`--link:${LIGHT.link}`)
+  })
+
+  test('el CSS va en una hoja aparte, enlazada con huella y sin <style> en línea', () => {
+    for (const html of [designPageHtml(), notFoundPage()]) {
+      expect(html).toMatch(
+        /<link rel="stylesheet" href="\/pages\.css\?v=[0-9a-f]{10}"\/>/,
+      )
+      expect(html).not.toContain('<style')
+    }
   })
 
   test('las páginas de marca usan el contenedor ancho; las demás, la columna de lectura', () => {
@@ -459,7 +469,7 @@ describe('jobPageHtml', () => {
     expect(html).toContain(
       '<div class="apply-zone"><i></i><i></i><i></i><i></i><i></i>',
     )
-    expect(html).toContain('backdrop-filter:blur(16px)')
+    expect(STYLESHEET).toMatch(/backdrop-filter:\s*blur\(16px\)/)
   })
 
   test('sin requisitos no hay sección', () => {

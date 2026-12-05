@@ -41,6 +41,30 @@ Pedidos de Faku en una sola tanda. Issue: FAK-11.
       marca con descarga.
 - [x] Las cuatro rutas quedan como estándar de la casa, con JobIt de referencia.
 
+## Correcciones de Faku sobre las páginas de marca
+
+- [x] `pages.ts` partido: un archivo por página y por pieza compartida en
+      `api/src/pages/`; `pages.ts` queda como barril (2376 → 26 líneas).
+- [x] El CSS salió de las cadenas: `pages/css/{base,footer,brand,job}.css`,
+      servido en `/pages.css?v=<huella>` con caché larga y `<link>` (ruta en
+      `site.ts`, location en `deploy/nginx.conf`).
+- [x] Las muestras `.sample` ya no se salen de su tarjeta (bloque con
+      `max-width:100%`, sin márgenes sueltos en la tabla). Verificado a 1366 y
+      375 px, claro y oscuro.
+- [x] Las figuras de `.asset` ya no desbordan: marco con `aspect-ratio`, imagen
+      al 100 % con `object-fit:contain` (una guía de marca no recorta el logo) y
+      sin `width`/`height` fijos en el HTML.
+- [~] Íconos que no cargaban: `icon-512.png` (y `maskable-*`) devuelven HTML en
+  producción porque esos archivos están en `develop` y no en `main`; cargan
+  al salir la próxima versión. Los íconos SVG en línea cargan todos.
+- [x] Pie nuevo, un solo componente (`pages/footer.ts` + `css/footer.css`):
+      marca y correo, columnas JobIt · WeFaber · Legal y barra inferior, mismos
+      tokens en claro y oscuro, apilado en teléfono. (footer.design es una
+      galería de capturas sin especificaciones de texto: se tomó el patrón común.)
+- [x] oxfmt no formateaba `pages.ts` porque el CSS y el HTML estaban dentro de
+      plantillas sin etiqueta, que trata como texto opaco; con el CSS en `.css`
+      y las páginas en archivos propios, `format:check` los cubre.
+
 ## Configuración
 
 - [x] Las columnas de un panel no superan la cantidad de bloques: Dispositivos
