@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { jobsQueryKey } from './api.ts'
+import { DEFAULT_PRIVACY, privacyOf } from './privacy.ts'
 import { EMPTY_PROFILE } from './profile.ts'
 import { type BoardContext, jobsQuery, keepListView } from './query.ts'
 import { toRanking } from './ranking.ts'
@@ -15,6 +16,7 @@ const context = (overrides: Partial<BoardContext> = {}): BoardContext => ({
   myCompanies: [],
   similarOnly: false,
   reviewing: false,
+  privacy: privacyOf(DEFAULT_PRIVACY, EMPTY_PROFILE),
   ...overrides,
 })
 
