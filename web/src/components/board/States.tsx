@@ -1,11 +1,14 @@
 import { SearchX, TriangleAlert } from 'lucide-react'
+import { type Translate, useT } from '../../hooks/useLocale.ts'
 import { stagger } from '../../lib/motion.ts'
 import type { View } from '../../lib/types.ts'
 import { FadeUp } from '../ui/FadeUp.tsx'
 
 export function JobListSkeleton() {
+  const t = useT()
+
   return (
-    <div aria-label="Cargando ofertas" className="space-y-3" role="status">
+    <div aria-label={t('states.loading')} className="space-y-3" role="status">
       {Array.from({ length: 5 }, (_, index) => (
         <FadeUp key={index} delay={stagger(index)}>
           <div className="animate-pulse rounded-2xl border border-sky/50 bg-surface p-5">
@@ -35,42 +38,48 @@ interface EmptyStateProps {
   onReset: () => void
 }
 
-function emptyCopy({ view, stateOnly, similar, hidden }: EmptyStateProps): {
+function emptyCopy(
+  { view, stateOnly, similar, hidden }: EmptyStateProps,
+  t: Translate,
+): {
   title: string
   hint: string
 } {
   if (view === 'saved') {
     return {
-      title: 'Todavía no guardaste ninguna oferta',
-      hint: 'Usá el marcador en cada oferta para armar tu lista.',
+      title: t('states.empty.saved.title'),
+      hint: t('states.empty.saved.hint'),
     }
   }
   if (view === 'all' && stateOnly) {
     return {
-      title: 'No hay llamados del Estado para estos filtros',
+      title: t('states.empty.state.title'),
       hint:
         hidden > 0
-          ? 'Puede ser por los rubros o las zonas que ocultaste en Preferencias.'
-          : 'Uruguay Concursa publica por tandas: probá sin filtros o volvé en unos días.',
+          ? t('states.empty.state.hidden')
+          : t('states.empty.state.hint'),
     }
   }
   if (similar) {
     return {
-      title: 'Ninguna oferta coincide con tus preferencias',
-      hint: 'Ajustá las preferencias en el encabezado o apagá “Solo similares”.',
+      title: t('states.empty.similar.title'),
+      hint: t('states.empty.similar.hint'),
     }
   }
   return {
-    title: 'No hay ofertas para estos filtros',
+    title: t('states.empty.title'),
     hint:
       hidden > 0
-        ? `Ojo que tenés ${hidden} ${hidden === 1 ? 'rubro o zona oculta' : 'rubros o zonas ocultas'} en Preferencias.`
-        : 'Probá ampliar la búsqueda o quitar filtros.',
+        ? hidden === 1
+          ? t('states.empty.hidden.one')
+          : t('states.empty.hidden.other', { n: hidden })
+        : t('states.empty.hint'),
   }
 }
 
 export function EmptyState(props: EmptyStateProps) {
-  const { title, hint } = emptyCopy(props)
+  const t = useT()
+  const { title, hint } = emptyCopy(props, t)
 
   return (
     <div className="rounded-2xl border border-dashed border-sky bg-surface/60 px-6 py-16 text-center">
@@ -83,7 +92,7 @@ export function EmptyState(props: EmptyStateProps) {
           type="button"
           onClick={props.onReset}
         >
-          Limpiar filtros
+          {t('filters.clear')}
         </button>
       ) : null}
     </div>
@@ -91,11 +100,13 @@ export function EmptyState(props: EmptyStateProps) {
 }
 
 export function ErrorState({ message }: { message: string }) {
+  const t = useT()
+
   return (
     <div className="rounded-2xl border border-brand bg-mist px-6 py-12 text-center">
       <TriangleAlert aria-hidden className="mx-auto size-7 text-brand" />
       <p className="mt-4 text-[0.9375rem] font-medium text-ink">
-        No se pudieron cargar las ofertas
+        {t('states.error.title')}
       </p>
       <p className="mt-1 text-sm text-soft">{message}</p>
     </div>

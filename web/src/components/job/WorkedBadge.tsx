@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react'
+import { useT } from '../../hooks/useLocale.ts'
 import { chipClass } from '../../lib/styles.ts'
 
 /**
@@ -7,10 +8,12 @@ import { chipClass } from '../../lib/styles.ts'
  * del color, y el chip corta en dos líneas antes de desbordar la tarjeta.
  */
 export function WorkedBadge() {
+  const t = useT()
+
   return (
     <span className={`${chipClass} max-w-full bg-brand/15 text-ink`}>
       <Check aria-hidden className="size-3.5 shrink-0 text-brand" />
-      Ya trabajaste acá
+      {t('card.worked')}
     </span>
   )
 }

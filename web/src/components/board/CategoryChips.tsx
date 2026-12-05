@@ -1,4 +1,5 @@
 import { m } from 'motion/react'
+import { useT } from '../../hooks/useLocale.ts'
 import type { CategoryGroup } from '../../lib/types.ts'
 
 interface CategoryChipsProps {
@@ -17,10 +18,13 @@ export function CategoryChips({
   selected,
   onSelect,
 }: CategoryChipsProps) {
+  const t = useT()
   if (groups.length < 2) return null
 
   const total = groups.reduce((sum, group) => sum + group.jobs.length, 0)
-  const options = [{ value: '', label: 'Todos', count: total }].concat(
+  const options = [
+    { value: '', label: t('tabs.chips.all'), count: total },
+  ].concat(
     groups.map((group) => ({
       value: group.value,
       label: group.label,
