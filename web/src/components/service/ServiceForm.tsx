@@ -335,7 +335,7 @@ export function ServiceForm({ service, onSaved, onCancel }: ServiceFormProps) {
         </div>
 
         <section>
-          <h3 className="text-xs font-semibold tracking-wide text-muted uppercase">
+          <h3 className="text-sm font-semibold text-ink">
             {t('svc.form.prices')}
           </h3>
           <div className="mt-2 space-y-2">
@@ -435,7 +435,7 @@ export function ServiceForm({ service, onSaved, onCancel }: ServiceFormProps) {
         </section>
 
         <section>
-          <h3 className="text-xs font-semibold tracking-wide text-muted uppercase">
+          <h3 className="text-sm font-semibold text-ink">
             {t('svc.form.hours')}
           </h3>
           <div className="mt-2 space-y-2">

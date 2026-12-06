@@ -144,9 +144,7 @@ export function Combobox<T extends CatalogEntry>({
       <div className="flex items-baseline justify-between gap-2">
         <p
           className={
-            hideLabel
-              ? 'sr-only'
-              : 'text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase'
+            hideLabel ? 'sr-only' : 'text-sm font-semibold text-onpanel'
           }
         >
           {label}
@@ -235,7 +233,7 @@ export function Combobox<T extends CatalogEntry>({
               ) : (
                 groups.map(([group, items]) => (
                   <div key={group}>
-                    <p className="px-2.5 pt-2 pb-1 text-[0.625rem] font-semibold tracking-wide text-onpanel-faint uppercase">
+                    <p className="px-2.5 pt-2 pb-1 text-xs font-semibold text-onpanel">
                       {group}
                     </p>
                     {items.map(({ entry, index }) => (

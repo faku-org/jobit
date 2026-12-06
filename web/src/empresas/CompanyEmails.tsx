@@ -35,7 +35,7 @@ export function CompanyEmails({
 
   return (
     <section>
-      <h2 className="text-xs font-semibold tracking-wide text-muted uppercase">
+      <h2 className="text-sm font-semibold text-ink">
         {t('panel.emails.title')}
       </h2>
       <p className="mt-1.5 text-xs leading-relaxed text-faint">

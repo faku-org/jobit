@@ -64,10 +64,7 @@ export function PanelField({
 }) {
   return (
     <div>
-      <label
-        className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase"
-        htmlFor={htmlFor}
-      >
+      <label className="text-sm font-semibold text-onpanel" htmlFor={htmlFor}>
         {label}
       </label>
       <div className="mt-2">{children}</div>
@@ -89,9 +86,7 @@ export function PanelGroup({
 }) {
   return (
     <div>
-      <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
-        {title}
-      </p>
+      <p className="text-sm font-semibold text-onpanel">{title}</p>
       <div className="mt-2 flex flex-wrap gap-1.5">{children}</div>
     </div>
   )
@@ -175,9 +170,7 @@ export function StanceChips({
 
   return (
     <div>
-      <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
-        {title}
-      </p>
+      <p className="text-sm font-semibold text-onpanel">{title}</p>
       <p className="mt-0.5 text-[0.6875rem] leading-snug text-onpanel-faint">
         {hint}
       </p>

@@ -131,9 +131,7 @@ export function PhotoField({ value, onChange }: PhotoFieldProps) {
 
   return (
     <div>
-      <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
-        Foto
-      </p>
+      <p className="text-sm font-semibold text-onpanel">Foto</p>
 
       <input
         ref={input}

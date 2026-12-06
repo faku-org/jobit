@@ -93,7 +93,9 @@ export function JobCard({
       className={isMatch && !isDismissed ? 'aura-edge rounded-2xl' : cardShell}
     >
       <div className={`${cardBody} ${bodyClass(isDismissed, isMatch)}`}>
-        <div className="flex items-start justify-between gap-3">
+        {/* Debajo de `md` las acciones bajan a su propia fila: así el título
+            ocupa el ancho y cada botón llega a 44 px. */}
+        <div className="flex items-start justify-between gap-3 max-md:flex-wrap">
           <div className="min-w-0">
             {isMatch && !isDismissed ? (
               <m.span
@@ -117,10 +119,10 @@ export function JobCard({
             </h2>
           </div>
 
-          <div className="flex shrink-0 gap-1.5">
+          <div className="flex shrink-0 gap-1.5 max-md:w-full max-md:flex-wrap max-md:justify-end">
             {compare ? (
               <label
-                className={`inline-flex h-9 items-center gap-2 rounded-xl border px-2.5 text-xs font-medium transition-colors ${
+                className={`inline-flex h-9 items-center max-md:min-h-11 gap-2 rounded-xl border px-2.5 text-xs font-medium transition-colors ${
                   compare.selected
                     ? 'border-panel bg-panel text-onpanel'
                     : 'border-sky/60 text-muted'
@@ -140,11 +142,14 @@ export function JobCard({
                 {t('board.compare.pick')}
               </label>
             ) : null}
-            <ShareMenu target={jobShare(job)} />
+            <ShareMenu
+              target={jobShare(job)}
+              triggerClass="max-md:min-h-11 max-md:min-w-11"
+            />
             <m.button
               aria-label={isSaved ? t('card.unsave') : t('card.save')}
               aria-pressed={isSaved}
-              className={`${iconButtonClass} ${
+              className={`${iconButtonClass} max-md:min-h-11 max-md:min-w-11 ${
                 isSaved
                   ? 'border-panel bg-panel text-onpanel hover:text-onpanel'
                   : ''
@@ -160,7 +165,7 @@ export function JobCard({
             </m.button>
             <m.button
               aria-label={isDismissed ? t('card.restore') : t('card.dismiss')}
-              className={iconButtonClass}
+              className={`${iconButtonClass} max-md:h-11 max-md:w-auto max-md:gap-1.5 max-md:px-3.5`}
               type="button"
               whileTap={{ scale: 0.9 }}
               onClick={() => onToggleDismissed(job.id)}
@@ -170,6 +175,10 @@ export function JobCard({
               ) : (
                 <EyeOff aria-hidden className="size-4" />
               )}
+              {/* Debajo de `md` el ícono solo no alcanza para entender la acción. */}
+              <span className="hidden text-xs font-medium max-md:inline">
+                {isDismissed ? t('card.restoreShort') : t('card.hideShort')}
+              </span>
             </m.button>
           </div>
         </div>
@@ -220,7 +229,7 @@ export function JobCard({
             job={job}
             left={
               <button
-                className="-mx-1 inline-flex min-h-10 items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium whitespace-nowrap text-muted transition-colors hover:text-ink sm:mx-0 sm:min-h-0 sm:px-1"
+                className="-mx-1 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium whitespace-nowrap text-muted transition-colors hover:text-ink sm:mx-0 sm:min-h-0 sm:px-1"
                 type="button"
                 onClick={() => onOpen(job)}
               >

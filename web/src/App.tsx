@@ -4,7 +4,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { CategoryChips } from './components/board/CategoryChips.tsx'
 import { DynamicIsland } from './components/board/DynamicIsland.tsx'
 import { FadeUp } from './components/ui/FadeUp.tsx'
-import { FILTERS_ANCHOR_ID, FilterBar } from './components/board/FilterBar.tsx'
+import { FilterBar } from './components/board/FilterBar.tsx'
 import { RubroPrep } from './components/board/RubroPrep.tsx'
 import { RubroResources } from './components/board/RubroResources.tsx'
 import { JobCard } from './components/job/JobCard.tsx'
@@ -32,7 +32,7 @@ import {
   latestVersion,
 } from './lib/changelog.ts'
 import { useFollowUp } from './hooks/useFollowUp.ts'
-import { useDisplay, useMotionReduced } from './hooks/useDisplay.ts'
+import { useDisplay } from './hooks/useDisplay.ts'
 import { useJobPrefs } from './hooks/useJobPrefs.ts'
 import { useJobLink } from './hooks/useJobLink.ts'
 import { useJobs } from './hooks/useJobs.ts'
@@ -195,6 +195,8 @@ export default function App() {
   /** A deliberate detour to look at what was discarded, not a display option:
    * discarding means gone, and this is the way back. */
   const [reviewingDiscarded, setReviewingDiscarded] = useState(false)
+  /** La hoja de filtros del teléfono (debajo de `md`). */
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const [onlySimilar, setOnlySimilar] = useState(false)
   /** The saved view filters by rubro on the client, over its own chips. */
   const [savedCategory, setSavedCategory] = useState('')
@@ -332,17 +334,6 @@ export default function App() {
     !isTrackingView &&
     !isServicesView &&
     !isMarketView
-  const stillMotion = useMotionReduced()
-  /** Lleva a la barra de filtros y la enfoca sin abrir el teclado. */
-  const revealFilters = () => {
-    const target = document.getElementById(FILTERS_ANCHOR_ID)
-    if (!target) return
-    target.scrollIntoView({
-      behavior: stillMotion ? 'auto' : 'smooth',
-      block: 'start',
-    })
-    target.focus({ preventScroll: true })
-  }
   /**
    * The pile is reviewed in one place only. Discarding works anywhere, but the
    * pile is global: offering it inside Estado would show a count of offers most
@@ -698,7 +689,7 @@ export default function App() {
           boardFilters && !openJob
             ? {
                 count: activeFilterCount(effectiveFilters),
-                onOpen: revealFilters,
+                onOpen: () => setFiltersOpen(true),
               }
             : undefined
         }
@@ -952,11 +943,7 @@ export default function App() {
           </div>
         ) : (
           <>
-            <div
-              className="mt-3 outline-none"
-              id={FILTERS_ANCHOR_ID}
-              tabIndex={-1}
-            >
+            <div className="mt-3">
               <FilterBar
                 categories={meta?.categories ?? []}
                 departments={meta?.departments ?? []}
@@ -982,6 +969,11 @@ export default function App() {
                 showState={view === 'all'}
                 onChange={setFilters}
                 onReset={reset}
+                onSheetClose={() => setFiltersOpen(false)}
+                resultLabel={
+                  status === 'ready' ? pluralOffers(total, locale) : undefined
+                }
+                sheetOpen={filtersOpen}
                 onToggleReviewDiscarded={() =>
                   setReviewingDiscarded((current) => !current)
                 }

@@ -140,7 +140,7 @@ function FunnelSection({ report }: { report: MetricsReport }) {
 
   return (
     <section>
-      <h2 className="text-xs font-semibold tracking-wide text-muted uppercase">
+      <h2 className="text-sm font-semibold text-ink">
         {t('panel.metrics.funnel')}
       </h2>
       <p className="mt-1 text-[11px] leading-relaxed text-faint">
@@ -275,9 +275,7 @@ function RankedList({
   const top = entries.filter((entry) => entry.value > 0)
   return (
     <section>
-      <h2 className="text-xs font-semibold tracking-wide text-muted uppercase">
-        {title}
-      </h2>
+      <h2 className="text-sm font-semibold text-ink">{title}</h2>
       {top.length === 0 ? (
         <p className="mt-2 text-xs text-faint">{empty}</p>
       ) : (
@@ -561,7 +559,7 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
 
       {report.keywords.length > 0 ? (
         <section>
-          <h2 className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted uppercase">
+          <h2 className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
             <Lightbulb aria-hidden className="size-3.5" />
             {t('panel.metrics.keywords')}
           </h2>

@@ -90,7 +90,7 @@ export function PerfilStep({ resume, onChange }: PerfilStepProps) {
       </PanelField>
 
       <div>
-        <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
+        <p className="text-sm font-semibold text-onpanel">
           {t('onboarding.perfil.languages')}
         </p>
         <div className="mt-2">

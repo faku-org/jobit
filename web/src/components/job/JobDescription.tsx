@@ -152,7 +152,7 @@ function BlockView({ block, profile }: { block: Block; profile: Profile }) {
   if (block.kind === 'contact') {
     return (
       <div className="mt-4 rounded-xl border border-brand/30 bg-brand/5 px-3.5 py-3">
-        <p className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted uppercase">
+        <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
           <Phone aria-hidden className="size-3.5" />
           {t('offer.contact')}
         </p>
@@ -201,7 +201,7 @@ export function JobDescription({ text, profile }: JobDescriptionProps) {
     <div>
       {perks.length > 0 || matches.length > 0 ? (
         <div className="mb-4 rounded-xl border border-brand/30 bg-brand/5 px-3.5 py-3">
-          <p className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted uppercase">
+          <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
             <AuraSpark intro={false} />
             {t('offer.perks')}
           </p>

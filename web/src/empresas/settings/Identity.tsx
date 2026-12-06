@@ -210,7 +210,7 @@ function WebsiteVerification({ company, onUpdated, onFail }: AreaProps) {
 
       <dl className="mt-2 space-y-1.5">
         <div>
-          <dt className="text-[10px] font-semibold tracking-wide text-faint uppercase">
+          <dt className="text-xs font-semibold text-muted">
             {t('panel.verifyDomain.name')}
           </dt>
           <dd className="font-mono text-[11px] break-all text-ink">
@@ -218,7 +218,7 @@ function WebsiteVerification({ company, onUpdated, onFail }: AreaProps) {
           </dd>
         </div>
         <div>
-          <dt className="text-[10px] font-semibold tracking-wide text-faint uppercase">
+          <dt className="text-xs font-semibold text-muted">
             {t('panel.verifyDomain.value')}
           </dt>
           <dd className="flex items-start gap-2">

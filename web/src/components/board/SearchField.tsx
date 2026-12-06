@@ -1,6 +1,7 @@
 import { HelpCircle, Search, X } from 'lucide-react'
 import { m } from 'motion/react'
 import { useEffect, useEffectEvent, useState } from 'react'
+import { useBelowMd } from '../../hooks/useBelowMd.ts'
 import { useT } from '../../hooks/useLocale.ts'
 import { fold } from '../../lib/catalog.ts'
 import { employerSlug, fetchEmployers } from '../../lib/employers.ts'
@@ -109,6 +110,8 @@ export function SearchField({
   delayMs = 300,
 }: SearchFieldProps) {
   const t = useT()
+  /** En el teléfono el texto completo no entra: va el corto. */
+  const narrow = useBelowMd()
   const [text, setText] = useState(value)
   const [helpOpen, setHelpOpen] = useState(false)
   /**
@@ -205,7 +208,9 @@ export function SearchField({
       <input
         aria-label={t('search.label')}
         className={`${fieldClass} py-2.5 pr-[4.5rem] pl-10 placeholder:text-faint`}
-        placeholder={t('search.placeholder')}
+        placeholder={
+          narrow ? t('search.placeholderShort') : t('search.placeholder')
+        }
         type="text"
         value={text}
         onChange={(event) => setText(event.target.value)}

@@ -109,7 +109,7 @@ function SignedOut({
       </div>
 
       <div>
-        <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
+        <p className="text-sm font-semibold text-onpanel">
           {t('account.forPublish')}
         </p>
         <p className="mt-1 text-[0.6875rem] leading-relaxed text-onpanel/70">
@@ -134,7 +134,7 @@ function SignedOut({
       </div>
 
       <div>
-        <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
+        <p className="text-sm font-semibold text-onpanel">
           {t('account.noAccess')}
         </p>
         <p className="mt-1 text-[0.6875rem] leading-relaxed text-onpanel/70">
@@ -193,7 +193,7 @@ function SignedIn({
       </div>
 
       <div>
-        <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
+        <p className="text-sm font-semibold text-onpanel">
           {t('account.serverData')}
         </p>
         <dl className="mt-2 divide-y divide-onpanel/10 overflow-hidden rounded-xl border border-onpanel/10">
@@ -226,7 +226,7 @@ function SignedIn({
       </div>
 
       <div>
-        <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
+        <p className="text-sm font-semibold text-onpanel">
           {t('account.security')}
         </p>
         <div className="mt-2 grid gap-2">
@@ -264,7 +264,7 @@ function SignedIn({
       </div>
 
       <div>
-        <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
+        <p className="text-sm font-semibold text-onpanel">
           {t('account.sync')}
         </p>
         <label className="mt-2 flex cursor-pointer items-start gap-2.5">
@@ -298,7 +298,7 @@ function SignedIn({
       </div>
 
       <div>
-        <p className="text-[0.6875rem] font-semibold tracking-wide text-red-400 uppercase">
+        <p className="text-sm font-semibold text-danger">
           {t('account.danger')}
         </p>
         <p className="mt-1 text-[0.6875rem] leading-relaxed text-onpanel/70">

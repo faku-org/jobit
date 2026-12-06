@@ -36,9 +36,7 @@ export function MessagePreview({
 
   return (
     <div>
-      <h3 className="text-xs font-semibold tracking-wide text-muted uppercase">
-        {t('message.preview')}
-      </h3>
+      <h3 className="text-sm font-semibold text-ink">{t('message.preview')}</h3>
       <p className="mt-1 text-xs text-muted">{t('message.previewLead')}</p>
 
       <article className="mt-3 overflow-hidden rounded-2xl border border-sky/50 bg-surface shadow-[var(--shadow-card)]">
