@@ -46,7 +46,7 @@ export function DisabilityField({ value, onChange }: DisabilityFieldProps) {
       {value.declared ? (
         <div>
           <label
-            className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase"
+            className="text-sm font-semibold text-onpanel"
             htmlFor={`${id}-note`}
           >
             Aclaración (opcional)

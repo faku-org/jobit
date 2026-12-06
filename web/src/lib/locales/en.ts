@@ -677,12 +677,17 @@ export const en: Partial<Messages> = {
   'filters.clear': 'Clear filters',
 
   'filters.removeToken': 'Remove {label}',
+  'filters.sheetTitle': 'Filters',
+  'filters.sheetClose': 'Close filters',
+  'filters.showAll': 'See offers',
+  'filters.showResults': 'See {label}',
 
   'search.label': 'Search offers',
 
   'search.placeholder':
     'Search by title, company, city or a word from the description',
 
+  'search.placeholderShort': 'Job or company',
   'search.clear': 'Clear search',
 
   'search.shortcuts': 'Search shortcuts',
@@ -800,11 +805,13 @@ export const en: Partial<Messages> = {
 
   'card.unsave': 'Remove from saved',
 
-  'card.dismiss': 'Discard offer',
+  'card.dismiss': 'Hide offer',
 
   'card.restore': 'Restore offer',
 
   'card.describe': 'See description and tips',
+  'card.hideShort': 'Hide',
+  'card.restoreShort': 'Restore',
 
   'card.worked': 'You worked here',
 

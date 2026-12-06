@@ -8,6 +8,7 @@ import {
   X,
 } from 'lucide-react'
 import { m } from 'motion/react'
+import { useBelowMd } from '../../hooks/useBelowMd.ts'
 import { type Translate, useT } from '../../hooks/useLocale.ts'
 import { JOB_TYPE_KEY, LEVEL_KEY, WORK_MODE_KEY } from '../../lib/format.ts'
 import type {
@@ -19,11 +20,9 @@ import type {
 } from '../../lib/types.ts'
 import type { SearchToken } from '../../lib/search.ts'
 import { type Option, Select } from '../ui/Select.tsx'
+import { FilterSheet } from './FilterSheet.tsx'
 import { SearchField } from './SearchField.tsx'
 import { rubroLabel } from '../../lib/rubros.ts'
-
-/** Id del bloque de filtros: el control de la isla (debajo de `md`) baja hasta él. */
-export const FILTERS_ANCHOR_ID = 'board-filters'
 
 interface FilterBarProps {
   filters: Filters
@@ -52,6 +51,12 @@ interface FilterBarProps {
   /** "Estado" (los llamados de Uruguay Concursa) filtra Ofertas; las guardadas
    * ya son una lista cerrada y no lo muestran. */
   showState: boolean
+  /** Cuántas ofertas quedan con los filtros, ya en texto ("12 ofertas"). Solo
+   * en el botón de la hoja; sin dato dice "Ver ofertas". */
+  resultLabel?: string
+  /** Debajo de `md` los filtros viven en una hoja: esta la abre o la cierra. */
+  sheetOpen: boolean
+  onSheetClose: () => void
   onChange: (filters: Filters) => void
   onToggleReviewDiscarded: () => void
   onToggleSimilar: () => void
@@ -128,6 +133,32 @@ function Toggle({
   )
 }
 
+/** Un filtro activo como pastilla; la X lo quita. Igual para un atajo del
+ * buscador y para un filtro del tablero. */
+function RemovableChip({
+  label,
+  onRemove,
+}: {
+  label: string
+  onRemove: () => void
+}) {
+  const t = useT()
+
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-sky/40 px-2.5 py-1 text-xs font-medium whitespace-nowrap text-ink">
+      {label}
+      <button
+        aria-label={t('filters.removeToken', { label })}
+        className="-my-1 -mr-1.5 rounded-full p-1 text-muted transition-colors hover:text-ink"
+        type="button"
+        onClick={onRemove}
+      >
+        <X aria-hidden className="size-3" />
+      </button>
+    </span>
+  )
+}
+
 export function FilterBar({
   filters,
   categories,
@@ -146,12 +177,232 @@ export function FilterBar({
   isDirty,
   showCategory,
   showState,
+  resultLabel,
+  sheetOpen,
+  onSheetClose,
   onChange,
   onToggleReviewDiscarded,
   onToggleSimilar,
   onReset,
 }: FilterBarProps) {
   const t = useT()
+  const belowMd = useBelowMd()
+
+  /* Filtros del tablero que se ven como pastilla debajo de `md`, en el orden
+   * en que la barra los muestra. Cada uno vacía su propio campo. */
+  const activeChips: { key: string; label: string; onRemove: () => void }[] = []
+  if (filters.category !== '') {
+    const facet = categories.find((entry) => entry.value === filters.category)
+    activeChips.push({
+      key: 'category',
+      label: rubroLabel(filters.category, facet?.label ?? filters.category, t),
+      onRemove: () => onChange({ ...filters, category: '', company: '' }),
+    })
+  }
+  if (filters.department !== '') {
+    activeChips.push({
+      key: 'department',
+      label:
+        departments.find((entry) => entry.value === filters.department)
+          ?.label ?? filters.department,
+      onRemove: () => onChange({ ...filters, department: '' }),
+    })
+  }
+  if (filters.company !== '') {
+    activeChips.push({
+      key: 'company',
+      label:
+        employers.find((entry) => entry.value === filters.company)?.label ??
+        filters.company,
+      onRemove: () => onChange({ ...filters, company: '' }),
+    })
+  }
+  if (filters.myCompanies) {
+    activeChips.push({
+      key: 'myCompanies',
+      label: t('filters.myCompanies'),
+      onRemove: () => onChange({ ...filters, myCompanies: false }),
+    })
+  }
+  if (filters.jobType !== '') {
+    activeChips.push({
+      key: 'jobType',
+      label:
+        JOB_TYPE_OPTIONS(t).find((entry) => entry.value === filters.jobType)
+          ?.label ?? filters.jobType,
+      onRemove: () => onChange({ ...filters, jobType: '' }),
+    })
+  }
+  if (filters.level !== '') {
+    activeChips.push({
+      key: 'level',
+      label:
+        LEVEL_OPTIONS(t).find((entry) => entry.value === filters.level)
+          ?.label ?? filters.level,
+      onRemove: () => onChange({ ...filters, level: '' }),
+    })
+  }
+  if (filters.mode !== '') {
+    activeChips.push({
+      key: 'mode',
+      label:
+        MODE_OPTIONS(t).find((entry) => entry.value === filters.mode)?.label ??
+        filters.mode,
+      onRemove: () => onChange({ ...filters, mode: '' }),
+    })
+  }
+  if (filters.days !== null) {
+    activeChips.push({
+      key: 'days',
+      label:
+        DAYS_OPTIONS(t).find((entry) => entry.value === String(filters.days))
+          ?.label ?? String(filters.days),
+      onRemove: () => onChange({ ...filters, days: null }),
+    })
+  }
+  if (filters.stateOnly) {
+    activeChips.push({
+      key: 'stateOnly',
+      label: t('filters.state'),
+      onRemove: () => onChange({ ...filters, stateOnly: false }),
+    })
+  }
+  if (filters.noExperience) {
+    activeChips.push({
+      key: 'noExperience',
+      label: t('filters.noExperience'),
+      onRemove: () => onChange({ ...filters, noExperience: false }),
+    })
+  }
+
+  /* Los selectores y las pastillas de alternar son los mismos en la barra de
+   * escritorio y en la hoja: se arman una vez y se montan donde toca. */
+  const selects = (
+    <>
+      {showCategory ? (
+        <Select
+          label={t('filters.category')}
+          options={facetOptions(categories, t('filters.categoryAll'), (facet) =>
+            rubroLabel(facet.value, facet.label, t),
+          )}
+          value={filters.category}
+          onChange={(value) =>
+            onChange({ ...filters, category: value, company: '' })
+          }
+        />
+      ) : null}
+      <Select
+        label={t('filters.department')}
+        options={facetOptions(departments, t('filters.departmentAll'))}
+        value={filters.department}
+        onChange={(value) => onChange({ ...filters, department: value })}
+      />
+      {employers.length > 0 ? (
+        <Select
+          label={t('filters.company')}
+          options={facetOptions(employers, t('filters.companyAll'))}
+          value={filters.myCompanies ? '' : filters.company}
+          onChange={(value) =>
+            onChange({ ...filters, company: value, myCompanies: false })
+          }
+        />
+      ) : null}
+      <Select
+        label={t('filters.jobType')}
+        options={JOB_TYPE_OPTIONS(t)}
+        value={filters.jobType}
+        onChange={(value) =>
+          onChange({ ...filters, jobType: value as JobType | '' })
+        }
+      />
+      <Select
+        label={t('filters.level')}
+        options={LEVEL_OPTIONS(t)}
+        value={filters.level}
+        onChange={(value) =>
+          onChange({ ...filters, level: value as Level | '' })
+        }
+      />
+      <Select
+        label={t('filters.mode')}
+        options={MODE_OPTIONS(t)}
+        value={filters.mode}
+        onChange={(value) =>
+          onChange({ ...filters, mode: value as WorkMode | '' })
+        }
+      />
+      <Select
+        label={t('filters.days')}
+        options={DAYS_OPTIONS(t)}
+        value={filters.days === null ? '' : String(filters.days)}
+        onChange={(value) =>
+          onChange({ ...filters, days: value ? Number(value) : null })
+        }
+      />
+    </>
+  )
+
+  const toggles = (
+    <>
+      {showState ? (
+        <Toggle
+          active={filters.stateOnly}
+          icon={Landmark}
+          onClick={() =>
+            onChange({ ...filters, stateOnly: !filters.stateOnly })
+          }
+        >
+          {t('filters.state')}
+        </Toggle>
+      ) : null}
+
+      {hasPreferences ? (
+        <Toggle active={onlySimilar} icon={Target} onClick={onToggleSimilar}>
+          {t('filters.similar')}
+          {matchCount > 0 ? ` (${matchCount})` : ''}
+        </Toggle>
+      ) : null}
+
+      <Toggle
+        active={filters.noExperience}
+        icon={Sparkles}
+        onClick={() =>
+          onChange({ ...filters, noExperience: !filters.noExperience })
+        }
+      >
+        {t('filters.noExperience')}
+        {noExperienceCount > 0 ? ` (${noExperienceCount})` : ''}
+      </Toggle>
+
+      {myCompaniesCount > 0 ? (
+        <Toggle
+          active={filters.myCompanies}
+          icon={Building2}
+          onClick={() =>
+            onChange({
+              ...filters,
+              myCompanies: !filters.myCompanies,
+              company: '',
+            })
+          }
+        >
+          {t('filters.myCompanies')} ({myCompaniesCount})
+        </Toggle>
+      ) : null}
+
+      {canReviewDiscarded && discardedCount > 0 ? (
+        <Toggle
+          active={reviewingDiscarded}
+          icon={EyeOff}
+          onClick={onToggleReviewDiscarded}
+        >
+          {reviewingDiscarded
+            ? t('filters.backToOffers')
+            : t('filters.reviewDiscarded', { n: discardedCount })}
+        </Toggle>
+      ) : null}
+    </>
+  )
 
   return (
     <div className="rounded-2xl border border-sky/50 bg-surface p-3 shadow-[var(--shadow-hairline)]">
@@ -161,162 +412,74 @@ export function FilterBar({
         onChange={(q) => onChange({ ...filters, q })}
       />
 
+      {/* Escritorio: los atajos del buscador, como siempre. */}
       {searchTokens.length > 0 ? (
-        <div className="mt-2 flex flex-wrap gap-1.5">
+        <div className="mt-2 hidden flex-wrap gap-1.5 md:flex">
           {searchTokens.map((token) => (
-            <span
+            <RemovableChip
               key={token.raw}
-              className="inline-flex items-center gap-1 rounded-full bg-sky/40 px-2.5 py-1 text-xs font-medium text-ink"
-            >
-              {token.label}
-              <button
-                aria-label={t('filters.removeToken', { label: token.label })}
-                className="text-muted transition-colors hover:text-ink"
-                type="button"
-                onClick={() => onRemoveToken(token.raw)}
-              >
-                <X aria-hidden className="size-3" />
-              </button>
-            </span>
+              label={token.label}
+              onRemove={() => onRemoveToken(token.raw)}
+            />
           ))}
         </div>
       ) : null}
 
-      <div className="mt-3 grid gap-2 sm:grid-cols-3">
-        {showCategory ? (
-          <Select
-            label={t('filters.category')}
-            options={facetOptions(
-              categories,
-              t('filters.categoryAll'),
-              (facet) => rubroLabel(facet.value, facet.label, t),
-            )}
-            value={filters.category}
-            onChange={(value) =>
-              onChange({ ...filters, category: value, company: '' })
-            }
-          />
-        ) : null}
-        <Select
-          label={t('filters.department')}
-          options={facetOptions(departments, t('filters.departmentAll'))}
-          value={filters.department}
-          onChange={(value) => onChange({ ...filters, department: value })}
-        />
-        {employers.length > 0 ? (
-          <Select
-            label={t('filters.company')}
-            options={facetOptions(employers, t('filters.companyAll'))}
-            value={filters.myCompanies ? '' : filters.company}
-            onChange={(value) =>
-              onChange({ ...filters, company: value, myCompanies: false })
-            }
-          />
-        ) : null}
-        <Select
-          label={t('filters.jobType')}
-          options={JOB_TYPE_OPTIONS(t)}
-          value={filters.jobType}
-          onChange={(value) =>
-            onChange({ ...filters, jobType: value as JobType | '' })
-          }
-        />
-        <Select
-          label={t('filters.level')}
-          options={LEVEL_OPTIONS(t)}
-          value={filters.level}
-          onChange={(value) =>
-            onChange({ ...filters, level: value as Level | '' })
-          }
-        />
-        <Select
-          label={t('filters.mode')}
-          options={MODE_OPTIONS(t)}
-          value={filters.mode}
-          onChange={(value) =>
-            onChange({ ...filters, mode: value as WorkMode | '' })
-          }
-        />
-        <Select
-          label={t('filters.days')}
-          options={DAYS_OPTIONS(t)}
-          value={filters.days === null ? '' : String(filters.days)}
-          onChange={(value) =>
-            onChange({ ...filters, days: value ? Number(value) : null })
-          }
-        />
+      {/* Teléfono: una sola fila con lo que está puesto, desplazable. */}
+      {searchTokens.length > 0 || activeChips.length > 0 ? (
+        <div className="mt-2 flex gap-1.5 overflow-x-auto pb-0.5 md:hidden">
+          {searchTokens.map((token) => (
+            <RemovableChip
+              key={token.raw}
+              label={token.label}
+              onRemove={() => onRemoveToken(token.raw)}
+            />
+          ))}
+          {activeChips.map((chip) => (
+            <RemovableChip
+              key={chip.key}
+              label={chip.label}
+              onRemove={chip.onRemove}
+            />
+          ))}
+        </div>
+      ) : null}
+
+      <div className="hidden md:block">
+        <div className="mt-3 grid gap-2 sm:grid-cols-3">{selects}</div>
+
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {toggles}
+
+          {isDirty ? (
+            <button
+              className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted transition-colors hover:bg-mist hover:text-ink"
+              type="button"
+              onClick={onReset}
+            >
+              <X aria-hidden className="size-3.5" />
+              {t('filters.clear')}
+            </button>
+          ) : null}
+        </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        {showState ? (
-          <Toggle
-            active={filters.stateOnly}
-            icon={Landmark}
-            onClick={() =>
-              onChange({ ...filters, stateOnly: !filters.stateOnly })
-            }
-          >
-            {t('filters.state')}
-          </Toggle>
-        ) : null}
-
-        {hasPreferences ? (
-          <Toggle active={onlySimilar} icon={Target} onClick={onToggleSimilar}>
-            {t('filters.similar')}
-            {matchCount > 0 ? ` (${matchCount})` : ''}
-          </Toggle>
-        ) : null}
-
-        <Toggle
-          active={filters.noExperience}
-          icon={Sparkles}
-          onClick={() =>
-            onChange({ ...filters, noExperience: !filters.noExperience })
-          }
-        >
-          {t('filters.noExperience')}
-          {noExperienceCount > 0 ? ` (${noExperienceCount})` : ''}
-        </Toggle>
-
-        {myCompaniesCount > 0 ? (
-          <Toggle
-            active={filters.myCompanies}
-            icon={Building2}
-            onClick={() =>
-              onChange({
-                ...filters,
-                myCompanies: !filters.myCompanies,
-                company: '',
-              })
-            }
-          >
-            {t('filters.myCompanies')} ({myCompaniesCount})
-          </Toggle>
-        ) : null}
-
-        {canReviewDiscarded && discardedCount > 0 ? (
-          <Toggle
-            active={reviewingDiscarded}
-            icon={EyeOff}
-            onClick={onToggleReviewDiscarded}
-          >
-            {reviewingDiscarded
-              ? t('filters.backToOffers')
-              : t('filters.reviewDiscarded', { n: discardedCount })}
-          </Toggle>
-        ) : null}
-
-        {isDirty ? (
-          <button
-            className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted transition-colors hover:bg-mist hover:text-ink"
-            type="button"
-            onClick={onReset}
-          >
-            <X aria-hidden className="size-3.5" />
-            {t('filters.clear')}
-          </button>
-        ) : null}
-      </div>
+      <FilterSheet
+        clearLabel={t('filters.clear')}
+        closeLabel={t('filters.sheetClose')}
+        doneLabel={
+          resultLabel
+            ? t('filters.showResults', { label: resultLabel })
+            : t('filters.showAll')
+        }
+        open={sheetOpen && belowMd}
+        title={t('filters.sheetTitle')}
+        onClear={onReset}
+        onClose={onSheetClose}
+      >
+        <div className="grid gap-2">{selects}</div>
+        <div className="mt-4 flex flex-wrap gap-2">{toggles}</div>
+      </FilterSheet>
     </div>
   )
 }

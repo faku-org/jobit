@@ -39,6 +39,7 @@ export function SalaryRange({
   const max = value.max ?? CEILING
 
   const onMuted = tone === 'panel' ? 'text-onpanel-muted' : 'text-muted'
+  const labelTone = tone === 'panel' ? 'text-onpanel' : 'text-ink'
   const onStrong = tone === 'panel' ? 'text-onpanel' : 'text-ink'
   const trackBase = tone === 'panel' ? 'bg-onpanel/15' : 'bg-mist'
 
@@ -56,9 +57,7 @@ export function SalaryRange({
   return (
     <div>
       <div className="flex items-baseline justify-between gap-2">
-        <p
-          className={`text-[0.6875rem] font-semibold tracking-wide uppercase ${onMuted}`}
-        >
+        <p className={`text-sm font-semibold ${labelTone}`}>
           {t('salary.title')}
         </p>
         <p className={`text-xs font-medium tabular-nums ${onStrong}`}>

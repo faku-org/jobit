@@ -53,9 +53,7 @@ function Section({
 }) {
   return (
     <section>
-      <h3 className="text-xs font-semibold tracking-wide text-muted uppercase">
-        {title}
-      </h3>
+      <h3 className="text-sm font-semibold text-ink">{title}</h3>
       <div className="mt-2">{children}</div>
     </section>
   )

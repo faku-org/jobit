@@ -82,8 +82,7 @@ interface PreferencesPopoverProps {
   onClose: () => void
 }
 
-const groupLabelClass =
-  'px-2.5 pt-1.5 pb-1 text-[0.6875rem] font-semibold tracking-wide text-muted uppercase'
+const groupLabelClass = 'px-2.5 pt-1.5 pb-1 text-xs font-semibold text-ink'
 
 /**
  * El menú de Preferencias: tema e idioma se eligen ahí mismo y Configuración

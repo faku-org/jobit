@@ -257,7 +257,7 @@ export function LinkReader({
       <div aria-live="polite" id={live}>
         {shown.length > 0 ? (
           <div className="space-y-2">
-            <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
+            <p className="text-sm font-semibold text-onpanel">
               {t('links.read.proposals')}
             </p>
             <p className="text-[0.6875rem] leading-relaxed text-onpanel-faint">
@@ -272,7 +272,7 @@ export function LinkReader({
                     className="flex flex-wrap items-center gap-2 rounded-xl border border-onpanel-wash px-3 py-1.5"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="text-[0.625rem] font-semibold tracking-wide text-onpanel-muted uppercase">
+                      <p className="text-xs font-semibold text-onpanel">
                         {t(FIELD_KEY[proposal.kind])}
                       </p>
                       <p className="text-xs break-words text-onpanel">

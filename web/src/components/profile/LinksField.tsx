@@ -163,7 +163,7 @@ export function LinksField({ value, onChange }: LinksFieldProps) {
                 className="flex items-center gap-2 rounded-xl bg-onpanel-wash px-3 py-1"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="text-[0.625rem] font-semibold tracking-wide text-onpanel-muted uppercase">
+                  <p className="text-xs font-semibold text-onpanel">
                     {labelOf(entry.kind)}
                   </p>
                   <a

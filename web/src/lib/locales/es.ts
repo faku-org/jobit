@@ -679,12 +679,17 @@ export const es = {
   'filters.clear': 'Limpiar filtros',
 
   'filters.removeToken': 'Quitar {label}',
+  'filters.sheetTitle': 'Filtros',
+  'filters.sheetClose': 'Cerrar filtros',
+  'filters.showAll': 'Ver ofertas',
+  'filters.showResults': 'Ver {label}',
 
   'search.label': 'Buscar ofertas',
 
   'search.placeholder':
     'Buscar por puesto, empresa, ciudad o palabra de la descripción',
 
+  'search.placeholderShort': 'Puesto o empresa',
   'search.clear': 'Limpiar búsqueda',
 
   'search.shortcuts': 'Atajos del buscador',
@@ -802,11 +807,13 @@ export const es = {
 
   'card.unsave': 'Quitar de guardadas',
 
-  'card.dismiss': 'Descartar oferta',
+  'card.dismiss': 'Ocultar oferta',
 
-  'card.restore': 'Recuperar oferta',
+  'card.restore': 'Restaurar oferta',
 
   'card.describe': 'Ver descripción y tips',
+  'card.hideShort': 'Ocultar',
+  'card.restoreShort': 'Restaurar',
 
   'card.worked': 'Ya trabajaste acá',
 

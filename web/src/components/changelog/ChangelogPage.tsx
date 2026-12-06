@@ -86,7 +86,7 @@ function Entry({
       {/* Con Servicios apagado, la prueba de una entrada de servicios no lleva a nada. */}
       {entry.where.view === 'services' && !SERVICES_ENABLED ? null : (
         <div className="mt-3 rounded-xl bg-wash px-3 py-2.5">
-          <p className="text-[0.6875rem] font-semibold tracking-wide text-muted uppercase">
+          <p className="text-xs font-semibold text-ink">
             {t('changelog.where')}
           </p>
           <p className="mt-1 text-xs leading-relaxed text-soft">
