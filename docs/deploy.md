@@ -35,6 +35,15 @@ Sin ella el scrapeo anda igual y las ofertas quedan sin ubicación. La caché
 
 ## nginx y los archivos
 
+**Gate de origen.** El vhost de 443 solo contesta al edge de Cloudflare y al
+propio host: incluye `/etc/nginx/snippets/cloudflare-edge-gate.conf` (lo genera
+`~/deploy/refresh-cloudflare-ips.sh`, no se edita a mano) y corta con 403 lo
+demás (`if ($cf_edge_allowed = 0)`). Un pedido directo a la IP del servidor no
+pasa. Por eso el health check del deploy usa `--resolve ...:443:127.0.0.1`: el
+vhost escucha también en loopback, y desde el host la IP pública ya no está
+permitida. Si Cloudflare publica rangos nuevos hay que correr el script y
+recargar nginx, o el edge nuevo recibe 403.
+
 `/api/empresas/media/` tiene su propio `location` con `client_max_body_size 5m`:
 el bloque general de `/api/` corta en 16k y no dejaría subir el banner.
 
