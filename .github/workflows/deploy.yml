@@ -115,7 +115,7 @@ jobs:
           sudo systemctl reload nginx
           sleep 2
           check() {
-            curl -fsS --resolve jobs.wefaber.net:443:167.114.2.210 \
+            curl -fsS --resolve jobs.wefaber.net:443:127.0.0.1 \
               -o /dev/null -w '%{http_code} %{content_type}' "https://jobs.wefaber.net$1"
           }
           for path in / /sitemap.xml /llms.txt /mercado /publicar /health; do
