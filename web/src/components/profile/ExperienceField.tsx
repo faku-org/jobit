@@ -34,7 +34,7 @@ export function ExperienceField({
   tone = 'panel',
 }: ExperienceFieldProps) {
   const t = useT()
-  const muted = tone === 'panel' ? 'text-onpanel-muted' : 'text-muted'
+  const label = tone === 'panel' ? 'text-onpanel' : 'text-ink'
   const active = tone === 'panel' ? 'bg-sky text-ink' : 'bg-panel text-onpanel'
   const idle =
     tone === 'panel'
@@ -43,9 +43,7 @@ export function ExperienceField({
 
   return (
     <div>
-      <p
-        className={`text-[0.6875rem] font-semibold tracking-wide uppercase ${muted}`}
-      >
+      <p className={`text-sm font-semibold ${label}`}>
         {t('experience.title')}
       </p>
       <div className="mt-2 flex flex-wrap gap-1.5">

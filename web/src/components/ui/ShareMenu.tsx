@@ -24,6 +24,8 @@ interface ShareMenuProps {
   target: ShareTarget
   /** Where the menu hangs from, so it never runs off the right edge. */
   align?: 'left' | 'right'
+  /** Clases extra del botón que abre el menú (p. ej. su tamaño de toque). */
+  triggerClass?: string
 }
 
 function MenuItem({
@@ -55,7 +57,11 @@ const NOTE_MS = 1400
  * Passes the offer along: the system share sheet, a plain link, WhatsApp, or
  * the iframe snippet for whoever wants it on their own page.
  */
-export function ShareMenu({ target, align = 'right' }: ShareMenuProps) {
+export function ShareMenu({
+  target,
+  align = 'right',
+  triggerClass = '',
+}: ShareMenuProps) {
   const [open, setOpen] = useState(false)
   const [note, setNote] = useState('')
   const t = useT()
@@ -92,7 +98,7 @@ export function ShareMenu({ target, align = 'right' }: ShareMenuProps) {
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={target.label}
-        className={`${iconButtonClass} ${open ? 'border-brand text-ink' : ''}`}
+        className={`${iconButtonClass} ${triggerClass} ${open ? 'border-brand text-ink' : ''}`}
         type="button"
         whileTap={{ scale: 0.9 }}
         onClick={() => setOpen((current) => !current)}

@@ -132,7 +132,7 @@ function Group({
   return (
     <div>
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
+        <p className="text-sm font-semibold text-onpanel">
           {title}
           {fix?.edited && !fix.open ? (
             <span className="ml-1.5 font-medium tracking-normal normal-case">
@@ -654,9 +654,7 @@ export function CvImport({
       <>
         <div className="space-y-3">
           <div>
-            <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
-              {heading}
-            </p>
+            <p className="text-sm font-semibold text-onpanel">{heading}</p>
             <p className="mt-1 text-[0.6875rem] leading-relaxed text-onpanel-muted">
               {t('cv.explainBefore')} <strong>{t('cv.explainHere')}</strong>
               {t('cv.explainAfter', {
@@ -730,7 +728,7 @@ export function CvImport({
 
             <div className="space-y-2">
               <button
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-onpanel/20 px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap text-ink shadow-[0_0_20px_color-mix(in_srgb,var(--color-brand)_45%,transparent)] transition-[box-shadow,background-color] hover:bg-green-300/30 focus-visible:ring-4 focus-visible:ring-brand/30 focus-visible:outline-none disabled:opacity-40 disabled:shadow-none"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-onpanel/20 px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap text-ink shadow-[var(--shadow-hairline)] transition-[box-shadow,background-color] hover:bg-green-300/30 focus-visible:ring-4 focus-visible:ring-brand/30 focus-visible:outline-none disabled:opacity-40 disabled:shadow-none"
                 disabled={found === 0}
                 type="button"
                 onClick={apply}
@@ -752,9 +750,7 @@ export function CvImport({
   return (
     <div className="space-y-3">
       <div>
-        <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
-          {heading}
-        </p>
+        <p className="text-sm font-semibold text-onpanel">{heading}</p>
         <p className="mt-1 text-[0.6875rem] leading-relaxed text-onpanel-muted">
           {t('cv.explainBefore')} <strong>{t('cv.explainHere')}</strong>
           {t('cv.explainAfter', {
@@ -845,7 +841,7 @@ export function CvImport({
 
                 <div className="space-y-2 border-t border-onpanel/10 pt-3">
                   <m.button
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-onpanel/20 px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap text-ink shadow-[0_0_20px_color-mix(in_srgb,var(--color-brand)_45%,transparent)] transition-[box-shadow,background-color] hover:bg-green-300/30 hover:shadow-[0_0_28px_color-mix(in_srgb,var(--color-brand)_60%,transparent)] focus-visible:ring-4 focus-visible:ring-brand/30 focus-visible:outline-none disabled:opacity-40 disabled:shadow-none"
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-onpanel/20 px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap text-ink shadow-[var(--shadow-hairline)] transition-[box-shadow,background-color] hover:bg-green-300/30 hover:shadow-[var(--shadow-hairline)] focus-visible:ring-4 focus-visible:ring-brand/30 focus-visible:outline-none disabled:opacity-40 disabled:shadow-none"
                     disabled={found === 0}
                     type="button"
                     whileTap={{ scale: 0.98 }}

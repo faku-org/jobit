@@ -168,7 +168,7 @@ export function EmployerModal({
 
               {salary ? (
                 <section>
-                  <h3 className="text-xs font-semibold tracking-wide text-muted uppercase">
+                  <h3 className="text-sm font-semibold text-ink">
                     Sueldo publicado
                   </h3>
                   <p className="mt-1 text-sm text-ink">
@@ -187,7 +187,7 @@ export function EmployerModal({
 
               {profile.roles.length > 0 ? (
                 <section>
-                  <h3 className="text-xs font-semibold tracking-wide text-muted uppercase">
+                  <h3 className="text-sm font-semibold text-ink">
                     Puestos más pedidos
                   </h3>
                   <div className="mt-2">
@@ -203,9 +203,7 @@ export function EmployerModal({
 
               {profile.categories.length > 1 ? (
                 <section>
-                  <h3 className="text-xs font-semibold tracking-wide text-muted uppercase">
-                    Rubros
-                  </h3>
+                  <h3 className="text-sm font-semibold text-ink">Rubros</h3>
                   <div className="mt-2">
                     <Row
                       items={profile.categories.map((entry) => ({

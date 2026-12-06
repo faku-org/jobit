@@ -90,7 +90,7 @@ export function ApplyFooter({
 
           {isApplied ? null : (
             <button
-              className={`inline-flex shrink-0 items-center justify-center gap-1.5 ${radius} border border-sky/70 bg-surface px-3.5 py-2.5 text-sm font-medium text-ink transition-colors hover:border-brand hover:bg-mist sm:py-2 focus:ring-4 focus:ring-brand/25 focus:outline-none`}
+              className={`inline-flex shrink-0 items-center justify-center gap-1.5 ${radius} border border-sky/70 bg-surface px-3.5 py-2.5 max-md:min-h-11 text-sm font-medium text-ink transition-colors hover:border-brand hover:bg-mist sm:py-2 focus:ring-4 focus:ring-brand/25 focus:outline-none`}
               type="button"
               onClick={onCompose}
             >
@@ -100,7 +100,7 @@ export function ApplyFooter({
           )}
 
           <m.a
-            className={`inline-flex flex-1 shrink-0 items-center justify-center gap-1 ${radius} bg-panel px-3.5 py-2.5 text-sm font-medium text-onpanel transition-colors hover:bg-brand sm:flex-none sm:py-2 focus:ring-4 focus:ring-brand/25 focus:outline-none`}
+            className={`inline-flex flex-1 shrink-0 items-center justify-center gap-1 ${radius} bg-panel px-3.5 py-2.5 max-md:min-h-11 text-sm font-medium text-onpanel transition-colors hover:bg-brand sm:flex-none sm:py-2 focus:ring-4 focus:ring-brand/25 focus:outline-none`}
             href={job.apply_url}
             rel="noreferrer noopener"
             target="_blank"

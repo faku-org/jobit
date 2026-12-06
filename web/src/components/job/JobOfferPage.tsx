@@ -46,9 +46,7 @@ import { WorkedBadge } from './WorkedBadge.tsx'
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h3 className="text-xs font-semibold tracking-wide text-muted uppercase">
-        {title}
-      </h3>
+      <h3 className="text-sm font-semibold text-ink">{title}</h3>
       <div className="mt-2">{children}</div>
     </section>
   )
@@ -198,7 +196,7 @@ function PrepSection({ job }: { job: Job }) {
     <details className="group rounded-2xl border border-sky/50 bg-surface">
       <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 [&::-webkit-details-marker]:hidden">
         <GraduationCap aria-hidden className="size-4 shrink-0 text-brand" />
-        <span className="text-xs font-semibold tracking-wide text-muted uppercase">
+        <span className="text-sm font-semibold text-ink">
           {t('offer.prepare')}
         </span>
         <ChevronDown

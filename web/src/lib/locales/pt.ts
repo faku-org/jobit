@@ -673,12 +673,17 @@ export const pt: Partial<Messages> = {
   'filters.clear': 'Limpar filtros',
 
   'filters.removeToken': 'Remover {label}',
+  'filters.sheetTitle': 'Filtros',
+  'filters.sheetClose': 'Fechar filtros',
+  'filters.showAll': 'Ver ofertas',
+  'filters.showResults': 'Ver {label}',
 
   'search.label': 'Buscar vagas',
 
   'search.placeholder':
     'Busque por cargo, empresa, cidade ou palavra da descrição',
 
+  'search.placeholderShort': 'Cargo ou empresa',
   'search.clear': 'Limpar busca',
 
   'search.shortcuts': 'Atalhos da busca',
@@ -796,11 +801,13 @@ export const pt: Partial<Messages> = {
 
   'card.unsave': 'Remover das salvas',
 
-  'card.dismiss': 'Descartar vaga',
+  'card.dismiss': 'Ocultar vaga',
 
-  'card.restore': 'Recuperar vaga',
+  'card.restore': 'Restaurar vaga',
 
   'card.describe': 'Ver descrição e dicas',
+  'card.hideShort': 'Ocultar',
+  'card.restoreShort': 'Restaurar',
 
   'card.worked': 'Você já trabalhou aqui',
 

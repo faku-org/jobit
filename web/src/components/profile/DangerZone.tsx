@@ -21,9 +21,7 @@ export function DangerZone({ counts, onEraseEverything }: DangerZoneProps) {
 
   return (
     <div className="space-y-3 border-t border-onpanel/10 pt-3">
-      <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
-        Borrar datos
-      </p>
+      <p className="text-sm font-semibold text-onpanel">Borrar datos</p>
 
       <div>
         <button

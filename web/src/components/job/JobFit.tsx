@@ -154,7 +154,7 @@ export function JobFit({ job, profile, recommendation }: JobFitProps) {
               hasFit(fit) || hasWhy ? 'mt-4 border-t border-line pt-3' : ''
             }
           >
-            <p className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted uppercase">
+            <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
               <Lightbulb aria-hidden className="size-3.5 text-brand" />
               {t('offer.tips.heading')}
             </p>
@@ -189,9 +189,7 @@ function ReasonList({ items, title }: { items: Reason[]; title: string }) {
 
   return (
     <div className="mb-3 last:mb-0">
-      <p className="text-xs font-semibold tracking-wide text-muted uppercase">
-        {title}
-      </p>
+      <p className="text-sm font-semibold text-ink">{title}</p>
       <ul className="mt-2 space-y-1.5">
         {items.map((entry, index) => (
           <m.li

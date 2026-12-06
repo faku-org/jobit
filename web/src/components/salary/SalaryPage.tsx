@@ -505,7 +505,7 @@ export function SalaryPage({
           </section>
 
           <details className="rounded-2xl border border-sky/50 bg-surface">
-            <summary className="cursor-pointer list-none px-4 py-3 text-xs font-semibold tracking-wide text-muted uppercase">
+            <summary className="cursor-pointer list-none px-4 py-3 text-sm font-semibold text-ink">
               {t('net.sources')}
             </summary>
             <ul className="space-y-1 border-t border-sky/40 px-4 py-3 text-xs">

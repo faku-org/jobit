@@ -70,7 +70,7 @@ export function OfferFaq({ job }: { job: Job }) {
 
   return (
     <section>
-      <h3 className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted uppercase">
+      <h3 className="flex items-center gap-1.5 text-sm font-semibold text-ink">
         <MessageCircleQuestion aria-hidden className="size-3.5" />
         {t('ai.faq.title', { company: info.company })}
       </h3>

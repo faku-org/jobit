@@ -63,11 +63,11 @@ export function TotpQr({ value, expanded, onExpand, onCollapse }: TotpQrProps) {
             <div
               aria-label={t('account.qr.collapse')}
               aria-modal
-              className="fixed inset-0 z-80 flex items-center justify-center bg-white/70 p-6 backdrop-blur-sm"
+              className="fixed inset-0 z-80 flex items-center justify-center bg-surface p-6"
               role="dialog"
               onClick={onCollapse}
             >
-              <div className="rounded-2xl bg-white p-4 shadow-[0_24px_70px_rgba(13,71,161,0.35)] ring-1 ring-ink/10">
+              <div className="rounded-2xl bg-white p-4 shadow-[0_24px_70px_rgba(13,71,161,0.35)] ring-1 ring-line">
                 {code('block size-[min(78vw,78svh)]')}
               </div>
             </div>,

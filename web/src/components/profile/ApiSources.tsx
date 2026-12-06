@@ -50,7 +50,7 @@ export function ApiSources({
 
   return (
     <div>
-      <p className="inline-flex items-center gap-1.5 text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
+      <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-onpanel">
         <Plug aria-hidden className="size-3" />
         {t('apiSource.title')}
       </p>

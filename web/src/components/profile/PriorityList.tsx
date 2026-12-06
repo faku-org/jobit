@@ -32,9 +32,7 @@ export function PriorityList({
 
   return (
     <div>
-      <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
-        {title}
-      </p>
+      <p className="text-sm font-semibold text-onpanel">{title}</p>
 
       {values.length === 0 ? (
         <p className="mt-2 text-[0.6875rem] leading-relaxed text-onpanel-faint">
