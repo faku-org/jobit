@@ -28,53 +28,63 @@ export function MobileTabBar({
   const t = useT()
   const still = useMotionReduced()
   const bar = useRef<HTMLElement>(null)
-  useScrollFollow(bar, { reduced: still, paused: false })
+  const scrim = useRef<HTMLDivElement>(null)
+  useScrollFollow(bar, { reduced: still, paused: false, fadeRef: scrim })
 
   return (
-    <nav
-      ref={bar}
-      aria-label={t('tabs.label')}
-      className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-[26px] border border-sky/50 bg-surface shadow-[var(--shadow-panel)] md:hidden"
-    >
-      <div className={`grid ${TAB_GRID_COLS} gap-1 p-1`}>
-        {TABS.map((tab) => {
-          const active = view === tab.value
-          const count = tab.value === 'saved' ? savedCount : 0
-          return (
-            <button
-              key={tab.value}
-              aria-current={active ? 'page' : undefined}
-              className={`relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-[22px] text-[0.6875rem] font-medium transition-colors ${
-                active ? 'text-ink' : 'text-muted hover:text-ink'
-              }`}
-              type="button"
-              onClick={() => onChange(tab.value)}
-              onFocus={() => onPrefetch(tab.value)}
-              onPointerDown={() => onPrefetch(tab.value)}
-            >
-              {active ? (
-                <m.span
-                  className="absolute inset-0 rounded-[22px] bg-wash"
-                  layoutId="view-tab-mobile"
-                  transition={islandTransition}
-                />
-              ) : null}
-              <span className="relative flex flex-col items-center gap-0.5">
-                <tab.icon
-                  aria-hidden
-                  className={`size-5 shrink-0 ${active ? 'text-brand' : ''}`}
-                />
-                <span className="whitespace-nowrap">
-                  {t(tab.label)}
-                  {count > 0 ? (
-                    <span className="tabular-nums"> ({count})</span>
-                  ) : null}
+    <>
+      {/* Velo de desenfoque bajo la barra: el contenido que pasa por abajo se
+          difumina en vez de cortarse en seco. Se desvanece junto con la barra. */}
+      <div
+        ref={scrim}
+        aria-hidden
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(5.75rem+env(safe-area-inset-bottom))] bg-[linear-gradient(to_top,color-mix(in_oklab,var(--color-canvas)_85%,transparent),transparent)] backdrop-blur-md [-webkit-mask-image:linear-gradient(to_top,black_45%,transparent)] [mask-image:linear-gradient(to_top,black_45%,transparent)] md:hidden"
+      />
+      <nav
+        ref={bar}
+        aria-label={t('tabs.label')}
+        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-[26px] bg-surface/80 shadow-[var(--shadow-panel)] ring-1 ring-ink/10 backdrop-blur-xl md:hidden"
+      >
+        <div className={`grid ${TAB_GRID_COLS} gap-1 p-1`}>
+          {TABS.map((tab) => {
+            const active = view === tab.value
+            const count = tab.value === 'saved' ? savedCount : 0
+            return (
+              <button
+                key={tab.value}
+                aria-current={active ? 'page' : undefined}
+                className={`relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-[22px] text-[0.6875rem] font-medium transition-colors ${
+                  active ? 'text-ink' : 'text-muted hover:text-ink'
+                }`}
+                type="button"
+                onClick={() => onChange(tab.value)}
+                onFocus={() => onPrefetch(tab.value)}
+                onPointerDown={() => onPrefetch(tab.value)}
+              >
+                {active ? (
+                  <m.span
+                    className="absolute inset-0 rounded-[22px] bg-wash"
+                    layoutId="view-tab-mobile"
+                    transition={islandTransition}
+                  />
+                ) : null}
+                <span className="relative flex flex-col items-center gap-0.5">
+                  <tab.icon
+                    aria-hidden
+                    className={`size-5 shrink-0 ${active ? 'text-brand' : ''}`}
+                  />
+                  <span className="whitespace-nowrap">
+                    {t(tab.label)}
+                    {count > 0 ? (
+                      <span className="tabular-nums"> ({count})</span>
+                    ) : null}
+                  </span>
                 </span>
-              </span>
-            </button>
-          )
-        })}
-      </div>
-    </nav>
+              </button>
+            )
+          })}
+        </div>
+      </nav>
+    </>
   )
 }
