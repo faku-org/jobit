@@ -5,6 +5,7 @@ export const pt: Partial<Messages> = {
   'island.tagline': 'Vagas de emprego no Uruguai',
   'island.news': 'Novidades',
   'island.help': 'Ajuda',
+  'island.filters': 'Filtros',
   'island.preferences': 'Preferências',
   'island.beta': 'O JobIt está em beta: o que você vê pode mudar.',
 

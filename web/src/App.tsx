@@ -4,7 +4,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { CategoryChips } from './components/board/CategoryChips.tsx'
 import { DynamicIsland } from './components/board/DynamicIsland.tsx'
 import { FadeUp } from './components/ui/FadeUp.tsx'
-import { FilterBar } from './components/board/FilterBar.tsx'
+import { FILTERS_ANCHOR_ID, FilterBar } from './components/board/FilterBar.tsx'
 import { RubroPrep } from './components/board/RubroPrep.tsx'
 import { RubroResources } from './components/board/RubroResources.tsx'
 import { JobCard } from './components/job/JobCard.tsx'
@@ -22,10 +22,6 @@ import type { TagActions } from './components/job/JobChips.tsx'
 import { SavedTabs } from './components/board/SavedTabs.tsx'
 import { CompareBar } from './components/board/CompareBar.tsx'
 import { ViewTabs } from './components/board/ViewTabs.tsx'
-import {
-  MobileFilterButton,
-  FILTERS_ANCHOR_ID,
-} from './components/board/MobileFilterButton.tsx'
 import { MobileTabBar } from './components/board/MobileTabBar.tsx'
 import { useAccountSync } from './hooks/useAccountSync.ts'
 import { useDeviceSync } from './hooks/useDeviceSync.ts'
@@ -36,7 +32,7 @@ import {
   latestVersion,
 } from './lib/changelog.ts'
 import { useFollowUp } from './hooks/useFollowUp.ts'
-import { useDisplay } from './hooks/useDisplay.ts'
+import { useDisplay, useMotionReduced } from './hooks/useDisplay.ts'
 import { useJobPrefs } from './hooks/useJobPrefs.ts'
 import { useJobLink } from './hooks/useJobLink.ts'
 import { useJobs } from './hooks/useJobs.ts'
@@ -328,6 +324,25 @@ export default function App() {
     isHelpView ||
     isSettingsView ||
     isChangelogView
+  /** Las listas que muestran la barra de filtros (el control de la isla sigue
+   * a esto). */
+  const boardFilters =
+    !isPageView &&
+    !isSalaryView &&
+    !isTrackingView &&
+    !isServicesView &&
+    !isMarketView
+  const stillMotion = useMotionReduced()
+  /** Lleva a la barra de filtros y la enfoca sin abrir el teclado. */
+  const revealFilters = () => {
+    const target = document.getElementById(FILTERS_ANCHOR_ID)
+    if (!target) return
+    target.scrollIntoView({
+      behavior: stillMotion ? 'auto' : 'smooth',
+      block: 'start',
+    })
+    target.focus({ preventScroll: true })
+  }
   /**
    * The pile is reviewed in one place only. Discarding works anywhere, but the
    * pile is global: offering it inside Estado would show a count of offers most
@@ -679,7 +694,14 @@ export default function App() {
       <DynamicIsland
         display={prefs.display}
         theme={prefs.theme}
-        reserveEnd={view === 'all' || (isSavedView && !isTrackingView)}
+        filters={
+          boardFilters && !openJob
+            ? {
+                count: activeFilterCount(effectiveFilters),
+                onOpen: revealFilters,
+              }
+            : undefined
+        }
         view={view}
         onChangeDisplay={prefs.setDisplay}
         onChangeTheme={prefs.setTheme}
@@ -930,7 +952,6 @@ export default function App() {
           </div>
         ) : (
           <>
-            <MobileFilterButton count={activeFilterCount(effectiveFilters)} />
             <div
               className="mt-3 outline-none"
               id={FILTERS_ANCHOR_ID}

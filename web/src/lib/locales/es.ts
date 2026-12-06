@@ -11,6 +11,7 @@ export const es = {
   'island.tagline': 'Ofertas de trabajo en Uruguay',
   'island.news': 'Novedades',
   'island.help': 'Ayuda',
+  'island.filters': 'Filtros',
   'island.preferences': 'Preferencias',
   'island.beta': 'JobIt está en beta: lo que veas puede cambiar.',
 

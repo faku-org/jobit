@@ -5,6 +5,7 @@ export const en: Partial<Messages> = {
   'island.tagline': 'Job offers in Uruguay',
   'island.news': 'News',
   'island.help': 'Help',
+  'island.filters': 'Filters',
   'island.preferences': 'Preferences',
   'island.beta': 'JobIt is in beta: what you see may change.',
 

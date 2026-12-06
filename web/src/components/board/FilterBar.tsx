@@ -22,6 +22,9 @@ import { type Option, Select } from '../ui/Select.tsx'
 import { SearchField } from './SearchField.tsx'
 import { rubroLabel } from '../../lib/rubros.ts'
 
+/** Id del bloque de filtros: el control de la isla (debajo de `md`) baja hasta él. */
+export const FILTERS_ANCHOR_ID = 'board-filters'
+
 interface FilterBarProps {
   filters: Filters
   categories: Facet[]

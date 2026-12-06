@@ -1,4 +1,4 @@
-import { Bell, HelpCircle } from 'lucide-react'
+import { Bell, HelpCircle, ListFilter } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { useState } from 'react'
 import { useDismissable } from '../../hooks/useDismissable.ts'
@@ -13,9 +13,10 @@ import { PreferencesButton, PreferencesPopover } from './PreferencesMenu.tsx'
 interface DynamicIslandProps {
   /** La página abierta: su botón se ve encendido y avisa que es la actual. */
   view: View
-  /** En el teléfono hay un botón fijo a la derecha (filtros): la isla le deja
-   * su lugar para no quedar debajo. */
-  reserveEnd?: boolean
+  /** Filtros del tablero, solo debajo de `md` y solo en las listas que tienen
+   * la barra de filtros. Sin `filters` no hay control (página propia o una
+   * oferta abierta). */
+  filters?: { count: number; onOpen: () => void }
   theme: Theme
   display: Display
   onChangeTheme: (theme: Theme) => void
@@ -51,7 +52,7 @@ export function DynamicIsland({
   view,
   theme,
   display,
-  reserveEnd = false,
+  filters,
   onChangeTheme,
   onChangeDisplay,
   onOpenNews,
@@ -78,11 +79,7 @@ export function DynamicIsland({
        barra de estado y la isla no pueden tapar la marca; a la izquierda y a
        la derecha respeta el notch en landscape. Sin inset vale 0.75rem / 1rem. */
     <div
-      className={`pointer-events-none fixed inset-x-0 top-[calc(0.75rem+env(safe-area-inset-top))] z-50 flex justify-center pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] sm:top-[calc(1rem+env(safe-area-inset-top))] ${
-        reserveEnd
-          ? 'max-md:pr-[calc(max(1rem,env(safe-area-inset-right))+3.25rem)]'
-          : ''
-      }`}
+      className={`pointer-events-none fixed inset-x-0 top-[calc(0.75rem+env(safe-area-inset-top))] z-50 flex justify-center pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] sm:top-[calc(1rem+env(safe-area-inset-top))]`}
     >
       <div
         ref={container}
@@ -99,7 +96,7 @@ export function DynamicIsland({
         >
           <m.div
             layout
-            className="flex items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-4"
+            className="flex items-center gap-1.5 px-2.5 py-2.5 sm:gap-3 sm:px-4"
           >
             <m.span
               layout
@@ -129,7 +126,7 @@ export function DynamicIsland({
                   <m.p
                     key="full"
                     animate={{ opacity: 1 }}
-                    className="truncate text-xs text-onpanel/60"
+                    className="hidden truncate text-xs text-onpanel/60 sm:block"
                     exit={{ opacity: 0 }}
                     initial={{ opacity: 0 }}
                   >
@@ -138,6 +135,31 @@ export function DynamicIsland({
                 )}
               </AnimatePresence>
             </m.div>
+
+            {filters ? (
+              <m.button
+                layout
+                aria-label={
+                  filters.count > 0
+                    ? t('filters.openActive', { n: String(filters.count) })
+                    : t('filters.open')
+                }
+                className="relative inline-flex h-10 shrink-0 items-center gap-1 rounded-full bg-onpanel-wash px-2.5 text-[0.75rem] font-medium text-onpanel transition-colors hover:bg-onpanel/20 sm:gap-1.5 sm:px-3 sm:text-[0.8125rem] md:hidden"
+                type="button"
+                onClick={filters.onOpen}
+              >
+                <ListFilter aria-hidden className="size-3.5 sm:size-4" />
+                <span>{t('island.filters')}</span>
+                {filters.count > 0 ? (
+                  <span
+                    aria-hidden
+                    className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-sky px-1 text-[0.6875rem] leading-5 font-semibold text-ink tabular-nums"
+                  >
+                    {filters.count}
+                  </span>
+                ) : null}
+              </m.button>
+            ) : null}
 
             <m.button
               layout
