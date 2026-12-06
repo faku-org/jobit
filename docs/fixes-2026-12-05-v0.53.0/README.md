@@ -27,8 +27,8 @@ Lote de correcciones móviles (debajo de `md`), a partir de capturas de iPhone.
       `backdrop-blur-md` con máscara que se desvanece hacia arriba) que se desvanece junto
       con la barra. Solo en las vistas donde la barra se muestra.
 - [~] **4. Se oculta de verdad.** `useScrollFollow` calcula la distancia de ocultamiento
-      con la geometría real (`hiddenDistance`: alto + borde inferior + safe area + margen de
-      sombra) en vez de `offsetHeight + 24`, que dejaba asomar la barra en el iPhone.
-      Tests en `useScrollFollow.test.ts`.
-      Verificado en emulación (375x812, la barra oculta queda en top 828 > 812) y con tests;
-      falta probarlo en un iPhone real instalado (standalone, safe area real).
+  con la geometría real (`hiddenDistance`: alto + borde inferior + safe area + margen de
+  sombra) en vez de `offsetHeight + 24`, que dejaba asomar la barra en el iPhone.
+  Tests en `useScrollFollow.test.ts`.
+  Verificado en emulación (375x812, la barra oculta queda en top 828 > 812) y con tests;
+  falta probarlo en un iPhone real instalado (standalone, safe area real).
