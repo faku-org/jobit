@@ -41,6 +41,12 @@ el bloque general de `/api/` corta en 16k y no dejaría subir el banner.
 `/empresas` se sirve desde `empresas.html` con su propio `location =`, igual que
 `/admin` y las legales: el catch-all devolvería la app del tablero.
 
+El catch-all (`location /`) ya no cae en `index.html` con 200: una ruta que no
+es un archivo del build ni de otro `location` contesta **404** con la app como
+cuerpo (`error_page 404 /index.html`). Con 200 era un soft 404: Google lo
+contaba como página y no podía descartarla. La home (`location = /`) y las
+rutas de la API no pasan por acá.
+
 ## Respaldos
 
 La base (`/srv/jobit/data/jobit.db`) y **`secret.key`**. Perder la clave deja
