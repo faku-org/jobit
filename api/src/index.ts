@@ -2,9 +2,14 @@ import { cors } from '@elysiajs/cors'
 import { Elysia, t } from 'elysia'
 import { account } from './account.ts'
 import { admin } from './admin.ts'
+import { aiAdmin } from './ai/admin-routes.ts'
+import { aiFaq } from './ai/faq-routes.ts'
+import { aiCompany } from './ai/routes.ts'
+import { aiVideo } from './ai/video-routes.ts'
 import { adminEnabled } from './auth.ts'
 import { catalog } from './catalog.ts'
 import { ingest, ingestEnabled } from './ingest.ts'
+import { linkReader } from './link-reader.ts'
 import { publish } from './publish.ts'
 import { ratings } from './ratings.ts'
 import { EmbedderError } from './embeddings.ts'
@@ -18,7 +23,12 @@ import {
 import { marketCsv, marketSheets } from './export.ts'
 import { categoryFacets, departmentFacets, filterJobs } from './filter.ts'
 import { type Limit, clientKey, take } from './limit.ts'
-import { type MarketReport, buildMarketReport } from './market.ts'
+import { link } from './link.ts'
+import {
+  type MarketReport,
+  buildMarketReport,
+  jobsOfCategory,
+} from './market.ts'
 import { marketHistory } from './market-history.ts'
 import {
   boardView,
@@ -30,11 +40,13 @@ import { formatJob, formatJobs } from './raw.ts'
 import { XLSX_MIME, toXlsx } from './xlsx.ts'
 import { type Ranking, isEmptyRanking, isMix } from './rank.ts'
 import { appendEvents, eventsFilePath, eventsSchema } from './events.ts'
+import { testDuration } from './selftest.ts'
 import { appendStats, statsFilePath, statsSchema } from './stats.ts'
 import { loadFeed, lookupJob } from './feed.ts'
 import { searchBoard, similarBoard } from './search.ts'
 import { employerFacets, employerProfile } from './employers.ts'
 import { site } from './site.ts'
+import { fuentes } from './fuentes.ts'
 import { support } from './support.ts'
 import { jobsFilePath } from './store.ts'
 import type {
@@ -93,6 +105,28 @@ const EVENTS_LIMIT: Limit = { windowMs: HOUR, max: 60 }
  * igual que el login del panel.
  */
 const AUTH_LIMIT: Limit = { windowMs: 15 * MINUTE, max: 10 }
+/**
+ * Sincronizar dispositivos sin cuenta. Un código de 8 caracteres solo aguanta si
+ * adivinarlo es lento: reclamar tiene su propio balde, chico y por dirección, y
+ * crear códigos otro, para que la PC y el celular en el mismo wifi no se pisen.
+ * Escribir el blob cuesta una fila y se limita aparte de las lecturas.
+ */
+const PAIR_LIMIT: Limit = { windowMs: HOUR, max: 10 }
+const CLAIM_LIMIT: Limit = { windowMs: 15 * MINUTE, max: 10 }
+const LINK_WRITE_LIMIT: Limit = { windowMs: HOUR, max: 120 }
+/**
+ * Cada lectura de un sitio enlazado sale del servidor hacia afuera (`link-reader.ts`),
+ * así que tiene su propio balde: no se comparte con las escrituras ni se agota
+ * con ellas, y es lo bastante corto para que no sirva de martillo contra un
+ * tercero.
+ */
+const LINK_READ_LIMIT: Limit = { windowMs: HOUR, max: 30 }
+/**
+ * El proxy de fuentes (treg) llama a un gateway que cobra por llamada: el
+ * presupuesto es chico y por dirección, para que una pestaña no vacíe el saldo
+ * de la persona ni el proxy sirva de puerta abierta hacia el gateway.
+ */
+const FUENTES_LIMIT: Limit = { windowMs: MINUTE, max: 6 }
 
 /**
  * A failed read names a path on the box. That is nothing the browser can act
@@ -287,12 +321,15 @@ const asText = (body: string): Response =>
 
 /** El informe del mercado, o el motivo por el que no se pudo armar. Lo piden
  * tres rutas: la que lo sirve como JSON y las dos que lo bajan como archivo. */
-async function marketReport(): Promise<Result<MarketReport>> {
+async function marketReport(category?: string): Promise<Result<MarketReport>> {
   const file = await loadFeed()
   if (!file.ok) return { ok: false, error: unavailable(file.error) }
   return {
     ok: true,
-    value: buildMarketReport(file.value.jobs, file.value.scraped_at),
+    value: buildMarketReport(
+      jobsOfCategory(file.value.jobs, category),
+      file.value.scraped_at,
+    ),
   }
 }
 
@@ -336,15 +373,25 @@ export const app = new Elysia()
     const [bucket, limit] =
       path === '/api/events'
         ? (['e', EVENTS_LIMIT] as const)
-        : isAuth
-          ? (['a', AUTH_LIMIT] as const)
-          : crawler
-            ? (['c', CRAWLER_LIMIT] as const)
-            : request.method === 'POST' &&
-                !path.startsWith('/api/admin') &&
-                !path.startsWith('/api/empresas')
-              ? (['w', WRITE_LIMIT] as const)
-              : (['r', READ_LIMIT] as const)
+        : path === '/api/link-read'
+          ? (['l', LINK_READ_LIMIT] as const)
+          : path === '/api/link/pair'
+            ? (['lp', PAIR_LIMIT] as const)
+            : path === '/api/link/claim'
+              ? (['lc', CLAIM_LIMIT] as const)
+              : path === '/api/link/blob' && request.method !== 'GET'
+                ? (['lw', LINK_WRITE_LIMIT] as const)
+                : path === '/api/fuentes/treg'
+                  ? (['f', FUENTES_LIMIT] as const)
+                  : isAuth
+                    ? (['a', AUTH_LIMIT] as const)
+                    : crawler
+                      ? (['c', CRAWLER_LIMIT] as const)
+                      : request.method === 'POST' &&
+                          !path.startsWith('/api/admin') &&
+                          !path.startsWith('/api/empresas')
+                        ? (['w', WRITE_LIMIT] as const)
+                        : (['r', READ_LIMIT] as const)
 
     const allowance = take(`${bucket}:${key}`, limit)
     if (allowance.ok) return
@@ -360,12 +407,19 @@ export const app = new Elysia()
   .use(site)
   .use(admin)
   .use(account)
+  .use(link)
   .use(publish)
   .use(ratings)
   .use(catalog)
   .use(support)
+  .use(linkReader)
+  .use(fuentes)
   .use(empresas)
   .use(ingest)
+  .use(aiCompany)
+  .use(aiAdmin)
+  .use(aiFaq)
+  .use(aiVideo)
   .get(
     '/api/jobs',
     async ({ query, request, status }) => {
@@ -608,10 +662,14 @@ export const app = new Elysia()
     },
   )
   /** The board as a whole, with nothing in it about the person asking. */
-  .get('/api/market', async ({ status }) => {
-    const report = await marketReport()
-    return report.ok ? report.value : status(503, { error: report.error })
-  })
+  .get(
+    '/api/market',
+    async ({ query, status }) => {
+      const report = await marketReport(query.category)
+      return report.ok ? report.value : status(503, { error: report.error })
+    },
+    { query: t.Object({ category: t.Optional(t.String()) }) },
+  )
   /** La serie diaria del tablero (agregados, nunca una oferta ni una persona):
    * lo que mira la vista del analista para ver tendencia. Sin histórico es
    * una serie vacía, no un error. */
@@ -622,22 +680,30 @@ export const app = new Elysia()
     { query: t.Object({ days: t.Optional(t.Numeric()) }) },
   )
   /** El mismo informe para bajar: CSV para procesarlo, XLSX para abrirlo. */
-  .get('/api/market.csv', async ({ status }) => {
-    const report = await marketReport()
-    if (!report.ok) return status(503, { error: report.error })
-    const body = `${BOM}${marketCsv(report.value)}`
-    return download(body, 'csv', 'text/csv; charset=utf-8', report.value)
-  })
-  .get('/api/market.xlsx', async ({ status }) => {
-    const report = await marketReport()
-    if (!report.ok) return status(503, { error: report.error })
-    return download(
-      toXlsx(marketSheets(report.value)),
-      'xlsx',
-      XLSX_MIME,
-      report.value,
-    )
-  })
+  .get(
+    '/api/market.csv',
+    async ({ query, status }) => {
+      const report = await marketReport(query.category)
+      if (!report.ok) return status(503, { error: report.error })
+      const body = `${BOM}${marketCsv(report.value)}`
+      return download(body, 'csv', 'text/csv; charset=utf-8', report.value)
+    },
+    { query: t.Object({ category: t.Optional(t.String()) }) },
+  )
+  .get(
+    '/api/market.xlsx',
+    async ({ query, status }) => {
+      const report = await marketReport(query.category)
+      if (!report.ok) return status(503, { error: report.error })
+      return download(
+        toXlsx(marketSheets(report.value)),
+        'xlsx',
+        XLSX_MIME,
+        report.value,
+      )
+    },
+    { query: t.Object({ category: t.Optional(t.String()) }) },
+  )
   .post(
     '/api/stats',
     async ({ body, status }) => {
@@ -670,6 +736,9 @@ export const app = new Elysia()
     },
     { body: eventsSchema },
   )
+  /** Cuánto tarda la gente en el test de autoconocimiento: mediana de los últimos
+   * 90 días, solo con muestra suficiente. Agregado y cacheado; nada por persona. */
+  .get('/api/selftest/duration', () => testDuration())
 
 if (import.meta.main) {
   app.listen({ port: PORT, hostname: HOST })

@@ -30,7 +30,17 @@ describe('readViewState', () => {
   })
 
   test('un enlace a un servicio abre la sección de servicios', () => {
-    expect(readViewState('?service=electricista').view).toBe('services')
+    expect(readViewState('?service=electricista', true).view).toBe('services')
+  })
+
+  test('con Servicios apagado, la sección y los enlaces a servicios caen en Ofertas', () => {
+    expect(readViewState('?view=services', false).view).toBe('all')
+    expect(readViewState('?service=electricista', false).view).toBe('all')
+    expect(readViewState('?view=services&tab=tracking', false).view).toBe('all')
+  })
+
+  test('con Servicios encendido, ?view=services abre la sección', () => {
+    expect(readViewState('?view=services', true).view).toBe('services')
   })
 
   test('la pestaña que el enlace nombra gana sobre el servicio que trae', () => {

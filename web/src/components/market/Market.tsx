@@ -32,8 +32,36 @@ import { fadeUpTransition } from '../../lib/motion.ts'
 import { chipClass, fieldClass } from '../../lib/styles.ts'
 import type { JobType, Level, WorkMode } from '../../lib/types.ts'
 import { Chart, type ChartKind, type ChartRow, ChartSwitch } from './Chart.tsx'
+import { DepartmentHeatmap } from './Heatmap.tsx'
 import { FadeUp } from '../ui/FadeUp.tsx'
 import { Tabs } from '../ui/Tabs.tsx'
+import { useT } from '../../hooks/useLocale.ts'
+import { useMarketOf } from '../../hooks/useMarket.ts'
+import { rubroLabel } from '../../lib/rubros.ts'
+
+/** Lo que se muestra mientras el rubro elegido todavía no llegó. Nunca se pinta. */
+const EMPTY_REPORT: MarketReport = {
+  count: 0,
+  scraped_at: '',
+  fresh7: 0,
+  fresh30: 0,
+  noExperience: 0,
+  withSalary: 0,
+  salary: null,
+  sources: [],
+  roles: [],
+  categories: [],
+  departments: [],
+  skills: [],
+  levels: [],
+  modes: [],
+  jobTypes: [],
+  entryFriendly: [],
+}
+
+/** Chips de rubro con el mismo aspecto que los del tablero. */
+const rubroChip =
+  'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors'
 
 interface MarketProps {
   report: MarketReport
@@ -159,7 +187,7 @@ function SalaryBand({ salary }: { salary: SalarySummary }) {
 
       <div className="mt-2 flex justify-between text-[0.6875rem] text-faint tabular-nums">
         <span>{formatPesos(salary.min)}</span>
-        <span className="font-medium text-brand">
+        <span className="font-medium text-link">
           mediana {formatPesos(salary.median)}
         </span>
         <span>{formatPesos(salary.max)}</span>
@@ -175,7 +203,15 @@ const downloadClass = `${chipClass} border border-sky/60 text-muted transition-c
  * API ya manda el archivo con su nombre y el navegador ya sabe qué hacer con
  * eso, así que no hay estado de descarga que mantener ni error que mostrar.
  */
-function Downloads({ onOpenAnalyst }: { onOpenAnalyst: () => void }) {
+function Downloads({
+  category,
+  onOpenAnalyst,
+}: {
+  /** Mismo rubro que la pantalla: lo que se baja es lo que se ve. */
+  category: string
+  onOpenAnalyst: () => void
+}) {
+  const query = category ? `?category=${encodeURIComponent(category)}` : ''
   return (
     <div className="flex flex-wrap items-center justify-end gap-2 px-1">
       <button
@@ -192,7 +228,7 @@ function Downloads({ onOpenAnalyst }: { onOpenAnalyst: () => void }) {
           key={format}
           className={downloadClass}
           download
-          href={`/api/market.${format}`}
+          href={`/api/market.${format}${query}`}
           title={
             format === 'csv'
               ? 'Todas las tablas en un archivo de texto'
@@ -228,11 +264,30 @@ export function Market({
   onSearch,
   onOpenAnalyst,
 }: MarketProps) {
+  const t = useT()
   const [section, setSection] = useState<SectionId>('resumen')
   const [seen, setSeen] = useState<ReadonlySet<SectionId>>(
     () => new Set(['resumen']),
   )
   const [query, setQuery] = useState('')
+  /** Rubro (slug) que filtra toda la pestaña; vacío es el país entero. Estado
+   * local: la URL de Mercado no guarda sus otros controles. */
+  const [rubro, setRubro] = useState('')
+  const scoped = useMarketOf(rubro)
+  const data = rubro ? scoped.report : report
+  const view = data ?? EMPTY_REPORT
+
+  /** Los rubros de la barra son los del país entero: no cambian al filtrar. */
+  const rubroOptions = useMemo(
+    () => [
+      { value: '', label: t('tabs.chips.all') },
+      ...report.categories.map((category) => ({
+        value: category.value,
+        label: rubroLabel(category.value, category.label, t),
+      })),
+    ],
+    [report.categories, t],
+  )
   const [kinds, setKinds] = useState<Record<SectionId, ChartKind>>({
     resumen: 'bars',
     puestos: 'bars',
@@ -256,7 +311,7 @@ export function Market({
 
   const roleRows = useMemo<ChartRow[]>(
     () =>
-      report.roles.map((role) => ({
+      view.roles.map((role) => ({
         key: role.slug,
         label: role.label,
         value: role.count,
@@ -265,12 +320,12 @@ export function Market({
           : String(role.count),
         onClick: () => onSearch(role.label.split(' / ')[0] ?? role.label),
       })),
-    [report.roles, onSearch],
+    [view.roles, onSearch],
   )
 
   const skillRows = useMemo<ChartRow[]>(
     () =>
-      report.skills.map((skill) => ({
+      view.skills.map((skill) => ({
         key: skill.slug,
         label: skill.label,
         value: skill.count,
@@ -279,26 +334,26 @@ export function Market({
           : String(skill.count),
         onClick: () => onSearch(skill.label),
       })),
-    [report.skills, onSearch],
+    [view.skills, onSearch],
   )
 
   const categoryRows = useMemo<ChartRow[]>(
     () =>
-      report.categories.map((category) => ({
+      view.categories.map((category) => ({
         key: category.value,
-        label: category.label,
+        label: rubroLabel(category.value, category.label, t),
         value: category.count,
         note: category.salary
           ? `${category.count} · ${formatPesos(category.salary.median)}`
           : String(category.count),
         onClick: () => onExploreCategory(category.value),
       })),
-    [report.categories, onExploreCategory],
+    [view.categories, onExploreCategory, t],
   )
 
   const departmentRows = useMemo<ChartRow[]>(
     () =>
-      report.departments.map((department) => ({
+      view.departments.map((department) => ({
         key: department.value,
         label: department.value,
         value: department.count,
@@ -306,12 +361,12 @@ export function Market({
           ? `${department.count} · ${formatPesos(department.salary.median)}`
           : String(department.count),
       })),
-    [report.departments],
+    [view.departments],
   )
 
   const paidRoles = useMemo<ChartRow[]>(
     () =>
-      report.roles
+      view.roles
         .flatMap((role) =>
           role.salary
             ? [
@@ -327,19 +382,19 @@ export function Market({
             : [],
         )
         .sort((a, b) => b.value - a.value),
-    [report.roles, onSearch],
+    [view.roles, onSearch],
   )
 
   const entryRows = useMemo<ChartRow[]>(
     () =>
-      report.entryFriendly.map((entry) => ({
+      view.entryFriendly.map((entry) => ({
         key: entry.value,
         label: entry.label,
         value: Math.round(entry.share * 100),
         note: `${entry.count} de cada ${Math.round(entry.count / Math.max(entry.share, 0.01))}`,
         onClick: () => onExploreCategory(entry.value),
       })),
-    [report.entryFriendly, onExploreCategory],
+    [view.entryFriendly, onExploreCategory],
   )
 
   const searchable =
@@ -350,6 +405,35 @@ export function Market({
 
   return (
     <div className="space-y-4">
+      <FadeUp>
+        <div className="space-y-2">
+          <div
+            aria-label={t('market.rubro.label')}
+            className="flex flex-wrap gap-1.5"
+            role="group"
+          >
+            {rubroOptions.map((option) => (
+              <button
+                key={option.value || 'all'}
+                aria-pressed={rubro === option.value}
+                className={`${rubroChip} ${
+                  rubro === option.value
+                    ? 'border-panel bg-panel text-onpanel'
+                    : 'border-sky/60 bg-surface text-muted hover:border-brand hover:text-ink'
+                }`}
+                type="button"
+                onClick={() => setRubro(option.value)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+          <p className="px-1 text-[0.6875rem] leading-relaxed text-faint">
+            {t('market.rubro.hint')}
+          </p>
+        </div>
+      </FadeUp>
+
       <FadeUp>
         <Tabs
           label="Secciones del mercado"
@@ -371,7 +455,7 @@ export function Market({
       </FadeUp>
 
       <FadeUp delay={0.03}>
-        <Downloads onOpenAnalyst={onOpenAnalyst} />
+        <Downloads category={rubro} onOpenAnalyst={onOpenAnalyst} />
       </FadeUp>
 
       {searchable ? (
@@ -405,209 +489,227 @@ export function Market({
         </div>
       ) : null}
 
-      <FadeUp delay={0.06}>
-        <Section current={section} id="resumen" seen={seen}>
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <Figure
-                label="ofertas publicadas"
-                value={report.count.toLocaleString('es-UY')}
-              />
-              <Figure
-                label="de los últimos 7 días"
-                value={report.fresh7.toLocaleString('es-UY')}
-              />
-              <Figure
-                label="no piden experiencia"
-                value={formatShare(report.noExperience, report.count)}
-              />
-              <Figure
-                label="publican el sueldo"
-                value={formatShare(report.withSalary, report.count)}
-              />
-            </div>
+      {data === null ? (
+        <p className="py-10 text-center text-sm text-muted" role="status">
+          {scoped.status === 'error'
+            ? t('market.rubro.error')
+            : t('market.rubro.loading')}
+        </p>
+      ) : (
+        <FadeUp delay={0.06}>
+          <Section current={section} id="resumen" seen={seen}>
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <Figure
+                  label="ofertas publicadas"
+                  value={view.count.toLocaleString('es-UY')}
+                />
+                <Figure
+                  label="de los últimos 7 días"
+                  value={view.fresh7.toLocaleString('es-UY')}
+                />
+                <Figure
+                  label="no piden experiencia"
+                  value={formatShare(view.noExperience, view.count)}
+                />
+                <Figure
+                  label="publican el sueldo"
+                  value={formatShare(view.withSalary, view.count)}
+                />
+              </div>
 
+              <Panel
+                aside={
+                  <ChartSwitch
+                    kind={kinds.resumen}
+                    options={['bars', 'donut', 'table']}
+                    onChange={setKindOf('resumen')}
+                  />
+                }
+                hint="Tocá un rubro para ver sus ofertas en la lista."
+                title="Rubros que más contratan"
+              >
+                <Chart kind={kinds.resumen} rows={categoryRows} />
+              </Panel>
+
+              {entryRows.length > 0 ? (
+                <Panel
+                  hint="Rubros ordenados por qué proporción de sus avisos no pide experiencia previa."
+                  title="Dónde entrar sin experiencia"
+                >
+                  <Chart
+                    additive={false}
+                    kind="bars"
+                    rows={entryRows.slice(0, 6)}
+                    unit="% sin experiencia"
+                  />
+                </Panel>
+              ) : null}
+            </div>
+          </Section>
+
+          <Section current={section} id="puestos" seen={seen}>
             <Panel
               aside={
                 <ChartSwitch
-                  kind={kinds.resumen}
+                  kind={kinds.puestos}
                   options={['bars', 'donut', 'table']}
-                  onChange={setKindOf('resumen')}
+                  onChange={setKindOf('puestos')}
                 />
               }
-              hint="Tocá un rubro para ver sus ofertas en la lista."
-              title="Rubros que más contratan"
+              hint="Cada aviso se cuenta bajo el puesto que nombra. Donde hay un monto es la mediana de lo que paga, entre los avisos que lo publican."
+              title="Puestos más solicitados"
             >
-              <Chart kind={kinds.resumen} rows={categoryRows} />
+              <Chart
+                empty="Ningún puesto coincide con ese filtro."
+                kind={kinds.puestos}
+                rows={filter(roleRows).slice(
+                  0,
+                  kinds.puestos === 'donut' ? 10 : 30,
+                )}
+              />
             </Panel>
+          </Section>
 
-            {entryRows.length > 0 ? (
+          <Section current={section} id="habilidades" seen={seen}>
+            <Panel
+              aside={
+                <ChartSwitch
+                  kind={kinds.habilidades}
+                  options={['bars', 'donut', 'table']}
+                  onChange={setKindOf('habilidades')}
+                />
+              }
+              hint="Las habilidades que más se nombran en títulos y descripciones, contadas contra un catálogo para que 'Excel avanzado' y 'Excel intermedio' cuenten igual. Donde hay un monto es la mediana de lo que pagan los avisos que la piden."
+              title="Habilidades más pedidas"
+            >
+              <Chart
+                empty="Ninguna habilidad coincide con ese filtro."
+                kind={kinds.habilidades}
+                rows={filter(skillRows).slice(
+                  0,
+                  kinds.habilidades === 'donut' ? 10 : 30,
+                )}
+              />
+            </Panel>
+          </Section>
+
+          <Section current={section} id="sueldos" seen={seen}>
+            <div className="space-y-4">
+              {view.salary ? (
+                <Panel
+                  hint={`Sobre ${view.salary.count.toLocaleString('es-UY')} avisos que publican un monto mensual en pesos, de ${view.count.toLocaleString('es-UY')} en total.`}
+                  title="Rango de sueldos de todo el país"
+                >
+                  <SalaryBand salary={view.salary} />
+                </Panel>
+              ) : null}
+
               <Panel
-                hint="Rubros ordenados por qué proporción de sus avisos no pide experiencia previa."
-                title="Dónde entrar sin experiencia"
+                aside={
+                  <ChartSwitch
+                    kind={kinds.sueldos}
+                    options={['bars', 'table']}
+                    onChange={setKindOf('sueldos')}
+                  />
+                }
+                hint="Mediana mensual por puesto, contando solo los avisos que publican el sueldo."
+                title="Cuánto paga cada puesto"
               >
                 <Chart
                   additive={false}
-                  kind="bars"
-                  rows={entryRows.slice(0, 6)}
-                  unit="% sin experiencia"
+                  empty="Ningún puesto con sueldo publicado coincide con ese filtro."
+                  kind={kinds.sueldos === 'donut' ? 'bars' : kinds.sueldos}
+                  rows={filter(paidRoles).slice(0, 25)}
+                  unit="Mediana"
                 />
               </Panel>
-            ) : null}
-          </div>
-        </Section>
+            </div>
+          </Section>
 
-        <Section current={section} id="puestos" seen={seen}>
-          <Panel
-            aside={
-              <ChartSwitch
-                kind={kinds.puestos}
-                options={['bars', 'donut', 'table']}
-                onChange={setKindOf('puestos')}
-              />
-            }
-            hint="Cada aviso se cuenta bajo el puesto que nombra. Donde hay un monto es la mediana de lo que paga, entre los avisos que lo publican."
-            title="Puestos más solicitados"
-          >
-            <Chart
-              empty="Ningún puesto coincide con ese filtro."
-              kind={kinds.puestos}
-              rows={filter(roleRows).slice(
-                0,
-                kinds.puestos === 'donut' ? 10 : 30,
-              )}
-            />
-          </Panel>
-        </Section>
-
-        <Section current={section} id="habilidades" seen={seen}>
-          <Panel
-            aside={
-              <ChartSwitch
-                kind={kinds.habilidades}
-                options={['bars', 'donut', 'table']}
-                onChange={setKindOf('habilidades')}
-              />
-            }
-            hint="Las habilidades que más se nombran en títulos y descripciones, contadas contra un catálogo para que 'Excel avanzado' y 'Excel intermedio' cuenten igual. Donde hay un monto es la mediana de lo que pagan los avisos que la piden."
-            title="Habilidades más pedidas"
-          >
-            <Chart
-              empty="Ninguna habilidad coincide con ese filtro."
-              kind={kinds.habilidades}
-              rows={filter(skillRows).slice(
-                0,
-                kinds.habilidades === 'donut' ? 10 : 30,
-              )}
-            />
-          </Panel>
-        </Section>
-
-        <Section current={section} id="sueldos" seen={seen}>
-          <div className="space-y-4">
-            {report.salary ? (
+          <Section current={section} id="zonas" seen={seen}>
+            <div className="space-y-4">
               <Panel
-                hint={`Sobre ${report.salary.count.toLocaleString('es-UY')} avisos que publican un monto mensual en pesos, de ${report.count.toLocaleString('es-UY')} en total.`}
-                title="Rango de sueldos de todo el país"
+                hint={t('market.heat.hint')}
+                title={t('market.heat.title')}
               >
-                <SalaryBand salary={report.salary} />
+                <DepartmentHeatmap departments={view.departments} />
               </Panel>
-            ) : null}
-
-            <Panel
-              aside={
-                <ChartSwitch
-                  kind={kinds.sueldos}
-                  options={['bars', 'table']}
-                  onChange={setKindOf('sueldos')}
+              <Panel
+                aside={
+                  <ChartSwitch
+                    kind={kinds.zonas}
+                    options={['bars', 'donut', 'table']}
+                    onChange={setKindOf('zonas')}
+                  />
+                }
+                hint="Cuántas ofertas hay por departamento, y la mediana de lo que pagan donde se publica."
+                title="Dónde está el trabajo"
+              >
+                <Chart
+                  empty="Ningún departamento coincide con ese filtro."
+                  kind={kinds.zonas}
+                  rows={filter(departmentRows).slice(
+                    0,
+                    kinds.zonas === 'donut' ? 8 : 25,
+                  )}
                 />
-              }
-              hint="Mediana mensual por puesto, contando solo los avisos que publican el sueldo."
-              title="Cuánto paga cada puesto"
-            >
-              <Chart
-                additive={false}
-                empty="Ningún puesto con sueldo publicado coincide con ese filtro."
-                kind={kinds.sueldos === 'donut' ? 'bars' : kinds.sueldos}
-                rows={filter(paidRoles).slice(0, 25)}
-                unit="Mediana"
-              />
-            </Panel>
-          </div>
-        </Section>
+              </Panel>
+            </div>
+          </Section>
 
-        <Section current={section} id="zonas" seen={seen}>
-          <Panel
-            aside={
-              <ChartSwitch
-                kind={kinds.zonas}
-                options={['bars', 'donut', 'table']}
-                onChange={setKindOf('zonas')}
-              />
-            }
-            hint="Cuántas ofertas hay por departamento, y la mediana de lo que pagan donde se publica."
-            title="Dónde está el trabajo"
-          >
-            <Chart
-              empty="Ningún departamento coincide con ese filtro."
-              kind={kinds.zonas}
-              rows={filter(departmentRows).slice(
-                0,
-                kinds.zonas === 'donut' ? 8 : 25,
-              )}
-            />
-          </Panel>
-        </Section>
-
-        <Section current={section} id="modalidad" seen={seen}>
-          <div className="space-y-4">
-            <Panel
-              aside={
-                <ChartSwitch
+          <Section current={section} id="modalidad" seen={seen}>
+            <div className="space-y-4">
+              <Panel
+                aside={
+                  <ChartSwitch
+                    kind={kinds.modalidad}
+                    options={['donut', 'bars', 'table']}
+                    onChange={setKindOf('modalidad')}
+                  />
+                }
+                title="Modalidad"
+              >
+                <Chart
                   kind={kinds.modalidad}
-                  options={['donut', 'bars', 'table']}
-                  onChange={setKindOf('modalidad')}
+                  rows={labelled<WorkMode>(view.modes, WORK_MODE_LABEL)}
                 />
-              }
-              title="Modalidad"
-            >
-              <Chart
-                kind={kinds.modalidad}
-                rows={labelled<WorkMode>(report.modes, WORK_MODE_LABEL)}
-              />
-            </Panel>
-            <Panel title="Jornada">
-              <Chart
-                kind={kinds.modalidad}
-                rows={labelled<JobType>(report.jobTypes, JOB_TYPE_LABEL)}
-              />
-            </Panel>
-            <Panel
-              hint="Solo una parte de los avisos declara el nivel del puesto."
-              title="Nivel del puesto"
-            >
-              <Chart
-                kind={kinds.modalidad}
-                rows={labelled<Level>(report.levels, LEVEL_LABEL)}
-              />
-            </Panel>
-          </div>
-        </Section>
-      </FadeUp>
+              </Panel>
+              <Panel title="Jornada">
+                <Chart
+                  kind={kinds.modalidad}
+                  rows={labelled<JobType>(view.jobTypes, JOB_TYPE_LABEL)}
+                />
+              </Panel>
+              <Panel
+                hint="Solo una parte de los avisos declara el nivel del puesto."
+                title="Nivel del puesto"
+              >
+                <Chart
+                  kind={kinds.modalidad}
+                  rows={labelled<Level>(view.levels, LEVEL_LABEL)}
+                />
+              </Panel>
+            </div>
+          </Section>
+        </FadeUp>
+      )}
 
-      <p className="px-1 pb-2 text-center text-[0.6875rem] leading-relaxed text-faint">
-        <Sparkles
-          aria-hidden
-          className="mr-1 inline size-3 align-[-1px] text-brand"
-        />
-        Calculado sobre {report.count.toLocaleString('es-UY')} avisos de{' '}
-        {report.sources
-          .map((source) => SOURCE_LABEL[source.value] ?? source.value)
-          .join(' y ')}
-        , actualizados el {formatScrapedAt(report.scraped_at)}. No es una
-        estadística oficial del mercado laboral: es lo que estas fuentes
-        publicaron.
-      </p>
+      {data ? (
+        <p className="px-1 pb-2 text-center text-[0.6875rem] leading-relaxed text-faint">
+          <Sparkles
+            aria-hidden
+            className="mr-1 inline size-3 align-[-1px] text-brand"
+          />
+          Calculado sobre {view.count.toLocaleString('es-UY')} avisos de{' '}
+          {view.sources
+            .map((source) => SOURCE_LABEL[source.value] ?? source.value)
+            .join(' y ')}
+          , actualizados el {formatScrapedAt(view.scraped_at)}. No es una
+          estadística oficial del mercado laboral: es lo que estas fuentes
+          publicaron.
+        </p>
+      ) : null}
     </div>
   )
 }

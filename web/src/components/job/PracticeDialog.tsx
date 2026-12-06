@@ -3,6 +3,7 @@ import { m } from 'motion/react'
 import { useCallback, useEffect, useState } from 'react'
 import { islandTransition } from '../../lib/motion.ts'
 import { iconButtonClass } from '../../lib/styles.ts'
+import { useT } from '../../hooks/useLocale.ts'
 import { ALL_PREP_KINDS, usePrep } from '../../hooks/usePrep.ts'
 import { PrepTips } from './PrepTips.tsx'
 
@@ -30,6 +31,7 @@ export function PracticeDialog({
   onPracticeAlwaysChange,
   onClose,
 }: PracticeDialogProps) {
+  const t = useT()
   const prep = usePrep(category, true, ALL_PREP_KINDS)
   const [closing, setClosing] = useState(false)
   const close = useCallback(() => setClosing(true), [])
@@ -87,7 +89,7 @@ export function PracticeDialog({
               className="text-[1.0625rem] leading-snug font-semibold tracking-tight text-ink"
               id="practice-dialog-title"
             >
-              Ya la seguís. ¿Practicamos?
+              {t('offer.practice.title')}
             </h2>
             <p className="mt-0.5 truncate text-xs text-muted">
               {label ? `${label} · ` : ''}
@@ -95,7 +97,7 @@ export function PracticeDialog({
             </p>
           </div>
           <m.button
-            aria-label="Cerrar"
+            aria-label={t('message.close')}
             className={iconButtonClass}
             type="button"
             whileTap={{ scale: 0.9 }}
@@ -107,15 +109,12 @@ export function PracticeDialog({
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">
           {prep.status === 'loading' ? (
-            <p className="text-sm text-muted">
-              Buscando ejercicios y preguntas de tu rubro…
-            </p>
+            <p className="text-sm text-muted">{t('offer.practice.loading')}</p>
           ) : prep.items.length > 0 ? (
             <PrepTips items={prep.items} />
           ) : (
             <p className="text-sm leading-relaxed text-muted">
-              Todavía no tenemos preguntas ni ejercicios para este rubro. Cuando
-              los tengamos, van a aparecer acá y en la ficha de la oferta.
+              {t('offer.practice.empty')}
             </p>
           )}
         </div>
@@ -129,9 +128,11 @@ export function PracticeDialog({
               onChange={(event) => onPracticeAlwaysChange(event.target.checked)}
             />
             <span className="text-xs leading-relaxed text-soft">
-              Mostrar ejercicios siempre al postular. También podés practicar
-              cuando quieras desde{' '}
-              <strong className="font-medium text-ink">Seguimiento</strong>.
+              {t('offer.practice.always')}{' '}
+              <strong className="font-medium text-ink">
+                {t('offer.practice.tracking')}
+              </strong>
+              .
             </span>
           </label>
         </div>

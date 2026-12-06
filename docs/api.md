@@ -48,17 +48,17 @@ La configuración va en **`api/.env`** (no en la raíz): la API arranca con
 
 ### Públicos del tablero
 
-| Ruta                            | Descripción                                              |
-| ------------------------------- | -------------------------------------------------------- |
-| `GET /health`                   | Estado.                                                  |
-| `GET /api/jobs`                 | Ofertas filtradas y paginadas (`format=txt` para texto). |
-| `GET /api/jobs.txt`             | El mismo listado en texto.                               |
-| `GET /api/jobs/:id`             | Una oferta completa.                                     |
-| `GET /api/meta`                 | Conteo, fecha de scrape, fuentes y facetas.              |
-| `GET /api/market`               | El informe del mercado.                                  |
-| `GET /api/market.csv` / `.xlsx` | Ese informe para bajar.                                  |
-| `GET /api/market/history`       | La serie diaria del tablero (agregados), hasta 180 días. |
-| `GET /api/cli`                  | La URL del tablero, en texto, para `curl`.               |
+| Ruta                            | Descripción                                                      |
+| ------------------------------- | ---------------------------------------------------------------- |
+| `GET /health`                   | Estado.                                                          |
+| `GET /api/jobs`                 | Ofertas filtradas y paginadas (`format=txt` para texto).         |
+| `GET /api/jobs.txt`             | El mismo listado en texto.                                       |
+| `GET /api/jobs/:id`             | Una oferta completa.                                             |
+| `GET /api/meta`                 | Conteo, fecha de scrape, fuentes y facetas.                      |
+| `GET /api/market`               | El informe del mercado; con `?category=<slug>`, el de ese rubro. |
+| `GET /api/market.csv` / `.xlsx` | Ese informe para bajar (también acepta `?category=`).            |
+| `GET /api/market/history`       | La serie diaria del tablero (agregados), hasta 180 días.         |
+| `GET /api/cli`                  | La URL del tablero, en texto, para `curl`.                       |
 
 Parámetros de `/api/jobs`: `q`, `category`, `department`, `level`, `remote`,
 `job_type`, `no_experience`, `days`, `source`, `sort`, `ids`, `limit`, `offset`,
@@ -75,6 +75,14 @@ Servidas por la API y puestas delante de la app por nginx: `/empleo/<id>`,
 `POST /api/auth/recover`, `POST /api/auth/logout`, y con sesión
 `GET`/`PATCH`/`DELETE /api/me`, `POST`/`DELETE /api/me/totp`,
 `GET`/`PUT`/`DELETE /api/me/sync`. El login es por handle; el email es opcional.
+
+### Sincronizar dispositivos (sin cuenta)
+
+`POST /api/link/pair`, `POST /api/link/claim`, `POST /api/link/cancel` y
+`GET`/`PUT`/`DELETE /api/link/blob` (con la cabecera `x-link-token`). No piden
+sesión: el servidor guarda `sha256` de lo que autoriza y blobs que llegan
+cifrados del navegador. Cada ruta tiene su balde por dirección (`lp`, `lc`,
+`lw`). El protocolo está en [`sync-dispositivos.md`](sync-dispositivos.md).
 
 ### Panel de empresa
 
@@ -96,6 +104,53 @@ y edición de empresas y ofertas, `/api/admin/usage` con el uso agregado y
 | `POST /api/stats`       | Resumen anónimo de uso.             |
 | `POST /api/events`      | Lote de hasta 20 eventos anónimos.  |
 
+### Lectura de un sitio enlazado
+
+| Ruta                  | Descripción                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------------ |
+| `POST /api/link-read` | Lee una página pública y devuelve `{ site: { title, name, role, summary, city, links } }`. |
+
+Cuerpo: `{ "url": "https://…" }`. Es un proxy con defensa SSRF (solo http/https,
+puertos 80 y 443, IPs públicas revisadas tras resolver y conexión fijada a esa
+IP, redirecciones revisadas una por una, 256 KB y 8 s) y **no guarda nada**.
+Errores: `422 invalid_url`, `422 blocked`, `502 unreachable`, `502 not_html`,
+`504 timeout`. Ver [`perfil-desde-sitios.md`](perfil-desde-sitios.md).
+
+### Fuentes por API
+
+| Ruta                     | Descripción                                                             |
+| ------------------------ | ----------------------------------------------------------------------- |
+| `POST /api/fuentes/treg` | Reenvía una búsqueda de treg.to con la clave de la persona (ver abajo). |
+
+Es un reenvío, no una integración: el navegador no puede hablar con el gateway
+porque no abre CORS. El cuerpo es `{ "country": "UY", "limit": 50 }` (el país
+es fijo) y la clave va en el encabezado `X-Treg-Token`. La API la reenvía a
+`treg.companies.jobs.search` con su propio tope de costo y devuelve el JSON
+del gateway tal cual.
+
+- No guarda nada: ni la clave, ni la consulta, ni la respuesta. No hay escritura
+  a disco.
+- No registra nada: no hay `console.log` de la clave ni del cuerpo. Los fallos
+  vuelven como un código (`sin_clave`, `clave_invalida`, `sin_cupo`,
+  `sin_respuesta`, `consulta_invalida`, `consulta_muy_grande`).
+- No es un proxy abierto: solo existe esa búsqueda, con el país fijo.
+- Presupuesto propio: 6 consultas por minuto por dirección.
+- Cuerpo de hasta 2 KB y respuesta de hasta 1,5 MB; corte a los 12 segundos.
+
+Ver [`integraciones.md`](integraciones.md).
+
+### Test de autoconocimiento
+
+| Ruta                         | Descripción                                                                |
+| ---------------------------- | -------------------------------------------------------------------------- |
+| `GET /api/selftest/duration` | Mediana de minutos que tarda el test, últimos 90 días. Público y cacheado. |
+
+Respuesta: `{ "medianMinutes": 12, "n": 41 }`. `medianMinutes` es `null` hasta
+que hay **20 o más** respuestas en la ventana; `n` cuenta las respuestas que
+entraron. Sale de las filas `test_done` de `events.jsonl` (ver
+[`autoconocimiento.md`](autoconocimiento.md)): solo el día y los minutos, nunca
+quién. El caché es el de `api/src/cache.ts` (una hora).
+
 ## Límites de peticiones
 
 Por dirección y en memoria (`api/src/limit.ts`):
@@ -106,6 +161,8 @@ Por dirección y en memoria (`api/src/limit.ts`):
 | Escrituras               | 1 hora     | 20     |
 | Eventos                  | 1 hora     | 60     |
 | Auth (login, alta, TOTP) | 15 minutos | 10     |
+| Lectura de links         | 1 hora     | 30     |
+| Fuentes por API (treg)   | 1 minuto   | 6      |
 
 ## Test
 

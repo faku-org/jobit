@@ -1,0 +1,175 @@
+# Revisión legal: términos y privacidad
+
+Qué dicen `web/terminos.html` y `web/privacidad.html` y dónde se verifica cada
+afirmación. Las dos páginas son html estático, sin React y sin diccionario
+(ver [Deuda conocida](#deuda-conocida)). Cookies no es una página aparte: es el
+punto 7 de la privacidad.
+
+- [Cómo se mantiene](#cómo-se-mantiene)
+- [Afirmaciones de la privacidad](#afirmaciones-de-la-privacidad)
+- [Afirmaciones de los términos](#afirmaciones-de-los-términos)
+- [Lo que se corrigió](#lo-que-se-corrigió)
+- [Lo que depende de otros cambios](#lo-que-depende-de-otros-cambios)
+- [Sin respaldo en el código](#sin-respaldo-en-el-código)
+- [Deuda conocida](#deuda-conocida)
+
+## Cómo se mantiene
+
+- Una afirmación que no se puede señalar en el código no va. Si el código cambia
+  y la página no, la página miente: el PR que toca lo que se guarda, lo que sale
+  del navegador, las cookies o los terceros toca también la página y su fecha
+  ("Última actualización" arriba de cada una).
+- Los números de punto (`punto 5`, `punto 6`) se citan desde afuera:
+  `deploy/nginx.conf` y `deploy/README.md` dicen "punto 6 de
+  `web/privacidad.html`". No renumerar sin cambiar esas citas.
+- Decisiones que cambian obligaciones (plazos de conservación, base legal, edad
+  mínima, transferencias fuera de Uruguay) no se toman en el texto: se dejan como
+  pregunta y el texto describe lo que el código hace hoy.
+
+## Afirmaciones de la privacidad
+
+Estado: **ok** (verificado en este repo), **host** (depende de la configuración
+del servidor, que vive fuera del repo) o **PR** (depende de un cambio que todavía
+no está en `develop`).
+
+| Punto | Afirmación                                                                                                       | Respaldo                                                                                                    | Estado    |
+| ----- | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------- |
+| 2     | El navegador guarda en `jobit.prefs.v1`, `jobit.followup.v1` y `jobit.selftest.v1`                               | `hooks/useJobPrefs.ts` (`STORAGE_KEY`), `lib/followup.ts`, `lib/selfTest.ts`                                | ok        |
+| 2     | El CV (nombre, foto, lugar, idiomas, puesto, links, referencias, discapacidad) es local                          | `lib/resume.ts` (`Resume`); `lib/sync.ts` (`SyncedState`) no lo incluye; `lib/stats.ts` tampoco             | ok        |
+| 2     | Notas y entrevistas no viajan con la cuenta ni con el QR                                                         | `lib/followup.ts` (cabecera); `SyncedState` no las nombra                                                   | ok        |
+| 2     | Las respuestas del test no tienen camino a la API                                                                | `docs/autoconocimiento.md`; `lib/selfTest.ts`; el único evento es `test_done`                               | ok        |
+| 2     | "Borrar todos mis datos" borra prefs, notas y test, no lo del servidor                                           | `useJobPrefs.eraseEverything` (llama a `clearTest`), `useFollowUp.erase`, `App.tsx`                         | ok        |
+| 2     | "Descargar mis datos (JSON)" se arma en el navegador                                                             | `lib/resume.ts` (`buildExport`), `ResumeSections.tsx`                                                       | ok        |
+| 2, 5  | La clave del vínculo por QR vive en `jobit.link.v1`                                                              | `docs/sync-dispositivos.md`, decisión 7                                                                     | PR #153   |
+| 2, 5  | La clave de una fuente por API vive en el navegador y no entra en la sincronización                              | `docs/integraciones.md` ("Qué queda en el navegador"), `hooks/useJobPrefs.ts`                               | PR #141   |
+| 3     | Cuenta de persona: handle, nombre visible, hash argon2id, email cifrado opcional, TOTP cifrado                   | `api/src/db.ts` (`users`), `password.ts`, `crypto.ts`                                                       | ok        |
+| 3     | El email de una cuenta de persona hoy no se usa para escribir ni para recuperar                                  | `users.emailOf` no tiene llamadores; `account.ts` `/auth/recover` solo acepta código de respaldo            | ok        |
+| 3     | Sesión: sha256 del token, creada, última vez, vence; 30 días con renovación; se borra al vencer                  | `users.ts` (`createSession`, `sessionUser`, `destroySession`), `db.ts` (`user_sessions`)                    | ok        |
+| 3     | No se guarda IP, user agent ni historial de inicios en la cuenta                                                 | columnas de `users` y `user_sessions` en `db.ts`                                                            | ok        |
+| 3     | Servicios públicos solo tras moderación; de un texto rechazado queda hash y firma                                | `db.ts` (`moderation_prints`), `moderation.ts`                                                              | ok        |
+| 3     | Reseña: autor, nota, comentario, día; una denuncia no guarda quién denunció                                      | `db.ts` (`service_reviews`, `service_reports`, `review_reports`)                                            | ok        |
+| 3     | El sync de cuenta va cifrado con la clave del servidor, que puede descifrarlo                                    | `sync.ts` (`encrypt`/`decrypt`), `crypto.ts` (`JOBIT_SECRET_KEY_FILE`)                                      | ok        |
+| 3     | El sync de cuenta lleva perfil, preferencias, guardadas, descartadas, postulaciones, fuentes, empresas; no el CV | `lib/sync.ts` (`SyncedState`)                                                                               | ok        |
+| 3     | Una URL de fuente propia con clave adentro viaja con el sync                                                     | `SyncedState.feeds` (`CustomFeed.url`)                                                                      | ok        |
+| 3     | Borrar la cuenta borra usuario, sesiones, códigos, sync y servicios; la reseña pierde autor                      | `account.ts` (`DELETE /me` → `users.remove`), `db.ts` (`ON DELETE CASCADE`/`SET NULL`, `foreign_keys = ON`) | ok        |
+| 3     | Cuenta de empresa: datos, correos verificados, miembros, 2FA obligatorio, sesiones                               | `db.ts` (`companies`, `company_*`), `docs/company-panel.md`                                                 | ok        |
+| 3     | Teléfono, correo, sitio y miembros tienen interruptor de visibilidad por empresa                                 | `companies.ts` (`Privacy`, todo `true` por defecto), `empresas/settings/Privacy.tsx`                        | ok        |
+| 3     | Alertas por correo a la empresa, prendidas por defecto, a correos verificados                                    | `db-metrics.ts` (`company_alert_settings`), `alerts.ts`, `docs/metricas-empresa.md`                         | ok        |
+| 3     | Una empresa puede desactivar su cuenta pero no borrarla; la borra el admin                                       | `empresas.ts` (`/me/deactivate`; no hay `DELETE` de cuenta), `admin.ts` (`DELETE /companies/:id`)           | ok        |
+| 4     | El CV se lee en el navegador (hasta 8 MB); propone catálogos, idiomas y links                                    | `CvImport.tsx` (`MAX_FILE_BYTES`), `lib/cv.ts` (`CvReading`)                                                | ok        |
+| 5     | Cada envío consulta `allows()`; el modo ZDR gana sobre los interruptores                                         | `lib/privacy.ts`, `docs/privacidad.md`                                                                      | ok        |
+| 5     | Resumen diario y eventos: contenido, recorte, día sin hora                                                       | `api/src/stats.ts`, `api/src/events.ts`                                                                     | ok        |
+| 5     | Los eventos salen al dejar la pestaña o al juntar veinte; lo juntado se descarta al apagar                       | `lib/track.ts` (`MAX_QUEUE`, `setTracking`)                                                                 | ok        |
+| 5     | "Ver exactamente qué se envía" muestra el resumen y la cola                                                      | `ProfileBlocks.tsx` (`anonymousStats`, `pendingEvents`)                                                     | ok        |
+| 5     | `test_done` lleva minutos de 1 a 60 y nunca respuestas                                                           | `events.ts` (`testMinutesOf`, `normalise`)                                                                  | ok        |
+| 5     | El ranking envía preferencias, sueldo, sin experiencia, nivel educativo y años                                   | `lib/api.ts` (`buildQuery`), `index.ts` (`readRanking`)                                                     | ok        |
+| 5     | El texto del buscador viaja en la query y no se registra ni se guarda                                            | `deploy/nginx.conf` (`$uri` sin query); no hay tabla ni archivo de búsquedas                                | ok        |
+| 5     | El vector de la consulta se recuerda una hora, por hash del texto, sin nada por persona                          | `search.ts` (`queryVectorOf`, `QUERY_VECTOR_TTL`), `cache.ts`                                               | ok        |
+| 5     | Las fuentes propias las pide el navegador directo, con `allows(…, 'feeds')`                                      | `lib/feed.ts` (`fetchFeed`)                                                                                 | ok        |
+| 5     | Vínculo por QR: bloque cifrado en el navegador, código de 5 min y un uso, sin IP ni cuenta                       | `docs/sync-dispositivos.md`, `api/src/link.ts`, `api/src/sync.ts`, `web/src/lib/deviceSync.ts`              | PR #153   |
+| 5     | Un vínculo sin uso se borra a los 90 días, al crearse otro vínculo                                               | `api/src/sync.ts` (`STALE_LINK_DAYS`, `pushLinked`)                                                         | PR #153   |
+| 5     | Fuentes por API: reenvío que no guarda ni registra, búsqueda fija, tope de costo del servidor                    | `api/src/fuentes.ts`, `docs/integraciones.md`                                                               | PR #141   |
+| 5     | Leer sitios enlazados: opt-in por link, GitHub directo, web por el servidor, no se guarda                        | `api/src/link-reader.ts`, `api/src/ssrf.ts`, `docs/perfil-desde-sitios.md`                                  | PR #152   |
+| 6     | Registro: fecha, método y ruta sin query, código, tamaño, referer; IP truncada; sin user agent                   | `deploy/nginx.conf` (`jobit_anon`)                                                                          | ok        |
+| 6     | Rotación semanal, hasta cuatro semanas                                                                           | `deploy/README.md` (lo fija `logrotate` del host, no el repo)                                               | host      |
+| 6     | El límite por IP vive en memoria                                                                                 | `api/src/limit.ts`                                                                                          | ok        |
+| 6, 8  | Cloudflare está delante como proxy                                                                               | comentarios de `deploy/nginx.conf` y `deploy/README.md`                                                     | host      |
+| 7     | Cookies: `jobit_session`, `jobit_company`, `jobit_admin`, `jobit_2fa`, `jobit_company_2fa` con sus atributos     | `api/src/account.ts`, `empresas.ts`, `admin.ts`, `session.ts`, `auth.ts`                                    | ok        |
+| 7     | `Secure` en producción                                                                                           | `ADMIN_INSECURE_COOKIES` en `session.ts`, `empresas.ts`, `account.ts`                                       | ok        |
+| 8     | El correo sale por Resend                                                                                        | `api/src/mail.ts`; llamadas en `empresas.ts` y `notify.ts`                                                  | ok        |
+| 8     | `Referrer-Policy: no-referrer`                                                                                   | `index.ts` (`onAfterHandle`); para el html, el snippet del host (`deploy/nginx.conf`)                       | ok / host |
+| 8     | El mapa pide mosaicos a CARTO al tocar "Ver en el mapa"                                                          | `components/map/Map.tsx`, `islands/job-map.tsx`                                                             | ok        |
+| 8     | Enlaces a Google Maps y a Uber                                                                                   | `api/src/place.ts` (`directionsUrl`, `uberUrl`)                                                             | ok        |
+| 8     | Ubicación de ofertas: Google Places o Serper, desde el proceso de scraping                                       | `worker/src/geo.ts`                                                                                         | ok        |
+| 8     | Compartir usa el menú del sistema o WhatsApp                                                                     | `lib/share.ts`                                                                                              | ok        |
+| 8     | Apoyo voluntario: enlace sin registro                                                                            | `api/src/support.ts`                                                                                        | ok        |
+| 8     | El MCP solo lee                                                                                                  | `mcp/README.md`                                                                                             | ok        |
+| 8     | Búsqueda semántica y moderación en el servidor propio                                                            | `api/src/embeddings.ts`, `api/src/moderation.ts`                                                            | ok        |
+| 9     | Nada pide edad, documento ni fecha de nacimiento                                                                 | búsqueda en `web/src` sin campos de ese tipo                                                                | ok        |
+| 11    | Las filas anónimas no tienen borrado automático                                                                  | nada en el repo rota ni borra `stats.jsonl` / `events.jsonl`                                                | ok        |
+| 12    | argon2id, sha256 de tokens, AES-256-GCM, 2FA obligatorio en empresas                                             | `password.ts`, `db.ts`, `crypto.ts`, `docs/company-panel.md`                                                | ok        |
+| 12    | HSTS y CSP                                                                                                       | comentario de `deploy/nginx.conf`; el snippet vive en el host                                               | host      |
+
+## Afirmaciones de los términos
+
+| Punto | Afirmación                                                                                | Respaldo                                                                                       | Estado        |
+| ----- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------- |
+| 2     | Hoy no se cobra; "Destacado" va marcado y lo otorga el admin a mano                       | `boosts.ts`, `payments.ts` (ningún proveedor registrado), `lib/services.ts` (`FEATURED_LABEL`) | ok            |
+| 2     | El apoyo voluntario no da ventaja                                                         | `support.ts` (cabecera y su test)                                                              | ok            |
+| 2     | El sueldo líquido es una estimación con valores del año indicado, sin aguinaldo ni extras | `docs/sueldo.md`, `lib/salary/params-2026.ts`                                                  | PR #143       |
+| 2     | El test no es un psicotécnico ni un diagnóstico; ninguna empresa lo ve                    | `docs/autoconocimiento.md`                                                                     | ok            |
+| 3     | Servicios piden cuenta de persona; ofertas, cuenta de empresa aprobada                    | `docs/company-panel.md` (nace pendiente), `publish.ts`                                         | ok            |
+| 5     | Lo local salvo sync de cuenta o QR; sin recuperación si se pierden todos los dispositivos | `docs/sync-dispositivos.md` ("Lo que no hace")                                                 | PR #153       |
+| 6     | No usar los reenvíos contra direcciones internas ni probar códigos ajenos                 | `api/src/ssrf.ts`, `api/src/link-reader.ts`, `api/src/link.ts`                                 | PR #152, #153 |
+| 7     | Una fuente propia no se guarda salvo que viaje con el sync de cuenta                      | `SyncedState.feeds`                                                                            | ok            |
+| 7     | Fuente por API: clave y costo son de la persona y del proveedor; "De tus fuentes"         | `docs/integraciones.md`                                                                        | PR #141       |
+| 8     | `?embed_service=<slug>`                                                                   | `main.tsx`                                                                                     | ok            |
+| 9     | Cuenta de empresa pendiente, 2FA obligatorio, dominio verificado por DNS                  | `docs/company-panel.md`, `Architecture.md`                                                     | ok            |
+| 9     | Filtro automático que solo rechaza lo inequívoco; una reseña por persona y servicio       | `moderation.ts` (cabecera), `db.ts` (`UNIQUE (service_id, author_user_id)`)                    | ok            |
+| 10    | La marca es de WeFaber                                                                    | `CLAUDE.md` ("la marca es WeFaber"); `NOTICE` sigue diciendo "Faber"                           | pregunta      |
+
+## Lo que se corrigió
+
+Cosas que el texto anterior prometía y el código no sostiene:
+
+- **"No tienen copia en ningún servidor"** (términos 5, privacidad 2): hay dos
+  opciones que sí guardan un bloque cifrado, el sync de cuenta y el vínculo por
+  QR. "Borrar todos mis datos" borra el navegador, no la cuenta.
+- **"Lo único que sale son números anónimos"** (privacidad, resumen): también
+  salen el ranking por perfil, la sincronización y los reenvíos de fuentes y
+  sitios, y el texto del buscador viaja para buscar.
+- **"No hay proveedores procesando datos" y "un único servidor"**: Cloudflare
+  está delante, el correo sale por Resend, el mapa pide mosaicos a CARTO y la
+  ubicación de ofertas pasa por Google Places o Serper.
+- **"Hay dos cookies"**: hay cinco (la de empresa y los dos desafíos de segundo
+  paso no figuraban).
+- **"El email solo sirve para recuperar la cuenta"**: hoy no se usa para nada
+  (la recuperación es con códigos de respaldo). La UI de la cuenta
+  (`AccountDialog.tsx`, `AccountSection.tsx`) todavía dice lo contrario.
+- **"No se guarda la hora de tus acciones"** en la sesión: se guardan cuándo se
+  abrió, la última vez que se usó y cuándo vence, hasta que se cierra o vence.
+- **"La sesión dura 30 días desde que entrás"**: se renueva con el uso.
+- **"Borrar la cuenta … ni copia de respaldo"**: `docs/database.md` documenta
+  cómo respaldar la base; el texto ya no promete que no hay copias.
+- **"jobit.sections.v1"**: esa clave no existe en el código; se sacó.
+- **"Del CV solo queda lo que coincide con los catálogos"**: también propone
+  idiomas y links (`CvReading`).
+- **"Ni scripts ni fuentes tipográficas cargadas desde afuera"**: no se verificó
+  y el mapa carga mosaicos de CARTO; se sacó la frase.
+- **"Faber"** pasa a **WeFaber**; las fechas pasan al 4 de diciembre de 2026.
+- **La privacidad vivía en "Perfil"**; hoy es Configuración → Privacidad.
+- **Faltaban**: las cuentas de empresa, el ranking, el modo ZDR, el test
+  terminado como evento, el reenvío de fuentes por API, la lectura de sitios, el
+  vínculo por QR, Cloudflare, Resend, CARTO, Google/Uber y la sección Servicios
+  en los términos.
+
+## Lo que depende de otros cambios
+
+Las páginas describen lo que el producto hace con #141, #143, #152 y #153
+integrados. Con `develop` solo, esos párrafos describen funciones que todavía
+no existen. El PR de esta revisión no debería entrar antes que ellos.
+
+Una afirmación que ya hoy no se cumple y no se escribió como si se cumpliera:
+**el reenvío de fuentes por API (#141) no consulta `allows()`**, así que ni el
+interruptor de fuentes ni el modo ZDR lo frenan. La página lo presenta como un
+envío que depende de pegar la clave y prender la fuente, no como parte del modo
+ZDR. Si #141 pasa a consultar `feeds`, la página puede decir que ZDR lo cubre.
+
+## Sin respaldo en el código
+
+No se escribió porque no hay cómo verificarlo desde este repo:
+
+- El nombre legal, el domicilio y la inscripción del responsable ante la URCDP.
+- Una base legal o un consentimiento: el alta de cuenta (persona y empresa) no
+  tiene casilla de aceptación ni enlaza los términos.
+- La edad mínima para tener cuenta.
+- La retención de las copias de respaldo y la de los correos en Resend.
+- El país y el proveedor del servidor; si Cloudflare envía la IP real a nginx.
+
+## Deuda conocida
+
+Las páginas legales **solo están en español**. No pasan por el diccionario
+(`useT`, ver [`i18n.md`](i18n.md)): se sirven estáticas desde `web/`, y
+traducir tres documentos legales es una decisión que no se tomó. Mientras tanto,
+la interfaz que las enlaza sí está en es, en y pt (`settings.privacy.policy`,
+`settings.privacy.terms`).

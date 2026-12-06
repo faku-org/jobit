@@ -101,5 +101,6 @@ describe('métricas de una oferta propia', () => {
 describe('testDoneEvent', () => {
   test('es solo el aviso: ni respuestas, ni puntajes, ni perfil', () => {
     expect(testDoneEvent()).toEqual({ kind: 'test_done' })
+    expect(testDoneEvent(12)).toEqual({ kind: 'test_done', minutes: 12 })
   })
 })

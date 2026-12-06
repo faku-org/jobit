@@ -83,7 +83,7 @@ export function CustomSources({
 
   return (
     <div>
-      <p className="inline-flex items-center gap-1.5 text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
+      <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-onpanel">
         <Code2 aria-hidden className="size-3" />
         Fuentes propias
         {feeds.length > 0 ? (

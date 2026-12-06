@@ -33,7 +33,10 @@ interface NewsProps {
   onBack: () => void
 }
 
-/** Una tarjeta con su título y su bajada, como las de Mercado. */
+/** Una sección de Novedades: encabezado (ícono, título y bajada) y su
+ * contenido directo debajo, sin marco propio. Las ofertas ya son tarjetas
+ * adentro: un recuadro alrededor sería tarjeta dentro de tarjeta. Un filete
+ * arriba separa cada sección de la anterior. */
 function Block({
   icon: Icon,
   title,
@@ -46,7 +49,7 @@ function Block({
   children: ReactNode
 }) {
   return (
-    <section className="rounded-2xl border border-sky/50 bg-surface p-5">
+    <section className="border-t border-sky/40 pt-5">
       <div className="flex items-start gap-2.5">
         <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg bg-mist text-brand">
           <Icon aria-hidden className="size-4" />
@@ -140,7 +143,7 @@ function ClosingRow({
       </span>
       <span
         className={`shrink-0 text-xs font-medium tabular-nums ${
-          daysLeft <= 3 ? 'text-brand' : 'text-muted'
+          daysLeft <= 3 ? 'text-link' : 'text-muted'
         }`}
       >
         {closesIn(job.closes_at)}
@@ -325,7 +328,7 @@ export function News({
                       {formatShare(category.count, marketNews.total)}
                     </span>
                     <button
-                      className="shrink-0 text-xs font-medium text-brand transition-opacity hover:opacity-80"
+                      className="shrink-0 text-xs font-medium text-link transition-opacity hover:opacity-80"
                       type="button"
                       onClick={() => onExplore(category.value)}
                     >

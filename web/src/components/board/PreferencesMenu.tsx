@@ -1,5 +1,12 @@
-import { Check, ChevronRight, SlidersHorizontal } from 'lucide-react'
+import {
+  Check,
+  ChevronRight,
+  Download,
+  SlidersHorizontal,
+  Sparkles,
+} from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
+import type { InstallPrompt } from '../../hooks/useInstallPrompt.ts'
 import { useT } from '../../hooks/useLocale.ts'
 import type { Display } from '../../lib/display.ts'
 import { LOCALES, isSelectable } from '../../lib/i18n.ts'
@@ -12,6 +19,8 @@ interface PreferencesButtonProps {
   open: boolean
   /** La página de Configuración está abierta: el botón se ve encendido. */
   active: boolean
+  /** Hay una versión que esta persona todavía no vio: el punto en el botón. */
+  unseen: boolean
   onToggle: () => void
   onPrefetch: () => void
 }
@@ -20,6 +29,7 @@ interface PreferencesButtonProps {
 export function PreferencesButton({
   open,
   active,
+  unseen,
   onToggle,
   onPrefetch,
 }: PreferencesButtonProps) {
@@ -46,6 +56,12 @@ export function PreferencesButton({
     >
       <SlidersHorizontal aria-hidden className="size-3.5" />
       <span className="hidden sm:inline">{t('island.preferences')}</span>
+      {unseen ? (
+        <span
+          aria-label={t('changelog.unseen')}
+          className="size-1.5 shrink-0 rounded-full bg-brand"
+        />
+      ) : null}
     </m.button>
   )
 }
@@ -57,12 +73,16 @@ interface PreferencesPopoverProps {
   onChangeTheme: (theme: Theme) => void
   onChangeDisplay: (display: Display) => void
   onOpenSettings: () => void
+  onOpenChangelog: () => void
+  unseen: boolean
   onPrefetchSettings: () => void
+  onPrefetchChangelog: () => void
+  /** Instalar la app web, cuando el navegador la ofrece. */
+  install: InstallPrompt
   onClose: () => void
 }
 
-const groupLabelClass =
-  'px-2.5 pt-1.5 pb-1 text-[0.6875rem] font-semibold tracking-wide text-muted uppercase'
+const groupLabelClass = 'px-2.5 pt-1.5 pb-1 text-xs font-semibold text-ink'
 
 /**
  * El menú de Preferencias: tema e idioma se eligen ahí mismo y Configuración
@@ -76,7 +96,11 @@ export function PreferencesPopover({
   onChangeTheme,
   onChangeDisplay,
   onOpenSettings,
+  onOpenChangelog,
+  unseen,
   onPrefetchSettings,
+  onPrefetchChangelog,
+  install,
   onClose,
 }: PreferencesPopoverProps) {
   const t = useT()
@@ -144,11 +168,11 @@ export function PreferencesPopover({
                   }
                 >
                   <span className="flex-1">{language.label}</span>
-                  {selectable ? null : (
+                  {language.beta ? (
                     <span className="text-[0.6875rem] text-muted">
-                      {t('menu.soon')}
+                      {t('menu.beta')}
                     </span>
-                  )}
+                  ) : null}
                   {selected ? (
                     <Check aria-hidden className="size-3.5 text-brand" />
                   ) : null}
@@ -179,6 +203,61 @@ export function PreferencesPopover({
               <ChevronRight aria-hidden className="size-3.5 text-muted" />
             </button>
           </div>
+
+          <div className="mt-1 border-t border-line pt-1">
+            <button
+              className={menuItemClass}
+              role="menuitem"
+              type="button"
+              onClick={() => {
+                onClose()
+                onOpenChangelog()
+              }}
+              onFocus={onPrefetchChangelog}
+              onMouseEnter={onPrefetchChangelog}
+              onPointerDown={onPrefetchChangelog}
+            >
+              <Sparkles aria-hidden className="size-3.5 shrink-0 text-brand" />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span>{t('changelog.title')}</span>
+                <span className="truncate text-[0.6875rem] font-normal text-muted">
+                  {t('changelog.lead')}
+                </span>
+              </span>
+              {unseen ? (
+                <span className="rounded-full bg-brand/10 px-1.5 py-0.5 text-[0.625rem] font-semibold text-brand">
+                  {t('changelog.new')}
+                </span>
+              ) : (
+                <ChevronRight aria-hidden className="size-3.5 text-muted" />
+              )}
+            </button>
+          </div>
+
+          {install.canInstall ? (
+            <div className="mt-1 border-t border-line pt-1">
+              <button
+                className={menuItemClass}
+                role="menuitem"
+                type="button"
+                onClick={() => {
+                  void install.install()
+                  onClose()
+                }}
+              >
+                <Download
+                  aria-hidden
+                  className="size-3.5 shrink-0 text-brand"
+                />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span>{t('menu.install')}</span>
+                  <span className="truncate text-[0.6875rem] font-normal text-muted">
+                    {t('menu.installHint')}
+                  </span>
+                </span>
+              </button>
+            </div>
+          ) : null}
         </m.div>
       ) : null}
     </AnimatePresence>

@@ -7,12 +7,15 @@ import {
 } from './employer-page.ts'
 import { employerJobs, employerProfile } from './employers.ts'
 import { loadFeed, lookupJob } from './feed.ts'
+import { islandSrc } from './island.ts'
 import { buildMarketReport } from './market.ts'
 import {
   type SitemapEntry,
   categoryPageHtml,
   categorySlugs,
+  contactPageHtml,
   departmentPageHtml,
+  designPageHtml,
   htmlResponse,
   interviewPageHtml,
   jobPageHtml,
@@ -21,11 +24,15 @@ import {
   jobsByRole,
   listingSitemapEntries,
   marketPageHtml,
+  investorsPageHtml,
   notFoundPage,
+  pressPageHtml,
   publishPageHtml,
   rolePageHtml,
   servicePageHtml,
+  similarJobs,
   sitemapXml,
+  stylesheetResponse,
 } from './pages.ts'
 import * as services from './services.ts'
 import type { ContentItem, ContentKind } from '@jobit/worker/content/types'
@@ -44,6 +51,8 @@ import { roleGuides, roleInterviewPageHtml } from './interview.ts'
  * entra a una los lee, y desde ahí salta a la app para la experiencia completa.
  */
 export const site = new Elysia()
+  // La hoja de estilos de todas las páginas de abajo; la URL lleva la huella.
+  .get('/pages.css', () => stylesheetResponse())
   .get('/empleo/:id', async ({ params, status }) => {
     const feed = await loadFeed()
     if (!feed.ok)
@@ -56,7 +65,9 @@ export const site = new Elysia()
      */
     const job = lookupJob(feed.value, params.id)
     return job
-      ? htmlResponse(jobPageHtml(job))
+      ? htmlResponse(
+          jobPageHtml(job, similarJobs(feed.value, job), islandSrc()),
+        )
       : htmlResponse(notFoundPage(), 410)
   })
   .get('/mercado', async ({ status }) => {
@@ -70,6 +81,11 @@ export const site = new Elysia()
   })
   /** La puerta indexable para quien publica; el panel vive en /empresas. */
   .get('/publicar', () => htmlResponse(publishPageHtml()))
+  /** Las páginas de marca: diseño, prensa, inversores y contacto. */
+  .get('/design', () => htmlResponse(designPageHtml()))
+  .get('/press', () => htmlResponse(pressPageHtml()))
+  .get('/investors', () => htmlResponse(investorsPageHtml()))
+  .get('/contacto', () => htmlResponse(contactPageHtml()))
   .get('/rubro/:slug', async ({ params, status }) => {
     const feed = await loadFeed()
     if (!feed.ok)
@@ -140,6 +156,10 @@ export const site = new Elysia()
       { path: '/', changefreq: 'daily', priority: 1 },
       { path: '/mercado', changefreq: 'daily', priority: 0.8 },
       { path: '/publicar', changefreq: 'monthly', priority: 0.6 },
+      { path: '/design', changefreq: 'monthly', priority: 0.5 },
+      { path: '/press', changefreq: 'monthly', priority: 0.5 },
+      { path: '/investors', changefreq: 'monthly', priority: 0.6 },
+      { path: '/contacto', changefreq: 'yearly', priority: 0.4 },
       { path: '/terminos', changefreq: 'yearly', priority: 0.2 },
       { path: '/privacidad', changefreq: 'yearly', priority: 0.2 },
       ...services.list({ status: 'published' }).map((service) => ({

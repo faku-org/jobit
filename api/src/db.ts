@@ -131,6 +131,23 @@ CREATE TABLE IF NOT EXISTS user_sync (
   updated_at  TEXT NOT NULL
 );
 
+/* Sincronizar dispositivos sin cuenta (docs/sync-dispositivos.md). Nada de esto
+   toca users ni user_sync, y nada es legible: blob y wrapped llegan cifrados
+   del navegador con claves que el servidor no tiene. Solo se guarda el sha256
+   de lo que autoriza. day es AAAA-MM-DD, nunca la hora. */
+CREATE TABLE IF NOT EXISTS device_pairings (
+  lookup_hash TEXT PRIMARY KEY,
+  wrapped     TEXT NOT NULL,
+  expires_at  INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS device_sync (
+  token_hash TEXT PRIMARY KEY,
+  blob       TEXT NOT NULL,
+  version    INTEGER NOT NULL DEFAULT 1,
+  day        TEXT NOT NULL
+);
+
 /* Lo que alguien ofrece hacer, que no es una oferta de empleo y no entra en
    /api/jobs. Borrar la cuenta se lleva sus servicios: no tienen sentido sin
    quien los presta.
@@ -409,6 +426,32 @@ CREATE TABLE IF NOT EXISTS offer_embeddings (
 );
 
 CREATE INDEX IF NOT EXISTS offer_embeddings_model ON offer_embeddings (model);
+
+/* Las herramientas de IA (api/src/ai). company_ai guarda hasta qué día vale
+   el plan de la empresa y, si trajo las suyas, sus claves cifradas (BYOK):
+   nunca en claro. offer_video guarda el guion del video de un puesto, si hay
+   audio y si está publicado; el audio es un archivo en disco y no guarda nada
+   de quien lo ve. */
+CREATE TABLE IF NOT EXISTS company_ai (
+  company_id     TEXT PRIMARY KEY REFERENCES companies(id) ON DELETE CASCADE,
+  plan_until     TEXT NOT NULL DEFAULT '',
+  byok_text_enc  TEXT NOT NULL DEFAULT '',
+  byok_voice_enc TEXT NOT NULL DEFAULT '',
+  updated_at     TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS offer_video (
+  offer_id     TEXT PRIMARY KEY REFERENCES offers(id) ON DELETE CASCADE,
+  company_id   TEXT NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  script       TEXT NOT NULL DEFAULT '',
+  has_audio    INTEGER NOT NULL DEFAULT 0,
+  published    INTEGER NOT NULL DEFAULT 0,
+  text_model   TEXT NOT NULL DEFAULT '',
+  voice_model  TEXT NOT NULL DEFAULT '',
+  created_at   TEXT NOT NULL,
+  updated_at   TEXT NOT NULL,
+  published_at TEXT NOT NULL DEFAULT ''
+);
 `
 
 /**

@@ -291,7 +291,9 @@ navegador y viajan por el sync de la cuenta, cifradas.
 `mcp/` es un servidor MCP que expone la búsqueda para que un agente encuentre
 ofertas contra su propia memoria y de forma automatizada. Está **hosteado** en
 `https://jobs.wefaber.net/mcp` (Streamable HTTP, sin sesión), así que en un
-cliente se agrega con la URL y listo:
+cliente se agrega con la URL y listo. En la cuenta, la sección **Agentes** tiene
+botones para Cursor y VS Code (enlace de instalación), copia la URL para el
+conector de Claude y el comando de Claude Code:
 
 ```json
 { "mcpServers": { "jobit": { "url": "https://jobs.wefaber.net/mcp" } } }
@@ -677,8 +679,14 @@ la clave como segunda cerradura. `/empresas` es público porque es autoservicio.
 Queda para la próxima tanda el material complementario por publicación, los
 extras (path de LearnIt, llaves de acceso, conectores de calendario) y el feed
 de la empresa; el modelo y el panel ya están armados para colgar eso. Los planes
-más grandes —recomendación personalizada, postulaciones con preguntas y
-herramientas de IA— están en [`docs/roadmap.md`](docs/roadmap.md).
+más grandes —recomendación personalizada, postulaciones con preguntas,
+learning paths de evaluación, análisis automático de postulaciones, perfil
+mejorado con feed, servicios de emprendedores y oficios, y el plan de pago con
+IA— están en [`docs/roadmap.md`](docs/roadmap.md).
+
+Quien busca trabajo usa JobIt gratis; los ingresos vienen de empresas,
+emprendedores y oficios que pagan por las funciones con IA. Toda la IA usa
+laboratorios de Estados Unidos (Anthropic, xAI), no OpenAI.
 
 ## Fuentes
 

@@ -1,5 +1,7 @@
 import { ArrowLeft, ArrowRight, Building2, Check, Loader2 } from 'lucide-react'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { useT } from '../hooks/useLocale.ts'
+import type { MessageKey } from '../lib/i18n.ts'
 import {
   type Company,
   type Challenge,
@@ -55,23 +57,23 @@ type RegisterField =
 
 const REGISTER_SECTIONS: {
   id: RegisterSectionId
-  label: string
-  hint: string
+  label: MessageKey
+  hint: MessageKey
 }[] = [
   {
     id: 'empresa',
-    label: 'Empresa',
-    hint: 'Cómo se llama tu empresa y dónde encontrarla.',
+    label: 'panel.register.empresa',
+    hint: 'panel.register.empresaHint',
   },
   {
     id: 'contacto',
-    label: 'Contacto',
-    hint: 'Por dónde te escribimos para avisarte cuando aprobemos el alta.',
+    label: 'panel.register.contacto',
+    hint: 'panel.register.contactoHint',
   },
   {
     id: 'seguridad',
-    label: 'Seguridad',
-    hint: 'La contraseña con la que vas a entrar al panel.',
+    label: 'panel.register.seguridad',
+    hint: 'panel.register.seguridadHint',
   },
 ]
 
@@ -100,6 +102,7 @@ export function Login({
   onEntered: (company: Company) => void
   notice?: string
 }) {
+  const t = useT()
   const [step, setStep] = useState<Step>('login')
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
@@ -155,17 +158,17 @@ export function Login({
     startTotpSetup()
       .then(setSetup)
       .catch((cause: unknown) =>
-        setError(cause instanceof Error ? cause.message : 'no se pudo'),
+        setError(cause instanceof Error ? cause.message : t('panel.failed')),
       )
       .finally(() => setSending(false))
-  }, [step])
+  }, [step, t])
 
   const run = (task: () => Promise<void>) => {
     setSending(true)
     setError('')
     task()
       .catch((cause: unknown) =>
-        setError(cause instanceof Error ? cause.message : 'no se pudo'),
+        setError(cause instanceof Error ? cause.message : t('panel.failed')),
       )
       .finally(() => setSending(false))
   }
@@ -232,24 +235,22 @@ export function Login({
     })
 
   const errors = {
-    name: name.trim().length < 2 ? 'Poné el nombre de la empresa.' : '',
-    email: !EMAIL_RE.test(email.trim()) ? 'El correo no parece válido.' : '',
+    name: name.trim().length < 2 ? t('panel.identity.nameError') : '',
+    email: !EMAIL_RE.test(email.trim()) ? t('panel.login.badEmail') : '',
     website:
       website.trim() !== '' && !isHttpUrl(website.trim())
-        ? 'Tiene que ser una dirección completa, con https://.'
+        ? t('panel.identity.websiteError')
         : '',
     recovery:
       recoveryEmail.trim() !== '' && !EMAIL_RE.test(recoveryEmail.trim())
-        ? 'El correo no parece válido.'
+        ? t('panel.login.badEmail')
         : '',
     phone:
       phoneNational.trim() !== '' && !/^[\d\s()+-]+$/.test(phoneNational)
-        ? 'El número solo lleva dígitos y separadores.'
+        ? t('panel.identity.phoneError')
         : '',
-    password: passwordOk(password)
-      ? ''
-      : 'La contraseña no cumple los mínimos.',
-    repeat: repeat !== password ? 'Las contraseñas no coinciden.' : '',
+    password: passwordOk(password) ? '' : t('panel.login.weakPassword'),
+    repeat: repeat !== password ? t('panel.security.password.mismatch') : '',
   }
 
   /** El primer error de una sección, en el orden en que se muestra. */
@@ -368,10 +369,10 @@ export function Login({
           </span>
 
           <h1 className="mt-4 text-xl font-semibold tracking-tight text-ink">
-            Panel de empresa
+            {t('panel.login.title')}
           </h1>
           <p className="mt-1.5 text-sm leading-relaxed text-muted">
-            {HINT[step]}
+            {t(HINT[step])}
           </p>
 
           {step === 'login' ? (
@@ -380,7 +381,7 @@ export function Login({
                 className="mt-5 block text-xs font-medium text-soft"
                 htmlFor="identifier"
               >
-                Correo o nombre en la URL
+                {t('panel.login.identifier')}
               </label>
               <input
                 autoComplete="username"
@@ -395,7 +396,7 @@ export function Login({
                 className="mt-4 block text-xs font-medium text-soft"
                 htmlFor="password"
               >
-                Contraseña
+                {t('panel.security.passwordLabel')}
               </label>
               <input
                 autoComplete="current-password"
@@ -406,7 +407,7 @@ export function Login({
                 onChange={(event) => setPassword(event.target.value)}
               />
               <button
-                className="mt-3 text-xs font-medium text-brand underline underline-offset-2 hover:text-ink"
+                className="mt-3 text-xs font-medium text-link underline underline-offset-2 hover:text-ink"
                 type="button"
                 onClick={() => {
                   setRecoverIdentifier(identifier)
@@ -414,14 +415,14 @@ export function Login({
                   setStep('recover')
                 }}
               >
-                Olvidé la contraseña o perdí el segundo paso
+                {t('panel.login.forgot')}
               </button>
             </>
           ) : null}
 
           {step === 'register' ? (
             <>
-              <nav aria-label="Pasos del alta" className="mt-5">
+              <nav aria-label={t('panel.login.steps')} className="mt-5">
                 <ol className="flex items-stretch gap-1 rounded-xl bg-mist p-1">
                   {REGISTER_SECTIONS.map((item, index) => {
                     const active = index === registerIndex
@@ -450,7 +451,7 @@ export function Login({
                           >
                             {done ? <Check className="size-3" /> : index + 1}
                           </span>
-                          <span className="truncate">{item.label}</span>
+                          <span className="truncate">{t(item.label)}</span>
                         </button>
                       </li>
                     )
@@ -459,8 +460,11 @@ export function Login({
               </nav>
 
               <p aria-live="polite" className="sr-only">
-                Paso {registerIndex + 1} de {REGISTER_SECTIONS.length}:{' '}
-                {registerSection.label}
+                {t('panel.login.stepOf', {
+                  n: registerIndex + 1,
+                  total: REGISTER_SECTIONS.length,
+                  section: t(registerSection.label),
+                })}
               </p>
 
               <div
@@ -474,10 +478,10 @@ export function Login({
                   className="text-sm font-semibold tracking-tight text-ink"
                   id={`register-${registerSection.id}`}
                 >
-                  {registerSection.label}
+                  {t(registerSection.label)}
                 </h2>
                 <p className="mt-1 text-xs leading-relaxed text-muted">
-                  {registerSection.hint}
+                  {t(registerSection.hint)}
                 </p>
 
                 {registerSection.id === 'empresa' ? (
@@ -486,7 +490,7 @@ export function Login({
                       className=""
                       error={touched.name ? errors.name : ''}
                       id="name"
-                      label="Nombre de la empresa"
+                      label={t('panel.login.companyName')}
                       value={name}
                       onBlur={() => touch('name')}
                       onChange={setName}
@@ -495,8 +499,8 @@ export function Login({
                       className=""
                       error={touched.website ? errors.website : ''}
                       id="website"
-                      label="Sitio web (opcional)"
-                      placeholder="https://…"
+                      label={t('panel.login.website')}
+                      placeholder={t('panel.url')}
                       value={website}
                       onBlur={() => touch('website')}
                       onChange={setWebsite}
@@ -510,7 +514,7 @@ export function Login({
                       className=""
                       error={touched.email ? errors.email : ''}
                       id="email"
-                      label="Correo de contacto"
+                      label={t('panel.privacy.email')}
                       type="email"
                       value={email}
                       onBlur={() => touch('email')}
@@ -519,9 +523,9 @@ export function Login({
                     <Field
                       className=""
                       error={touched.recovery ? errors.recovery : ''}
-                      hint="Alterno al de contacto. Te mandamos un enlace para confirmarlo."
+                      hint={t('panel.login.recoveryHint')}
                       id="recovery-email"
-                      label="Correo de recuperación (opcional)"
+                      label={t('panel.login.recovery')}
                       type="email"
                       value={recoveryEmail}
                       onBlur={() => touch('recovery')}
@@ -529,7 +533,7 @@ export function Login({
                     />
                     <div className="sm:col-span-2">
                       <p className="text-xs font-medium text-soft">
-                        Teléfono (opcional)
+                        {t('panel.login.phone')}
                       </p>
                       <PhoneField
                         error={touched.phone ? errors.phone : ''}
@@ -566,8 +570,7 @@ export function Login({
                 setup ? (
                   <>
                     <p className="mt-4 text-xs leading-relaxed text-muted">
-                      El segundo paso es obligatorio. Escaneá el código con tu
-                      app de autenticación.
+                      {t('panel.login.totpRequired')}
                     </p>
                     <div className="mt-3">
                       <TotpQr
@@ -578,18 +581,20 @@ export function Login({
                       />
                     </div>
                     <p className="mt-3 text-[11px] leading-relaxed text-muted">
-                      ¿No podés escanear? Cargá esta clave a mano:
+                      {t('panel.security.totp.manual')}
                     </p>
                     <p className="rounded-lg bg-mist px-2 py-1.5 font-mono text-xs tracking-wide text-ink">
                       {setup.secret}
                     </p>
                   </>
                 ) : (
-                  <p className="mt-4 text-xs text-muted">Generando tu clave…</p>
+                  <p className="mt-4 text-xs text-muted">
+                    {t('panel.login.generating')}
+                  </p>
                 )
               ) : (
                 <p className="mt-4 text-xs leading-relaxed text-muted">
-                  Poné el código de seis dígitos de tu app de autenticación.
+                  {t('panel.login.totpCode')}
                 </p>
               )}
 
@@ -597,7 +602,7 @@ export function Login({
                 className="mt-4 block text-xs font-medium text-soft"
                 htmlFor="code"
               >
-                Código
+                {t('panel.login.code')}
               </label>
               <input
                 autoComplete="one-time-code"
@@ -615,8 +620,7 @@ export function Login({
           {step === 'codes' ? (
             <>
               <p className="mt-4 text-xs leading-relaxed text-muted">
-                Guardá estos códigos de respaldo: sirven para entrar una vez si
-                perdés el teléfono. No se vuelven a mostrar.
+                {t('panel.login.codes')}
               </p>
               <ul className="mt-3 grid grid-cols-2 gap-1.5">
                 {codes.map((value) => (
@@ -633,7 +637,7 @@ export function Login({
                 type="button"
                 onClick={() => company && onEntered(company)}
               >
-                Ya los guardé, entrar
+                {t('panel.login.codesSaved')}
               </button>
             </>
           ) : null}
@@ -642,7 +646,7 @@ export function Login({
             <>
               <Field
                 id="recover-identifier"
-                label="Correo o nombre en la URL"
+                label={t('panel.login.identifier')}
                 value={recoverIdentifier}
                 onChange={setRecoverIdentifier}
               />
@@ -650,7 +654,7 @@ export function Login({
                 className="mt-4 block text-xs font-medium text-soft"
                 htmlFor="recover-code"
               >
-                Código de respaldo
+                {t('panel.login.recoveryCode')}
               </label>
               <input
                 className={field}
@@ -659,21 +663,19 @@ export function Login({
                 onChange={(event) => setRecoverCode(event.target.value)}
               />
               <button
-                className="mt-3 text-xs font-medium text-brand underline underline-offset-2 hover:text-ink disabled:opacity-60"
+                className="mt-3 text-xs font-medium text-link underline underline-offset-2 hover:text-ink disabled:opacity-60"
                 disabled={sending || recoverIdentifier.trim() === ''}
                 type="button"
                 onClick={sendRecoveryLink}
               >
-                Mandarme un enlace al correo de recuperación
+                {t('panel.login.sendLink')}
               </button>
             </>
           ) : null}
 
           {step === 'recover-sent' ? (
             <p className="mt-4 text-xs leading-relaxed text-muted">
-              Si esa empresa tiene un correo de recuperación verificado, te va a
-              llegar un enlace para elegir una contraseña nueva. Vence en 30
-              minutos.
+              {t('panel.login.linkSent')}
             </p>
           ) : null}
 
@@ -691,7 +693,7 @@ export function Login({
                   onClick={() => goToSection(registerIndex - 1)}
                 >
                   <ArrowLeft aria-hidden className="size-4" />
-                  Atrás
+                  {t('panel.login.back')}
                 </button>
               ) : null}
               {registerIndex < REGISTER_SECTIONS.length - 1 ? (
@@ -700,7 +702,7 @@ export function Login({
                   disabled={sending}
                   type="submit"
                 >
-                  Siguiente
+                  {t('panel.login.next')}
                   <ArrowRight aria-hidden className="size-4" />
                 </button>
               ) : (
@@ -712,7 +714,7 @@ export function Login({
                   {sending ? (
                     <Loader2 aria-hidden className="size-4 animate-spin" />
                   ) : null}
-                  Crear la cuenta
+                  {t('panel.login.create')}
                 </button>
               )}
             </div>
@@ -725,7 +727,7 @@ export function Login({
               {sending ? (
                 <Loader2 aria-hidden className="size-4 animate-spin" />
               ) : null}
-              {SUBMIT[step]}
+              {t(SUBMIT[step])}
             </button>
           ) : null}
 
@@ -740,8 +742,8 @@ export function Login({
               }}
             >
               {step === 'login'
-                ? '¿Todavía no tenés cuenta? Registrate'
-                : 'Ya tengo cuenta'}
+                ? t('panel.login.noAccount')
+                : t('panel.login.hasAccount')}
             </button>
           ) : step === 'recover' ? (
             <button
@@ -752,7 +754,7 @@ export function Login({
                 setError('')
               }}
             >
-              Volver
+              {t('panel.login.goBack')}
             </button>
           ) : null}
         </form>
@@ -761,26 +763,24 @@ export function Login({
   )
 }
 
-const HINT: Record<Step, string> = {
-  login: 'Entrá para administrar tus publicaciones y ver cómo rinden.',
-  register:
-    'Creá la cuenta de tu empresa. El alta queda pendiente hasta que la aprobemos.',
-  totp: 'Tu cuenta tiene segundo paso: además de la contraseña hace falta este código.',
-  setup: 'Activá el segundo paso. Es obligatorio para las cuentas de empresa.',
-  codes: 'Tus códigos de respaldo.',
-  recover:
-    'Con un código de respaldo, o te mandamos un enlace al correo de recuperación.',
-  'recover-sent': 'Revisá tu correo.',
+const HINT: Record<Step, MessageKey> = {
+  login: 'panel.login.hint.login',
+  register: 'panel.login.hint.register',
+  totp: 'panel.login.hint.totp',
+  setup: 'panel.login.hint.setup',
+  codes: 'panel.login.hint.codes',
+  recover: 'panel.login.hint.recover',
+  'recover-sent': 'panel.login.hint.sent',
 }
 
-const SUBMIT: Record<Step, string> = {
-  login: 'Entrar',
-  register: 'Crear la cuenta',
-  totp: 'Confirmar',
-  setup: 'Activar y entrar',
-  codes: 'Entrar',
-  recover: 'Recuperar con el código',
-  'recover-sent': 'Cerrar',
+const SUBMIT: Record<Step, MessageKey> = {
+  login: 'panel.login.submit.login',
+  register: 'panel.login.create',
+  totp: 'panel.login.submit.totp',
+  setup: 'panel.login.submit.setup',
+  codes: 'panel.login.submit.codes',
+  recover: 'panel.login.submit.recover',
+  'recover-sent': 'panel.login.submit.close',
 }
 
 function Field({
@@ -860,12 +860,13 @@ function PasswordFields({
   passwordError?: string
   repeatError?: string
 }) {
+  const t = useT()
   const rules = passwordRules(password)
   /** Sin `repeatError` (reset), se avisa apenas las contraseñas ya no coinciden. */
   const shownRepeatError =
     repeatError ??
     (repeat !== '' && repeat !== password
-      ? 'Las contraseñas no coinciden.'
+      ? t('panel.security.password.mismatch')
       : '')
   return (
     <>
@@ -873,7 +874,7 @@ function PasswordFields({
         className="mt-4 block text-xs font-medium text-soft"
         htmlFor="password"
       >
-        Contraseña
+        {t('panel.security.passwordLabel')}
       </label>
       <input
         aria-describedby="password-rules"
@@ -888,11 +889,11 @@ function PasswordFields({
       <ul className="mt-2 space-y-1" id="password-rules">
         {rules.map((rule) => (
           <li
-            key={rule.label}
+            key={rule.key}
             className={`flex items-center gap-1.5 text-[11px] ${rule.ok ? 'text-emerald-700' : 'text-faint'}`}
           >
             <span aria-hidden>{rule.ok ? '✓' : '•'}</span>
-            {rule.label}
+            {t(rule.key, { n: MIN_PASSWORD })}
           </li>
         ))}
       </ul>
@@ -901,7 +902,7 @@ function PasswordFields({
         className="mt-4 block text-xs font-medium text-soft"
         htmlFor="repeat"
       >
-        Repetí la contraseña
+        {t('panel.security.password.repeat')}
       </label>
       <input
         aria-describedby={shownRepeatError ? 'repeat-error' : undefined}
@@ -919,7 +920,7 @@ function PasswordFields({
         </p>
       ) : null}
       <p className="mt-1 text-[11px] text-faint">
-        Mínimo {MIN_PASSWORD} caracteres.
+        {t('panel.login.minimum', { n: MIN_PASSWORD })}
       </p>
     </>
   )
@@ -935,6 +936,7 @@ export function ResetAccess({
   token: string
   onDone: () => void
 }) {
+  const t = useT()
   const [password, setPassword] = useState('')
   const [repeat, setRepeat] = useState('')
   const [sending, setSending] = useState(false)
@@ -949,7 +951,9 @@ export function ResetAccess({
     resetPassword(companyId, token, password)
       .then(onDone)
       .catch((cause: unknown) =>
-        setError(cause instanceof Error ? cause.message : 'no se pudo cambiar'),
+        setError(
+          cause instanceof Error ? cause.message : t('panel.reset.failed'),
+        ),
       )
       .finally(() => setSending(false))
   }
@@ -961,11 +965,10 @@ export function ResetAccess({
         onSubmit={submit}
       >
         <h1 className="text-xl font-semibold tracking-tight text-ink">
-          Elegí una contraseña nueva
+          {t('panel.reset.title')}
         </h1>
         <p className="mt-1.5 text-sm leading-relaxed text-muted">
-          Con la contraseña nueva vas a tener que activar el segundo paso otra
-          vez.
+          {t('panel.reset.hint')}
         </p>
         <PasswordFields
           password={password}
@@ -984,7 +987,7 @@ export function ResetAccess({
           {sending ? (
             <Loader2 aria-hidden className="size-4 animate-spin" />
           ) : null}
-          Guardar y entrar
+          {t('panel.reset.submit')}
         </button>
       </form>
     </div>

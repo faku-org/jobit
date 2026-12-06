@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import type { AccountSync } from '../../hooks/useAccountSync.ts'
+import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { formatDay } from '../../lib/format.ts'
 import { type SessionUser, currentUser, logout } from '../../lib/session.ts'
 import { AccountDialog, type AccountAction } from './AccountDialog.tsx'
@@ -42,6 +43,7 @@ export function AccountSection({
   onUser,
   sync,
 }: AccountSectionProps) {
+  const t = useT()
   const [action, setAction] = useState<AccountAction | null>(null)
 
   /** Vuelve a leer la cuenta después de un cambio, para no adivinar el estado. */
@@ -55,7 +57,9 @@ export function AccountSection({
 
   if (!ready) {
     return (
-      <p className="text-[0.6875rem] text-onpanel-faint">Cargando tu cuenta…</p>
+      <p className="text-[0.6875rem] text-onpanel-faint">
+        {t('account.loading')}
+      </p>
     )
   }
 
@@ -93,24 +97,23 @@ function SignedOut({
 }: {
   onAction: (action: AccountAction) => void
 }) {
+  const t = useT()
+
   return (
     <>
       <div className="flex gap-2.5 rounded-xl bg-onpanel-wash px-3 py-2.5">
         <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-sky" />
         <p className="text-[0.6875rem] leading-relaxed text-onpanel/75">
-          Esta cuenta es lo único del panel que vive en el servidor; todo lo
-          demás queda en este navegador. Se guarda lo mínimo y se puede borrar
-          entero cuando quieras.
+          {t('account.onlyServer')}
         </p>
       </div>
 
       <div>
-        <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
-          Para publicar
+        <p className="text-sm font-semibold text-onpanel">
+          {t('account.forPublish')}
         </p>
         <p className="mt-1 text-[0.6875rem] leading-relaxed text-onpanel/70">
-          Publicar servicios va a pedir una cuenta: un handle, tu nombre visible
-          y una contraseña. El email es opcional y solo sirve para recuperarla.
+          {t('account.forPublishHint')}
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <button
@@ -118,25 +121,24 @@ function SignedOut({
             type="button"
             onClick={() => onAction('register')}
           >
-            Crear cuenta
+            {t('account.create')}
           </button>
           <button
             className={accountQuietClass}
             type="button"
             onClick={() => onAction('login')}
           >
-            Entrar
+            {t('account.enter')}
           </button>
         </div>
       </div>
 
       <div>
-        <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
-          ¿No podés entrar?
+        <p className="text-sm font-semibold text-onpanel">
+          {t('account.noAccess')}
         </p>
         <p className="mt-1 text-[0.6875rem] leading-relaxed text-onpanel/70">
-          Si perdiste la contraseña se entra con un código de respaldo. Sin
-          email cargado no hay otra forma de recuperar la cuenta.
+          {t('account.noAccessHint')}
         </p>
         <button
           className={`${accountQuietClass} mt-2`}
@@ -144,7 +146,7 @@ function SignedOut({
           onClick={() => onAction('recover')}
         >
           <KeyRound aria-hidden className="size-4 text-sky" />
-          Perdí el acceso
+          {t('account.lostAccess')}
         </button>
       </div>
     </>
@@ -163,6 +165,9 @@ function SignedIn({
   onAction: (action: AccountAction) => void
   onLogout: () => void
 }) {
+  const locale = useLocale()
+  const t = useT()
+
   return (
     <>
       <div className="flex items-center gap-2.5 rounded-xl bg-onpanel-wash px-3 py-2.5">
@@ -172,7 +177,8 @@ function SignedIn({
             {user.display_name}
           </p>
           <p className="text-[0.6875rem] text-onpanel-faint">
-            @{user.handle} · cuenta desde {formatDay(user.created_at)}
+            @{user.handle} ·{' '}
+            {t('account.since', { date: formatDay(user.created_at, locale) })}
           </p>
         </div>
         <span
@@ -182,96 +188,108 @@ function SignedIn({
               : 'bg-onpanel-wash text-onpanel-faint'
           }`}
         >
-          {user.totp_enabled ? '2FA activo' : 'Sin 2FA'}
+          {user.totp_enabled ? t('account.totpOn') : t('account.totpOff')}
         </span>
       </div>
 
       <div>
-        <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
-          Datos guardados en el servidor
+        <p className="text-sm font-semibold text-onpanel">
+          {t('account.serverData')}
         </p>
         <dl className="mt-2 divide-y divide-onpanel/10 overflow-hidden rounded-xl border border-onpanel/10">
-          <Row label="Handle" value={`@${user.handle}`} />
-          <Row label="Nombre visible" value={user.display_name} />
+          <Row label={t('account.row.handle')} value={`@${user.handle}`} />
+          <Row label={t('account.row.name')} value={user.display_name} />
           <Row
-            label="Email de recuperación"
-            value={user.has_email ? 'Cargado' : 'Sin cargar'}
+            label={t('account.row.email')}
+            value={
+              user.has_email ? t('account.loaded') : t('account.notLoaded')
+            }
           />
           <Row
-            label="Segundo paso (TOTP)"
-            value={user.totp_enabled ? 'Activado' : 'Apagado'}
+            label={t('account.row.totp')}
+            value={
+              user.totp_enabled ? t('account.enabled') : t('account.disabled')
+            }
           />
           <Row
-            label="Códigos de respaldo"
-            value={`${user.recovery_codes_left} sin usar`}
+            label={t('account.row.codes')}
+            value={t('account.codesLeft', { n: user.recovery_codes_left })}
           />
-          <Row label="Creada" value={formatDay(user.created_at)} />
+          <Row
+            label={t('account.row.created')}
+            value={formatDay(user.created_at, locale)}
+          />
         </dl>
         <p className="mt-2 text-[0.6875rem] leading-relaxed text-onpanel-faint">
-          Nada de IP, user agent ni historial de inicios: las filas se estampan
-          con el día y nunca con la hora. El email y la clave del segundo paso
-          van cifrados.
+          {t('account.privacyNote')}
         </p>
       </div>
 
       <div>
-        <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
-          Seguridad y acceso
+        <p className="text-sm font-semibold text-onpanel">
+          {t('account.security')}
         </p>
         <div className="mt-2 grid gap-2">
           <ActionButton
             icon={Lock}
-            label="Cambiar contraseña"
+            label={t('account.changePassword')}
             onClick={() => onAction('password')}
           />
           <ActionButton
             icon={Mail}
-            label={user.has_email ? 'Cambiar email' : 'Cargar email'}
+            label={
+              user.has_email ? t('account.changeEmail') : t('account.addEmail')
+            }
             onClick={() => onAction('email')}
           />
           {user.totp_enabled ? (
             <ActionButton
               icon={ShieldOff}
-              label="Desactivar segundo paso"
+              label={t('account.totpDisable')}
               onClick={() => onAction('totp-off')}
             />
           ) : (
             <ActionButton
               icon={ShieldCheck}
-              label="Activar segundo paso"
+              label={t('account.totpEnable')}
               onClick={() => onAction('totp-on')}
             />
           )}
           <ActionButton
             icon={LogOut}
-            label="Cerrar sesión"
+            label={t('account.logout')}
             onClick={onLogout}
           />
         </div>
       </div>
 
       <div>
-        <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
-          Sincronización
+        <p className="text-sm font-semibold text-onpanel">
+          {t('account.sync')}
         </p>
         <label className="mt-2 flex cursor-pointer items-start gap-2.5">
           <input
-            checked={sync.enabled}
+            checked={sync.enabled && !sync.blocked}
             className="mt-0.5 size-3.5 shrink-0 accent-sky"
-            disabled={!sync.known || sync.busy}
+            disabled={!sync.known || sync.busy || sync.blocked}
             type="checkbox"
             onChange={(event) =>
               void (event.target.checked ? sync.enable() : sync.disable())
             }
           />
           <span className="text-[0.6875rem] leading-relaxed text-onpanel/75">
-            Llevar mis datos entre navegadores. Guarda en tu cuenta lo que
-            marcaste, tus postulaciones, tus preferencias y tu perfil, para
-            tenerlos en cualquier navegador donde entres. En el servidor va{' '}
-            <strong className="font-medium text-onpanel">cifrado</strong>, y
-            apagarlo lo borra.
+            {t('account.syncBefore')}{' '}
+            <strong className="font-medium text-onpanel">
+              {t('account.syncCipher')}
+            </strong>
+            {t('account.syncAfter')}
           </span>
         </label>
+        {sync.blocked ? (
+          <p className="mt-1.5 text-[0.6875rem] leading-relaxed text-onpanel/60">
+            {t('settings.privacy.syncBlocked')}
+          </p>
+        ) : null}
         {sync.error ? (
           <p className="mt-1.5 text-[0.6875rem] leading-relaxed text-red-400">
             {sync.error}
@@ -280,12 +298,11 @@ function SignedIn({
       </div>
 
       <div>
-        <p className="text-[0.6875rem] font-semibold tracking-wide text-red-400 uppercase">
-          Zona peligrosa
+        <p className="text-sm font-semibold text-danger">
+          {t('account.danger')}
         </p>
         <p className="mt-1 text-[0.6875rem] leading-relaxed text-onpanel/70">
-          Borrar la cuenta se lleva del servidor tu usuario, tus sesiones, tus
-          códigos y lo que hayas publicado. No se puede deshacer.
+          {t('account.dangerBody')}
         </p>
         <button
           className={`${accountDangerClass} mt-2`}
@@ -293,7 +310,7 @@ function SignedIn({
           onClick={() => onAction('delete')}
         >
           <TriangleAlert aria-hidden className="size-4" />
-          Borrar mi cuenta
+          {t('account.delete')}
         </button>
       </div>
 
@@ -306,7 +323,7 @@ function SignedIn({
           rel="noopener"
           target="_blank"
         >
-          Política de privacidad
+          {t('account.policy')}
         </a>
       </p>
     </>

@@ -1,5 +1,6 @@
 import { ExternalLink, Loader2 } from 'lucide-react'
 import { useState } from 'react'
+import { useT } from '../../hooks/useLocale.ts'
 import {
   SOCIAL_LABEL,
   SOCIAL_NETWORKS,
@@ -20,6 +21,7 @@ const field =
   'w-full rounded-xl border border-sky/70 bg-mist px-3 py-2.5 text-sm text-ink outline-none focus:border-brand'
 
 export function AreaSocials({ company, onUpdated, onFail }: AreaProps) {
+  const t = useT()
   const [values, setValues] = useState<Record<SocialNetwork, string>>(() => {
     const out = {} as Record<SocialNetwork, string>
     for (const network of SOCIAL_NETWORKS)
@@ -46,8 +48,8 @@ export function AreaSocials({ company, onUpdated, onFail }: AreaProps) {
 
   return (
     <AreaCard
-      title="Redes sociales"
-      description="Poné el usuario o el enlace completo, da igual: nos fijamos cuál es y armamos la dirección."
+      title={t('panel.socials.title')}
+      description={t('panel.socials.description')}
     >
       <form onSubmit={save}>
         <div className="space-y-3">
@@ -62,7 +64,9 @@ export function AreaSocials({ company, onUpdated, onFail }: AreaProps) {
                   <input
                     aria-label={SOCIAL_LABEL[network]}
                     className={field}
-                    placeholder={`${SOCIAL_LABEL[network]}: usuario o enlace`}
+                    placeholder={t('panel.socials.placeholder', {
+                      network: SOCIAL_LABEL[network],
+                    })}
                     value={values[network]}
                     onChange={(event) =>
                       setValues((current) => ({
@@ -74,7 +78,7 @@ export function AreaSocials({ company, onUpdated, onFail }: AreaProps) {
                 </div>
                 {resolved ? (
                   <a
-                    className="mt-1 ml-11 inline-flex items-center gap-1 text-[11px] text-brand underline underline-offset-2 hover:text-ink"
+                    className="mt-1 ml-11 inline-flex items-center gap-1 text-[11px] text-link underline underline-offset-2 hover:text-ink"
                     href={resolved}
                     rel="noopener noreferrer"
                     target="_blank"
@@ -93,7 +97,7 @@ export function AreaSocials({ company, onUpdated, onFail }: AreaProps) {
             {saving ? (
               <Loader2 aria-hidden className="size-4 animate-spin" />
             ) : null}
-            Guardar
+            {t('panel.save')}
           </button>
           <Saved show={saved} />
         </div>

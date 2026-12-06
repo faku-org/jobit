@@ -1,5 +1,7 @@
 import { LogOut } from 'lucide-react'
 import { useCallback, useState } from 'react'
+import { useT } from '../hooks/useLocale.ts'
+import type { MessageKey } from '../lib/i18n.ts'
 import { Unauthorized, logout } from './api.ts'
 import { Companies } from './Companies.tsx'
 import { Offers } from './Offers.tsx'
@@ -7,15 +9,16 @@ import { Services } from './Services.tsx'
 import { Usage } from './Usage.tsx'
 
 const TABS = [
-  { id: 'companies', label: 'Empresas' },
-  { id: 'offers', label: 'Ofertas' },
-  { id: 'services', label: 'Servicios' },
-  { id: 'usage', label: 'Uso' },
-] as const
+  { id: 'companies', label: 'admin.tab.companies' },
+  { id: 'offers', label: 'admin.tab.offers' },
+  { id: 'services', label: 'admin.tab.services' },
+  { id: 'usage', label: 'admin.tab.usage' },
+] as const satisfies readonly { id: string; label: MessageKey }[]
 
 type Tab = (typeof TABS)[number]['id']
 
 export function Admin({ onLeft }: { onLeft: () => void }) {
+  const t = useT()
   const [tab, setTab] = useState<Tab>('companies')
   const [total, setTotal] = useState(0)
   const [error, setError] = useState('')
@@ -24,9 +27,9 @@ export function Admin({ onLeft }: { onLeft: () => void }) {
   const handle = useCallback(
     (cause: unknown) => {
       if (cause instanceof Unauthorized) return onLeft()
-      setError(cause instanceof Error ? cause.message : 'algo falló')
+      setError(cause instanceof Error ? cause.message : t('panel.failed'))
     },
-    [onLeft],
+    [onLeft, t],
   )
 
   return (
@@ -34,10 +37,10 @@ export function Admin({ onLeft }: { onLeft: () => void }) {
       <header className="border-b border-sky/60 bg-surface">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-5 py-3.5">
           <h1 className="text-[0.9375rem] font-semibold tracking-tight text-ink">
-            JobIt · Panel
+            {t('admin.title')}
           </h1>
           <span className="text-xs text-muted">
-            {total} {total === 1 ? 'empresa' : 'empresas'}
+            {total === 1 ? t('admin.countOne') : t('admin.count', { n: total })}
           </span>
           <button
             className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted hover:bg-mist hover:text-ink"
@@ -49,7 +52,7 @@ export function Admin({ onLeft }: { onLeft: () => void }) {
             }
           >
             <LogOut aria-hidden className="size-3.5" />
-            Salir
+            {t('panel.leave')}
           </button>
         </div>
 
@@ -65,7 +68,7 @@ export function Admin({ onLeft }: { onLeft: () => void }) {
                 setError('')
               }}
             >
-              {item.label}
+              {t(item.label)}
             </button>
           ))}
         </nav>

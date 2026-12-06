@@ -1,7 +1,10 @@
 import { Check, EyeOff, Star } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useT } from '../../hooks/useLocale.ts'
+import type { MessageKey } from '../../lib/i18n.ts'
 import type { Facet, Stance, StanceLists } from '../../lib/types.ts'
 import { nextStance, setStance, stanceOf } from '../../lib/types.ts'
+import { rubroLabel } from '../../lib/rubros.ts'
 
 /** The chip and group used by both sheets inside the island. */
 export function PanelChip({
@@ -61,10 +64,7 @@ export function PanelField({
 }) {
   return (
     <div>
-      <label
-        className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase"
-        htmlFor={htmlFor}
-      >
+      <label className="text-sm font-semibold text-onpanel" htmlFor={htmlFor}>
         {label}
       </label>
       <div className="mt-2">{children}</div>
@@ -86,9 +86,7 @@ export function PanelGroup({
 }) {
   return (
     <div>
-      <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
-        {title}
-      </p>
+      <p className="text-sm font-semibold text-onpanel">{title}</p>
       <div className="mt-2 flex flex-wrap gap-1.5">{children}</div>
     </div>
   )
@@ -102,10 +100,10 @@ const STANCE_STYLE: Record<Stance, string> = {
     'bg-onpanel-wash text-onpanel/75 hover:bg-onpanel/20 hover:text-onpanel',
 }
 
-const STANCE_HINT: Record<Stance, string> = {
-  wanted: 'Lo querés: tocá para ocultarlo',
-  hidden: 'Está oculto: tocá para volver a verlo',
-  neutral: 'Tocá para priorizarlo',
+const STANCE_HINT: Record<Stance, MessageKey> = {
+  wanted: 'stance.wanted',
+  hidden: 'stance.hidden',
+  neutral: 'stance.neutral',
 }
 
 /**
@@ -120,49 +118,77 @@ export function StanceChips({
   facets,
   lists,
   onChange,
+  detected,
+  detectedTitle,
 }: {
   title: string
   hint: string
   facets: Facet[]
   lists: StanceLists
   onChange: (lists: StanceLists) => void
+  /** Lo que la lectura de la persona sugiere (`lib/detect.ts`): va primero,
+   * bajo su propio título, y el resto de las opciones sigue después. Sólo
+   * cambia el orden; nada se marca solo. */
+  detected?: Facet[]
+  detectedTitle?: string
 }) {
+  const t = useT()
+  const sorted = detected !== undefined && detected.length > 0 && detectedTitle
+  const rest = sorted
+    ? facets.filter((facet) => !detected.some((d) => d.value === facet.value))
+    : facets
+
+  const chips = (list: Facet[]) => (
+    <div className="mt-1.5 flex flex-wrap gap-1">
+      {list.map((facet) => {
+        const stance = stanceOf(lists, facet.value)
+        return (
+          <button
+            key={facet.value}
+            className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium transition-colors sm:min-h-0 sm:px-2.5 sm:py-1 sm:text-xs ${STANCE_STYLE[stance]}`}
+            title={t(STANCE_HINT[stance])}
+            type="button"
+            onClick={() =>
+              onChange(setStance(lists, facet.value, nextStance(stance)))
+            }
+          >
+            {stance === 'wanted' ? (
+              <Star aria-hidden className="size-3 fill-current" />
+            ) : null}
+            {stance === 'hidden' ? (
+              <EyeOff aria-hidden className="size-3" />
+            ) : null}
+            {rubroLabel(facet.value, facet.label, t)}
+            <span className="text-[0.625rem] opacity-60 tabular-nums">
+              {facet.count}
+            </span>
+          </button>
+        )
+      })}
+    </div>
+  )
+
   return (
     <div>
-      <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
-        {title}
-      </p>
+      <p className="text-sm font-semibold text-onpanel">{title}</p>
       <p className="mt-0.5 text-[0.6875rem] leading-snug text-onpanel-faint">
         {hint}
       </p>
 
-      <div className="mt-1.5 flex flex-wrap gap-1">
-        {facets.map((facet) => {
-          const stance = stanceOf(lists, facet.value)
-          return (
-            <button
-              key={facet.value}
-              className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium transition-colors sm:min-h-0 sm:px-2.5 sm:py-1 sm:text-xs ${STANCE_STYLE[stance]}`}
-              title={STANCE_HINT[stance]}
-              type="button"
-              onClick={() =>
-                onChange(setStance(lists, facet.value, nextStance(stance)))
-              }
-            >
-              {stance === 'wanted' ? (
-                <Star aria-hidden className="size-3 fill-current" />
-              ) : null}
-              {stance === 'hidden' ? (
-                <EyeOff aria-hidden className="size-3" />
-              ) : null}
-              {facet.label}
-              <span className="text-[0.625rem] opacity-60 tabular-nums">
-                {facet.count}
-              </span>
-            </button>
-          )
-        })}
-      </div>
+      {sorted ? (
+        <>
+          <p className="mt-2.5 text-[0.6875rem] font-medium text-onpanel/75">
+            {detectedTitle}
+          </p>
+          {chips(detected)}
+          <p className="mt-2.5 text-[0.6875rem] font-medium text-onpanel-faint">
+            {t('stance.others')}
+          </p>
+          {chips(rest)}
+        </>
+      ) : (
+        chips(facets)
+      )}
     </div>
   )
 }

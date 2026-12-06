@@ -4,6 +4,14 @@ Lo que está pensado y todavía no construido, en el orden en que tiene sentido
 hacerlo. Nada de esto está implementado: es la lista para que no se pierda y
 para que lo que se sume después no contradiga lo que ya hay.
 
+## Modelo de ingresos
+
+Quien busca trabajo usa todo gratis y sin cuenta. Los ingresos vienen de quien
+publica: **empresas, emprendedores y oficios** que pagan por las funciones
+avanzadas con IA (secciones 4 a 7). El tablero, la búsqueda, el perfil básico y
+publicar una oferta o un servicio siguen siendo gratis. El modelo completo, con
+los planes y lo que falta decidir, está en [`pricing.md`](pricing.md).
+
 ## 1. Algoritmo de recomendación personalizado
 
 Hoy las preferencias de quien busca (modalidad, nivel, jornada, rubros) marcan
@@ -64,11 +72,14 @@ Las respuestas son **datos personales**, de los dos lados. Eso fija el modelo:
 El diseño completo está en la fase 8 de
 [`plan-implementacion.md`](plan-implementacion.md).
 
-## 4. Herramientas de IA para empresas (plan de pago)
+## 4. Herramientas de IA para empresas, emprendedores y oficios (plan de pago)
 
 Tienen costo de uso por token o por minuto de voz, así que van detrás de un
 plan de pago y no en el panel gratuito.
 
+- **Learning paths de evaluación** (sección 5).
+- **Análisis automático de postulaciones**, incluido el learning path (sección 6).
+- **Perfil mejorado** con feed (sección 7).
 - **Video de presentación por puesto**: generado en automático desde el título,
   la descripción y los requisitos, con voz sintetizada (ElevenLabs, XAI Voice
   Agent, o el proveedor que gane en costo y calidad). La empresa lo revisa y lo
@@ -81,3 +92,61 @@ plan de pago y no en el panel gratuito.
 
 Cada herramienta de estas tiene que decir de dónde saca lo que dice, y ninguna
 puede mandar datos de quien busca a un tercero sin que la persona lo sepa.
+
+## 5. Learning paths de empresa
+
+Una empresa arma su propia ruta de evaluación para un puesto (temas, ejercicios
+y un examen) y se la asigna a candidatos o a empleados. La ruta corre sobre
+LearnIt; JobIt la muestra en la publicación y en el panel.
+
+- **Qué ve quien evalúa**: no solo el puntaje, sino **cómo razonó** la persona
+  (los pasos de cada respuesta) y qué sabe de cada tema de la ruta.
+- **Para candidatos**: la ruta se ofrece al postular. Hacerla es opcional y la
+  persona ve antes qué se le va a mostrar a la empresa.
+- **Para empleados**: la misma herramienta sirve para formación interna y para
+  medir avances.
+- **Consentimiento**: el resultado se comparte con la empresa solo cuando la
+  persona lo decide, por ruta. Sin eso, queda en su cuenta de LearnIt.
+
+Depende de la integración con LearnIt (cuentas, rutas y exámenes) y de que
+WeGraph cruce las habilidades del puesto con las de la persona.
+
+## 6. Análisis automático de postulaciones
+
+Un primer filtro con IA sobre las postulaciones de una oferta: compara cada una
+con los requisitos, las respuestas a las preguntas (sección 3) y el resultado
+del learning path (sección 5), si la persona lo compartió.
+
+- **Explicable**: cada sugerencia dice qué requisito cumple o no y de dónde lo
+  sacó. Nada de un número sin motivo.
+- **Decide una persona**: el análisis ordena y resume, no descarta solo.
+- **Sin entrenar con datos de quien se postula** ni mandarlos a un tercero sin
+  que lo sepa (ver "Proveedores de IA").
+
+## 7. Perfil mejorado y feed
+
+Para empresas, emprendedores y oficios: un perfil público más completo, con un
+**feed** de novedades (ofertas, servicios, trabajos hechos, logros del equipo)
+que quien busca puede seguir. El perfil básico sigue gratis; el feed y las
+secciones extra van en el plan de pago.
+
+## 8. Servicios de emprendedores y oficios
+
+Además de ofertas de empleo, **emprendedores y oficios** (electricistas,
+plomeros, diseño, clases, etc.) publican sus servicios en JobIt: qué hacen, en
+qué zona y cómo contactarlos. Publicar un servicio pide cuenta; buscarlos no.
+Las fases y los issues están en la fase 5 de
+[`estado-y-expansion.md`](estado-y-expansion.md) (#26, #38, #32, #33).
+
+## 9. Proveedores de IA
+
+Toda la IA de JobIt, LearnIt y WeGraph pasa a **laboratorios de Estados Unidos**:
+Anthropic (Claude) y xAI (Grok) primero, y otros laboratorios estadounidenses
+si ganan en costo o calidad. **OpenAI queda fuera.** DeepSeek (China), que hoy
+usa LearnIt, se reemplaza.
+
+- Una sola capa de proveedor por producto, para poder cambiar de modelo sin
+  tocar cada herramienta.
+- Sin retención de datos del lado del proveedor cuando el plan lo permita, y
+  nunca datos de quien busca sin que lo sepa.
+- El costo por token entra en el precio del plan de pago (sección 4).

@@ -1,33 +1,20 @@
-import { CircleHelp } from 'lucide-react'
+import { CircleHelp, Download } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useInstallPrompt } from '../../hooks/useInstallPrompt.ts'
+import { useT } from '../../hooks/useLocale.ts'
+import { CONTACT_EMAIL, contactHref } from '../../lib/contact.ts'
+import type { MessageKey } from '../../lib/i18n.ts'
+import { SERVICES_ENABLED } from '../../lib/features.ts'
 import { SHORTCUTS } from '../../lib/search.ts'
 import { PageHeader } from '../page/PageHeader.tsx'
 
-const SECTIONS: { name: string; what: string }[] = [
-  {
-    name: 'Ofertas',
-    what: 'Todo lo que se publica, filtrable por rubro, zona y más. El filtro “Estado” deja solo los llamados públicos de Uruguay Concursa, por cierre.',
-  },
-  {
-    name: 'Servicios',
-    what: 'Trabajos por proyecto, para quien ofrece lo que sabe hacer.',
-  },
-  {
-    name: 'Guardadas',
-    what: 'Lo que marcaste para pensar. No es postularse. La pestaña “Seguimiento” trae lo que ya mandaste, con el estado de cada postulación.',
-  },
-  {
-    name: 'Mercado',
-    what: 'El tablero entero en números: puestos, sueldos y zonas.',
-  },
-  {
-    name: 'Novedades',
-    what: 'La campana de arriba: lo reciente que encaja con vos y los cierres que se vienen.',
-  },
-  {
-    name: 'Perfil',
-    what: 'El botón de preferencias de arriba: tus estudios, tu CV, cómo se ordena el listado, la cuenta y el borrado.',
-  },
+const SECTIONS: { name: MessageKey; what: MessageKey }[] = [
+  { name: 'help.sections.offers', what: 'help.sections.offersWhat' },
+  { name: 'help.sections.services', what: 'help.sections.servicesWhat' },
+  { name: 'help.sections.saved', what: 'help.sections.savedWhat' },
+  { name: 'help.sections.market', what: 'help.sections.marketWhat' },
+  { name: 'help.sections.news', what: 'help.sections.newsWhat' },
+  { name: 'help.sections.profile', what: 'help.sections.profileWhat' },
 ]
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
@@ -46,27 +33,27 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
  * con su enlace (`?view=help`), así se puede mandar a alguien.
  */
 export function HelpPage({ onBack }: { onBack: () => void }) {
+  const t = useT()
+  const install = useInstallPrompt()
+
   return (
-    <div className="mt-6 max-w-2xl space-y-5">
+    <div className="mt-6 space-y-5">
       <PageHeader
         icon={<CircleHelp aria-hidden className="size-5" />}
-        lead="JobIt reúne las ofertas de trabajo de Uruguay en un solo lugar y las ordena según lo que buscás. Nada de esto hace falta aprenderlo de memoria: está acá cuando lo necesites."
-        title="Ayuda"
+        lead={t('help.lead')}
+        title={t('help.title')}
         onBack={onBack}
       />
 
-      <Card title="Cómo buscar">
+      <Card title={t('help.search.title')}>
         <p className="text-sm leading-relaxed text-muted">
-          Escribí lo que buscás en el buscador (puesto, empresa, ciudad o una
-          palabra de la descripción) y sumá filtros con los botones. Los dos se
-          combinan: el filtro acota y el texto busca.
+          {t('help.search.body')}
         </p>
       </Card>
 
-      <Card title="Atajos del buscador">
+      <Card title={t('help.shortcuts.title')}>
         <p className="text-sm leading-relaxed text-muted">
-          Para quien los conozca, se pueden escribir directamente, combinados
-          entre sí y con el texto. Por ejemplo{' '}
+          {t('help.shortcuts.body')}{' '}
           <code className="rounded bg-mist px-1">
             soporte @urudata modalidad:remoto
           </code>
@@ -78,58 +65,100 @@ export function HelpPage({ onBack }: { onBack: () => void }) {
               key={shortcut.syntax}
               className="flex items-baseline gap-3 px-3 py-2"
             >
-              <dt className="shrink-0 font-mono text-xs font-medium text-brand">
+              <dt className="shrink-0 font-mono text-xs font-medium text-link">
                 {shortcut.syntax}
               </dt>
               <dd className="min-w-0 flex-1 text-right text-xs text-soft">
-                {shortcut.what}
+                {t(shortcut.what)}
               </dd>
             </div>
           ))}
         </dl>
       </Card>
 
-      <Card title="Las secciones">
+      <Card title={t('help.sections.title')}>
         <dl className="space-y-2.5">
-          {SECTIONS.map((section) => (
+          {SECTIONS.filter(
+            (section) =>
+              SERVICES_ENABLED || section.name !== 'help.sections.services',
+          ).map((section) => (
             <div
               key={section.name}
               className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-3"
             >
               <dt className="shrink-0 text-sm font-medium text-ink sm:w-28">
-                {section.name}
+                {t(section.name)}
               </dt>
               <dd className="min-w-0 flex-1 text-sm leading-relaxed text-muted">
-                {section.what}
+                {t(section.what)}
               </dd>
             </div>
           ))}
         </dl>
       </Card>
 
-      <Card title="Qué se guarda y dónde">
+      <Card title={t('help.install.title')}>
         <p className="text-sm leading-relaxed text-muted">
-          Tus preferencias, guardadas, postulaciones y perfil viven en este
-          navegador, no en nuestros servidores. Si creás una cuenta y prendés la
-          sincronización, esos datos también viajan cifrados para que los tengas
-          en otro navegador; apagarla los borra.
+          {install.installed ? t('menu.installDone') : t('help.install.body')}
+        </p>
+        {install.canInstall ? (
+          <button
+            className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-panel px-4 py-2 text-sm font-medium text-onpanel transition-opacity hover:opacity-90"
+            type="button"
+            onClick={() => void install.install()}
+          >
+            <Download aria-hidden className="size-4" />
+            {t('help.install.button')}
+          </button>
+        ) : null}
+        {install.ios && !install.installed ? (
+          <p className="mt-2 text-xs leading-relaxed text-muted">
+            {t('help.install.ios')}
+          </p>
+        ) : null}
+      </Card>
+
+      <Card title={t('help.beta.title')}>
+        <p className="text-sm leading-relaxed text-muted">
+          {t('help.beta.body')}
+        </p>
+      </Card>
+
+      <Card title={t('help.privacy.title')}>
+        <p className="text-sm leading-relaxed text-muted">
+          {t('help.privacy.body')}
         </p>
         <p className="mt-2 text-sm leading-relaxed text-muted">
-          Lo demás que sale son estadísticas anónimas de uso, que no llevan nada
-          que te identifique.{' '}
+          {t('help.privacy.stats')}{' '}
           <a
-            className="font-medium text-brand hover:opacity-80"
+            className="font-medium text-link hover:opacity-80"
             href="/privacidad"
           >
-            Política de privacidad
+            {t('help.privacy.policy')}
           </a>{' '}
           ·{' '}
           <a
-            className="font-medium text-brand hover:opacity-80"
+            className="font-medium text-link hover:opacity-80"
             href="/terminos"
           >
-            Términos
+            {t('help.privacy.terms')}
           </a>
+        </p>
+      </Card>
+
+      <Card title={t('help.contact.title')}>
+        <p className="text-sm leading-relaxed text-muted">
+          {t('help.contact.body')}{' '}
+          <a
+            className="font-medium text-link hover:opacity-80"
+            href={contactHref('JobIt: contacto')}
+          >
+            {CONTACT_EMAIL}
+          </a>
+          .
+        </p>
+        <p className="mt-2 text-sm leading-relaxed text-muted">
+          {t('help.contact.more')}
         </p>
       </Card>
     </div>

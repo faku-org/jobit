@@ -1,5 +1,6 @@
 import { BadgeCheck, Loader2, Mail, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { useT } from '../hooks/useLocale.ts'
 import {
   type Company,
   type CompanyEmail,
@@ -24,6 +25,7 @@ export function CompanyEmails({
   onUpdated: (company: Company) => void
   onFail: (cause: unknown) => void
 }) {
+  const t = useT()
   const [version, setVersion] = useState(0)
 
   const apply = (emails: CompanyEmail[]) => {
@@ -33,12 +35,11 @@ export function CompanyEmails({
 
   return (
     <section>
-      <h2 className="text-xs font-semibold tracking-wide text-muted uppercase">
-        Correos
+      <h2 className="text-sm font-semibold text-ink">
+        {t('panel.emails.title')}
       </h2>
       <p className="mt-1.5 text-xs leading-relaxed text-faint">
-        Cada uno cumple una función distinta. Se confirman por mail: hasta que
-        no se verifica, el panel lo marca.
+        {t('panel.emails.hint')}
       </p>
 
       <div className="mt-3 space-y-3" key={version}>
@@ -67,6 +68,7 @@ function EmailRow({
   onApply: (emails: CompanyEmail[]) => void
   onFail: (cause: unknown) => void
 }) {
+  const t = useT()
   const [value, setValue] = useState(entry?.email ?? '')
   const [busy, setBusy] = useState(false)
   const [sent, setSent] = useState(false)
@@ -106,27 +108,27 @@ function EmailRow({
       <div className="flex items-center gap-2">
         <Mail aria-hidden className="size-3.5 shrink-0 text-muted" />
         <span className="text-xs font-medium text-ink">
-          {EMAIL_KIND_LABEL[kind]}
+          {t(EMAIL_KIND_LABEL[kind])}
         </span>
         {entry?.email ? (
           entry.verified ? (
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-medium text-emerald-800">
               <BadgeCheck aria-hidden className="size-3" />
-              Verificado
+              {t('panel.emails.verified')}
             </span>
           ) : (
             <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-800">
-              Sin verificar
+              {t('panel.emails.unverified')}
             </span>
           )
         ) : null}
       </div>
-      <p className="mt-1 text-[11px] text-faint">{EMAIL_KIND_HINT[kind]}</p>
+      <p className="mt-1 text-[11px] text-faint">{t(EMAIL_KIND_HINT[kind])}</p>
 
       <div className="mt-2 flex items-center gap-2">
         <input
           className={input}
-          placeholder="correo@empresa.com"
+          placeholder={t('panel.emails.placeholder')}
           type="email"
           value={value}
           onChange={(event) => setValue(event.target.value)}
@@ -137,7 +139,7 @@ function EmailRow({
           type="button"
           onClick={save}
         >
-          Guardar
+          {t('panel.save')}
         </button>
         {entry?.email && !entry.verified ? (
           <button
@@ -146,12 +148,14 @@ function EmailRow({
             type="button"
             onClick={resend}
           >
-            Reenviar
+            {t('panel.emails.resend')}
           </button>
         ) : null}
         {entry?.email ? (
           <button
-            aria-label={`Quitar ${EMAIL_KIND_LABEL[kind]}`}
+            aria-label={t('panel.emails.remove', {
+              kind: t(EMAIL_KIND_LABEL[kind]),
+            })}
             className="shrink-0 rounded-lg p-2 text-muted hover:bg-mist hover:text-red-600 disabled:opacity-60"
             disabled={busy}
             type="button"
@@ -168,7 +172,7 @@ function EmailRow({
 
       {sent ? (
         <p className="mt-2 text-[11px] text-emerald-700">
-          Listo. Revisá ese correo.
+          {t('panel.emails.sent')}
         </p>
       ) : null}
     </div>

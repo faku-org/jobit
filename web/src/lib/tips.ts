@@ -1,4 +1,5 @@
-import { JOB_TYPE_LABEL, relativeDate } from './format.ts'
+import { JOB_TYPE_KEY, relativeDate } from './format.ts'
+import { type Locale, type MessageKey, translate } from './i18n.ts'
 import type { Job } from './types.ts'
 
 const DAY_MS = 86_400_000
@@ -6,10 +7,7 @@ const MAX_TIPS = 5
 const MIN_TIPS = 3
 
 /** Used only to round out an offer that says little about itself. */
-const GENERIC_TIPS = [
-  'Mandá el CV en PDF, con el nombre del puesto y el tuyo en el asunto.',
-  'Sumá dos o tres líneas contando por qué te interesa: casi nadie las escribe.',
-]
+const GENERIC_TIPS: MessageKey[] = ['tips.generic.pdf', 'tips.generic.why']
 
 const daysSince = (iso: string, now: number): number | null => {
   const posted = Date.parse(iso)
@@ -20,82 +18,71 @@ const daysSince = (iso: string, now: number): number | null => {
  * Advice for this offer in particular, in priority order and capped, so the
  * modal never turns into a wall of generic career tips.
  */
-export function applyTips(job: Job, now: number = Date.now()): string[] {
+export function applyTips(
+  job: Job,
+  locale: Locale = 'es',
+  now: number = Date.now(),
+): string[] {
   const tips: string[] = []
   const age = daysSince(job.date_posted, now)
 
   if (job.no_experience) {
-    tips.push(
-      'No piden experiencia previa: contá estudios, cursos y trabajos informales, alcanza para entrar.',
-    )
+    tips.push(translate(locale, 'tips.noExperience'))
   } else if (job.experience_years_min !== null) {
     const years = job.experience_years_min
     tips.push(
-      `Piden ${years} ${years === 1 ? 'año' : 'años'} de experiencia. Si te falta poco, postulate igual y contá lo más parecido que hiciste.`,
+      years === 1
+        ? translate(locale, 'tips.experience.one')
+        : translate(locale, 'tips.experience.other', { n: years }),
     )
   }
 
-  if (job.requirements) {
-    tips.push(
-      'Repetí en tu CV las mismas palabras que usan en los requisitos: muchos filtros buscan texto exacto.',
-    )
-  }
+  if (job.requirements) tips.push(translate(locale, 'tips.requirements'))
 
   if (age !== null && age <= 2) {
-    tips.push(
-      'Se publicó recién. Postularte hoy te deja entre los primeros currículums.',
-    )
+    tips.push(translate(locale, 'tips.fresh'))
   } else if (age !== null && age >= 21) {
     tips.push(
-      `La oferta es de ${relativeDate(job.date_posted, now)}: puede estar cubierta, no te desanimes si no contestan.`,
+      translate(locale, 'tips.old', {
+        when: relativeDate(job.date_posted, locale, now),
+      }),
     )
   }
 
   if (job.remote) {
     tips.push(
-      job.remote === 'remote'
-        ? 'Es remoto: aclará tu disponibilidad horaria y que tenés equipo e internet estable.'
-        : 'Es híbrido: confirmá que podés ir a la oficina los días que pidan.',
+      translate(
+        locale,
+        job.remote === 'remote' ? 'tips.remote' : 'tips.hybrid',
+      ),
     )
   }
 
   if (job.schedule) {
-    tips.push(
-      `El horario es ${job.schedule}. Chequeá que te sirva antes de mandar el CV.`,
-    )
+    tips.push(translate(locale, 'tips.schedule', { schedule: job.schedule }))
   }
 
   if (job.salary) {
-    tips.push(
-      'Publican el sueldo: si te preguntan pretensiones, no pidas menos de ese rango.',
-    )
+    tips.push(translate(locale, 'tips.salary'))
   } else if (job.job_type) {
     tips.push(
-      `No publican sueldo para esta ${JOB_TYPE_LABEL[job.job_type].toLowerCase()}: llevá una pretensión pensada por las dudas.`,
+      translate(locale, 'tips.noSalary', {
+        jobType: translate(locale, JOB_TYPE_KEY[job.job_type]).toLowerCase(),
+      }),
     )
   }
 
   if (job.vacancies !== null && job.vacancies > 1) {
-    tips.push(
-      `Hay ${job.vacancies} vacantes, así que suelen responder más rápido.`,
-    )
+    tips.push(translate(locale, 'tips.vacancies', { n: job.vacancies }))
   }
 
-  if (job.duplicates.length > 0) {
-    tips.push(
-      'La misma búsqueda está publicada en otro portal: postulate una sola vez.',
-    )
-  }
+  if (job.duplicates.length > 0) tips.push(translate(locale, 'tips.duplicates'))
 
-  if (!job.company) {
-    tips.push(
-      'El aviso no dice la empresa: averiguá quién publica antes de dar datos personales.',
-    )
-  }
+  if (!job.company) tips.push(translate(locale, 'tips.noCompany'))
 
   for (const tip of GENERIC_TIPS) {
     if (tips.length >= MIN_TIPS) break
-    tips.push(tip)
+    tips.push(translate(locale, tip))
   }
 
   return tips.slice(0, MAX_TIPS)

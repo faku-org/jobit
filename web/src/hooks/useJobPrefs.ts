@@ -2,6 +2,15 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { isCourseId, isDegreeId } from '../lib/catalog.ts'
 import { DEFAULT_DISPLAY, type Display, readDisplay } from '../lib/display.ts'
 import { type CustomFeed, MAX_FEEDS, isFeedUrl } from '../lib/feed.ts'
+import { addedCourses, bridgeCourses } from '../lib/languages.ts'
+import {
+  DEFAULT_PRIVACY,
+  type Privacy,
+  type PrivacySettings,
+  privacyOf,
+  readPrivacy,
+  settingsOf,
+} from '../lib/privacy.ts'
 import {
   EDUCATION_LEVELS,
   EMPTY_PROFILE,
@@ -11,6 +20,11 @@ import {
 import { EMPTY_RESUME, type Resume, sanitizeResume } from '../lib/resume.ts'
 import { clearTest } from '../lib/selfTest.ts'
 import { MAX_SKILLS, isSkillSlug } from '../lib/skills.ts'
+import {
+  EMPTY_SOURCE_SETTINGS,
+  type SourceSettings,
+  readSourceSettings,
+} from '../lib/sources/index.ts'
 import type { SyncedState } from '../lib/sync.ts'
 import {
   type Application,
@@ -30,7 +44,7 @@ import {
 
 const STORAGE_KEY = 'jobit.prefs.v1'
 
-interface Stored {
+export interface Stored {
   saved: string[]
   dismissed: string[]
   preferences: Preferences
@@ -39,6 +53,8 @@ interface Stored {
   sources: string[]
   /** Extra feeds somebody pointed the app at; read in the browser only. */
   feeds: CustomFeed[]
+  /** Fuentes por API y su clave: de este navegador, nunca del servidor. */
+  apiSources: SourceSettings[]
   /** Empresas donde trabajó la persona, por slug; para "De mi experiencia". */
   companies: string[]
   theme: Theme
@@ -57,6 +73,15 @@ interface Stored {
   /** Si al confirmar una postulación se abre el modal para practicar. Es de
    * este navegador, como el tema: no viaja por la cuenta. */
   practiceAlways: boolean
+  /** Si ya se pasaron los cursos de idiomas a `resume.languages` (una sola vez,
+   * al leer). Sin esto, quitar un idioma de Datos lo volvería a traer. */
+  languagesBridged: boolean
+  /** La última versión de JobIt que esta persona ya vio en el changelog; vacía
+   * en una instalación nueva, así la primera visita no anuncia nada. */
+  changelogSeen: string
+  /** Qué de lo opcional puede salir del navegador, más el modo ZDR. Es de este
+   * navegador, como el tema: no viaja por la cuenta. */
+  privacy: PrivacySettings
 }
 
 const EMPTY: Stored = {
@@ -66,6 +91,7 @@ const EMPTY: Stored = {
   applications: [],
   sources: [],
   feeds: [],
+  apiSources: EMPTY_SOURCE_SETTINGS,
   companies: [],
   theme: 'system',
   display: DEFAULT_DISPLAY,
@@ -74,6 +100,9 @@ const EMPTY: Stored = {
   statsSentAt: '',
   introSeenAt: '',
   practiceAlways: true,
+  languagesBridged: true,
+  changelogSeen: '',
+  privacy: DEFAULT_PRIVACY,
 }
 
 /** Titles and courses are picked from a list, so the cap is a sanity bound. */
@@ -259,6 +288,7 @@ function parseStored(parsed: Record<string, unknown>): Stored {
     applications: readApplications(parsed.applications),
     sources: strings(parsed.sources),
     feeds: readFeeds(parsed.feeds),
+    apiSources: readSourceSettings(parsed.apiSources),
     companies: unique(parsed.companies),
     theme: oneOf(parsed.theme, THEMES, 'system'),
     display: readDisplay(parsed.display),
@@ -266,10 +296,19 @@ function parseStored(parsed: Record<string, unknown>): Stored {
       readProfile(parsed.profile),
       parsed.preferences,
     ),
-    resume: sanitizeResume(parsed.resume),
+    resume:
+      parsed.languagesBridged === true
+        ? sanitizeResume(parsed.resume)
+        : bridgeCourses(
+            sanitizeResume(parsed.resume),
+            readProfile(parsed.profile).courses,
+          ),
     statsSentAt: text(parsed.statsSentAt),
     introSeenAt: text(parsed.introSeenAt),
     practiceAlways: parsed.practiceAlways !== false,
+    languagesBridged: true,
+    changelogSeen: text(parsed.changelogSeen),
+    privacy: readPrivacy(parsed.privacy),
   }
 }
 
@@ -282,6 +321,10 @@ function read(): Stored {
     return EMPTY
   }
 }
+
+/** Lo guardado en este navegador, ya recortado: lo lee también la isla de la
+ * ficha del servidor (`islands/job-fit.tsx`), que no monta el hook. */
+export const readStored = read
 
 /** El estado que viaja por la cuenta, saneado. Solo lo que el sync toca. */
 export function readSynced(value: unknown): SyncedState {
@@ -313,6 +356,8 @@ export interface JobPrefs {
   appliedIds: Set<string>
   sources: string[]
   feeds: CustomFeed[]
+  /** Fuentes por API: su clave es de este navegador, no viaja por la cuenta. */
+  apiSources: SourceSettings[]
   /** Empresas donde trabajó la persona, por slug. */
   companies: string[]
   theme: Theme
@@ -323,6 +368,12 @@ export interface JobPrefs {
   introSeenAt: string
   /** Si al confirmar una postulación se abre el modal para practicar. */
   practiceAlways: boolean
+  /** La última versión del changelog que esta persona ya miró. */
+  changelogSeen: string
+  /** La decisión de privacidad ya armada, con el interruptor del perfil. */
+  privacy: Privacy
+  /** Guarda la elección completa: los interruptores y `profile.shareStats`. */
+  setPrivacy: (privacy: Privacy) => void
   /** Lo que viaja por la cuenta y cómo reemplazarlo al bajar cambios. */
   synced: SyncedState
   applySynced: (state: SyncedState) => void
@@ -332,6 +383,7 @@ export interface JobPrefs {
   setPreferences: (preferences: Preferences) => void
   setSources: (sources: string[]) => void
   setFeeds: (feeds: CustomFeed[]) => void
+  setApiSources: (sources: SourceSettings[]) => void
   setCompanies: (companies: string[]) => void
   setTheme: (theme: Theme) => void
   setDisplay: (display: Display) => void
@@ -340,13 +392,19 @@ export interface JobPrefs {
   setPracticeAlways: (value: boolean) => void
   /** Saves what the onboarding collected in one write, so the list is not
    * refetched once per step of it. */
-  completeOnboarding: (profile: Profile, preferences: Preferences) => void
+  completeOnboarding: (
+    profile: Profile,
+    preferences: Preferences,
+    resume: Resume,
+  ) => void
   /** Wipes everything this browser holds and starts over from nothing. */
   eraseEverything: () => void
   markStatsSent: (at: string) => void
   /** Records that the welcome was read, so quien vuelve a mitad del alta cae
    * directo en las preguntas. */
   markIntroSeen: () => void
+  /** Records the last version the person read in the changelog. */
+  markChangelogSeen: (version: string) => void
   /** Records that the person did send the application, keeping a snapshot. */
   addApplication: (job: Job) => void
   setApplicationStatus: (id: string, status: ApplicationStatus) => void
@@ -369,6 +427,13 @@ export function useJobPrefs(): JobPrefs {
    * La parte que viaja por la cuenta, con identidad estable: cambia solo cuando
    * cambia algo sincronizable, así el envío no se dispara en cada render.
    */
+  /** Una sola decisión por estado guardado: quien manda algo compara con
+   * `allows` en el módulo, no acá. */
+  const privacy = useMemo(
+    () => privacyOf(stored.privacy, stored.profile),
+    [stored.privacy, stored.profile],
+  )
+
   const synced = useMemo<SyncedState>(
     () => ({
       saved: stored.saved,
@@ -445,6 +510,10 @@ export function useJobPrefs(): JobPrefs {
     setStored((current) => ({ ...current, feeds: feeds.slice(0, MAX_FEEDS) }))
   }, [])
 
+  const setApiSources = useCallback((apiSources: SourceSettings[]) => {
+    setStored((current) => ({ ...current, apiSources }))
+  }, [])
+
   const setCompanies = useCallback((companies: string[]) => {
     setStored((current) => ({ ...current, companies }))
   }, [])
@@ -457,8 +526,16 @@ export function useJobPrefs(): JobPrefs {
     setStored((current) => ({ ...current, display }))
   }, [])
 
+  /** Un curso de idiomas nuevo en Perfil suma su idioma al CV, sin pisar nada. */
   const setProfile = useCallback((profile: Profile) => {
-    setStored((current) => ({ ...current, profile }))
+    setStored((current) => ({
+      ...current,
+      profile,
+      resume: bridgeCourses(
+        current.resume,
+        addedCourses(current.profile.courses, profile.courses),
+      ),
+    }))
   }, [])
 
   const setResume = useCallback((resume: Resume) => {
@@ -469,12 +546,27 @@ export function useJobPrefs(): JobPrefs {
     setStored((current) => ({ ...current, practiceAlways }))
   }, [])
 
+  /** La privacidad se elige entera aunque se guarde en dos lugares: los
+   * interruptores de este navegador y `profile.shareStats`, que viaja con la
+   * cuenta. Ver `lib/privacy.ts`. */
+  const setPrivacy = useCallback((privacy: Privacy) => {
+    setStored((current) => ({
+      ...current,
+      privacy: settingsOf(privacy),
+      profile: { ...current.profile, shareStats: privacy.shareStats },
+    }))
+  }, [])
+
   const completeOnboarding = useCallback(
-    (profile: Profile, preferences: Preferences) => {
+    (profile: Profile, preferences: Preferences, resume: Resume) => {
       setStored((current) => ({
         ...current,
         preferences,
         profile: { ...profile, onboardedAt: new Date().toISOString() },
+        resume: bridgeCourses(
+          resume,
+          addedCourses(current.profile.courses, profile.courses),
+        ),
       }))
     },
     [],
@@ -492,6 +584,7 @@ export function useJobPrefs(): JobPrefs {
     setStored({
       ...EMPTY,
       feeds: [],
+      apiSources: EMPTY_SOURCE_SETTINGS.map((source) => ({ ...source })),
       profile: { ...EMPTY_PROFILE },
       resume: { ...EMPTY_RESUME },
     })
@@ -499,6 +592,15 @@ export function useJobPrefs(): JobPrefs {
 
   const markStatsSent = useCallback((at: string) => {
     setStored((current) => ({ ...current, statsSentAt: at }))
+  }, [])
+
+  /** Lo que el changelog ya no tiene que anunciar como nuevo. */
+  const markChangelogSeen = useCallback((version: string) => {
+    setStored((current) =>
+      current.changelogSeen === version
+        ? current
+        : { ...current, changelogSeen: version },
+    )
   }, [])
 
   const markIntroSeen = useCallback(() => {
@@ -546,6 +648,7 @@ export function useJobPrefs(): JobPrefs {
     applications: stored.applications,
     appliedIds: new Set(stored.applications.map((entry) => entry.id)),
     sources: stored.sources,
+    apiSources: stored.apiSources,
     feeds: stored.feeds,
     companies: stored.companies,
     theme: stored.theme,
@@ -555,6 +658,8 @@ export function useJobPrefs(): JobPrefs {
     statsSentAt: stored.statsSentAt,
     introSeenAt: stored.introSeenAt,
     practiceAlways: stored.practiceAlways,
+    changelogSeen: stored.changelogSeen,
+    privacy,
     synced,
     applySynced,
     toggleSaved,
@@ -563,16 +668,19 @@ export function useJobPrefs(): JobPrefs {
     setPreferences,
     setSources,
     setFeeds,
+    setApiSources,
     setCompanies,
     setTheme,
     setDisplay,
     setProfile,
     setResume,
     setPracticeAlways,
+    setPrivacy,
     completeOnboarding,
     eraseEverything,
     markStatsSent,
     markIntroSeen,
+    markChangelogSeen,
     addApplication,
     setApplicationStatus,
     removeApplication,

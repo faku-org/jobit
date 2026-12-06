@@ -28,6 +28,14 @@ export interface Salary {
   currency: string
 }
 
+export interface Geo {
+  lat: number
+  lng: number
+  label: string
+  source: 'places' | 'address'
+  place_id: string
+}
+
 export interface DuplicateRef {
   source: string
   apply_url: string
@@ -59,6 +67,7 @@ export interface Job {
   requirements: string | null
   apply_url: string
   duplicates: DuplicateRef[]
+  geo?: Geo | null
 }
 
 export interface JobsResponse {
@@ -160,6 +169,8 @@ export type View =
   | 'test'
   | 'settings'
   | 'help'
+  | 'changelog'
+  | 'salary'
 
 /** Las dos listas que viven bajo Guardadas. */
 export type SavedTab = 'saved' | 'tracking'
@@ -225,6 +236,25 @@ export const hasActiveFilters = (filters: Filters): boolean =>
   filters.days !== null ||
   filters.myCompanies ||
   filters.stateOnly
+
+/** Cuántos filtros hay puestos: lo que muestra el botón de filtros del teléfono. */
+export const activeFilterCount = (filters: Filters): number =>
+  [
+    filters.q !== '',
+    filters.category !== '',
+    filters.department !== '',
+    filters.company !== '',
+    filters.title !== '',
+    filters.place !== '',
+    filters.salaryMin !== null,
+    filters.level !== '',
+    filters.mode !== '',
+    filters.jobType !== '',
+    filters.noExperience,
+    filters.days !== null,
+    filters.myCompanies,
+    filters.stateOnly,
+  ].filter(Boolean).length
 
 /** A monthly pay range in pesos; null on an end means it is not bounded. */
 export interface SalaryPreference {

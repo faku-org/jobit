@@ -3,31 +3,45 @@
 Todo lo que hace falta para levantar, usar y mantener JobIt. Cada documento es
 una sección y arranca con los pasos para ejecutarla.
 
-| Documento                                                         | Qué cubre                                                                                                                            |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| [`api.md`](api.md)                                                | La API: correrla, variables de entorno, endpoints, límites.                                                                          |
-| [`web.md`](web.md)                                                | La web: entradas, dev, build, estructura.                                                                                            |
-| [`perfil.md`](perfil.md)                                          | El perfil completo: campos, dónde se guarda, import de CV y export JSON.                                                             |
-| [`recomendador.md`](recomendador.md)                              | Cómo puntúa el recomendador: pesos, razones, habilidades y qué nunca sale del navegador.                                             |
-| [`postulacion.md`](postulacion.md)                                | El mensaje de postulación: plantillas, mail de la oferta, `mailto` y copiar.                                                         |
-| [`search-console.md`](search-console.md)                          | Conectar Google Search Console al panel de administración (opcional).                                                                |
-| [`worker.md`](worker.md)                                          | Los scrapers, el egress y la agenda.                                                                                                 |
-| [`descubrimiento-empleos.md`](descubrimiento-empleos.md)          | Descubrir con Exa las páginas de empleo propias de las empresas y leerlas (ATS, JSON-LD, Firecrawl): variables, topes y estado.      |
-| [`database.md`](database.md)                                      | El esquema SQLite, las migraciones y los respaldos.                                                                                  |
-| [`company-panel.md`](company-panel.md)                            | El panel de empresa de punta a punta.                                                                                                |
-| [`metricas-empresa.md`](metricas-empresa.md)                      | Métricas de empresa: embudo (vistas, clics, postulaciones), ventanas comparables, reporte CSV/XLSX y alertas por correo.             |
-| [`deploy.md`](deploy.md)                                          | Puesta en producción (resumen; el detalle está en `deploy/`).                                                                        |
-| [`autoconocimiento.md`](autoconocimiento.md)                      | El test de autoconocimiento laboral (IPIP-50): puntaje, guardado y privacidad.                                                       |
-| [`i18n.md`](i18n.md)                                              | La localización: diccionarios, `useT`, cómo se agrega un idioma y qué falta migrar.                                                  |
-| [`faq.md`](faq.md)                                                | Preguntas frecuentes.                                                                                                                |
-| [`plan-implementacion.md`](plan-implementacion.md)                | Orden de lo pendiente (roadmap, issues, PRs) y la revisión de UX/accesibilidad.                                                      |
-| [`estado-y-expansion.md`](estado-y-expansion.md)                  | Qué está construido hoy, qué fases siguen y qué implica cada una.                                                                    |
-| [`fixes-2026-11-22-v0.1.1/`](fixes-2026-11-22-v0.1.1/README.md)   | Lote de fixes y mejoras del 22/11: PDF del CV, perfil completo, postulación, mail.                                                   |
-| [`fixes-2026-11-22-v0.6.0/`](fixes-2026-11-22-v0.6.0/README.md)   | Segundo lote del 22/11: aura, springs, postular en un solo modal, corregir el import del CV, Preferencias, gráfica y badge del test. |
-| [`fixes-2026-11-23-v0.12.0/`](fixes-2026-11-23-v0.12.0/README.md) | Lote del 23/11: Preferencias en pestañas y menú en la isla, aura en el modal, localización, treg.to y MCP.                           |
-| [`fixes-2026-11-28-v0.16.0/`](fixes-2026-11-28-v0.16.0/README.md) | Lote del 28/11: auditoría de #3, #4, #13, #14, #32, #37, #45, #47, #73 y cierre de #34 (política, términos, log de nginx).           |
-| [`fixes-2026-11-23-v0.13.0/`](fixes-2026-11-23-v0.13.0/README.md) | Configuración sin scroll: el perfil en la misma barra, sub-secciones y columnas.                                                     |
-| [`fixes-2026-11-28-v0.17.0/`](fixes-2026-11-28-v0.17.0/README.md) | Lote del 28/11: análisis del mercado, Search Console, editar ofertas y avisos al admin, caché opcional.                              |
+| Documento                                                         | Qué cubre                                                                                                                                         |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`api.md`](api.md)                                                | La API: correrla, variables de entorno, endpoints, límites.                                                                                       |
+| [`web.md`](web.md)                                                | La web: entradas, dev, build, estructura.                                                                                                         |
+| [`perfil.md`](perfil.md)                                          | El perfil completo: campos, dónde se guarda, import de CV y export JSON.                                                                          |
+| [`recomendador.md`](recomendador.md)                              | Cómo puntúa el recomendador: pesos, razones, habilidades y qué nunca sale del navegador.                                                          |
+| [`perfil-desde-sitios.md`](perfil-desde-sitios.md)                | Completar el perfil desde GitHub o una web enlazada: opt-in por link, proxy con defensa SSRF, propuestas una por una y nada guardado.             |
+| [`privacidad.md`](privacidad.md)                                  | Qué sale del navegador y cómo se apaga: un interruptor por categoría, el modo ZDR y el módulo que decide.                                         |
+| [`sync-dispositivos.md`](sync-dispositivos.md)                    | Sincronizar dispositivos sin cuenta con un QR o un código: el protocolo, la clave derivada en el navegador, qué ve el servidor y cómo vence.      |
+| [`postulacion.md`](postulacion.md)                                | El mensaje de postulación: plantillas, mail de la oferta, `mailto` y copiar.                                                                      |
+| [`search-console.md`](search-console.md)                          | Conectar Google Search Console al panel de administración (opcional).                                                                             |
+| [`worker.md`](worker.md)                                          | Los scrapers, el egress y la agenda.                                                                                                              |
+| [`descubrimiento-empleos.md`](descubrimiento-empleos.md)          | Descubrir con Exa las páginas de empleo propias de las empresas y leerlas (ATS, JSON-LD, Firecrawl): variables, topes y estado.                   |
+| [`database.md`](database.md)                                      | El esquema SQLite, las migraciones y los respaldos.                                                                                               |
+| [`company-panel.md`](company-panel.md)                            | El panel de empresa de punta a punta.                                                                                                             |
+| [`pricing.md`](pricing.md)                                        | Modelo de ingresos y funciones premium: qué es gratis, qué se paga, planes y qué falta decidir.                                                   |
+| [`metricas-empresa.md`](metricas-empresa.md)                      | Métricas de empresa: embudo (vistas, clics, postulaciones), ventanas comparables, reporte CSV/XLSX y alertas por correo.                          |
+| [`deploy.md`](deploy.md)                                          | Puesta en producción (resumen; el detalle está en `deploy/`).                                                                                     |
+| [`sueldo.md`](sueldo.md)                                          | El sueldo líquido: del nominal a lo que queda, el comparador de guardadas, los parámetros y sus fuentes oficiales.                                |
+| [`autoconocimiento.md`](autoconocimiento.md)                      | El test de autoconocimiento laboral (IPIP-50): puntaje, guardado y privacidad.                                                                    |
+| [`i18n.md`](i18n.md)                                              | La localización: diccionarios, `useT`, cómo se agrega un idioma y qué falta migrar.                                                               |
+| [`changelog.md`](changelog.md)                                    | El changelog: entradas tipadas, cada PR agrega la suya, lo nuevo desde la última visita y qué revisa el check.                                    |
+| [`legal.md`](legal.md)                                            | Qué dicen los términos y la privacidad y dónde se verifica cada afirmación; lo corregido, lo pendiente y la deuda de traducción.                  |
+| [`faq.md`](faq.md)                                                | Preguntas frecuentes.                                                                                                                             |
+| [`plan-implementacion.md`](plan-implementacion.md)                | Orden de lo pendiente (roadmap, issues, PRs) y la revisión de UX/accesibilidad.                                                                   |
+| [`estado-y-expansion.md`](estado-y-expansion.md)                  | Qué está construido hoy, qué fases siguen y qué implica cada una.                                                                                 |
+| [`fixes-2026-11-22-v0.1.1/`](fixes-2026-11-22-v0.1.1/README.md)   | Lote de fixes y mejoras del 22/11: PDF del CV, perfil completo, postulación, mail.                                                                |
+| [`fixes-2026-11-22-v0.6.0/`](fixes-2026-11-22-v0.6.0/README.md)   | Segundo lote del 22/11: aura, springs, postular en un solo modal, corregir el import del CV, Preferencias, gráfica y badge del test.              |
+| [`fixes-2026-11-23-v0.12.0/`](fixes-2026-11-23-v0.12.0/README.md) | Lote del 23/11: Preferencias en pestañas y menú en la isla, aura en el modal, localización, treg.to y MCP.                                        |
+| [`fixes-2026-11-28-v0.16.0/`](fixes-2026-11-28-v0.16.0/README.md) | Lote del 28/11: auditoría de #3, #4, #13, #14, #32, #37, #45, #47, #73 y cierre de #34 (política, términos, log de nginx).                        |
+| [`fixes-2026-11-23-v0.13.0/`](fixes-2026-11-23-v0.13.0/README.md) | Configuración sin scroll: el perfil en la misma barra, sub-secciones y columnas.                                                                  |
+| [`fixes-2026-11-28-v0.17.0/`](fixes-2026-11-28-v0.17.0/README.md) | Lote del 28/11: análisis del mercado, Search Console, editar ofertas y avisos al admin, caché opcional.                                           |
+| [`fixes-2026-12-05-v0.50.0/`](fixes-2026-12-05-v0.50.0/README.md) | Comparar en Guardadas, aura squircle, barra inferior móvil, Servicios apagado por flag y Mercado (hover, mapa de calor, rubro).                   |
+| [`fixes-2026-12-04-v0.29.0/`](fixes-2026-12-04-v0.29.0/README.md) | Mapa opcional (mapcn + MapLibre, carga al clic) y enlaces de traslado en "Dónde se trabaja".                                                      |
+| [`fixes-2026-12-04-v0.27.0/`](fixes-2026-12-04-v0.27.0/README.md) | App web en iPhone (safe area, íconos de Apple), onboarding con perfil, test, idiomas y rubros detectados, redes por usuario y MCP en un clic.     |
+| [`fixes-2026-12-04-v0.24.0/`](fixes-2026-12-04-v0.24.0/README.md) | Texto de la descripción legible (párrafos por oración, listas, sin repetidos), lugar junto al cierre e isla "En qué encajás" con el perfil local. |
+| [`fixes-2026-12-04-v0.23.0/`](fixes-2026-12-04-v0.23.0/README.md) | Lugar de trabajo con mapa, duración del cargo en el modal y leyes enlazadas a IMPO.                                                               |
+| [`fixes-2026-12-04-v0.22.0/`](fixes-2026-12-04-v0.22.0/README.md) | Ficha `/empleo/<id>` rediseñada, contraste AA de los tokens y ajustes de build de la portada.                                                     |
+| [`fixes-2026-12-05-v0.49.0/`](fixes-2026-12-05-v0.49.0/README.md) | Lote del 5/12: esquinas de escritorio, pruebas locales de Maps y Exa, páginas de marca y pricing.                                                 |
 
 Para el panorama general ver [`../Architecture.md`](../Architecture.md) y para
 las convenciones de interfaz [`../DESIGN.md`](../DESIGN.md).

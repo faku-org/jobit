@@ -3,6 +3,7 @@ import {
   Building2,
   ChevronDown,
   EyeOff,
+  Calculator,
   GraduationCap,
   MapPin,
   Target,
@@ -12,13 +13,15 @@ import {
 import { m } from 'motion/react'
 import type { CSSProperties, ReactNode } from 'react'
 import {
-  APPLICATION_STATUS_LABEL,
+  APPLICATION_STATUS_KEY,
   SOURCE_LABEL,
   formatDay,
   formatLocation,
 } from '../../lib/format.ts'
+import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { islandTransition } from '../../lib/motion.ts'
 import { jobShare } from '../../lib/share.ts'
+import { monthlyNominal } from '../../lib/salary/estimate.ts'
 import { chipClass, iconButtonClass } from '../../lib/styles.ts'
 import {
   type Application,
@@ -35,21 +38,24 @@ import { JobChips, type TagActions } from './JobChips.tsx'
 import { JobDescription } from './JobDescription.tsx'
 import { JobFit } from './JobFit.tsx'
 import type { Recommendation } from '../../lib/recommend.ts'
+import { rubroLabel } from '../../lib/rubros.ts'
+import { OfferFaq } from './OfferFaq.tsx'
 import { PrepTips } from './PrepTips.tsx'
 import { WorkedBadge } from './WorkedBadge.tsx'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h3 className="text-xs font-semibold tracking-wide text-muted uppercase">
-        {title}
-      </h3>
+      <h3 className="text-sm font-semibold text-ink">{title}</h3>
       <div className="mt-2">{children}</div>
     </section>
   )
 }
 
 function ApplicationList({ applications }: { applications: Application[] }) {
+  const locale = useLocale()
+  const t = useT()
+
   return (
     <ul className="space-y-1.5">
       {applications.map((entry) => (
@@ -59,8 +65,8 @@ function ApplicationList({ applications }: { applications: Application[] }) {
         >
           <span className="min-w-0 truncate text-ink/80">{entry.title}</span>
           <span className="shrink-0 text-xs text-muted">
-            {APPLICATION_STATUS_LABEL[entry.status]}
-            {entry.appliedAt ? ` · ${formatDay(entry.appliedAt)}` : ''}
+            {t(APPLICATION_STATUS_KEY[entry.status])}
+            {entry.appliedAt ? ` · ${formatDay(entry.appliedAt, locale)}` : ''}
           </span>
         </li>
       ))}
@@ -94,13 +100,15 @@ function OfferHeader({
   onClose,
   onOpenEmployer,
 }: OfferHeaderProps) {
+  const t = useT()
+
   return (
     <header className="flex flex-col gap-2.5 border-b border-sky/40 px-4 py-3 sm:flex-row sm:items-start sm:gap-3 sm:px-5 sm:py-4">
       <div className="min-w-0 flex-1">
         {isMatch ? (
           <span className={`${chipClass} mb-2 bg-panel text-onpanel`}>
             <Target aria-hidden className="size-3.5" />
-            Para vos
+            {t('card.match')}
           </span>
         ) : null}
         <h2
@@ -132,7 +140,7 @@ function OfferHeader({
       <div className="flex shrink-0 items-center justify-end gap-1.5">
         <ShareMenu target={jobShare(job)} />
         <m.button
-          aria-label={isSaved ? 'Quitar de guardadas' : 'Guardar oferta'}
+          aria-label={isSaved ? t('card.unsave') : t('card.save')}
           aria-pressed={isSaved}
           className={`${iconButtonClass} ${
             isSaved
@@ -149,7 +157,7 @@ function OfferHeader({
           />
         </m.button>
         <m.button
-          aria-label={isDismissed ? 'Recuperar oferta' : 'Descartar oferta'}
+          aria-label={isDismissed ? t('card.restore') : t('card.dismiss')}
           className={iconButtonClass}
           type="button"
           whileTap={{ scale: 0.9 }}
@@ -162,7 +170,7 @@ function OfferHeader({
           )}
         </m.button>
         <m.button
-          aria-label="Cerrar"
+          aria-label={t('offer.close')}
           className={iconButtonClass}
           type="button"
           whileTap={{ scale: 0.9 }}
@@ -177,6 +185,7 @@ function OfferHeader({
 
 /** La preparación del rubro y, si existe, la guía del puesto concreto. */
 function PrepSection({ job }: { job: Job }) {
+  const t = useT()
   /* Se pide siempre, así las preguntas y los ejercicios están a mano aunque
      todavía no te hayas postulado. */
   const prep = usePrep(job.category, true, ALL_PREP_KINDS)
@@ -187,8 +196,8 @@ function PrepSection({ job }: { job: Job }) {
     <details className="group rounded-2xl border border-sky/50 bg-surface">
       <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 [&::-webkit-details-marker]:hidden">
         <GraduationCap aria-hidden className="size-4 shrink-0 text-brand" />
-        <span className="text-xs font-semibold tracking-wide text-muted uppercase">
-          Para prepararte
+        <span className="text-sm font-semibold text-ink">
+          {t('offer.prepare')}
         </span>
         <ChevronDown
           aria-hidden
@@ -199,10 +208,10 @@ function PrepSection({ job }: { job: Job }) {
         <PrepTips items={prep.items} />
         {roleGuide ? (
           <a
-            className={`inline-block text-xs font-medium text-brand transition-colors hover:text-ink ${prep.items.length > 0 ? 'mt-4' : ''}`}
+            className={`inline-block text-xs font-medium text-link transition-colors hover:text-ink ${prep.items.length > 0 ? 'mt-4' : ''}`}
             href={roleGuide}
           >
-            Ver la guía de entrevista para este puesto
+            {t('offer.roleGuide')}
           </a>
         ) : null}
       </div>
@@ -218,18 +227,22 @@ function RelatedSection({
   job: Job
   applications: Application[]
 }) {
+  const t = useT()
   const related = relatedApplications(job, applications)
   if (related.company.length === 0 && related.category.length === 0) return null
 
   return (
-    <Section title="Tus postulaciones">
+    <Section title={t('offer.applications')}>
       <div className="space-y-4 rounded-xl border border-sky/50 px-3 py-3">
         {related.company.length > 0 ? (
           <div>
             <p className="text-sm font-medium text-ink">
-              Ya te postulaste a {related.company.length}{' '}
-              {related.company.length === 1 ? 'puesto' : 'puestos'} en{' '}
-              {job.company}
+              {related.company.length === 1
+                ? t('offer.appliedCompany.one', { company: job.company ?? '' })
+                : t('offer.appliedCompany.other', {
+                    n: related.company.length,
+                    company: job.company ?? '',
+                  })}
             </p>
             <div className="mt-2">
               <ApplicationList applications={related.company} />
@@ -240,9 +253,14 @@ function RelatedSection({
         {related.category.length > 0 ? (
           <div>
             <p className="text-sm font-medium text-ink">
-              {related.category.length}{' '}
-              {related.category.length === 1 ? 'postulación' : 'postulaciones'}{' '}
-              en {job.category_label}
+              {related.category.length === 1
+                ? t('offer.appliedCategory.one', {
+                    category: rubroLabel(job.category, job.category_label, t),
+                  })
+                : t('offer.appliedCategory.other', {
+                    n: related.category.length,
+                    category: rubroLabel(job.category, job.category_label, t),
+                  })}
             </p>
             <div className="mt-2">
               <ApplicationList applications={related.category} />
@@ -265,6 +283,9 @@ interface JobOfferPageProps extends OfferHeaderProps {
   composing: boolean
   reduceMotion: boolean
   onCompose: () => void
+  /** Lleva a la calculadora de sueldo líquido con el nominal de esta
+   * oferta, cuando la oferta publica uno en pesos. */
+  onOpenSalary: (nominal: number | null) => void
 }
 
 /**
@@ -281,9 +302,11 @@ export function JobOfferPage({
   composing,
   reduceMotion,
   onCompose,
+  onOpenSalary,
   ...header
 }: JobOfferPageProps) {
   const { job } = header
+  const t = useT()
   const [pillRef, pillHeight] = usePillHeight()
 
   return (
@@ -305,29 +328,34 @@ export function JobOfferPage({
       >
         <JobChips actions={tagActions} job={job} />
 
+        <button
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-link transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          type="button"
+          onClick={() => onOpenSalary(monthlyNominal(job.salary))}
+        >
+          <Calculator aria-hidden className="size-3.5" />
+          {t('net.openFromJob')}
+        </button>
+
         <JobFit
           job={job}
           profile={tagActions.profile}
           recommendation={recommendation}
         />
 
-        <Section title="Descripción">
+        <Section title={t('offer.description')}>
           {job.description ? (
             <JobDescription
               profile={tagActions.profile}
               text={job.description}
             />
           ) : (
-            <p className="text-sm text-muted">
-              Esta oferta todavía no tiene la descripción descargada. Suele
-              aparecer en la próxima actualización; mientras tanto podés abrir
-              el aviso original.
-            </p>
+            <p className="text-sm text-muted">{t('offer.noDescription')}</p>
           )}
         </Section>
 
         {job.requirements ? (
-          <Section title="Requisitos">
+          <Section title={t('offer.requirements')}>
             <JobDescription
               profile={tagActions.profile}
               text={job.requirements}
@@ -335,17 +363,21 @@ export function JobOfferPage({
           </Section>
         ) : null}
 
+        <OfferFaq job={job} />
+
         <PrepSection job={job} />
 
         <RelatedSection applications={applications} job={job} />
 
         <p className="text-xs text-muted">
-          Fuente: {SOURCE_LABEL[job.source] ?? job.source}
+          {t('offer.source', {
+            source: SOURCE_LABEL[job.source] ?? job.source,
+          })}
           {job.vacancies && job.vacancies > 1
-            ? ` · ${job.vacancies} vacantes`
+            ? ` · ${t('offer.vacancies', { n: job.vacancies })}`
             : ''}
           {job.duplicates.length > 0
-            ? ` · ${job.duplicates.length} publicación repetida`
+            ? ` · ${t('offer.duplicates', { n: job.duplicates.length })}`
             : ''}
         </p>
       </div>
@@ -355,17 +387,16 @@ export function JobOfferPage({
           su alto (--apply-pill) para que nada quede tapado. */}
       <div
         ref={pillRef}
-        className="absolute inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-10 rounded-2xl border border-sky/50 bg-surface/90 px-3 py-2.5 shadow-[var(--shadow-panel)] backdrop-blur-md sm:inset-x-4 sm:bottom-4 sm:px-4"
+        className="absolute bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] z-10 float-pill border border-sky/50 bg-surface/90 px-3 py-2.5 shadow-[var(--shadow-panel)] backdrop-blur-md sm:bottom-4 sm:left-[max(1rem,env(safe-area-inset-left))] sm:right-[max(1rem,env(safe-area-inset-right))] sm:px-4"
       >
         <ApplyFooter
           flow={flow}
+          inPill
           isApplied={isApplied}
           job={job}
           left={
             <p className="hidden text-xs text-muted sm:block">
-              {isApplied
-                ? 'Está en tu lista de seguimiento.'
-                : 'Te pregunto si te postulaste al volver.'}
+              {isApplied ? t('offer.inTracking') : t('offer.askOnReturn')}
             </p>
           }
           onCompose={onCompose}

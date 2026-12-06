@@ -5,13 +5,18 @@ export const en: Partial<Messages> = {
   'island.tagline': 'Job offers in Uruguay',
   'island.news': 'News',
   'island.help': 'Help',
+  'island.filters': 'Filters',
   'island.preferences': 'Preferences',
+  'island.beta': 'JobIt is in beta: what you see may change.',
 
   'menu.theme': 'Theme',
   'menu.language': 'Language',
   'menu.settings': 'Settings',
   'menu.settingsHint': 'Scale, accessibility and more',
-  'menu.soon': 'soon',
+  'menu.beta': 'beta',
+  'menu.install': 'Install JobIt',
+  'menu.installHint': 'It stays as an app, with its own icon.',
+  'menu.installDone': 'Done, JobIt is installed.',
 
   'theme.light': 'Light',
   'theme.dark': 'Dark',
@@ -23,6 +28,7 @@ export const en: Partial<Messages> = {
   'settings.profile.basics': 'Profile',
   'settings.profile.cv': 'CV',
   'settings.profile.cvData': 'Details',
+  'settings.profile.cvLinks': 'Links',
   'settings.profile.cvRole': 'Role',
   'settings.profile.cvExtra': 'Extras',
   'settings.profile.search': 'Search',
@@ -31,8 +37,56 @@ export const en: Partial<Messages> = {
   'settings.profile.account': 'Account',
   'settings.profile.agents': 'Agents',
   'settings.profile.privacy': 'Privacy',
+  'settings.profile.devices': 'Devices',
   'settings.privacyNote':
     'Nothing you write here leaves your browser unless you turn on account sync.',
+
+  'settings.privacy.zdr.label':
+    'ZDR mode: nothing optional leaves this browser',
+  'settings.privacy.zdr.hint':
+    'Turns off and locks the switches below. Search, your profile and the offers keep working the same: only the optional part stops travelling. Leaving the mode brings back what you had chosen.',
+  'settings.privacy.zdr.locked':
+    'The switches are locked while ZDR mode is on.',
+  'settings.privacy.stats.label': 'Anonymous usage statistics',
+  'settings.privacy.stats.hint':
+    'Once a day, your education level and how many degrees, courses, saved jobs and applications you have. While you browse, the role you are looking for, the filters you use and which offers got an “Apply” from you. No name, no identifier and none of the text you type.',
+  'settings.privacy.stats.sends':
+    'Sent in a batch, with the day and never the time.',
+  'settings.privacy.stats.loses':
+    'If you turn it off, JobIt stops knowing which roles get searched and which never show up: neither the summary nor the events go out.',
+  'settings.privacy.sync.label': 'Sync across browsers and devices',
+  'settings.privacy.sync.hint':
+    'Carries saved jobs, applications, preferences, sources and profile: through your account (the server stores an opaque JSON) or between devices linked with a QR code (the server only stores an encrypted blob it cannot read).',
+  'settings.privacy.sync.sends':
+    'While on, this browser reads and writes to your account and to linked devices.',
+  'settings.privacy.sync.loses':
+    'If you turn it off, this browser reads and writes nothing, neither to your account nor to linked devices, and no new devices can be linked. What is already stored there is deleted from Account and sync or from Devices.',
+  'settings.privacy.feeds.label': 'Read your own feeds',
+  'settings.privacy.feeds.hint':
+    'The feeds you added are requested by this browser straight from their server: that server sees someone from your connection asked for them.',
+  'settings.privacy.feeds.sends':
+    'Requested when the board opens, never through the JobIt API.',
+  'settings.privacy.feeds.loses':
+    'If you turn it off, the feeds stay saved but their offers stop showing up on the board.',
+  'settings.privacy.ranking.label': 'Sort the list with your profile',
+  'settings.privacy.ranking.hint':
+    'To put what suits you first, the query carries your education level, your years of experience and the salary you want. It travels without an account and without an identifier.',
+  'settings.privacy.ranking.sends':
+    'Your education level, years and salary target travel.',
+  'settings.privacy.ranking.loses':
+    'If you turn it off, the list sorts by date instead of fit. Nothing else about the search changes.',
+  'settings.privacy.links.label': 'Read the sites you link',
+  'settings.privacy.links.hint':
+    'If you mark a profile link with “let JobIt read it”, its public content is fetched to suggest data for you. GitHub is queried straight from your browser and sees your connection; your own site is fetched through JobIt’s API, which reads the page and stores nothing.',
+  'settings.privacy.links.sends':
+    'Only the link you marked is read, and only when you tap “Read now”.',
+  'settings.privacy.links.loses':
+    'If you turn it off, links stay saved but none is read and no data is suggested.',
+  'settings.privacy.showPayload': 'See exactly what is sent',
+  'settings.privacy.syncBlocked':
+    'Privacy turns it off in this browser: turn it on in Settings → Privacy.',
+  'settings.privacy.policy': 'Privacy policy',
+  'settings.privacy.terms': 'Terms of service',
   'settings.lead': 'Your profile, how you search and how the app looks.',
   'settings.sections': 'Settings sections',
   'settings.tab.appearance': 'Appearance',
@@ -42,7 +96,7 @@ export const en: Partial<Messages> = {
   'settings.profile.hint':
     'Your profile, your CV, what you are looking for, sources, your account and privacy.',
   'settings.language.hint':
-    'The interface language. Offers are shown in the language they were published in.',
+    'The interface language. English and Portuguese are in beta: the translation is complete and we keep reviewing it with the people using it. Offers are shown in the language they were published in.',
   'settings.language.group': 'Interface',
   'settings.theme.title': 'Theme',
   'settings.theme.hint': 'Light or dark, or whatever your device uses.',
@@ -69,4 +123,3129 @@ export const en: Partial<Messages> = {
   'recommend.why': 'Why we recommend it',
   'recommend.missing': 'What you are missing',
   'recommend.cardLabel': 'Why it is for you',
+  'duration.month': '1 month',
+  'duration.months': '{n} months',
+  'duration.year': '1 year',
+  'duration.years': '{n} years',
+  'duration.label': 'Duration: {duration}',
+  'duration.ends': 'Ends in {date} if you start today',
+  'duration.range': 'Would end between {from} and {to}',
+  'map.label': 'Map of the workplace',
+  'map.zoomIn': 'Zoom in',
+  'map.zoomOut': 'Zoom out',
+
+  /* Interfaz: el resto del CV, el perfil y el onboarding. */
+  'selftest.time.measured': 'About {min} min (average of {n} people)',
+  'selftest.time.estimated': 'About {min} min, approximate',
+  'selftest.intro.lead':
+    '{count} statements. {time}. You rate how much each one describes you, and at the end you see five traits with a plain-language reading and the board categories that tend to fit.',
+  'selftest.entry.title': 'Work self-assessment test',
+  'selftest.entry.lead':
+    '{count} statements. {time}. Answers stay in this browser and are not uploaded anywhere.',
+  'onboarding.welcome.title': 'Welcome to JobIt',
+  'onboarding.welcome.lead':
+    'We gather the job offers in Uruguay in one place, from every field and every job site, with and without experience.',
+  'onboarding.welcome.privacyLead': 'What you do here',
+  'onboarding.welcome.privacyStrong': 'is not uploaded to any cloud',
+  'onboarding.welcome.privacyRest':
+    '. Searching for jobs requires no account or password: everything stays saved in this browser and companies see none of it. Account asks for only one thing, publishing a service, and it is so you can edit it later.',
+  'onboarding.welcome.zdr': 'ZDR mode from the start',
+  'onboarding.welcome.zdrHint':
+    'Leaves everything optional off and locked: no statistics, no sync and no profile data in the query. Change it anytime in Settings → Privacy.',
+  'onboarding.welcome.cta': 'Got it, continue',
+  'onboarding.setup.title': 'Set up your list',
+  'onboarding.setup.lead':
+    'A minute of questions and the list comes out sorted for you the first time. If you have your CV at hand, we read it and skip half of the questions.',
+  'onboarding.setup.promise1':
+    'No answer is required: you can skip and finish later.',
+  'onboarding.setup.promise2':
+    'Nothing is discarded for not matching: what fits you goes up and the rest goes down.',
+  'onboarding.setup.promise3':
+    'Everything can be changed anytime from Preferences.',
+  'onboarding.setup.cvTitle': 'Upload your CV and we fill this in for you',
+  'onboarding.setup.answerMyself': 'I prefer to answer myself',
+  'onboarding.setup.skip': 'See offers without setting up',
+  'onboarding.waiting': 'Loading the current fields and areas…',
+  'onboarding.studies.title': 'What did you study?',
+  'onboarding.studies.hint':
+    'It helps lower offers that ask for more than you have and raise the ones that fit you.',
+  'onboarding.studies.level': 'Education level',
+  'onboarding.studies.degrees': 'Degrees',
+  'onboarding.studies.degreesPlaceholder':
+    'Search your degree: high school, UTU, bachelor degree…',
+  'onboarding.skills.title': 'And what can you do?',
+  'onboarding.skills.hint':
+    'Courses, certifications and licences count as much as a degree in many listings.',
+  'onboarding.skills.courses': 'Courses and certifications',
+  'onboarding.skills.coursesPlaceholder':
+    'Search: English, Excel, driving licence, first aid…',
+  'onboarding.skills.noExperience':
+    'Great: offers marked “no experience” will be placed at the top.',
+  'onboarding.profile.title': 'Your profile',
+  'onboarding.profile.hint':
+    'Optional. Name, area, languages and the job you want; you can change them later under Details and Role.',
+  'onboarding.areas.title': 'What would you like to work in?',
+  'onboarding.areas.hint':
+    'Tap once to prioritize a field, again to hide it completely.',
+  'onboarding.areas.detected': 'We detected experience in these areas',
+  'onboarding.areas.stanceHint':
+    'Choose the ones you are interested in. Hidden ones will not appear in the list again.',
+  'onboarding.areas.group': 'Fields',
+  'onboarding.order.title': 'Which do you prefer?',
+  'onboarding.order.hint':
+    'The first one weighs more than the second, and so on.',
+  'onboarding.order.empty':
+    'Choose more than one field to be able to sort them.',
+  'onboarding.order.group': 'Your order of preference',
+  'onboarding.where.title': 'Where can you work?',
+  'onboarding.where.hint':
+    'The area sorts the list; only what you hide is left out.',
+  'onboarding.where.detected': 'Your department and its neighbors',
+  'onboarding.where.stanceHint':
+    'Prioritize your department and remove the ones far from you.',
+  'onboarding.where.group': 'Area',
+  'onboarding.pay.title': 'How much do you need to earn?',
+  'onboarding.pay.hint':
+    'Offers below that drop down, and offers without a published salary you can keep or remove.',
+  'onboarding.shape.title': 'How do you want to work?',
+  'onboarding.shape.hint': 'The last thing before the summary.',
+  'onboarding.shape.modes': 'Work mode',
+  'onboarding.shape.jobTypes': 'Schedule',
+  'onboarding.shape.levels': 'Position level',
+  'onboarding.mode.onsite': 'On-site',
+  'onboarding.mode.remote': 'Remote',
+  'onboarding.mode.hybrid': 'Hybrid',
+  'onboarding.jobType.full': 'Full time',
+  'onboarding.jobType.part': 'Part time',
+  'onboarding.jobType.internship': 'Internship',
+  'onboarding.level.entry': 'Junior',
+  'onboarding.level.mid': 'Mid-level',
+  'onboarding.level.senior': 'Senior',
+  'onboarding.education.none': 'No formal education',
+  'onboarding.education.primary': 'Primary school',
+  'onboarding.education.secondaryBasic': 'Lower secondary',
+  'onboarding.education.secondary': 'High school',
+  'onboarding.education.technical': 'Technical or tertiary',
+  'onboarding.education.university': 'University',
+  'onboarding.education.postgrad': 'Postgraduate',
+  'onboarding.test.title': 'Self-assessment test ({min} min)',
+  'onboarding.test.hint':
+    'Improves your recommendations. You can do it now or later.',
+  'onboarding.test.body':
+    '{count} statements. {time}. Your answers tune your recommendations.',
+  'onboarding.test.done':
+    'You already took the self-assessment test. Its results already sort your recommendations.',
+  'onboarding.test.now': 'Take it now',
+  'onboarding.test.later': 'Later',
+  'onboarding.devices.title': 'Bring your data from another device',
+  'onboarding.devices.hint':
+    'Optional. If you already use JobIt on another device, link them with a QR code or a short code. No account, no email.',
+  'onboarding.devices.later':
+    'You can skip it: it stays in Settings → Devices for whenever you want.',
+  'onboarding.summary.title': 'This is how your list will look',
+  'onboarding.summary.hint':
+    'Check it is what you wanted. You can change it anytime from Preferences.',
+  'onboarding.summary.empty':
+    'You did not enter anything, so you will see all offers sorted by date. You can complete it anytime from Preferences.',
+  'onboarding.summary.first': 'First, offers in {areas}.',
+  'onboarding.summary.near': 'Near {zones}.',
+  'onboarding.summary.salary': 'Aiming at $ {amount} or more per month.',
+  'onboarding.summary.education': 'Matching what a {level} level asks for.',
+  'onboarding.summary.noExperience':
+    'Prioritizing those that do not ask for experience.',
+  'onboarding.summary.hiddenOne': 'And without the field or area you removed.',
+  'onboarding.summary.hiddenMany':
+    'And without the {n} fields and areas you removed.',
+  'onboarding.done.answered': 'Done, your list is ready',
+  'onboarding.done.empty': 'Done, on to the offers',
+  'onboarding.done.allOffers':
+    'You will see all offers, from newest to oldest.',
+  'onboarding.step.counter': 'Step {index} of {total}',
+  'onboarding.step.skip': 'Skip',
+  'onboarding.step.back': 'Back',
+  'onboarding.step.next': 'Next',
+  'onboarding.step.seeMine': 'See my offers',
+  'onboarding.step.seeOffers': 'See offers',
+  'onboarding.step.more': 'Keep scrolling, there is more',
+  'onboarding.cv.missed':
+    'Nothing useful came out of the file, so we go on with the questions. You can try another file again from Profile.',
+  'onboarding.cv.answered':
+    'Your CV already answered {questions}, so we skipped them. What it loaded stays editable in Profile and Preferences.',
+  'onboarding.cv.one': 'one question',
+  'onboarding.cv.many': '{n} questions',
+  'onboarding.perfil.name': 'Your name',
+  'onboarding.perfil.nameHint':
+    'How you sign a job application. You can leave it empty.',
+  'onboarding.perfil.department': 'Department',
+  'onboarding.perfil.city': 'City or neighborhood',
+  'onboarding.perfil.cityHint':
+    'Neighborhood or city. Do not put your address.',
+  'onboarding.perfil.role': 'Job you are looking for',
+  'onboarding.perfil.roleHint': 'With this the board filters by title.',
+  'onboarding.perfil.rolePlaceholder': 'Cashier, developer, driver…',
+  'onboarding.perfil.languages': 'Languages',
+  'priority.up': 'Move {label} up',
+  'priority.down': 'Move {label} down',
+  'priority.remove': 'Remove {label}',
+  'salary.title': 'Expected salary',
+  'salary.min': 'Minimum salary',
+  'salary.max': 'Maximum salary',
+  'salary.noCap': 'no cap',
+  'salary.to': 'to',
+  'salary.includeUnknown':
+    'Include offers without a published salary (most of them).',
+  'experience.title': 'Years of experience',
+  'experience.none': 'None',
+  'experience.one': '1 year',
+  'experience.years': '{n} years',
+  'experience.max': '{n} or more',
+  'languages.remove': 'Remove {name}',
+  'languages.level': 'Level of {name}',
+  'languages.full': 'You already added {max} languages, which is the maximum.',
+  'languages.other': 'Other language',
+  'languages.add': 'Add',
+  'language.level.basic': 'Basic',
+  'language.level.intermediate': 'Intermediate',
+  'language.level.advanced': 'Advanced',
+  'language.level.native': 'Native',
+  'links.add': 'Add',
+  'links.error.duplicate': 'That link is already added.',
+  'links.error.url':
+    'That link does not look like a web address. Example: github.com/your-username',
+  'links.error.username':
+    'That username is not valid. Use letters, numbers, dot, hyphen or underscore.',
+  'links.full': 'You already added {max} links, which is the maximum.',
+  'links.kind.other': 'Other',
+  'links.kind.portfolio': 'Portfolio or website',
+  'links.link': 'Link',
+  'links.linkPlaceholder': 'Paste the full link',
+  'links.more': 'More',
+  'links.moreNetworks': 'More networks',
+  'links.network': 'Network',
+  'links.remove': 'Remove {label} {link}',
+  'links.user': 'Username',
+  'links.usernamePlaceholder': 'your-username',
+  'links.read.optIn': 'Let JobIt read this site to suggest profile data',
+  'links.read.optIn.github':
+    'GitHub’s public API is queried from your browser, no account: GitHub sees your connection. Nothing is stored in JobIt.',
+  'links.read.optIn.site':
+    'Your browser asks JobIt’s API for the page, which reads it for you and returns only name, role, city and links. Nothing is stored.',
+  'links.read.notice':
+    'Only the links you marked are read, and only when you tap “Read now”. What is read is suggested one item at a time: nothing in your profile changes until you accept it, and what was read is not stored.',
+  'links.read.off': 'Link reading is turned off in Settings → Privacy.',
+  'links.read.zdr':
+    'ZDR mode blocks link reading. Turn it off in Settings → Privacy.',
+  'links.read.toggle': 'Let JobIt read it',
+  'links.read.now': 'Read now',
+  'links.read.reading': 'Reading…',
+  'links.read.nothing': 'Nothing new to suggest from this site.',
+  'links.read.via.github': 'GitHub’s public API, from your browser',
+  'links.read.via.site': 'Through JobIt’s API, storing nothing',
+  'links.read.linkedin':
+    'LinkedIn can’t be read: it has no open API and JobIt does not scrape. Open your profile, “More” → “Save to PDF”, and upload that file in Import CV.',
+  'links.read.linkedinGo': 'Go to Import CV',
+  'links.read.proposals': 'Suggestions',
+  'links.read.proposalsHint':
+    'Accept or discard each one. Accepting only changes that item.',
+  'links.read.current': 'Now: {value}',
+  'links.read.accept': 'Accept',
+  'links.read.discard': 'Discard',
+  'links.read.field.name': 'Name',
+  'links.read.field.role': 'Role',
+  'links.read.field.place': 'Where you live',
+  'links.read.field.link': 'Link',
+  'links.read.field.skill': 'Skill',
+  'links.read.error.off': 'Reading is turned off for this link or in Privacy.',
+  'links.read.error.unreadable': 'This link can’t be read.',
+  'links.read.error.notfound': 'GitHub did not find that user.',
+  'links.read.error.rate':
+    'GitHub paused requests from your connection for a while. Try again later.',
+  'links.read.error.blocked':
+    'That site is not public: JobIt only reads pages on the open internet.',
+  'links.read.error.invalid':
+    'That address can’t be read. It must be a public http or https page.',
+  'links.read.error.unreachable': 'That site could not be opened.',
+  'links.read.error.not_html': 'That link is not a web page.',
+  'links.read.error.timeout': 'The site took too long to respond.',
+  'links.read.error.network':
+    'Could not read it. Check your connection and try again.',
+  'combobox.max': 'You reached the maximum of {max}',
+  'stance.wanted': 'You want it: tap to hide it',
+  'stance.hidden': 'Hidden: tap to show it again',
+  'stance.neutral': 'Tap to prioritize it',
+  'stance.others': 'The others',
+  'mcp.tool.search': 'Search filtered and paginated offers.',
+  'mcp.tool.job': 'A full offer, with its description.',
+  'mcp.tool.market': 'The board summary.',
+  'mcp.tool.filters': 'Fields, departments and sources.',
+  'mcp.intro':
+    'Connect your agent to JobIt through MCP so it can search offers, see a full listing or get the market summary without opening the search.',
+  'mcp.oneClick': 'Connect in one click',
+  'mcp.addTo': 'Add to {client}',
+  'mcp.copied': 'Copied',
+  'mcp.copy': 'Copy',
+  'mcp.copyUrl': 'Copy URL',
+  'mcp.copyConfig': 'Copy the configuration',
+  'mcp.copyCommand': 'Copy the command',
+  'mcp.claudeNote':
+    'Claude has no install link: tapping “Claude” copies the URL and opens Connector settings. There, choose “Add custom connector” and paste it.',
+  'mcp.claudeCode': 'For Claude Code, a command in the terminal.',
+  'mcp.manual': 'Manual setup',
+  'mcp.tabUrl': 'By URL',
+  'mcp.byUrlHint':
+    'Paste this into the MCP server settings of your client (Claude, Cursor, …) and restart it. No need to clone anything.',
+  'mcp.tabLocal': 'On your machine',
+  'mcp.localHint':
+    'For those who prefer the local server over stdio. Requires Bun and the cloned repo; adjust the path. It points to the public JobIt API.',
+  'mcp.tools': 'What it can do',
+  'mcp.readOnly':
+    'Read only: the agent writes nothing and does not touch what is saved in this browser.',
+  'mcp.github': 'See the MCP server on GitHub',
+
+  /* CV: lectura y revisión en el onboarding y en Perfil. */
+  'cv.title': 'Import your CV',
+  'cv.explainBefore': 'I read the file',
+  'cv.explainHere': 'in this browser',
+  'cv.explainAfter':
+    ' and look for your degrees, courses and years of experience{extra}. It is not uploaded anywhere. Your LinkedIn profile works too: open it, “More” → “Save as PDF”, and upload that file.',
+  'cv.extraLinks': ', languages and links',
+  'cv.pick': 'Choose a file (PDF or text)',
+  'cv.addToProfile': 'Add to my profile',
+  'cv.notLeft': 'The file does not leave your browser',
+  'cv.found': 'I found {n} things',
+  'cv.none': 'I found nothing from the list',
+  'cv.discard': 'Discard the reading',
+  'cv.tapHint':
+    'Tap to remove what does not apply, or “Something is wrong” to fix it here. It is added to your profile, it does not replace it.',
+  'cv.fixDone': 'Done',
+  'cv.fixOpen': 'Something is wrong',
+  'cv.fixAria.open': 'Done with {title}',
+  'cv.fixAria.closed': 'Something is wrong with {title}',
+  'cv.corrected': '· corrected',
+  'cv.fixNote': 'What you leave here is what gets added to your profile.',
+  'cv.beat.uploading': 'Uploading file…',
+  'cv.beat.analyzing': 'Analyzing CV…',
+  'cv.beat.answered': 'CV analyzed',
+  'cv.error.scanned':
+    'Almost no text could be read. If the PDF is a scanned photo, export it again as a text PDF.',
+  'cv.error.nothing':
+    'The file was read but no degrees or courses from the list were recognized. You can add them by hand.',
+  'cv.error.open': 'The file could not be opened. Try a text PDF or a .txt.',
+  'cv.error.size':
+    'The file is over 8 MB. Try the CV alone, without attachments.',
+  'cv.group.place': 'Location',
+  'cv.group.education': 'Education level',
+  'cv.group.degrees': 'Degrees',
+  'cv.group.courses': 'Courses and certifications',
+  'cv.group.experience': 'Years of experience',
+  'cv.group.languages': 'Languages',
+  'cv.group.links': 'Web and networks',
+  'cv.group.categories': 'Suggested fields',
+  'cv.degreesPlaceholder':
+    'Search your degree: high school, UTU, bachelor degree…',
+  'cv.coursesPlaceholder': 'Search: English, Excel, licence, first aid…',
+  'cv.noExperience': 'No experience',
+  /* Take-home pay: from an offer's nominal salary to what is left each month. */
+  'net.title': 'Take-home pay',
+  'net.lead':
+    'From the salary an offer publishes to what you keep each month, with contributions and the commute taken off.',
+  'net.privacy':
+    'What you type here is not stored and never leaves your browser: the maths runs as you type and goes away when you close the page.',
+  'net.areas': 'Take-home pay sections',
+  'net.area.calc': 'Calculator',
+  'net.area.compare': 'Comparison',
+  'net.form.title': 'Your details',
+  'net.nominal': 'Nominal salary',
+  'net.nominalHint': 'The monthly amount before deductions, in pesos.',
+  'net.children': 'Dependent children',
+  'net.childrenHint': 'Under 18 in your care. Each one lowers income tax.',
+  'net.spouse': 'Spouse or partner',
+  'net.spouseHint':
+    'With a partner the health contribution goes up, unless you already have medical cover on your own.',
+  'net.yes': 'Yes',
+  'net.no': 'No',
+  'net.commute': 'How you get there',
+  'net.commuteHint':
+    'The bus fare and the petrol do not come out of your salary, but they do come out of your pocket.',
+  'net.mode.none': 'No commute',
+  'net.mode.bus': 'Bus (STM)',
+  'net.mode.car': 'Car',
+  'net.trips': 'Trips per day',
+  'net.tripsHint': 'There and back is two.',
+  'net.days': 'Days per month',
+  'net.daysHint': 'The days you go to work.',
+  'net.km': 'Kilometres per day',
+  'net.kmHint': 'There and back together.',
+  'net.consumption': 'Consumption (L/100 km)',
+  'net.consumptionHint':
+    'Your car consumption. If you do not know it, 8 is a common figure.',
+  'net.result.title': 'What you keep',
+  'net.row.nominal': 'Nominal',
+  'net.row.bps': 'BPS contributions',
+  'net.row.frl': 'Retraining fund',
+  'net.row.fonasa': 'Health cover ({rate})',
+  'net.row.irpf': 'Income tax',
+  'net.row.contributions': 'Contributions',
+  'net.row.net': 'Take-home',
+  'net.row.commute': 'Commute',
+  'net.row.left': 'Left each month',
+  'net.estimate':
+    'This is an estimate with {year} values: it is not an official payroll and does not replace the one your employer gives you.',
+  'net.notCovered':
+    'It assumes a full month with the situation you picked. It leaves out the thirteenth-month bonus, holiday pay, overtime and other items.',
+  'net.sources': 'What it is based on',
+  'net.source.bpc': 'IMPO: 2026 BPC decree',
+  'net.source.bps': 'BPS: current values',
+  'net.source.irpf': 'BPS: 2026 income tax scale',
+  'net.source.dgi': 'DGI: income tax for employees',
+  'net.source.bus': 'Montevideo City Hall: STM fares',
+  'net.source.fuel': 'MIEM: petrol price',
+  'net.compare.lead':
+    'Up to {n} saved offers that publish a salary in pesos, with the same situation and commute you chose in the calculator.',
+  'net.compare.empty':
+    'Nothing to compare yet. Save some offers from the list and come back: they line up here.',
+  'net.compare.loading': 'Fetching your saved offers…',
+  'net.compare.missing':
+    'None of your saved offers publishes a salary in pesos.',
+  'net.compare.caption': 'Take-home pay of the saved offers',
+  'net.compare.offer': 'Offer',
+  'net.compare.skipped': 'Left out of the table: {n} saved offers.',
+  'net.openFromJob': 'See what you keep',
+
+  'changelog.title': 'JobIt news',
+  'changelog.lead': 'What changed in each version and where to try it.',
+  'changelog.new': 'New',
+  'deviceSync.hint':
+    'Move your data from your computer to your phone with a QR code or a short code. No account, no email.',
+  'deviceSync.blockedOff':
+    'Sync is turned off in Privacy: this browser sends and fetches nothing.',
+  'deviceSync.blockedZdr':
+    'ZDR mode keeps sync off and locked. Turn it off in Privacy to link devices.',
+  'deviceSync.blocked':
+    "This browser's privacy settings don't allow syncing right now.",
+  'deviceSync.linked.title': 'This browser is linked',
+  'deviceSync.linked.body':
+    'What you save, dismiss and apply to travels encrypted between your devices. The key lives only on them: the server stores a blob it cannot read.',
+  'deviceSync.linked.dormant':
+    "Linked, paused: privacy doesn't allow sending anything now. It resumes by itself once you allow it again.",
+  'deviceSync.show.title': 'My data is on this device',
+  'deviceSync.show.hint':
+    'Show a code and a QR; on the other device, scan the QR or type the code.',
+  'deviceSync.show.action': 'Show code and QR',
+  'deviceSync.show.another': 'Link another device',
+  'deviceSync.code.label': 'Code',
+  'deviceSync.code.expires': 'Expires in {time}',
+  'deviceSync.code.qrLabel': 'QR code to link another device',
+  'deviceSync.code.warning':
+    'It works once and expires in 5 minutes. Show it with the other device in hand: anyone who sees it can use it.',
+  'deviceSync.code.cancel': 'Cancel',
+  'deviceSync.enter.title': 'I want to bring data from another device',
+  'deviceSync.enter.hint':
+    "Scan the QR with your phone's camera or type the 8-character code.",
+  'deviceSync.enter.label': 'Link code',
+  'deviceSync.enter.action': 'Link',
+  'deviceSync.unlink.action': 'Unlink this browser',
+  'deviceSync.unlink.hint':
+    "Deletes this browser's key and the encrypted copy on the server. Your data here is not touched.",
+  'deviceSync.unlink.hintBlocked':
+    "With sync off, only this browser's key is deleted. The encrypted copy on the server is left alone: it can't be read without the key and expires by itself after 90 days unused.",
+  'deviceSync.notice.joined':
+    'Done: this browser is linked and is bringing in your data.',
+  'deviceSync.notice.claimed':
+    'Done: another device linked and now shares your data.',
+  'deviceSync.notice.expired':
+    'The code expired. Generate another one to link.',
+  'deviceSync.error.format':
+    'The code has 8 letters and numbers, for example ABCD-EFGH.',
+  'deviceSync.error.claim':
+    "The code doesn't exist, has expired or was already used. Check it or generate another one.",
+  'deviceSync.error.network': "Couldn't connect. Try again.",
+  'deviceSync.error.unreadable':
+    "What's on the server couldn't be decrypted with this browser's key. Nothing was applied.",
+
+  'changelog.unseen': 'Something new',
+  'changelog.where': 'Where to try it',
+  'changelog.try': 'Try it',
+  'changelog.agent.title': 'Take it to your agent',
+  'changelog.agent.lead':
+    'The same JobIt search inside Claude, Cursor or VS Code: over MCP and without an account.',
+
+  'tabs.label': 'Board lists',
+
+  'tabs.all': 'Offers',
+
+  'tabs.services': 'Services',
+
+  'tabs.saved': 'Saved',
+
+  'tabs.market': 'Market',
+
+  'market.rubro.label': 'Sector',
+  'market.rubro.hint':
+    'Filters everything on this tab, downloads included: charts, tables and the map.',
+  'market.rubro.loading': 'Loading the market for this sector…',
+  'market.rubro.error':
+    'Could not load the market for this sector. Try again in a while.',
+  'market.heat.title': 'Where the work is',
+  'market.heat.hint':
+    'How many offers are published in each department. Schematic map, not official: good to locate, not to measure borders.',
+  'market.heat.cell': '{name}: {offers}',
+  'market.heat.detail':
+    '{name}: {offers} · {share} of the country · rank {rank}',
+  'market.heat.attribution':
+    '© OpenStreetMap contributors · geoBoundaries (URY ADM1), ODbL 1.0',
+  'market.heat.empty': 'No department has offers for this sector.',
+  'market.heat.less': 'Fewer',
+  'market.heat.more': 'More',
+  'market.heat.ranked': 'Departments ranking',
+  'market.trend.help':
+    'Use the arrow keys to move between days. Hover or tap to see a day.',
+
+  'tabs.savedGroup': 'Saved and follow-up',
+
+  'apiSource.title': 'Sources by API',
+  'apiSource.hint':
+    'With a source key, its offers join your board like any other. The key stays in this browser: it does not travel with the account and is not stored on the server.',
+  'apiSource.getKey': 'Get a key',
+  'apiSource.enable': 'Use {name}',
+  'apiSource.keyLabel': '{name} key',
+  'apiSource.keyPlaceholder': 'Paste your key',
+  'apiSource.loading': 'Reading…',
+  'apiSource.count': '{n} offers',
+  'apiSource.private':
+    'The key never leaves this browser except toward JobIt’s relay, which stores neither it nor the query.',
+  'apiSource.error.sinClave': 'The key is missing',
+  'apiSource.error.claveInvalida': 'The key is not valid or expired',
+  'apiSource.error.sinCupo': 'The source has no balance',
+  'apiSource.error.sinRespuesta': 'No answer',
+  'apiSource.error.sinOfertas': 'It returned no offers',
+  'apiSource.error.formatoRaro': 'The answer was not understood',
+  'tabs.tracking': 'Follow-up',
+
+  'tabs.chips.all': 'All',
+
+  'filters.open': 'Open filters',
+  'filters.openActive': 'Open filters ({n} active)',
+  'filters.category': 'Industry',
+
+  'filters.categoryAll': 'All industries',
+
+  'filters.department': 'Department',
+
+  'filters.departmentAll': 'The whole country',
+
+  'filters.company': 'Company',
+
+  'filters.companyAll': 'All companies',
+
+  'filters.jobType': 'Schedule',
+
+  'filters.jobTypeAll': 'Any schedule',
+
+  'filters.level': 'Level',
+
+  'filters.levelAll': 'Any level',
+
+  'filters.mode': 'Work mode',
+
+  'filters.modeAll': 'Any work mode',
+
+  'filters.days': 'Posted',
+
+  'filters.daysAll': 'Any date',
+
+  'filters.days3': 'Last 3 days',
+
+  'filters.days7': 'Last 7 days',
+
+  'filters.days14': 'Last 14 days',
+
+  'filters.days30': 'Last 30 days',
+
+  'filters.state': 'Public sector',
+
+  'filters.similar': 'Only similar',
+
+  'filters.noExperience': 'No experience',
+
+  'filters.myCompanies': 'From my experience',
+
+  'filters.reviewDiscarded': 'See the ones you discarded ({n})',
+
+  'filters.backToOffers': 'Back to offers',
+
+  'filters.clear': 'Clear filters',
+
+  'filters.removeToken': 'Remove {label}',
+  'filters.sheetTitle': 'Filters',
+  'filters.sheetClose': 'Close filters',
+  'filters.showAll': 'See offers',
+  'filters.showResults': 'See {label}',
+
+  'search.label': 'Search offers',
+
+  'search.placeholder':
+    'Search by title, company, city or a word from the description',
+
+  'search.placeholderShort': 'Job or company',
+  'search.clear': 'Clear search',
+
+  'search.shortcuts': 'Search shortcuts',
+
+  'search.helpLead':
+    'Type them in the search box; plain text keeps searching as always. You can mix several, for example',
+
+  'search.close': 'Close',
+
+  'search.short.mention': 'Offers from that company.',
+
+  'search.short.title': 'Only the job title.',
+
+  'search.short.location': 'City or department.',
+
+  'search.short.category': 'The industry.',
+
+  'search.short.level': 'Junior, semi or senior.',
+
+  'search.short.mode': 'On-site, remote or hybrid.',
+
+  'search.short.jobType': 'Full time, part time or internship.',
+
+  'search.short.salary': 'From that salary up.',
+
+  'search.short.noExperience': 'That ask for no experience.',
+
+  'search.short.days': 'Posted in the last N days.',
+
+  'board.count.showing': 'showing {n}',
+
+  'board.count.discarded': '{n} discarded',
+
+  'board.count.match': 'sorted for you',
+
+  'board.count.closing': 'closing soonest first',
+
+  'board.hint.state':
+    'Public calls from Uruguay Concursa, ordered by the one that closes first.',
+
+  'board.hint.tracking':
+    'The ones you already sent, with each status. Tap one to see the offer.',
+
+  'board.hint.saved':
+    'The ones you marked to think about. They move to Follow-up by themselves when you apply.',
+
+  'board.compare.start': 'Compare',
+  'board.compare.pick': 'Pick',
+  'board.compare.region': 'Compare saved offers',
+  'board.compare.hint':
+    'Pick 2 to {n} saved offers to compare them side by side.',
+  'board.compare.limit':
+    'You reached the limit of {n} offers to compare. Remove one to pick another.',
+  'board.compare.cancel': 'Cancel',
+  'board.compare.action': 'Compare ({n})',
+
+  'board.discarded.one': 'You are looking at the offer you discarded.',
+
+  'board.discarded.other': 'You are looking at the {n} offers you discarded.',
+
+  'board.discarded.hint':
+    'Tap the undo icon on any of them to bring it back to the list.',
+
+  'board.discarded.back': 'Back',
+
+  'board.feed': 'From your sources',
+
+  'board.more': 'See more offers',
+
+  'board.prep.title': 'Get ready for your {label} interview',
+
+  'board.prep.link': 'See the full {label} guide',
+
+  'board.resources.title': 'Resources to practise {label}',
+
+  'board.resources.link': 'See the {label} resources page',
+
+  'states.loading': 'Loading offers',
+
+  'states.empty.saved.title': "You haven't saved any offer yet",
+
+  'states.empty.saved.hint':
+    'Use the bookmark on each offer to build your list.',
+
+  'states.empty.state.title': 'No public-sector calls match these filters',
+
+  'states.empty.state.hidden':
+    'It may be the industries or areas you hid in Preferences.',
+
+  'states.empty.state.hint':
+    'Uruguay Concursa posts in batches: try without filters or come back in a few days.',
+
+  'states.empty.similar.title': 'No offer matches your preferences',
+
+  'states.empty.similar.hint':
+    'Adjust your preferences in the header or turn off “Only similar”.',
+
+  'states.empty.title': 'No offers match these filters',
+
+  'states.empty.hidden.one':
+    'Careful: you have 1 hidden industry or area in Preferences.',
+
+  'states.empty.hidden.other':
+    'Careful: you have {n} hidden industries or areas in Preferences.',
+
+  'states.empty.hint': 'Try widening the search or removing filters.',
+
+  'states.error.title': "Couldn't load the offers",
+
+  'states.error.unknown': 'Unknown error',
+
+  'card.match': 'For you',
+
+  'card.save': 'Save offer',
+
+  'card.unsave': 'Remove from saved',
+
+  'card.dismiss': 'Hide offer',
+
+  'card.restore': 'Restore offer',
+
+  'card.describe': 'See description and tips',
+  'card.hideShort': 'Hide',
+  'card.restoreShort': 'Restore',
+
+  'card.worked': 'You worked here',
+
+  'card.tracking': 'In follow-up',
+
+  'card.compose': 'Write a message',
+
+  'card.apply': 'Apply',
+
+  'card.viewPost': 'See the post',
+
+  'card.asked': 'Did you end up applying?',
+
+  'card.askedYes': 'Yes, keep following',
+
+  'card.askedNo': 'Not yet',
+
+  'card.chip.filter': 'See offers like this',
+
+  'card.chip.prefer': 'Prioritize this tag',
+
+  'card.chip.unprefer': 'Remove from priorities',
+
+  'card.education.meets': 'You meet the education level asked for',
+
+  'card.education.missing':
+    'It asks for more education than you entered in your profile',
+
+  'card.noExperience': 'No experience',
+
+  'tracking.empty.title': "You're not following any application yet",
+
+  'tracking.empty.hint':
+    'When you hit “Apply” I ask whether you finally sent your CV, and the offer shows up here.',
+
+  'tracking.empty.savedStrong': 'Saved',
+
+  'tracking.empty.savedRest': ' are the ones you are thinking about;',
+
+  'tracking.empty.trackingStrong': 'Follow-up',
+
+  'tracking.empty.trackingRest':
+    ' are the ones you already sent, with each status. An offer moves from one list to the other by itself when you apply.',
+
+  'tracking.appliedOn': 'applied on {date}',
+
+  'tracking.gone':
+    'The post is no longer published. What we kept when you applied stays here.',
+
+  'tracking.open': 'See the full offer',
+
+  'tracking.apply': 'Open the post',
+
+  'tracking.remove': 'Remove from follow-up',
+
+  'tracking.notes': 'Notes and interviews',
+
+  'tracking.practice': 'Practise',
+
+  'tracking.confirm':
+    'Removing the application deletes its {n} notes and interviews, with no copy. Remove it?',
+
+  'confirm.yes': 'Yes, delete',
+
+  'confirm.cancel': 'Cancel',
+
+  'status.applied': 'Applied',
+
+  'status.interview': 'In progress',
+
+  'status.closed': 'Closed',
+
+  'share.open': 'Share…',
+
+  'share.link': 'Copy link',
+
+  'share.whatsapp': 'Send on WhatsApp',
+
+  'share.embed': 'Copy embed code',
+
+  'share.linkCopied': 'Link copied',
+
+  'share.embedCopied': 'Code copied',
+
+  'share.failed': "Couldn't copy",
+
+  'dates.today': 'today',
+
+  'dates.yesterday': 'yesterday',
+
+  'dates.daysAgo': '{n} days ago',
+
+  'dates.weekAgo': 'a week ago',
+
+  'dates.weeksAgo': '{n} weeks ago',
+
+  'dates.monthAgo': 'a month ago',
+
+  'dates.monthsAgo': '{n} months ago',
+
+  'dates.closed': 'closed',
+
+  'dates.closesToday': 'closes today',
+
+  'dates.closesTomorrow': 'closes tomorrow',
+
+  'dates.closesInDays': 'closes in {n} days',
+
+  'dates.closesOn': 'closes {date}',
+
+  'salary.range': '{symbol} {min} to {max}',
+
+  'dates.offers.one': '1 offer',
+
+  'dates.offers.other': '{n} offers',
+
+  'dates.years.one': '1 year',
+
+  'dates.years.other': '{n} years',
+
+  'reason.category': 'It is in {category}, your industry',
+
+  'reason.department': 'It is in {department}, your area',
+
+  'reason.mode': 'It is {mode}, as you prefer',
+
+  'reason.levelWanted': 'It is {level} level, the one you want',
+
+  'reason.jobType': 'It is the schedule you prefer',
+
+  'reason.noExperience': 'It asks for no previous experience',
+
+  'reason.experience': 'It asks for {asks} and you have {have}',
+
+  'reason.experienceNone': 'It asks for {asks} and you have none',
+
+  'reason.levelFit': 'It is {level} level, in line with your years',
+
+  'reason.levelFar': 'It is {level} level and sits far from your years',
+
+  'reason.education': 'It asks for {asks} and you have {yours}',
+
+  'reason.educationShort': 'It asks for {asks} and you entered {yours}',
+
+  'reason.skill.cv': 'It asks for {skill}, which is on your CV',
+
+  'reason.skill.manual': 'It asks for {skill}, which you added to your profile',
+
+  'reason.skillMissing': 'It asks for {skill} and you do not have it listed',
+
+  'offer.close': 'Close',
+
+  'offer.description': 'Description',
+
+  'offer.requirements': 'Requirements',
+
+  'offer.noDescription':
+    "This offer doesn't have its description downloaded yet. It usually shows up in the next update; meanwhile you can open the original post.",
+
+  'offer.prepare': 'To get ready',
+
+  'offer.roleGuide': 'See the interview guide for this role',
+
+  'offer.applications': 'Your applications',
+
+  'offer.appliedCompany.one': 'You already applied to 1 role at {company}',
+
+  'offer.appliedCompany.other': 'You already applied to {n} roles at {company}',
+
+  'offer.appliedCategory.one': '1 application in {category}',
+
+  'offer.appliedCategory.other': '{n} applications in {category}',
+
+  'offer.source': 'Source: {source}',
+
+  'offer.vacancies': '{n} openings',
+
+  'offer.duplicates': '{n} repeated post',
+
+  'offer.inTracking': "It's in your follow-up list.",
+
+  'offer.askOnReturn': 'I ask you whether you applied when you come back.',
+
+  'offer.perks': 'Perks',
+
+  'offer.contact': 'Contact',
+
+  'offer.matchHint': 'It asks for it and you have it in your profile',
+
+  'offer.matchHintYou': 'It asks for it and you have it',
+
+  'offer.practice.title': "You're already following it. Practise?",
+
+  'offer.practice.loading':
+    'Looking for exercises and questions for your industry…',
+
+  'offer.practice.empty':
+    "We don't have questions or exercises for this industry yet. When we do, they'll show up here and on the offer sheet.",
+
+  'offer.practice.always':
+    'Always show exercises when applying. You can also practise whenever you want from',
+
+  'offer.practice.tracking': 'Follow-up',
+
+  'offer.tips.heading': 'Before you apply',
+
+  'offer.tips.exercises': 'To practise',
+
+  'offer.tips.openResource': 'Open the resource',
+
+  'offer.tips.faq': 'Frequently asked questions',
+
+  'fit.headline.short': "You're missing something it asks for",
+
+  'fit.unknownProfile':
+    'Add your studies and experience in Profile and this starts telling you, on every offer, whether you reach what they ask for.',
+
+  'fit.headline.okMatched':
+    'You meet what can be checked, and it asks for things you have',
+
+  'fit.headline.ok': 'You meet what can be checked',
+
+  'fit.headline.unknownMatched': 'It asks for things you have in your profile',
+
+  'fit.headline.unknown': 'Not enough data to tell whether you meet it',
+
+  'fit.asks.noEducation': "You didn't enter your education level",
+
+  'fit.years.none': "You didn't enter your years of experience",
+
+  'fit.years.zero': 'You have no experience',
+
+  'fit.years.some': 'You have {years}',
+
+  'fit.asks.noExperience': 'It asks for no previous experience',
+
+  'fit.asks.experience': '{years} of experience',
+
+  'fit.gap':
+    'It asks for {asks} and you entered {yours}. You can still apply: many posts list it as desirable.',
+
+  'tips.noExperience':
+    'They ask for no previous experience: list studies, courses and informal work, that is enough to get in.',
+
+  'tips.experience.one':
+    'They ask for 1 year of experience. If you are close, apply anyway and tell them the closest thing you did.',
+
+  'tips.experience.other':
+    'They ask for {n} years of experience. If you are close, apply anyway and tell them the closest thing you did.',
+
+  'tips.requirements':
+    'Repeat in your CV the same words they use in the requirements: many filters look for exact text.',
+
+  'tips.fresh':
+    'It was just posted. Applying today puts you among the first CVs.',
+
+  'tips.old':
+    'The offer is from {when}: it may be filled, do not get discouraged if they do not answer.',
+
+  'tips.remote':
+    'It is remote: state your availability and that you have a computer and stable internet.',
+
+  'tips.hybrid':
+    'It is hybrid: confirm you can be at the office on the days they ask.',
+
+  'tips.schedule':
+    'The schedule is {schedule}. Check that it works for you before sending your CV.',
+
+  'tips.salary':
+    'They publish the salary: if they ask what you expect, do not ask for less than that range.',
+
+  'tips.noSalary':
+    'They do not publish a salary for this {jobType}: go in with an expectation in mind just in case.',
+
+  'tips.vacancies': 'There are {n} openings, so they usually answer faster.',
+
+  'tips.duplicates':
+    'The same search is posted on another portal: apply only once.',
+
+  'tips.noCompany':
+    'The post does not name the company: find out who is posting before giving personal details.',
+
+  'tips.generic.pdf':
+    'Send your CV as a PDF, with the role and your name in the subject.',
+
+  'tips.generic.why':
+    'Add two or three lines on why it interests you: almost nobody writes them.',
+
+  'message.kind.formal': 'Formal',
+
+  'message.kind.short': 'Short',
+
+  'message.kind.first': 'First job',
+
+  'message.panel.edit': 'Edit',
+
+  'message.panel.preview': 'Preview',
+
+  'message.panels': 'What to show',
+
+  'message.section.edit': 'Write the message',
+
+  'message.section.preview': 'Message preview',
+
+  'message.copied': 'Message copied.',
+
+  'message.copyFailed':
+    "I couldn't copy it: select the text and copy it by hand.",
+
+  'message.savedHere': 'Saved on this device.',
+
+  'message.variant': 'Variant',
+
+  'message.name': 'Your name',
+
+  'message.namePlaceholder': 'How you want to sign',
+
+  'message.nameMissing': 'Enter your name: that is what you sign with.',
+
+  'message.attachments': 'What you attach',
+
+  'message.attachmentsPlaceholder': 'my CV',
+
+  'message.attachmentsHint':
+    'Separate them with commas: they show up as attachments on the right.',
+
+  'message.template': 'Template',
+
+  'message.templateHint':
+    'It fills itself in: you can use {nombre} {puesto} {empresa} {adjuntos} {idiomas} {links}.',
+
+  'message.keep': 'Keep as my version',
+
+  'message.restore': 'Back to the original',
+
+  'message.preview': 'Preview',
+
+  'message.previewLead':
+    'This is how it looks to whoever receives your application.',
+
+  'message.to': 'To',
+
+  'message.subject': 'Subject',
+
+  'message.noEmail': 'The original post: you paste it there',
+
+  'message.empty': 'The message is empty: write it on the left.',
+
+  'message.attachmentsLabel': 'Attachments:',
+
+  'message.send.mail': 'Open in my mail',
+
+  'message.send.copy': 'Copy and open the post',
+
+  'message.send.missingName': 'Your name is missing before it can be sent.',
+
+  'message.send.copyButton': 'Copy',
+
+  'message.send.copySr': ' message',
+
+  'message.status.noEmail':
+    'No email on the post: it is copied and the post opens.',
+
+  'message.status.long':
+    'Too long for mail: copy it and paste it into an email.',
+
+  'message.status.to': 'Going to {email}.',
+
+  'message.hint.noEmail':
+    'This post has no email: the message is copied and the post opens, where you paste it.',
+
+  'message.hint.long':
+    'It is too long to open in your mail app. Copy it and paste it into an email to {email}.',
+
+  'message.hint.attachments':
+    'You add the attachments in your mail: a mail link cannot carry them.',
+
+  'message.back': 'Back to the offer',
+
+  'message.backShort': 'Back',
+
+  'message.close': 'Close',
+
+  'perk.efectivo': 'Permanent contract',
+
+  'perk.capacitacion': 'Paid training',
+
+  'perk.crecimiento': 'Room to grow',
+
+  'perk.salud': 'Health coverage',
+
+  'perk.comisiones': 'Commissions or bonuses',
+
+  'perk.flexible': 'Flexible hours',
+
+  'perk.remoto': 'Remote or hybrid work',
+
+  'perk.viaticos': 'Travel or transport',
+
+  'perk.comida': 'Meals or canteen',
+
+  'perk.beneficios': 'Extra benefits',
+
+  'perk.estudio': 'Study support',
+
+  'perk.sin-experiencia': 'No experience needed',
+
+  'perk.capacita-sin-experiencia': 'They train you',
+
+  'perk.buen-clima': 'Good work environment',
+
+  'perk.estabilidad': 'Stable job',
+
+  'perk.have': 'You have it: {label}',
+
+  'svc.featured.label': 'Featured',
+
+  'svc.featured.hint':
+    'This service shows first because it is featured. Inside each group, the order is the usual one.',
+
+  'svc.sort.recent': 'Newest',
+
+  'svc.sort.rating': 'Best rated',
+
+  'svc.sort.price': 'Cheapest',
+
+  'svc.status.draft': 'Draft',
+
+  'svc.status.pending': 'In review',
+
+  'svc.status.published': 'Published',
+
+  'svc.status.suspended': 'Suspended',
+
+  'svc.style.individual': 'On your own',
+
+  'svc.style.equipo': 'With a team',
+
+  'svc.style.empresa': 'Company',
+
+  'svc.response.mismo-dia': 'Answers the same day',
+
+  'svc.response.48-horas': 'Answers within 48 hours',
+
+  'svc.response.semana': 'Answers within the week',
+
+  'svc.unit.hora': 'per hour',
+
+  'svc.unit.jornada': 'per day',
+
+  'svc.unit.semana': 'per week',
+
+  'svc.unit.mes': 'per month',
+
+  'svc.unit.proyecto': 'per project',
+
+  'svc.unit.unidad': 'per unit',
+
+  'svc.weekday.0': 'Sunday',
+
+  'svc.weekday.1': 'Monday',
+
+  'svc.weekday.2': 'Tuesday',
+
+  'svc.weekday.3': 'Wednesday',
+
+  'svc.weekday.4': 'Thursday',
+
+  'svc.weekday.5': 'Friday',
+
+  'svc.weekday.6': 'Saturday',
+
+  'svc.report.spam': 'It is spam or advertising',
+
+  'svc.report.enganoso': 'It misleads about what it offers',
+
+  'svc.report.inapropiado': 'It has inappropriate content',
+
+  'svc.report.no-es-un-servicio': 'It is not a service',
+
+  'svc.report.done': 'Thanks: someone will take a look.',
+
+  'svc.rating.1': 'Very bad',
+
+  'svc.rating.2': 'Bad',
+
+  'svc.rating.3': 'So-so',
+
+  'svc.rating.4': 'Good',
+
+  'svc.rating.5': 'Very good',
+
+  'svc.price.from': 'from {price}',
+
+  'svc.price.agree': 'Price to be agreed',
+
+  'svc.price.fixed': 'Fixed price',
+
+  'svc.price.reference':
+    'The price is a reference: it is agreed with the person.',
+
+  'svc.location.remote': 'Remote',
+
+  'svc.hours.range': '{from} to {to}',
+
+  'svc.count.one': '1 service',
+
+  'svc.count.other': '{n} services',
+
+  'svc.years.one': '1 year of experience',
+
+  'svc.years.other': '{n} years of experience',
+
+  'svc.rating.none': 'No ratings yet',
+
+  'svc.rating.summary': '{average} out of {max}, {count} {opinions}',
+
+  'svc.rating.opinion.one': 'review',
+
+  'svc.rating.opinion.other': 'reviews',
+
+  'svc.rating.pick': 'Pick a score',
+
+  'svc.rating.stars.one': '{n} star: {label}',
+
+  'svc.rating.stars.other': '{n} stars: {label}',
+
+  'svc.rating.of': '{rating} out of {max}',
+
+  'svc.list.lead':
+    'What people offer to do: trades, classes, work on their own. It is reviewed before it goes live.',
+
+  'svc.list.publish': 'Publish a service',
+
+  'svc.list.logout': 'Sign out',
+
+  'svc.list.count.showing': 'showing {n}',
+
+  'svc.list.loading': 'Loading services',
+
+  'svc.list.error': "Couldn't load the services",
+
+  'svc.list.empty.title': 'No services yet',
+
+  'svc.list.empty.hint':
+    'The section just started. If you offer something, you can be the first.',
+
+  'svc.list.emptyFiltered.title': 'No services match these filters',
+
+  'svc.list.more': 'See more services',
+
+  'svc.list.saved.pending':
+    'It is in review. Once someone approves it, it shows in the list.',
+
+  'svc.list.saved.published': 'It is published.',
+
+  'svc.list.saved.draft':
+    'It was kept as a draft: nobody sees it until you send it to review.',
+
+  'svc.account.publish':
+    'Publishing needs an account: that is what lets you come back and edit yours.',
+
+  'svc.account.review':
+    'Rating needs an account: that is what stops the same person from voting ten times.',
+
+  'svc.filters.search': 'Search services',
+
+  'svc.filters.placeholder':
+    'Search by trade, skill or a word from the description',
+
+  'svc.filters.clearSearch': 'Clear search',
+
+  'svc.filters.price': 'Price',
+
+  'svc.filters.currency': 'Limit currency',
+
+  'svc.filters.rating': 'Rating',
+
+  'svc.filters.sort': 'Sort',
+
+  'svc.filters.department': 'Department',
+
+  'svc.filters.mode': 'Work mode',
+
+  'svc.filters.priceAny': 'Any price',
+
+  'svc.filters.priceUpTo': 'Up to {price}',
+
+  'svc.filters.pesos': 'In pesos',
+
+  'svc.filters.dolares': 'In dollars',
+
+  'svc.filters.ratingAny': 'Any rating',
+
+  'svc.filters.rating3': '3 stars or more',
+
+  'svc.filters.rating4': '4 stars or more',
+
+  'svc.filters.rating45': '4 and a half or more',
+
+  'svc.filters.rate':
+    'Dollar prices are compared at $ {rate} per dollar. It is approximate and only for sorting: each service charges in the currency it published.',
+
+  'svc.card.open': 'See the service',
+
+  'svc.support.text':
+    'Publishing on JobIt is free and does not sell your information. If you want, you can support the project. It gets you nothing in return: no badge, no place in the list.',
+
+  'svc.support.cta': 'Support JobIt',
+
+  'svc.embed.gone': 'This service is no longer available.',
+
+  'svc.embed.search': 'Search JobIt',
+
+  'svc.modal.report': 'Report',
+
+  'svc.modal.close': 'Close',
+
+  'svc.modal.what': 'What they do',
+
+  'svc.modal.skills': 'Skills',
+
+  'svc.modal.prices': 'Prices',
+
+  'svc.modal.extras': 'Extras',
+
+  'svc.modal.hours': 'Hours',
+
+  'svc.modal.features': 'Details',
+
+  'svc.modal.rating': 'Rating',
+
+  'svc.modal.owner': 'Who offers it',
+
+  'svc.modal.noContact':
+    "JobIt does not keep the poster's contact details: whatever there is to write to them is on the sheet.",
+
+  'svc.modal.publishedAt': 'Published on {date}',
+
+  'svc.reviews.write': 'Rate this service',
+
+  'svc.reviews.comment': 'Tell how it went (optional)',
+
+  'svc.reviews.commentLabel': 'Tell how it went',
+
+  'svc.reviews.save': 'Save the correction',
+
+  'svc.reviews.publish': 'Publish rating',
+
+  'svc.reviews.once': 'It can be corrected only once.',
+
+  'svc.reviews.deleted': 'Deleted account',
+
+  'svc.reviews.edited': 'corrected',
+
+  'svc.reviews.own': 'yours',
+
+  'svc.reviews.replyBy': 'Reply from {name}',
+
+  'svc.reviews.edit': 'Correct',
+
+  'svc.reviews.delete': 'Delete',
+
+  'svc.reviews.reply': 'Reply',
+
+  'svc.reviews.replyOnce': 'Reply once',
+
+  'svc.reviews.replyLabel': 'Your reply',
+
+  'svc.reviews.replyPlaceholder': 'Your side, just once.',
+
+  'svc.reviews.reportAria': 'Report this rating',
+
+  'svc.reviews.thanks': 'Thanks: your rating is in.',
+
+  'svc.reviews.fixed': 'It was corrected.',
+
+  'svc.reviews.deletedMine': 'You deleted your rating.',
+
+  'svc.reviews.replied': 'Your reply is in.',
+
+  'svc.reviews.loadError': "Couldn't load them",
+
+  'svc.reviews.failed': "Couldn't do it, try again",
+
+  'svc.reviews.hidden':
+    "Moderation took your rating down, so it doesn't show on the sheet.",
+
+  'svc.reviews.owner':
+    'You cannot rate your own service. You can reply once to each review.',
+
+  'svc.mine.title': 'What you published',
+
+  'svc.mine.loading': 'Loading yours…',
+
+  'svc.mine.new': 'Publish another',
+
+  'svc.mine.full':
+    'You reached the limit of {n} services per account. Delete one to publish another.',
+
+  'svc.mine.empty': "You haven't published anything yet.",
+
+  'svc.mine.featuredUntil': '{label} until {date}',
+
+  'svc.mine.edit': 'Edit {title}',
+
+  'svc.mine.delete': 'Delete {title}',
+
+  'svc.form.newTitle': 'Publish a service',
+
+  'svc.form.editTitle': 'Edit the service',
+
+  'svc.form.lead':
+    'Someone looks at what you send to review before it shows. Meanwhile you can keep it as a draft and go on later.',
+
+  'svc.form.title': 'What you offer',
+
+  'svc.form.titlePlaceholder': 'Electrician at your home',
+
+  'svc.form.summary': 'In one line',
+
+  'svc.form.summaryPlaceholder': 'Boards, sockets and lights the same day',
+
+  'svc.form.description': 'Tell it in detail',
+
+  'svc.form.descriptionPlaceholder':
+    'What you do, how you work and what it includes.',
+
+  'svc.form.category': 'Industry',
+
+  'svc.form.department': 'Department',
+
+  'svc.form.departmentAll': 'The whole country',
+
+  'svc.form.city': 'City or neighbourhood',
+
+  'svc.form.mode': 'Work mode',
+
+  'svc.form.style': 'How you work',
+
+  'svc.form.response': 'How long you take to answer',
+
+  'svc.form.responseNone': 'Not saying',
+
+  'svc.form.responseSameDay': 'The same day',
+
+  'svc.form.response48': 'Within 48 hours',
+
+  'svc.form.responseWeek': 'Within the week',
+
+  'svc.form.experience': 'Years of experience',
+
+  'svc.form.skills': 'Skills, separated by commas',
+
+  'svc.form.skillsPlaceholder': 'Boards, lighting, home automation',
+
+  'svc.form.prices': 'Prices',
+
+  'svc.form.priceLabel': 'What it includes',
+
+  'svc.form.priceBasePlaceholder': 'Hour of work',
+
+  'svc.form.priceExtraPlaceholder': 'Trip outside the area',
+
+  'svc.form.amount': 'Amount',
+
+  'svc.form.currency': 'Currency',
+
+  'svc.form.unit': 'Unit',
+
+  'svc.form.unitNone': 'No unit',
+
+  'svc.form.pesos': 'Pesos',
+
+  'svc.form.dolares': 'Dollars',
+
+  'svc.form.removePrice': 'Remove price',
+
+  'svc.form.addPrice': 'Add price',
+
+  'svc.form.addExtra': 'Add extra',
+
+  'svc.form.fixed': 'The price is fixed, not a reference',
+
+  'svc.form.hours': 'Hours',
+
+  'svc.form.day': 'Day',
+
+  'svc.form.from': 'From',
+
+  'svc.form.to': 'To',
+
+  'svc.form.removeHour': 'Remove hours',
+
+  'svc.form.addDay': 'Add day',
+
+  'svc.form.availability': 'Note about availability',
+
+  'svc.form.availabilityPlaceholder':
+    'Outside those hours, urgent jobs cost more.',
+
+  'svc.form.submit': 'Send to review',
+
+  'svc.form.draft': 'Save draft',
+
+  'svc.form.cancel': 'Cancel',
+
+  'ai.providerFallback': 'an AI provider',
+  'ai.thirdPartyFallback': 'a third party',
+  'ai.faq.title': 'Ask {company}',
+  'ai.faq.intro':
+    'An assistant answers with what {company} published, without making things up. Your question goes to {who} to build the answer. It is not stored or added to your data.',
+  'ai.faq.accept': 'I understand {provider} processes my question.',
+  'ai.faq.placeholder': 'What do you want to know about the job?',
+  'ai.faq.send': 'Ask',
+  'ai.faq.sources': 'From: {sources}',
+  'ai.faq.credit':
+    'Automatic answer from {who}. It can be wrong: when in doubt, confirm with the company.',
+  'ai.faq.failed': 'It could not answer.',
+  'ai.draft.description': 'Draft the description',
+  'ai.draft.requirements': 'Suggest requirements',
+  'ai.draft.intro':
+    'When you ask for a draft, the job and the details you filled in go to {who}. You review it before using it.',
+  'ai.draft.inactive':
+    'AI tools are part of the company AI plan, which is not active today.',
+  'ai.draft.needTitle': 'Write the job title first.',
+  'ai.draft.empty': 'No similar postings with requirements to suggest from.',
+  'ai.draft.truncated':
+    'The text was cut for length: review it before using it.',
+  'ai.draft.sources': 'From: {sources}',
+  'ai.draft.use': 'Use this text',
+  'ai.draft.discard': 'Discard',
+  'page.back': 'Back to the offers',
+
+  'help.title': 'Help',
+
+  'help.lead':
+    'JobIt gathers job offers from Uruguay in one place and sorts them by what you are looking for. None of this needs memorising: it is here when you need it.',
+
+  'help.search.title': 'How to search',
+
+  'help.search.body':
+    'Type what you are looking for in the search box (role, company, city or a word from the description) and add filters with the buttons. The two combine: the filter narrows and the text searches.',
+
+  'help.shortcuts.title': 'Search shortcuts',
+
+  'help.shortcuts.body':
+    'If you know them, you can type them straight in, mixed with each other and with the text. For example',
+
+  'help.sections.title': 'The sections',
+
+  'help.sections.offers': 'Offers',
+
+  'help.sections.offersWhat':
+    'Everything published, filterable by industry, area and more. The “Public sector” filter leaves only Uruguay Concursa public calls, by closing date.',
+
+  'help.sections.services': 'Services',
+
+  'help.sections.servicesWhat':
+    'Work by project, for whoever offers what they know how to do.',
+
+  'help.sections.saved': 'Saved',
+
+  'help.sections.savedWhat':
+    'What you marked to think about. It is not applying. The “Follow-up” tab brings what you already sent, with the status of each application.',
+
+  'help.sections.market': 'Market',
+
+  'help.sections.marketWhat':
+    'The whole board in numbers: roles, salaries and areas.',
+
+  'help.sections.news': 'News',
+
+  'help.sections.newsWhat':
+    'The bell up top: what is recent and fits you, and the closings coming up.',
+
+  'help.sections.profile': 'Profile',
+
+  'help.sections.profileWhat':
+    'The preferences button up top: your studies, your CV, how the list is sorted, your account and erasing it all.',
+
+  'help.privacy.title': 'What is kept and where',
+
+  'help.privacy.body':
+    'Your preferences, saved offers, applications and profile live in this browser, not on our servers. If you create an account and turn syncing on, that data also travels encrypted so you have it in another browser; turning it off deletes it.',
+
+  'help.privacy.stats':
+    'The rest that goes out is anonymous usage statistics, carrying nothing that identifies you.',
+
+  'help.privacy.policy': 'Privacy policy',
+
+  'help.privacy.terms': 'Terms',
+
+  'help.beta.title': 'JobIt is in beta',
+  'help.beta.body':
+    'Everything on this page works and keeps being sharpened with the people using it. If something breaks or is missing, tell us: that is what improves the app fastest.',
+
+  'help.install.title': 'Install it as an app',
+  'help.install.body':
+    'JobIt installs from the browser and stays with its own icon, without the address bar. On Android or on a computer, pick "Install app" in the browser menu; on iPhone or iPad, Share → "Add to Home Screen".',
+  'help.install.button': 'Install JobIt',
+  'help.install.ios':
+    'On iPhone and iPad you install it from Share → "Add to Home Screen".',
+
+  'help.contact.title': 'Contact',
+
+  'help.contact.body':
+    'If something is broken, an offer is outdated or you want to publish, write to us at',
+
+  'help.contact.more':
+    'No account or form needed. If it is about an offer, send the link: that is enough.',
+
+  'account.loading': 'Loading your account…',
+
+  'account.onlyServer':
+    'This account is the only part of the panel that lives on the server; everything else stays in this browser. We keep the minimum and you can erase it all whenever you want.',
+
+  'account.forPublish': 'To publish',
+
+  'account.forPublishHint':
+    'Publishing services needs an account: a handle, your display name and a password. Email is optional and only used to recover it.',
+
+  'account.create': 'Create account',
+
+  'account.enter': 'Sign in',
+
+  'account.confirm': 'Confirm',
+
+  'account.recover': 'Recover',
+
+  'account.save': 'Save',
+
+  'account.enable': 'Turn on',
+
+  'account.disable': 'Turn off',
+
+  'account.deleteAll': 'Delete everything',
+
+  'account.codesKept': 'I saved them',
+
+  'account.noAccess': "Can't sign in?",
+
+  'account.noAccessHint':
+    'If you lost your password, a recovery code gets you in. Without an email there is no other way to recover the account.',
+
+  'account.lostAccess': 'I lost access',
+
+  'account.since': 'account since {date}',
+
+  'account.totpOn': '2FA on',
+
+  'account.totpOff': 'No 2FA',
+
+  'account.serverData': 'Data kept on the server',
+
+  'account.row.handle': 'Handle',
+
+  'account.row.name': 'Display name',
+
+  'account.row.email': 'Recovery email',
+
+  'account.row.totp': 'Second step (TOTP)',
+
+  'account.row.codes': 'Recovery codes',
+
+  'account.row.created': 'Created',
+
+  'account.loaded': 'Set',
+
+  'account.notLoaded': 'Not set',
+
+  'account.enabled': 'On',
+
+  'account.disabled': 'Off',
+
+  'account.codesLeft': '{n} unused',
+
+  'account.privacyNote':
+    'No IP, user agent or sign-in history: rows are stamped with the day and never the hour. The email and the second-step key are encrypted.',
+
+  'account.security': 'Security and access',
+
+  'account.changePassword': 'Change password',
+
+  'account.changeEmail': 'Change email',
+
+  'account.addEmail': 'Add email',
+
+  'account.totpDisable': 'Turn off the second step',
+
+  'account.totpEnable': 'Turn on the second step',
+
+  'account.logout': 'Sign out',
+
+  'account.sync': 'Syncing',
+
+  'account.syncBefore':
+    'Carry my data across browsers. It keeps in your account what you marked, your applications, your preferences and your profile, so you have them in any browser you sign in from. On the server it goes',
+
+  'account.syncCipher': 'encrypted',
+
+  'account.syncAfter': ', and turning it off deletes it.',
+
+  'account.danger': 'Danger zone',
+
+  'account.dangerBody':
+    'Deleting the account takes your user, your sessions, your codes and whatever you published off the server. It cannot be undone.',
+
+  'account.delete': 'Delete my account',
+
+  'account.policy': 'Privacy policy',
+
+  'account.view.register.title': 'Create account',
+
+  'account.view.register.hint':
+    'We keep the minimum: a handle, your display name and a password.',
+
+  'account.view.login.title': 'Sign in',
+
+  'account.view.login.hint': 'With your handle and your password.',
+
+  'account.view.totp.title': 'Second step',
+
+  'account.view.totp.hint':
+    'Enter the six-digit code from your authenticator app.',
+
+  'account.view.recover.title': 'Recover access',
+
+  'account.view.recover.hint':
+    'With your handle and one of the recovery codes you saved.',
+
+  'account.view.codes.title': 'Your recovery codes',
+
+  'account.view.codes.hint':
+    'They are shown only once. Keep them somewhere safe.',
+
+  'account.view.password.title': 'Change password',
+
+  'account.view.password.hint': 'Changing it needs the current one.',
+
+  'account.view.email.title': 'Recovery email',
+
+  'account.view.email.hint':
+    'Only used to recover the account. It travels encrypted to the server.',
+
+  'account.view.totpOn.title': 'Turn on the second step',
+
+  'account.view.totpOn.hint':
+    'Scan the code with your authenticator app and confirm with the code it shows you.',
+
+  'account.view.totpOff.title': 'Turn off the second step',
+
+  'account.view.totpOff.hint':
+    'It asks for your password. Afterwards you can sign in with just that.',
+
+  'account.view.delete.title': 'Delete my account',
+
+  'account.view.delete.hint': 'It is really deleted and cannot be undone.',
+
+  'account.field.handle': 'Handle',
+
+  'account.field.handleRegister': 'Handle (your sign-in name)',
+
+  'account.field.visibleName': 'Display name (how people will see you)',
+
+  'account.field.handleHint':
+    'The handle is your sign-in name: unique and with an @. The display name is what people see.',
+
+  'account.field.password': 'Password',
+
+  'account.field.repeat': 'Repeat the password',
+
+  'account.field.recoveryCode': 'recovery code',
+
+  'account.field.emailRegister': 'Email (optional, for recovery)',
+
+  'account.field.passwordMismatch': 'The passwords do not match.',
+
+  'account.forgot': 'I forgot my password or my handle',
+
+  'account.codesHint':
+    'Each one gets you in once, if you lose your password. They are not shown again.',
+
+  'account.field.currentPassword': 'current password',
+
+  'account.field.newPassword': 'new password',
+
+  'account.field.email': 'email',
+
+  'account.emailReplace': 'Adding a new one replaces the previous one.',
+
+  'account.emailOnlyCodes':
+    'Without an email, the recovery codes stay the only way back in.',
+
+  'account.scan':
+    'Scan this code with your authenticator app and then enter the code it shows you.',
+
+  'account.cantScan': "Can't scan? Add this key by hand:",
+
+  'account.otpauth': 'See the otpauth link',
+
+  'account.generating': 'Generating your key…',
+
+  'account.field.yourPassword': 'your password',
+
+  'account.deleteBody':
+    'Your account, your sessions, your recovery codes and everything you published on the server are deleted. What you saved in this browser is untouched.',
+
+  'account.deleteConfirm': 'I understand it cannot be undone',
+
+  'account.busy': 'One moment…',
+
+  'account.download': 'Download',
+
+  'account.copy': 'Copy',
+
+  'account.back': 'Back',
+
+  'account.close': 'Close',
+
+  'account.file.title': 'JobIt — recovery codes',
+
+  'account.file.account': 'Account: @{handle}',
+
+  'account.file.line1': 'Each code gets you in once if you lose your password.',
+
+  'account.file.line2':
+    'They are not shown again: keep this file somewhere safe.',
+
+  'account.minChars': 'At least {n} characters.',
+
+  'account.rule.length': 'At least {n} characters',
+
+  'account.rule.classes':
+    'Upper and lower case, numbers or symbols (two kinds)',
+
+  'account.panel.codesTitle': 'Save these codes',
+
+  'account.panel.codesHint':
+    'They are the only way back in if you lose your password. They are shown only once: from here on only their fingerprint remains.',
+
+  'account.panel.register': 'Create your account',
+
+  'account.panel.totp': 'Second step',
+
+  'account.panel.recover': 'Recover the account',
+
+  'account.panel.login': 'Sign in to your account',
+
+  'account.panel.code': 'Code',
+
+  'account.panel.codeHint': 'The six digits from your authenticator app.',
+
+  'account.panel.user': 'Username',
+
+  'account.panel.userHint':
+    '3 to 24 letters, numbers or dashes. It is what shows next to your service.',
+
+  'account.panel.name': 'Display name',
+
+  'account.panel.recoveryCode': 'Recovery code',
+
+  'account.panel.recoveryHint':
+    'One of the ones shown only once, when the account was created.',
+
+  'account.panel.email': 'Email',
+
+  'account.panel.emailHint':
+    'Optional, and only to recover the account. Without an email the recovery codes are the only way back: if you lose them, the account is gone.',
+
+  'account.panel.haveAccount': 'I already have an account',
+
+  'account.panel.noAccount': "I don't have an account",
+
+  'account.panel.backToLogin': 'Back to sign in',
+
+  'account.panel.lostPassword': 'I lost my password',
+
+  'account.qr.aria': 'QR code for the authenticator app',
+
+  'account.qr.expand': 'Enlarge the QR code',
+
+  'account.qr.collapse': 'Enlarged QR code',
+
+  'panel.area.emails': 'Emails',
+
+  'panel.area.identity': 'Identity',
+
+  'panel.area.image': 'Branding',
+
+  'panel.area.members': 'Members',
+
+  'panel.area.privacy': 'Privacy',
+
+  'panel.area.security': 'Security',
+
+  'panel.area.socials': 'Social',
+
+  'panel.areas': 'Company sections',
+
+  'panel.cancel': 'Cancel',
+
+  'panel.company.approved': 'Approved',
+
+  'panel.company.pending': 'Pending approval',
+
+  'panel.company.pendingShort': 'Pending',
+
+  'panel.company.suspended': 'Suspended',
+
+  'panel.confirm': 'Confirm',
+
+  'panel.continue': 'Continue',
+
+  'panel.delete': 'Delete',
+
+  'panel.desc.bold': '**bold**',
+
+  'panel.desc.empty': "You haven't written anything yet.",
+
+  'panel.desc.forLists': 'for lists,',
+
+  'panel.desc.format': 'Format:',
+
+  'panel.desc.heading': '## Heading',
+
+  'panel.desc.item': '- item',
+
+  'panel.desc.keepWriting': 'Keep writing',
+
+  'panel.desc.links': 'Links are made automatically.',
+
+  'panel.desc.preview': 'Preview',
+
+  'panel.desc.previewOf': 'Preview: {label}',
+
+  'panel.done': 'Done',
+
+  'panel.email.billing': 'Billing',
+
+  'panel.email.billingHint': 'Where invoices reach you.',
+
+  'panel.email.contact': 'Contact',
+
+  'panel.email.contactHint':
+    'The first one people see. It can be the same as at signup.',
+
+  'panel.email.recovery': 'Recovery',
+
+  'panel.email.recoveryHint':
+    'The backup one to recover the account if you lose access.',
+
+  'panel.email.support': 'Support',
+
+  'panel.email.supportHint': 'The one people write to when they need help.',
+
+  'panel.emails.hint':
+    'Each one has a different job. They are confirmed by email: until verified, the panel flags it.',
+
+  'panel.emails.placeholder': 'email@company.com',
+
+  'panel.emails.remove': 'Remove {kind}',
+
+  'panel.emails.resend': 'Resend',
+
+  'panel.emails.sent': 'Done. Check that inbox.',
+
+  'panel.emails.title': 'Emails',
+
+  'panel.emails.unverified': 'Unverified',
+
+  'panel.emails.verified': 'Verified',
+
+  'panel.failed': 'something went wrong',
+
+  'panel.form.applyUrl': 'https://… link to apply',
+
+  'panel.form.city': 'City or neighborhood',
+
+  'panel.form.closes': 'Closes',
+
+  'panel.form.create': 'Create draft',
+
+  'panel.form.department': 'Department',
+
+  'panel.form.description': 'Job description',
+
+  'panel.form.new': 'New posting',
+
+  'panel.form.noExperience': 'No experience required',
+
+  'panel.form.requirements': 'Requirements',
+
+  'panel.form.requirementsHint': 'Requirements (optional)',
+
+  'panel.form.salaryMax': 'Salary up to',
+
+  'panel.form.salaryMin': 'Salary from',
+
+  'panel.form.save': 'Save changes',
+
+  'panel.form.title': 'Role',
+
+  'panel.identity.description':
+    'The name, the phone with its country and the site. The site is verified by DNS so it is really yours.',
+
+  'panel.identity.name': 'Name',
+
+  'panel.identity.nameError': "Enter the company's name.",
+
+  'panel.identity.phoneError': 'The number only takes digits and separators.',
+
+  'panel.identity.websiteError': 'It has to be a full address, with https://.',
+
+  'panel.image.banner': 'Banner',
+
+  'panel.image.change': 'Change',
+
+  'panel.image.description':
+    "The company's logo and banner. They are saved on upload. PNG, JPG, WEBP or GIF.",
+
+  'panel.image.logo': 'Logo',
+
+  'panel.image.logoAt': 'Logo at {size} pixels',
+
+  'panel.image.removeBanner': 'Remove the banner',
+
+  'panel.image.removeLogo': 'Remove the logo',
+
+  'panel.image.sizes': 'This is how it looks at each size:',
+
+  'panel.image.upload': 'Upload',
+
+  'panel.jobType.fullTime': 'Full time',
+
+  'panel.jobType.internship': 'Internship',
+
+  'panel.jobType.partTime': 'Part time',
+
+  'panel.leave': 'Sign out',
+
+  'panel.level.entry': 'Junior',
+
+  'panel.level.mid': 'Mid level',
+
+  'panel.level.none': 'No level set',
+
+  'panel.level.senior': 'Senior',
+
+  'panel.loading': 'Loading…',
+
+  'panel.login.back': 'Back',
+
+  'panel.login.badEmail': "That email doesn't look valid.",
+
+  'panel.login.code': 'Code',
+
+  'panel.login.codes':
+    'Save these recovery codes: they let you sign in once if you lose your phone. They are not shown again.',
+
+  'panel.login.codesSaved': "I've saved them, enter",
+
+  'panel.login.companyName': 'Company name',
+
+  'panel.login.create': 'Create the account',
+
+  'panel.login.forgot': 'I forgot my password or lost my second step',
+
+  'panel.login.generating': 'Generating your key…',
+
+  'panel.login.goBack': 'Go back',
+
+  'panel.login.hasAccount': 'I already have an account',
+
+  'panel.login.hint.codes': 'Your recovery codes.',
+
+  'panel.login.hint.login':
+    'Sign in to manage your postings and see how they do.',
+
+  'panel.login.hint.recover':
+    'With a recovery code, or we send you a link to the recovery email.',
+
+  'panel.login.hint.register':
+    "Create your company's account. The signup stays pending until we approve it.",
+
+  'panel.login.hint.sent': 'Check your inbox.',
+
+  'panel.login.hint.setup':
+    'Turn on the second step. It is required for company accounts.',
+
+  'panel.login.hint.totp':
+    'Your account has a second step: besides the password you need this code.',
+
+  'panel.login.identifier': 'Email or name in the URL',
+
+  'panel.login.linkSent':
+    'If that company has a verified recovery email, a link to choose a new password will arrive. It expires in 30 minutes.',
+
+  'panel.login.minimum': 'At least {n} characters.',
+
+  'panel.login.next': 'Next',
+
+  'panel.login.noAccount': 'No account yet? Sign up',
+
+  'panel.login.phone': 'Phone (optional)',
+
+  'panel.login.recovery': 'Recovery email (optional)',
+
+  'panel.login.recoveryCode': 'Recovery code',
+
+  'panel.login.recoveryHint':
+    'A backup for the contact one. We send you a link to confirm it.',
+
+  'panel.login.sendLink': 'Send me a link to the recovery email',
+
+  'panel.login.stepOf': 'Step {n} of {total}: {section}',
+
+  'panel.login.steps': 'Signup steps',
+
+  'panel.login.submit.close': 'Close',
+
+  'panel.login.submit.codes': 'Enter',
+
+  'panel.login.submit.login': 'Sign in',
+
+  'panel.login.submit.recover': 'Recover with the code',
+
+  'panel.login.submit.setup': 'Turn on and enter',
+
+  'panel.login.submit.totp': 'Confirm',
+
+  'panel.login.title': 'Company panel',
+
+  'panel.login.totpCode':
+    'Enter the six-digit code from your authenticator app.',
+
+  'panel.login.totpRequired':
+    'The second step is required. Scan the code with your authenticator app.',
+
+  'panel.login.weakPassword': "The password doesn't meet the minimums.",
+
+  'panel.login.website': 'Website (optional)',
+
+  'panel.members.add': 'Assign',
+
+  'panel.members.empty': 'Nobody assigned yet.',
+
+  'panel.members.hint':
+    'Which JobIt people are part of your company. They show on the profile; being here does not let them into the panel or let them post.',
+
+  'panel.members.placeholder': 'JobIt @handle',
+
+  'panel.members.remove': 'Remove {name}',
+
+  'panel.members.title': 'Members',
+
+  'panel.metrics.alerts':
+    'Email alerts: we tell you if an offer spikes in views and nobody leaves for the original posting, or if it goes a week without a visit.',
+
+  'panel.metrics.alertsNoEmail':
+    'You have no verified email: without one we cannot reach you.',
+
+  'panel.metrics.alertsOff': 'Turn alerts off',
+
+  'panel.metrics.alertsOn': 'Turn alerts on',
+
+  'panel.metrics.applies': 'Applications',
+
+  'panel.metrics.appliesHint': 'Confirmed applications',
+
+  'panel.metrics.before': 'Before: {n} · nothing to compare against',
+
+  'panel.metrics.byCategory': 'By category',
+
+  'panel.metrics.byOffer': 'By posting',
+
+  'panel.metrics.chart': 'Views, clicks and applications per day',
+
+  'panel.metrics.clicks': 'Clicks out',
+
+  'panel.metrics.clicksHint': 'Clicks to the original posting',
+
+  'panel.metrics.days': '{n} days',
+
+  'panel.metrics.emptyActivity': 'No activity in this window.',
+
+  'panel.metrics.emptyWindow': 'No activity in this window yet.',
+
+  'panel.metrics.funnel': 'Funnel: views → clicks out → applications',
+
+  'panel.metrics.funnelHint':
+    'The percentage is the share that moved to the next step. A click is leaving for the original posting; an application counts only if the person confirms they sent it, so it is a floor and not a total.',
+
+  'panel.metrics.keywords': 'Keywords from your postings',
+
+  'panel.metrics.keywordsHint':
+    'The skills your postings name. They are what the recommender uses to bring you people looking for what you offer.',
+
+  'panel.metrics.mostApplied': 'Most applications',
+
+  'panel.metrics.mostViewed': 'Your most viewed roles',
+
+  'panel.metrics.noApplies': 'No applications in this window yet.',
+
+  'panel.metrics.noBefore': 'No data for the previous period',
+
+  'panel.metrics.noBeforeRange':
+    'There is no recorded activity between {from} and {to}, so there is no change to show.',
+
+  'panel.metrics.noSearches': 'No searches recorded in this window yet.',
+
+  'panel.metrics.noViews': 'No views in this window yet.',
+
+  'panel.metrics.offersOne': '{n} offer',
+
+  'panel.metrics.offersOther': '{n} offers',
+
+  'panel.metrics.perDay': 'Activity per day',
+
+  'panel.metrics.previousValue': '(before {n})',
+
+  'panel.metrics.privacy':
+    'These numbers are aggregate counters —per offer and per day— and anonymous searches: they say how many times, never who. They come from the same anonymous stats send the person can turn off, so they are a sample of whoever keeps it on.',
+
+  'panel.metrics.published': 'Published',
+
+  'panel.metrics.searched': 'Most searched roles on JobIt',
+
+  'panel.metrics.views': 'Views',
+
+  'panel.metrics.viewsBefore': 'views before',
+
+  'panel.metrics.viewsHint': 'Views of the listing',
+
+  'panel.offer.archived': 'Archived',
+
+  'panel.offer.draft': 'Draft',
+
+  'panel.offer.published': 'Published',
+
+  'panel.offers.all': 'All',
+
+  'panel.offers.archive': 'Archive',
+
+  'panel.offers.backToDraft': 'Back to draft',
+
+  'panel.offers.edit': 'Edit',
+
+  'panel.offers.empty': "You haven't posted anything yet.",
+
+  'panel.offers.emptyFilter': 'Nothing in that state.',
+
+  'panel.offers.noExperience': 'no experience',
+
+  'panel.offers.notApproved': "Your company isn't approved yet",
+
+  'panel.offers.publish': 'Publish',
+
+  'panel.offers.salaryFrom': 'from {value}',
+
+  'panel.offers.salaryRange': '{from} to {to}',
+
+  'panel.offers.salaryUpTo': 'up to {value}',
+
+  'panel.pending':
+    'Your account is pending approval. You can load your offers as drafts and they will go to the board as soon as we approve it.',
+
+  'panel.phone.country': 'Phone country',
+
+  'panel.phone.noMatch': 'No country by that name.',
+
+  'panel.phone.search': 'Search country',
+
+  'panel.phone.searchPlaceholder': 'Search country…',
+
+  'panel.privacy.description':
+    "What shows on the company's public profile. What you turn off is not published, even if it is loaded.",
+
+  'panel.privacy.email': 'Contact email',
+
+  'panel.privacy.emailHint': "The company's public email.",
+
+  'panel.privacy.members': 'Members',
+
+  'panel.privacy.membersHint': 'Which JobIt people are part of the company.',
+
+  'panel.privacy.phone': 'Phone',
+
+  'panel.privacy.phoneHint': 'The contact number.',
+
+  'panel.privacy.website': 'Website',
+
+  'panel.privacy.websiteHint': 'Only if the domain is verified.',
+
+  'panel.qr.expand': 'Enlarge the QR code',
+
+  'panel.qr.expanded': 'Enlarged QR code',
+
+  'panel.qr.label': 'QR code for the authenticator app',
+
+  'panel.register.contacto': 'Contact',
+
+  'panel.register.contactoHint':
+    'Where we write to you to let you know when the signup is approved.',
+
+  'panel.register.empresa': 'Company',
+
+  'panel.register.empresaHint': "Your company's name and where to find it.",
+
+  'panel.register.seguridad': 'Security',
+
+  'panel.register.seguridadHint':
+    'The password you will use to enter the panel.',
+
+  'panel.remote.hybrid': 'Hybrid',
+
+  'panel.remote.onSite': 'On site',
+
+  'panel.remote.remote': 'Remote',
+
+  'panel.reset.failed': 'could not be changed',
+
+  'panel.reset.hint':
+    'With the new password you will have to turn on the second step again.',
+
+  'panel.reset.submit': 'Save and enter',
+
+  'panel.reset.title': 'Choose a new password',
+
+  'panel.url': 'https://…',
+
+  'panel.save': 'Save',
+
+  'panel.saved': 'Saved.',
+
+  'panel.security.appCode': 'App code (2FA)',
+
+  'panel.security.codes':
+    'Save these recovery codes. They are not shown again.',
+
+  'panel.security.confirmPassword': 'Confirm with your password',
+
+  'panel.security.deactivate.after':
+    ' to choose a new password and sign back in. It expires in 30 minutes.',
+
+  'panel.security.deactivate.afterEmails': ': it is the only door back.',
+
+  'panel.security.deactivate.before':
+    'The account is deactivated. We sent a link to',
+
+  'panel.security.deactivate.beforeEmails':
+    'To deactivate the account first load and verify a recovery email in the section',
+
+  'panel.security.deactivate.description':
+    'Turns off the account and its postings until you recover it through the backup email. It deletes nothing: you can come back whenever you want.',
+
+  'panel.security.deactivate.submit': 'Deactivate the account',
+
+  'panel.security.deactivate.title': 'Deactivate account',
+
+  'panel.security.deactivate.warning':
+    'Your postings stop showing and you will not be able to enter until you recover the account.',
+
+  'panel.security.enterAgain': 'Sign in again',
+
+  'panel.security.lockdown.description':
+    'If you think someone else has access, sign out on every device and renew your recovery codes.',
+
+  'panel.security.lockdown.done':
+    'The session was closed on every device, this one included. Sign back in with your password and your second step.',
+
+  'panel.security.lockdown.open': 'Sign out on every device',
+
+  'panel.security.lockdown.submit': 'Close everything and renew codes',
+
+  'panel.security.lockdown.title': 'Sessions and emergency (lockdown)',
+
+  'panel.security.password.change': 'Change password',
+
+  'panel.security.password.current': 'Current password',
+
+  'panel.security.password.description':
+    'To change it you need your current password, the code from your authenticator app and a code we send to the verified email.',
+
+  'panel.security.password.done': 'Password changed.',
+
+  'panel.security.password.emailCode': 'Email code',
+
+  'panel.security.password.mismatch': "The passwords don't match.",
+
+  'panel.security.password.next': 'New password',
+
+  'panel.security.password.repeat': 'Repeat the new password',
+
+  'panel.security.password.resend': 'Resend',
+
+  'panel.security.password.sendCode': 'Send code',
+
+  'panel.security.password.sentHint':
+    "It goes to the company's first verified email.",
+
+  'panel.security.password.sentTo': 'Code sent to {email}.',
+
+  'panel.security.password.title': 'Password',
+
+  'panel.security.passwordLabel': 'Password',
+
+  'panel.security.totp.active': 'second step is on',
+
+  'panel.security.totp.after':
+    'and it is required. You have {n} unused recovery codes left.',
+
+  'panel.security.totp.before': 'The',
+
+  'panel.security.totp.change': 'Change 2FA',
+
+  'panel.security.totp.confirm': 'Confirm change',
+
+  'panel.security.totp.description':
+    'The code from your authenticator app. Change it if you want to move it to another phone or think someone else has it.',
+
+  'panel.security.totp.done':
+    'Second step changed. Sessions on the other devices were closed and your recovery codes were renewed.',
+
+  'panel.security.totp.manual': "Can't scan? Enter this key by hand:",
+
+  'panel.security.totp.newCode': 'Code from the new app',
+
+  'panel.security.totp.off': 'The second step is not on for this account yet.',
+
+  'panel.security.totp.scan':
+    'Scan the code with your authenticator app and enter the six digits to confirm the change. The old code keeps working until you confirm.',
+
+  'panel.security.totp.title': 'Second step (2FA)',
+
+  'panel.service.draft': 'Draft',
+
+  'panel.service.pending': 'Waiting',
+
+  'panel.service.published': 'Published',
+
+  'panel.service.suspended': 'Suspended',
+
+  'panel.socials.description':
+    'Enter the username or the full link, it makes no difference: we work out which one it is and build the address.',
+
+  'panel.socials.placeholder': '{network}: username or link',
+
+  'panel.socials.title': 'Social networks',
+
+  'panel.tab.account': 'Company',
+
+  'panel.tab.metrics': 'Summary',
+
+  'panel.tab.offers': 'Postings',
+
+  'panel.verify.billing': 'Billing email verified.',
+
+  'panel.verify.contact': 'Contact email verified.',
+
+  'panel.verify.error':
+    "We couldn't verify the email: the link expired or is not valid.",
+
+  'panel.verify.ok': 'Email verified.',
+
+  'panel.verify.recovery': 'Recovery email verified.',
+
+  'panel.verify.support': 'Support email verified.',
+
+  'panel.verifyDomain.after':
+    '. The site stays verified as long as the record exists; it is checked again every 24 hours.',
+
+  'panel.verifyDomain.before': 'Load this TXT record in the DNS of',
+
+  'panel.verifyDomain.check': 'Verify now',
+
+  'panel.verifyDomain.name': 'Name',
+
+  'panel.verifyDomain.notFound': "We didn't find the record.",
+
+  'panel.verifyDomain.ok': 'Done: the domain is verified.',
+
+  'panel.verifyDomain.value': 'Value',
+
+  'panel.verifyDomain.verified': 'Domain verified',
+
+  'admin.company.add': 'Add company',
+
+  'admin.company.approve': 'Approve',
+
+  'admin.company.create': 'Create',
+
+  'admin.company.email': 'Email',
+
+  'admin.company.name': 'Name',
+
+  'admin.company.notes': 'Internal notes',
+
+  'admin.company.pendingHint': 'It enters as pending',
+
+  'admin.company.saveNote': 'Save note',
+
+  'admin.company.site': 'Site',
+
+  'admin.company.website': 'https://company.com',
+
+  'admin.company.suspend': 'Suspend',
+
+  'admin.count': '{n} companies',
+
+  'admin.countOne': '1 company',
+
+  'admin.empty': 'No companies yet. Add the first one.',
+
+  'admin.emptyFilter': 'Nothing matches that.',
+
+  'admin.gsc.clicks': 'Clicks',
+
+  'admin.gsc.empty': 'Google has not returned queries for {from} to {to} yet.',
+
+  'admin.gsc.failed': 'could not be read',
+
+  'admin.gsc.hint':
+    'Queries that led to JobIt from Google Search Console. Optional.',
+
+  'admin.gsc.impressions': 'Impr.',
+
+  'admin.gsc.off':
+    'Off. It is turned on with GSC_SITE_URL and GSC_SERVICE_ACCOUNT_FILE in api/.env; the guide is in docs/search-console.md.',
+
+  'admin.gsc.position': 'Pos.',
+
+  'admin.gsc.ctr': 'CTR',
+
+  'admin.gsc.query': 'Query',
+
+  'admin.gsc.title': 'Google searches',
+
+  'admin.gsc.totals':
+    '{from} to {to} · {clicks} clicks and {impressions} impressions across the {rows} queries above.',
+
+  'admin.login.failed': 'could not sign in',
+
+  'admin.login.hint': 'Company administration. Nothing here is public.',
+
+  'admin.login.password': 'Password',
+
+  'admin.login.submit': 'Sign in',
+
+  'admin.login.title': 'JobIt panel',
+
+  'admin.offer.stuck':
+    "The company isn't approved, so this does not go to the board.",
+
+  'admin.offers.approveFirst': 'Approve a company first',
+
+  'admin.offers.company': 'Company…',
+
+  'admin.offers.create': 'Create',
+
+  'admin.offers.draftHint': 'It is born as a draft',
+
+  'admin.offers.empty': 'No own offers yet.',
+
+  'admin.offers.noCompany':
+    'Approve a company and you will be able to post offers for it.',
+
+  'admin.offers.publish': 'Post an offer',
+
+  'admin.search': 'Search',
+
+  'admin.services.approve': 'Approve',
+
+  'admin.services.autoRejected':
+    'The filter sent it back to draft on its own. It can still be approved.',
+
+  'admin.services.deleted': 'deleted account',
+
+  'admin.services.demote': 'Take down',
+
+  'admin.services.edited': ' · edited',
+
+  'admin.services.empty': 'There is nothing to review.',
+
+  'admin.services.extra': 'Extra: ',
+
+  'admin.services.flagged': '{n} reported ratings',
+
+  'admin.services.flaggedOne': 'One reported rating',
+
+  'admin.services.keep': 'Keep it',
+
+  'admin.services.noText': 'No text: it is just the score.',
+
+  'admin.services.reject': 'Reject',
+
+  'admin.services.reply': 'Replied: {text}',
+
+  'admin.services.reported': '{n} with reports',
+
+  'admin.services.reviewHint':
+    'Taking it down removes it from the average. Keeping it only closes the report.',
+
+  'admin.services.waiting': '{n} services waiting',
+
+  'admin.services.waitingOne': '1 service waiting',
+
+  'admin.tab.companies': 'Companies',
+
+  'admin.tab.offers': 'Offers',
+
+  'admin.tab.services': 'Services',
+
+  'admin.tab.usage': 'Usage',
+
+  'admin.title': 'JobIt · Panel',
+
+  'admin.usage.activity': 'Activity',
+
+  'admin.usage.activityNote': 'Each bar is a day in the range.',
+
+  'admin.usage.applications': 'Applications',
+
+  'admin.usage.applies': 'Apply clicks',
+
+  'admin.usage.categories': 'Categories applied to',
+
+  'admin.usage.categoriesNote': 'The category of the offer that was clicked.',
+
+  'admin.usage.channels': 'Contact channels',
+
+  'admin.usage.channelsEmpty': 'No contacts.',
+
+  'admin.usage.channelsNote': 'How people get in touch, never who.',
+
+  'admin.usage.closed': 'Closed',
+
+  'admin.usage.dayTitle':
+    '{day} · {summaries} summaries · {searches} searches · {applies} apply',
+
+  'admin.usage.demand': 'Categories in most demand',
+
+  'admin.usage.demandNote': 'Searches, views and contacts per category.',
+
+  'admin.usage.education': 'Education level',
+
+  'admin.usage.educationEmpty': 'Nobody loaded their level.',
+
+  'admin.usage.educationNote': 'What whoever sent the summary loaded.',
+
+  'admin.usage.empty': 'No results',
+
+  'admin.usage.emptyRoles': 'Searches without results',
+
+  'admin.usage.emptyRolesEmpty': 'Every search returned something.',
+
+  'admin.usage.emptyRolesNote':
+    "What is searched for and the board doesn't have.",
+
+  'admin.usage.filter.category': 'Category',
+
+  'admin.usage.filter.days': 'Age',
+
+  'admin.usage.filter.department': 'Department',
+
+  'admin.usage.filter.jobType': 'Schedule',
+
+  'admin.usage.filter.level': 'Level',
+
+  'admin.usage.filter.noExperience': 'No experience',
+
+  'admin.usage.filter.q': 'Text',
+
+  'admin.usage.filter.remote': 'Work mode',
+
+  'admin.usage.filter.salary': 'Salary',
+
+  'admin.usage.filter.sort': 'Order',
+
+  'admin.usage.filter.source': 'Source',
+
+  'admin.usage.filters': 'Filters used',
+
+  'admin.usage.filtersEmpty': 'Nobody filtered yet.',
+
+  'admin.usage.filtersNote': 'Which ones are used, never with what value.',
+
+  'admin.usage.interviews': 'Interviews',
+
+  'admin.usage.jobs': 'Most clicked offers',
+
+  'admin.usage.jobsEmpty': 'No apply clicks.',
+
+  'admin.usage.jobsNote': 'How many times the original posting was opened.',
+
+  'admin.usage.notLoaded': 'Not loaded',
+
+  'admin.usage.nothing': 'Nothing yet.',
+
+  'admin.usage.ofTotal': 'of {n}',
+
+  'admin.usage.privacy':
+    'It comes from stats.jsonl and events.jsonl, written without an identifier and with the day and never the time: they are counted rows, not people.',
+
+  'admin.usage.quiet':
+    'Nothing has arrived in this window yet. It fills by itself when someone uses the app with the stats switch on.',
+
+  'admin.usage.refresh': 'Refresh',
+
+  'admin.usage.roles': 'What people search for',
+
+  'admin.usage.rolesEmpty': 'Nobody searched yet.',
+
+  'admin.usage.rolesNote': 'The role that names what was typed.',
+
+  'admin.usage.saved': 'Saved',
+
+  'admin.usage.searches': 'Searches',
+
+  'admin.usage.serviceContacted': 'Contacted',
+
+  'admin.usage.serviceContacts': '{n} contacts',
+
+  'admin.usage.servicePublished': 'Published',
+
+  'admin.usage.serviceSearches': 'Service searches',
+
+  'admin.usage.serviceViewed': 'Viewed',
+
+  'admin.usage.serviceViews': '{n} views',
+
+  'admin.usage.sources': 'Sources',
+
+  'admin.usage.sourcesEmpty': 'Nobody saved offers yet.',
+
+  'admin.usage.sourcesNote': 'The sources of what was saved.',
+
+  'admin.usage.summaries': 'Daily summaries',
+
+  'admin.usage.summariesNote': 'one per browser per day',
+
+  'admin.usage.top': 'Most viewed services',
+
+  'admin.usage.topEmpty': 'None got visits.',
+
+  'admin.usage.topNote': 'By contacts and then by views.',
+
+  'admin.usage.tracking.apply': 'Apply',
+
+  'admin.usage.unmet': 'Categories without services',
+
+  'admin.usage.unmetEmpty': 'Every searched category has services.',
+
+  'admin.usage.unmetNote':
+    'They were searched and there is not one published service.',
+
+  'selftest.answer.1': 'Not at all',
+
+  'selftest.answer.2': 'A little',
+
+  'selftest.answer.3': 'More or less',
+
+  'selftest.answer.4': 'Quite a lot',
+
+  'selftest.answer.5': 'Completely',
+
+  'selftest.item.e1': 'I am the life of the party.',
+
+  'selftest.item.n1': 'I get stressed out easily.',
+
+  'selftest.item.a1': 'I care little about other people.',
+
+  'selftest.item.c1': 'I am always prepared.',
+
+  'selftest.item.o1': 'I have a rich vocabulary.',
+
+  'selftest.item.e2': "I don't talk a lot.",
+
+  'selftest.item.n2': 'I feel calm most of the time.',
+
+  'selftest.item.a2': 'I am interested in people.',
+
+  'selftest.item.c2': 'I leave my things lying around.',
+
+  'selftest.item.o2': 'I have trouble understanding abstract ideas.',
+
+  'selftest.item.e3': 'I feel comfortable around people.',
+
+  'selftest.item.n3': 'I worry about things.',
+
+  'selftest.item.a3': 'I say things that offend people.',
+
+  'selftest.item.c3': 'I pay attention to details.',
+
+  'selftest.item.o3': 'I have a vivid imagination.',
+
+  'selftest.item.e4': 'I prefer to stay in the background.',
+
+  'selftest.item.n4': 'I rarely feel sad.',
+
+  'selftest.item.a4': "I put myself in other people's shoes.",
+
+  'selftest.item.c4': 'I make a mess of everything I touch.',
+
+  'selftest.item.o4': 'I am not interested in abstract ideas.',
+
+  'selftest.item.e5': 'I usually start conversations.',
+
+  'selftest.item.n5': 'I get unsettled easily.',
+
+  'selftest.item.a5': "I'm not interested in other people's problems.",
+
+  'selftest.item.c5': 'I get chores done right away.',
+
+  'selftest.item.o5': 'I have excellent ideas.',
+
+  'selftest.item.e6': 'I have little to say.',
+
+  'selftest.item.n6': 'I get upset easily.',
+
+  'selftest.item.a6': 'I have a soft heart.',
+
+  'selftest.item.c6': 'I often forget to put things back in place.',
+
+  'selftest.item.o6': "I don't have a good imagination.",
+
+  'selftest.item.e7': 'At parties I talk to many different people.',
+
+  'selftest.item.n7': 'My mood changes a lot.',
+
+  'selftest.item.a7': "I'm not really interested in others.",
+
+  'selftest.item.c7': 'I like order.',
+
+  'selftest.item.o7': 'I am quick to understand things.',
+
+  'selftest.item.e8': "I don't like to draw attention to myself.",
+
+  'selftest.item.n8': 'I have frequent mood swings.',
+
+  'selftest.item.a8': 'I take time out for others.',
+
+  'selftest.item.c8': 'I shirk my duties.',
+
+  'selftest.item.o8': 'I use difficult words.',
+
+  'selftest.item.e9': "I don't mind being the center of attention.",
+
+  'selftest.item.n9': 'I get irritated easily.',
+
+  'selftest.item.a9': "I feel other people's emotions.",
+
+  'selftest.item.c9': 'I follow a schedule.',
+
+  'selftest.item.o9': 'I spend time reflecting on things.',
+
+  'selftest.item.e10': 'I am quiet around strangers.',
+
+  'selftest.item.n10': 'I often feel sad.',
+
+  'selftest.item.a10': 'I make people feel at ease.',
+
+  'selftest.item.c10': 'I am exacting in my work.',
+
+  'selftest.item.o10': 'I am full of ideas.',
+
+  'selftest.trait.extroversion': 'Extraversion',
+
+  'selftest.trait.extroversion.low': 'Reserve',
+
+  'selftest.trait.extroversion.high': 'Sociability',
+
+  'selftest.trait.amabilidad': 'Agreeableness',
+
+  'selftest.trait.amabilidad.low': 'Frankness',
+
+  'selftest.trait.amabilidad.high': 'Cooperation',
+
+  'selftest.trait.responsabilidad': 'Conscientiousness',
+
+  'selftest.trait.responsabilidad.low': 'Flexibility',
+
+  'selftest.trait.responsabilidad.high': 'Method',
+
+  'selftest.trait.estabilidad': 'Emotional stability',
+
+  'selftest.trait.estabilidad.low': 'Sensitivity',
+
+  'selftest.trait.estabilidad.high': 'Serenity',
+
+  'selftest.trait.apertura': 'Openness to new things',
+
+  'selftest.trait.apertura.low': 'Practicality',
+
+  'selftest.trait.apertura.high': 'Curiosity',
+
+  'selftest.phrase.mid': 'In the middle',
+
+  'selftest.phrase.side': 'Closer to {trait}',
+
+  'selftest.reading.extroversion.low':
+    'You do better with calm and small steps. Working alone or in a small group costs you less, and an interview usually asks for a bit more energy than you spend day to day.',
+
+  'selftest.reading.extroversion.mid':
+    'You move well both with people and on your own. You can adapt to a job with a lot of contact or a quieter one without it weighing on you.',
+
+  'selftest.reading.extroversion.high':
+    'You gain energy from dealing with people. Talking, introducing yourself and taking the lead in a team come naturally to you.',
+
+  'selftest.reading.amabilidad.low':
+    'You say things as they are and put the result first. That helps where you have to decide, negotiate or set a limit; it is worth looking after the tone with the team.',
+
+  'selftest.reading.amabilidad.mid':
+    'You know how to give way when needed and also to defend your position. You sit halfway between cooperating and stating your view.',
+
+  'selftest.reading.amabilidad.high':
+    'You care how people are doing and tend to cooperate and help. That is an advantage where you have to look after people, listen or keep a good working atmosphere.',
+
+  'selftest.reading.responsabilidad.low':
+    'You work flexibly and adapt quickly to change. Holding very strict routines and paperwork is harder for you; lists and reminders help.',
+
+  'selftest.reading.responsabilidad.mid':
+    'You combine order with room to improvise. You do what matters without needing everything planned down to the detail.',
+
+  'selftest.reading.responsabilidad.high':
+    'You lean towards method: you plan, you meet deadlines and you look after details. Jobs with clear procedures that ask for consistency will feel natural to you.',
+
+  'selftest.reading.estabilidad.low':
+    'You feel things intensely and surprises move you. That also makes you alert to what can go wrong; choosing environments with support and predictable rhythms helps.',
+
+  'selftest.reading.estabilidad.mid':
+    'You handle everyday pressure well, though some situations weigh on you more than others. It is an even base for almost any job.',
+
+  'selftest.reading.estabilidad.high':
+    'You stay calm under pressure and bounce back quickly from a bad day. That is useful in jobs with rush, complaints or a lot of uncertainty.',
+
+  'selftest.reading.apertura.low':
+    'You prefer what is known and concrete: what has already been tried and works. You do well where things have to be done with method and no detours.',
+
+  'selftest.reading.apertura.mid':
+    'New ideas interest you without losing sight of the practical. You can learn something different or follow a procedure, depending on what the job asks for.',
+
+  'selftest.reading.apertura.high':
+    'You are drawn to learning, imagining and trying different ways of doing things. You will get bored sooner in a job that never changes than in one that does.',
+
+  'selftest.notice.strong': "It isn't a psychometric test or a diagnosis.",
+
+  'selftest.notice.body':
+    'It is a guide to know yourself better and think about what kind of work feels comfortable to you. No company sees it or asks for it, and it does not replace the opinion of a professional.',
+
+  'selftest.intro.saved.before': 'Your answers are saved',
+
+  'selftest.intro.saved.strong': 'only on this device',
+
+  'selftest.intro.saved.after':
+    ', so you can pause and pick it up another day. They are not uploaded to any server, and if you clear your browser data they go with it.',
+
+  'selftest.start': 'Start',
+
+  'selftest.resume': 'Pick up where I left off',
+
+  'selftest.restart': 'Start over',
+
+  'selftest.repeat': 'Take the test again',
+
+  'selftest.answered': '{n} of {total} answered',
+
+  'selftest.part': 'Part {n} of {total}',
+
+  'selftest.questions.hint':
+    'Answer how much each sentence describes you, thinking about how you are in general and not on a particular day. There are no right answers.',
+
+  'selftest.progress': 'Test progress',
+
+  'selftest.missing.one': 'This one is still unanswered.',
+
+  'selftest.missing.prefixOne': 'Still {n} unanswered in this part:',
+
+  'selftest.missing.prefixOther': 'Still {n} unanswered in this part:',
+
+  'selftest.missing.item': 'number {n}',
+
+  'selftest.previous': 'Previous',
+
+  'selftest.next': 'Next',
+
+  'selftest.seeResult': 'See my result',
+
+  'selftest.pause': 'Pause and continue later',
+
+  'selftest.pauseHint':
+    'When you pause, what you answered stays saved on this device.',
+
+  'selftest.result.title': 'Your result',
+
+  'selftest.result.lead':
+    'Five traits, each from 0 to 100 on the scale of the test itself. None is better than another: every point in the middle or at the ends suits different jobs.',
+
+  'selftest.chart.card': 'Your profile in a chart',
+
+  'selftest.chart.title': 'Your profile at a glance',
+
+  'selftest.chart.hint':
+    'The farther from the center, the closer to the end the trait names. There is no better shape than another.',
+
+  'selftest.chart.caption':
+    'Your five traits from 0 to 100 in a radar chart. The same content, as a table.',
+
+  'selftest.chart.trait': 'Trait',
+
+  'selftest.chart.score': 'Score from 0 to 100',
+
+  'selftest.chart.reading': 'Reading',
+
+  'selftest.traits.card': 'The five traits',
+
+  'selftest.traits.highlight': 'Most noticeable',
+
+  'selftest.rubros.card': 'Suggested categories',
+
+  'selftest.rubros.title': 'Categories that usually fit this profile',
+
+  'selftest.rubros.hint':
+    'These are common-sense hints, not a list of what you can or cannot do. Tap one to see its offers.',
+
+  'selftest.rubros.empty':
+    'Your profile comes out even and no category stands out from the rest. Look at all the offers and pick what interests you most.',
+
+  'selftest.badge.card': 'Your badge',
+
+  'selftest.badge.hint':
+    'An image with your most marked trait, to save or send. It is built in your browser: it is not uploaded anywhere and JobIt never finds out. Whoever receives it sees what it shows, so share it if you want.',
+
+  'selftest.badge.alt':
+    'My work profile on JobIt. What shows most in me: {trait}, {percent} of 100. {phrase}.',
+
+  'selftest.erase': 'Delete my answers',
+
+  'selftest.erase.confirm': 'Yes, delete',
+
+  'selftest.erase.title': 'Delete your answers?',
+
+  'selftest.short.extroversion': 'Extraversion',
+
+  'selftest.short.amabilidad': 'Agreeableness',
+
+  'selftest.short.responsabilidad': 'Conscientiousness',
+
+  'selftest.short.estabilidad': 'Stability',
+
+  'selftest.short.apertura': 'Openness',
+
+  'selftest.badge.test': 'Self-knowledge test',
+
+  'selftest.badge.top': 'What shows most in me',
+
+  'selftest.badge.score': '{phrase} · {n} of 100',
+
+  'selftest.badge.footer': 'A guide to knowing myself better.',
+
+  'selftest.badge.share': "My work profile, from JobIt's self-knowledge test.",
+
+  'selftest.badge.shareTitle': 'My work profile',
+
+  'selftest.badge.shared': 'Done, the share menu opened.',
+
+  'selftest.badge.copied':
+    'Image copied. Paste it wherever you want to share it.',
+
+  'selftest.badge.downloaded':
+    "Your browser doesn't allow sharing or copying: the image was downloaded.",
+
+  'selftest.badge.failed': "Couldn't build the image. Try again.",
+
+  'selftest.badge.downloadedNow': 'The image was downloaded to your device.',
+
+  'selftest.badge.shareButton': 'Share',
+
+  'selftest.badge.download': 'Download PNG',
+
+  'selftest.badge.cancelled': '',
+
+  'selftest.itemOf': 'Sentence {n} of {total}: {text}',
+
+  'selftest.traitAria': '{trait}: {percent} of 100. {phrase}',
+
+  'selftest.radarSummary': '{trait} {percent} of 100',
+
+  'selftest.erase.body':
+    'The {n} answers and the result are deleted from this device and cannot be recovered: JobIt keeps no copy. To see it again you have to take the test again.',
+
+  'rubro.ventas': 'Sales and business',
+
+  'rubro.atencionCliente': 'Customer service',
+
+  'rubro.administracion': 'Administration and management',
+
+  'rubro.oficios': 'Trades and construction',
+
+  'rubro.produccion': 'Production and industry',
+
+  'rubro.logistica': 'Logistics and distribution',
+
+  'rubro.contabilidadFinanzas': 'Accounting and finance',
+
+  'rubro.tecnologia': 'Technology',
+
+  'rubro.datosAnalisis': 'Analysis and research',
+
+  'rubro.salud': 'Health',
+
+  'rubro.ingenieria': 'Engineering',
+
+  'rubro.marketing': 'Marketing and advertising',
+
+  'rubro.rrhh': 'Human resources',
+
+  'rubro.educacion': 'Education',
+
+  'rubro.diseno': 'Design and creativity',
+
+  'rubro.otros': 'Others',
+
+  'language.español': 'Spanish',
+
+  'language.inglés': 'English',
+
+  'language.portugués': 'Portuguese',
+
+  'language.francés': 'French',
+
+  'language.italiano': 'Italian',
+
+  'language.alemán': 'German',
+
+  'language.lenguaSenas': 'Uruguayan Sign Language',
 }

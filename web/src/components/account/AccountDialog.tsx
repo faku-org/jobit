@@ -10,6 +10,8 @@ import {
   useState,
 } from 'react'
 import { createPortal } from 'react-dom'
+import { useT } from '../../hooks/useLocale.ts'
+import { type MessageKey } from '../../lib/i18n.ts'
 import { islandTransition } from '../../lib/motion.ts'
 import { MIN_PASSWORD, passwordOk, passwordRules } from '../../lib/password.ts'
 import { iconButtonClass } from '../../lib/styles.ts'
@@ -66,68 +68,75 @@ interface AccountDialogProps {
   onRefresh: () => Promise<void>
 }
 
-const HEADING: Record<View, { title: string; hint: string }> = {
+const HEADING: Record<View, { title: MessageKey; hint: MessageKey }> = {
   register: {
-    title: 'Crear cuenta',
-    hint: 'Se guarda lo mínimo: un handle, tu nombre visible y una contraseña.',
+    title: 'account.view.register.title',
+    hint: 'account.view.register.hint',
   },
-  login: { title: 'Entrar', hint: 'Con tu handle y tu contraseña.' },
+  login: {
+    title: 'account.view.login.title',
+    hint: 'account.view.login.hint',
+  },
   totp: {
-    title: 'Segundo paso',
-    hint: 'Poné el código de seis dígitos de tu app de autenticación.',
+    title: 'account.view.totp.title',
+    hint: 'account.view.totp.hint',
   },
   recover: {
-    title: 'Recuperar el acceso',
-    hint: 'Con tu handle y uno de los códigos de respaldo que guardaste.',
+    title: 'account.view.recover.title',
+    hint: 'account.view.recover.hint',
   },
   codes: {
-    title: 'Tus códigos de respaldo',
-    hint: 'Se muestran una sola vez. Guardalos en un lugar seguro.',
+    title: 'account.view.codes.title',
+    hint: 'account.view.codes.hint',
   },
   password: {
-    title: 'Cambiar contraseña',
-    hint: 'Para cambiarla hace falta la actual.',
+    title: 'account.view.password.title',
+    hint: 'account.view.password.hint',
   },
   email: {
-    title: 'Email de recuperación',
-    hint: 'Solo sirve para recuperar la cuenta. Va cifrado en el servidor.',
+    title: 'account.view.email.title',
+    hint: 'account.view.email.hint',
   },
   'totp-on': {
-    title: 'Activar el segundo paso',
-    hint: 'Escaneá el código con tu app de autenticación y confirmá con el código que te muestre.',
+    title: 'account.view.totpOn.title',
+    hint: 'account.view.totpOn.hint',
   },
   'totp-off': {
-    title: 'Desactivar el segundo paso',
-    hint: 'Pide tu contraseña. Después vas a poder entrar solo con ella.',
+    title: 'account.view.totpOff.title',
+    hint: 'account.view.totpOff.hint',
   },
   delete: {
-    title: 'Borrar mi cuenta',
-    hint: 'Se borra de verdad y no se puede deshacer.',
+    title: 'account.view.delete.title',
+    hint: 'account.view.delete.hint',
   },
 }
 
-const SUBMIT_LABEL: Record<View, string> = {
-  register: 'Crear cuenta',
-  login: 'Entrar',
-  totp: 'Confirmar',
-  recover: 'Recuperar',
-  codes: 'Ya los guardé',
-  password: 'Guardar',
-  email: 'Guardar',
-  'totp-on': 'Activar',
-  'totp-off': 'Desactivar',
-  delete: 'Borrar todo',
+const SUBMIT_LABEL: Record<View, MessageKey> = {
+  register: 'account.create',
+  login: 'account.enter',
+  totp: 'account.confirm',
+  recover: 'account.recover',
+  codes: 'account.codesKept',
+  password: 'account.save',
+  email: 'account.save',
+  'totp-on': 'account.enable',
+  'totp-off': 'account.disable',
+  delete: 'account.deleteAll',
 }
 
 /** Los códigos en un archivo: es la forma en que de verdad se guardan. Copiarlos
  * a mano es donde alguien se equivoca y después no puede entrar. */
-function downloadCodes(codes: string[], handle: string): void {
+function downloadCodes(
+  codes: string[],
+  handle: string,
+  t: (key: MessageKey, params?: Record<string, string | number>) => string,
+): void {
   const head = [
-    'JobIt — códigos de respaldo',
-    handle ? `Cuenta: @${handle}` : '',
+    t('account.file.title'),
+    handle ? t('account.file.account', { handle }) : '',
     '',
-    'Cada código sirve para entrar una sola vez si perdés la contraseña.',
-    'No se vuelven a mostrar: guardá este archivo en un lugar seguro.',
+    t('account.file.line1'),
+    t('account.file.line2'),
   ].join('\n')
   const url = URL.createObjectURL(
     new Blob([`${head}\n\n${codes.join('\n')}\n`], {
@@ -148,6 +157,7 @@ export function AccountDialog({
   onUser,
   onRefresh,
 }: AccountDialogProps) {
+  const t = useT()
   const [view, setView] = useState<View>(action)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -280,7 +290,7 @@ export function AccountDialog({
           return
         }
         case 'totp-on': {
-          if (!setup) return 'La clave todavía no está lista.'
+          if (!setup) return t('account.generating')
           const result = await confirmTotp(code)
           if (!result.ok) return result.error
           await onRefresh()
@@ -366,14 +376,14 @@ export function AccountDialog({
               className="text-[1.0625rem] leading-snug font-semibold tracking-tight text-ink"
               id="account-dialog-title"
             >
-              {heading.title}
+              {t(heading.title)}
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-muted">
-              {heading.hint}
+              {t(heading.hint)}
             </p>
           </div>
           <m.button
-            aria-label="Cerrar"
+            aria-label={t('account.close')}
             className={iconButtonClass}
             type="button"
             whileTap={{ scale: 0.9 }}
@@ -391,8 +401,8 @@ export function AccountDialog({
                 className={field}
                 placeholder={
                   view === 'register'
-                    ? 'Handle (tu usuario para entrar)'
-                    : 'Handle'
+                    ? t('account.field.handleRegister')
+                    : t('account.field.handle')
                 }
                 value={handle}
                 onChange={(event) => setHandle(event.target.value)}
@@ -404,22 +414,17 @@ export function AccountDialog({
                 <input
                   autoComplete="name"
                   className={field}
-                  placeholder="Nombre visible (como te van a ver)"
+                  placeholder={t('account.field.visibleName')}
                   value={displayName}
                   onChange={(event) => setDisplayName(event.target.value)}
                 />
                 <p className="text-[0.6875rem] leading-relaxed text-muted">
-                  El <strong className="font-medium text-soft">handle</strong>{' '}
-                  es tu usuario para entrar: único y con @. El{' '}
-                  <strong className="font-medium text-soft">
-                    nombre visible
-                  </strong>{' '}
-                  es lo que ve la gente.
+                  {t('account.field.handleHint')}
                 </p>
                 <input
                   autoComplete="new-password"
                   className={field}
-                  placeholder="Contraseña"
+                  placeholder={t('account.field.password')}
                   type="password"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
@@ -428,20 +433,20 @@ export function AccountDialog({
                 <input
                   autoComplete="new-password"
                   className={field}
-                  placeholder="Repetí la contraseña"
+                  placeholder={t('account.field.repeat')}
                   type="password"
                   value={repeat}
                   onChange={(event) => setRepeat(event.target.value)}
                 />
                 {repeat !== '' && repeat !== password ? (
                   <p className="text-[0.6875rem] leading-relaxed text-red-400">
-                    Las contraseñas no coinciden.
+                    {t('account.field.passwordMismatch')}
                   </p>
                 ) : null}
                 <input
                   autoComplete="email"
                   className={field}
-                  placeholder="Email (opcional, para recuperar)"
+                  placeholder={t('account.field.emailRegister')}
                   type="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
@@ -454,20 +459,20 @@ export function AccountDialog({
                 <input
                   autoComplete="current-password"
                   className={field}
-                  placeholder="Contraseña"
+                  placeholder={t('account.field.password')}
                   type="password"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                 />
                 <button
-                  className="self-start text-[0.6875rem] font-medium text-brand underline underline-offset-2 transition-colors hover:text-ink"
+                  className="self-start text-[0.6875rem] font-medium text-link underline underline-offset-2 transition-colors hover:text-ink"
                   type="button"
                   onClick={() => {
                     setError('')
                     setView('recover')
                   }}
                 >
-                  Olvidé mi contraseña o mi handle
+                  {t('account.forgot')}
                 </button>
               </>
             ) : null}
@@ -494,13 +499,13 @@ export function AccountDialog({
                 <input
                   autoComplete="username"
                   className={field}
-                  placeholder="handle"
+                  placeholder={t('account.field.handle')}
                   value={handle}
                   onChange={(event) => setHandle(event.target.value)}
                 />
                 <input
                   className={field}
-                  placeholder="código de respaldo"
+                  placeholder={t('account.field.recoveryCode')}
                   value={code}
                   onChange={(event) => setCode(event.target.value)}
                 />
@@ -510,8 +515,7 @@ export function AccountDialog({
             {view === 'codes' ? (
               <>
                 <p className="text-[0.6875rem] leading-relaxed text-muted">
-                  Cada uno sirve para entrar una vez, si perdés la contraseña.
-                  No se vuelven a mostrar.
+                  {t('account.codesHint')}
                 </p>
                 <ul className="grid grid-cols-2 gap-1.5">
                   {codes.map((value) => (
@@ -531,7 +535,7 @@ export function AccountDialog({
                 <input
                   autoComplete="current-password"
                   className={field}
-                  placeholder="contraseña actual"
+                  placeholder={t('account.field.currentPassword')}
                   type="password"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
@@ -539,7 +543,7 @@ export function AccountDialog({
                 <input
                   autoComplete="new-password"
                   className={field}
-                  placeholder="contraseña nueva"
+                  placeholder={t('account.field.newPassword')}
                   type="password"
                   value={next}
                   onChange={(event) => setNext(event.target.value)}
@@ -553,15 +557,15 @@ export function AccountDialog({
                 <input
                   autoComplete="email"
                   className={field}
-                  placeholder="email"
+                  placeholder={t('account.field.email')}
                   type="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                 />
                 <p className="text-[0.6875rem] leading-relaxed text-muted">
                   {user?.has_email
-                    ? 'Cargar uno nuevo reemplaza el anterior.'
-                    : 'Sin email, los códigos de respaldo siguen siendo la única salida.'}
+                    ? t('account.emailReplace')
+                    : t('account.emailOnlyCodes')}
                 </p>
               </>
             ) : null}
@@ -570,8 +574,7 @@ export function AccountDialog({
               setup ? (
                 <>
                   <p className="text-[0.6875rem] leading-relaxed text-muted">
-                    Escaneá este código con tu app de autenticación y después
-                    poné el código que te muestre.
+                    {t('account.scan')}
                   </p>
                   <Suspense
                     fallback={
@@ -586,14 +589,14 @@ export function AccountDialog({
                     />
                   </Suspense>
                   <p className="text-[0.6875rem] leading-relaxed text-muted">
-                    ¿No podés escanear? Cargá esta clave a mano:
+                    {t('account.cantScan')}
                   </p>
                   <p className="rounded-lg bg-onpanel-wash px-2 py-1.5 font-mono text-xs tracking-wide text-onpanel">
                     {setup.secret}
                   </p>
                   <details className="text-[0.6875rem] text-onpanel/60">
                     <summary className="cursor-pointer">
-                      Ver el enlace otpauth
+                      {t('account.otpauth')}
                     </summary>
                     <p className="mt-1 break-all rounded-lg bg-onpanel-wash px-2 py-1.5 font-mono text-[0.625rem]">
                       {setup.otpauth}
@@ -610,7 +613,7 @@ export function AccountDialog({
                 </>
               ) : (
                 <p className="text-[0.6875rem] leading-relaxed text-muted">
-                  Generando tu clave…
+                  {t('account.generating')}
                 </p>
               )
             ) : null}
@@ -619,7 +622,7 @@ export function AccountDialog({
               <input
                 autoComplete="current-password"
                 className={field}
-                placeholder="tu contraseña"
+                placeholder={t('account.field.yourPassword')}
                 type="password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
@@ -629,14 +632,12 @@ export function AccountDialog({
             {view === 'delete' ? (
               <>
                 <p className="text-[0.6875rem] leading-relaxed text-muted">
-                  Se borran tu cuenta, tus sesiones, tus códigos de respaldo y
-                  todo lo que hayas publicado en el servidor. Lo que guardaste
-                  en este navegador no se toca.
+                  {t('account.deleteBody')}
                 </p>
                 <input
                   autoComplete="current-password"
                   className={field}
-                  placeholder="tu contraseña"
+                  placeholder={t('account.field.yourPassword')}
                   type="password"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
@@ -648,7 +649,7 @@ export function AccountDialog({
                     type="checkbox"
                     onChange={(event) => setConfirmed(event.target.checked)}
                   />
-                  Entiendo que no se puede deshacer
+                  {t('account.deleteConfirm')}
                 </label>
               </>
             ) : null}
@@ -666,10 +667,10 @@ export function AccountDialog({
                 <button
                   className={accountPrimaryClass}
                   type="button"
-                  onClick={() => downloadCodes(codes, handle)}
+                  onClick={() => downloadCodes(codes, handle, t)}
                 >
                   <Download aria-hidden className="size-3.5" />
-                  Descargar
+                  {t('account.download')}
                 </button>
                 <button
                   className={accountQuietClass}
@@ -679,14 +680,14 @@ export function AccountDialog({
                   }
                 >
                   <Copy aria-hidden className="size-3.5" />
-                  Copiar
+                  {t('account.copy')}
                 </button>
                 <button
                   className={accountQuietClass}
                   type="button"
                   onClick={close}
                 >
-                  {SUBMIT_LABEL.codes}
+                  {t(SUBMIT_LABEL.codes)}
                 </button>
               </>
             ) : (
@@ -698,7 +699,7 @@ export function AccountDialog({
                   disabled={busy || !ready}
                   type="submit"
                 >
-                  {busy ? 'Un momento…' : SUBMIT_LABEL[view]}
+                  {busy ? t('account.busy') : t(SUBMIT_LABEL[view])}
                 </button>
                 <button
                   className={accountQuietClass}
@@ -706,7 +707,7 @@ export function AccountDialog({
                   type="button"
                   onClick={close}
                 >
-                  Volver
+                  {t('account.back')}
                 </button>
               </>
             )}
@@ -720,19 +721,21 @@ export function AccountDialog({
 
 /** Las reglas en vivo, mientras se escribe. La API las vuelve a exigir igual. */
 function PasswordRules({ value }: { value: string }) {
+  const t = useT()
+
   return (
     <ul className="space-y-1">
       {passwordRules(value).map((rule) => (
         <li
-          key={rule.label}
+          key={rule.key}
           className={`flex items-center gap-1.5 text-[0.6875rem] leading-relaxed ${rule.ok ? 'text-emerald-600' : 'text-onpanel-faint'}`}
         >
           <span aria-hidden>{rule.ok ? '✓' : '•'}</span>
-          {rule.label}
+          {t(rule.key, { n: MIN_PASSWORD })}
         </li>
       ))}
       <li className="text-[0.6875rem] leading-relaxed text-onpanel-faint">
-        Mínimo {MIN_PASSWORD} caracteres.
+        {t('account.minChars', { n: MIN_PASSWORD })}
       </li>
     </ul>
   )

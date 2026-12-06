@@ -11,6 +11,7 @@ import { fold } from '../../lib/catalog.ts'
 import { findMarks, findPerks, findProfileMatches } from '../../lib/perks.ts'
 import { formatWeeklyHours, weeklyHours } from '../../lib/schedule.ts'
 import type { Profile } from '../../lib/profile.ts'
+import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { AuraSpark } from '../ui/Aura.tsx'
 
 interface JobDescriptionProps {
@@ -68,7 +69,7 @@ function Spans({ text, marks }: { text: string; marks: Mark[] }) {
           return (
             <a
               key={key}
-              className="font-medium text-brand underline decoration-brand/40 underline-offset-2 hover:decoration-brand"
+              className="font-medium text-link underline decoration-brand/40 underline-offset-2 hover:decoration-brand"
               href={span.href}
               rel="noreferrer noopener"
               target="_blank"
@@ -92,6 +93,9 @@ function Spans({ text, marks }: { text: string; marks: Mark[] }) {
 
 /** One parsed block, with the highlights that fall inside it. */
 function BlockView({ block, profile }: { block: Block; profile: Profile }) {
+  const locale = useLocale()
+  const t = useT()
+
   if (block.kind === 'heading') {
     return (
       <h4 className="mt-6 border-l-[3px] border-brand pl-3 text-[0.9375rem] leading-snug font-semibold tracking-tight text-ink first:mt-0">
@@ -137,7 +141,7 @@ function BlockView({ block, profile }: { block: Block; profile: Profile }) {
               className="mt-2 size-1.5 shrink-0 rounded-full bg-brand"
             />
             <span className="text-[0.9375rem] leading-relaxed text-ink/80">
-              <Spans marks={findMarks(item, profile)} text={item} />
+              <Spans marks={findMarks(item, profile, locale)} text={item} />
             </span>
           </li>
         ))}
@@ -148,9 +152,9 @@ function BlockView({ block, profile }: { block: Block; profile: Profile }) {
   if (block.kind === 'contact') {
     return (
       <div className="mt-4 rounded-xl border border-brand/30 bg-brand/5 px-3.5 py-3">
-        <p className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted uppercase">
+        <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
           <Phone aria-hidden className="size-3.5" />
-          Contacto
+          {t('offer.contact')}
         </p>
         <dl className="mt-2 space-y-1.5">
           {keyed(block.rows, (row) => `${row.label}:${row.value}`).map(
@@ -159,7 +163,7 @@ function BlockView({ block, profile }: { block: Block; profile: Profile }) {
                 <dt className="text-xs font-medium text-muted">{row.label}</dt>
                 <dd className="text-sm break-words text-ink/85">
                   <Spans
-                    marks={findMarks(row.value, profile)}
+                    marks={findMarks(row.value, profile, locale)}
                     text={row.value}
                   />
                 </dd>
@@ -173,7 +177,7 @@ function BlockView({ block, profile }: { block: Block; profile: Profile }) {
 
   return (
     <p className="mt-2.5 text-[0.9375rem] leading-7 text-ink/80">
-      <Spans marks={findMarks(block.text, profile)} text={block.text} />
+      <Spans marks={findMarks(block.text, profile, locale)} text={block.text} />
     </p>
   )
 }
@@ -185,6 +189,7 @@ function BlockView({ block, profile }: { block: Block; profile: Profile }) {
  * paragraph.
  */
 export function JobDescription({ text, profile }: JobDescriptionProps) {
+  const t = useT()
   const blocks = useMemo(() => parseDescription(text), [text])
   const perks = useMemo(() => findPerks(text), [text])
   const matches = useMemo(
@@ -196,9 +201,9 @@ export function JobDescription({ text, profile }: JobDescriptionProps) {
     <div>
       {perks.length > 0 || matches.length > 0 ? (
         <div className="mb-4 rounded-xl border border-brand/30 bg-brand/5 px-3.5 py-3">
-          <p className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted uppercase">
+          <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
             <AuraSpark intro={false} />
-            Puntos a favor
+            {t('offer.perks')}
           </p>
 
           <div className="mt-2 flex flex-wrap gap-1.5">
@@ -206,7 +211,7 @@ export function JobDescription({ text, profile }: JobDescriptionProps) {
               <span
                 key={label}
                 className="inline-flex items-center gap-1 rounded-full bg-sky px-2.5 py-1 text-xs font-medium text-ink"
-                title="Lo pide y vos lo tenés en tu perfil"
+                title={t('offer.matchHint')}
               >
                 <Check aria-hidden className="size-3" />
                 {label}
@@ -217,7 +222,7 @@ export function JobDescription({ text, profile }: JobDescriptionProps) {
                 key={perk.id}
                 className="inline-flex items-center rounded-full bg-brand/15 px-2.5 py-1 text-xs font-medium text-ink/80"
               >
-                {perk.label}
+                {t(perk.key)}
               </span>
             ))}
           </div>

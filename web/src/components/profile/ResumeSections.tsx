@@ -1,5 +1,6 @@
 import { Download, Search } from 'lucide-react'
 import { type ReactNode, useId, useState } from 'react'
+import type { Privacy } from '../../lib/privacy.ts'
 import type { Profile } from '../../lib/profile.ts'
 import {
   DEPARTMENT_NAMES,
@@ -11,6 +12,7 @@ import type { JobType, Level, Preferences, WorkMode } from '../../lib/types.ts'
 import { toggleValue } from '../../lib/types.ts'
 import { DisabilityField } from './DisabilityField.tsx'
 import { LanguagesField } from './LanguagesField.tsx'
+import { LinkReader } from './LinkReader.tsx'
 import { LinksField } from './LinksField.tsx'
 import {
   PanelChip,
@@ -22,7 +24,7 @@ import {
 import { PhotoField } from './PhotoField.tsx'
 import { ReferencesField } from './ReferencesField.tsx'
 
-export type ResumePart = 'datos' | 'puesto' | 'extra' | 'export'
+export type ResumePart = 'datos' | 'redes' | 'puesto' | 'extra' | 'export'
 
 interface ResumeSectionsProps {
   /** Qué parte del CV se dibuja: cada una es una sub-sección de Configuración
@@ -31,7 +33,10 @@ interface ResumeSectionsProps {
   resume: Resume
   profile: Profile
   preferences: Preferences
+  /** Qué puede salir del navegador: decide si se pueden leer los links. */
+  privacy: Privacy
   onChange: (resume: Resume) => void
+  onChangeProfile: (profile: Profile) => void
   onChangePreferences: (preferences: Preferences) => void
   /** Lleva al tablero con el puesto y la jornada cargados como filtros. */
   onSearchBoard: () => void
@@ -79,7 +84,9 @@ export function ResumeSections({
   resume,
   profile,
   preferences,
+  privacy,
   onChange,
+  onChangeProfile,
   onChangePreferences,
   onSearchBoard,
 }: ResumeSectionsProps) {
@@ -144,11 +151,28 @@ export function ResumeSections({
             onChange={(languages) => set({ languages })}
           />
         </Block>
+      </>
+    )
 
+  /** Dos bloques y no uno: juntos no entran en una columna de la ventana y la
+   * tarjeta del lector terminaba dibujada sobre la columna de al lado. */
+  if (part === 'redes')
+    return (
+      <>
         <Block title="Web y redes">
           <LinksField
             value={resume.links}
             onChange={(links) => set({ links })}
+          />
+        </Block>
+
+        <Block title="Leer los links">
+          <LinkReader
+            privacy={privacy}
+            profile={profile}
+            resume={resume}
+            onChangeProfile={onChangeProfile}
+            onChangeResume={onChange}
           />
         </Block>
       </>

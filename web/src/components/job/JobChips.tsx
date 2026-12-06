@@ -1,5 +1,6 @@
 import {
   CalendarClock,
+  CalendarRange,
   Check,
   Clock3,
   GraduationCap,
@@ -14,14 +15,19 @@ import {
 import { AnimatePresence, m } from 'motion/react'
 import { useState } from 'react'
 import { useDismissable } from '../../hooks/useDismissable.ts'
+import { useLocale, useT } from '../../hooks/useLocale.ts'
+import { durationOf } from '../../lib/duration.ts'
 import {
-  JOB_TYPE_LABEL,
-  LEVEL_LABEL,
-  WORK_MODE_LABEL,
+  JOB_TYPE_KEY,
+  LEVEL_KEY,
+  WORK_MODE_KEY,
   closesIn,
+  closingSoon,
   formatSalary,
   relativeDate,
 } from '../../lib/format.ts'
+import { htmlLang } from '../../lib/i18n.ts'
+import { rubroLabel } from '../../lib/rubros.ts'
 import { formatWeeklyHours, jobWeeklyHours } from '../../lib/schedule.ts'
 import { type Profile, meetsEducation } from '../../lib/profile.ts'
 import { fadeUpTransition } from '../../lib/motion.ts'
@@ -89,6 +95,7 @@ function MenuItem({
  * or star it so every offer with it gets pulled forward.
  */
 function TagChip({ tag, actions, icon: Icon, tone = mutedChip }: TagChipProps) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const container = useDismissable<HTMLSpanElement>(open, () => setOpen(false))
   const preferred = isPreferredTag(tag, actions.preferences)
@@ -129,7 +136,7 @@ function TagChip({ tag, actions, icon: Icon, tone = mutedChip }: TagChipProps) {
                 setOpen(false)
               }}
             >
-              Ver ofertas así
+              {t('card.chip.filter')}
             </MenuItem>
             {canPrefer(tag) ? (
               <MenuItem
@@ -139,7 +146,7 @@ function TagChip({ tag, actions, icon: Icon, tone = mutedChip }: TagChipProps) {
                   setOpen(false)
                 }}
               >
-                {preferred ? 'Quitar de prioridades' : 'Priorizar este tag'}
+                {preferred ? t('card.chip.unprefer') : t('card.chip.prefer')}
               </MenuItem>
             ) : null}
           </m.div>
@@ -152,18 +159,34 @@ function TagChip({ tag, actions, icon: Icon, tone = mutedChip }: TagChipProps) {
 /** The one-line facts of an offer, shared by the card and the modal. The ones
  * that match a filter are clickable; the rest are plain text. */
 export function JobChips({ job, actions }: JobChipsProps) {
-  const salary = formatSalary(job.salary)
+  const locale = useLocale()
+  const salary = formatSalary(job.salary, locale)
   const mode = workMode(job)
-  const closing = closesIn(job.closes_at)
+  const closing = closesIn(job.closes_at, locale)
   const meets = meetsEducation(job, actions.profile)
   const hours = jobWeeklyHours(job)
+  const t = useT()
+  const end = durationOf(job)
+  const monthText = (months: number): string =>
+    months % 12 === 0
+      ? months === 12
+        ? t('duration.year')
+        : t('duration.years', { n: months / 12 })
+      : months === 1
+        ? t('duration.month')
+        : t('duration.months', { n: months })
+  const endDay = (date: Date): string =>
+    date.toLocaleDateString(htmlLang(locale), {
+      month: 'long',
+      year: 'numeric',
+    })
 
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className={mutedChip}>
         <Clock3 aria-hidden className="size-3.5" />
-        {relativeDate(job.date_posted).charAt(0).toUpperCase() +
-          relativeDate(job.date_posted).slice(1)}
+        {relativeDate(job.date_posted, locale).charAt(0).toUpperCase() +
+          relativeDate(job.date_posted, locale).slice(1)}
       </span>
 
       <TagChip
@@ -172,7 +195,7 @@ export function JobChips({ job, actions }: JobChipsProps) {
         tag={{
           dimension: 'category',
           value: job.category,
-          label: job.category_label,
+          label: rubroLabel(job.category, job.category_label, t),
         }}
       />
 
@@ -183,7 +206,7 @@ export function JobChips({ job, actions }: JobChipsProps) {
           tag={{
             dimension: 'noExperience',
             value: '',
-            label: 'Sin experiencia',
+            label: t('card.noExperience'),
           }}
           tone={`${chipClass} bg-sky/40 text-ink`}
         />
@@ -195,7 +218,7 @@ export function JobChips({ job, actions }: JobChipsProps) {
           tag={{
             dimension: 'jobType',
             value: job.job_type,
-            label: JOB_TYPE_LABEL[job.job_type],
+            label: t(JOB_TYPE_KEY[job.job_type]),
           }}
         />
       ) : null}
@@ -203,7 +226,7 @@ export function JobChips({ job, actions }: JobChipsProps) {
       <TagChip
         actions={actions}
         icon={Laptop}
-        tag={{ dimension: 'mode', value: mode, label: WORK_MODE_LABEL[mode] }}
+        tag={{ dimension: 'mode', value: mode, label: t(WORK_MODE_KEY[mode]) }}
         tone={job.remote ? `${chipClass} bg-brand/15 text-ink` : mutedChip}
       />
 
@@ -213,7 +236,7 @@ export function JobChips({ job, actions }: JobChipsProps) {
           tag={{
             dimension: 'level',
             value: job.level,
-            label: LEVEL_LABEL[job.level],
+            label: t(LEVEL_KEY[job.level]),
           }}
         />
       ) : null}
@@ -238,8 +261,8 @@ export function JobChips({ job, actions }: JobChipsProps) {
             meets === null
               ? undefined
               : meets
-                ? 'Cumplís con el nivel educativo pedido'
-                : 'Pide más nivel educativo del que cargaste en tu perfil'
+                ? t('card.education.meets')
+                : t('card.education.missing')
           }
         >
           <GraduationCap aria-hidden className="size-3.5" />
@@ -251,9 +274,7 @@ export function JobChips({ job, actions }: JobChipsProps) {
       {closing ? (
         <span
           className={
-            closing === 'cerrada' ||
-            closing === 'cierra hoy' ||
-            closing === 'cierra mañana'
+            closingSoon(job.closes_at)
               ? `${chipClass} bg-wash text-ink`
               : mutedChip
           }
@@ -261,6 +282,23 @@ export function JobChips({ job, actions }: JobChipsProps) {
           <Hourglass aria-hidden className="size-3.5" />
           {closing}
         </span>
+      ) : null}
+
+      {end ? (
+        <>
+          <span className={`${chipClass} bg-brand/15 text-ink`}>
+            <CalendarRange aria-hidden className="size-3.5" />
+            {t('duration.label', { duration: monthText(end.months) })}
+          </span>
+          <p className="w-full text-xs text-soft">
+            {end.latest && endDay(end.latest) !== endDay(end.earliest)
+              ? t('duration.range', {
+                  from: endDay(end.earliest),
+                  to: endDay(end.latest),
+                })
+              : t('duration.ends', { date: endDay(end.earliest) })}
+          </p>
+        </>
       ) : null}
 
       {hours !== null ? (

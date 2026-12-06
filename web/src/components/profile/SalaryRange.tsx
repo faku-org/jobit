@@ -1,4 +1,6 @@
 import { Wallet } from 'lucide-react'
+import { useT } from '../../hooks/useLocale.ts'
+import type { MessageKey } from '../../lib/i18n.ts'
 import type { SalaryPreference } from '../../lib/types.ts'
 
 interface SalaryRangeProps {
@@ -15,8 +17,12 @@ const STEP = 2_500
 
 const pesos = new Intl.NumberFormat('es-UY', { maximumFractionDigits: 0 })
 
-const formatEdge = (value: number, isCeiling: boolean): string =>
-  isCeiling && value >= CEILING ? 'sin tope' : `$ ${pesos.format(value)}`
+const formatEdge = (
+  value: number,
+  isCeiling: boolean,
+  t: (key: MessageKey) => string,
+): string =>
+  isCeiling && value >= CEILING ? t('salary.noCap') : `$ ${pesos.format(value)}`
 
 /**
  * Two range inputs sharing one track. A single dual-thumb control does not
@@ -28,10 +34,12 @@ export function SalaryRange({
   onChange,
   tone = 'panel',
 }: SalaryRangeProps) {
+  const t = useT()
   const min = value.min ?? FLOOR
   const max = value.max ?? CEILING
 
   const onMuted = tone === 'panel' ? 'text-onpanel-muted' : 'text-muted'
+  const labelTone = tone === 'panel' ? 'text-onpanel' : 'text-ink'
   const onStrong = tone === 'panel' ? 'text-onpanel' : 'text-ink'
   const trackBase = tone === 'panel' ? 'bg-onpanel/15' : 'bg-mist'
 
@@ -49,13 +57,12 @@ export function SalaryRange({
   return (
     <div>
       <div className="flex items-baseline justify-between gap-2">
-        <p
-          className={`text-[0.6875rem] font-semibold tracking-wide uppercase ${onMuted}`}
-        >
-          Sueldo pretendido
+        <p className={`text-sm font-semibold ${labelTone}`}>
+          {t('salary.title')}
         </p>
         <p className={`text-xs font-medium tabular-nums ${onStrong}`}>
-          {formatEdge(min, false)} a {formatEdge(max, true)}
+          {formatEdge(min, false, t)} {t('salary.to')}{' '}
+          {formatEdge(max, true, t)}
         </p>
       </div>
 
@@ -69,8 +76,8 @@ export function SalaryRange({
         />
 
         <input
-          aria-label="Sueldo mínimo"
-          aria-valuetext={formatEdge(min, false)}
+          aria-label={t('salary.min')}
+          aria-valuetext={formatEdge(min, false, t)}
           className="range-thumb"
           max={CEILING}
           min={FLOOR}
@@ -82,8 +89,8 @@ export function SalaryRange({
           }
         />
         <input
-          aria-label="Sueldo máximo"
-          aria-valuetext={formatEdge(max, true)}
+          aria-label={t('salary.max')}
+          aria-valuetext={formatEdge(max, true, t)}
           className="range-thumb"
           max={CEILING}
           min={FLOOR}
@@ -107,7 +114,7 @@ export function SalaryRange({
         />
         <span className={`text-[0.6875rem] leading-relaxed ${onMuted}`}>
           <Wallet aria-hidden className="mr-1 inline size-3 align-[-1px]" />
-          Incluir ofertas sin sueldo publicado (son la mayoría).
+          {t('salary.includeUnknown')}
         </span>
       </label>
     </div>

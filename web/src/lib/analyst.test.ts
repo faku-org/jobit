@@ -3,6 +3,7 @@ import {
   type HistoryDay,
   categoryMoves,
   fitLine,
+  nearestIndex,
   pointsOf,
   project,
 } from './analyst.ts'
@@ -108,5 +109,30 @@ describe('categoryMoves', () => {
 
   test('con un solo día no hay con qué comparar', () => {
     expect(categoryMoves([day('2026-11-01', 1, { ventas: 1 })])).toEqual([])
+  })
+})
+
+describe('nearestIndex', () => {
+  test('sin puntos no hay índice', () => {
+    expect(nearestIndex([], 3)).toBe(-1)
+  })
+
+  test('elige el más cercano, también con huecos en la serie', () => {
+    const xs = [0, 1, 5, 6, 20]
+    expect(nearestIndex(xs, 0)).toBe(0)
+    expect(nearestIndex(xs, 2)).toBe(1)
+    expect(nearestIndex(xs, 3.9)).toBe(2)
+    expect(nearestIndex(xs, 4.1)).toBe(2)
+    expect(nearestIndex(xs, 12)).toBe(3)
+    expect(nearestIndex(xs, 19)).toBe(4)
+  })
+
+  test('fuera de rango se queda en los extremos', () => {
+    expect(nearestIndex([2, 4, 6], -10)).toBe(0)
+    expect(nearestIndex([2, 4, 6], 100)).toBe(2)
+  })
+
+  test('en empate gana el anterior', () => {
+    expect(nearestIndex([0, 2], 1)).toBe(0)
   })
 })

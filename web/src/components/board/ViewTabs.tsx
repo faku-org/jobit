@@ -1,11 +1,8 @@
-import { Bookmark, ChartColumn, LayoutList, Wrench } from 'lucide-react'
 import { m } from 'motion/react'
+import { useT } from '../../hooks/useLocale.ts'
 import { islandTransition } from '../../lib/motion.ts'
 import type { View } from '../../lib/types.ts'
-
-/** Las pestañas son las cuatro listas de trabajo. Perfil, novedades, ayuda y el
- * test son páginas propias: no viven acá. */
-export type TabView = 'all' | 'services' | 'saved' | 'market'
+import { TAB_GRID_COLS, type TabView, TABS } from './boardTabs.ts'
 
 interface ViewTabsProps {
   view: View
@@ -17,13 +14,6 @@ interface ViewTabsProps {
   onPrefetch: (view: TabView) => void
 }
 
-const TABS: { value: TabView; label: string; icon: typeof LayoutList }[] = [
-  { value: 'all', label: 'Ofertas', icon: LayoutList },
-  { value: 'services', label: 'Servicios', icon: Wrench },
-  { value: 'saved', label: 'Guardadas', icon: Bookmark },
-  { value: 'market', label: 'Mercado', icon: ChartColumn },
-]
-
 /** Cambia el área principal entre el listado, los servicios, lo guardado (con
  * su seguimiento) y los números del país. */
 export function ViewTabs({
@@ -32,9 +22,12 @@ export function ViewTabs({
   onChange,
   onPrefetch,
 }: ViewTabsProps) {
+  const t = useT()
+
   return (
     <div
-      className="grid grid-cols-4 gap-1 rounded-2xl border border-sky/50 bg-surface p-1 shadow-[var(--shadow-hairline)] md:flex"
+      aria-label={t('tabs.label')}
+      className={`${TAB_GRID_COLS} grid gap-1 rounded-2xl border border-sky/50 bg-surface p-1 shadow-[var(--shadow-hairline)] md:flex`}
       role="tablist"
     >
       {TABS.map((tab) => {
@@ -70,7 +63,7 @@ export function ViewTabs({
                 aria-hidden
                 className="hidden size-3.5 shrink-0 md:block"
               />
-              {tab.label}
+              {t(tab.label)}
               {count > 0 ? (
                 <span className="tabular-nums">({count})</span>
               ) : null}

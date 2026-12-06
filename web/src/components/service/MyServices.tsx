@@ -5,9 +5,10 @@ import {
   deleteService,
   fetchMyServices,
 } from '../../lib/account.ts'
+import { useLocale, useT } from '../../hooks/useLocale.ts'
 import {
-  FEATURED_LABEL,
-  SERVICE_STATUS_LABEL,
+  FEATURED_KEY,
+  SERVICE_STATUS_KEY,
   type Service,
   formatServiceDay,
 } from '../../lib/services.ts'
@@ -23,6 +24,8 @@ interface MyServicesProps {
 /** Lo que publicó quien está en sesión, con el estado de cada uno dicho como
  * es: un borrador no se ve, uno en revisión todavía tampoco. */
 export function MyServices({ reload, onEdit, onNew }: MyServicesProps) {
+  const locale = useLocale()
+  const t = useT()
   const [data, setData] = useState<MyServicesData | null>(null)
   const [loading, setLoading] = useState(true)
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -64,7 +67,7 @@ export function MyServices({ reload, onEdit, onNew }: MyServicesProps) {
   }
 
   if (loading && data === null) {
-    return <p className="text-xs text-muted">Cargando lo tuyo…</p>
+    return <p className="text-xs text-muted">{t('svc.mine.loading')}</p>
   }
 
   const services = data?.services ?? []
@@ -74,7 +77,7 @@ export function MyServices({ reload, onEdit, onNew }: MyServicesProps) {
     <div className="rounded-2xl border border-sky/50 bg-surface p-5 shadow-[var(--shadow-hairline)]">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 className="text-[0.9375rem] font-semibold text-ink">
-          Lo que publicaste
+          {t('svc.mine.title')}
         </h2>
         <button
           className="rounded-xl border border-sky/70 bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-brand hover:bg-mist disabled:opacity-60"
@@ -82,19 +85,18 @@ export function MyServices({ reload, onEdit, onNew }: MyServicesProps) {
           type="button"
           onClick={onNew}
         >
-          Publicar otro
+          {t('svc.mine.new')}
         </button>
       </div>
 
       {full ? (
         <p className="mt-1 text-xs text-muted">
-          Llegaste al tope de {data?.max} servicios por cuenta. Borrá alguno
-          para publicar otro.
+          {t('svc.mine.full', { n: data?.max ?? 0 })}
         </p>
       ) : null}
 
       {services.length === 0 ? (
-        <p className="mt-3 text-sm text-soft">Todavía no publicaste nada.</p>
+        <p className="mt-3 text-sm text-soft">{t('svc.mine.empty')}</p>
       ) : (
         <ul className="mt-3 space-y-2">
           {services.map((service) => (
@@ -106,16 +108,20 @@ export function MyServices({ reload, onEdit, onNew }: MyServicesProps) {
                 {service.title}
               </span>
               <span className={mutedChip}>
-                {SERVICE_STATUS_LABEL[service.status]}
+                {service.status in SERVICE_STATUS_KEY
+                  ? t(SERVICE_STATUS_KEY[service.status] ?? 'svc.status.draft')
+                  : service.status}
               </span>
               {service.featured && service.boost_until ? (
-                <span className={`${chipClass} bg-mist text-brand`}>
-                  {FEATURED_LABEL} hasta el{' '}
-                  {formatServiceDay(service.boost_until)}
+                <span className={`${chipClass} bg-mist text-link`}>
+                  {t('svc.mine.featuredUntil', {
+                    label: t(FEATURED_KEY),
+                    date: formatServiceDay(service.boost_until, locale),
+                  })}
                 </span>
               ) : null}
               <button
-                aria-label={`Editar ${service.title}`}
+                aria-label={t('svc.mine.edit', { title: service.title })}
                 className="rounded-lg p-2 text-muted transition-colors hover:text-ink"
                 type="button"
                 onClick={() => onEdit(service)}
@@ -123,7 +129,7 @@ export function MyServices({ reload, onEdit, onNew }: MyServicesProps) {
                 <Pencil aria-hidden className="size-4" />
               </button>
               <button
-                aria-label={`Borrar ${service.title}`}
+                aria-label={t('svc.mine.delete', { title: service.title })}
                 className="rounded-lg p-2 text-muted transition-colors hover:text-ink disabled:opacity-60"
                 disabled={busyId === service.id}
                 type="button"

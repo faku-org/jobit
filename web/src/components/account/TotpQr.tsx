@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom'
 import { encode } from 'uqr'
+import { useT } from '../../hooks/useLocale.ts'
 
 interface TotpQrProps {
   /** El `otpauth://` que devuelve la API. Lleva el secreto adentro, así que se
@@ -25,6 +26,7 @@ const DARK = '#0d47a1'
  * un nodo por cada uno pesa más de lo que resuelve.
  */
 export function TotpQr({ value, expanded, onExpand, onCollapse }: TotpQrProps) {
+  const t = useT()
   const qr = encode(value, { ecc: 'M', border: 2 })
   const path = qr.data
     .map((row, y) =>
@@ -34,7 +36,7 @@ export function TotpQr({ value, expanded, onExpand, onCollapse }: TotpQrProps) {
 
   const code = (className: string) => (
     <svg
-      aria-label="Código QR para la app de autenticación"
+      aria-label={t('account.qr.aria')}
       className={className}
       role="img"
       shapeRendering="crispEdges"
@@ -48,7 +50,7 @@ export function TotpQr({ value, expanded, onExpand, onCollapse }: TotpQrProps) {
   return (
     <>
       <button
-        aria-label="Ampliar el código QR"
+        aria-label={t('account.qr.expand')}
         className="mx-auto block w-fit rounded-xl bg-white p-2.5 transition-transform hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         type="button"
         onClick={onExpand}
@@ -59,13 +61,13 @@ export function TotpQr({ value, expanded, onExpand, onCollapse }: TotpQrProps) {
       {expanded
         ? createPortal(
             <div
-              aria-label="Código QR ampliado"
+              aria-label={t('account.qr.collapse')}
               aria-modal
-              className="fixed inset-0 z-80 flex items-center justify-center bg-white/70 p-6 backdrop-blur-sm"
+              className="fixed inset-0 z-80 flex items-center justify-center bg-surface p-6"
               role="dialog"
               onClick={onCollapse}
             >
-              <div className="rounded-2xl bg-white p-4 shadow-[0_24px_70px_rgba(13,71,161,0.35)] ring-1 ring-ink/10">
+              <div className="rounded-2xl bg-white p-4 shadow-[0_24px_70px_rgba(13,71,161,0.35)] ring-1 ring-line">
                 {code('block size-[min(78vw,78svh)]')}
               </div>
             </div>,

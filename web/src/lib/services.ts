@@ -1,5 +1,6 @@
 import { categoryLabel } from '@jobit/worker/categories'
-import { WORK_MODE_LABEL } from './format.ts'
+import { WORK_MODE_KEY } from './format.ts'
+import { type Locale, type MessageKey, htmlLang, translate } from './i18n.ts'
 import type { WorkMode } from './types.ts'
 
 /**
@@ -64,9 +65,8 @@ export interface Service {
 
 /** El destacado nunca va camuflado: la palabra se ve en la tarjeta y en la
  * ficha, y la explicación está a un toque. */
-export const FEATURED_LABEL = 'Destacado'
-export const FEATURED_HINT =
-  'Este servicio aparece primero porque está destacado. Dentro de cada grupo, el orden es el de siempre.'
+export const FEATURED_KEY: MessageKey = 'svc.featured.label'
+export const FEATURED_HINT_KEY: MessageKey = 'svc.featured.hint'
 
 /** La tasa con la que la API pudo comparar precios entre monedas. */
 export interface Rate {
@@ -100,51 +100,51 @@ export interface ServicesMeta {
 export const SERVICE_SORTS = ['recent', 'rating', 'price'] as const
 export type ServiceSort = (typeof SERVICE_SORTS)[number]
 
-export const SERVICE_SORT_LABEL: Record<ServiceSort, string> = {
-  recent: 'Lo último',
-  rating: 'Mejor calificados',
-  price: 'Más baratos',
+export const SERVICE_SORT_KEY: Record<ServiceSort, MessageKey> = {
+  recent: 'svc.sort.recent',
+  rating: 'svc.sort.rating',
+  price: 'svc.sort.price',
 }
 
 /** Lo que ve quien publica sobre lo suyo. "pending" no es "publicado": la
  * moderación es previa y el panel lo dice con esas palabras. */
-export const SERVICE_STATUS_LABEL: Record<string, string> = {
-  draft: 'Borrador',
-  pending: 'En revisión',
-  published: 'Publicado',
-  suspended: 'Suspendido',
+export const SERVICE_STATUS_KEY: Record<string, MessageKey> = {
+  draft: 'svc.status.draft',
+  pending: 'svc.status.pending',
+  published: 'svc.status.published',
+  suspended: 'svc.status.suspended',
 }
 
-export const WORK_STYLE_LABEL: Record<string, string> = {
-  individual: 'Por cuenta propia',
-  equipo: 'Con equipo',
-  empresa: 'Empresa',
+export const WORK_STYLE_KEY: Record<string, MessageKey> = {
+  individual: 'svc.style.individual',
+  equipo: 'svc.style.equipo',
+  empresa: 'svc.style.empresa',
 }
 
-export const RESPONSE_TIME_LABEL: Record<string, string> = {
-  'mismo-dia': 'Contesta el mismo día',
-  '48-horas': 'Contesta en 48 horas',
-  semana: 'Contesta en la semana',
+export const RESPONSE_TIME_KEY: Record<string, MessageKey> = {
+  'mismo-dia': 'svc.response.mismo-dia',
+  '48-horas': 'svc.response.48-horas',
+  semana: 'svc.response.semana',
 }
 
-export const PRICE_UNIT_LABEL: Record<string, string> = {
-  hora: 'por hora',
-  jornada: 'por jornada',
-  semana: 'por semana',
-  mes: 'por mes',
-  proyecto: 'por proyecto',
-  unidad: 'por unidad',
+export const PRICE_UNIT_KEY: Record<string, MessageKey> = {
+  hora: 'svc.unit.hora',
+  jornada: 'svc.unit.jornada',
+  semana: 'svc.unit.semana',
+  mes: 'svc.unit.mes',
+  proyecto: 'svc.unit.proyecto',
+  unidad: 'svc.unit.unidad',
 }
 
 /** Domingo primero, como `Date.getDay()`, que es como viaja el weekday. */
-export const WEEKDAY_LABEL = [
-  'Domingo',
-  'Lunes',
-  'Martes',
-  'Miércoles',
-  'Jueves',
-  'Viernes',
-  'Sábado',
+export const WEEKDAY_KEY: MessageKey[] = [
+  'svc.weekday.0',
+  'svc.weekday.1',
+  'svc.weekday.2',
+  'svc.weekday.3',
+  'svc.weekday.4',
+  'svc.weekday.5',
+  'svc.weekday.6',
 ]
 
 export const REPORT_REASONS = [
@@ -155,11 +155,11 @@ export const REPORT_REASONS = [
 ] as const
 export type ReportReason = (typeof REPORT_REASONS)[number]
 
-export const REPORT_REASON_LABEL: Record<ReportReason, string> = {
-  spam: 'Es spam o publicidad',
-  enganoso: 'Engaña sobre lo que ofrece',
-  inapropiado: 'Tiene contenido inapropiado',
-  'no-es-un-servicio': 'No es un servicio',
+export const REPORT_REASON_KEY: Record<ReportReason, MessageKey> = {
+  spam: 'svc.report.spam',
+  enganoso: 'svc.report.enganoso',
+  inapropiado: 'svc.report.inapropiado',
+  'no-es-un-servicio': 'svc.report.no-es-un-servicio',
 }
 
 export interface ServiceFilters {
@@ -270,13 +270,29 @@ export async function reportService(
   if (!response.ok) throw new Error(`La API respondió ${response.status}`)
 }
 
-const money = new Intl.NumberFormat('es-UY', { maximumFractionDigits: 0 })
+/** Un formateador por idioma: armarlos cuesta más que usarlos. */
+const money = new Map<Locale, Intl.NumberFormat>()
+
+const moneyFor = (locale: Locale): Intl.NumberFormat =>
+  money.get(locale) ??
+  (() => {
+    const format = new Intl.NumberFormat(htmlLang(locale), {
+      maximumFractionDigits: 0,
+    })
+    money.set(locale, format)
+    return format
+  })()
 
 /** "$ 1.200 por hora", "US$ 30". */
-export function formatPrice(price: ServicePrice): string {
+export function formatPrice(
+  price: ServicePrice,
+  locale: Locale = 'es',
+): string {
   const symbol = price.currency === 'USD' ? 'US$' : '$'
-  const unit = PRICE_UNIT_LABEL[price.unit]
-  return `${symbol} ${money.format(price.amount)}${unit ? ` ${unit}` : ''}`
+  const unit = PRICE_UNIT_KEY[price.unit]
+  return `${symbol} ${moneyFor(locale).format(price.amount)}${
+    unit ? ` ${translate(locale, unit)}` : ''
+  }`
 }
 
 /** El precio que la tarjeta muestra: el primero de los base, que es el que la
@@ -290,12 +306,19 @@ export const extraPrices = (service: Service): ServicePrice[] =>
 export const serviceCategoryLabel = (service: Service): string =>
   categoryLabel(service.category)
 
-export const serviceModeLabel = (service: Service): string =>
-  WORK_MODE_LABEL[(service.remote || 'onsite') as WorkMode]
+export const serviceModeLabel = (
+  service: Service,
+  locale: Locale = 'es',
+): string =>
+  translate(locale, WORK_MODE_KEY[(service.remote || 'onsite') as WorkMode])
 
-export function serviceLocation(service: Service): string {
+export function serviceLocation(
+  service: Service,
+  locale: Locale = 'es',
+): string {
   const { city, department, remote } = service
-  if (remote === 'remote' && !department) return 'A distancia'
+  if (remote === 'remote' && !department)
+    return translate(locale, 'svc.location.remote')
   if (city && department && city !== department) return `${city}, ${department}`
   return city || department || 'Uruguay'
 }
@@ -307,34 +330,52 @@ export interface DayHours {
   ranges: string[]
 }
 
-export function hoursByDay(hours: ServiceHour[]): DayHours[] {
+export function hoursByDay(
+  hours: ServiceHour[],
+  locale: Locale = 'es',
+): DayHours[] {
   const days = new Map<number, DayHours>()
 
   for (const hour of hours) {
-    const label = WEEKDAY_LABEL[hour.weekday] ?? ''
+    const key = WEEKDAY_KEY[hour.weekday]
+    const label = key ? translate(locale, key) : ''
     const day = days.get(hour.weekday) ?? {
       weekday: hour.weekday,
       label,
       ranges: [],
     }
-    day.ranges.push(`${hour.from} a ${hour.to}`)
+    day.ranges.push(
+      translate(locale, 'svc.hours.range', { from: hour.from, to: hour.to }),
+    )
     days.set(hour.weekday, day)
   }
 
   return [...days.values()].sort((a, b) => a.weekday - b.weekday)
 }
 
-const dayFormat = new Intl.DateTimeFormat('es-UY', {
-  day: 'numeric',
-  month: 'long',
-})
+const dayFormats = new Map<Locale, Intl.DateTimeFormat>()
+
+const dayFormat = (locale: Locale): Intl.DateTimeFormat => {
+  const cached = dayFormats.get(locale)
+  if (cached) return cached
+  const format = new Intl.DateTimeFormat(htmlLang(locale), {
+    day: 'numeric',
+    month: 'long',
+  })
+  dayFormats.set(locale, format)
+  return format
+}
 
 /** Las fechas de un servicio son días (YYYY-MM-DD) y no instantes. Se leen
  * como hora local: parseadas como UTC, en Uruguay se mostrarían un día antes. */
-export function formatServiceDay(value: string): string {
+export function formatServiceDay(value: string, locale: Locale = 'es'): string {
   const date = new Date(`${value}T00:00:00`)
-  return Number.isNaN(date.getTime()) ? '' : dayFormat.format(date)
+  return Number.isNaN(date.getTime()) ? '' : dayFormat(locale).format(date)
 }
 
-export const pluralServices = (total: number): string =>
-  total === 1 ? '1 servicio' : `${money.format(total)} servicios`
+export const pluralServices = (total: number, locale: Locale = 'es'): string =>
+  total === 1
+    ? translate(locale, 'svc.count.one')
+    : translate(locale, 'svc.count.other', {
+        n: moneyFor(locale).format(total),
+      })

@@ -1,23 +1,26 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
+import { useT } from '../hooks/useLocale.ts'
+import type { MessageKey } from '../lib/i18n.ts'
+import { rubroLabel } from '../lib/rubros.ts'
 import { CATEGORIES, type Company, type OfferInput } from './api.ts'
 
-const LEVELS = [
-  { value: 'entry', label: 'Junior' },
-  { value: 'mid', label: 'Semi senior' },
-  { value: 'senior', label: 'Senior' },
+const LEVELS: { value: string; label: MessageKey }[] = [
+  { value: 'entry', label: 'panel.level.entry' },
+  { value: 'mid', label: 'panel.level.mid' },
+  { value: 'senior', label: 'panel.level.senior' },
 ]
 
-const REMOTES = [
-  { value: '', label: 'Presencial' },
-  { value: 'hybrid', label: 'Híbrido' },
-  { value: 'remote', label: 'Remoto' },
+const REMOTES: { value: string; label: MessageKey }[] = [
+  { value: '', label: 'panel.remote.onSite' },
+  { value: 'hybrid', label: 'panel.remote.hybrid' },
+  { value: 'remote', label: 'panel.remote.remote' },
 ]
 
-const JOB_TYPES = [
-  { value: 'full_time', label: 'Jornada completa' },
-  { value: 'part_time', label: 'Medio horario' },
-  { value: 'internship', label: 'Pasantía' },
+const JOB_TYPES: { value: string; label: MessageKey }[] = [
+  { value: 'full_time', label: 'panel.jobType.fullTime' },
+  { value: 'part_time', label: 'panel.jobType.partTime' },
+  { value: 'internship', label: 'panel.jobType.internship' },
 ]
 
 const EMPTY = {
@@ -49,6 +52,7 @@ interface Props {
 }
 
 export function OfferForm({ companies, onCreate }: Props) {
+  const t = useT()
   const [form, setForm] = useState(EMPTY)
   const [open, setOpen] = useState(false)
   const [sending, setSending] = useState(false)
@@ -101,7 +105,7 @@ export function OfferForm({ companies, onCreate }: Props) {
         setOpen(false)
       })
       .catch((cause: unknown) =>
-        setError(cause instanceof Error ? cause.message : 'no se pudo'),
+        setError(cause instanceof Error ? cause.message : t('panel.failed')),
       )
       .finally(() => setSending(false))
   }
@@ -112,13 +116,13 @@ export function OfferForm({ companies, onCreate }: Props) {
         className="inline-flex items-center gap-1.5 rounded-xl border border-sky/70 bg-surface px-3 py-2 text-sm font-medium text-ink hover:border-brand hover:bg-mist disabled:opacity-50"
         disabled={companies.length === 0}
         title={
-          companies.length === 0 ? 'Primero aprobá una empresa' : undefined
+          companies.length === 0 ? t('admin.offers.approveFirst') : undefined
         }
         type="button"
         onClick={() => setOpen(true)}
       >
         <Plus aria-hidden className="size-4" />
-        Publicar oferta
+        {t('admin.offers.publish')}
       </button>
     )
   }
@@ -133,7 +137,7 @@ export function OfferForm({ companies, onCreate }: Props) {
     >
       <div className="grid gap-2.5 sm:grid-cols-2">
         <select className={field} required {...choice('company_id')}>
-          <option value="">Empresa…</option>
+          <option value="">{t('admin.offers.company')}</option>
           {companies.map((company) => (
             <option key={company.id} value={company.id}>
               {company.name}
@@ -143,7 +147,7 @@ export function OfferForm({ companies, onCreate }: Props) {
         <input
           autoFocus
           className={field}
-          placeholder="Puesto"
+          placeholder={t('panel.form.title')}
           required
           {...text('title')}
         />
@@ -151,41 +155,41 @@ export function OfferForm({ companies, onCreate }: Props) {
         <select className={field} {...choice('category')}>
           {CATEGORIES.map((category) => (
             <option key={category.slug} value={category.slug}>
-              {category.label}
+              {rubroLabel(category.slug, category.label, t)}
             </option>
           ))}
         </select>
         <select className={field} {...choice('job_type')}>
           {JOB_TYPES.map((option) => (
             <option key={option.value} value={option.value}>
-              {option.label}
+              {t(option.label)}
             </option>
           ))}
         </select>
 
         <input
           className={field}
-          placeholder="Departamento"
+          placeholder={t('panel.form.department')}
           {...text('department')}
         />
         <input
           className={field}
-          placeholder="Ciudad o barrio"
+          placeholder={t('panel.form.city')}
           {...text('city')}
         />
 
         <select className={field} {...choice('level')}>
-          <option value="">Sin nivel definido</option>
+          <option value="">{t('panel.level.none')}</option>
           {LEVELS.map((option) => (
             <option key={option.value} value={option.value}>
-              {option.label}
+              {t(option.label)}
             </option>
           ))}
         </select>
         <select className={field} {...choice('remote')}>
           {REMOTES.map((option) => (
             <option key={option.value} value={option.value}>
-              {option.label}
+              {t(option.label)}
             </option>
           ))}
         </select>
@@ -193,13 +197,13 @@ export function OfferForm({ companies, onCreate }: Props) {
         <input
           className={field}
           inputMode="numeric"
-          placeholder="Sueldo desde"
+          placeholder={t('panel.form.salaryMin')}
           {...text('salary_min')}
         />
         <input
           className={field}
           inputMode="numeric"
-          placeholder="Sueldo hasta"
+          placeholder={t('panel.form.salaryMax')}
           {...text('salary_max')}
         />
 
@@ -210,21 +214,21 @@ export function OfferForm({ companies, onCreate }: Props) {
             type="checkbox"
             onChange={(event) => set('no_experience', event.target.checked)}
           />
-          No pide experiencia
+          {t('panel.form.noExperience')}
         </label>
         <label className="flex items-center gap-2 text-xs text-muted">
-          Cierra
+          {t('panel.form.closes')}
           <input className={field} type="date" {...text('closes_at')} />
         </label>
 
         <input
           className={`${field} sm:col-span-2`}
-          placeholder="https://… enlace para postularse"
+          placeholder={t('panel.form.applyUrl')}
           {...text('apply_url')}
         />
         <textarea
           className={`${field} sm:col-span-2 resize-y`}
-          placeholder="Descripción del puesto"
+          placeholder={t('panel.form.description')}
           rows={4}
           {...text('description')}
         />
@@ -238,7 +242,7 @@ export function OfferForm({ companies, onCreate }: Props) {
           disabled={sending || !ready}
           type="submit"
         >
-          Crear
+          {t('admin.offers.create')}
         </button>
         <button
           className="rounded-lg px-3 py-1.5 text-xs font-medium text-muted hover:bg-mist"
@@ -248,10 +252,10 @@ export function OfferForm({ companies, onCreate }: Props) {
             setError('')
           }}
         >
-          Cancelar
+          {t('panel.cancel')}
         </button>
         <span className="ml-auto text-[0.6875rem] text-faint">
-          Nace en borrador
+          {t('admin.offers.draftHint')}
         </span>
       </div>
     </form>

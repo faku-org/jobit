@@ -2,7 +2,10 @@ import { Check, Pencil, Plus, ShieldCheck, Upload, X } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { type ChangeEvent, useEffect, useRef, useState } from 'react'
 import type { OrbState } from 'thinking-orbs'
+import { useT } from '../../hooks/useLocale.ts'
 import { holdBusy } from '../../hooks/useSettlingBusy.ts'
+import type { MessageKey } from '../../lib/i18n.ts'
+import { EDUCATION_KEY } from '../../lib/education.ts'
 import { COURSES, DEGREES } from '../../lib/catalog.ts'
 import {
   type CvReading,
@@ -12,13 +15,9 @@ import {
   readCv,
 } from '../../lib/cv.ts'
 import { fadeUpTransition, stagger } from '../../lib/motion.ts'
+import { EDUCATION_LEVELS, type Profile } from '../../lib/profile.ts'
 import {
-  EDUCATION_LABEL,
-  EDUCATION_LEVELS,
-  type Profile,
-} from '../../lib/profile.ts'
-import {
-  LANGUAGE_LEVEL_LABEL,
+  LANGUAGE_LEVEL_KEY,
   type ResumeFound,
   type ResumeLanguage,
   type ResumeLink,
@@ -30,6 +29,7 @@ import { ExperienceField } from './ExperienceField.tsx'
 import { LanguagesField } from './LanguagesField.tsx'
 import { LinksField } from './LinksField.tsx'
 import { PanelChip } from './PanelControls.tsx'
+import { rubroLabel } from '../../lib/rubros.ts'
 
 /** Las auras de acá viven sobre el panel y no sobre una tarjeta. */
 const ON_PANEL = '[--aura-base:var(--color-panel)] [--aura-tone:40%]'
@@ -76,11 +76,11 @@ type Stage = 'idle' | 'uploading' | 'analyzing' | 'answered' | 'review'
 
 const BEAT: Record<
   Exclude<Stage, 'idle' | 'review'>,
-  { label: string; orb: OrbState; ms: number }
+  { label: MessageKey; orb: OrbState; ms: number }
 > = {
-  uploading: { label: 'Subiendo archivo…', orb: 'working', ms: 900 },
-  analyzing: { label: 'Analizando CV…', orb: 'working', ms: 1800 },
-  answered: { label: 'CV analizado', orb: 'working', ms: 1100 },
+  uploading: { label: 'cv.beat.uploading', orb: 'working', ms: 900 },
+  analyzing: { label: 'cv.beat.analyzing', orb: 'working', ms: 1800 },
+  answered: { label: 'cv.beat.answered', orb: 'working', ms: 1100 },
 }
 
 const labelOf = (id: string): string =>
@@ -100,7 +100,7 @@ function Pick({
       aria-pressed={checked}
       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
         checked
-          ? 'bg-brand/85 text-ink'
+          ? 'bg-sky text-ink'
           : 'bg-onpanel-wash text-onpanel-muted hover:bg-onpanel-wash'
       }`}
       type="button"
@@ -128,14 +128,15 @@ function Group({
     editor: React.ReactNode
   }
 }) {
+  const t = useT()
   return (
     <div>
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
+        <p className="text-sm font-semibold text-onpanel">
           {title}
           {fix?.edited && !fix.open ? (
             <span className="ml-1.5 font-medium tracking-normal normal-case">
-              · corregido
+              {t('cv.corrected')}
             </span>
           ) : null}
         </p>
@@ -144,8 +145,8 @@ function Group({
             aria-expanded={fix.open}
             aria-label={
               fix.open
-                ? `Listo con ${title.toLowerCase()}`
-                : `Algo está mal en ${title.toLowerCase()}`
+                ? t('cv.fixAria.open', { title: title.toLowerCase() })
+                : t('cv.fixAria.closed', { title: title.toLowerCase() })
             }
             className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-md px-1.5 text-[0.6875rem] font-medium text-onpanel/75 transition-colors hover:bg-onpanel/15 hover:text-onpanel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             type="button"
@@ -156,7 +157,7 @@ function Group({
             ) : (
               <Pencil aria-hidden className="size-3" />
             )}
-            {fix.open ? 'Listo' : 'Algo está mal'}
+            {fix.open ? t('cv.fixDone') : t('cv.fixOpen')}
           </button>
         ) : null}
       </div>
@@ -164,7 +165,7 @@ function Group({
         <div className="mt-2 space-y-2">
           {fix.editor}
           <p className="text-[0.6875rem] leading-relaxed text-onpanel-faint">
-            Lo que dejes acá es lo que se suma a tu perfil.
+            {t('cv.fixNote')}
           </p>
         </div>
       ) : (
@@ -176,9 +177,10 @@ function Group({
 
 function ProgressBeat({ stage }: { stage: Exclude<Stage, 'idle' | 'review'> }) {
   const beat = BEAT[stage]
+  const t = useT()
 
   return (
-    <Aura busy className={`rounded-xl ${ON_PANEL}`} intro={false}>
+    <Aura busy className={ON_PANEL} intro={false} radius="xl">
       <div className="flex items-center gap-2 px-3 py-2.5">
         <AuraSpark intro={false} state={beat.orb} tone="panel" />
         <AnimatePresence mode="wait">
@@ -190,7 +192,7 @@ function ProgressBeat({ stage }: { stage: Exclude<Stage, 'idle' | 'review'> }) {
             initial={{ opacity: 0, y: 6 }}
             transition={fadeUpTransition}
           >
-            {beat.label}
+            {t(beat.label)}
           </m.p>
         </AnimatePresence>
       </div>
@@ -211,8 +213,10 @@ export function CvImport({
   onEmpty,
   withResume = true,
   columns = false,
-  title = 'Importar tu CV',
+  title,
 }: CvImportProps) {
+  const t = useT()
+  const heading = title ?? t('cv.title')
   const [stage, setStage] = useState<Stage>('idle')
   const [reading, setReading] = useState<CvReading>(EMPTY_READING)
   const [dropped, setDropped] = useState<Set<string>>(new Set())
@@ -309,9 +313,7 @@ export function CvImport({
     setStage('review')
     if (isEmptyReading(found)) {
       setError(
-        found.characters < 40
-          ? 'Casi no se pudo leer texto. Si el PDF es una foto escaneada, exportalo de nuevo como PDF de texto.'
-          : 'Se leyó el archivo pero no reconocí títulos ni cursos de la lista. Podés cargarlos a mano.',
+        found.characters < 40 ? t('cv.error.scanned') : t('cv.error.nothing'),
       )
     } else {
       setError(null)
@@ -346,9 +348,7 @@ export function CvImport({
       console.error('CV import failed', cause)
       if (ticket !== readTicket.current) return
       setStage('idle')
-      setError(
-        'No se pudo abrir el archivo. Probá con un PDF de texto o un .txt.',
-      )
+      setError(t('cv.error.open'))
     }
   }
 
@@ -358,9 +358,7 @@ export function CvImport({
     if (!file) return
 
     if (file.size > MAX_FILE_BYTES) {
-      setError(
-        'El archivo pesa más de 8 MB. Probá con el CV solo, sin adjuntos.',
-      )
+      setError(t('cv.error.size'))
       return
     }
 
@@ -440,7 +438,7 @@ export function CvImport({
     groups.push({
       key: 'places',
       node: (
-        <Group title="Ubicación">
+        <Group title={t('cv.group.place')}>
           {reading.places.map((place) => (
             <Pick
               key={place.department}
@@ -470,16 +468,16 @@ export function CvImport({
                     setReading((current) => ({ ...current, education: level }))
                   }}
                 >
-                  {EDUCATION_LABEL[level]}
+                  {t(EDUCATION_KEY[level])}
                 </PanelChip>
               ))}
             </div>,
           )}
-          title="Nivel educativo"
+          title={t('cv.group.education')}
         >
           <Pick
             checked={kept('education')}
-            label={EDUCATION_LABEL[reading.education]}
+            label={t(EDUCATION_KEY[reading.education])}
             onToggle={() => toggle('education')}
           />
         </Group>
@@ -496,13 +494,13 @@ export function CvImport({
             <Combobox
               entries={DEGREES}
               hideLabel
-              label="Títulos"
-              placeholder="Buscá tu título: bachillerato, UTU, licenciatura…"
+              label={t('cv.group.degrees')}
+              placeholder={t('cv.degreesPlaceholder')}
               selected={reading.degrees}
               onChange={fixDegrees}
             />,
           )}
-          title="Títulos"
+          title={t('cv.group.degrees')}
         >
           {reading.degrees.map((id) => (
             <Pick
@@ -526,13 +524,13 @@ export function CvImport({
             <Combobox
               entries={COURSES}
               hideLabel
-              label="Cursos y certificaciones"
-              placeholder="Buscá: inglés, Excel, libreta, primeros auxilios…"
+              label={t('cv.group.courses')}
+              placeholder={t('cv.coursesPlaceholder')}
               selected={reading.courses}
               onChange={fixCourses}
             />,
           )}
-          title="Cursos y certificaciones"
+          title={t('cv.group.courses')}
         >
           {reading.courses.map((id) => (
             <Pick
@@ -562,14 +560,16 @@ export function CvImport({
               }}
             />,
           )}
-          title="Años de experiencia"
+          title={t('cv.group.experience')}
         >
           <Pick
             checked={kept('experience')}
             label={
               reading.experienceYears === 0
-                ? 'Sin experiencia'
-                : `${reading.experienceYears} ${reading.experienceYears === 1 ? 'año' : 'años'}`
+                ? t('cv.noExperience')
+                : reading.experienceYears === 1
+                  ? t('experience.one')
+                  : t('experience.years', { n: reading.experienceYears ?? 0 })
             }
             onToggle={() => toggle('experience')}
           />
@@ -589,13 +589,13 @@ export function CvImport({
               onChange={fixLanguages}
             />,
           )}
-          title="Idiomas"
+          title={t('cv.group.languages')}
         >
           {reading.languages.map((language) => (
             <Pick
               key={language.name}
               checked={kept(`lang:${language.name}`)}
-              label={`${language.name}, ${LANGUAGE_LEVEL_LABEL[language.level].toLowerCase()}`}
+              label={`${language.name}, ${t(LANGUAGE_LEVEL_KEY[language.level]).toLowerCase()}`}
               onToggle={() => toggle(`lang:${language.name}`)}
             />
           ))}
@@ -612,7 +612,7 @@ export function CvImport({
             'links',
             <LinksField value={reading.links} onChange={fixLinks} />,
           )}
-          title="Web y redes"
+          title={t('cv.group.links')}
         >
           {reading.links.map((link) => (
             <Pick
@@ -630,14 +630,17 @@ export function CvImport({
     groups.push({
       key: 'categories',
       node: (
-        <Group title="Rubros que sugiere">
+        <Group title={t('cv.group.categories')}>
           {reading.categories.map((slug) => (
             <Pick
               key={slug}
               checked={kept(`category:${slug}`)}
-              label={
-                categories.find((facet) => facet.value === slug)?.label ?? slug
-              }
+              label={(() => {
+                const facet = categories.find((entry) => entry.value === slug)
+                return facet === undefined
+                  ? slug
+                  : rubroLabel(facet.value, facet.label, t)
+              })()}
               onToggle={() => toggle(`category:${slug}`)}
             />
           ))}
@@ -651,15 +654,12 @@ export function CvImport({
       <>
         <div className="space-y-3">
           <div>
-            <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
-              {title}
-            </p>
+            <p className="text-sm font-semibold text-onpanel">{heading}</p>
             <p className="mt-1 text-[0.6875rem] leading-relaxed text-onpanel-muted">
-              Leo el archivo <strong>en este navegador</strong> y busco tus
-              títulos, cursos, años de experiencia
-              {withResume ? ', idiomas y links' : ''}. No se sube a ningún lado.
-              También sirve tu perfil de LinkedIn: entrá a tu perfil, “Más” →
-              “Guardar como PDF”, y subí ese archivo.
+              {t('cv.explainBefore')} <strong>{t('cv.explainHere')}</strong>
+              {t('cv.explainAfter', {
+                extra: withResume ? t('cv.extraLinks') : '',
+              })}
             </p>
           </div>
 
@@ -678,7 +678,7 @@ export function CvImport({
               onClick={() => input.current?.click()}
             >
               <Upload aria-hidden className="size-4" />
-              Elegir archivo (PDF o texto)
+              {t('cv.pick')}
             </button>
           ) : null}
 
@@ -701,12 +701,10 @@ export function CvImport({
               <div className="flex items-center gap-2">
                 <AuraSpark intro={false} state="breathing" tone="panel" />
                 <p className="min-w-0 flex-1 text-xs font-semibold text-onpanel">
-                  {found === 0
-                    ? 'No encontré nada de la lista'
-                    : `Encontré ${found} cosas`}
+                  {found === 0 ? t('cv.none') : t('cv.found', { n: found })}
                 </p>
                 <button
-                  aria-label="Descartar la lectura"
+                  aria-label={t('cv.discard')}
                   className="shrink-0 rounded-md p-1 text-onpanel-muted transition-colors hover:bg-onpanel/15 hover:text-onpanel"
                   type="button"
                   onClick={() => {
@@ -719,8 +717,7 @@ export function CvImport({
               </div>
               {found > 0 ? (
                 <p className="text-[0.6875rem] leading-relaxed text-onpanel/80">
-                  Tocá para sacar lo que no corresponda, o “Algo está mal” para
-                  corregirlo acá. Se suma a tu perfil, no lo reemplaza.
+                  {t('cv.tapHint')}
                 </p>
               ) : null}
             </div>
@@ -731,17 +728,17 @@ export function CvImport({
 
             <div className="space-y-2">
               <button
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-onpanel/20 px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap text-ink shadow-[0_0_20px_color-mix(in_srgb,var(--color-brand)_45%,transparent)] transition-[box-shadow,background-color] hover:bg-green-300/30 focus-visible:ring-4 focus-visible:ring-brand/30 focus-visible:outline-none disabled:opacity-40 disabled:shadow-none"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-onpanel/20 px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap text-ink shadow-[var(--shadow-hairline)] transition-[box-shadow,background-color] hover:bg-green-300/30 focus-visible:ring-4 focus-visible:ring-brand/30 focus-visible:outline-none disabled:opacity-40 disabled:shadow-none"
                 disabled={found === 0}
                 type="button"
                 onClick={apply}
               >
                 <Plus aria-hidden className="size-3.5" />
-                Sumar a mi perfil
+                {t('cv.addToProfile')}
               </button>
               <span className="inline-flex items-center justify-center gap-1 text-[0.625rem] text-onpanel-faint">
                 <ShieldCheck aria-hidden className="size-3" />
-                El archivo no salió de tu navegador
+                {t('cv.notLeft')}
               </span>
             </div>
           </>
@@ -753,14 +750,12 @@ export function CvImport({
   return (
     <div className="space-y-3">
       <div>
-        <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
-          {title}
-        </p>
+        <p className="text-sm font-semibold text-onpanel">{heading}</p>
         <p className="mt-1 text-[0.6875rem] leading-relaxed text-onpanel-muted">
-          Leo el archivo <strong>en este navegador</strong> y busco tus títulos,
-          cursos, años de experiencia{withResume ? ', idiomas y links' : ''}. No
-          se sube a ningún lado. También sirve tu perfil de LinkedIn: entrá a tu
-          perfil, “Más” → “Guardar como PDF”, y subí ese archivo.
+          {t('cv.explainBefore')} <strong>{t('cv.explainHere')}</strong>
+          {t('cv.explainAfter', {
+            extra: withResume ? t('cv.extraLinks') : '',
+          })}
         </p>
       </div>
 
@@ -779,7 +774,7 @@ export function CvImport({
           onClick={() => input.current?.click()}
         >
           <Upload aria-hidden className="size-4" />
-          Elegir archivo (PDF o texto)
+          {t('cv.pick')}
         </button>
       ) : null}
 
@@ -804,17 +799,15 @@ export function CvImport({
             initial={{ opacity: 0, y: 16 }}
             transition={fadeUpTransition}
           >
-            <Aura className={`rounded-xl ${ON_PANEL}`} intro={false}>
+            <Aura className={ON_PANEL} intro={false} radius="xl">
               <div className="space-y-4 rounded-xl px-3 py-3">
                 <div className="flex items-center gap-2">
                   <AuraSpark intro={false} state="breathing" tone="panel" />
                   <p className="min-w-0 flex-1 text-xs font-semibold text-onpanel">
-                    {found === 0
-                      ? 'No encontré nada de la lista'
-                      : `Encontré ${found} cosas`}
+                    {found === 0 ? t('cv.none') : t('cv.found', { n: found })}
                   </p>
                   <button
-                    aria-label="Descartar la lectura"
+                    aria-label={t('cv.discard')}
                     className="shrink-0 rounded-md p-1 text-onpanel-muted transition-colors hover:bg-onpanel/15 hover:text-onpanel"
                     type="button"
                     onClick={() => {
@@ -828,8 +821,7 @@ export function CvImport({
 
                 {found > 0 ? (
                   <p className="text-[0.6875rem] leading-relaxed text-onpanel/80">
-                    Tocá para sacar lo que no corresponda, o “Algo está mal”
-                    para corregirlo acá. Se suma a tu perfil, no lo reemplaza.
+                    {t('cv.tapHint')}
                   </p>
                 ) : null}
 
@@ -849,18 +841,18 @@ export function CvImport({
 
                 <div className="space-y-2 border-t border-onpanel/10 pt-3">
                   <m.button
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-onpanel/20 px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap text-ink shadow-[0_0_20px_color-mix(in_srgb,var(--color-brand)_45%,transparent)] transition-[box-shadow,background-color] hover:bg-green-300/30 hover:shadow-[0_0_28px_color-mix(in_srgb,var(--color-brand)_60%,transparent)] focus-visible:ring-4 focus-visible:ring-brand/30 focus-visible:outline-none disabled:opacity-40 disabled:shadow-none"
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-onpanel/20 px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap text-ink shadow-[var(--shadow-hairline)] transition-[box-shadow,background-color] hover:bg-green-300/30 hover:shadow-[var(--shadow-hairline)] focus-visible:ring-4 focus-visible:ring-brand/30 focus-visible:outline-none disabled:opacity-40 disabled:shadow-none"
                     disabled={found === 0}
                     type="button"
                     whileTap={{ scale: 0.98 }}
                     onClick={apply}
                   >
                     <Plus aria-hidden className="size-3.5" />
-                    Sumar a mi perfil
+                    {t('cv.addToProfile')}
                   </m.button>
                   <span className="inline-flex items-center justify-center gap-1 text-[0.625rem] text-onpanel-faint">
                     <ShieldCheck aria-hidden className="size-3" />
-                    El archivo no salió de tu navegador
+                    {t('cv.notLeft')}
                   </span>
                 </div>
               </div>

@@ -8,6 +8,7 @@ import {
   type View,
   type WorkMode,
 } from './types.ts'
+import { SERVICES_ENABLED } from './features.ts'
 
 /**
  * The part of the screen that belongs in the address bar, so the link the
@@ -26,7 +27,9 @@ export interface ViewState {
   tab: SavedTab
 }
 
-const VIEWS: View[] = [
+/** Las vistas que acepta `?view=`; la prueba del changelog las usa para
+ * comprobar que cada entrada lleva a un lugar que existe. */
+export const VIEWS: View[] = [
   'all',
   'saved',
   'services',
@@ -36,6 +39,8 @@ const VIEWS: View[] = [
   'test',
   'settings',
   'help',
+  'changelog',
+  'salary',
 ]
 
 /**
@@ -90,19 +95,22 @@ const positiveInteger = (raw: string | null): number | null => {
 
 export function readViewState(
   search: string = window.location.search,
+  servicesOn: boolean = SERVICES_ENABLED,
 ): ViewState {
   const params = new URLSearchParams(search)
 
   /** Un enlace a un servicio no trae pestaña, pero sí dice cuál: abrir la
    * ficha sobre el tablero de ofertas dejaría atrás una lista que no tiene
-   * nada que ver con lo que la persona vino a mirar. */
-  const linkedService = params.get('service') ? 'services' : 'all'
+   * nada que ver con lo que la persona vino a mirar. Con Servicios apagado el
+   * enlace cae en Ofertas, como cualquier otra dirección que no existe. */
+  const linkedService = servicesOn && params.get('service') ? 'services' : 'all'
 
   const named = params.get(PARAM.view) ?? ''
   const legacy = Object.hasOwn(LEGACY, named) ? LEGACY[named] : undefined
   const requested: View =
     legacy?.view ?? VIEWS.find((value) => value === named) ?? linkedService
-  const view: View = requested
+  /** Servicios apagado: `?view=services` (también los viejos) cae en Ofertas. */
+  const view: View = requested === 'services' && !servicesOn ? 'all' : requested
 
   return {
     view,

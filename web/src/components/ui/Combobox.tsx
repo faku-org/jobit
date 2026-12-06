@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import { useT } from '../../hooks/useLocale.ts'
 import { useDismissable } from '../../hooks/useDismissable.ts'
 import {
   type CatalogEntry,
@@ -54,6 +55,7 @@ export function Combobox<T extends CatalogEntry>({
   /** El input tiene `role="combobox"`, y un combobox sin `aria-controls` no le
    * dice al lector de pantalla qué lista está abriendo. */
   const listId = useId()
+  const t = useT()
   const input = useRef<HTMLInputElement>(null)
 
   const full = selected.length >= max
@@ -142,9 +144,7 @@ export function Combobox<T extends CatalogEntry>({
       <div className="flex items-baseline justify-between gap-2">
         <p
           className={
-            hideLabel
-              ? 'sr-only'
-              : 'text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase'
+            hideLabel ? 'sr-only' : 'text-sm font-semibold text-onpanel'
           }
         >
           {label}
@@ -194,7 +194,7 @@ export function Combobox<T extends CatalogEntry>({
           aria-label={label}
           className="w-full rounded-lg border border-onpanel/20 bg-onpanel/5 py-1.5 pr-8 pl-8 text-xs text-onpanel outline-none transition-colors placeholder:text-onpanel-faint focus:border-sky disabled:opacity-50"
           disabled={full}
-          placeholder={full ? `Llegaste al máximo de ${max}` : placeholder}
+          placeholder={full ? t('combobox.max', { max }) : placeholder}
           role="combobox"
           type="text"
           value={query}
@@ -233,7 +233,7 @@ export function Combobox<T extends CatalogEntry>({
               ) : (
                 groups.map(([group, items]) => (
                   <div key={group}>
-                    <p className="px-2.5 pt-2 pb-1 text-[0.625rem] font-semibold tracking-wide text-onpanel-faint uppercase">
+                    <p className="px-2.5 pt-2 pb-1 text-xs font-semibold text-onpanel">
                       {group}
                     </p>
                     {items.map(({ entry, index }) => (

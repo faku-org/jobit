@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp, X } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
+import { useT } from '../../hooks/useLocale.ts'
 import { fadeUpTransition } from '../../lib/motion.ts'
 import { reorder } from '../../lib/types.ts'
 
@@ -26,13 +27,12 @@ export function PriorityList({
   empty,
   onChange,
 }: PriorityListProps) {
+  const t = useT()
   const move = (from: number, to: number) => onChange(reorder(values, from, to))
 
   return (
     <div>
-      <p className="text-[0.6875rem] font-semibold tracking-wide text-onpanel-muted uppercase">
-        {title}
-      </p>
+      <p className="text-sm font-semibold text-onpanel">{title}</p>
 
       {values.length === 0 ? (
         <p className="mt-2 text-[0.6875rem] leading-relaxed text-onpanel-faint">
@@ -61,7 +61,7 @@ export function PriorityList({
                 </span>
 
                 <button
-                  aria-label={`Subir ${label}`}
+                  aria-label={t('priority.up', { label })}
                   className="shrink-0 rounded-md p-1 text-onpanel-muted transition-colors hover:bg-onpanel/15 hover:text-onpanel disabled:opacity-25 disabled:hover:bg-transparent"
                   disabled={position === 0}
                   type="button"
@@ -70,7 +70,7 @@ export function PriorityList({
                   <ArrowUp aria-hidden className="size-3.5" />
                 </button>
                 <button
-                  aria-label={`Bajar ${label}`}
+                  aria-label={t('priority.down', { label })}
                   className="shrink-0 rounded-md p-1 text-onpanel-muted transition-colors hover:bg-onpanel/15 hover:text-onpanel disabled:opacity-25 disabled:hover:bg-transparent"
                   disabled={position === values.length - 1}
                   type="button"
@@ -79,7 +79,7 @@ export function PriorityList({
                   <ArrowDown aria-hidden className="size-3.5" />
                 </button>
                 <button
-                  aria-label={`Quitar ${label}`}
+                  aria-label={t('priority.remove', { label })}
                   className="shrink-0 rounded-md p-1 text-onpanel-muted transition-colors hover:bg-onpanel/15 hover:text-onpanel"
                   type="button"
                   onClick={() =>

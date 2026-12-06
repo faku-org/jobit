@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import {
   MAX_RATING,
   MIN_RATING,
-  RATING_LABEL,
+  RATING_KEY,
   type Review,
   type ReviewsPage,
   createReview,
@@ -13,9 +13,11 @@ import {
   reportReview,
   updateReview,
 } from '../../lib/reviews.ts'
+import { useLocale, useT } from '../../hooks/useLocale.ts'
+import { translate } from '../../lib/i18n.ts'
 import {
   REPORT_REASONS,
-  REPORT_REASON_LABEL,
+  REPORT_REASON_KEY,
   type ReportReason,
   formatServiceDay,
 } from '../../lib/services.ts'
@@ -48,6 +50,8 @@ function StarPicker({
   value: number
   onChange: (value: number) => void
 }) {
+  const t = useT()
+
   return (
     <div className="flex flex-wrap items-center gap-2">
       <div className="flex gap-0.5" role="radiogroup">
@@ -55,7 +59,10 @@ function StarPicker({
           <button
             key={star}
             aria-checked={value === star}
-            aria-label={`${star} ${star === 1 ? 'estrella' : 'estrellas'}: ${RATING_LABEL[star]}`}
+            aria-label={t(
+              star === 1 ? 'svc.rating.stars.one' : 'svc.rating.stars.other',
+              { n: star, label: t(RATING_KEY[star] ?? 'svc.rating.3') },
+            )}
             className="rounded-lg p-1 transition-transform hover:scale-110"
             role="radio"
             type="button"
@@ -69,7 +76,9 @@ function StarPicker({
         ))}
       </div>
       <span className="text-xs text-soft">
-        {value > 0 ? RATING_LABEL[value] : 'Elegí una nota'}
+        {value > 0
+          ? t(RATING_KEY[value] ?? 'svc.rating.3')
+          : t('svc.rating.pick')}
       </span>
     </div>
   )
@@ -78,8 +87,13 @@ function StarPicker({
 /** La nota de una opinión sola: estrellas y nada más. El promedio y el conteo
  * son de arriba, y repetir "(1)" en cada fila no dice nada. */
 function Stars({ rating }: { rating: number }) {
+  const t = useT()
+
   return (
-    <span aria-label={`${rating} de ${MAX_RATING}`} className="inline-flex">
+    <span
+      aria-label={t('svc.rating.of', { rating, max: MAX_RATING })}
+      className="inline-flex"
+    >
       {STARS.map((star) => (
         <Star
           key={star}
@@ -93,27 +107,24 @@ function Stars({ rating }: { rating: number }) {
 
 /** La misma lista corta que para un servicio, sin caja de texto. */
 function ReportMenu({ reviewId }: { reviewId: string }) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const [sent, setSent] = useState(false)
 
   if (sent)
-    return (
-      <span className="text-xs text-muted">
-        Gracias: alguien lo va a mirar.
-      </span>
-    )
+    return <span className="text-xs text-muted">{t('svc.report.done')}</span>
 
   return (
     <div className="relative">
       <button
         aria-expanded={open}
-        aria-label="Denunciar esta calificación"
+        aria-label={t('svc.reviews.reportAria')}
         className="inline-flex items-center gap-1 rounded-lg px-1.5 py-1 text-xs text-muted transition-colors hover:text-ink"
         type="button"
         onClick={() => setOpen((current) => !current)}
       >
         <Flag aria-hidden className="size-3" />
-        Denunciar
+        {t('svc.modal.report')}
       </button>
 
       {open ? (
@@ -129,7 +140,7 @@ function ReportMenu({ reviewId }: { reviewId: string }) {
                 void reportReview(reviewId, reason).catch(() => {})
               }}
             >
-              {REPORT_REASON_LABEL[reason]}
+              {t(REPORT_REASON_KEY[reason])}
             </button>
           ))}
         </div>
@@ -153,6 +164,7 @@ function ReviewForm({
   onCancel: () => void
   onSubmit: (rating: number, comment: string) => void
 }) {
+  const t = useT()
   const [rating, setRating] = useState(initial?.rating ?? 0)
   const [comment, setComment] = useState(initial?.comment ?? '')
 
@@ -168,10 +180,10 @@ function ReviewForm({
 
       <label className="block">
         <span className="text-xs font-medium text-soft">
-          Contá cómo fue (opcional)
+          {t('svc.reviews.comment')}
         </span>
         <textarea
-          aria-label="Contá cómo fue"
+          aria-label={t('svc.reviews.commentLabel')}
           className={`${fieldClass} mt-1 min-h-20 px-3.5 py-2.5`}
           maxLength={1000}
           value={comment}
@@ -179,7 +191,7 @@ function ReviewForm({
         />
       </label>
 
-      {error ? <p className="text-xs text-brand">{error}</p> : null}
+      {error ? <p className="text-xs text-link">{error}</p> : null}
 
       <div className="flex flex-wrap items-center gap-2">
         <button
@@ -190,19 +202,17 @@ function ReviewForm({
           {busy ? (
             <Loader2 aria-hidden className="size-3.5 animate-spin" />
           ) : null}
-          {initial ? 'Guardar la corrección' : 'Publicar calificación'}
+          {initial ? t('svc.reviews.save') : t('svc.reviews.publish')}
         </button>
         <button
           className="text-xs font-medium text-muted transition-colors hover:text-ink"
           type="button"
           onClick={onCancel}
         >
-          Cancelar
+          {t('confirm.cancel')}
         </button>
         {initial ? (
-          <span className="text-xs text-muted">
-            Se puede corregir una sola vez.
-          </span>
+          <span className="text-xs text-muted">{t('svc.reviews.once')}</span>
         ) : null}
       </div>
     </form>
@@ -227,6 +237,8 @@ function ReviewRow({
   onDelete: () => void
   onReply: (text: string) => void
 }) {
+  const locale = useLocale()
+  const t = useT()
   const [answering, setAnswering] = useState(false)
   const [text, setText] = useState('')
 
@@ -236,11 +248,11 @@ function ReviewRow({
         <div className="min-w-0">
           <Stars rating={review.rating} />
           <p className="mt-1 text-xs text-muted">
-            {review.author_name || 'Cuenta borrada'}
+            {review.author_name || t('svc.reviews.deleted')}
             {review.author_handle ? ` · @${review.author_handle}` : ''} ·{' '}
-            {formatServiceDay(review.created_at)}
-            {review.edited ? ' · corregida' : ''}
-            {mine ? ' · tuya' : ''}
+            {formatServiceDay(review.created_at, locale)}
+            {review.edited ? ` · ${t('svc.reviews.edited')}` : ''}
+            {mine ? ` · ${t('svc.reviews.own')}` : ''}
           </p>
         </div>
         {mine ? null : <ReportMenu reviewId={review.id} />}
@@ -255,7 +267,7 @@ function ReviewRow({
       {review.reply ? (
         <div className="mt-3 rounded-lg border-l-2 border-brand bg-mist px-3 py-2">
           <p className="text-xs font-medium text-soft">
-            Respuesta de {ownerName}
+            {t('svc.reviews.replyBy', { name: ownerName })}
           </p>
           <p className="mt-1 text-sm leading-relaxed whitespace-pre-line text-ink/85">
             {review.reply}
@@ -271,7 +283,7 @@ function ReviewRow({
             onClick={onEdit}
           >
             <Pencil aria-hidden className="size-3" />
-            Corregir
+            {t('svc.reviews.edit')}
           </button>
           <button
             className="inline-flex items-center gap-1 text-xs font-medium text-muted transition-colors hover:text-ink"
@@ -279,7 +291,7 @@ function ReviewRow({
             onClick={onDelete}
           >
             <Trash2 aria-hidden className="size-3" />
-            Borrar
+            {t('svc.reviews.delete')}
           </button>
         </div>
       ) : mine ? (
@@ -305,10 +317,10 @@ function ReviewRow({
             }}
           >
             <textarea
-              aria-label="Tu respuesta"
+              aria-label={t('svc.reviews.replyLabel')}
               className={`${fieldClass} min-h-16 px-3.5 py-2.5`}
               maxLength={1000}
-              placeholder="Tu versión, una sola vez."
+              placeholder={t('svc.reviews.replyPlaceholder')}
               value={text}
               onChange={(event) => setText(event.target.value)}
             />
@@ -318,14 +330,14 @@ function ReviewRow({
                 disabled={!text.trim()}
                 type="submit"
               >
-                Responder
+                {t('svc.reviews.reply')}
               </button>
               <button
                 className="text-xs font-medium text-muted transition-colors hover:text-ink"
                 type="button"
                 onClick={() => setAnswering(false)}
               >
-                Cancelar
+                {t('confirm.cancel')}
               </button>
             </div>
           </form>
@@ -335,7 +347,7 @@ function ReviewRow({
             type="button"
             onClick={() => setAnswering(true)}
           >
-            Responder una vez
+            {t('svc.reviews.replyOnce')}
           </button>
         )
       ) : null}
@@ -351,6 +363,8 @@ function ReviewRow({
  * servicio: es un paso, no un lugar al que ir.
  */
 export function Reviews({ slug, average, count, ownerName }: ReviewsProps) {
+  const locale = useLocale()
+  const t = useT()
   const [page, setPage] = useState<ReviewsPage | null>(null)
   const [panel, setPanel] = useState<Panel>('none')
   const [editing, setEditing] = useState(false)
@@ -366,11 +380,13 @@ export function Reviews({ slug, average, count, ownerName }: ReviewsProps) {
           if (cause instanceof DOMException && cause.name === 'AbortError')
             return
           setError(
-            cause instanceof Error ? cause.message : 'No se pudieron cargar',
+            cause instanceof Error
+              ? cause.message
+              : translate(locale, 'svc.reviews.loadError'),
           )
         })
     },
-    [slug],
+    [slug, locale],
   )
 
   useEffect(() => {
@@ -393,7 +409,7 @@ export function Reviews({ slug, average, count, ownerName }: ReviewsProps) {
       })
       .catch((cause: unknown) => {
         setError(
-          cause instanceof Error ? cause.message : 'No se pudo, probá de nuevo',
+          cause instanceof Error ? cause.message : t('svc.reviews.failed'),
         )
       })
       .finally(() => setBusy(false))
@@ -420,19 +436,19 @@ export function Reviews({ slug, average, count, ownerName }: ReviewsProps) {
               setPanel(page.can_review === null ? 'account' : 'form')
             }}
           >
-            Calificar este servicio
+            {t('svc.reviews.write')}
           </button>
         ) : null}
       </div>
 
       {note ? <p className="text-xs text-soft">{note}</p> : null}
       {error && panel === 'none' && !editing ? (
-        <p className="text-xs text-brand">{error}</p>
+        <p className="text-xs text-link">{error}</p>
       ) : null}
 
       {panel === 'account' ? (
         <AccountPanel
-          reason="Calificar necesita una cuenta: es lo que evita que la misma persona vote diez veces."
+          reason={t('svc.account.review')}
           onCancel={() => setPanel('none')}
           onReady={() => {
             setPanel('form')
@@ -450,7 +466,7 @@ export function Reviews({ slug, average, count, ownerName }: ReviewsProps) {
           onSubmit={(rating, comment) =>
             run(
               () => createReview(slug, { rating, comment }),
-              'Gracias: tu calificación ya está.',
+              t('svc.reviews.thanks'),
             )
           }
         />
@@ -465,7 +481,7 @@ export function Reviews({ slug, average, count, ownerName }: ReviewsProps) {
           onSubmit={(rating, comment) =>
             run(
               () => updateReview(mine.id, { rating, comment }),
-              'Quedó corregida.',
+              t('svc.reviews.fixed'),
             )
           }
         />
@@ -473,7 +489,7 @@ export function Reviews({ slug, average, count, ownerName }: ReviewsProps) {
 
       {mine && mine.status === 'hidden' ? (
         <p className="rounded-xl border border-sky/60 bg-mist px-3.5 py-2.5 text-xs leading-relaxed text-soft">
-          Tu calificación la bajó la moderación, así que no se ve en la ficha.
+          {t('svc.reviews.hidden')}
         </p>
       ) : null}
 
@@ -487,7 +503,7 @@ export function Reviews({ slug, average, count, ownerName }: ReviewsProps) {
               ownerName={ownerName}
               review={mine}
               onDelete={() =>
-                run(() => deleteReview(mine.id), 'Borraste tu calificación.')
+                run(() => deleteReview(mine.id), t('svc.reviews.deletedMine'))
               }
               onEdit={() => {
                 setError('')
@@ -507,7 +523,10 @@ export function Reviews({ slug, average, count, ownerName }: ReviewsProps) {
               onDelete={() => {}}
               onEdit={() => {}}
               onReply={(text) =>
-                run(() => replyReview(review.id, text), 'Quedó tu respuesta.')
+                run(
+                  () => replyReview(review.id, text),
+                  t('svc.reviews.replied'),
+                )
               }
             />
           ))}
@@ -515,10 +534,7 @@ export function Reviews({ slug, average, count, ownerName }: ReviewsProps) {
       ) : null}
 
       {page?.is_owner ? (
-        <p className="text-xs text-muted">
-          Un servicio propio no se califica. Podés responder una vez cada
-          opinión.
-        </p>
+        <p className="text-xs text-muted">{t('svc.reviews.owner')}</p>
       ) : null}
     </div>
   )

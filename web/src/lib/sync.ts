@@ -1,4 +1,5 @@
 import { type CustomFeed, MAX_FEEDS } from './feed.ts'
+import { type Privacy, allows } from './privacy.ts'
 import type { Profile } from './profile.ts'
 import { MAX_SKILLS } from './skills.ts'
 import {
@@ -27,9 +28,9 @@ export interface SyncedState {
   profile: Profile
 }
 
-type Outcome<T> = { ok: true; value: T } | { ok: false; error: string }
+export type Outcome<T> = { ok: true; value: T } | { ok: false; error: string }
 
-async function send<T>(
+export async function send<T>(
   path: string,
   init: RequestInit = {},
 ): Promise<Outcome<T>> {
@@ -58,12 +59,25 @@ export interface RemoteSync {
   updated_at: string
 }
 
-export const pullSync = (): Promise<Outcome<RemoteSync>> =>
-  send<RemoteSync>('/api/me/sync')
+/** Bajarlo es leer lo guardado en la cuenta: sin permiso no hay pedido, y lo
+ * que se contesta es "no hay nada prendido" para que nadie mezcle nada. */
+export const pullSync = (privacy: Privacy): Promise<Outcome<RemoteSync>> =>
+  allows(privacy, 'sync')
+    ? send<RemoteSync>('/api/me/sync')
+    : Promise.resolve({
+        ok: true,
+        value: { enabled: false, payload: null, updated_at: '' },
+      })
 
-export const pushSync = (payload: SyncedState): Promise<Outcome<unknown>> =>
-  send('/api/me/sync', { method: 'PUT', body: JSON.stringify({ payload }) })
+export const pushSync = (
+  payload: SyncedState,
+  privacy: Privacy,
+): Promise<Outcome<unknown>> =>
+  allows(privacy, 'sync')
+    ? send('/api/me/sync', { method: 'PUT', body: JSON.stringify({ payload }) })
+    : Promise.resolve({ ok: true, value: null })
 
+/** Apagarlo no es mandar nada de la persona: es lo que deja de mandarse. */
 export const disableSync = (): Promise<Outcome<unknown>> =>
   send('/api/me/sync', { method: 'DELETE' })
 

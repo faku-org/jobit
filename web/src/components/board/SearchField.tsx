@@ -1,6 +1,8 @@
 import { HelpCircle, Search, X } from 'lucide-react'
 import { m } from 'motion/react'
 import { useEffect, useEffectEvent, useState } from 'react'
+import { useBelowMd } from '../../hooks/useBelowMd.ts'
+import { useT } from '../../hooks/useLocale.ts'
 import { fold } from '../../lib/catalog.ts'
 import { employerSlug, fetchEmployers } from '../../lib/employers.ts'
 import { SHORTCUTS } from '../../lib/search.ts'
@@ -25,6 +27,8 @@ function activeMention(text: string): { query: string; at: number } | null {
 }
 
 function ShortcutHelp({ onClose }: { onClose: () => void }) {
+  const t = useT()
+
   return (
     <div className="fixed inset-0 z-70 flex items-end justify-center sm:items-center sm:p-6">
       <div
@@ -45,10 +49,10 @@ function ShortcutHelp({ onClose }: { onClose: () => void }) {
             className="text-[1.0625rem] font-semibold tracking-tight text-ink"
             id="search-help-title"
           >
-            Atajos del buscador
+            {t('search.shortcuts')}
           </h2>
           <button
-            aria-label="Cerrar"
+            aria-label={t('search.close')}
             className="rounded-lg p-1 text-muted transition-colors hover:text-ink"
             type="button"
             onClick={onClose}
@@ -58,8 +62,7 @@ function ShortcutHelp({ onClose }: { onClose: () => void }) {
         </header>
         <div className="px-4 py-4">
           <p className="text-xs leading-relaxed text-muted">
-            Escribilos en el buscador; el texto suelto sigue buscando como
-            siempre. Podés mezclar varios, por ejemplo{' '}
+            {t('search.helpLead')}{' '}
             <code className="rounded bg-mist px-1">
               soporte @urudata modalidad:remoto
             </code>
@@ -71,11 +74,11 @@ function ShortcutHelp({ onClose }: { onClose: () => void }) {
                 key={shortcut.syntax}
                 className="flex items-baseline gap-3 px-3 py-2"
               >
-                <dt className="shrink-0 font-mono text-xs font-medium text-brand">
+                <dt className="shrink-0 font-mono text-xs font-medium text-link">
                   {shortcut.syntax}
                 </dt>
                 <dd className="min-w-0 text-right text-xs text-soft">
-                  {shortcut.what}
+                  {t(shortcut.what)}
                 </dd>
               </div>
             ))}
@@ -106,6 +109,9 @@ export function SearchField({
   employers = [],
   delayMs = 300,
 }: SearchFieldProps) {
+  const t = useT()
+  /** En el teléfono el texto completo no entra: va el corto. */
+  const narrow = useBelowMd()
   const [text, setText] = useState(value)
   const [helpOpen, setHelpOpen] = useState(false)
   /**
@@ -200,9 +206,11 @@ export function SearchField({
         className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-brand"
       />
       <input
-        aria-label="Buscar ofertas"
+        aria-label={t('search.label')}
         className={`${fieldClass} py-2.5 pr-[4.5rem] pl-10 placeholder:text-faint`}
-        placeholder="Buscar por puesto, empresa, ciudad o palabra de la descripción"
+        placeholder={
+          narrow ? t('search.placeholderShort') : t('search.placeholder')
+        }
         type="text"
         value={text}
         onChange={(event) => setText(event.target.value)}
@@ -210,7 +218,7 @@ export function SearchField({
 
       {text ? (
         <button
-          aria-label="Limpiar búsqueda"
+          aria-label={t('search.clear')}
           className="absolute top-1/2 right-9 -translate-y-1/2 rounded-md p-0.5 text-faint transition-colors hover:text-ink"
           type="button"
           onClick={clear}
@@ -220,7 +228,7 @@ export function SearchField({
       ) : null}
 
       <button
-        aria-label="Atajos del buscador"
+        aria-label={t('search.shortcuts')}
         className="absolute top-1/2 right-3 -translate-y-1/2 rounded-md p-0.5 text-faint transition-colors hover:text-ink"
         type="button"
         onClick={() => setHelpOpen(true)}

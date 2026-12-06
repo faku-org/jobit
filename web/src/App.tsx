@@ -1,4 +1,4 @@
-import { Loader2 } from 'lucide-react'
+import { GitCompareArrows, Loader2 } from 'lucide-react'
 import { m } from 'motion/react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { CategoryChips } from './components/board/CategoryChips.tsx'
@@ -20,8 +20,17 @@ import {
 } from './components/board/States.tsx'
 import type { TagActions } from './components/job/JobChips.tsx'
 import { SavedTabs } from './components/board/SavedTabs.tsx'
+import { CompareBar } from './components/board/CompareBar.tsx'
 import { ViewTabs } from './components/board/ViewTabs.tsx'
+import { MobileTabBar } from './components/board/MobileTabBar.tsx'
 import { useAccountSync } from './hooks/useAccountSync.ts'
+import { useDeviceSync } from './hooks/useDeviceSync.ts'
+import {
+  CHANGELOG,
+  type ChangelogWhere,
+  entriesSince,
+  latestVersion,
+} from './lib/changelog.ts'
 import { useFollowUp } from './hooks/useFollowUp.ts'
 import { useDisplay } from './hooks/useDisplay.ts'
 import { useJobPrefs } from './hooks/useJobPrefs.ts'
@@ -31,6 +40,7 @@ import { useMeta } from './hooks/useMeta.ts'
 import { useServiceLink } from './hooks/useServiceLink.ts'
 import { useSession } from './hooks/useSession.ts'
 import { useViewLink } from './hooks/useViewLink.ts'
+import { useApiSources } from './hooks/useApiSources.ts'
 import { useCustomFeeds } from './hooks/useCustomFeeds.ts'
 import { useEmployers } from './hooks/useEmployers.ts'
 import { prefetchMarket, useMarket } from './hooks/useMarket.ts'
@@ -40,6 +50,8 @@ import { onIdle, usePrefetchViews } from './hooks/usePrefetch.ts'
 import { useStats } from './hooks/useStats.ts'
 import { useSearchTracking, useTracking } from './hooks/useTracking.ts'
 import { useTheme } from './hooks/useTheme.ts'
+import { type Translate, useLocale, useT } from './hooks/useLocale.ts'
+import { takePendingCode } from './lib/deviceSync.ts'
 import { isAbortError, jobsQueryKey } from './lib/api.ts'
 import { employerSlug, isWorkedAt } from './lib/employers.ts'
 import { parseSearch, withoutToken } from './lib/search.ts'
@@ -64,6 +76,13 @@ import { pickHighlights } from './lib/match.ts'
 import { cardReasons, recommender } from './lib/recommend.ts'
 import { toRanking } from './lib/ranking.ts'
 import type { Service } from './lib/services.ts'
+import { SERVICES_ENABLED } from './lib/features.ts'
+import {
+  isCompareLimitReached,
+  orderCompareSelection,
+  toggleCompareSelection,
+} from './lib/compareSelection.ts'
+import { MAX_COLUMNS } from './lib/salary/compare.ts'
 import { readViewState } from './lib/url.ts'
 import {
   EMPTY_FILTERS,
@@ -75,6 +94,7 @@ import {
   type View,
   applyTagToFilters,
   groupByCategory,
+  activeFilterCount,
   hasActiveFilters,
   hiddenCount,
   matchesFilters,
@@ -119,6 +139,14 @@ const loadSettings = () =>
   import('./components/settings/SettingsPage.tsx').then((module) => ({
     default: module.SettingsPage,
   }))
+const loadSalary = () =>
+  import('./components/salary/SalaryPage.tsx').then((module) => ({
+    default: module.SalaryPage,
+  }))
+const loadChangelog = () =>
+  import('./components/changelog/ChangelogPage.tsx').then((module) => ({
+    default: module.ChangelogPage,
+  }))
 
 const Onboarding = lazy(loadOnboarding)
 const Market = lazy(loadMarket)
@@ -129,6 +157,8 @@ const Analyst = lazy(loadAnalyst)
 const SelfTest = lazy(loadSelfTest)
 const HelpPage = lazy(loadHelp)
 const SettingsPage = lazy(loadSettings)
+const SalaryPage = lazy(loadSalary)
+const ChangelogPage = lazy(loadChangelog)
 
 /**
  * One line under the tabs saying what each list is for. The shortlist and the
@@ -139,13 +169,13 @@ const viewHint = (
   view: View,
   savedTab: SavedTab,
   stateOnly: boolean,
+  t: Translate,
 ): string => {
-  if (view === 'all' && stateOnly)
-    return 'Llamados públicos de Uruguay Concursa, ordenados por el que cierra primero.'
+  if (view === 'all' && stateOnly) return t('board.hint.state')
   if (view !== 'saved') return ''
   return savedTab === 'tracking'
-    ? 'Las que ya mandaste, con el estado de cada una. Tocá una para ver la oferta.'
-    : 'Las que marcaste para pensar. Cuando te postulás pasan solas a Seguimiento.'
+    ? t('board.hint.tracking')
+    : t('board.hint.saved')
 }
 
 /** La ventana del tablero que mira Novedades para recomendar. */
@@ -165,10 +195,14 @@ export default function App() {
   /** A deliberate detour to look at what was discarded, not a display option:
    * discarding means gone, and this is the way back. */
   const [reviewingDiscarded, setReviewingDiscarded] = useState(false)
+  /** La hoja de filtros del teléfono (debajo de `md`). */
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const [onlySimilar, setOnlySimilar] = useState(false)
   /** The saved view filters by rubro on the client, over its own chips. */
   const [savedCategory, setSavedCategory] = useState('')
   const [openJob, setOpenJob] = useState<Job | null>(null)
+  /** El sueldo que la ficha deja a la calculadora, si publicaba uno en pesos. */
+  const [salarySeed, setSalarySeed] = useState<number | null>(null)
   /** La oferta que se abrió desde "Armar mensaje" de su tarjeta: la ficha
    * arranca en la página de componer en vez de la oferta. */
   const [composeId, setComposeId] = useState<string | null>(null)
@@ -188,6 +222,11 @@ export default function App() {
   } | null>(null)
   /** Guardadas trae dos listas; cuál se mira va en la URL (`&tab=tracking`). */
   const [savedTab, setSavedTab] = useState<SavedTab>(linked.tab)
+  /** Comparar en Guardadas: si el modo está activo, lo marcado, y la lista que
+   * se llevó a la calculadora (`null` fuera de la comparación). */
+  const [compareMode, setCompareMode] = useState(false)
+  const [compareSelection, setCompareSelection] = useState<string[]>([])
+  const [compareIds, setCompareIds] = useState<string[] | null>(null)
   /** Opening a tracked application means fetching the offer behind its
    * snapshot; it may be gone, and then the row says so instead. */
   const [openingId, setOpeningId] = useState<string | null>(null)
@@ -199,13 +238,25 @@ export default function App() {
     label: string
   } | null>(null)
 
+  const locale = useLocale()
+  const t = useT()
   const prefs = useJobPrefs()
   /** Notas y entrevistas: su propia clave, fuera de lo que viaja por la cuenta. */
   const followUp = useFollowUp()
   /** Quién está adentro y qué eligió sincronizar. Va acá, arriba de la isla,
    * porque el sync toca las mismas preferencias que el resto del panel. */
   const session = useSession()
-  const accountSync = useAccountSync(prefs, session.user, session.ready)
+  const accountSync = useAccountSync(
+    prefs,
+    session.user,
+    session.ready,
+    prefs.privacy,
+  )
+  /** Vincular dispositivos sin cuenta: otro mecanismo, otro estado. */
+  const deviceSync = useDeviceSync(prefs, prefs.privacy)
+  /** Quien abre la página con el QR de otro dispositivo viene a vincular, no a
+   * hacer el recorrido de bienvenida: los datos que llegan ya lo traen hecho. */
+  const [arrivedByLink] = useState(() => takePendingCode() !== null)
   const meta = useMeta()
   const employers = useEmployers(filters.category)
 
@@ -228,7 +279,8 @@ export default function App() {
    * at all: the list used to load behind the questions and have them dropped
    * on top, which read as an interruption rather than a welcome.
    */
-  const showIntro = !isOnboarded(prefs.profile) || replayingIntro
+  const showIntro =
+    (!isOnboarded(prefs.profile) || replayingIntro) && !arrivedByLink
   useTheme(prefs.theme)
   useDisplay(prefs.display)
   useJobLink(openJob, setOpenJob)
@@ -248,6 +300,9 @@ export default function App() {
   )
 
   const savedIds = [...prefs.saved].sort()
+  /** Lo marcado para comparar que sigue guardado, en el orden de Guardadas. */
+  const compareChosen = orderCompareSelection(savedIds, compareSelection)
+  const comparing = compareMode && view === 'saved' && savedTab === 'saved'
   const discardedIds = [...prefs.dismissed].sort()
   const isSavedView = view === 'saved'
   const isTrackingView = isSavedView && savedTab === 'tracking'
@@ -255,15 +310,30 @@ export default function App() {
    * de Uruguay Concursa. */
   const isStateView = effectiveFilters.stateOnly
   const isMarketView = view === 'market'
-  const isServicesView = view === 'services'
+  const isServicesView = SERVICES_ENABLED && view === 'services'
   const isNewsView = view === 'news'
   const isAnalystView = view === 'analyst'
   const isTestView = view === 'test'
   const isHelpView = view === 'help'
+  const isSalaryView = view === 'salary'
   const isSettingsView = view === 'settings'
+  const isChangelogView = view === 'changelog'
   /** Páginas propias: sin pestañas, con su botón para volver al listado. */
   const isPageView =
-    isNewsView || isAnalystView || isTestView || isHelpView || isSettingsView
+    isNewsView ||
+    isAnalystView ||
+    isTestView ||
+    isHelpView ||
+    isSettingsView ||
+    isChangelogView
+  /** Las listas que muestran la barra de filtros (el control de la isla sigue
+   * a esto). */
+  const boardFilters =
+    !isPageView &&
+    !isSalaryView &&
+    !isTrackingView &&
+    !isServicesView &&
+    !isMarketView
   /**
    * The pile is reviewed in one place only. Discarding works anywhere, but the
    * pile is global: offering it inside Estado would show a count of offers most
@@ -274,7 +344,8 @@ export default function App() {
     reviewingDiscarded && canReviewDiscarded && discardedIds.length > 0
   const market = useMarket(isMarketView || isNewsView || isAnalystView)
   const analyst = useAnalyst(isAnalystView)
-  const customFeeds = useCustomFeeds(prefs.feeds)
+  const customFeeds = useCustomFeeds(prefs.feeds, prefs.privacy)
+  const apiSources = useApiSources(prefs.apiSources, prefs.privacy)
   const hasPreferences = preferenceCount(prefs.preferences) > 0
   const similarOnly = onlySimilar && hasPreferences
 
@@ -300,6 +371,7 @@ export default function App() {
     myCompanies: prefs.companies,
     similarOnly,
     reviewing,
+    privacy: prefs.privacy,
   }
 
   /** Mercado y seguimiento no tienen lista: se queda la última para no abortar
@@ -364,6 +436,7 @@ export default function App() {
       prefetchMarket()
       prefetchJobs(jobsQueryKey(newsQuery))
     } else if (next === 'market') prefetchMarket()
+    else if (next === 'changelog') void loadChangelog()
     else if (next === 'all' || next === 'saved') {
       if (worthPrefetching(next))
         prefetchJobs(jobsQueryKey(jobsQuery(next, board)))
@@ -416,7 +489,7 @@ export default function App() {
   const feedJobs =
     isSavedView || isStateView || isMarketView || isServicesView || reviewing
       ? []
-      : customFeeds.jobs.filter(
+      : [...apiSources.jobs, ...customFeeds.jobs].filter(
           (job) =>
             matchesFilters(job, effectiveFilters) &&
             !prefs.preferences.hiddenCategories.includes(job.category) &&
@@ -428,7 +501,12 @@ export default function App() {
   const kept = reviewing
     ? jobs
     : jobs.filter((job) => !prefs.dismissed.has(job.id))
-  const recommend = recommender(prefs.preferences, prefs.profile, prefs.resume)
+  const recommend = recommender(
+    prefs.preferences,
+    prefs.profile,
+    prefs.resume,
+    locale,
+  )
   const highlights = pickHighlights(
     [
       ...(openJob ? [openJob] : []),
@@ -480,8 +558,14 @@ export default function App() {
     sources: prefs.sources,
   }
 
-  useStats(prefs.profile, usage, prefs.statsSentAt, prefs.markStatsSent)
-  useTracking(prefs.profile.shareStats)
+  useStats(
+    prefs.profile,
+    usage,
+    prefs.statsSentAt,
+    prefs.markStatsSent,
+    prefs.privacy,
+  )
+  useTracking(prefs.privacy)
   useSearchTracking(effectiveFilters, total, status === 'ready')
 
   /** Las empresas que la persona cargó como suyas: solo marcan la oferta. */
@@ -493,6 +577,33 @@ export default function App() {
     if (job.company)
       setOpenEmployer({ slug: employerSlug(job.company), label: job.company })
   }
+
+  /** "Probar" de una entrada del changelog: la sección va al ancla antes de
+   * cambiar de vista, que es lo que la escribe en la barra de direcciones. */
+  const tryChangelogWhere = (where: ChangelogWhere) => {
+    if (where.section) {
+      const url = new URL(window.location.href)
+      url.hash = where.section
+      window.history.replaceState(window.history.state, '', url)
+    }
+    changeView(where.view)
+  }
+
+  /** Lo que llegó desde la última visita: el punto en Preferencias y el
+   * "nuevo" de cada entrada. */
+  const { changelogSeen, markChangelogSeen } = prefs
+  const unseen = entriesSince(changelogSeen || null, CHANGELOG)
+  /** Lo que ya estaba visto cuando se abrió el changelog: sin esto, anotar la
+   * versión al entrar apagaría el chip "Nuevo" antes de pintarlo. */
+  const [changelogSeenAtOpen, setChangelogSeenAtOpen] = useState<string | null>(
+    null,
+  )
+
+  /** La primera visita no tiene "antes": se anota la versión que ya está en la
+   * calle para que lo que llegue después sí se anuncie. */
+  useEffect(() => {
+    if (!changelogSeen) markChangelogSeen(latestVersion)
+  }, [changelogSeen, markChangelogSeen])
 
   /** Confirmar una postulación la suma al seguimiento y, si está pedido, abre
    * el modal para practicar. */
@@ -525,10 +636,42 @@ export default function App() {
   }
 
   const changeView = (next: View) => {
+    /* Se anota lo visto al salir del changelog, no al entrar. */
+    if (view === 'changelog' && next !== 'changelog')
+      markChangelogSeen(latestVersion)
+    /* La selección para comparar vive en Guardadas: fuera de ahí (y de la
+       comparación misma) se descarta. */
+    if (next !== 'saved' && next !== 'salary') {
+      setCompareMode(false)
+      setCompareSelection([])
+    }
+    if (next !== 'salary') setCompareIds(null)
     setView(next)
     setSavedTab('saved')
     setSavedCategory('')
     setReviewingDiscarded(false)
+  }
+
+  const toggleCompare = (id: string) =>
+    setCompareSelection((current) =>
+      toggleCompareSelection(current, id, MAX_COLUMNS),
+    )
+
+  /** Comparar: no abre un modal. Lleva a la calculadora en su área de comparar
+   * con solo lo elegido; volver deja otra vez en Guardadas con la selección. */
+  const openCompare = () => {
+    setSalarySeed(null)
+    setCompareIds(compareChosen)
+    changeView('salary')
+  }
+
+  /** La ficha lleva a la calculadora con su sueldo: la oferta se cierra y la
+   * página queda a la vista. */
+  const openSalary = (nominal: number | null) => {
+    setSalarySeed(nominal)
+    setCompareIds(null)
+    changeView('salary')
+    closeJob()
   }
 
   /* Deliberately not animated as a whole. A transform here would make this
@@ -542,22 +685,45 @@ export default function App() {
       <DynamicIsland
         display={prefs.display}
         theme={prefs.theme}
+        filters={
+          boardFilters && !openJob
+            ? {
+                count: activeFilterCount(effectiveFilters),
+                onOpen: () => setFiltersOpen(true),
+              }
+            : undefined
+        }
         view={view}
         onChangeDisplay={prefs.setDisplay}
         onChangeTheme={prefs.setTheme}
         onOpenHelp={() => changeView('help')}
         onOpenNews={() => changeView('news')}
         onOpenSettings={() => changeView('settings')}
+        onOpenChangelog={() => {
+          setChangelogSeenAtOpen(changelogSeen || latestVersion)
+          changeView('changelog')
+        }}
         onPrefetchHelp={() => void loadHelp()}
         onPrefetchNews={() => prefetchView('news')}
         onPrefetchSettings={() => void loadSettings()}
+        onPrefetchChangelog={() => void loadChangelog()}
+        unseen={unseen.length > 0}
       />
 
       <main
-        className={`mx-auto px-5 pt-24 sm:pt-28 ${
+        /* Con viewport-fit=cover el contenido llega al borde: el padding de
+            arriba suma el safe area para no quedar bajo la isla; los costados
+            respetan el notch en landscape. Sin inset es lo de siempre. */
+        className={`mx-auto pt-[calc(6rem+env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] sm:pt-[calc(7rem+env(safe-area-inset-top))] ${
           /* Configuración usa el ancho para repartir en columnas lo que en
              una sola no entra, y el alto de la ventana: no scrollea. */
           isSettingsView ? 'max-w-6xl pb-4' : 'max-w-3xl pb-16'
+        } ${
+          /* Debajo de md, la barra inferior va fija y su alto (4rem más el safe
+              area) queda reservado siempre: esconderla no mueve el contenido. */
+          isPageView
+            ? ''
+            : 'max-md:pb-[calc(5.5rem+env(safe-area-inset-bottom))]'
         }`}
       >
         {/* Perfil, novedades, ayuda y el test son páginas aparte, no pestañas
@@ -566,14 +732,17 @@ export default function App() {
         {isPageView ? null : (
           <>
             <h1 className="sr-only">JobIt: ofertas de trabajo en Uruguay</h1>
-            <FadeUp>
-              <ViewTabs
-                savedCount={prefs.saved.size + prefs.applications.length}
-                view={view}
-                onChange={changeView}
-                onPrefetch={prefetchView}
-              />
-            </FadeUp>
+            {/* Debajo de md las listas van en la barra inferior (MobileTabBar). */}
+            <div className="hidden md:block">
+              <FadeUp>
+                <ViewTabs
+                  savedCount={prefs.saved.size + prefs.applications.length}
+                  view={view}
+                  onChange={changeView}
+                  onPrefetch={prefetchView}
+                />
+              </FadeUp>
+            </div>
           </>
         )}
 
@@ -586,16 +755,18 @@ export default function App() {
               onChange={(tab) => {
                 setSavedTab(tab)
                 setSavedCategory('')
+                setCompareMode(false)
+                setCompareSelection([])
               }}
               onPrefetchTracking={prefetchTracking}
             />
           </FadeUp>
         ) : null}
 
-        {viewHint(view, savedTab, isStateView) ? (
+        {viewHint(view, savedTab, isStateView, t) ? (
           <FadeUp delay={0.03}>
             <p className="mt-3 px-1 text-xs leading-relaxed text-muted">
-              {viewHint(view, savedTab, isStateView)}
+              {viewHint(view, savedTab, isStateView, t)}
             </p>
           </FadeUp>
         ) : null}
@@ -610,25 +781,33 @@ export default function App() {
                 dismissed: prefs.dismissed.size,
               }}
               departments={meta?.departments ?? []}
+              apiLoading={apiSources.loading}
+              apiResults={apiSources.results}
+              apiSources={prefs.apiSources}
               feedResults={customFeeds.results}
               feeds={prefs.feeds}
               feedsLoading={customFeeds.loading}
               meta={meta}
               preferences={prefs.preferences}
+              privacy={prefs.privacy}
               profile={prefs.profile}
               resume={prefs.resume}
               session={session}
               sources={prefs.sources}
+              deviceSync={deviceSync}
               sync={accountSync}
               usage={usage}
               onChangePreferences={prefs.setPreferences}
+              onChangePrivacy={prefs.setPrivacy}
               onChangeProfile={prefs.setProfile}
               onChangeResume={prefs.setResume}
               onChangeSources={prefs.setSources}
+              onChangeApiSources={prefs.setApiSources}
               onChangeFeeds={prefs.setFeeds}
               onEraseEverything={() => {
                 prefs.eraseEverything()
                 followUp.erase()
+                void deviceSync.unlink()
               }}
               onImportCv={(nextProfile, nextPreferences, found) => {
                 prefs.setProfile(nextProfile)
@@ -646,6 +825,23 @@ export default function App() {
               onBack={() => changeView('all')}
               onChangeDisplay={prefs.setDisplay}
               onChangeTheme={prefs.setTheme}
+            />
+          </Suspense>
+        ) : isChangelogView ? (
+          <Suspense fallback={<JobListSkeleton />}>
+            <ChangelogPage
+              onBack={() => changeView('all')}
+              onTry={tryChangelogWhere}
+              seenVersion={changelogSeenAtOpen ?? changelogSeen}
+            />
+          </Suspense>
+        ) : isSalaryView ? (
+          <Suspense fallback={<JobListSkeleton />}>
+            <SalaryPage
+              initialArea={compareIds ? 'compare' : 'calc'}
+              savedIds={compareIds ?? savedIds}
+              seed={salarySeed}
+              onBack={() => changeView(compareIds ? 'saved' : 'all')}
             />
           </Suspense>
         ) : isHelpView ? (
@@ -773,6 +969,11 @@ export default function App() {
                 showState={view === 'all'}
                 onChange={setFilters}
                 onReset={reset}
+                onSheetClose={() => setFiltersOpen(false)}
+                resultLabel={
+                  status === 'ready' ? pluralOffers(total, locale) : undefined
+                }
+                sheetOpen={filtersOpen}
                 onToggleReviewDiscarded={() =>
                   setReviewingDiscarded((current) => !current)
                 }
@@ -828,33 +1029,52 @@ export default function App() {
                   initial={{ opacity: 0 }}
                   transition={fadeUpTransition}
                 >
-                  {pluralOffers(total)}
+                  {pluralOffers(total, locale)}
                   {visible.length < total
-                    ? ` · mostrando ${visible.length}`
+                    ? ` · ${t('board.count.showing', { n: visible.length })}`
                     : ''}
-                  {discardedHere > 0 ? ` · ${discardedHere} descartadas` : ''}
-                  {sort === 'match' ? ' · ordenadas para vos' : ''}
-                  {sort === 'closing' ? ' · las que cierran primero' : ''}
+                  {discardedHere > 0
+                    ? ` · ${t('board.count.discarded', { n: discardedHere })}`
+                    : ''}
+                  {sort === 'match' ? ` · ${t('board.count.match')}` : ''}
+                  {sort === 'closing' ? ` · ${t('board.count.closing')}` : ''}
                 </m.span>
               ) : null}
             </div>
+
+            {isSavedView &&
+            savedTab === 'saved' &&
+            !compareMode &&
+            savedIds.length >= 2 ? (
+              <div className="mb-3 flex justify-end">
+                <button
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-sky/60 bg-surface px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-brand hover:text-ink"
+                  type="button"
+                  onClick={() => setCompareMode(true)}
+                >
+                  <GitCompareArrows aria-hidden className="size-3.5" />
+                  {t('board.compare.start')}
+                </button>
+              </div>
+            ) : null}
 
             {reviewing ? (
               <FadeUp>
                 <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-sky/60 bg-mist px-3.5 py-2.5">
                   <p className="text-xs leading-relaxed text-soft">
                     {prefs.dismissed.size === 1
-                      ? 'Estás viendo la oferta que descartaste.'
-                      : `Estás viendo las ${prefs.dismissed.size} ofertas que descartaste.`}{' '}
-                    Tocá el ícono de deshacer en cualquiera para devolverla a la
-                    lista.
+                      ? t('board.discarded.one')
+                      : t('board.discarded.other', {
+                          n: prefs.dismissed.size,
+                        })}{' '}
+                    {t('board.discarded.hint')}
                   </p>
                   <button
                     className="ml-auto shrink-0 rounded-lg px-2 py-1 text-xs font-medium text-muted transition-colors hover:bg-surface hover:text-ink"
                     type="button"
                     onClick={() => setReviewingDiscarded(false)}
                   >
-                    Volver
+                    {t('board.discarded.back')}
                   </button>
                 </div>
               </FadeUp>
@@ -865,7 +1085,7 @@ export default function App() {
                 <section className="mb-6">
                   <h2 className="mb-3 flex items-baseline gap-2 px-1">
                     <span className="text-sm font-semibold tracking-tight text-ink">
-                      De tus fuentes
+                      {t('board.feed')}
                     </span>
                     <span className="text-xs text-muted tabular-nums">
                       {feedJobs.length}
@@ -934,10 +1154,33 @@ export default function App() {
                         onOpenEmployer={() => openEmployerFor(job)}
                         onToggleDismissed={prefs.toggleDismissed}
                         onToggleSaved={prefs.toggleSaved}
+                        compare={
+                          comparing
+                            ? {
+                                selected: compareSelection.includes(job.id),
+                                disabled:
+                                  !compareSelection.includes(job.id) &&
+                                  isCompareLimitReached(compareSelection),
+                                onToggle: () => toggleCompare(job.id),
+                              }
+                            : undefined
+                        }
                         worked={workedAt(job)}
                       />
                     )}
                   />
+
+                  {comparing ? (
+                    <CompareBar
+                      limit={MAX_COLUMNS}
+                      selected={compareChosen}
+                      onCancel={() => {
+                        setCompareMode(false)
+                        setCompareSelection([])
+                      }}
+                      onCompare={openCompare}
+                    />
+                  ) : null}
 
                   {hasMore ? (
                     <div className="mt-6 flex justify-center">
@@ -954,7 +1197,7 @@ export default function App() {
                             className="size-4 animate-spin"
                           />
                         ) : null}
-                        Ver más ofertas
+                        {t('board.more')}
                       </m.button>
                     </div>
                   ) : null}
@@ -964,6 +1207,15 @@ export default function App() {
           </>
         )}
       </main>
+
+      {isPageView ? null : (
+        <MobileTabBar
+          savedCount={prefs.saved.size + prefs.applications.length}
+          view={view}
+          onChange={changeView}
+          onPrefetch={prefetchView}
+        />
+      )}
 
       {openJob ? (
         <Suspense fallback={null}>
@@ -983,6 +1235,7 @@ export default function App() {
             onChangeResume={prefs.setResume}
             onClose={closeJob}
             onOpenEmployer={() => openEmployerFor(openJob)}
+            onOpenSalary={openSalary}
             onToggleDismissed={prefs.toggleDismissed}
             onToggleSaved={prefs.toggleSaved}
             worked={workedAt(openJob)}
@@ -1031,19 +1284,24 @@ export default function App() {
           <Onboarding
             categories={meta?.categories ?? []}
             departments={meta?.departments ?? []}
+            deviceSync={deviceSync}
             preferences={prefs.preferences}
+            privacy={prefs.privacy}
             profile={prefs.profile}
+            resume={prefs.resume}
             showWelcome={prefs.introSeenAt === '' || replayingIntro}
-            onFinish={(profile, preferences) => {
+            onFinish={(profile, preferences, resume) => {
               setReplayingIntro(false)
-              prefs.completeOnboarding(profile, preferences)
+              prefs.completeOnboarding(profile, preferences, resume)
             }}
+            onChangePrivacy={prefs.setPrivacy}
+            onOpenTest={() => changeView('test')}
             onWelcomeSeen={prefs.markIntroSeen}
           />
         </Suspense>
       ) : null}
 
-      {openService ? (
+      {SERVICES_ENABLED && openService ? (
         <ServiceModal
           key={openService.id}
           service={openService}

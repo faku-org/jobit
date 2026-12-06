@@ -7,16 +7,18 @@ import {
   createService,
   updateService,
 } from '../../lib/account.ts'
+import { type Translate, useT } from '../../hooks/useLocale.ts'
 import {
   type Currency,
   type Service,
   type ServiceHour,
   type ServicePrice,
-  PRICE_UNIT_LABEL,
-  WEEKDAY_LABEL,
+  PRICE_UNIT_KEY,
+  WEEKDAY_KEY,
 } from '../../lib/services.ts'
 import { fieldClass } from '../../lib/styles.ts'
 import { type Option, Select } from '../ui/Select.tsx'
+import { rubroLabel } from '../../lib/rubros.ts'
 
 interface ServiceFormProps {
   /** El servicio que se está editando; sin él, es uno nuevo. */
@@ -25,52 +27,51 @@ interface ServiceFormProps {
   onCancel: () => void
 }
 
-const CATEGORY_OPTIONS: Option[] = CATEGORIES.map((category) => ({
-  value: category.slug,
-  label: category.label,
-}))
+const categoryOptions = (t: Translate): Option[] =>
+  CATEGORIES.map((category) => ({
+    value: category.slug,
+    label: rubroLabel(category.slug, category.label, t),
+  }))
 
-const DEPARTMENT_OPTIONS: Option[] = [
-  { value: '', label: 'Todo el país' },
+const DEPARTMENT_OPTIONS = (t: Translate): Option[] => [
+  { value: '', label: t('svc.form.departmentAll') },
   ...DEPARTMENTS.map((name) => ({ value: name, label: name })),
 ]
 
-const MODE_OPTIONS: Option[] = [
-  { value: 'onsite', label: 'Presencial' },
-  { value: 'remote', label: 'Remoto' },
-  { value: 'hybrid', label: 'Híbrido' },
+const MODE_OPTIONS = (t: Translate): Option[] => [
+  { value: 'onsite', label: t('onboarding.mode.onsite') },
+  { value: 'remote', label: t('onboarding.mode.remote') },
+  { value: 'hybrid', label: t('onboarding.mode.hybrid') },
 ]
 
-const STYLE_OPTIONS: Option[] = [
-  { value: 'individual', label: 'Por cuenta propia' },
-  { value: 'equipo', label: 'Con equipo' },
-  { value: 'empresa', label: 'Empresa' },
+const STYLE_OPTIONS = (t: Translate): Option[] => [
+  { value: 'individual', label: t('svc.style.individual') },
+  { value: 'equipo', label: t('svc.style.equipo') },
+  { value: 'empresa', label: t('svc.style.empresa') },
 ]
 
-const RESPONSE_OPTIONS: Option[] = [
-  { value: '', label: 'Sin decir' },
-  { value: 'mismo-dia', label: 'El mismo día' },
-  { value: '48-horas', label: 'En 48 horas' },
-  { value: 'semana', label: 'En la semana' },
+const RESPONSE_OPTIONS = (t: Translate): Option[] => [
+  { value: '', label: t('svc.form.responseNone') },
+  { value: 'mismo-dia', label: t('svc.form.responseSameDay') },
+  { value: '48-horas', label: t('svc.form.response48') },
+  { value: 'semana', label: t('svc.form.responseWeek') },
 ]
 
-const UNIT_OPTIONS: Option[] = [
-  { value: '', label: 'Sin unidad' },
-  ...Object.entries(PRICE_UNIT_LABEL).map(([value, label]) => ({
+const UNIT_OPTIONS = (t: Translate): Option[] => [
+  { value: '', label: t('svc.form.unitNone') },
+  ...Object.entries(PRICE_UNIT_KEY).map(([value, key]) => ({
     value,
-    label,
+    label: t(key),
   })),
 ]
 
-const CURRENCY_OPTIONS: Option[] = [
-  { value: 'UYU', label: 'Pesos' },
-  { value: 'USD', label: 'Dólares' },
+const CURRENCY_OPTIONS = (t: Translate): Option[] => [
+  { value: 'UYU', label: t('svc.form.pesos') },
+  { value: 'USD', label: t('svc.form.dolares') },
 ]
 
-const WEEKDAY_OPTIONS: Option[] = WEEKDAY_LABEL.map((label, index) => ({
-  value: String(index),
-  label,
-}))
+const WEEKDAY_OPTIONS = (t: Translate): Option[] =>
+  WEEKDAY_KEY.map((key, index) => ({ value: String(index), label: t(key) }))
 
 const emptyPrice = (kind: ServicePrice['kind']): ServicePrice => ({
   kind,
@@ -153,6 +154,7 @@ function TextField({
  * guarda en vez de dejar creer que ya está arriba.
  */
 export function ServiceForm({ service, onSaved, onCancel }: ServiceFormProps) {
+  const t = useT()
   const [title, setTitle] = useState(service?.title ?? '')
   const [summary, setSummary] = useState(service?.summary ?? '')
   const [description, setDescription] = useState(service?.description ?? '')
@@ -245,95 +247,96 @@ export function ServiceForm({ service, onSaved, onCancel }: ServiceFormProps) {
       }}
     >
       <h2 className="text-[0.9375rem] font-semibold text-ink">
-        {service ? 'Editar el servicio' : 'Publicar un servicio'}
+        {service ? t('svc.form.editTitle') : t('svc.form.newTitle')}
       </h2>
-      <p className="mt-1 text-sm text-soft">
-        Lo que mandes a revisión lo mira alguien antes de que se vea. Mientras
-        tanto podés guardarlo como borrador y seguir después.
-      </p>
+      <p className="mt-1 text-sm text-soft">{t('svc.form.lead')}</p>
 
       <div className="mt-4 space-y-3">
         <TextField
-          label="Qué ofrecés"
-          placeholder="Electricista a domicilio"
+          label={t('svc.form.title')}
+          placeholder={t('svc.form.titlePlaceholder')}
           value={title}
           onChange={setTitle}
         />
 
         <TextField
-          label="En una línea"
-          placeholder="Tableros, tomas y luces en el día"
+          label={t('svc.form.summary')}
+          placeholder={t('svc.form.summaryPlaceholder')}
           value={summary}
           onChange={setSummary}
         />
 
         <TextField
-          label="Contalo en detalle"
-          placeholder="Qué hacés, cómo trabajás y qué incluye."
+          label={t('svc.form.description')}
+          placeholder={t('svc.form.descriptionPlaceholder')}
           rows={6}
           value={description}
           onChange={setDescription}
         />
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <Labelled label="Rubro">
+          <Labelled label={t('svc.form.category')}>
             <Select
-              label="Rubro"
-              options={CATEGORY_OPTIONS}
+              label={t('svc.form.category')}
+              options={categoryOptions(t)}
               value={category}
               onChange={setCategory}
             />
           </Labelled>
-          <Labelled label="Departamento">
+          <Labelled label={t('svc.form.department')}>
             <Select
-              label="Departamento"
-              options={DEPARTMENT_OPTIONS}
+              label={t('svc.form.department')}
+              options={DEPARTMENT_OPTIONS(t)}
               value={department}
               onChange={setDepartment}
             />
           </Labelled>
-          <TextField label="Ciudad o barrio" value={city} onChange={setCity} />
-          <Labelled label="Modalidad">
+          <TextField
+            label={t('svc.form.city')}
+            value={city}
+            onChange={setCity}
+          />
+          <Labelled label={t('svc.form.mode')}>
             <Select
-              label="Modalidad"
-              options={MODE_OPTIONS}
+              label={t('svc.form.mode')}
+              options={MODE_OPTIONS(t)}
               value={remote}
               onChange={setRemote}
             />
           </Labelled>
-          <Labelled label="Cómo trabajás">
+          <Labelled label={t('svc.form.style')}>
             <Select
-              label="Cómo trabajás"
-              options={STYLE_OPTIONS}
+              label={t('svc.form.style')}
+              options={STYLE_OPTIONS(t)}
               value={workStyle}
               onChange={setWorkStyle}
             />
           </Labelled>
-          <Labelled label="Cuánto tardás en contestar">
+          <Labelled label={t('svc.form.response')}>
             <Select
-              label="Cuánto tardás en contestar"
-              options={RESPONSE_OPTIONS}
+              label={t('svc.form.response')}
+              options={RESPONSE_OPTIONS(t)}
               value={responseTime}
               onChange={setResponseTime}
             />
           </Labelled>
           <TextField
             inputMode="numeric"
-            label="Años de experiencia"
+            label={t('svc.form.experience')}
             value={experience}
             onChange={(value) => setExperience(value.replace(/\D/g, ''))}
           />
           <TextField
-            label="Habilidades, separadas por coma"
-            placeholder="Tableros, luminarias, domótica"
+            label={t('svc.form.skills')}
+            placeholder={t('svc.form.skillsPlaceholder')}
             value={skills}
             onChange={setSkills}
           />
         </div>
 
         <section>
-          <h3 className="text-xs font-semibold tracking-wide text-muted uppercase">
-            Precios
+          <h3 className="text-sm font-semibold text-ink">
+            {t('svc.form.prices')}
           </h3>
           <div className="mt-2 space-y-2">
             {prices.map((price, index) => (
@@ -342,12 +345,12 @@ export function ServiceForm({ service, onSaved, onCancel }: ServiceFormProps) {
                 className="grid gap-2 rounded-xl border border-sky/50 px-3 py-3 sm:grid-cols-[1fr_7rem_8rem_9rem_auto]"
               >
                 <input
-                  aria-label="Qué incluye"
+                  aria-label={t('svc.form.priceLabel')}
                   className={inputClass}
                   placeholder={
                     price.kind === 'base'
-                      ? 'Hora de trabajo'
-                      : 'Salida fuera de zona'
+                      ? t('svc.form.priceBasePlaceholder')
+                      : t('svc.form.priceExtraPlaceholder')
                   }
                   type="text"
                   value={price.label}
@@ -358,7 +361,7 @@ export function ServiceForm({ service, onSaved, onCancel }: ServiceFormProps) {
                   }
                 />
                 <input
-                  aria-label="Monto"
+                  aria-label={t('svc.form.amount')}
                   className={inputClass}
                   inputMode="numeric"
                   type="text"
@@ -372,8 +375,8 @@ export function ServiceForm({ service, onSaved, onCancel }: ServiceFormProps) {
                   }
                 />
                 <Select
-                  label="Moneda"
-                  options={CURRENCY_OPTIONS}
+                  label={t('svc.form.currency')}
+                  options={CURRENCY_OPTIONS(t)}
                   value={price.currency}
                   onChange={(value) =>
                     setPrices(
@@ -382,15 +385,15 @@ export function ServiceForm({ service, onSaved, onCancel }: ServiceFormProps) {
                   }
                 />
                 <Select
-                  label="Unidad"
-                  options={UNIT_OPTIONS}
+                  label={t('svc.form.unit')}
+                  options={UNIT_OPTIONS(t)}
                   value={price.unit}
                   onChange={(value) =>
                     setPrices(patch(prices, index, { unit: value }))
                   }
                 />
                 <button
-                  aria-label="Quitar precio"
+                  aria-label={t('svc.form.removePrice')}
                   className="justify-self-end rounded-lg p-2 text-muted transition-colors hover:text-ink"
                   type="button"
                   onClick={() => setPrices(drop(prices, index))}
@@ -408,7 +411,7 @@ export function ServiceForm({ service, onSaved, onCancel }: ServiceFormProps) {
               onClick={() => setPrices([...prices, emptyPrice('base')])}
             >
               <Plus aria-hidden className="size-3.5" />
-              Agregar precio
+              {t('svc.form.addPrice')}
             </button>
             <button
               className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted transition-colors hover:bg-mist hover:text-ink"
@@ -416,7 +419,7 @@ export function ServiceForm({ service, onSaved, onCancel }: ServiceFormProps) {
               onClick={() => setPrices([...prices, emptyPrice('extra')])}
             >
               <Plus aria-hidden className="size-3.5" />
-              Agregar extra
+              {t('svc.form.addExtra')}
             </button>
           </div>
 
@@ -427,13 +430,13 @@ export function ServiceForm({ service, onSaved, onCancel }: ServiceFormProps) {
               type="checkbox"
               onChange={(event) => setFixedPrice(event.target.checked)}
             />
-            El precio es cerrado, no una referencia
+            {t('svc.form.fixed')}
           </label>
         </section>
 
         <section>
-          <h3 className="text-xs font-semibold tracking-wide text-muted uppercase">
-            Horarios
+          <h3 className="text-sm font-semibold text-ink">
+            {t('svc.form.hours')}
           </h3>
           <div className="mt-2 space-y-2">
             {hours.map((hour, index) => (
@@ -442,15 +445,15 @@ export function ServiceForm({ service, onSaved, onCancel }: ServiceFormProps) {
                 className="grid gap-2 rounded-xl border border-sky/50 px-3 py-3 sm:grid-cols-[1fr_7rem_7rem_auto]"
               >
                 <Select
-                  label="Día"
-                  options={WEEKDAY_OPTIONS}
+                  label={t('svc.form.day')}
+                  options={WEEKDAY_OPTIONS(t)}
                   value={String(hour.weekday)}
                   onChange={(value) =>
                     setHours(patch(hours, index, { weekday: Number(value) }))
                   }
                 />
                 <input
-                  aria-label="Desde"
+                  aria-label={t('svc.form.from')}
                   className={inputClass}
                   type="time"
                   value={hour.from}
@@ -459,7 +462,7 @@ export function ServiceForm({ service, onSaved, onCancel }: ServiceFormProps) {
                   }
                 />
                 <input
-                  aria-label="Hasta"
+                  aria-label={t('svc.form.to')}
                   className={inputClass}
                   type="time"
                   value={hour.to}
@@ -468,7 +471,7 @@ export function ServiceForm({ service, onSaved, onCancel }: ServiceFormProps) {
                   }
                 />
                 <button
-                  aria-label="Quitar horario"
+                  aria-label={t('svc.form.removeHour')}
                   className="justify-self-end rounded-lg p-2 text-muted transition-colors hover:text-ink"
                   type="button"
                   onClick={() => setHours(drop(hours, index))}
@@ -485,13 +488,13 @@ export function ServiceForm({ service, onSaved, onCancel }: ServiceFormProps) {
             onClick={() => setHours([...hours, emptyHour()])}
           >
             <Plus aria-hidden className="size-3.5" />
-            Agregar día
+            {t('svc.form.addDay')}
           </button>
 
           <div className="mt-2">
             <TextField
-              label="Aclaración sobre la disponibilidad"
-              placeholder="Fuera de ese horario, urgencias con recargo."
+              label={t('svc.form.availability')}
+              placeholder={t('svc.form.availabilityPlaceholder')}
               value={availability}
               onChange={setAvailability}
             />
@@ -499,7 +502,7 @@ export function ServiceForm({ service, onSaved, onCancel }: ServiceFormProps) {
         </section>
       </div>
 
-      {error ? <p className="mt-3 text-xs text-brand">{error}</p> : null}
+      {error ? <p className="mt-3 text-xs text-link">{error}</p> : null}
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <button
@@ -510,7 +513,7 @@ export function ServiceForm({ service, onSaved, onCancel }: ServiceFormProps) {
           {busy ? (
             <Loader2 aria-hidden className="size-4 animate-spin" />
           ) : null}
-          Mandar a revisión
+          {t('svc.form.submit')}
         </button>
         <button
           className="rounded-xl border border-sky/70 bg-surface px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-brand hover:bg-mist disabled:opacity-60"
@@ -518,14 +521,14 @@ export function ServiceForm({ service, onSaved, onCancel }: ServiceFormProps) {
           type="button"
           onClick={() => save('draft')}
         >
-          Guardar borrador
+          {t('svc.form.draft')}
         </button>
         <button
           className="rounded-xl px-3 py-2.5 text-sm font-medium text-muted transition-colors hover:text-ink"
           type="button"
           onClick={onCancel}
         >
-          Cancelar
+          {t('svc.form.cancel')}
         </button>
       </div>
     </form>

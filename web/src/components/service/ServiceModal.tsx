@@ -9,14 +9,15 @@ import {
 } from 'lucide-react'
 import { m } from 'motion/react'
 import { useCallback, useEffect, useState } from 'react'
+import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { islandTransition } from '../../lib/motion.ts'
 import {
   type ReportReason,
   REPORT_REASONS,
-  REPORT_REASON_LABEL,
-  RESPONSE_TIME_LABEL,
+  REPORT_REASON_KEY,
+  RESPONSE_TIME_KEY,
   type Service,
-  WORK_STYLE_LABEL,
+  WORK_STYLE_KEY,
   basePrice,
   extraPrices,
   formatPrice,
@@ -52,9 +53,7 @@ function Section({
 }) {
   return (
     <section>
-      <h3 className="text-xs font-semibold tracking-wide text-muted uppercase">
-        {title}
-      </h3>
+      <h3 className="text-sm font-semibold text-ink">{title}</h3>
       <div className="mt-2">{children}</div>
     </section>
   )
@@ -81,6 +80,7 @@ function PriceRow({ price }: { price: ReturnType<typeof basePrice> }) {
 /** Lo que se denuncia y lo que no: una lista corta, sin caja de texto. Nadie
  * tiene que contar su caso para avisar que algo no va. */
 function ReportMenu({ service }: { service: Service }) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const [sent, setSent] = useState(false)
 
@@ -91,7 +91,7 @@ function ReportMenu({ service }: { service: Service }) {
   }
 
   if (sent) {
-    return <p className="text-xs text-muted">Gracias: alguien lo va a mirar.</p>
+    return <p className="text-xs text-muted">{t('svc.report.done')}</p>
   }
 
   return (
@@ -103,7 +103,7 @@ function ReportMenu({ service }: { service: Service }) {
         onClick={() => setOpen((current) => !current)}
       >
         <Flag aria-hidden className="size-3.5" />
-        Denunciar
+        {t('svc.modal.report')}
       </button>
 
       {open ? (
@@ -115,7 +115,7 @@ function ReportMenu({ service }: { service: Service }) {
               type="button"
               onClick={() => send(reason)}
             >
-              {REPORT_REASON_LABEL[reason]}
+              {t(REPORT_REASON_KEY[reason])}
             </button>
           ))}
         </div>
@@ -131,23 +131,27 @@ function ReportMenu({ service }: { service: Service }) {
  */
 export function ServiceModal({ service, onClose }: ServiceModalProps) {
   /** La hoja juega su propia salida y recién después pide que la desmonten. */
+  const locale = useLocale()
+  const t = useT()
   const [closing, setClosing] = useState(false)
   const close = useCallback(() => setClosing(true), [])
 
   const price = basePrice(service)
   const extras = extraPrices(service)
-  const days = hoursByDay(service.hours)
+  const days = hoursByDay(service.hours, locale)
+  const styleKey = WORK_STYLE_KEY[service.work_style]
+  const responseKey = RESPONSE_TIME_KEY[service.response_time]
   const features: string[] = [
     serviceCategoryLabel(service),
-    serviceModeLabel(service),
-    WORK_STYLE_LABEL[service.work_style] ?? '',
-    RESPONSE_TIME_LABEL[service.response_time] ?? '',
+    serviceModeLabel(service, locale),
+    styleKey ? t(styleKey) : '',
+    responseKey ? t(responseKey) : '',
     service.experience_years === null
       ? ''
       : service.experience_years === 1
-        ? '1 año de experiencia'
-        : `${service.experience_years} años de experiencia`,
-    service.fixed_price ? 'Precio cerrado' : 'Precio a convenir',
+        ? t('svc.years.one')
+        : t('svc.years.other', { n: service.experience_years }),
+    service.fixed_price ? t('svc.price.fixed') : t('svc.price.agree'),
   ].filter(Boolean)
 
   useEffect(() => {
@@ -216,7 +220,7 @@ export function ServiceModal({ service, onClose }: ServiceModalProps) {
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <MapPin aria-hidden className="size-3.5 shrink-0 text-brand" />
-                {serviceLocation(service)}
+                {serviceLocation(service, locale)}
               </span>
             </div>
           </div>
@@ -224,7 +228,7 @@ export function ServiceModal({ service, onClose }: ServiceModalProps) {
           <div className="flex shrink-0 items-center justify-end gap-1.5">
             <ShareMenu target={serviceShare(service)} />
             <m.button
-              aria-label="Cerrar"
+              aria-label={t('svc.modal.close')}
               className={iconButtonClass}
               type="button"
               whileTap={{ scale: 0.9 }}
@@ -239,32 +243,32 @@ export function ServiceModal({ service, onClose }: ServiceModalProps) {
           <div className="flex flex-wrap items-center gap-1.5">
             <span className={`${chipClass} bg-sky/40 text-ink`}>
               <Laptop aria-hidden className="size-3.5" />
-              {serviceModeLabel(service)}
+              {serviceModeLabel(service, locale)}
             </span>
             {price ? (
               <span className={`${chipClass} bg-wash text-ink`}>
                 <Wallet aria-hidden className="size-3.5" />
-                {formatPrice(price)}
+                {formatPrice(price, locale)}
               </span>
             ) : (
-              <span className={mutedChip}>Precio a convenir</span>
+              <span className={mutedChip}>{t('svc.price.agree')}</span>
             )}
-            {RESPONSE_TIME_LABEL[service.response_time] ? (
+            {responseKey ? (
               <span className={mutedChip}>
                 <Clock3 aria-hidden className="size-3.5" />
-                {RESPONSE_TIME_LABEL[service.response_time]}
+                {t(responseKey)}
               </span>
             ) : null}
           </div>
 
           {service.description ? (
-            <Section title="Qué hace">
+            <Section title={t('svc.modal.what')}>
               <p className="text-sm leading-relaxed whitespace-pre-line text-ink/85">
                 {service.description}
               </p>
             </Section>
           ) : service.summary ? (
-            <Section title="Qué hace">
+            <Section title={t('svc.modal.what')}>
               <p className="text-sm leading-relaxed text-ink/85">
                 {service.summary}
               </p>
@@ -272,7 +276,7 @@ export function ServiceModal({ service, onClose }: ServiceModalProps) {
           ) : null}
 
           {service.skills.length > 0 ? (
-            <Section title="Habilidades">
+            <Section title={t('svc.modal.skills')}>
               <div className="flex flex-wrap gap-1.5">
                 {service.skills.map((skill) => (
                   <span
@@ -287,7 +291,7 @@ export function ServiceModal({ service, onClose }: ServiceModalProps) {
           ) : null}
 
           {price ? (
-            <Section title="Precios">
+            <Section title={t('svc.modal.prices')}>
               <ul className="space-y-2 rounded-xl border border-sky/50 px-3 py-3">
                 {service.prices
                   .filter((entry) => entry.kind === 'base')
@@ -297,15 +301,14 @@ export function ServiceModal({ service, onClose }: ServiceModalProps) {
               </ul>
               {!service.fixed_price ? (
                 <p className="mt-2 text-xs text-muted">
-                  El precio es de referencia: se termina de acordar con la
-                  persona.
+                  {t('svc.price.reference')}
                 </p>
               ) : null}
             </Section>
           ) : null}
 
           {extras.length > 0 ? (
-            <Section title="Extras">
+            <Section title={t('svc.modal.extras')}>
               <ul className="space-y-2 rounded-xl border border-sky/50 px-3 py-3">
                 {extras.map((entry, index) => (
                   <PriceRow key={`${entry.label}-${index}`} price={entry} />
@@ -315,7 +318,7 @@ export function ServiceModal({ service, onClose }: ServiceModalProps) {
           ) : null}
 
           {days.length > 0 ? (
-            <Section title="Horarios">
+            <Section title={t('svc.modal.hours')}>
               <ul className="space-y-1.5">
                 {days.map((day) => (
                   <li
@@ -336,12 +339,12 @@ export function ServiceModal({ service, onClose }: ServiceModalProps) {
               ) : null}
             </Section>
           ) : service.availability_note ? (
-            <Section title="Horarios">
+            <Section title={t('svc.modal.hours')}>
               <p className="text-sm text-soft">{service.availability_note}</p>
             </Section>
           ) : null}
 
-          <Section title="Características">
+          <Section title={t('svc.modal.features')}>
             <div className="flex flex-wrap gap-1.5">
               {features.map((feature) => (
                 <span key={feature} className={mutedChip}>
@@ -351,7 +354,7 @@ export function ServiceModal({ service, onClose }: ServiceModalProps) {
             </div>
           </Section>
 
-          <Section title="Calificación">
+          <Section title={t('svc.modal.rating')}>
             <Reviews
               average={service.rating_avg}
               count={service.rating_count}
@@ -360,14 +363,13 @@ export function ServiceModal({ service, onClose }: ServiceModalProps) {
             />
           </Section>
 
-          <Section title="Quién lo ofrece">
+          <Section title={t('svc.modal.owner')}>
             <p className="text-sm text-ink/85">
               {service.owner_name}
               <span className="text-muted"> · @{service.owner_handle}</span>
             </p>
             <p className="mt-1 text-xs text-muted">
-              JobIt no guarda datos de contacto de quien publica: lo que haya
-              para escribirle está en la ficha.
+              {t('svc.modal.noContact')}
             </p>
           </Section>
         </div>
@@ -375,8 +377,12 @@ export function ServiceModal({ service, onClose }: ServiceModalProps) {
         <div className="flex items-center justify-between gap-3 border-t border-sky/40 bg-surface px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-5 sm:pb-4">
           <ReportMenu service={service} />
           <p className="text-xs text-muted">
-            Publicado el{' '}
-            {formatServiceDay(service.published_at || service.created_at)}
+            {t('svc.modal.publishedAt', {
+              date: formatServiceDay(
+                service.published_at || service.created_at,
+                locale,
+              ),
+            })}
           </p>
         </div>
       </m.div>

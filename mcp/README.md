@@ -38,8 +38,19 @@ JOBIT_API_URL=http://127.0.0.1:3000 bun run --cwd mcp start
 
 ## Configuración en un cliente MCP
 
-Está hosteado en `https://jobs.wefaber.net/mcp`, así que en Claude, Cursor o
-cualquier cliente que lea `mcpServers` alcanza con la URL:
+Está hosteado en `https://jobs.wefaber.net/mcp`. La sección **Agentes** de la
+cuenta (`McpSection.tsx`) ofrece los pasos de abajo con un clic; los formatos
+salen de `web/src/lib/mcpLinks.ts`:
+
+- **Cursor**: `cursor://anysphere.cursor-deeplink/mcp/install?name=jobit&config=<base64 de {"url":"…/mcp"}>`
+  (formato de los [install links de Cursor](https://cursor.com/docs/mcp/install-links)).
+- **VS Code**: `vscode:mcp/install?<JSON url-encoded de {"name":"jobit","type":"http","url":"…/mcp"}>`
+  (según la [guía de desarrollo MCP de VS Code](https://code.visualstudio.com/docs/copilot/guides/mcp-developer-guide)).
+- **Claude**: no hay enlace de instalación. Se copia la URL y se agrega como
+  conector personalizado en Configuración de conectores (`https://claude.ai/settings/connectors`).
+- **Claude Code**: `claude mcp add --transport http jobit https://jobs.wefaber.net/mcp`.
+
+Cualquier otro cliente que lea `mcpServers` alcanza con la URL:
 
 ```json
 {

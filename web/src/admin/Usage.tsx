@@ -1,6 +1,8 @@
 import { RefreshCw } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useState } from 'react'
-import { EDUCATION_LABEL, type EducationLevel } from '../lib/education.ts'
+import { type Translate, useT } from '../hooks/useLocale.ts'
+import { EDUCATION_KEY, type EducationLevel } from '../lib/education.ts'
+import type { MessageKey } from '../lib/i18n.ts'
 import {
   type UsageCount,
   type UsageLabelled,
@@ -18,18 +20,18 @@ const RANGES = [7, 30, 90] as const
 
 /** Los nombres de filtro son los de la API; acá se escriben como los ve quien
  * los usa en la app. */
-const FILTER_LABEL: Record<string, string> = {
-  q: 'Texto',
-  category: 'Rubro',
-  department: 'Departamento',
-  level: 'Nivel',
-  remote: 'Modalidad',
-  job_type: 'Jornada',
-  salary: 'Sueldo',
-  no_experience: 'Sin experiencia',
-  days: 'Antigüedad',
-  sort: 'Orden',
-  source: 'Fuente',
+const FILTER_LABEL: Record<string, MessageKey> = {
+  q: 'admin.usage.filter.q',
+  category: 'admin.usage.filter.category',
+  department: 'admin.usage.filter.department',
+  level: 'admin.usage.filter.level',
+  remote: 'admin.usage.filter.remote',
+  job_type: 'admin.usage.filter.jobType',
+  salary: 'admin.usage.filter.salary',
+  no_experience: 'admin.usage.filter.noExperience',
+  days: 'admin.usage.filter.days',
+  sort: 'admin.usage.filter.sort',
+  source: 'admin.usage.filter.source',
 }
 
 const SOURCE_LABEL: Record<string, string> = {
@@ -136,6 +138,7 @@ function Bars({ rows, empty }: { rows: Row[]; empty: string }) {
 /** La actividad día por día, apilada: un día sin nada se dibuja igual, porque
  * el hueco también dice algo. */
 function Daily({ report }: { report: UsageReport }) {
+  const t = useT()
   const max = Math.max(
     ...report.daily.map((day) => day.summaries + day.searches + day.applies),
     1,
@@ -151,7 +154,12 @@ function Daily({ report }: { report: UsageReport }) {
             <li
               key={day.day}
               className="flex h-full flex-1 flex-col justify-end"
-              title={`${dayLabel(day.day)} · ${day.summaries} resúmenes · ${day.searches} búsquedas · ${day.applies} postular`}
+              title={t('admin.usage.dayTitle', {
+                day: dayLabel(day.day),
+                summaries: day.summaries,
+                searches: day.searches,
+                applies: day.applies,
+              })}
             >
               <div
                 className="flex w-full flex-col-reverse overflow-hidden rounded-sm"
@@ -174,13 +182,16 @@ function Daily({ report }: { report: UsageReport }) {
 
       <div className="mt-2 flex flex-wrap items-center gap-3 text-[0.6875rem] text-muted">
         <span className="flex items-center gap-1.5">
-          <i className="size-2 rounded-[2px] bg-brand" /> Búsquedas
+          <i className="size-2 rounded-[2px] bg-brand" />{' '}
+          {t('admin.usage.searches')}
         </span>
         <span className="flex items-center gap-1.5">
-          <i className="size-2 rounded-[2px] bg-brand/45" /> Postular
+          <i className="size-2 rounded-[2px] bg-brand/45" />{' '}
+          {t('admin.usage.tracking.apply')}
         </span>
         <span className="flex items-center gap-1.5">
-          <i className="size-2 rounded-[2px] bg-ink/20" /> Resúmenes
+          <i className="size-2 rounded-[2px] bg-ink/20" />{' '}
+          {t('admin.usage.summaries')}
         </span>
         <span className="ml-auto tabular-nums">
           {dayLabel(report.from)} — {dayLabel(report.to)}
@@ -190,10 +201,12 @@ function Daily({ report }: { report: UsageReport }) {
   )
 }
 
-const educationLabel = (value: string): string =>
+const educationLabel = (t: Translate, value: string): string =>
   value === ''
-    ? 'Sin cargar'
-    : (EDUCATION_LABEL[value as EducationLevel] ?? value)
+    ? t('admin.usage.notLoaded')
+    : value in EDUCATION_KEY
+      ? t(EDUCATION_KEY[value as EducationLevel])
+      : value
 
 const toRows = (
   counts: UsageCount[],
@@ -210,6 +223,7 @@ const namedRows = (counts: UsageLabelled[]): Row[] =>
   counts.map((row) => ({ key: row.value, label: row.label, count: row.count }))
 
 export function Usage({ onFail }: { onFail: (cause: unknown) => void }) {
+  const t = useT()
   const [days, setDays] = useState<number>(30)
   const [report, setReport] = useState<UsageReport | null>(null)
   const [loading, setLoading] = useState(true)
@@ -244,7 +258,7 @@ export function Usage({ onFail }: { onFail: (cause: unknown) => void }) {
             type="button"
             onClick={() => setDays(value)}
           >
-            {value} días
+            {t('panel.metrics.days', { n: value })}
           </button>
         ))}
 
@@ -257,73 +271,77 @@ export function Usage({ onFail }: { onFail: (cause: unknown) => void }) {
             aria-hidden
             className={`size-3.5 ${loading ? 'animate-spin' : ''}`}
           />
-          Actualizar
+          {t('admin.usage.refresh')}
         </button>
       </div>
 
       {quiet ? (
         <p className="mt-4 rounded-xl border border-dashed border-sky/70 px-4 py-8 text-center text-xs text-muted">
-          Todavía no llegó nada en esta ventana. Se llena solo cuando alguien
-          usa la app con el interruptor de estadísticas prendido.
+          {t('admin.usage.quiet')}
         </p>
       ) : null}
 
       <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat
-          label="Resúmenes diarios"
-          note="uno por navegador por día"
+          label={t('admin.usage.summaries')}
+          note={t('admin.usage.summariesNote')}
           value={report.summaries}
         />
-        <Stat label="Búsquedas" value={report.searches} />
-        <Stat label="Clicks en postular" value={report.applies} />
+        <Stat label={t('admin.usage.searches')} value={report.searches} />
+        <Stat label={t('admin.usage.applies')} value={report.applies} />
         <Stat
-          label="Sin resultados"
+          label={t('admin.usage.empty')}
           note={
             report.searches === 0
               ? undefined
-              : `de ${counter.format(report.searches)}`
+              : t('admin.usage.ofTotal', {
+                  n: counter.format(report.searches),
+                })
           }
           value={report.empty}
         />
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label="Guardadas" value={report.saved} />
-        <Stat label="Postulaciones" value={report.applications} />
-        <Stat label="Entrevistas" value={report.interviews} />
-        <Stat label="Cerradas" value={report.closed} />
+        <Stat label={t('admin.usage.saved')} value={report.saved} />
+        <Stat
+          label={t('admin.usage.applications')}
+          value={report.applications}
+        />
+        <Stat label={t('admin.usage.interviews')} value={report.interviews} />
+        <Stat label={t('admin.usage.closed')} value={report.closed} />
       </div>
 
       <div className="mt-3">
-        <Card note="Cada barra es un día del rango." title="Actividad">
+        <Card
+          note={t('admin.usage.activityNote')}
+          title={t('admin.usage.activity')}
+        >
           <Daily report={report} />
         </Card>
       </div>
 
       <div className="mt-3 grid gap-3 md:grid-cols-2">
-        <Card
-          note="El puesto que nombra lo que se escribió."
-          title="Qué se busca"
-        >
-          <Bars empty="Nadie buscó todavía." rows={namedRows(report.roles)} />
-        </Card>
-
-        <Card
-          note="Lo que se busca y el tablero no tiene."
-          title="Búsquedas sin resultados"
-        >
+        <Card note={t('admin.usage.rolesNote')} title={t('admin.usage.roles')}>
           <Bars
-            empty="Toda búsqueda devolvió algo."
-            rows={namedRows(report.emptyRoles)}
+            empty={t('admin.usage.rolesEmpty')}
+            rows={namedRows(report.roles)}
           />
         </Card>
 
         <Card
-          note="Cuántas veces se abrió el aviso original."
-          title="Ofertas más clickeadas"
+          note={t('admin.usage.emptyRolesNote')}
+          title={t('admin.usage.emptyRoles')}
         >
           <Bars
-            empty="Ningún click en postular."
+            empty={t('admin.usage.emptyRolesEmpty')}
+            rows={namedRows(report.emptyRoles)}
+          />
+        </Card>
+
+        <Card note={t('admin.usage.jobsNote')} title={t('admin.usage.jobs')}>
+          <Bars
+            empty={t('admin.usage.jobsEmpty')}
             rows={report.jobs.map((job) => ({
               key: job.id,
               label: job.title === '' ? job.id : job.title,
@@ -335,41 +353,45 @@ export function Usage({ onFail }: { onFail: (cause: unknown) => void }) {
         </Card>
 
         <Card
-          note="El rubro de la oferta que se clickeó."
-          title="Rubros que se postulan"
+          note={t('admin.usage.categoriesNote')}
+          title={t('admin.usage.categories')}
         >
           <Bars
-            empty="Ningún click en postular."
+            empty={t('admin.usage.jobsEmpty')}
             rows={namedRows(report.categories)}
           />
         </Card>
 
         <Card
-          note="Cuáles se usan, nunca con qué valor."
-          title="Filtros usados"
+          note={t('admin.usage.filtersNote')}
+          title={t('admin.usage.filters')}
         >
           <Bars
-            empty="Nadie filtró todavía."
-            rows={toRows(
-              report.filters,
-              (value) => FILTER_LABEL[value] ?? value,
+            empty={t('admin.usage.filtersEmpty')}
+            rows={toRows(report.filters, (value) =>
+              value in FILTER_LABEL
+                ? t(FILTER_LABEL[value] as MessageKey)
+                : value,
             )}
           />
         </Card>
 
         <Card
-          note="Lo que cargó quien mandó el resumen."
-          title="Nivel educativo"
+          note={t('admin.usage.educationNote')}
+          title={t('admin.usage.education')}
         >
           <Bars
-            empty="Nadie cargó su nivel."
-            rows={toRows(report.education, educationLabel)}
+            empty={t('admin.usage.educationEmpty')}
+            rows={toRows(report.education, (value) => educationLabel(t, value))}
           />
         </Card>
 
-        <Card note="Las fuentes de lo que quedó guardado." title="Fuentes">
+        <Card
+          note={t('admin.usage.sourcesNote')}
+          title={t('admin.usage.sources')}
+        >
           <Bars
-            empty="Nadie guardó ofertas todavía."
+            empty={t('admin.usage.sourcesEmpty')}
             rows={toRows(
               report.sources,
               (value) => SOURCE_LABEL[value] ?? value,
@@ -379,66 +401,72 @@ export function Usage({ onFail }: { onFail: (cause: unknown) => void }) {
       </div>
 
       <h2 className="mt-6 text-xs font-semibold tracking-tight text-ink">
-        Servicios
+        {t('admin.tab.services')}
       </h2>
 
       <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label="Publicados" value={report.services.published} />
         <Stat
-          label="Vistos"
-          note={`${counter.format(report.services.views)} vistas`}
+          label={t('admin.usage.servicePublished')}
+          value={report.services.published}
+        />
+        <Stat
+          label={t('admin.usage.serviceViewed')}
+          note={t('admin.usage.serviceViews', {
+            n: counter.format(report.services.views),
+          })}
           value={report.services.viewed}
         />
         <Stat
-          label="Contactados"
-          note={`${counter.format(report.services.contacts)} contactos`}
+          label={t('admin.usage.serviceContacted')}
+          note={t('admin.usage.serviceContacts', {
+            n: counter.format(report.services.contacts),
+          })}
           value={report.services.contacted}
         />
-        <Stat label="Búsquedas de servicios" value={report.services.searches} />
+        <Stat
+          label={t('admin.usage.serviceSearches')}
+          value={report.services.searches}
+        />
       </div>
 
       <div className="mt-3 grid gap-3 md:grid-cols-2">
         <Card
-          note="Búsquedas, vistas y contactos por rubro."
-          title="Rubros con más demanda"
+          note={t('admin.usage.demandNote')}
+          title={t('admin.usage.demand')}
         >
           <Bars
-            empty="Nada todavía."
+            empty={t('admin.usage.nothing')}
             rows={namedRows(report.services.demand)}
           />
         </Card>
 
-        <Card
-          note="Se buscaron y no hay ni un servicio publicado."
-          title="Rubros sin servicios"
-        >
+        <Card note={t('admin.usage.unmetNote')} title={t('admin.usage.unmet')}>
           <Bars
-            empty="Todo rubro buscado tiene servicios."
+            empty={t('admin.usage.unmetEmpty')}
             rows={namedRows(report.services.unmet)}
           />
         </Card>
 
-        <Card
-          note="Por contactos y después por vistas."
-          title="Servicios más vistos"
-        >
+        <Card note={t('admin.usage.topNote')} title={t('admin.usage.top')}>
           <Bars
-            empty="Ninguno recibió visitas."
+            empty={t('admin.usage.topEmpty')}
             rows={report.services.top.map((service) => ({
               key: service.id,
               label: service.title,
               count: service.contacts,
-              note: `${counter.format(service.views)} vistas`,
+              note: t('admin.usage.serviceViews', {
+                n: counter.format(service.views),
+              }),
             }))}
           />
         </Card>
 
         <Card
-          note="Por dónde se contacta, nunca quién."
-          title="Medios de contacto"
+          note={t('admin.usage.channelsNote')}
+          title={t('admin.usage.channels')}
         >
           <Bars
-            empty="Ningún contacto."
+            empty={t('admin.usage.channelsEmpty')}
             rows={toRows(report.services.channels, (value) => value)}
           />
         </Card>
@@ -447,9 +475,7 @@ export function Usage({ onFail }: { onFail: (cause: unknown) => void }) {
       <SearchConsole days={days} onFail={onFail} />
 
       <p className="mt-4 text-[0.6875rem] text-muted">
-        Sale de <code>stats.jsonl</code> y <code>events.jsonl</code>, que se
-        escriben sin identificador y con el día y nunca la hora: son filas
-        contadas, no personas.
+        {t('admin.usage.privacy')}
       </p>
     </>
   )

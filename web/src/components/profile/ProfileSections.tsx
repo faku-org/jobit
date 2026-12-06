@@ -1,11 +1,16 @@
 import type { AccountSync } from '../../hooks/useAccountSync.ts'
+import type { DeviceSync } from '../../hooks/useDeviceSync.ts'
+import { useT } from '../../hooks/useLocale.ts'
 import type { CustomFeed, FeedResult } from '../../lib/feed.ts'
+import type { Privacy } from '../../lib/privacy.ts'
+import type { SourceSettings } from '../../lib/sources/types.ts'
 import type { Profile } from '../../lib/profile.ts'
 import type { Resume, ResumeFound } from '../../lib/resume.ts'
 import type { SessionUser } from '../../lib/session.ts'
 import type { Usage } from '../../lib/stats.ts'
 import type { Facet, Meta, Preferences } from '../../lib/types.ts'
 import { AccountSection } from '../account/AccountSection.tsx'
+import { DeviceSyncSection } from '../account/DeviceSyncSection.tsx'
 import { McpSection } from '../account/McpSection.tsx'
 import { type ProfileSectionId } from './profile-sections.ts'
 import { ConfigPanel } from '../settings/ConfigPanel.tsx'
@@ -26,7 +31,12 @@ export interface ProfileProps {
   feeds: CustomFeed[]
   feedResults: FeedResult[]
   feedsLoading: boolean
+  apiSources: SourceSettings[]
+  apiResults: FeedResult[]
+  apiLoading: boolean
   profile: Profile
+  /** Qué puede salir del navegador; la decide `lib/privacy.ts`. */
+  privacy: Privacy
   usage: Usage
   /** Lo que la zona de borrado se llevaría, para decirlo antes de hacerlo. */
   counts: { saved: number; applications: number; dismissed: number }
@@ -38,11 +48,15 @@ export interface ProfileProps {
     setUser: (user: SessionUser | null) => void
   }
   sync: AccountSync
+  /** Vincular dispositivos sin cuenta: otro mecanismo, con su propio estado. */
+  deviceSync: DeviceSync
   resume: Resume
   onChangePreferences: (preferences: Preferences) => void
   onChangeSources: (sources: string[]) => void
   onChangeFeeds: (feeds: CustomFeed[]) => void
+  onChangeApiSources: (sources: SourceSettings[]) => void
   onChangeProfile: (profile: Profile) => void
+  onChangePrivacy: (privacy: Privacy) => void
   onChangeResume: (resume: Resume) => void
   onEraseEverything: () => void
   onImportCv: (
@@ -65,7 +79,12 @@ const CV_PARTS = {
   'cv-datos': {
     part: 'datos',
     title: 'CV: tus datos',
-    hint: 'Foto, dónde vivís, idiomas y links. Quedan en este navegador.',
+    hint: 'Foto, dónde vivís e idiomas. Quedan en este navegador.',
+  },
+  'cv-redes': {
+    part: 'redes',
+    title: 'CV: tus redes',
+    hint: 'Links que se leen solo si los marcás, y solo cuando vos querés.',
   },
   'cv-puesto': {
     part: 'puesto',
@@ -84,6 +103,8 @@ export function ProfileSection({
   section,
   ...props
 }: ProfileProps & { section: ProfileSectionId }) {
+  const t = useT()
+
   switch (section) {
     case 'perfil':
       return (
@@ -101,6 +122,7 @@ export function ProfileSection({
       )
     case 'cv':
     case 'cv-datos':
+    case 'cv-redes':
     case 'cv-puesto':
     case 'cv-extra':
       return (
@@ -114,8 +136,10 @@ export function ProfileSection({
             part={CV_PARTS[section].part}
             preferences={props.preferences}
             profile={props.profile}
+            privacy={props.privacy}
             resume={props.resume}
             onChangePreferences={props.onChangePreferences}
+            onChangeProfile={props.onChangeProfile}
             onChangeResume={props.onChangeResume}
             onImportCv={props.onImportCv}
             onSearchBoard={props.onSearchBoard}
@@ -146,11 +170,15 @@ export function ProfileSection({
           title="Fuentes"
         >
           <SourcesPanel
+            apiLoading={props.apiLoading}
+            apiResults={props.apiResults}
+            apiSources={props.apiSources}
             feedResults={props.feedResults}
             feeds={props.feeds}
             feedsLoading={props.feedsLoading}
             meta={props.meta}
             sources={props.sources}
+            onChangeApiSources={props.onChangeApiSources}
             onChangeFeeds={props.onChangeFeeds}
             onChangeSources={props.onChangeSources}
           />
@@ -180,6 +208,16 @@ export function ProfileSection({
           />
         </ConfigPanel>
       )
+    case 'dispositivos':
+      return (
+        <ConfigPanel
+          hint={t('deviceSync.hint')}
+          id="dispositivos"
+          title={t('settings.profile.devices')}
+        >
+          <DeviceSyncSection privacy={props.privacy} sync={props.deviceSync} />
+        </ConfigPanel>
+      )
     case 'agentes':
       return (
         <ConfigPanel
@@ -199,9 +237,10 @@ export function ProfileSection({
         >
           <PrivacyBlock
             counts={props.counts}
+            privacy={props.privacy}
             profile={props.profile}
             usage={props.usage}
-            onChange={props.onChangeProfile}
+            onChangePrivacy={props.onChangePrivacy}
             onEraseEverything={props.onEraseEverything}
           />
         </ConfigPanel>

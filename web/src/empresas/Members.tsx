@@ -1,5 +1,6 @@
 import { Loader2, Trash2, UserPlus, Users } from 'lucide-react'
 import { useState } from 'react'
+import { useT } from '../hooks/useLocale.ts'
 import {
   type Company,
   type CompanyMember,
@@ -19,6 +20,7 @@ export function Members({
   onUpdated: (company: Company) => void
   onFail: (cause: unknown) => void
 }) {
+  const t = useT()
   const [handle, setHandle] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -46,18 +48,17 @@ export function Members({
 
   return (
     <section>
-      <h2 className="text-xs font-semibold tracking-wide text-muted uppercase">
-        Miembros
+      <h2 className="text-sm font-semibold text-ink">
+        {t('panel.members.title')}
       </h2>
       <p className="mt-1.5 text-xs leading-relaxed text-faint">
-        Quiénes de JobIt forman parte de tu empresa. Figuran en la ficha; no
-        entran al panel ni publican por estar acá.
+        {t('panel.members.hint')}
       </p>
 
       <div className="mt-3 flex items-center gap-2">
         <input
           className={input}
-          placeholder="@handle de JobIt"
+          placeholder={t('panel.members.placeholder')}
           value={handle}
           onChange={(event) => setHandle(event.target.value)}
           onKeyDown={(event) => {
@@ -74,13 +75,13 @@ export function Members({
           onClick={add}
         >
           <UserPlus aria-hidden className="size-3.5" />
-          Designar
+          {t('panel.members.add')}
         </button>
       </div>
 
       {company.members.length === 0 ? (
         <p className="mt-3 rounded-xl border border-dashed border-sky/70 px-3 py-6 text-center text-xs text-muted">
-          Todavía no hay nadie designado.
+          {t('panel.members.empty')}
         </p>
       ) : (
         <ul className="mt-3 divide-y divide-sky/40 overflow-hidden rounded-xl border border-sky/60">
@@ -97,7 +98,9 @@ export function Members({
                 <p className="text-[11px] text-faint">@{member.handle}</p>
               </div>
               <button
-                aria-label={`Quitar a ${member.display_name}`}
+                aria-label={t('panel.members.remove', {
+                  name: member.display_name,
+                })}
                 className="shrink-0 rounded-lg p-2 text-muted hover:bg-mist hover:text-red-600"
                 disabled={busy}
                 type="button"

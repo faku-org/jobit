@@ -5,15 +5,24 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
+    "pretest": "bun run scripts/changelog.ts",
     "test": "bun test",
+    "predev": "bun run scripts/changelog.ts",
     "dev": "vite",
+    "prebuild": "bun run scripts/changelog.ts",
     "build": "tsc -b && vite build",
+    "icons": "bun scripts/icons.ts",
     "preview": "vite preview",
-    "typecheck": "tsc -b --noEmit"
+    "pretypecheck": "bun run scripts/changelog.ts",
+    "typecheck": "tsc -b --noEmit",
+    "changelog": "bun run scripts/changelog.ts",
+    "prerelease": "bun run scripts/changelog.ts",
+    "release": "bun run scripts/release.ts"
   },
   "dependencies": {
     "@jobit/worker": "workspace:*",
     "lucide-react": "^1.31.0",
+    "maplibre-gl": "^6.21.0",
     "motion": "^13.1.1",
     "pdfjs-dist": "^6.3.289",
     "react": "^19.2.8",
@@ -32,6 +41,7 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.4",
     "babel-plugin-react-compiler": "^1.0.0",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.3",
     "typescript": "~6.0.2",
     "vite": "^8.2.0"

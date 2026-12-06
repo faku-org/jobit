@@ -1,6 +1,8 @@
-import { LEVEL_LABEL, WORK_MODE_LABEL } from '@jobit/worker/labels'
+import { EDUCATION_KEY } from './education.ts'
+import { LEVEL_KEY, WORK_MODE_KEY } from './format.ts'
+import { type Locale, type MessageKey, translate } from './i18n.ts'
 import { levelFromYears } from './match.ts'
-import { EDUCATION_LABEL, type Profile, meetsEducation } from './profile.ts'
+import { type Profile, meetsEducation } from './profile.ts'
 import type { Resume } from './resume.ts'
 import { jobSkills, ownedSkills, skillLabel } from './skills.ts'
 import { type Job, type Preferences, workMode } from './types.ts'
@@ -73,13 +75,19 @@ export const EMPTY_RECOMMENDATION: Recommendation = { score: 0, reasons: [] }
 
 const LEVEL_RANK = { entry: 0, mid: 1, senior: 2 } as const
 
-const years = (count: number): string =>
-  count === 1 ? '1 año' : `${count} años`
+const years = (count: number, locale: Locale): string =>
+  count === 1
+    ? translate(locale, 'dates.years.one')
+    : translate(locale, 'dates.years.other', { n: count })
 
-const YOUR_SKILL_SOURCE = {
-  cv: 'que está en tu CV',
-  manual: 'que sumaste a tu perfil',
-} as const
+/** El nivel de la oferta, como se dice en el idioma de la pantalla. */
+const levelText = (value: Job['level'], locale: Locale): string =>
+  value ? translate(locale, LEVEL_KEY[value]).toLowerCase() : ''
+
+const YOUR_SKILL_SOURCE: Record<string, MessageKey> = {
+  cv: 'reason.skill.cv',
+  manual: 'reason.skill.manual',
+}
 
 const reason = (id: string, points: number, text: string): Reason => ({
   id,
@@ -89,7 +97,11 @@ const reason = (id: string, points: number, text: string): Reason => ({
 })
 
 /** Las razones que salen de lo que la persona dijo querer. */
-function preferenceReasons(job: Job, preferences: Preferences): Reason[] {
+function preferenceReasons(
+  job: Job,
+  preferences: Preferences,
+  locale: Locale,
+): Reason[] {
   const out: Reason[] = []
   const mode = workMode(job)
 
@@ -98,7 +110,7 @@ function preferenceReasons(job: Job, preferences: Preferences): Reason[] {
       reason(
         'category',
         WEIGHTS.category,
-        `Es de ${job.category_label}, tu rubro`,
+        translate(locale, 'reason.category', { category: job.category_label }),
       ),
     )
   }
@@ -107,7 +119,7 @@ function preferenceReasons(job: Job, preferences: Preferences): Reason[] {
       reason(
         'department',
         WEIGHTS.department,
-        `Es en ${job.department}, tu zona`,
+        translate(locale, 'reason.department', { department: job.department }),
       ),
     )
   }
@@ -116,7 +128,9 @@ function preferenceReasons(job: Job, preferences: Preferences): Reason[] {
       reason(
         'mode',
         WEIGHTS.mode,
-        `Es ${WORK_MODE_LABEL[mode].toLowerCase()}, como preferís`,
+        translate(locale, 'reason.mode', {
+          mode: translate(locale, WORK_MODE_KEY[mode]).toLowerCase(),
+        }),
       ),
     )
   }
@@ -125,18 +139,26 @@ function preferenceReasons(job: Job, preferences: Preferences): Reason[] {
       reason(
         'level-wanted',
         WEIGHTS.level,
-        `Es nivel ${LEVEL_LABEL[job.level].toLowerCase()}, el que buscás`,
+        translate(locale, 'reason.levelWanted', {
+          level: levelText(job.level, locale),
+        }),
       ),
     )
   }
   if (job.job_type && preferences.jobTypes.includes(job.job_type)) {
-    out.push(reason('job-type', WEIGHTS.jobType, 'Es la jornada que preferís'))
+    out.push(
+      reason('job-type', WEIGHTS.jobType, translate(locale, 'reason.jobType')),
+    )
   }
   return out
 }
 
 /** Experiencia y nivel: lo que la oferta pide contra los años de la persona. */
-function experienceReasons(job: Job, profile: Profile): Reason[] {
+function experienceReasons(
+  job: Job,
+  profile: Profile,
+  locale: Locale,
+): Reason[] {
   const have = profile.experienceYears
 
   if (job.no_experience) {
@@ -145,7 +167,7 @@ function experienceReasons(job: Job, profile: Profile): Reason[] {
           reason(
             'no-experience',
             WEIGHTS.noExperience,
-            'No pide experiencia previa',
+            translate(locale, 'reason.noExperience'),
           ),
         ]
       : []
@@ -158,14 +180,24 @@ function experienceReasons(job: Job, profile: Profile): Reason[] {
           reason(
             'experience',
             WEIGHTS.experience,
-            `Pide ${years(asks)} y tenés ${years(have)}`,
+            translate(locale, 'reason.experience', {
+              asks: years(asks, locale),
+              have: years(have, locale),
+            }),
           ),
         ]
       : [
           reason(
             'experience',
             WEIGHTS.experienceShort,
-            `Pide ${years(asks)} y tenés ${have === 0 ? 'ninguno' : years(have)}`,
+            have === 0
+              ? translate(locale, 'reason.experienceNone', {
+                  asks: years(asks, locale),
+                })
+              : translate(locale, 'reason.experience', {
+                  asks: years(asks, locale),
+                  have: years(have, locale),
+                }),
           ),
         ]
   }
@@ -175,13 +207,13 @@ function experienceReasons(job: Job, profile: Profile): Reason[] {
     const gap = Math.abs(
       LEVEL_RANK[job.level] - LEVEL_RANK[levelFromYears(have)],
     )
-    const level = LEVEL_LABEL[job.level].toLowerCase()
+    const level = levelText(job.level, locale)
     if (gap === 0) {
       return [
         reason(
           'level',
           WEIGHTS.levelFit,
-          `Es nivel ${level}, acorde a tus años`,
+          translate(locale, 'reason.levelFit', { level }),
         ),
       ]
     }
@@ -190,7 +222,7 @@ function experienceReasons(job: Job, profile: Profile): Reason[] {
         reason(
           'level',
           WEIGHTS.levelFar,
-          `Es nivel ${level} y queda lejos de tus años`,
+          translate(locale, 'reason.levelFar', { level }),
         ),
       ]
     }
@@ -198,20 +230,33 @@ function experienceReasons(job: Job, profile: Profile): Reason[] {
   return []
 }
 
-function educationReasons(job: Job, profile: Profile): Reason[] {
+function educationReasons(
+  job: Job,
+  profile: Profile,
+  locale: Locale,
+): Reason[] {
   const meets = meetsEducation(job, profile)
   if (meets === null || profile.education === '' || !job.education_level) {
     return []
   }
   const asks = job.education_level.toLowerCase()
-  const yours = EDUCATION_LABEL[profile.education].toLowerCase()
+  const yours = translate(
+    locale,
+    EDUCATION_KEY[profile.education],
+  ).toLowerCase()
   return meets
-    ? [reason('education', WEIGHTS.education, `Pide ${asks} y tenés ${yours}`)]
+    ? [
+        reason(
+          'education',
+          WEIGHTS.education,
+          translate(locale, 'reason.education', { asks, yours }),
+        ),
+      ]
     : [
         reason(
           'education',
           WEIGHTS.educationShort,
-          `Pide ${asks} y cargaste ${yours}`,
+          translate(locale, 'reason.educationShort', { asks, yours }),
         ),
       ]
 }
@@ -224,6 +269,7 @@ export function recommender(
   preferences: Preferences,
   profile: Profile,
   resume: Resume | null,
+  locale: Locale = 'es',
 ): (job: Job) => Recommendation {
   const owned = new Map(
     ownedSkills(profile, resume).map((skill) => [skill.slug, skill.source]),
@@ -231,20 +277,22 @@ export function recommender(
 
   return (job) => {
     const reasons: Reason[] = [
-      ...preferenceReasons(job, preferences),
-      ...experienceReasons(job, profile),
-      ...educationReasons(job, profile),
+      ...preferenceReasons(job, preferences, locale),
+      ...experienceReasons(job, profile, locale),
+      ...educationReasons(job, profile, locale),
     ]
 
     const asked = jobSkills(job)
     const have = asked.filter((slug) => owned.has(slug))
     for (const slug of have.slice(0, WEIGHTS.skillCap)) {
-      const source = owned.get(slug) ?? 'cv'
+      const source = YOUR_SKILL_SOURCE[owned.get(slug) ?? 'cv']
       reasons.push(
         reason(
           `skill-${slug}`,
           WEIGHTS.skill,
-          `Pide ${skillLabel(slug)}, ${YOUR_SKILL_SOURCE[source]}`,
+          translate(locale, source ?? 'reason.skill.cv', {
+            skill: skillLabel(slug),
+          }),
         ),
       )
     }
@@ -258,7 +306,9 @@ export function recommender(
           reason(
             `missing-${slug}`,
             WEIGHTS.skillMissing,
-            `Pide ${skillLabel(slug)} y no lo tenés cargado`,
+            translate(locale, 'reason.skillMissing', {
+              skill: skillLabel(slug),
+            }),
           ),
         )
       }
