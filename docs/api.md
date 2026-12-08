@@ -76,6 +76,19 @@ Servidas por la API y puestas delante de la app por nginx: `/empleo/<id>`,
 `GET`/`PATCH`/`DELETE /api/me`, `POST`/`DELETE /api/me/totp`,
 `GET`/`PUT`/`DELETE /api/me/sync`. El login es por handle; el email es opcional.
 
+El correo se confirma: `PATCH /api/me` con `email` lo deja pendiente y manda un
+código de seis cifras; `POST /api/me/email/confirm` (`{code}`) lo confirma y
+`POST /api/me/email/resend` manda otro (uno por minuto). El usuario público trae
+`email_verified` y `email_pending`. Sin proveedor de correo y con cookies
+`Secure`, la API contesta 503 en vez de guardar nada.
+
+Dispositivos con la sesión abierta: `GET /api/me/devices` (`id`, `browser`, `os`,
+`country`, `label`, `created_at`, `last_seen`, `current`),
+`PATCH /api/me/devices/:id` (`{label}`), `DELETE /api/me/devices/:id` (cierra esa
+sesión; si es la propia, cierra sesión) y `DELETE /api/me/devices` (cierra todas
+menos la actual). El `id` es un prefijo del sha256 del token: señala una fila y
+no sirve para entrar. Ver la ADR "Lista de dispositivos" en `Architecture.md`.
+
 ### Sincronizar dispositivos (sin cuenta)
 
 `POST /api/link/pair`, `POST /api/link/claim`, `POST /api/link/cancel` y
