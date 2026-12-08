@@ -18,6 +18,7 @@ import { iconButtonClass } from '../../lib/styles.ts'
 import {
   type SessionUser,
   type TotpSetup,
+  confirmEmail,
   confirmTotp,
   deleteMe,
   disableTotp,
@@ -25,6 +26,7 @@ import {
   patchMe,
   recover,
   register,
+  resendEmail,
   startTotp,
   submitTotp,
 } from '../../lib/session.ts'
@@ -52,6 +54,7 @@ export type AccountAction =
   | 'recover'
   | 'password'
   | 'email'
+  | 'email-code'
   | 'totp-on'
   | 'totp-off'
   | 'delete'
@@ -97,6 +100,10 @@ const HEADING: Record<View, { title: MessageKey; hint: MessageKey }> = {
     title: 'account.view.email.title',
     hint: 'account.view.email.hint',
   },
+  'email-code': {
+    title: 'account.view.emailCode.title',
+    hint: 'account.view.emailCode.hint',
+  },
   'totp-on': {
     title: 'account.view.totpOn.title',
     hint: 'account.view.totpOn.hint',
@@ -119,6 +126,7 @@ const SUBMIT_LABEL: Record<View, MessageKey> = {
   codes: 'account.codesKept',
   password: 'account.save',
   email: 'account.save',
+  'email-code': 'account.confirm',
   'totp-on': 'account.enable',
   'totp-off': 'account.disable',
   delete: 'account.deleteAll',
@@ -161,6 +169,7 @@ export function AccountDialog({
   const [view, setView] = useState<View>(action)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
   const [codes, setCodes] = useState<string[]>([])
   const [setup, setSetup] = useState<TotpSetup | null>(null)
   const [confirmed, setConfirmed] = useState(false)
@@ -217,10 +226,27 @@ export function AccountDialog({
       .finally(() => setBusy(false))
   }, [view])
 
+  /** Un correo que ya estaba guardado y nunca se confirmó no tiene código a la
+   * espera: al abrir la pantalla se pide uno. El ref evita el doble pedido de
+   * StrictMode. */
+  const emailAsked = useRef(false)
+  useEffect(() => {
+    if (action !== 'email-code' || user?.email_pending || emailAsked.current)
+      return
+    emailAsked.current = true
+    setBusy(true)
+    resendEmail()
+      .then((result) => {
+        if (!result.ok) setError(result.error)
+      })
+      .finally(() => setBusy(false))
+  }, [action, user?.email_pending])
+
   /** Corre una acción con el botón bloqueado y un solo lugar donde cae el error. */
   const run = async (task: () => Promise<string | void>): Promise<void> => {
     setBusy(true)
     setError('')
+    setNotice('')
     try {
       const problem = await task()
       if (problem) setError(problem)
@@ -286,6 +312,19 @@ export function AccountDialog({
           const result = await patchMe({ email })
           if (!result.ok) return result.error
           await onRefresh()
+          /** Quitar el correo termina acá; cargar uno pide demostrar que llega. */
+          if (email.trim() === '') {
+            close()
+            return
+          }
+          setCode('')
+          setView('email-code')
+          return
+        }
+        case 'email-code': {
+          const result = await confirmEmail(code)
+          if (!result.ok) return result.error
+          await onRefresh()
           close()
           return
         }
@@ -333,13 +372,15 @@ export function AccountDialog({
               ? password !== '' && next !== '' && passwordOk(next)
               : view === 'email'
                 ? email !== ''
-                : view === 'totp-on'
-                  ? setup !== null && code !== ''
-                  : view === 'totp-off'
-                    ? password !== ''
-                    : view === 'delete'
-                      ? password !== '' && confirmed
-                      : true
+                : view === 'email-code'
+                  ? code.trim().length === 6
+                  : view === 'totp-on'
+                    ? setup !== null && code !== ''
+                    : view === 'totp-off'
+                      ? password !== ''
+                      : view === 'delete'
+                        ? password !== '' && confirmed
+                        : true
 
   const heading = HEADING[view]
   const field = accountFieldClass
@@ -567,6 +608,47 @@ export function AccountDialog({
                     ? t('account.emailReplace')
                     : t('account.emailOnlyCodes')}
                 </p>
+                <p className="text-[0.6875rem] leading-relaxed text-muted">
+                  {t('account.emailNotice')}
+                </p>
+              </>
+            ) : null}
+
+            {view === 'email-code' ? (
+              <>
+                <input
+                  autoComplete="one-time-code"
+                  className={field}
+                  inputMode="numeric"
+                  maxLength={6}
+                  placeholder={t('account.field.emailCode')}
+                  value={code}
+                  onChange={(event) =>
+                    setCode(event.target.value.replace(/\D/g, ''))
+                  }
+                />
+                <button
+                  className="self-start text-[0.6875rem] font-medium text-link underline underline-offset-2 transition-colors hover:text-ink disabled:opacity-60"
+                  disabled={busy}
+                  type="button"
+                  onClick={() =>
+                    void run(async () => {
+                      const result = await resendEmail()
+                      if (!result.ok) return result.error
+                      setNotice(t('account.emailResent'))
+                    })
+                  }
+                >
+                  {t('account.emailResend')}
+                </button>
+                {notice ? (
+                  <p
+                    className="text-[0.6875rem] leading-relaxed text-muted"
+                    role="status"
+                  >
+                    {notice}
+                  </p>
+                ) : null}
               </>
             ) : null}
 

@@ -1789,7 +1789,7 @@ export const es = {
   'account.codesLeft': '{n} sin usar',
 
   'account.privacyNote':
-    'Nada de IP, user agent ni historial de inicios: las filas se estampan con el día y nunca con la hora. El email y la clave del segundo paso van cifrados.',
+    'Nunca se guarda la IP ni el user agent. De cada sesión solo queda el navegador, el sistema y el país, y se va cuando se cierra. Las fechas llevan el día y nunca la hora. El email y la clave del segundo paso van cifrados.',
 
   'account.security': 'Seguridad y acceso',
 
@@ -1995,6 +1995,70 @@ export const es = {
   'account.qr.expand': 'Ampliar el código QR',
 
   'account.qr.collapse': 'Código QR ampliado',
+
+  'account.devices.title': 'Dispositivos con la sesión abierta',
+
+  'account.devices.hint':
+    'Cada navegador donde entraste a tu cuenta. Se guarda el navegador, el sistema y el país, nunca la IP ni el user agent, y se borra cuando se cierra la sesión.',
+
+  'account.devices.loading': 'Buscando tus dispositivos…',
+
+  'account.devices.sort': 'Ordenar por',
+
+  'account.devices.sort.lastSeen': 'Último uso',
+
+  'account.devices.sort.created': 'Inicio de sesión',
+
+  'account.devices.sort.name': 'Nombre',
+
+  'account.devices.sort.browser': 'Navegador',
+
+  'account.devices.sort.country': 'País',
+
+  'account.devices.current': 'Este dispositivo',
+
+  'account.devices.unknown': 'Dispositivo sin identificar',
+
+  'account.devices.created': 'Entró el {date}',
+
+  'account.devices.lastSeen': 'Último uso: {date}',
+
+  'account.devices.rename': 'Ponerle nombre',
+
+  'account.devices.renameField': 'Nombre del dispositivo',
+
+  'account.devices.renameHint':
+    'Opcional: algo como "mi celu" o "la PC del trabajo".',
+
+  'account.devices.renameSave': 'Guardar nombre',
+
+  'account.devices.revoke': 'Cerrar sesión',
+
+  'account.devices.revokeOthers': 'Cerrar las demás sesiones',
+
+  'account.devices.revokedOthers': 'Sesiones cerradas: {n}',
+
+  'account.devices.alone': 'Solo este dispositivo tiene la sesión abierta.',
+
+  'account.emailState.verified': 'Confirmado',
+
+  'account.emailState.pending': 'Falta confirmar',
+
+  'account.confirmEmail': 'Confirmar correo',
+
+  'account.view.emailCode.title': 'Confirmá tu correo',
+
+  'account.view.emailCode.hint':
+    'Te mandamos un código de seis cifras a esa casilla. Vence en 15 minutos.',
+
+  'account.field.emailCode': 'código de seis cifras',
+
+  'account.emailNotice':
+    'Mientras no lo confirmes, el correo no se usa para nada.',
+
+  'account.emailResend': 'Reenviar el código',
+
+  'account.emailResent': 'Te mandamos un código nuevo.',
 
   'panel.area.emails': 'Correos',
 

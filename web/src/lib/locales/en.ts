@@ -1790,7 +1790,7 @@ export const en: Partial<Messages> = {
   'account.codesLeft': '{n} unused',
 
   'account.privacyNote':
-    'No IP, user agent or sign-in history: rows are stamped with the day and never the hour. The email and the second-step key are encrypted.',
+    'The IP and the user agent are never stored. Of each session we only keep the browser, the system and the country, and it goes when the session closes. Dates carry the day and never the hour. The email and the second-step key are encrypted.',
 
   'account.security': 'Security and access',
 
@@ -1995,6 +1995,70 @@ export const en: Partial<Messages> = {
   'account.qr.expand': 'Enlarge the QR code',
 
   'account.qr.collapse': 'Enlarged QR code',
+
+  'account.devices.title': 'Devices signed in',
+
+  'account.devices.hint':
+    'Every browser where you signed in to your account. We keep the browser, the system and the country, never the IP or the user agent, and it is deleted when the session closes.',
+
+  'account.devices.loading': 'Looking for your devices…',
+
+  'account.devices.sort': 'Sort by',
+
+  'account.devices.sort.lastSeen': 'Last used',
+
+  'account.devices.sort.created': 'Signed in',
+
+  'account.devices.sort.name': 'Name',
+
+  'account.devices.sort.browser': 'Browser',
+
+  'account.devices.sort.country': 'Country',
+
+  'account.devices.current': 'This device',
+
+  'account.devices.unknown': 'Unidentified device',
+
+  'account.devices.created': 'Signed in on {date}',
+
+  'account.devices.lastSeen': 'Last used: {date}',
+
+  'account.devices.rename': 'Give it a name',
+
+  'account.devices.renameField': 'Device name',
+
+  'account.devices.renameHint':
+    'Optional: something like "my phone" or "work PC".',
+
+  'account.devices.renameSave': 'Save name',
+
+  'account.devices.revoke': 'Sign out',
+
+  'account.devices.revokeOthers': 'Sign out all other sessions',
+
+  'account.devices.revokedOthers': 'Sessions closed: {n}',
+
+  'account.devices.alone': 'Only this device is signed in.',
+
+  'account.emailState.verified': 'Confirmed',
+
+  'account.emailState.pending': 'Needs confirming',
+
+  'account.confirmEmail': 'Confirm email',
+
+  'account.view.emailCode.title': 'Confirm your email',
+
+  'account.view.emailCode.hint':
+    'We sent a six-digit code to that address. It expires in 15 minutes.',
+
+  'account.field.emailCode': 'six-digit code',
+
+  'account.emailNotice':
+    'Until you confirm it, the email is not used for anything.',
+
+  'account.emailResend': 'Send the code again',
+
+  'account.emailResent': 'We sent you a new code.',
 
   'panel.area.emails': 'Emails',
 

@@ -308,9 +308,16 @@
             </ul>
             <p>
               <strong>De tu cuenta no se guarda</strong> tu dirección IP, tu
-              user agent ni un historial de inicios de sesión. Una copia de la
+              user agent ni un historial de inicios de sesión. Cada sesión
+              abierta guarda cuatro datos para la lista de dispositivos de tu
+              cuenta: el navegador y el sistema (por ejemplo "Chrome en
+              Windows", ya resumidos: el user agent entero no se guarda), el
+              país que informa Cloudflare (nunca la IP) y el nombre que vos le
+              pongas. Se borran al cerrar la sesión o al vencer. Una copia de la
               base no alcanza para hacerse pasar por vos: de las sesiones solo
-              queda el sha256 del token.
+              queda el sha256 del token. Un correo que cargues queda pendiente,
+              cifrado, hasta que lo confirmes con un código de seis cifras que
+              se manda a esa casilla.
             </p>
             <p>
               <strong>"Borrar mi cuenta"</strong> (pide tu contraseña) borra en

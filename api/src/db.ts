@@ -97,7 +97,15 @@ CREATE TABLE IF NOT EXISTS users (
   totp_enabled    INTEGER NOT NULL DEFAULT 0,
   status          TEXT NOT NULL DEFAULT 'active',
   created_at      TEXT NOT NULL,
-  updated_at      TEXT NOT NULL
+  updated_at      TEXT NOT NULL,
+  /* El correo no cuenta hasta que se confirma: el nuevo espera cifrado en
+     email_pending_enc con un código de seis cifras (solo su sha256), 15 minutos
+     y cinco intentos. email_enc es siempre el último confirmado. */
+  email_verified_at  TEXT NOT NULL DEFAULT '',
+  email_pending_enc  TEXT,
+  email_code_hash    TEXT NOT NULL DEFAULT '',
+  email_code_expires TEXT NOT NULL DEFAULT '',
+  email_code_tries   INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE INDEX IF NOT EXISTS users_handle ON users (handle);
@@ -108,7 +116,14 @@ CREATE TABLE IF NOT EXISTS user_sessions (
   user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   created_at  TEXT NOT NULL,
   expires_at  TEXT NOT NULL,
-  last_seen   TEXT NOT NULL
+  last_seen   TEXT NOT NULL,
+  /* La lista de dispositivos: navegador y sistema ya resumidos (nunca el user
+     agent), el país del edge (nunca la IP) y el nombre que puso la persona.
+     Viven lo que vive la sesión: se van al cerrarla o al vencer. */
+  browser     TEXT NOT NULL DEFAULT '',
+  os          TEXT NOT NULL DEFAULT '',
+  country     TEXT NOT NULL DEFAULT '',
+  label       TEXT NOT NULL DEFAULT ''
 );
 
 CREATE INDEX IF NOT EXISTS user_sessions_expiry ON user_sessions (expires_at);
@@ -523,6 +538,17 @@ function migrate(database: Database): void {
   ]
   for (const [name, definition] of profileColumns)
     add('companies', name, definition)
+
+  /* Las sesiones y el correo de las cuentas de usuario crecieron después. */
+  add('user_sessions', 'browser', "TEXT NOT NULL DEFAULT ''")
+  add('user_sessions', 'os', "TEXT NOT NULL DEFAULT ''")
+  add('user_sessions', 'country', "TEXT NOT NULL DEFAULT ''")
+  add('user_sessions', 'label', "TEXT NOT NULL DEFAULT ''")
+  add('users', 'email_verified_at', "TEXT NOT NULL DEFAULT ''")
+  add('users', 'email_pending_enc', 'TEXT')
+  add('users', 'email_code_hash', "TEXT NOT NULL DEFAULT ''")
+  add('users', 'email_code_expires', "TEXT NOT NULL DEFAULT ''")
+  add('users', 'email_code_tries', 'INTEGER NOT NULL DEFAULT 0')
 
   add('company_accounts', 'totp_secret_enc', 'TEXT')
   add('company_accounts', 'totp_enabled', 'INTEGER NOT NULL DEFAULT 0')

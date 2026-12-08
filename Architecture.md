@@ -69,7 +69,8 @@ Reglas comunes:
   y `Secure` salvo en desarrollo (`ADMIN_INSECURE_COOKIES=true`).
 - Los intentos de login están limitados por dirección.
 - Nada de IP, user agent ni historial de inicios: las filas se estampan con el
-  día, y solo cuando hace falta.
+  día, y solo cuando hace falta. La única excepción es la lista de dispositivos
+  (ADR más abajo).
 
 El segundo paso es TOTP (RFC 6238) con HMAC-SHA1, armado sobre `crypto.subtle`.
 El secreto se cifra en reposo con AES-256-GCM y una clave que vive en
@@ -123,6 +124,20 @@ cae. Es un estado vivo, no una marca que se saca una vez.
   así nadie tiene que adivinar el formato.
 - **La verificación de dominio es DNS TXT y no un correo**: no hace falta que el
   dominio tenga casilla, y se re-chequea sola.
+- **Lista de dispositivos (ADR, v0.57.0).** Es la única excepción a "sin user
+  agent ni IP", y se pidió a propósito: cada sesión de una cuenta guarda
+  `browser`, `os`, `country` y `label` en `user_sessions`. Reglas: (1) el user
+  agent y la IP se leen en `device.ts` y se tiran, solo sale un resumen
+  ("Chrome", "Windows"); (2) el país viene de la cabecera `CF-IPCountry` del
+  edge, nunca de geolocalizar la IP, y no hay ciudad; (3) viven lo que vive la
+  sesión: se borran al cerrarla, al vencer y al borrar la cuenta; (4) el nombre
+  lo pone la persona; (5) no hay historial: una sesión cerrada no deja rastro.
+  Revertir esto exige una ADR nueva y tocar `privacidad.html`.
+- **El correo de una cuenta no cuenta hasta confirmarlo.** Un correo nuevo queda
+  en `email_pending_enc` con un código de seis cifras (sha256, 15 minutos, cinco
+  intentos, un reenvío por minuto); `email_enc` es siempre el último confirmado.
+  Sin proveedor de correo en producción la API contesta 503 en vez de dejar un
+  código que nunca llega.
 - **El panel de empresa es su propio bundle**: quien busca trabajo no se baja el
   código de administrar empresas.
 

@@ -358,3 +358,217 @@ describe('aislamiento del panel', () => {
     expect((await call('/api/me')).status).toBe(401)
   })
 })
+
+const CHROME_WINDOWS =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36'
+const SAFARI_IPHONE =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1'
+
+async function loginAs(
+  headers: Record<string, string>,
+  handle = 'faku',
+): Promise<string> {
+  const response = await call('/api/auth/login', {
+    ...json({ handle, password: 'una-clave-larga' }),
+    headers: { 'Content-Type': 'application/json', ...headers },
+  })
+  return cookieNamed(response, 'jobit_session')
+}
+
+describe('dispositivos', () => {
+  test('la lista trae navegador, sistema y país, y nunca el user agent ni la IP', async () => {
+    await register()
+    const pc = await loginAs({
+      'user-agent': CHROME_WINDOWS,
+      'cf-ipcountry': 'uy',
+      'x-forwarded-for': '203.0.113.9',
+    })
+    const phone = await loginAs({
+      'user-agent': SAFARI_IPHONE,
+      'cf-ipcountry': 'AR',
+    })
+
+    const response = await call('/api/me/devices', { headers: { cookie: pc } })
+    expect(response.status).toBe(200)
+    const raw = await response.text()
+    expect(raw).not.toContain('Mozilla')
+    expect(raw).not.toContain('203.0.113.9')
+
+    const { devices } = JSON.parse(raw) as {
+      devices: {
+        id: string
+        browser: string
+        os: string
+        country: string
+        current: boolean
+      }[]
+    }
+    const mine = devices.find((device) => device.current)
+    expect(mine).toMatchObject({
+      browser: 'Chrome',
+      os: 'Windows',
+      country: 'UY',
+    })
+    expect(devices.find((device) => !device.current)).toMatchObject({
+      browser: 'Safari',
+      os: 'iPhone',
+      country: 'AR',
+    })
+    expect(phone).not.toBe('')
+  })
+
+  test('se le pone nombre a un dispositivo', async () => {
+    const { cookie } = await register()
+    const list = (await (
+      await call('/api/me/devices', { headers: { cookie } })
+    ).json()) as { devices: { id: string }[] }
+    const id = list.devices[0]?.id ?? ''
+
+    const renamed = await call(
+      `/api/me/devices/${id}`,
+      withCookie(json({ label: 'Mi PC' }, 'PATCH'), cookie),
+    )
+    expect(renamed.status).toBe(200)
+
+    const after = (await (
+      await call('/api/me/devices', { headers: { cookie } })
+    ).json()) as { devices: { label: string }[] }
+    expect(after.devices[0]?.label).toBe('Mi PC')
+
+    const gone = await call(
+      '/api/me/devices/0000000000000000',
+      withCookie(json({ label: 'x' }, 'PATCH'), cookie),
+    )
+    expect(gone.status).toBe(404)
+  })
+
+  test('cerrar un dispositivo le tira la sesión al otro', async () => {
+    const { cookie } = await register()
+    const other = await loginAs({ 'user-agent': SAFARI_IPHONE })
+
+    const list = (await (
+      await call('/api/me/devices', { headers: { cookie } })
+    ).json()) as { devices: { id: string; current: boolean }[] }
+    const target = list.devices.find((device) => !device.current)
+
+    const closed = await call(`/api/me/devices/${target?.id}`, {
+      method: 'DELETE',
+      headers: { cookie },
+    })
+    expect(closed.status).toBe(200)
+    expect((await call('/api/me', { headers: { cookie: other } })).status).toBe(
+      401,
+    )
+    expect((await call('/api/me', { headers: { cookie } })).status).toBe(200)
+  })
+
+  test('cerrar todos los otros deja la sesión desde la que se pide', async () => {
+    const { cookie } = await register()
+    const one = await loginAs({})
+    const two = await loginAs({})
+
+    const closed = await call('/api/me/devices', {
+      method: 'DELETE',
+      headers: { cookie },
+    })
+    expect(await closed.json()).toMatchObject({ status: 'ok', closed: 2 })
+    expect((await call('/api/me', { headers: { cookie } })).status).toBe(200)
+    expect((await call('/api/me', { headers: { cookie: one } })).status).toBe(
+      401,
+    )
+    expect((await call('/api/me', { headers: { cookie: two } })).status).toBe(
+      401,
+    )
+  })
+
+  test('sin sesión no hay lista', async () => {
+    expect((await call('/api/me/devices')).status).toBe(401)
+    expect((await call('/api/me/devices', { method: 'DELETE' })).status).toBe(
+      401,
+    )
+  })
+})
+
+describe('correo de la cuenta', () => {
+  /** El proveedor sin configurar escribe el correo en el log: de ahí sale el código. */
+  async function withMailLog<T>(
+    run: () => Promise<T>,
+  ): Promise<{ result: T; code: string }> {
+    const original = console.log
+    let captured = ''
+    console.log = (...args: unknown[]) => {
+      captured += `${args.join(' ')}\n`
+    }
+    try {
+      const result = await run()
+      return { result, code: /\b(\d{6})\b/.exec(captured)?.[1] ?? '' }
+    } finally {
+      console.log = original
+    }
+  }
+
+  test('guardar un correo lo deja pendiente hasta confirmarlo con el código', async () => {
+    const { cookie } = await register()
+    const { result, code } = await withMailLog(() =>
+      call(
+        '/api/me',
+        withCookie(json({ email: 'faku@ejemplo.com' }, 'PATCH'), cookie),
+      ),
+    )
+    expect(result.status).toBe(200)
+    expect(code).toMatch(/^\d{6}$/)
+    expect((await result.json()) as object).toMatchObject({
+      user: { has_email: false, email_pending: true, email_verified: false },
+    })
+
+    const wrong = await call(
+      '/api/me/email/confirm',
+      withCookie(
+        json({ code: code === '000000' ? '111111' : '000000' }),
+        cookie,
+      ),
+    )
+    expect(wrong.status).toBe(422)
+
+    const right = await call(
+      '/api/me/email/confirm',
+      withCookie(json({ code }), cookie),
+    )
+    expect(right.status).toBe(200)
+    expect(await right.json()).toMatchObject({
+      user: { has_email: true, email_pending: false, email_verified: true },
+    })
+  })
+
+  test('reenviar antes del minuto se frena', async () => {
+    const { cookie } = await register()
+    await withMailLog(() =>
+      call(
+        '/api/me',
+        withCookie(json({ email: 'faku@ejemplo.com' }, 'PATCH'), cookie),
+      ),
+    )
+    const again = await call(
+      '/api/me/email/resend',
+      withCookie({ method: 'POST' }, cookie),
+    )
+    expect(again.status).toBe(422)
+  })
+
+  test('un correo vacío borra el guardado y el pendiente', async () => {
+    const { cookie } = await register()
+    await withMailLog(() =>
+      call(
+        '/api/me',
+        withCookie(json({ email: 'faku@ejemplo.com' }, 'PATCH'), cookie),
+      ),
+    )
+    const cleared = await call(
+      '/api/me',
+      withCookie(json({ email: '' }, 'PATCH'), cookie),
+    )
+    expect(await cleared.json()).toMatchObject({
+      user: { has_email: false, email_pending: false },
+    })
+  })
+})

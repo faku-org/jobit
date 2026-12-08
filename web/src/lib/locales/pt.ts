@@ -1781,7 +1781,7 @@ export const pt: Partial<Messages> = {
   'account.codesLeft': '{n} sem usar',
 
   'account.privacyNote':
-    'Nada de IP, user agent nem histórico de acessos: as linhas são marcadas com o dia e nunca com a hora. O e-mail e a chave da segunda etapa vão cifrados.',
+    'Nunca guardamos o IP nem o user agent. De cada sessão só ficam o navegador, o sistema e o país, e isso some quando a sessão se fecha. As datas levam o dia e nunca a hora. O e-mail e a chave da segunda etapa vão cifrados.',
 
   'account.security': 'Segurança e acesso',
 
@@ -1987,6 +1987,70 @@ export const pt: Partial<Messages> = {
   'account.qr.expand': 'Ampliar o código QR',
 
   'account.qr.collapse': 'Código QR ampliado',
+
+  'account.devices.title': 'Dispositivos com a sessão aberta',
+
+  'account.devices.hint':
+    'Cada navegador onde você entrou na sua conta. Guardamos o navegador, o sistema e o país, nunca o IP nem o user agent, e tudo é apagado quando a sessão se fecha.',
+
+  'account.devices.loading': 'Buscando seus dispositivos…',
+
+  'account.devices.sort': 'Ordenar por',
+
+  'account.devices.sort.lastSeen': 'Último uso',
+
+  'account.devices.sort.created': 'Início da sessão',
+
+  'account.devices.sort.name': 'Nome',
+
+  'account.devices.sort.browser': 'Navegador',
+
+  'account.devices.sort.country': 'País',
+
+  'account.devices.current': 'Este dispositivo',
+
+  'account.devices.unknown': 'Dispositivo não identificado',
+
+  'account.devices.created': 'Entrou em {date}',
+
+  'account.devices.lastSeen': 'Último uso: {date}',
+
+  'account.devices.rename': 'Dar um nome',
+
+  'account.devices.renameField': 'Nome do dispositivo',
+
+  'account.devices.renameHint':
+    'Opcional: algo como "meu celular" ou "PC do trabalho".',
+
+  'account.devices.renameSave': 'Salvar nome',
+
+  'account.devices.revoke': 'Encerrar sessão',
+
+  'account.devices.revokeOthers': 'Encerrar as outras sessões',
+
+  'account.devices.revokedOthers': 'Sessões encerradas: {n}',
+
+  'account.devices.alone': 'Só este dispositivo tem a sessão aberta.',
+
+  'account.emailState.verified': 'Confirmado',
+
+  'account.emailState.pending': 'Falta confirmar',
+
+  'account.confirmEmail': 'Confirmar e-mail',
+
+  'account.view.emailCode.title': 'Confirme seu e-mail',
+
+  'account.view.emailCode.hint':
+    'Enviamos um código de seis dígitos para esse endereço. Ele vence em 15 minutos.',
+
+  'account.field.emailCode': 'código de seis dígitos',
+
+  'account.emailNotice':
+    'Enquanto você não confirmar, o e-mail não é usado para nada.',
+
+  'account.emailResend': 'Enviar o código de novo',
+
+  'account.emailResent': 'Enviamos um código novo.',
 
   'panel.area.emails': 'E-mails',
 
