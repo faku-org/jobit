@@ -80,9 +80,10 @@ const clientOf = (request: Request) => describeClient(request.headers)
 /**
  * El código para confirmar un correo. Sin proveedor de correo no hay forma de
  * que llegue, así que en producción se dice antes de guardar nada; en desarrollo
- * (`ADMIN_INSECURE_COOKIES`) el código sale por el log, como el resto del correo.
+ * (`ADMIN_INSECURE_COOKIES`) el código sale por el log, como el resto del correo. La variable se lee en cada pedido y no al cargar el módulo: así no depende de qué archivo lo importó primero.
  */
-const mailUnavailable = (): boolean => SECURE_COOKIES && !mailEnabled()
+const mailUnavailable = (): boolean =>
+  process.env.ADMIN_INSECURE_COOKIES !== 'true' && !mailEnabled()
 
 async function mailCode(challenge: users.EmailChallenge): Promise<boolean> {
   const minutes = users.EMAIL_CODE_MS / 60_000
