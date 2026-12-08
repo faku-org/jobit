@@ -254,6 +254,16 @@ export async function fetchSupportUrl(
   return url
 }
 
+export type BoostPricing =
+  | { available: true; pricePerDayUyu: number; currency: 'UYU' }
+  | { available: false }
+
+/** Si el cobro del destacado está configurado, y a cuánto por día. Sin
+ * configuración la API contesta `available: false` y no se muestra nada. */
+export const fetchBoostPricing = (
+  signal?: AbortSignal,
+): Promise<BoostPricing> => getJson<BoostPricing>('/api/payments/boost', signal)
+
 /** Denunciar no pide cuenta y no manda quién fue: un motivo y nada más. */
 export async function reportService(
   slug: string,
