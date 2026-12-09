@@ -70,9 +70,9 @@ export const es = {
     'Si lo apagás, este navegador no lee ni escribe nada, ni en tu cuenta ni en los dispositivos vinculados, y no se pueden vincular otros. Lo que ya está guardado allá se borra desde Cuenta y sincronización o desde Dispositivos.',
   'settings.privacy.feeds.label': 'Leer tus fuentes propias',
   'settings.privacy.feeds.hint':
-    'Las fuentes que agregaste se piden desde el navegador directo a su servidor: ese servidor ve que alguien desde tu conexión las pidió.',
+    'Las fuentes que agregaste se piden desde el navegador directo a su servidor: ese servidor ve que alguien desde tu conexión las pidió. Las fuentes por API que declares en Fuentes (como Treg) pasan por el proxy de JobIt, que reenvía la consulta sin guardar tu clave.',
   'settings.privacy.feeds.sends':
-    'Se piden al abrir el tablero, sin pasar por la API.',
+    'Se piden al abrir el tablero. Las de API pasan por el proxy de JobIt, sin guardar la clave; las propias van directo a su servidor.',
   'settings.privacy.feeds.loses':
     'Si lo apagás, las fuentes quedan guardadas pero sus ofertas no aparecen en el tablero.',
   'settings.privacy.ranking.label': 'Ordenar la lista con tu perfil',
@@ -89,6 +89,9 @@ export const es = {
     'Solo se lee el link que vos marcaste, y solo cuando tocás “Leer ahora”.',
   'settings.privacy.links.loses':
     'Si lo apagás, los links quedan guardados pero no se lee ninguno ni se proponen datos.',
+  'settings.privacy.search.label': 'Lo que escribís en el buscador',
+  'settings.privacy.search.hint':
+    'El texto que escribís viaja como la búsqueda misma, sin cuenta y sin guardar historial: no hay interruptor porque es la búsqueda. Para la búsqueda por significado, el servidor convierte tu texto en un vector con un modelo propio y lo recuerda una hora, indexado por un hash del texto, sin nada que lo ligue a quien lo pidió. Lo mismo vale para “Ver ofertas con esto” en tu CV.',
   'settings.privacy.showPayload': 'Ver exactamente qué se envía',
   'settings.privacy.syncBlocked':
     'Privacidad lo apaga en este navegador: se prende en Configuración → Privacidad.',
@@ -288,6 +291,7 @@ export const es = {
   'onboarding.perfil.roleHint': 'Con esto el tablero filtra por título.',
   'onboarding.perfil.rolePlaceholder': 'Cajero, desarrolladora, chofer…',
   'onboarding.perfil.languages': 'Idiomas',
+  'onboarding.perfil.links': 'Web y redes',
   'priority.up': 'Subir {label}',
   'priority.down': 'Bajar {label}',
   'priority.remove': 'Quitar {label}',
@@ -348,7 +352,7 @@ export const es = {
   'links.read.via.github': 'API pública de GitHub, desde tu navegador',
   'links.read.via.site': 'A través de la API de JobIt, sin guardar nada',
   'links.read.linkedin':
-    'LinkedIn no se puede leer: no tiene una API abierta y JobIt no hace scraping. Entrá a tu perfil, “Más” → “Guardar como PDF”, y subí ese archivo en Importar CV.',
+    'LinkedIn no se puede leer: no tiene una API abierta y JobIt no hace scraping. Entrá a tu perfil, “Más” → “Guardar como PDF”, y subí ese archivo en Importar CV. El PDF exportado de BuscoJobs también sirve ahí.',
   'links.read.linkedinGo': 'Ir a Importar CV',
   'links.read.proposals': 'Propuestas',
   'links.read.proposalsHint':
@@ -413,7 +417,7 @@ export const es = {
   'cv.explainBefore': 'Leo el archivo',
   'cv.explainHere': 'en este navegador',
   'cv.explainAfter':
-    ' y busco tus títulos, cursos, años de experiencia{extra}. No se sube a ningún lado. También sirve tu perfil de LinkedIn: entrá a tu perfil, “Más” → “Guardar como PDF”, y subí ese archivo.',
+    ' y busco tus títulos, cursos, años de experiencia{extra}. No se sube a ningún lado. También sirven tu perfil de LinkedIn (entrá a tu perfil, “Más” → “Guardar como PDF”) y el PDF exportado de BuscoJobs.',
   'cv.extraLinks': ', idiomas y links',
   'cv.pick': 'Elegir archivo (PDF o texto)',
   'cv.addToProfile': 'Sumar a mi perfil',
@@ -1613,6 +1617,10 @@ export const es = {
 
   'svc.mine.featuredUntil': '{label} hasta el {date}',
 
+  'svc.mine.boost': 'Destacar',
+
+  'svc.mine.boostAria': 'Destacar {title}',
+
   'svc.mine.edit': 'Editar {title}',
 
   'svc.mine.delete': 'Borrar {title}',
@@ -1740,6 +1748,56 @@ export const es = {
   'ai.draft.sources': 'Sale de: {sources}',
   'ai.draft.use': 'Usar este texto',
   'ai.draft.discard': 'Descartar',
+  'ai.error.notConfigured':
+    'Las herramientas de IA no están configuradas todavía.',
+  'ai.error.noPlan': 'Tu empresa no tiene un plan de IA vigente.',
+  'ai.error.dailyLimit': 'Tu empresa llegó al tope diario de esta herramienta.',
+  'ai.error.providerFailed':
+    'El proveedor de IA falló o tardó demasiado. Probá de nuevo en un rato.',
+  'ai.error.keyNoEncryption':
+    'No se puede guardar la clave: falta la clave de cifrado del servidor.',
+  'ai.error.keyInvalid': 'La clave no tiene un formato válido.',
+  'ai.video.title': 'Video del puesto',
+  'ai.video.intro':
+    'Un guion corto del aviso, leído en voz alta. Lo generás, lo revisás, escuchás la voz y recién ahí se publica.',
+  'ai.video.noScript': 'Todavía no hay guion. Generarlo no publica nada.',
+  'ai.video.generateScript': 'Generar guion',
+  'ai.video.regenerateScript': 'Volver a generar el guion',
+  'ai.video.narration': 'Lo que dice la voz',
+  'ai.video.editHint':
+    'Si cambiás una narración, se borra el audio y el video se despublica.',
+  'ai.video.invalidated':
+    'Guardaste cambios en el guion: el audio anterior se borró y hay que generarlo de nuevo.',
+  'ai.video.saveScript': 'Guardar cambios',
+  'ai.video.generateAudio': 'Generar la voz',
+  'ai.video.regenerateAudio': 'Volver a generar la voz',
+  'ai.video.listen': 'Escuchá antes de publicar',
+  'ai.video.needAudio': 'Primero generá el audio y escuchalo.',
+  'ai.video.publish': 'Publicar video',
+  'ai.video.unpublish': 'Despublicar',
+  'ai.video.published': 'Publicado',
+  'ai.video.remove': 'Borrar video',
+  'ai.video.models': 'Guion: {text} · Voz: {voice}',
+  'ai.video.voiceModel': 'Voz: {model}',
+  'ai.video.publicNote':
+    'Video armado por la empresa a partir de lo que dice el aviso.',
+  'ai.key.title': 'Claves propias de IA',
+  'ai.key.description':
+    'Tu empresa puede usar su propia clave de Anthropic para el texto y de ElevenLabs para la voz, en vez de la de JobIt. Se guarda cifrada y nunca se vuelve a mostrar.',
+  'ai.key.textLabel': 'Clave de texto (Anthropic)',
+  'ai.key.voiceLabel': 'Clave de voz (ElevenLabs)',
+  'ai.key.placeholder': 'Nueva clave',
+  'ai.key.save': 'Guardar clave',
+  'ai.key.remove': 'Quitar clave',
+  'ai.key.stored': 'Hay una clave propia guardada.',
+  'ai.key.notStored': 'No hay una clave propia guardada.',
+  'ai.key.usingOwn': 'En uso: tu clave propia ({model})',
+  'ai.key.usingPlatform': 'En uso: la clave de JobIt ({model})',
+  'ai.key.unavailable': 'Sin proveedor configurado.',
+  'ai.key.planInactive':
+    'Para usar las herramientas hace falta el plan de IA vigente, incluso con clave propia.',
+  'ai.key.saved': 'Clave guardada.',
+  'ai.key.removed': 'Clave quitada.',
   'page.back': 'Volver a las ofertas',
 
   'help.title': 'Ayuda',
@@ -2156,6 +2214,7 @@ export const es = {
   'account.emailResend': 'Reenviar el código',
 
   'account.emailResent': 'Te mandamos un código nuevo.',
+  'panel.area.ai': 'IA',
 
   'panel.area.emails': 'Correos',
 
@@ -3350,6 +3409,23 @@ export const es = {
   'selftest.erase.confirm': 'Sí, borrar',
 
   'selftest.erase.title': '¿Borrar tus respuestas?',
+
+  'selftest.import.title': 'Importar un resultado',
+
+  'selftest.import.hint':
+    'Pegá el resultado de otro test o subí un archivo .txt, .md o .json: tiene que traer los cinco rasgos con su puntaje, por ejemplo “Apertura: 72%”. Se lee en este navegador y no se sube a ningún lado.',
+
+  'selftest.import.label': 'Resultado pegado',
+
+  'selftest.import.placeholder':
+    'Extroversión: 70\nAmabilidad: 60\nResponsabilidad: 80\nEstabilidad: 50\nApertura: 90',
+
+  'selftest.import.file': 'Elegir archivo',
+
+  'selftest.import.button': 'Importar resultado',
+
+  'selftest.import.error':
+    'No pude leer ese resultado: tienen que estar los cinco rasgos con su puntaje (por ejemplo “Apertura: 72”). No se cambió nada.',
 
   'selftest.short.extroversion': 'Extroversión',
 

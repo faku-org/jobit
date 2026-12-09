@@ -4,12 +4,15 @@ import {
   type MyServices as MyServicesData,
   deleteService,
   fetchMyServices,
+  startBoostCheckout,
 } from '../../lib/account.ts'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
 import {
   FEATURED_KEY,
   SERVICE_STATUS_KEY,
+  type BoostPricing,
   type Service,
+  fetchBoostPricing,
   formatServiceDay,
 } from '../../lib/services.ts'
 import { chipClass, mutedChip } from '../../lib/styles.ts'
@@ -29,6 +32,15 @@ export function MyServices({ reload, onEdit, onNew }: MyServicesProps) {
   const [data, setData] = useState<MyServicesData | null>(null)
   const [loading, setLoading] = useState(true)
   const [busyId, setBusyId] = useState<string | null>(null)
+  const [boostPricing, setBoostPricing] = useState<BoostPricing | null>(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetchBoostPricing(controller.signal)
+      .then(setBoostPricing)
+      .catch(() => {})
+    return () => controller.abort()
+  }, [])
 
   useEffect(() => {
     let alive = true
@@ -64,6 +76,17 @@ export function MyServices({ reload, onEdit, onNew }: MyServicesProps) {
       )
       .catch(() => {})
       .finally(() => setBusyId(null))
+  }
+
+  /** Destacar por 7 días: el checkout lo cobra la pasarela y el webhook otorga
+   * el destacado recién con el pago confirmado. */
+  const boost = (service: Service) => {
+    setBusyId(service.id)
+    startBoostCheckout(service.id, 7)
+      .then(({ url }) => {
+        window.location.href = url
+      })
+      .catch(() => setBusyId(null))
   }
 
   if (loading && data === null) {
@@ -119,6 +142,23 @@ export function MyServices({ reload, onEdit, onNew }: MyServicesProps) {
                     date: formatServiceDay(service.boost_until, locale),
                   })}
                 </span>
+              ) : null}
+              {boostPricing?.available ? (
+                <button
+                  aria-label={t('svc.mine.boostAria', {
+                    title: service.title,
+                  })}
+                  className="rounded-xl border border-sky/70 bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-brand hover:bg-mist disabled:opacity-60"
+                  disabled={busyId === service.id}
+                  type="button"
+                  onClick={() => boost(service)}
+                >
+                  {busyId === service.id ? (
+                    <Loader2 aria-hidden className="size-4 animate-spin" />
+                  ) : (
+                    t('svc.mine.boost')
+                  )}
+                </button>
               ) : null}
               <button
                 aria-label={t('svc.mine.edit', { title: service.title })}

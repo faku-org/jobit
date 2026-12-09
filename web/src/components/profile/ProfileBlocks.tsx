@@ -343,6 +343,17 @@ export function PrivacyBlock({
             />
           )
         })}
+
+        {/* Sin interruptor a propósito: el texto de búsqueda es la búsqueda
+            misma, no una categoría aparte que se pueda apagar. */}
+        <div className="space-y-1">
+          <p className="text-sm font-medium text-onpanel">
+            {t('settings.privacy.search.label')}
+          </p>
+          <p className="text-[0.6875rem] leading-relaxed text-onpanel-faint">
+            {t('settings.privacy.search.hint')}
+          </p>
+        </div>
       </div>
 
       <div className="space-y-2">

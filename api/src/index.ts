@@ -49,6 +49,12 @@ import { employerFacets, employerProfile } from './employers.ts'
 import { site } from './site.ts'
 import { fuentes } from './fuentes.ts'
 import { support } from './support.ts'
+import {
+  boostCheckout,
+  dlocalWebhook,
+  paymentsRoutes,
+  registerEnvPayments,
+} from './payments-routes.ts'
 import { jobsFilePath } from './store.ts'
 import type {
   JobType,
@@ -358,6 +364,10 @@ function download(
   })
 }
 
+/** dLocal Go solo con credenciales, precio y URL pública en el entorno; sin
+ * eso el registro queda vacío y los pagos contestan "no configurado". */
+registerEnvPayments()
+
 export const app = new Elysia()
   .use(cors({ origin: CORS_ORIGINS }))
   /** Writing costs a line on disk, reading costs a scan of the board: the two
@@ -414,6 +424,9 @@ export const app = new Elysia()
   .use(catalog)
   .use(support)
   .use(linkReader)
+  .use(paymentsRoutes)
+  .use(boostCheckout)
+  .use(dlocalWebhook)
   .use(fuentes)
   .use(empresas)
   .use(postulaciones)

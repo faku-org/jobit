@@ -373,6 +373,227 @@ export function standouts(scores: TraitScore[]): TraitScore[] {
 }
 
 /* ---------------------------------------------------------------------------
+ * Importar un resultado hecho en otro lado
+ * ------------------------------------------------------------------------ */
+
+/** Plegado para comparar nombres de rasgo sin importar tildes ni mayúsculas. */
+const foldTrait = (value: string): string =>
+  value
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .trim()
+
+interface TraitAlias {
+  key: TraitKey
+  /** El neuroticismo es el polo opuesto de la estabilidad de acá: se invierte. */
+  inverted?: boolean
+  names: string[]
+}
+
+/** Nombres con los que otros tests (y éste) nombran los cinco rasgos. */
+const TRAIT_ALIASES: TraitAlias[] = [
+  {
+    key: 'extroversion',
+    names: ['extroversion', 'extraversion', 'extroversao'],
+  },
+  { key: 'amabilidad', names: ['amabilidad', 'amabilidade', 'agreeableness'] },
+  {
+    key: 'responsabilidad',
+    names: ['responsabilidad', 'responsabilidade', 'conscientiousness'],
+  },
+  {
+    key: 'estabilidad',
+    names: [
+      'estabilidad emocional',
+      'emotional stability',
+      'estabilidade emocional',
+      'estabilidad',
+      'estabilidade',
+    ],
+  },
+  {
+    key: 'estabilidad',
+    inverted: true,
+    names: ['neuroticismo', 'neuroticism'],
+  },
+  {
+    key: 'apertura',
+    names: [
+      'apertura a la experiencia',
+      'apertura a lo nuevo',
+      'openness to experience',
+      'apertura',
+      'abertura',
+      'openness',
+    ],
+  },
+]
+
+const aliasMap = new Map<string, TraitAlias>()
+for (const alias of TRAIT_ALIASES) {
+  for (const name of alias.names) aliasMap.set(foldTrait(name), alias)
+}
+
+/** Los alias, del más largo al más corto, para que "estabilidad emocional"
+ * gane sobre "estabilidad" al buscar en una línea. */
+const ALIASES_LONGEST_FIRST = [...aliasMap.entries()].sort(
+  (a, b) => b[0].length - a[0].length,
+)
+
+interface ImportedRaw {
+  key: TraitKey
+  inverted: boolean
+  raw: number
+  /** Traía "%" o "/100": la escala es de porcentaje aunque el número sea chico. */
+  percentMarked: boolean
+}
+
+const numberFrom = (value: unknown): number | null => {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null
+  if (typeof value !== 'string') return null
+  const match = value.replace(',', '.').match(/-?\d+(?:\.\d+)?/)
+  return match ? Number(match[0]) : null
+}
+
+const percentMarked = (value: unknown): boolean =>
+  typeof value === 'string' && (/%|\/\s*100/.test(value) || value.includes('/'))
+
+const SCORE_FIELDS = [
+  'percent',
+  'percentage',
+  'score',
+  'value',
+  'puntaje',
+  'puntuacion',
+  'resultado',
+]
+const NAME_FIELDS = ['key', 'name', 'trait', 'rasgo', 'nombre']
+
+const scoreFieldOf = (record: Record<string, unknown>): unknown => {
+  for (const field of SCORE_FIELDS) {
+    if (field in record) return record[field]
+  }
+  return undefined
+}
+
+function collectFromJson(
+  data: unknown,
+  add: (key: TraitKey, inverted: boolean, raw: number, marked: boolean) => void,
+): void {
+  if (Array.isArray(data)) {
+    for (const entry of data) collectFromJson(entry, add)
+    return
+  }
+  if (typeof data !== 'object' || data === null) return
+  const record = data as Record<string, unknown>
+
+  const nameField = NAME_FIELDS.map((field) => record[field]).find(
+    (value): value is string => typeof value === 'string',
+  )
+  const ownScore = scoreFieldOf(record)
+  if (nameField !== undefined && ownScore !== undefined) {
+    const alias = aliasMap.get(foldTrait(nameField))
+    const raw = numberFrom(ownScore)
+    if (alias && raw !== null) {
+      add(alias.key, alias.inverted === true, raw, percentMarked(ownScore))
+    }
+    return
+  }
+
+  for (const [field, value] of Object.entries(record)) {
+    const alias = aliasMap.get(foldTrait(field))
+    if (alias) {
+      const direct =
+        typeof value === 'object' && value !== null && !Array.isArray(value)
+          ? scoreFieldOf(value as Record<string, unknown>)
+          : value
+      const raw = numberFrom(direct)
+      if (raw !== null) {
+        add(alias.key, alias.inverted === true, raw, percentMarked(direct))
+        continue
+      }
+    }
+    if (typeof value === 'object' && value !== null) {
+      collectFromJson(value, add)
+    }
+  }
+}
+
+function collectFromText(
+  text: string,
+  add: (key: TraitKey, inverted: boolean, raw: number, marked: boolean) => void,
+): void {
+  for (const line of text.split(/\r?\n/)) {
+    const folded = foldTrait(line)
+    if (folded === '') continue
+    for (const [name, alias] of ALIASES_LONGEST_FIRST) {
+      const pattern = new RegExp(
+        `${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\s*:_=\\-—–]{0,4}(-?\\d+(?:[.,]\\d+)?)(\\s*(?:%|/\\s*100))?`,
+      )
+      const match = folded.match(pattern)
+      if (!match) continue
+      const raw = numberFrom(match[1])
+      if (raw !== null) {
+        add(
+          alias.key,
+          alias.inverted === true,
+          raw,
+          match[2] !== undefined || percentMarked(match[1]),
+        )
+      }
+      break
+    }
+  }
+}
+
+/**
+ * Lee el resultado de otro test, pegado o en un archivo, y lo deja como los
+ * puntajes de éste. Acepta JSON (un objeto rasgo→puntaje, o una lista de
+ * `{trait/name/key, percent/score/value}`) y líneas de texto "Apertura: 72",
+ * "extroversion 72%". Los puntajes vienen de 0 a 100, o de 0 a 1 si ninguno
+ * supera 1 ni trae "%". Sin los cinco rasgos devuelve `null`: no hay medio
+ * resultado que mostrar como si fuera completo, y quien llama no cambia nada.
+ */
+export function parseImportedResult(text: string): TraitScore[] | null {
+  const rawByKey = new Map<TraitKey, ImportedRaw>()
+  const add = (
+    key: TraitKey,
+    inverted: boolean,
+    raw: number,
+    marked: boolean,
+  ) => {
+    rawByKey.set(key, { key, inverted, raw, percentMarked: marked })
+  }
+
+  const trimmed = text.trim()
+  if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+    try {
+      collectFromJson(JSON.parse(trimmed), add)
+    } catch {
+      /* No era JSON: se sigue como texto, que también lo puede leer. */
+    }
+  }
+  if (rawByKey.size === 0) collectFromText(text, add)
+  if (rawByKey.size !== TRAITS.length) return null
+
+  const entries = [...rawByKey.values()]
+  const percentScale = entries.some(
+    (entry) => entry.percentMarked || Math.abs(entry.raw) > 1,
+  )
+  const scores: TraitScore[] = []
+  for (const trait of TRAITS) {
+    const entry = rawByKey.get(trait.key)
+    if (!entry) return null
+    const scaled = percentScale ? entry.raw : entry.raw * 100
+    if (scaled < 0 || scaled > 100) return null
+    const percent = Math.round(entry.inverted ? 100 - scaled : scaled)
+    scores.push({ key: trait.key, percent, level: levelOf(percent) })
+  }
+  return scores
+}
+
+/* ---------------------------------------------------------------------------
  * Guardado en el dispositivo
  * ------------------------------------------------------------------------ */
 
@@ -382,6 +603,9 @@ export interface StoredTest {
   answers: Answers
   /** Si ya se avisó el "completado" de esta tanda, para no contarlo dos veces. */
   reported: boolean
+  /** Resultado importado de otro test (`parseImportedResult`): sin respuestas
+   * propias que lo respalden, pero completo y listo para mostrar. */
+  scores?: TraitScore[]
 }
 
 export const EMPTY_TEST: StoredTest = { answers: {}, reported: false }
@@ -394,6 +618,34 @@ const isAnswer = (value: unknown): value is Answer =>
  * traer cualquier cosa, de una versión vieja a un JSON editado a mano. Solo
  * pasan las respuestas a ítems que existen y valores del 1 al 5.
  */
+/** Los puntajes importados guardados, validados igual que las respuestas:
+ * los cinco rasgos, cada uno de 0 a 100. El nivel se recalcula, no se cree. */
+function parseStoredScores(value: unknown): TraitScore[] | undefined {
+  if (!Array.isArray(value)) return undefined
+  const byKey = new Map<TraitKey, number>()
+  for (const entry of value) {
+    if (typeof entry !== 'object' || entry === null) return undefined
+    const record = entry as Record<string, unknown>
+    const key = TRAITS.find((trait) => trait.key === record.key)?.key
+    const percent = record.percent
+    if (
+      key === undefined ||
+      typeof percent !== 'number' ||
+      !Number.isFinite(percent) ||
+      percent < 0 ||
+      percent > 100
+    ) {
+      return undefined
+    }
+    byKey.set(key, Math.round(percent))
+  }
+  if (byKey.size !== TRAITS.length) return undefined
+  return TRAITS.map((trait) => {
+    const percent = byKey.get(trait.key) ?? 0
+    return { key: trait.key, percent, level: levelOf(percent) }
+  })
+}
+
 export function parseStored(raw: string | null): StoredTest {
   if (raw === null) return EMPTY_TEST
   try {
@@ -410,7 +662,12 @@ export function parseStored(raw: string | null): StoredTest {
       const value = source[entry.id]
       if (isAnswer(value)) answers[entry.id] = value
     }
-    return { answers, reported: record.reported === true }
+    const scores = parseStoredScores(record.scores)
+    return {
+      answers,
+      reported: record.reported === true,
+      ...(scores ? { scores } : {}),
+    }
   } catch {
     return EMPTY_TEST
   }
@@ -427,7 +684,11 @@ export function readTest(): StoredTest {
 
 export function writeTest(test: StoredTest): void {
   try {
-    if (answeredCount(test.answers) === 0 && !test.reported) {
+    if (
+      answeredCount(test.answers) === 0 &&
+      !test.reported &&
+      !test.scores?.length
+    ) {
       localStorage.removeItem(SELF_TEST_KEY)
       return
     }

@@ -158,6 +158,8 @@ export function ProfileSection({
             departments={props.departments}
             meta={props.meta}
             preferences={props.preferences}
+            profile={props.profile}
+            resume={props.resume}
             onChange={props.onChangePreferences}
           />
         </ConfigPanel>

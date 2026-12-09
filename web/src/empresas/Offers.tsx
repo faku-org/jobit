@@ -1,5 +1,6 @@
 import {
   Archive,
+  Clapperboard,
   Eye,
   Inbox,
   ListChecks,
@@ -30,6 +31,7 @@ import { rubroLabel } from '../lib/rubros.ts'
 import { OfferApplications } from './OfferApplications.tsx'
 import { OfferForm } from './OfferForm.tsx'
 import { OfferQuestionsPanel } from './OfferQuestions.tsx'
+import { VideoPanel } from './VideoPanel.tsx'
 
 const NO_COUNTS: Record<OfferStatus, number> = {
   draft: 0,
@@ -74,6 +76,7 @@ function Row({
   onSetStatus,
   onSave,
   onRemove,
+  onFail,
 }: {
   offer: Offer
   busy: boolean
@@ -81,6 +84,7 @@ function Row({
   onSetStatus: (status: OfferStatus) => void
   onSave: (input: OfferInput) => Promise<void>
   onRemove: () => void
+  onFail: (cause: unknown) => void
 }) {
   const t = useT()
   /** Un borrado no se deshace, así que el botón pide una segunda vez. */
@@ -88,6 +92,7 @@ function Row({
   const [editing, setEditing] = useState(false)
   const [questionsOpen, setQuestionsOpen] = useState(false)
   const [applying, setApplying] = useState(false)
+  const [videoOpen, setVideoOpen] = useState(false)
 
   const meta = [
     label(offer.category, t),
@@ -197,6 +202,17 @@ function Row({
         </button>
 
         <button
+          aria-expanded={videoOpen}
+          className={`inline-flex items-center gap-1.5 rounded-lg border border-sky/70 px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-mist ${videoOpen ? 'bg-mist' : ''}`}
+          disabled={busy}
+          type="button"
+          onClick={() => setVideoOpen((open) => !open)}
+        >
+          <Clapperboard aria-hidden className="size-3.5" />
+          {t('ai.video.title')}
+        </button>
+
+        <button
           className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
           disabled={busy}
           type="button"
@@ -209,6 +225,7 @@ function Row({
       </div>
       {questionsOpen ? <OfferQuestionsPanel offerId={offer.id} /> : null}
       {applying ? <OfferApplications offerId={offer.id} /> : null}
+      {videoOpen ? <VideoPanel offerId={offer.id} onFail={onFail} /> : null}
     </li>
   )
 }
@@ -306,6 +323,7 @@ export function Offers({
               canPublish={canPublish}
               offer={offer}
               onRemove={() => act(offer.id, () => deleteOffer(offer.id))}
+              onFail={onFail}
               onSave={(input) => updateOffer(offer.id, input).then(refresh)}
               onSetStatus={(next) =>
                 act(offer.id, () => updateOffer(offer.id, { status: next }))

@@ -42,6 +42,7 @@ import type { Recommendation } from '../../lib/recommend.ts'
 import { rubroLabel } from '../../lib/rubros.ts'
 import { OfferFaq } from './OfferFaq.tsx'
 import { OfferQuestionsSection } from './OfferQuestionsSection.tsx'
+import { OfferVideo } from './OfferVideo.tsx'
 import { PrepTips } from './PrepTips.tsx'
 import { WorkedBadge } from './WorkedBadge.tsx'
 
@@ -365,6 +366,8 @@ export function JobOfferPage({
             />
           </Section>
         ) : null}
+
+        <OfferVideo job={job} />
 
         <OfferFaq job={job} />
 
