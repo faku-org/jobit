@@ -467,6 +467,21 @@ CREATE TABLE IF NOT EXISTS offer_video (
   updated_at   TEXT NOT NULL,
   published_at TEXT NOT NULL DEFAULT ''
 );
+/* Claves de API pública (#9, ver api-keys.ts). La clave en claro se muestra una
+   sola vez al crearla: acá queda solo su sha256, nunca la clave. El uso no se
+   guarda: los contadores por clave viven en memoria (limit.ts), sin registro
+   por persona. revoked_at vacío es activa, como deactivated_at en
+   company_accounts. Tabla nueva: alcanza con CREATE TABLE IF NOT EXISTS; sin
+   columnas aditivas porque no existe antes. */
+CREATE TABLE IF NOT EXISTS api_keys (
+  id         TEXT PRIMARY KEY,
+  key_hash   TEXT NOT NULL UNIQUE,
+  label      TEXT NOT NULL DEFAULT '',
+  plan       TEXT NOT NULL DEFAULT 'free',
+  created_at TEXT NOT NULL,
+  revoked_at TEXT NOT NULL DEFAULT ''
+);
+
 
 /* Órdenes de pago (#33). Solo qué se compró, por cuánto y en qué jurisdicción:
    quién pagó lo sabe la pasarela (Zero Data, ver payments.ts). external_id es

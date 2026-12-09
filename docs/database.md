@@ -26,6 +26,7 @@ foráneas en cascada.
 | `admin_sessions`                                    | Sesiones del panel de administración.                                                                                                                                             |
 | `company_ai`                                        | Plan de IA de la empresa (hasta qué día) y sus claves propias cifradas (BYOK).                                                                                                    |
 | `offer_video`                                       | Guion del video de un puesto, si hay audio y si está publicado. El audio es un archivo en disco.                                                                                  |
+| `api_keys`                                          | Claves de API pública: etiqueta, plan (`free`/`paid`) y solo el `sha256` de la clave, nunca la clave. El uso no se guarda (contadores en memoria). Ver [`api.md`](api.md).        |
 
 El JSON del scraper **no** está acá: se reescribe entero en cada corrida y no
 tiene transacciones, así que vive aparte.
