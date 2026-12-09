@@ -212,6 +212,13 @@ describe('páginas de marca', () => {
       'icon-512.png',
       'apple-touch-icon.png',
       'og.png',
+      'brand/JobIt.png',
+      'brand/JobIt_Logo.png',
+      'brand/JobIt_Logo_Alt.png',
+      'brand/JobIt_Logo_Fondo.png',
+      'brand/JobIt_Logo_Fondo_Alt.png',
+      'brand/JobIt_Banner_Fondo.png',
+      'brand/JobIt_Banner_Fondo_Alt.png',
     ]) {
       expect(html).toContain(`<img src="https://jobs.test/${file}"`)
       expect(html).toContain(`<a href="https://jobs.test/${file}" download>`)
