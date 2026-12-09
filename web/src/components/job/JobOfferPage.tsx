@@ -31,6 +31,7 @@ import {
 import type { ApplyFlow } from '../../hooks/useApplyFlow.ts'
 import { usePillHeight } from '../../hooks/usePillHeight.ts'
 import { ALL_PREP_KINDS, usePrep } from '../../hooks/usePrep.ts'
+import { useOfferQuestions } from '../../hooks/useOfferQuestions.ts'
 import { useRoleGuide } from '../../hooks/useRoleGuide.ts'
 import { ShareMenu } from '../ui/ShareMenu.tsx'
 import { ApplyFooter } from './ApplyFooter.tsx'
@@ -40,6 +41,7 @@ import { JobFit } from './JobFit.tsx'
 import type { Recommendation } from '../../lib/recommend.ts'
 import { rubroLabel } from '../../lib/rubros.ts'
 import { OfferFaq } from './OfferFaq.tsx'
+import { OfferQuestionsSection } from './OfferQuestionsSection.tsx'
 import { OfferVideo } from './OfferVideo.tsx'
 import { PrepTips } from './PrepTips.tsx'
 import { WorkedBadge } from './WorkedBadge.tsx'
@@ -309,6 +311,7 @@ export function JobOfferPage({
   const { job } = header
   const t = useT()
   const [pillRef, pillHeight] = usePillHeight()
+  const questions = useOfferQuestions(job)
 
   return (
     <m.div
@@ -367,6 +370,8 @@ export function JobOfferPage({
         <OfferVideo job={job} />
 
         <OfferFaq job={job} />
+
+        <OfferQuestionsSection offerId={job.id} questions={questions} />
 
         <PrepSection job={job} />
 

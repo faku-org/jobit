@@ -23,6 +23,7 @@ export const es = {
   'menu.install': 'Instalar JobIt',
   'menu.installHint': 'Queda como una app, con su ícono.',
   'menu.installDone': 'Listo, JobIt quedó instalado.',
+  'menu.soon': 'pronto',
 
   'theme.light': 'Claro',
   'theme.dark': 'Oscuro',
@@ -879,6 +880,63 @@ export const es = {
 
   'tracking.confirm':
     'Con la postulación se borran sus {n} notas y entrevistas, y no hay copia. ¿Quitarla?',
+  'applications.title': 'Mis postulaciones',
+  'applications.lead':
+    'Las que mandaste desde JobIt con preguntas. Lo que escribiste está cifrado en el servidor y se borra solo.',
+  'applications.empty':
+    'Todavía no te postulaste a ninguna oferta con preguntas.',
+  'applications.loading': 'Cargando…',
+  'applications.error': 'No se pudieron cargar tus postulaciones.',
+  'applications.login': 'Entrá a tu cuenta para ver tus postulaciones.',
+  'applications.sentOn': 'Enviada el {day}',
+  'applications.open':
+    'Se conserva mientras la oferta esté abierta y 30 días después de que cierre.',
+  'applications.until': 'Se borra después del {day}.',
+  'applications.kept': 'Conversación guardada por las dos partes.',
+  'applications.withdraw': 'Retirar',
+  'applications.withdrawSure': 'Confirmar: se borra del servidor',
+  'applications.notices': 'Avisos',
+  'applications.discarded':
+    'La empresa descartó tu postulación a "{title}". Se borró del servidor.',
+  'applications.dismiss': 'Entendido',
+  'applications.link': 'Mis postulaciones con preguntas',
+  'applications.exportMd': 'Descargar Markdown',
+  'applications.printPdf': 'Imprimir / guardar PDF',
+  'applications.exportError': 'No se pudo preparar la exportación.',
+  'applications.conversation': 'Conversación',
+  'applications.state': 'Estado',
+  'applications.localTitle': 'Tu copia en este dispositivo',
+  'applications.localHint':
+    'Una copia cifrada de tus respuestas, solo en este navegador. La abre la frase que elegiste al guardarla; JobIt no la guarda.',
+  'applications.localPassphrase': 'Frase de tu copia',
+  'applications.localOpen': 'Abrir la copia',
+  'applications.localEmpty':
+    'Todavía no guardaste ninguna copia en este dispositivo.',
+  'applications.localWrong':
+    'La frase no abre la copia guardada. No se tocó nada.',
+  'applications.localUnavailable':
+    'Este navegador no tiene cifrado disponible (WebCrypto).',
+  'conversation.title': 'Conversación',
+  'conversation.loading': 'Cargando la conversación…',
+  'conversation.error': 'No se pudo cargar la conversación.',
+  'conversation.empty': 'Todavía no hay mensajes en esta conversación.',
+  'conversation.you': 'Vos',
+  'conversation.other': 'La otra parte',
+  'conversation.placeholder': 'Escribí un mensaje…',
+  'conversation.send': 'Enviar',
+  'conversation.propose': 'Proponer conservar la conversación',
+  'conversation.accept': 'Aceptar conservar la conversación',
+  'conversation.decline': 'Rechazar la propuesta',
+  'conversation.retract': 'Retirar mi propuesta',
+  'conversation.cut': 'Cortar y borrar la conversación',
+  'conversation.cutSure': 'Confirmar: se borran los mensajes',
+  'conversation.waiting':
+    'Propusiste conservarla y estás esperando que la otra parte acepte.',
+  'conversation.proposed': 'La otra parte propuso conservarla.',
+  'conversation.keptNote':
+    'Las dos partes aceptaron conservarla: sobrevive a la purga de los 30 días.',
+  'conversation.blocked':
+    'Esta conversación está bloqueada y no recibe mensajes.',
 
   'confirm.yes': 'Sí, borrar',
 
@@ -1028,6 +1086,45 @@ export const es = {
   'offer.tips.openResource': 'Abrir el recurso',
 
   'offer.tips.faq': 'Preguntas frecuentes del área',
+  'questions.title': 'Preguntas de la empresa',
+  'questions.lead':
+    'Mirálas antes de postularte. Buscar ofertas y abrir el aviso original no piden cuenta.',
+  'questions.required': 'Obligatoria',
+  'questions.yesNo': 'Sí o no',
+  'questions.choice': 'Elegir una opción',
+  'questions.text': 'Respuesta corta',
+  'questions.needYes': 'Piden que la respuesta sea "Sí".',
+  'questions.needNo': 'Piden que la respuesta sea "No".',
+  'questions.needOne': 'Piden una de estas: {list}.',
+  'questions.account':
+    'Para postularte desde acá necesitás una cuenta. Para ir al aviso original, no.',
+  'apply.title': 'Postularte',
+  'apply.yes': 'Sí',
+  'apply.no': 'No',
+  'apply.message': 'Mensaje para la empresa (opcional)',
+  'apply.messageHint':
+    'Hasta {max} caracteres. Se guarda cifrado y se borra 30 días después de que cierre la oferta, o antes si la empresa te descarta.',
+  'apply.send': 'Enviar postulación',
+  'apply.sending': 'Enviando…',
+  'apply.unmet':
+    'Con esa respuesta la empresa puede descartar tu postulación. Igual podés enviarla.',
+  'apply.missing': 'Respondé las obligatorias para poder enviar.',
+  'apply.sent': 'Postulación enviada.',
+  'apply.mine': 'Ver mis postulaciones',
+  'apply.login':
+    'Entrá o creá tu cuenta desde Configuración para postularte con estas preguntas.',
+  'apply.settings': 'Ir a Configuración',
+  'apply.localTitle': 'Guardar una copia en este dispositivo',
+  'apply.localHint':
+    'Queda cifrada con una frase que elegís vos, solo en este navegador. JobIt no guarda esa frase: si la olvidás, la copia no se puede abrir. No es la contraseña de tu cuenta (la app no la conserva después de entrar).',
+  'apply.localPassphrase': 'Frase para la copia',
+  'apply.localSave': 'Guardar copia cifrada',
+  'apply.localSaved': 'Copia guardada en este dispositivo.',
+  'apply.localSkip': 'Ahora no',
+  'apply.localWrong':
+    'La frase no abre la copia que ya estaba guardada. No se tocó nada.',
+  'apply.localUnavailable':
+    'Este navegador no tiene cifrado disponible (WebCrypto).',
 
   'fit.headline.short': 'Te falta algo de lo que pide',
 
@@ -2494,6 +2591,39 @@ export const es = {
   'panel.offers.notApproved': 'Tu empresa todavía no está aprobada',
 
   'panel.offers.publish': 'Publicar',
+  'panel.offers.questions': 'Preguntas',
+  'panel.offers.applications': 'Postulaciones',
+  'panel.apps.intro':
+    'Descartar borra la postulación del servidor y le avisa a la persona. Las respuestas se guardan cifradas hasta 30 días después de cerrar la oferta.',
+  'panel.apps.any': 'Cualquiera',
+  'panel.apps.emptyFilter': 'Nadie respondió así.',
+  'panel.apps.empty': 'Todavía nadie se postuló desde JobIt.',
+  'panel.apps.discardPicked': 'Descartar marcadas ({n})',
+  'panel.apps.discardPickedSure': 'Confirmá: descartar {n}',
+  'panel.apps.discardUnmet': 'Descartar las que no cumplen ({n})',
+  'panel.apps.discardUnmetSure': 'Confirmá: descartar las que no cumplen',
+  'panel.apps.unmetSuffix': ' · no cumple',
+  'panel.apps.loadError': 'No se pudo cargar.',
+  'panel.apps.discardError': 'No se pudo descartar.',
+  'panel.q.title': 'Preguntas y requisitos',
+  'panel.q.intro':
+    'Quien busca las ve antes de postularse. Una respuesta que descarta es un requisito: te deja filtrar sin leer de a una.',
+  'panel.q.typeLabel': 'Tipo de pregunta',
+  'panel.q.typeYesNo': 'Sí / No',
+  'panel.q.typeChoice': 'Opción',
+  'panel.q.typeText': 'Texto corto',
+  'panel.q.removeQuestion': 'Quitar pregunta',
+  'panel.q.questionPlaceholder': 'La pregunta',
+  'panel.q.optionPlaceholder': 'Opción {n}',
+  'panel.q.discards': 'Descarta',
+  'panel.q.removeOption': 'Quitar opción',
+  'panel.q.addOption': 'Opción',
+  'panel.q.discardIf': 'Descarta si responde',
+  'panel.q.nothing': 'Nada',
+  'panel.q.addQuestion': 'Agregar pregunta',
+  'panel.q.save': 'Guardar preguntas',
+  'panel.q.saved': 'Guardadas.',
+  'panel.q.failed': 'no se pudo',
 
   'panel.offers.salaryFrom': 'desde {value}',
 

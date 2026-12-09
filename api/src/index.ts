@@ -11,6 +11,7 @@ import { catalog } from './catalog.ts'
 import { ingest, ingestEnabled } from './ingest.ts'
 import { linkReader } from './link-reader.ts'
 import { publish } from './publish.ts'
+import { postulaciones } from './postulaciones.ts'
 import { ratings } from './ratings.ts'
 import { EmbedderError } from './embeddings.ts'
 import { empresas } from './empresas.ts'
@@ -428,6 +429,7 @@ export const app = new Elysia()
   .use(dlocalWebhook)
   .use(fuentes)
   .use(empresas)
+  .use(postulaciones)
   .use(ingest)
   .use(aiCompany)
   .use(aiAdmin)

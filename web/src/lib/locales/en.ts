@@ -17,6 +17,7 @@ export const en: Partial<Messages> = {
   'menu.install': 'Install JobIt',
   'menu.installHint': 'It stays as an app, with its own icon.',
   'menu.installDone': 'Done, JobIt is installed.',
+  'menu.soon': 'soon',
 
   'theme.light': 'Light',
   'theme.dark': 'Dark',
@@ -877,6 +878,60 @@ export const en: Partial<Messages> = {
 
   'tracking.confirm':
     'Removing the application deletes its {n} notes and interviews, with no copy. Remove it?',
+  'applications.title': 'My applications',
+  'applications.lead':
+    'The ones you sent from JobIt with questions. What you wrote is encrypted on the server and deletes itself.',
+  'applications.empty': 'You have not applied to any offer with questions yet.',
+  'applications.loading': 'Loading…',
+  'applications.error': 'Your applications could not be loaded.',
+  'applications.login': 'Sign in to see your applications.',
+  'applications.sentOn': 'Sent on {day}',
+  'applications.open':
+    'Kept while the offer is open and for 30 days after it closes.',
+  'applications.until': 'Deleted after {day}.',
+  'applications.kept': 'Conversation kept by both sides.',
+  'applications.withdraw': 'Withdraw',
+  'applications.withdrawSure': 'Confirm: deleted from the server',
+  'applications.notices': 'Notices',
+  'applications.discarded':
+    'The company discarded your application to "{title}". It was deleted from the server.',
+  'applications.dismiss': 'Got it',
+  'applications.link': 'My applications with questions',
+  'applications.exportMd': 'Download Markdown',
+  'applications.printPdf': 'Print / save as PDF',
+  'applications.exportError': 'The export could not be prepared.',
+  'applications.conversation': 'Conversation',
+  'applications.state': 'Status',
+  'applications.localTitle': 'Your copy on this device',
+  'applications.localHint':
+    'An encrypted copy of your answers, only in this browser. The passphrase you chose when saving opens it; JobIt does not store it.',
+  'applications.localPassphrase': 'Copy passphrase',
+  'applications.localOpen': 'Open the copy',
+  'applications.localEmpty': 'You have not saved any copy on this device yet.',
+  'applications.localWrong':
+    'That passphrase does not open the saved copy. Nothing was changed.',
+  'applications.localUnavailable':
+    'This browser has no encryption available (WebCrypto).',
+  'conversation.title': 'Conversation',
+  'conversation.loading': 'Loading the conversation…',
+  'conversation.error': 'The conversation could not be loaded.',
+  'conversation.empty': 'There are no messages in this conversation yet.',
+  'conversation.you': 'You',
+  'conversation.other': 'The other side',
+  'conversation.placeholder': 'Write a message…',
+  'conversation.send': 'Send',
+  'conversation.propose': 'Propose keeping the conversation',
+  'conversation.accept': 'Accept keeping the conversation',
+  'conversation.decline': 'Decline the proposal',
+  'conversation.retract': 'Withdraw my proposal',
+  'conversation.cut': 'Cut and delete the conversation',
+  'conversation.cutSure': 'Confirm: messages are deleted',
+  'conversation.waiting':
+    'You proposed keeping it and are waiting for the other side to accept.',
+  'conversation.proposed': 'The other side proposed keeping it.',
+  'conversation.keptNote':
+    'Both sides agreed to keep it: it survives the 30-day purge.',
+  'conversation.blocked': 'This conversation is blocked and takes no messages.',
 
   'confirm.yes': 'Yes, delete',
 
@@ -1027,6 +1082,45 @@ export const en: Partial<Messages> = {
   'offer.tips.openResource': 'Open the resource',
 
   'offer.tips.faq': 'Frequently asked questions',
+  'questions.title': "The company's questions",
+  'questions.lead':
+    'Read them before you apply. Searching offers and opening the original posting never ask for an account.',
+  'questions.required': 'Required',
+  'questions.yesNo': 'Yes or no',
+  'questions.choice': 'Pick one option',
+  'questions.text': 'Short answer',
+  'questions.needYes': 'They ask for the answer to be "Yes".',
+  'questions.needNo': 'They ask for the answer to be "No".',
+  'questions.needOne': 'They ask for one of these: {list}.',
+  'questions.account':
+    'You need an account to apply from here. Going to the original posting does not need one.',
+  'apply.title': 'Apply',
+  'apply.yes': 'Yes',
+  'apply.no': 'No',
+  'apply.message': 'Message to the company (optional)',
+  'apply.messageHint':
+    'Up to {max} characters. Stored encrypted and deleted 30 days after the offer closes, or sooner if the company discards you.',
+  'apply.send': 'Send application',
+  'apply.sending': 'Sending…',
+  'apply.unmet':
+    'With that answer the company may discard your application. You can still send it.',
+  'apply.missing': 'Answer the required questions to send.',
+  'apply.sent': 'Application sent.',
+  'apply.mine': 'See my applications',
+  'apply.login':
+    'Sign in or create your account from Settings to apply with these questions.',
+  'apply.settings': 'Go to Settings',
+  'apply.localTitle': 'Save a copy on this device',
+  'apply.localHint':
+    'It stays encrypted with a passphrase you choose, only in this browser. JobIt does not store that passphrase: if you forget it, the copy cannot be opened. It is not your account password (the app does not keep it after sign-in).',
+  'apply.localPassphrase': 'Passphrase for the copy',
+  'apply.localSave': 'Save encrypted copy',
+  'apply.localSaved': 'Copy saved on this device.',
+  'apply.localSkip': 'Not now',
+  'apply.localWrong':
+    'That passphrase does not open the copy already saved. Nothing was changed.',
+  'apply.localUnavailable':
+    'This browser has no encryption available (WebCrypto).',
 
   'fit.headline.short': "You're missing something it asks for",
 
@@ -2492,6 +2586,39 @@ export const en: Partial<Messages> = {
   'panel.offers.notApproved': "Your company isn't approved yet",
 
   'panel.offers.publish': 'Publish',
+  'panel.offers.questions': 'Questions',
+  'panel.offers.applications': 'Applications',
+  'panel.apps.intro':
+    'Discarding deletes the application from the server and notifies the person. Answers are stored encrypted until 30 days after the offer closes.',
+  'panel.apps.any': 'Any',
+  'panel.apps.emptyFilter': 'Nobody answered that way.',
+  'panel.apps.empty': 'Nobody has applied from JobIt yet.',
+  'panel.apps.discardPicked': 'Discard selected ({n})',
+  'panel.apps.discardPickedSure': 'Confirm: discard {n}',
+  'panel.apps.discardUnmet': 'Discard those that do not meet ({n})',
+  'panel.apps.discardUnmetSure': 'Confirm: discard those that do not meet',
+  'panel.apps.unmetSuffix': ' · does not meet',
+  'panel.apps.loadError': 'Could not be loaded.',
+  'panel.apps.discardError': 'Could not be discarded.',
+  'panel.q.title': 'Questions and requirements',
+  'panel.q.intro':
+    'Job seekers see them before applying. An answer that discards is a requirement: it lets you filter without reading one by one.',
+  'panel.q.typeLabel': 'Question type',
+  'panel.q.typeYesNo': 'Yes / No',
+  'panel.q.typeChoice': 'Choice',
+  'panel.q.typeText': 'Short text',
+  'panel.q.removeQuestion': 'Remove question',
+  'panel.q.questionPlaceholder': 'The question',
+  'panel.q.optionPlaceholder': 'Option {n}',
+  'panel.q.discards': 'Discards',
+  'panel.q.removeOption': 'Remove option',
+  'panel.q.addOption': 'Option',
+  'panel.q.discardIf': 'Discards if answered',
+  'panel.q.nothing': 'Nothing',
+  'panel.q.addQuestion': 'Add question',
+  'panel.q.save': 'Save questions',
+  'panel.q.saved': 'Saved.',
+  'panel.q.failed': 'could not',
 
   'panel.offers.salaryFrom': 'from {value}',
 
