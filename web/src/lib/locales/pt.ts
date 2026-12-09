@@ -1507,6 +1507,10 @@ export const pt: Partial<Messages> = {
 
   'svc.mine.featuredUntil': '{label} até {date}',
 
+  'svc.mine.boost': 'Destacar',
+
+  'svc.mine.boostAria': 'Destacar {title}',
+
   'svc.mine.edit': 'Editar {title}',
 
   'svc.mine.delete': 'Apagar {title}',

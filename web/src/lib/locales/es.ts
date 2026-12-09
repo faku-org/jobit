@@ -1516,6 +1516,10 @@ export const es = {
 
   'svc.mine.featuredUntil': '{label} hasta el {date}',
 
+  'svc.mine.boost': 'Destacar',
+
+  'svc.mine.boostAria': 'Destacar {title}',
+
   'svc.mine.edit': 'Editar {title}',
 
   'svc.mine.delete': 'Borrar {title}',

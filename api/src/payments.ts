@@ -8,10 +8,12 @@ import type { Result } from './types.ts'
  * variable global: Stripe no opera en Uruguay y Mercado Pago no cubre todo
  * Latinoamérica, así que el día que haya expansión van a convivir.
  *
- * Hoy no se registra ninguno y `providerFor` contesta que no hay. Eso es lo
- * correcto: los destacados se otorgan a mano (boosts.ts) hasta que haya un
- * primer cliente, y recién ahí se escribe el primer proveedor, con el CFE en
- * el mismo issue (ver docs/destacados-y-apoyo.md).
+ * El primer proveedor real es dLocal Go (`payments/dlocal.ts`), sandbox-ready
+ * y apagado por defecto: solo se registra con credenciales, precio y URL
+ * pública configurados. En vivo sigue apagado hasta resolver el CFE y el
+ * Formulario 5000 (ver docs/destacados-y-apoyo.md). Hasta entonces, o si la
+ * configuración falta, `providerFor` contesta que no hay y los destacados se
+ * otorgan a mano (boosts.ts).
  *
  * Reglas que van con esto, escritas acá para que el primer proveedor no las
  * tenga que redescubrir:
@@ -30,7 +32,7 @@ import type { Result } from './types.ts'
  * - Zero Data: una `Order` no lleva quién paga. Eso lo sabe la pasarela, que
  *   es quien lo recolecta; acá solo queda qué se compró y por cuánto.
  */
-export const PROVIDER_IDS = ['mercadopago', 'stripe'] as const
+export const PROVIDER_IDS = ['mercadopago', 'stripe', 'dlocalgo'] as const
 export type ProviderId = (typeof PROVIDER_IDS)[number]
 
 export type PaymentCurrency = 'UYU' | 'USD'
@@ -154,5 +156,6 @@ export function createPaymentRegistry(): PaymentRegistry {
   }
 }
 
-/** El registro del proceso. Vacío hasta que exista el primer proveedor. */
+/** El registro del proceso. Vacío salvo que `registerEnvPayments` (payments-routes.ts)
+ * haya encontrado la configuración completa de dLocal Go en el entorno. */
 export const payments = createPaymentRegistry()
