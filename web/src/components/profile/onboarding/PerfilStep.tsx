@@ -2,6 +2,7 @@ import { useId } from 'react'
 import { useT } from '../../../hooks/useLocale.ts'
 import { DEPARTMENT_NAMES, type Resume } from '../../../lib/resume.ts'
 import { LanguagesField } from '../LanguagesField.tsx'
+import { LinksField } from '../LinksField.tsx'
 import {
   PanelChip,
   PanelField,
@@ -97,6 +98,18 @@ export function PerfilStep({ resume, onChange }: PerfilStepProps) {
           <LanguagesField
             value={resume.languages}
             onChange={(languages) => set({ languages })}
+          />
+        </div>
+      </div>
+
+      <div>
+        <p className="text-sm font-semibold text-onpanel">
+          {t('onboarding.perfil.links')}
+        </p>
+        <div className="mt-2">
+          <LinksField
+            value={resume.links}
+            onChange={(links) => set({ links })}
           />
         </div>
       </div>

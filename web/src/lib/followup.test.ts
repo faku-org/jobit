@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import {
   addNote,
+  addReply,
   editNote,
   EMPTY_FOLLOWUP,
   type FollowUpState,
@@ -15,6 +16,8 @@ import {
   removeForApplication,
   removeInterview,
   removeNote,
+  removeReply,
+  repliesFor,
   saveInterview,
 } from './followup.ts'
 
@@ -213,6 +216,63 @@ describe('readFollowUp', () => {
       interviews: [{ ...draft, link: 'javascript:alert(1)' }],
     })
     expect(state.interviews[0]?.link).toBe('')
+  })
+})
+
+describe('replies', () => {
+  const reply = {
+    id: 'r1',
+    applicationId: 'a1',
+    kind: 'interview' as const,
+    summary: '  Invitación el 12 de diciembre  ',
+    suggestedDate: '2026-12-12',
+    suggestedTime: '15:30',
+    now: T1,
+  }
+
+  test('adds trimmed, newest first, and only for its application', () => {
+    let state = addReply(EMPTY_FOLLOWUP, reply)
+    state = addReply(state, { ...reply, id: 'r2', now: T2, summary: 'otra' })
+    expect(repliesFor(state, 'a1').map((item) => item.id)).toEqual(['r2', 'r1'])
+    expect(repliesFor(state, 'a1')[1]?.summary).toBe(
+      'Invitación el 12 de diciembre',
+    )
+    expect(repliesFor(state, 'otra')).toEqual([])
+  })
+
+  test('una fecha u hora que no cierra se guarda como null', () => {
+    const state = addReply(EMPTY_FOLLOWUP, {
+      ...reply,
+      suggestedDate: '2026-02-30',
+      suggestedTime: '25:00',
+    })
+    expect(state.replies[0]).toMatchObject({
+      suggestedDate: null,
+      suggestedTime: null,
+    })
+  })
+
+  test('un resumen vacío no se guarda y se puede borrar', () => {
+    const state = addReply(EMPTY_FOLLOWUP, reply)
+    expect(addReply(state, { ...reply, id: 'r2', summary: '  ' })).toBe(state)
+    expect(removeReply(state, 'r1').replies).toEqual([])
+  })
+
+  test('readFollowUp descarta respuestas malformadas', () => {
+    const state = readFollowUp({
+      replies: [
+        { ...reply, createdAt: T1, now: undefined },
+        { ...reply, id: 'r2', kind: 'spam' },
+        { ...reply, id: 'r3', summary: '   ' },
+        null,
+      ],
+    })
+    expect(state.replies.map((item) => item.id)).toEqual(['r1'])
+  })
+
+  test('removeForApplication se lleva las respuestas también', () => {
+    const state = addReply(EMPTY_FOLLOWUP, reply)
+    expect(removeForApplication(state, 'a1').replies).toEqual([])
   })
 })
 

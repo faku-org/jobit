@@ -56,18 +56,18 @@ conteo "bumped" de `appendEvents` suma las vistas y no los contactos; no cambia 
 
 ### #33 (este trabajo)
 
-| Criterio                                                                    | Estado                                                           |
-| --------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `boost_until` / `boost_kind` en `services`                                  | hecho, con migración aditiva para la base de producción          |
-| Destacado sube en la lista y siempre dice que lo es                         | hecho (API `featured` + etiqueta "Destacado" en tarjeta y ficha) |
-| Orden por relevancia adentro de cada grupo                                  | hecho y testeado                                                 |
-| Apoyo voluntario: enlace, sin cuenta, sin seguimiento, sin contraprestación | hecho                                                            |
-| `PaymentProvider` con dos proveedores desde el diseño                       | interfaz y registro hechos, **sin proveedor real**               |
-| Ids del proveedor como `provider` + `external_id`                           | hecho (`ExternalRef`)                                            |
-| Montos con moneda y tasa aplicada                                           | hecho (`Amount`)                                                 |
-| Jurisdicción como dato de primera clase                                     | hecho (`Jurisdiction`, en `Order`)                               |
-| Split nativo excluyente                                                     | hecho (`register` rechaza el que no lo tenga)                    |
-| Mercado Pago / CFE                                                          | **no**: recién con un primer cliente de destacados               |
+| Criterio                                                                    | Estado                                                                                                                                         |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `boost_until` / `boost_kind` en `services`                                  | hecho, con migración aditiva para la base de producción                                                                                        |
+| Destacado sube en la lista y siempre dice que lo es                         | hecho (API `featured` + etiqueta "Destacado" en tarjeta y ficha)                                                                               |
+| Orden por relevancia adentro de cada grupo                                  | hecho y testeado                                                                                                                               |
+| Apoyo voluntario: enlace, sin cuenta, sin seguimiento, sin contraprestación | hecho                                                                                                                                          |
+| `PaymentProvider` con dos proveedores desde el diseño                       | interfaz y registro hechos; primer proveedor real dLocal Go implementado, **sandbox-ready y apagado por defecto** (ver sección 5.1)            |
+| Ids del proveedor como `provider` + `external_id`                           | hecho (`ExternalRef`)                                                                                                                          |
+| Montos con moneda y tasa aplicada                                           | hecho (`Amount`)                                                                                                                               |
+| Jurisdicción como dato de primera clase                                     | hecho (`Jurisdiction`, en `Order`)                                                                                                             |
+| Split nativo excluyente                                                     | hecho (`register` rechaza el que no lo tenga)                                                                                                  |
+| Mercado Pago / CFE                                                          | **no en vivo**: dLocal Go quedó implementado y apagado por defecto; el vivo espera CFE + Formulario 5000 + precio + términos (ver sección 5.1) |
 
 ### #34 (legales)
 
@@ -126,14 +126,32 @@ no lo publicado. Es un seguimiento chico.
 
 ### Capa de pagos (`api/src/payments.ts`)
 
-Interfaz `PaymentProvider` y registro por jurisdicción, **sin ningún proveedor registrado**:
-`providerFor` contesta "no hay proveedor". Desvío respecto del issue: `verifyWebhook` devuelve
-`Promise<Result<...>>` y no `Result<...>`, porque verificar la firma exige leer el cuerpo crudo de
-la petición, que es asíncrono.
+Interfaz `PaymentProvider` y registro por jurisdicción. Desvío respecto del issue: `verifyWebhook`
+devuelve `Promise<Result<...>>` y no `Result<...>`, porque verificar la firma exige leer el cuerpo
+crudo de la petición, que es asíncrono.
 
 Reglas escritas en el archivo para el primer proveedor: ids con su proveedor, montos con moneda y
 tasa, jurisdicción obligatoria en la `Order`, split nativo excluyente, y la `Order` sin quién paga
 (Zero Data: eso lo sabe la pasarela).
+
+### Primer proveedor: dLocal Go (`api/src/payments/dlocal.ts`), apagado por defecto
+
+Implementado y listo para sandbox, **sin ventas en vivo**. Detalle que manda: la documentación de
+dLocal Go no tiene estado `REFUNDED` en el objeto pago (enum real: `PENDING`, `PAID`, `REJECTED`,
+`CANCELLED`, `EXPIRED`); los reembolsos son objetos aparte. El mapeo trata `REFUNDED` igual,
+defensivo y documentado en el archivo.
+
+- Solo se registra si están todas: `DLOCALGO_API_KEY`, `DLOCALGO_SECRET_KEY`, `PAYMENTS_PUBLIC_URL`
+  y `BOOST_PRICE_PER_DAY_UYU` (entero). `DLOCALGO_BASE_URL` default sandbox
+  (`https://api-sbx.dlocalgo.com`); `DLOCALGO_SPLIT_CODE` opcional y hoy sin uso (la venta del
+  destacado es de la plataforma, no hay split que mandar).
+- `POST /api/services/mine/:id/boost/checkout` (sesión y dueño, 404 para ajeno/inexistente) crea la
+  orden en `payment_orders` y devuelve la URL de hosted checkout. `POST /api/webhooks/dlocalgo`
+  (público) verifica `HMAC-SHA256(apiKey + cuerpo crudo)`, recupera el pago con GET y otorga el
+  destacado solo en la transición `pending → paid`: los reintentos no re-otorgan.
+- `GET /api/payments/boost` → `{available:false}` sin configuración; con configuración,
+  `{available:true, pricePerDayUyu, currency:'UYU'}`. La web muestra "Destacar" solo en ese caso.
+- Un reembolso marca la orden pero **no revoca** el destacado en v1: lo apaga el admin a mano.
 
 ## 4. Zero Data
 
@@ -147,8 +165,13 @@ tasa, jurisdicción obligatoria en la `Order`, split nativo excluyente, y la `Or
 
 ## 5. Lo que sigue (no está hecho)
 
-1. Mercado Pago como primer `PaymentProvider` **y** el CFE en el mismo issue, cuando haya un primer
-   cliente de destacados. Antes: reescribir `terminos.html` (sección 1, #34).
+1. **dLocal Go en vivo**, bloqueado por decisiones fiscales y de producto, no por código. El
+   proveedor ya está implementado sandbox-ready y apagado por defecto (sección 3). Para prenderlo
+   faltan, en este orden: (a) CFE (Comprobante Fiscal Electrónico, DGI) definido; (b) Formulario 5000
+   para persona física definido; (c) decisión de precio (`BOOST_PRICE_PER_DAY_UYU`); (d) reescribir
+   `terminos.html` antes del primer cobro (sección 1, #34); (e) setear en `/srv/jobit/api/.env` las
+   cuatro variables de la sección 3 con las claves **live** y `DLOCALGO_BASE_URL` en vivo. Recién ahí
+   hay ventas reales.
 2. Contratación dentro del sistema (propuesta, aceptación, hitos, conformidad) como épica previa al
    3 % por trabajo. No es un parámetro que se prende.
 3. Pantalla de admin para otorgar destacados, y de dueño para ver/renovar (esta última bloqueada

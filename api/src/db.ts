@@ -481,6 +481,34 @@ CREATE TABLE IF NOT EXISTS api_keys (
   created_at TEXT NOT NULL,
   revoked_at TEXT NOT NULL DEFAULT ''
 );
+
+
+/* Órdenes de pago (#33). Solo qué se compró, por cuánto y en qué jurisdicción:
+   quién pagó lo sabe la pasarela (Zero Data, ver payments.ts). external_id es
+   el id del proveedor y va con provider, nunca solo. Tabla nueva: alcanza con
+   CREATE TABLE IF NOT EXISTS; sin columnas aditivas porque no existe antes. */
+CREATE TABLE IF NOT EXISTS payment_orders (
+  id               TEXT PRIMARY KEY,
+  provider         TEXT NOT NULL,
+  external_id      TEXT,
+  service_id       TEXT NOT NULL REFERENCES services(id) ON DELETE CASCADE,
+  item_kind        TEXT NOT NULL,
+  days             INTEGER NOT NULL,
+  amount_value     INTEGER NOT NULL,
+  currency         TEXT NOT NULL,
+  rate_pair        TEXT,
+  rate_value       REAL,
+  rate_day         TEXT,
+  provider_country TEXT NOT NULL,
+  customer_country TEXT NOT NULL,
+  regime           TEXT NOT NULL,
+  tax_rate         REAL NOT NULL,
+  status           TEXT NOT NULL DEFAULT 'pending',
+  day              TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS payment_orders_external ON payment_orders (provider, external_id);
+CREATE INDEX IF NOT EXISTS payment_orders_service ON payment_orders (service_id);
 `
 
 /**

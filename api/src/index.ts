@@ -11,6 +11,7 @@ import { catalog } from './catalog.ts'
 import { ingest, ingestEnabled } from './ingest.ts'
 import { linkReader } from './link-reader.ts'
 import { publish } from './publish.ts'
+import { postulaciones } from './postulaciones.ts'
 import { ratings } from './ratings.ts'
 import { EmbedderError } from './embeddings.ts'
 import { empresas } from './empresas.ts'
@@ -41,6 +42,7 @@ import { formatJob, formatJobs } from './raw.ts'
 import { XLSX_MIME, toXlsx } from './xlsx.ts'
 import { type Ranking, isEmptyRanking, isMix } from './rank.ts'
 import { appendEvents, eventsFilePath, eventsSchema } from './events.ts'
+import { pruneUsage } from './retention.ts'
 import { testDuration } from './selftest.ts'
 import { appendStats, statsFilePath, statsSchema } from './stats.ts'
 import { loadFeed, lookupJob } from './feed.ts'
@@ -49,6 +51,12 @@ import { employerFacets, employerProfile } from './employers.ts'
 import { site } from './site.ts'
 import { fuentes } from './fuentes.ts'
 import { support } from './support.ts'
+import {
+  boostCheckout,
+  dlocalWebhook,
+  paymentsRoutes,
+  registerEnvPayments,
+} from './payments-routes.ts'
 import { jobsFilePath } from './store.ts'
 import type {
   JobType,
@@ -375,6 +383,10 @@ function download(
   })
 }
 
+/** dLocal Go solo con credenciales, precio y URL pública en el entorno; sin
+ * eso el registro queda vacío y los pagos contestan "no configurado". */
+registerEnvPayments()
+
 export const app = new Elysia()
   .use(cors({ origin: CORS_ORIGINS }))
   /** Writing costs a line on disk, reading costs a scan of the board: the two
@@ -462,8 +474,12 @@ export const app = new Elysia()
   .use(catalog)
   .use(support)
   .use(linkReader)
+  .use(paymentsRoutes)
+  .use(boostCheckout)
+  .use(dlocalWebhook)
   .use(fuentes)
   .use(empresas)
+  .use(postulaciones)
   .use(ingest)
   .use(aiCompany)
   .use(aiAdmin)
@@ -790,6 +806,18 @@ export const app = new Elysia()
   .get('/api/selftest/duration', () => testDuration())
 
 if (import.meta.main) {
+  /** Retención del registro de uso (ver retention.ts): al arrancar y después
+   * una vez por día. Idempotente, así que un reinicio no borra de más. Solo
+   * acá, con el servidor levantado de verdad: importar la app en un test no
+   * agenda nada. */
+  const prune = () =>
+    void pruneUsage().catch((cause: unknown) =>
+      console.error(`[jobit] retención de uso: ${String(cause)}`),
+    )
+  prune()
+  const retentionTimer = setInterval(prune, 24 * 60 * 60_000)
+  retentionTimer.unref?.()
+
   app.listen({ port: PORT, hostname: HOST })
   console.log(`jobit api on http://${HOST}:${PORT}`)
   console.log(`reading ${jobsFilePath()}`)

@@ -69,6 +69,13 @@ export const eventsSchema = t.Object({
         kind: t.Literal('test_done'),
         minutes: t.Optional(t.Number()),
       }),
+      /* Qué sección principal se abrió. Solo el nombre, de la lista cerrada de
+         vistas de la web (`VIEWS` en `web/src/lib/url.ts`): nunca la URL, la
+         query ni texto libre. */
+      t.Object({
+        kind: t.Literal('section_view'),
+        section: t.String({ maxLength: 20 }),
+      }),
       t.Object({
         kind: t.Literal('service_contact'),
         id: t.String({ maxLength: 100 }),
@@ -82,6 +89,24 @@ export const eventsSchema = t.Object({
 
 export type EventsBody = typeof eventsSchema.static
 export type UsageEvent = EventsBody['events'][number]
+
+/** Las secciones que la web puede nombrar. Es el mismo vocabulario que
+ * `VIEWS` en `web/src/lib/url.ts`: si una vista nueva existe allá y no acá, sus
+ * eventos simplemente no se guardan hasta agregar el nombre en los dos lados. */
+export const SECTION_VIEWS = [
+  'all',
+  'saved',
+  'services',
+  'market',
+  'news',
+  'analyst',
+  'test',
+  'settings',
+  'help',
+  'changelog',
+  'salary',
+] as const
+const SECTIONS = new Set<string>(SECTION_VIEWS)
 
 const ROLE_SLUGS = new Set(ROLES.map((role) => role.slug))
 const CATEGORY_SLUGS = new Set(CATEGORIES.map((category) => category.slug))
@@ -175,6 +200,12 @@ function normalise(event: UsageEvent): Record<string, unknown> | null {
     return minutes === null
       ? { kind: 'test_done' }
       : { kind: 'test_done', minutes }
+  }
+
+  if (event.kind === 'section_view') {
+    return SECTIONS.has(event.section)
+      ? { kind: 'section_view', section: event.section }
+      : null
   }
 
   if (event.kind === 'service_search') {
