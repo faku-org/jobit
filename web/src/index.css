@@ -1,6 +1,27 @@
 @import 'tailwindcss';
 @import './theme.css';
 
+/* Al imprimir (o «guardar como PDF») solo sale la vista de la exportación
+   de una postulación propia (`.jobit-print-area`): el resto de la pantalla
+   se oculta sin quitarla del árbol, así el botón de imprimir solo tiene que
+   montar esa sección y llamar a `window.print()`. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .jobit-print-area,
+  .jobit-print-area * {
+    visibility: visible;
+  }
+
+  .jobit-print-area {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+  }
+}
+
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;

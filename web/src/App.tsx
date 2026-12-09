@@ -23,6 +23,7 @@ import { SavedTabs } from './components/board/SavedTabs.tsx'
 import { CompareBar } from './components/board/CompareBar.tsx'
 import { ViewTabs } from './components/board/ViewTabs.tsx'
 import { MobileTabBar } from './components/board/MobileTabBar.tsx'
+import { MyApplicationsLink } from './components/postulaciones/MyApplicationsLink.tsx'
 import { useAccountSync } from './hooks/useAccountSync.ts'
 import { useDeviceSync } from './hooks/useDeviceSync.ts'
 import {
@@ -31,6 +32,7 @@ import {
   entriesSince,
   latestVersion,
 } from './lib/changelog.ts'
+import { useCalendarConnect } from './hooks/useCalendarConnect.ts'
 import { useFollowUp } from './hooks/useFollowUp.ts'
 import { useDisplay } from './hooks/useDisplay.ts'
 import { useJobPrefs } from './hooks/useJobPrefs.ts'
@@ -152,7 +154,13 @@ const loadChangelog = () =>
     default: module.ChangelogPage,
   }))
 
+const loadMyApplications = () =>
+  import('./components/postulaciones/MyApplicationsPage.tsx').then(
+    (module) => ({ default: module.MyApplicationsPage }),
+  )
+
 const Onboarding = lazy(loadOnboarding)
+const MyApplicationsPage = lazy(loadMyApplications)
 const Market = lazy(loadMarket)
 const JobModal = lazy(loadJobModal)
 const Tracking = lazy(loadTracking)
@@ -302,6 +310,16 @@ export default function App() {
     },
     !showIntro,
   )
+  /** Vuelta de Google/Outlook: el token queda en la sesión del navegador y
+   * la vista vuelve a la que originó la conexión. */
+  useCalendarConnect((returnTo) => {
+    const restored = readViewState(
+      new URL(returnTo, window.location.origin).search,
+    )
+    setView(restored.view)
+    setSavedTab(restored.tab)
+    setFilters(restored.filters)
+  })
 
   const savedIds = [...prefs.saved].sort()
   /** Lo marcado para comparar que sigue guardado, en el orden de Guardadas. */
@@ -323,13 +341,15 @@ export default function App() {
   const isSettingsView = view === 'settings'
   const isChangelogView = view === 'changelog'
   /** Páginas propias: sin pestañas, con su botón para volver al listado. */
+  const isApplicationsView = view === 'postulaciones'
   const isPageView =
     isNewsView ||
     isAnalystView ||
     isTestView ||
     isHelpView ||
     isSettingsView ||
-    isChangelogView
+    isChangelogView ||
+    isApplicationsView
   /** Las listas que muestran la barra de filtros (el control de la isla sigue
    * a esto). */
   const boardFilters =
@@ -853,13 +873,19 @@ export default function App() {
           <Suspense fallback={<JobListSkeleton />}>
             <HelpPage onBack={() => changeView('all')} />
           </Suspense>
+        ) : isApplicationsView ? (
+          <Suspense fallback={<JobListSkeleton />}>
+            <MyApplicationsPage onBack={() => changeView('all')} />
+          </Suspense>
         ) : isTrackingView ? (
           <div className="mt-6">
+            <MyApplicationsLink onOpen={() => changeView('postulaciones')} />
             <FadeUp delay={0.05}>
               <Suspense fallback={<JobListSkeleton />}>
                 <Tracking
                   applications={prefs.applications}
                   followUp={followUp}
+                  privacy={prefs.privacy}
                   goneIds={goneIds}
                   openingId={openingId}
                   onOpen={openTracked}

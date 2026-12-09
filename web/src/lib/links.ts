@@ -79,17 +79,17 @@ interface Network {
 const NETWORKS: Record<LinkKind, Network> = {
   linkedin: {
     domains: ['linkedin.com'],
-    host: 'www.linkedin.com',
+    host: 'linkedin.com',
     path: 'in/',
   },
   github: { domains: ['github.com'], host: 'github.com' },
   gitlab: { domains: ['gitlab.com'], host: 'gitlab.com' },
-  behance: { domains: ['behance.net'], host: 'www.behance.net' },
+  behance: { domains: ['behance.net'], host: 'behance.net' },
   dribbble: { domains: ['dribbble.com'], host: 'dribbble.com' },
-  instagram: { domains: ['instagram.com'], host: 'www.instagram.com' },
+  instagram: { domains: ['instagram.com'], host: 'instagram.com' },
   x: { domains: ['x.com', 'twitter.com'], host: 'x.com' },
-  youtube: { domains: ['youtube.com'], host: 'www.youtube.com', at: true },
-  tiktok: { domains: ['tiktok.com'], host: 'www.tiktok.com', at: true },
+  youtube: { domains: ['youtube.com'], host: 'youtube.com', at: true },
+  tiktok: { domains: ['tiktok.com'], host: 'tiktok.com', at: true },
   medium: { domains: ['medium.com'], host: 'medium.com', at: true },
   /* Las URLs de Stack Overflow llevan un id numérico: no hay plantilla. */
   stackoverflow: { domains: ['stackoverflow.com'] },
@@ -97,9 +97,11 @@ const NETWORKS: Record<LinkKind, Network> = {
   other: { domains: [] },
 }
 
-/** Parámetros de seguimiento que no aportan al perfil y se sacan. */
+/** Parámetros de seguimiento que no aportan al perfil y se sacan. Incluye los
+ * de LinkedIn (`trk`, `trkCampaign`, `_tse`) y los habituales de publicidad y
+ * redes; el fragmento (`#…`) también se va en `normalizeLinkUrl`. */
 const TRACKING_PARAM =
-  /^(?:utm_.*|fbclid|gclid|igshid|igsh|mc_cid|mc_eid|ref_src)$/i
+  /^(?:utm_.*|trk|trkCampaign|_tse|fbclid|gclid|dclid|msclkid|twclid|li_fat_id|igshid|igsh|mc_cid|mc_eid|mkt_tok|ref_src|_ga|_gl|s_kwcid|hsa_.*|_hsenc|_hsmi|oly_.*|vero_id|wickedid|fb_source|_bta_tid)$/i
 
 /** Letras, números, punto, guion y guion bajo; sin punto al principio ni al
  * final; hasta 100 caracteres. */
@@ -145,9 +147,13 @@ const safeDecode = (segment: string): string => {
 export function normalizeLinkUrl(input: string): string {
   const url = webUrl(input)
   if (url === null) return ''
+  if (url.hostname.startsWith('www.')) {
+    url.hostname = url.hostname.slice('www.'.length)
+  }
   for (const key of [...url.searchParams.keys()]) {
     if (TRACKING_PARAM.test(key)) url.searchParams.delete(key)
   }
+  url.hash = ''
   url.pathname = url.pathname.replace(/\/+$/, '')
   return url.toString().replace(/\/(?=$|[?#])/, '')
 }

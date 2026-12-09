@@ -17,6 +17,7 @@ export const en: Partial<Messages> = {
   'menu.install': 'Install JobIt',
   'menu.installHint': 'It stays as an app, with its own icon.',
   'menu.installDone': 'Done, JobIt is installed.',
+  'menu.soon': 'soon',
 
   'theme.light': 'Light',
   'theme.dark': 'Dark',
@@ -63,9 +64,9 @@ export const en: Partial<Messages> = {
     'If you turn it off, this browser reads and writes nothing, neither to your account nor to linked devices, and no new devices can be linked. What is already stored there is deleted from Account and sync or from Devices.',
   'settings.privacy.feeds.label': 'Read your own feeds',
   'settings.privacy.feeds.hint':
-    'The feeds you added are requested by this browser straight from their server: that server sees someone from your connection asked for them.',
+    'The feeds you added are requested by this browser straight from their server: that server sees someone from your connection asked for them. API sources you declare in Sources (such as Treg) go through JobIt’s proxy, which forwards the query without storing your key.',
   'settings.privacy.feeds.sends':
-    'Requested when the board opens, never through the JobIt API.',
+    'Requested when the board opens. API sources go through JobIt’s proxy, without storing the key; your own feeds go straight to their server.',
   'settings.privacy.feeds.loses':
     'If you turn it off, the feeds stay saved but their offers stop showing up on the board.',
   'settings.privacy.ranking.label': 'Sort the list with your profile',
@@ -82,6 +83,16 @@ export const en: Partial<Messages> = {
     'Only the link you marked is read, and only when you tap “Read now”.',
   'settings.privacy.links.loses':
     'If you turn it off, links stay saved but none is read and no data is suggested.',
+  'settings.privacy.calendar.label': 'Connect your calendar',
+  'settings.privacy.calendar.hint':
+    'If you connect Google Calendar or Outlook from an interview, this browser talks straight to them to create the event: JobIt does not store the token or see the connection, and the token lives only in this browser’s session. Connecting is always your own action, interview by interview.',
+  'settings.privacy.calendar.sends':
+    'Only when you tap connect or create an event, and only with that interview.',
+  'settings.privacy.calendar.loses':
+    'If you turn it off, no calendar can be connected: the .ics file to download stays.',
+  'settings.privacy.search.label': 'What you type in the search box',
+  'settings.privacy.search.hint':
+    'The text you type travels as the search itself, without an account and without saving any history: there is no switch because it is the search. For semantic search, the server turns your text into a vector with a model on its own server and remembers it for an hour, indexed by a hash of the text, with nothing linking it to whoever asked. The same goes for “See offers with this” in your CV.',
   'settings.privacy.showPayload': 'See exactly what is sent',
   'settings.privacy.syncBlocked':
     'Privacy turns it off in this browser: turn it on in Settings → Privacy.',
@@ -284,6 +295,7 @@ export const en: Partial<Messages> = {
   'onboarding.perfil.roleHint': 'With this the board filters by title.',
   'onboarding.perfil.rolePlaceholder': 'Cashier, developer, driver…',
   'onboarding.perfil.languages': 'Languages',
+  'onboarding.perfil.links': 'Web and social links',
   'priority.up': 'Move {label} up',
   'priority.down': 'Move {label} down',
   'priority.remove': 'Remove {label}',
@@ -342,7 +354,7 @@ export const en: Partial<Messages> = {
   'links.read.via.github': 'GitHub’s public API, from your browser',
   'links.read.via.site': 'Through JobIt’s API, storing nothing',
   'links.read.linkedin':
-    'LinkedIn can’t be read: it has no open API and JobIt does not scrape. Open your profile, “More” → “Save to PDF”, and upload that file in Import CV.',
+    'LinkedIn can’t be read: it has no open API and JobIt does not scrape. Open your profile, “More” → “Save to PDF”, and upload that file in Import CV. An exported BuscoJobs PDF works there too.',
   'links.read.linkedinGo': 'Go to Import CV',
   'links.read.proposals': 'Suggestions',
   'links.read.proposalsHint':
@@ -407,7 +419,7 @@ export const en: Partial<Messages> = {
   'cv.explainBefore': 'I read the file',
   'cv.explainHere': 'in this browser',
   'cv.explainAfter':
-    ' and look for your degrees, courses and years of experience{extra}. It is not uploaded anywhere. Your LinkedIn profile works too: open it, “More” → “Save as PDF”, and upload that file.',
+    ' and look for your degrees, courses and years of experience{extra}. It is not uploaded anywhere. Your LinkedIn profile (open it, “More” → “Save as PDF”) and an exported BuscoJobs PDF work too.',
   'cv.extraLinks': ', languages and links',
   'cv.pick': 'Choose a file (PDF or text)',
   'cv.addToProfile': 'Add to my profile',
@@ -873,6 +885,91 @@ export const en: Partial<Messages> = {
 
   'tracking.confirm':
     'Removing the application deletes its {n} notes and interviews, with no copy. Remove it?',
+  'applications.title': 'My applications',
+  'applications.lead':
+    'The ones you sent from JobIt with questions. What you wrote is encrypted on the server and deletes itself.',
+  'applications.empty': 'You have not applied to any offer with questions yet.',
+  'applications.loading': 'Loading…',
+  'applications.error': 'Your applications could not be loaded.',
+  'applications.login': 'Sign in to see your applications.',
+  'applications.sentOn': 'Sent on {day}',
+  'applications.open':
+    'Kept while the offer is open and for 30 days after it closes.',
+  'applications.until': 'Deleted after {day}.',
+  'applications.kept': 'Conversation kept by both sides.',
+  'applications.withdraw': 'Withdraw',
+  'applications.withdrawSure': 'Confirm: deleted from the server',
+  'applications.notices': 'Notices',
+  'applications.discarded':
+    'The company discarded your application to "{title}". It was deleted from the server.',
+  'applications.dismiss': 'Got it',
+  'applications.link': 'My applications with questions',
+  'applications.exportMd': 'Download Markdown',
+  'applications.printPdf': 'Print / save as PDF',
+  'applications.exportError': 'The export could not be prepared.',
+  'applications.conversation': 'Conversation',
+  'applications.state': 'Status',
+  'applications.localTitle': 'Your copy on this device',
+  'applications.localHint':
+    'An encrypted copy of your answers, only in this browser. The passphrase you chose when saving opens it; JobIt does not store it.',
+  'applications.localPassphrase': 'Copy passphrase',
+  'applications.localOpen': 'Open the copy',
+  'applications.localEmpty': 'You have not saved any copy on this device yet.',
+  'applications.localWrong':
+    'That passphrase does not open the saved copy. Nothing was changed.',
+  'applications.localUnavailable':
+    'This browser has no encryption available (WebCrypto).',
+  'conversation.title': 'Conversation',
+  'conversation.loading': 'Loading the conversation…',
+  'conversation.error': 'The conversation could not be loaded.',
+  'conversation.empty': 'There are no messages in this conversation yet.',
+  'conversation.you': 'You',
+  'conversation.other': 'The other side',
+  'conversation.placeholder': 'Write a message…',
+  'conversation.send': 'Send',
+  'conversation.propose': 'Propose keeping the conversation',
+  'conversation.accept': 'Accept keeping the conversation',
+  'conversation.decline': 'Decline the proposal',
+  'conversation.retract': 'Withdraw my proposal',
+  'conversation.cut': 'Cut and delete the conversation',
+  'conversation.cutSure': 'Confirm: messages are deleted',
+  'conversation.waiting':
+    'You proposed keeping it and are waiting for the other side to accept.',
+  'conversation.proposed': 'The other side proposed keeping it.',
+  'conversation.keptNote':
+    'Both sides agreed to keep it: it survives the 30-day purge.',
+  'conversation.blocked': 'This conversation is blocked and takes no messages.',
+
+  'followup.calendar.connectGoogle': 'Connect Google',
+  'followup.calendar.connectOutlook': 'Connect Outlook',
+  'followup.calendar.disconnect': 'Disconnect',
+  'followup.calendar.connected': 'Connected with {provider}',
+  'followup.calendar.addDirect': 'Create in {provider}',
+  'followup.calendar.created': 'Created in your calendar.',
+  'followup.calendar.expired': 'The connection expired: connect again.',
+  'followup.calendar.forbidden':
+    'The calendar refused to create it, without permission for that event.',
+  'followup.calendar.network': 'Could not reach the calendar.',
+  'followup.calendar.error': 'The event could not be created.',
+
+  'followup.mail.tab': 'Replies',
+  'followup.mail.title': 'Paste a reply',
+  'followup.mail.hint':
+    'Paste the full text of the email. The analysis is local, in your browser, with no generative AI: review the summary before saving.',
+  'followup.mail.pasteLabel': 'Email text',
+  'followup.mail.analyze': 'Analyse',
+  'followup.mail.kind.rejection': 'Looks like a rejection',
+  'followup.mail.kind.interview': 'Looks like an interview invitation',
+  'followup.mail.kind.other': 'Unclassified',
+  'followup.mail.summaryLabel': 'Summary (you can edit it)',
+  'followup.mail.suggested': 'Suggested date: {when}',
+  'followup.mail.save': 'Save reply',
+  'followup.mail.createInterview': 'Create an interview with this date',
+  'followup.mail.noteOnApplication': 'Note it on the application',
+  'followup.mail.empty':
+    'You have not pasted any reply for this application yet.',
+  'followup.mail.delete': 'Delete this reply',
+  'followup.mail.deleteQuestion': 'Delete this reply? This cannot be undone.',
 
   'confirm.yes': 'Yes, delete',
 
@@ -1023,6 +1120,45 @@ export const en: Partial<Messages> = {
   'offer.tips.openResource': 'Open the resource',
 
   'offer.tips.faq': 'Frequently asked questions',
+  'questions.title': "The company's questions",
+  'questions.lead':
+    'Read them before you apply. Searching offers and opening the original posting never ask for an account.',
+  'questions.required': 'Required',
+  'questions.yesNo': 'Yes or no',
+  'questions.choice': 'Pick one option',
+  'questions.text': 'Short answer',
+  'questions.needYes': 'They ask for the answer to be "Yes".',
+  'questions.needNo': 'They ask for the answer to be "No".',
+  'questions.needOne': 'They ask for one of these: {list}.',
+  'questions.account':
+    'You need an account to apply from here. Going to the original posting does not need one.',
+  'apply.title': 'Apply',
+  'apply.yes': 'Yes',
+  'apply.no': 'No',
+  'apply.message': 'Message to the company (optional)',
+  'apply.messageHint':
+    'Up to {max} characters. Stored encrypted and deleted 30 days after the offer closes, or sooner if the company discards you.',
+  'apply.send': 'Send application',
+  'apply.sending': 'Sending…',
+  'apply.unmet':
+    'With that answer the company may discard your application. You can still send it.',
+  'apply.missing': 'Answer the required questions to send.',
+  'apply.sent': 'Application sent.',
+  'apply.mine': 'See my applications',
+  'apply.login':
+    'Sign in or create your account from Settings to apply with these questions.',
+  'apply.settings': 'Go to Settings',
+  'apply.localTitle': 'Save a copy on this device',
+  'apply.localHint':
+    'It stays encrypted with a passphrase you choose, only in this browser. JobIt does not store that passphrase: if you forget it, the copy cannot be opened. It is not your account password (the app does not keep it after sign-in).',
+  'apply.localPassphrase': 'Passphrase for the copy',
+  'apply.localSave': 'Save encrypted copy',
+  'apply.localSaved': 'Copy saved on this device.',
+  'apply.localSkip': 'Not now',
+  'apply.localWrong':
+    'That passphrase does not open the copy already saved. Nothing was changed.',
+  'apply.localUnavailable':
+    'This browser has no encryption available (WebCrypto).',
 
   'fit.headline.short': "You're missing something it asks for",
 
@@ -1516,6 +1652,10 @@ export const en: Partial<Messages> = {
 
   'svc.mine.featuredUntil': '{label} until {date}',
 
+  'svc.mine.boost': 'Feature',
+
+  'svc.mine.boostAria': 'Feature {title}',
+
   'svc.mine.edit': 'Edit {title}',
 
   'svc.mine.delete': 'Delete {title}',
@@ -1652,6 +1792,56 @@ export const en: Partial<Messages> = {
   'ai.draft.sources': 'From: {sources}',
   'ai.draft.use': 'Use this text',
   'ai.draft.discard': 'Discard',
+  'ai.error.notConfigured': 'The AI tools are not configured yet.',
+  'ai.error.noPlan': 'Your company does not have an active AI plan.',
+  'ai.error.dailyLimit': 'Your company reached the daily limit of this tool.',
+  'ai.error.providerFailed':
+    'The AI provider failed or took too long. Try again in a while.',
+  'ai.error.keyNoEncryption':
+    'The key cannot be stored: the server encryption key is missing.',
+  'ai.error.keyInvalid': 'The key does not have a valid format.',
+  'ai.video.title': 'Job video',
+  'ai.video.intro':
+    'A short script of the posting, read aloud. You generate it, review it, listen to the voice and only then it gets published.',
+  'ai.video.noScript':
+    'There is no script yet. Generating one publishes nothing.',
+  'ai.video.generateScript': 'Generate script',
+  'ai.video.regenerateScript': 'Regenerate the script',
+  'ai.video.narration': 'What the voice says',
+  'ai.video.editHint':
+    'If you change a narration, the audio is deleted and the video is unpublished.',
+  'ai.video.invalidated':
+    'You saved script changes: the previous audio was deleted and must be generated again.',
+  'ai.video.saveScript': 'Save changes',
+  'ai.video.generateAudio': 'Generate the voice',
+  'ai.video.regenerateAudio': 'Regenerate the voice',
+  'ai.video.listen': 'Listen before publishing',
+  'ai.video.needAudio': 'Generate the audio and listen to it first.',
+  'ai.video.publish': 'Publish video',
+  'ai.video.unpublish': 'Unpublish',
+  'ai.video.published': 'Published',
+  'ai.video.remove': 'Delete video',
+  'ai.video.models': 'Script: {text} · Voice: {voice}',
+  'ai.video.voiceModel': 'Voice: {model}',
+  'ai.video.publicNote':
+    'Video put together by the company from what the posting says.',
+  'ai.key.title': 'Own AI keys',
+  'ai.key.description':
+    'Your company can use its own Anthropic key for text and ElevenLabs key for voice instead of JobIt’s. It is stored encrypted and never shown again.',
+  'ai.key.textLabel': 'Text key (Anthropic)',
+  'ai.key.voiceLabel': 'Voice key (ElevenLabs)',
+  'ai.key.placeholder': 'New key',
+  'ai.key.save': 'Save key',
+  'ai.key.remove': 'Remove key',
+  'ai.key.stored': 'An own key is stored.',
+  'ai.key.notStored': 'No own key is stored.',
+  'ai.key.usingOwn': 'In use: your own key ({model})',
+  'ai.key.usingPlatform': 'In use: JobIt’s key ({model})',
+  'ai.key.unavailable': 'No provider configured.',
+  'ai.key.planInactive':
+    'Using the tools requires an active AI plan, even with your own key.',
+  'ai.key.saved': 'Key saved.',
+  'ai.key.removed': 'Key removed.',
   'page.back': 'Back to the offers',
 
   'help.title': 'Help',
@@ -2067,6 +2257,7 @@ export const en: Partial<Messages> = {
   'account.emailResend': 'Send the code again',
 
   'account.emailResent': 'We sent you a new code.',
+  'panel.area.ai': 'AI',
 
   'panel.area.emails': 'Emails',
 
@@ -2441,6 +2632,39 @@ export const en: Partial<Messages> = {
   'panel.offers.notApproved': "Your company isn't approved yet",
 
   'panel.offers.publish': 'Publish',
+  'panel.offers.questions': 'Questions',
+  'panel.offers.applications': 'Applications',
+  'panel.apps.intro':
+    'Discarding deletes the application from the server and notifies the person. Answers are stored encrypted until 30 days after the offer closes.',
+  'panel.apps.any': 'Any',
+  'panel.apps.emptyFilter': 'Nobody answered that way.',
+  'panel.apps.empty': 'Nobody has applied from JobIt yet.',
+  'panel.apps.discardPicked': 'Discard selected ({n})',
+  'panel.apps.discardPickedSure': 'Confirm: discard {n}',
+  'panel.apps.discardUnmet': 'Discard those that do not meet ({n})',
+  'panel.apps.discardUnmetSure': 'Confirm: discard those that do not meet',
+  'panel.apps.unmetSuffix': ' · does not meet',
+  'panel.apps.loadError': 'Could not be loaded.',
+  'panel.apps.discardError': 'Could not be discarded.',
+  'panel.q.title': 'Questions and requirements',
+  'panel.q.intro':
+    'Job seekers see them before applying. An answer that discards is a requirement: it lets you filter without reading one by one.',
+  'panel.q.typeLabel': 'Question type',
+  'panel.q.typeYesNo': 'Yes / No',
+  'panel.q.typeChoice': 'Choice',
+  'panel.q.typeText': 'Short text',
+  'panel.q.removeQuestion': 'Remove question',
+  'panel.q.questionPlaceholder': 'The question',
+  'panel.q.optionPlaceholder': 'Option {n}',
+  'panel.q.discards': 'Discards',
+  'panel.q.removeOption': 'Remove option',
+  'panel.q.addOption': 'Option',
+  'panel.q.discardIf': 'Discards if answered',
+  'panel.q.nothing': 'Nothing',
+  'panel.q.addQuestion': 'Add question',
+  'panel.q.save': 'Save questions',
+  'panel.q.saved': 'Saved.',
+  'panel.q.failed': 'could not',
 
   'panel.offers.salaryFrom': 'from {value}',
 
@@ -3252,6 +3476,23 @@ export const en: Partial<Messages> = {
   'selftest.erase.confirm': 'Yes, delete',
 
   'selftest.erase.title': 'Delete your answers?',
+
+  'selftest.import.title': 'Import a result',
+
+  'selftest.import.hint':
+    'Paste the result of another test or upload a .txt, .md or .json file: it needs all five traits with their scores, for example “Openness: 72%”. It is read in this browser and is not uploaded anywhere.',
+
+  'selftest.import.label': 'Pasted result',
+
+  'selftest.import.placeholder':
+    'Extraversion: 70\nAgreeableness: 60\nConscientiousness: 80\nEmotional stability: 50\nOpenness: 90',
+
+  'selftest.import.file': 'Choose a file',
+
+  'selftest.import.button': 'Import result',
+
+  'selftest.import.error':
+    'I could not read that result: all five traits need their scores (for example “Openness: 72”). Nothing was changed.',
 
   'selftest.short.extroversion': 'Extraversion',
 

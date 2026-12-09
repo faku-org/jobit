@@ -17,6 +17,7 @@ export const pt: Partial<Messages> = {
   'menu.install': 'Instalar o JobIt',
   'menu.installHint': 'Fica como um app, com seu ícone.',
   'menu.installDone': 'Pronto, o JobIt ficou instalado.',
+  'menu.soon': 'em breve',
 
   'theme.light': 'Claro',
   'theme.dark': 'Escuro',
@@ -61,9 +62,9 @@ export const pt: Partial<Messages> = {
     'Se você desligar, este navegador não lê nem escreve nada, nem na conta nem nos dispositivos vinculados, e não dá para vincular outros. O que já está guardado lá é apagado em Conta e sincronização ou em Dispositivos.',
   'settings.privacy.feeds.label': 'Ler as suas fontes próprias',
   'settings.privacy.feeds.hint':
-    'As fontes que você adicionou são pedidas pelo navegador direto ao servidor delas: esse servidor vê que alguém da sua conexão as pediu.',
+    'As fontes que você adicionou são pedidas pelo navegador direto ao servidor delas: esse servidor vê que alguém da sua conexão as pediu. As fontes por API que você declara em Fontes (como o Treg) passam pelo proxy do JobIt, que encaminha a consulta sem guardar sua chave.',
   'settings.privacy.feeds.sends':
-    'São pedidas ao abrir o painel, nunca pela API do JobIt.',
+    'São pedidas ao abrir o painel. As de API passam pelo proxy do JobIt, sem guardar a chave; as próprias vão direto ao servidor delas.',
   'settings.privacy.feeds.loses':
     'Se desligar, as fontes ficam salvas mas as ofertas delas não aparecem no painel.',
   'settings.privacy.ranking.label': 'Ordenar a lista com o seu perfil',
@@ -80,6 +81,16 @@ export const pt: Partial<Messages> = {
     'Só se lê o link que você marcou, e só quando toca em “Ler agora”.',
   'settings.privacy.links.loses':
     'Se desligar, os links ficam salvos, mas nenhum é lido nem se sugerem dados.',
+  'settings.privacy.calendar.label': 'Conectar seu calendário',
+  'settings.privacy.calendar.hint':
+    'Se você conectar o Google Calendar ou o Outlook a partir de uma entrevista, este navegador fala direto com eles para criar o evento: o JobIt não guarda o token nem vê a conexão, e o token vive só na sessão deste navegador. Conectar é sempre uma ação sua, entrevista por entrevista.',
+  'settings.privacy.calendar.sends':
+    'Só quando você toca em conectar ou criar um evento, e só com essa entrevista.',
+  'settings.privacy.calendar.loses':
+    'Se desligar, nenhum calendário pode ser conectado: fica o arquivo .ics para baixar.',
+  'settings.privacy.search.label': 'O que você escreve na busca',
+  'settings.privacy.search.hint':
+    'O texto que você escreve viaja como a própria busca, sem conta e sem guardar histórico: não há interruptor porque é a busca. Para a busca semântica, o servidor converte seu texto em um vetor com um modelo próprio e o guarda por uma hora, indexado por um hash do texto, sem nada que o ligue a quem pediu. O mesmo vale para “Ver ofertas com isso” no seu currículo.',
   'settings.privacy.showPayload': 'Ver exatamente o que é enviado',
   'settings.privacy.syncBlocked':
     'A privacidade desliga isso neste navegador: ative em Configurações → Privacidade.',
@@ -280,6 +291,7 @@ export const pt: Partial<Messages> = {
   'onboarding.perfil.roleHint': 'Com isso o painel filtra pelo título.',
   'onboarding.perfil.rolePlaceholder': 'Caixa, desenvolvedora, motorista…',
   'onboarding.perfil.languages': 'Idiomas',
+  'onboarding.perfil.links': 'Web e redes',
   'priority.up': 'Subir {label}',
   'priority.down': 'Descer {label}',
   'priority.remove': 'Remover {label}',
@@ -339,7 +351,7 @@ export const pt: Partial<Messages> = {
   'links.read.via.github': 'API pública do GitHub, do seu navegador',
   'links.read.via.site': 'Pela API do JobIt, sem guardar nada',
   'links.read.linkedin':
-    'O LinkedIn não pode ser lido: não tem API aberta e o JobIt não faz scraping. Entre no seu perfil, “Mais” → “Salvar em PDF”, e envie esse arquivo em Importar CV.',
+    'O LinkedIn não pode ser lido: não tem API aberta e o JobIt não faz scraping. Entre no seu perfil, “Mais” → “Salvar em PDF”, e envie esse arquivo em Importar CV. O PDF exportado do BuscoJobs também serve aí.',
   'links.read.linkedinGo': 'Ir para Importar CV',
   'links.read.proposals': 'Sugestões',
   'links.read.proposalsHint':
@@ -405,7 +417,7 @@ export const pt: Partial<Messages> = {
   'cv.explainBefore': 'Eu leio o arquivo',
   'cv.explainHere': 'neste navegador',
   'cv.explainAfter':
-    ' e procuro seus títulos, cursos e anos de experiência{extra}. Não é enviado para lugar nenhum. Seu perfil do LinkedIn também serve: abra-o, “Mais” → “Salvar como PDF”, e envie esse arquivo.',
+    ' e procuro seus títulos, cursos e anos de experiência{extra}. Não é enviado para lugar nenhum. Seu perfil do LinkedIn (abra-o, “Mais” → “Salvar como PDF”) e o PDF exportado do BuscoJobs também servem.',
   'cv.extraLinks': ', idiomas e links',
   'cv.pick': 'Escolher arquivo (PDF ou texto)',
   'cv.addToProfile': 'Adicionar ao meu perfil',
@@ -869,6 +881,94 @@ export const pt: Partial<Messages> = {
 
   'tracking.confirm':
     'Ao remover a candidatura se apagam suas {n} notas e entrevistas, sem cópia. Remover?',
+  'applications.title': 'Minhas candidaturas',
+  'applications.lead':
+    'As que você enviou pelo JobIt com perguntas. O que você escreveu fica criptografado no servidor e se apaga sozinho.',
+  'applications.empty':
+    'Você ainda não se candidatou a nenhuma vaga com perguntas.',
+  'applications.loading': 'Carregando…',
+  'applications.error': 'Não foi possível carregar suas candidaturas.',
+  'applications.login': 'Entre na sua conta para ver suas candidaturas.',
+  'applications.sentOn': 'Enviada em {day}',
+  'applications.open':
+    'Fica guardada enquanto a vaga estiver aberta e por 30 dias depois do encerramento.',
+  'applications.until': 'Apagada depois de {day}.',
+  'applications.kept': 'Conversa guardada pelas duas partes.',
+  'applications.withdraw': 'Retirar',
+  'applications.withdrawSure': 'Confirmar: é apagada do servidor',
+  'applications.notices': 'Avisos',
+  'applications.discarded':
+    'A empresa descartou sua candidatura a "{title}". Ela foi apagada do servidor.',
+  'applications.dismiss': 'Entendi',
+  'applications.link': 'Minhas candidaturas com perguntas',
+  'applications.exportMd': 'Baixar Markdown',
+  'applications.printPdf': 'Imprimir / salvar PDF',
+  'applications.exportError': 'A exportação não pôde ser preparada.',
+  'applications.conversation': 'Conversa',
+  'applications.state': 'Estado',
+  'applications.localTitle': 'Sua cópia neste dispositivo',
+  'applications.localHint':
+    'Uma cópia criptografada das suas respostas, só neste navegador. A frase que você escolheu ao salvar a abre; o JobIt não a guarda.',
+  'applications.localPassphrase': 'Frase da sua cópia',
+  'applications.localOpen': 'Abrir a cópia',
+  'applications.localEmpty':
+    'Você ainda não salvou nenhuma cópia neste dispositivo.',
+  'applications.localWrong':
+    'A frase não abre a cópia salva. Nada foi alterado.',
+  'applications.localUnavailable':
+    'Este navegador não tem criptografia disponível (WebCrypto).',
+  'conversation.title': 'Conversa',
+  'conversation.loading': 'Carregando a conversa…',
+  'conversation.error': 'A conversa não pôde ser carregada.',
+  'conversation.empty': 'Ainda não há mensagens nesta conversa.',
+  'conversation.you': 'Você',
+  'conversation.other': 'A outra parte',
+  'conversation.placeholder': 'Escreva uma mensagem…',
+  'conversation.send': 'Enviar',
+  'conversation.propose': 'Propor guardar a conversa',
+  'conversation.accept': 'Aceitar guardar a conversa',
+  'conversation.decline': 'Recusar a proposta',
+  'conversation.retract': 'Retirar minha proposta',
+  'conversation.cut': 'Cortar e apagar a conversa',
+  'conversation.cutSure': 'Confirmar: as mensagens são apagadas',
+  'conversation.waiting':
+    'Você propôs guardá-la e espera que a outra parte aceite.',
+  'conversation.proposed': 'A outra parte propôs guardá-la.',
+  'conversation.keptNote':
+    'As duas partes aceitaram guardá-la: ela sobrevive ao expurgo de 30 dias.',
+  'conversation.blocked':
+    'Esta conversa está bloqueada e não recebe mensagens.',
+
+  'followup.calendar.connectGoogle': 'Conectar o Google',
+  'followup.calendar.connectOutlook': 'Conectar o Outlook',
+  'followup.calendar.disconnect': 'Desconectar',
+  'followup.calendar.connected': 'Conectado com {provider}',
+  'followup.calendar.addDirect': 'Criar em {provider}',
+  'followup.calendar.created': 'Criado no seu calendário.',
+  'followup.calendar.expired': 'A conexão venceu: conecte de novo.',
+  'followup.calendar.forbidden':
+    'O calendário recusou a criação, sem permissão para esse evento.',
+  'followup.calendar.network': 'Não foi possível falar com o calendário.',
+  'followup.calendar.error': 'Não foi possível criar o evento.',
+
+  'followup.mail.tab': 'Respostas',
+  'followup.mail.title': 'Colar uma resposta',
+  'followup.mail.hint':
+    'Cole o texto completo do e-mail. A análise é local, no seu navegador, sem IA generativa: revise o resumo antes de salvar.',
+  'followup.mail.pasteLabel': 'Texto do e-mail',
+  'followup.mail.analyze': 'Analisar',
+  'followup.mail.kind.rejection': 'Parece uma rejeição',
+  'followup.mail.kind.interview': 'Parece um convite para uma entrevista',
+  'followup.mail.kind.other': 'Sem classificar',
+  'followup.mail.summaryLabel': 'Resumo (você pode editar)',
+  'followup.mail.suggested': 'Data sugerida: {when}',
+  'followup.mail.save': 'Salvar resposta',
+  'followup.mail.createInterview': 'Criar uma entrevista com esta data',
+  'followup.mail.noteOnApplication': 'Anotar como nota da candidatura',
+  'followup.mail.empty':
+    'Você ainda não colou nenhuma resposta desta candidatura.',
+  'followup.mail.delete': 'Apagar esta resposta',
+  'followup.mail.deleteQuestion': 'Apagar esta resposta? Não dá para desfazer.',
 
   'confirm.yes': 'Sim, apagar',
 
@@ -1019,6 +1119,44 @@ export const pt: Partial<Messages> = {
   'offer.tips.openResource': 'Abrir o recurso',
 
   'offer.tips.faq': 'Perguntas frequentes da área',
+  'questions.title': 'Perguntas da empresa',
+  'questions.lead':
+    'Leia antes de se candidatar. Buscar vagas e abrir o anúncio original nunca pedem conta.',
+  'questions.required': 'Obrigatória',
+  'questions.yesNo': 'Sim ou não',
+  'questions.choice': 'Escolher uma opção',
+  'questions.text': 'Resposta curta',
+  'questions.needYes': 'Pedem que a resposta seja "Sim".',
+  'questions.needNo': 'Pedem que a resposta seja "Não".',
+  'questions.needOne': 'Pedem uma destas: {list}.',
+  'questions.account':
+    'Você precisa de uma conta para se candidatar por aqui. Ir ao anúncio original não pede.',
+  'apply.title': 'Candidatar-se',
+  'apply.yes': 'Sim',
+  'apply.no': 'Não',
+  'apply.message': 'Mensagem para a empresa (opcional)',
+  'apply.messageHint':
+    'Até {max} caracteres. Fica guardada criptografada e é apagada 30 dias depois do encerramento da vaga, ou antes se a empresa descartar você.',
+  'apply.send': 'Enviar candidatura',
+  'apply.sending': 'Enviando…',
+  'apply.unmet':
+    'Com essa resposta a empresa pode descartar sua candidatura. Você ainda pode enviá-la.',
+  'apply.missing': 'Responda as obrigatórias para poder enviar.',
+  'apply.sent': 'Candidatura enviada.',
+  'apply.mine': 'Ver minhas candidaturas',
+  'apply.login':
+    'Entre ou crie sua conta em Configurações para se candidatar com estas perguntas.',
+  'apply.settings': 'Ir para Configurações',
+  'apply.localTitle': 'Salvar uma cópia neste dispositivo',
+  'apply.localHint':
+    'Ela fica criptografada com uma frase que você escolhe, só neste navegador. O JobIt não guarda essa frase: se você esquecer, a cópia não pode ser aberta. Não é a senha da sua conta (o app não a mantém depois do login).',
+  'apply.localPassphrase': 'Frase para a cópia',
+  'apply.localSave': 'Salvar cópia criptografada',
+  'apply.localSaved': 'Cópia salva neste dispositivo.',
+  'apply.localSkip': 'Agora não',
+  'apply.localWrong': 'A frase não abre a cópia já salva. Nada foi alterado.',
+  'apply.localUnavailable':
+    'Este navegador não tem criptografia disponível (WebCrypto).',
 
   'fit.headline.short': 'Falta algo do que pede',
 
@@ -1507,6 +1645,10 @@ export const pt: Partial<Messages> = {
 
   'svc.mine.featuredUntil': '{label} até {date}',
 
+  'svc.mine.boost': 'Destacar',
+
+  'svc.mine.boostAria': 'Destacar {title}',
+
   'svc.mine.edit': 'Editar {title}',
 
   'svc.mine.delete': 'Apagar {title}',
@@ -1644,6 +1786,57 @@ export const pt: Partial<Messages> = {
   'ai.draft.sources': 'Vem de: {sources}',
   'ai.draft.use': 'Usar este texto',
   'ai.draft.discard': 'Descartar',
+  'ai.error.notConfigured':
+    'As ferramentas de IA ainda não estão configuradas.',
+  'ai.error.noPlan': 'Sua empresa não tem um plano de IA vigente.',
+  'ai.error.dailyLimit':
+    'Sua empresa atingiu o limite diário desta ferramenta.',
+  'ai.error.providerFailed':
+    'O provedor de IA falhou ou demorou demais. Tente de novo em um instante.',
+  'ai.error.keyNoEncryption':
+    'Não dá para guardar a chave: falta a chave de criptografia do servidor.',
+  'ai.error.keyInvalid': 'A chave não tem um formato válido.',
+  'ai.video.title': 'Vídeo da vaga',
+  'ai.video.intro':
+    'Um roteiro curto do anúncio, lido em voz alta. Você gera, revisa, escuta a voz e só então publica.',
+  'ai.video.noScript': 'Ainda não há roteiro. Gerar um não publica nada.',
+  'ai.video.generateScript': 'Gerar roteiro',
+  'ai.video.regenerateScript': 'Gerar o roteiro de novo',
+  'ai.video.narration': 'O que a voz diz',
+  'ai.video.editHint':
+    'Se você mudar uma narração, o áudio é apagado e o vídeo é despublicado.',
+  'ai.video.invalidated':
+    'Você salvou mudanças no roteiro: o áudio anterior foi apagado e precisa ser gerado de novo.',
+  'ai.video.saveScript': 'Salvar mudanças',
+  'ai.video.generateAudio': 'Gerar a voz',
+  'ai.video.regenerateAudio': 'Gerar a voz de novo',
+  'ai.video.listen': 'Escute antes de publicar',
+  'ai.video.needAudio': 'Gere o áudio e escute primeiro.',
+  'ai.video.publish': 'Publicar vídeo',
+  'ai.video.unpublish': 'Despublicar',
+  'ai.video.published': 'Publicado',
+  'ai.video.remove': 'Apagar vídeo',
+  'ai.video.models': 'Roteiro: {text} · Voz: {voice}',
+  'ai.video.voiceModel': 'Voz: {model}',
+  'ai.video.publicNote':
+    'Vídeo montado pela empresa a partir do que o anúncio diz.',
+  'ai.key.title': 'Chaves próprias de IA',
+  'ai.key.description':
+    'Sua empresa pode usar a própria chave da Anthropic para texto e da ElevenLabs para voz, em vez da do JobIt. Fica guardada criptografada e nunca é mostrada de novo.',
+  'ai.key.textLabel': 'Chave de texto (Anthropic)',
+  'ai.key.voiceLabel': 'Chave de voz (ElevenLabs)',
+  'ai.key.placeholder': 'Nova chave',
+  'ai.key.save': 'Salvar chave',
+  'ai.key.remove': 'Remover chave',
+  'ai.key.stored': 'Há uma chave própria guardada.',
+  'ai.key.notStored': 'Não há uma chave própria guardada.',
+  'ai.key.usingOwn': 'Em uso: sua chave própria ({model})',
+  'ai.key.usingPlatform': 'Em uso: a chave do JobIt ({model})',
+  'ai.key.unavailable': 'Sem provedor configurado.',
+  'ai.key.planInactive':
+    'Para usar as ferramentas é preciso o plano de IA vigente, mesmo com chave própria.',
+  'ai.key.saved': 'Chave salva.',
+  'ai.key.removed': 'Chave removida.',
   'page.back': 'Voltar às vagas',
 
   'help.title': 'Ajuda',
@@ -2060,6 +2253,7 @@ export const pt: Partial<Messages> = {
   'account.emailResend': 'Enviar o código de novo',
 
   'account.emailResent': 'Enviamos um código novo.',
+  'panel.area.ai': 'IA',
 
   'panel.area.emails': 'E-mails',
 
@@ -2436,6 +2630,39 @@ export const pt: Partial<Messages> = {
   'panel.offers.notApproved': 'Sua empresa ainda não está aprovada',
 
   'panel.offers.publish': 'Publicar',
+  'panel.offers.questions': 'Perguntas',
+  'panel.offers.applications': 'Candidaturas',
+  'panel.apps.intro':
+    'Descartar apaga a candidatura do servidor e avisa a pessoa. As respostas ficam criptografadas até 30 dias depois do encerramento da vaga.',
+  'panel.apps.any': 'Qualquer',
+  'panel.apps.emptyFilter': 'Ninguém respondeu assim.',
+  'panel.apps.empty': 'Ainda ninguém se candidatou pelo JobIt.',
+  'panel.apps.discardPicked': 'Descartar marcadas ({n})',
+  'panel.apps.discardPickedSure': 'Confirmar: descartar {n}',
+  'panel.apps.discardUnmet': 'Descartar as que não cumprem ({n})',
+  'panel.apps.discardUnmetSure': 'Confirmar: descartar as que não cumprem',
+  'panel.apps.unmetSuffix': ' · não cumpre',
+  'panel.apps.loadError': 'Não pôde ser carregado.',
+  'panel.apps.discardError': 'Não pôde ser descartado.',
+  'panel.q.title': 'Perguntas e requisitos',
+  'panel.q.intro':
+    'Quem busca as vê antes de se candidatar. Uma resposta que descarta é um requisito: permite filtrar sem ler uma por uma.',
+  'panel.q.typeLabel': 'Tipo de pergunta',
+  'panel.q.typeYesNo': 'Sim / Não',
+  'panel.q.typeChoice': 'Opção',
+  'panel.q.typeText': 'Texto curto',
+  'panel.q.removeQuestion': 'Remover pergunta',
+  'panel.q.questionPlaceholder': 'A pergunta',
+  'panel.q.optionPlaceholder': 'Opção {n}',
+  'panel.q.discards': 'Descarta',
+  'panel.q.removeOption': 'Remover opção',
+  'panel.q.addOption': 'Opção',
+  'panel.q.discardIf': 'Descarta se responder',
+  'panel.q.nothing': 'Nada',
+  'panel.q.addQuestion': 'Adicionar pergunta',
+  'panel.q.save': 'Salvar perguntas',
+  'panel.q.saved': 'Salvas.',
+  'panel.q.failed': 'não foi possível',
 
   'panel.offers.salaryFrom': 'a partir de {value}',
 
@@ -3246,6 +3473,23 @@ export const pt: Partial<Messages> = {
   'selftest.erase.confirm': 'Sim, apagar',
 
   'selftest.erase.title': 'Apagar suas respostas?',
+
+  'selftest.import.title': 'Importar um resultado',
+
+  'selftest.import.hint':
+    'Cole o resultado de outro teste ou envie um arquivo .txt, .md ou .json: precisa trazer os cinco traços com suas pontuações, por exemplo “Abertura: 72%”. É lido neste navegador e não é enviado para lugar nenhum.',
+
+  'selftest.import.label': 'Resultado colado',
+
+  'selftest.import.placeholder':
+    'Extroversão: 70\nAmabilidade: 60\nResponsabilidade: 80\nEstabilidade: 50\nAbertura: 90',
+
+  'selftest.import.file': 'Escolher arquivo',
+
+  'selftest.import.button': 'Importar resultado',
+
+  'selftest.import.error':
+    'Não consegui ler esse resultado: os cinco traços precisam das suas pontuações (por exemplo “Abertura: 72”). Nada foi alterado.',
 
   'selftest.short.extroversion': 'Extroversão',
 

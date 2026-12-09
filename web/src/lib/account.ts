@@ -174,3 +174,15 @@ export const fetchServiceMetrics = (
   days = 30,
 ): Promise<ServiceMetrics> =>
   send(`/api/services/mine/${id}/metrics?days=${days}`)
+
+/** Inicia el checkout del destacado: la API crea la orden y devuelve la
+ * URL de la pasarela, a donde se manda el navegador. Los datos de pago nunca
+ * tocan este servidor. */
+export const startBoostCheckout = (
+  serviceId: string,
+  days: number,
+): Promise<{ url: string; order_id: string }> =>
+  send(`/api/services/mine/${serviceId}/boost/checkout`, {
+    method: 'POST',
+    body: JSON.stringify({ days }),
+  })

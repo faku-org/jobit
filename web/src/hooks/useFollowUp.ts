@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
   addNote,
+  addReply,
   editNote,
   EMPTY_FOLLOWUP,
   FOLLOWUP_KEY,
   type FollowUpState,
   type InterviewDraft,
+  type MailReplyDraft,
   readFollowUp,
   removeForApplication,
   removeInterview,
   removeNote,
+  removeReply,
   saveInterview,
 } from '../lib/followup.ts'
 
@@ -31,6 +34,9 @@ export interface FollowUp {
   /** Crea la entrevista (sin `id`) o edita la que lo tenga. */
   saveInterview: (draft: Omit<InterviewDraft, 'id'> & { id?: string }) => void
   removeInterview: (id: string) => void
+  /** Guarda una respuesta ya analizada y revisada; el id y la hora se ponen acá. */
+  addReply: (draft: Omit<MailReplyDraft, 'id' | 'now'>) => void
+  removeReply: (id: string) => void
   /** Se va con la postulación que la tenía. */
   removeForApplication: (applicationId: string) => void
   /** Borra todo lo de este navegador, junto con el resto de los datos. */
@@ -78,6 +84,14 @@ export function useFollowUp(): FollowUp {
     removeInterview: useCallback((id) => {
       setState((current) => removeInterview(current, id))
     }, []),
+    addReply: useCallback((draft) => {
+      const id = crypto.randomUUID()
+      const now = new Date().toISOString()
+      setState((current) => addReply(current, { ...draft, id, now }))
+    }, []),
+    removeReply: useCallback((id) => {
+      setState((current) => removeReply(current, id))
+    }, []),
     removeForApplication: useCallback((applicationId) => {
       setState((current) => removeForApplication(current, applicationId))
     }, []),
@@ -88,7 +102,7 @@ export function useFollowUp(): FollowUp {
         /** Nada que borrar si no se puede guardar. */
       }
       /** No EMPTY_FOLLOWUP: ese objeto es el que el efecto no escribe. */
-      setState({ notes: [], interviews: [] })
+      setState({ notes: [], interviews: [], replies: [] })
     }, []),
   }
 }

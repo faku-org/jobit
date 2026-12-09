@@ -71,7 +71,7 @@
     <main class="legal">
       <div class="legal-head">
         <h1>Política de privacidad</h1>
-        <p>Última actualización: 4 de diciembre de 2026</p>
+        <p>Última actualización: 9 de diciembre de 2026</p>
       </div>
 
       <div class="legal-grid">
@@ -167,8 +167,13 @@
               <code>jobit.followup.v1</code> (notas y entrevistas) y
               <code>jobit.selftest.v1</code> (el test de autoconocimiento). Si
               vinculás un dispositivo con QR se suma <code>jobit.link.v1</code>,
-              la clave de ese vínculo (punto 5). Salvo lo que prendas en el
-              punto 5, nada de esta lista sale de tu dispositivo:
+              la clave de ese vínculo (punto 5). Y si al postularte guardás una
+              copia local de tus respuestas, se suma
+              <code>jobit.postulaciones.local.v1</code>: un único bloque cifrado
+              con una frase que elegís vos, que JobIt no guarda en ningún lado;
+              sin esa frase la copia no se puede abrir, y no es la contraseña de
+              tu cuenta. Salvo las salvedades de los puntos 3 y 5, nada de esta
+              lista sale de tu dispositivo:
             </p>
             <ul>
               <li>
@@ -194,6 +199,13 @@
                 <strong>El seguimiento de postulaciones:</strong> el título del
                 aviso, la empresa, el rubro, la fuente, el enlace y en qué
                 estado está (postulada, entrevista, cerrada).
+              </li>
+              <li>
+                <strong>La copia local de una postulación con preguntas</strong>
+                (solo si la guardaste vos): tus respuestas, el mensaje y las
+                preguntas, cifrados con tu frase en
+                <code>jobit.postulaciones.local.v1</code>. No viaja a ningún
+                servidor y no entra en la sincronización.
               </li>
               <li>
                 <strong>Tus notas y entrevistas:</strong> el texto de cada nota
@@ -385,6 +397,39 @@
               <a href="mailto:hola@wefaber.net">hola@wefaber.net</a> y la borra
               una persona de WeFaber, junto con sus ofertas, contadores,
               correos, miembros y sesiones.
+            </p>
+            <h3>Postulaciones con preguntas (ofertas de JobIt)</h3>
+            <p>
+              Una empresa puede agregar preguntas a su oferta. Se ven antes de
+              postularte, sin cuenta, igual que el aviso original. Postularse
+              desde JobIt sí pide cuenta de persona: tus respuestas y el mensaje
+              opcional viajan cifrados y se guardan cifrados en el servidor
+              (AES-256-GCM con la clave del servidor); la empresa de la oferta y
+              vos pueden leerlos, y nadie más. No entran en estadísticas ni en
+              registros. La empresa puede descartar una postulación —de a una o
+              en bloque—: el descarte <strong>borra</strong> la postulación del
+              servidor y te deja un aviso sin texto. Vos también podés
+              retirarla, y eso la borra igual.
+            </p>
+            <!-- Faku: confirmar retención 30 días antes de publicar -->
+            <p>
+              La postulación se conserva mientras la oferta está abierta y
+              <strong>30 días después de que cierra</strong> (la fecha de cierre
+              o el archivo cuentan como cierre); vencido ese plazo se borra de
+              verdad, sin copia. Cada postulación puede abrir una conversación
+              con la empresa, también cifrada, con el día de cada mensaje y sin
+              hora: se borra con la postulación, salvo que
+              <strong>las dos partes acepten conservarla</strong>, en cuyo caso
+              sobrevive a la purga. Cualquiera de las dos puede cortarla en
+              cualquier momento, y eso borra los mensajes del servidor. Reportar
+              un mensaje guarda solo el motivo y el hash del texto, nunca el
+              texto ni quién es quién.
+            </p>
+            <p>
+              Desde «Mis postulaciones» podés exportar las tuyas (oferta,
+              preguntas, respuestas y estado) en Markdown o imprimirlas y
+              guardarlas como PDF, y abrir la copia local cifrada de este
+              dispositivo, si la guardaste.
             </p>
           </section>
 
@@ -881,6 +926,13 @@
                 pedido. Sus contadores se van con la oferta.
               </li>
               <li>
+                <strong>Una postulación con preguntas:</strong> mientras la
+                oferta está abierta y 30 días después de que cierra; después se
+                borra (punto 3). Una conversación que las dos partes aceptaron
+                conservar no se borra en esa purga, hasta que cualquiera de las
+                dos la corte.
+              </li>
+              <li>
                 <strong>Las filas anónimas de uso:</strong> hoy no tienen un
                 plazo de borrado automático; se conservan mientras sirvan para
                 entender qué se busca y mejorar el catálogo. Al no tener
@@ -911,9 +963,12 @@
               panel ni las cuentas guardan contraseñas en texto plano: todas
               guardan un hash argon2id y, de cada sesión abierta, solo el sha256
               del token, así que una copia de la base no alcanza para hacerse
-              pasar por nadie. El email, el secreto del segundo paso y el bloque
-              del sync de cuenta van cifrados en reposo. El segundo paso es
-              obligatorio para las cuentas de empresa.
+              pasar por nadie. El email, el secreto del segundo paso, el bloque
+              del sync de cuenta, las respuestas y los mensajes de las
+              postulaciones y los mensajes de conversación van cifrados en
+              reposo. La copia local de tus respuestas (punto 2) se cifra en tu
+              navegador con tu frase. El segundo paso es obligatorio para las
+              cuentas de empresa.
             </p>
           </section>
 
