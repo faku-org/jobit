@@ -35,11 +35,26 @@ Sin ella el scrapeo anda igual y las ofertas quedan sin ubicación. La caché
 
 ## nginx y los archivos
 
+**Gate de origen.** El vhost de 443 solo contesta al edge de Cloudflare y al
+propio host: incluye `/etc/nginx/snippets/cloudflare-edge-gate.conf` (lo genera
+`~/deploy/refresh-cloudflare-ips.sh`, no se edita a mano) y corta con 403 lo
+demás (`if ($cf_edge_allowed = 0)`). Un pedido directo a la IP del servidor no
+pasa. Por eso el health check del deploy usa `--resolve ...:443:127.0.0.1`: el
+vhost escucha también en loopback, y desde el host la IP pública ya no está
+permitida. Si Cloudflare publica rangos nuevos hay que correr el script y
+recargar nginx, o el edge nuevo recibe 403.
+
 `/api/empresas/media/` tiene su propio `location` con `client_max_body_size 5m`:
 el bloque general de `/api/` corta en 16k y no dejaría subir el banner.
 
 `/empresas` se sirve desde `empresas.html` con su propio `location =`, igual que
 `/admin` y las legales: el catch-all devolvería la app del tablero.
+
+El catch-all (`location /`) ya no cae en `index.html` con 200: una ruta que no
+es un archivo del build ni de otro `location` contesta **404** con la app como
+cuerpo (`error_page 404 /index.html`). Con 200 era un soft 404: Google lo
+contaba como página y no podía descartarla. La home (`location = /`) y las
+rutas de la API no pasan por acá.
 
 ## Respaldos
 

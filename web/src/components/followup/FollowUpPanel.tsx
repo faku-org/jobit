@@ -1,7 +1,9 @@
 import { Lock } from 'lucide-react'
 import { useState } from 'react'
 import type { FollowUp } from '../../hooks/useFollowUp.ts'
-import { interviewsFor, notesFor } from '../../lib/followup.ts'
+import { useT } from '../../hooks/useLocale.ts'
+import { interviewsFor, notesFor, repliesFor } from '../../lib/followup.ts'
+import type { Privacy } from '../../lib/privacy.ts'
 import {
   buildInterviewIcs,
   downloadIcs,
@@ -9,13 +11,16 @@ import {
 } from '../../lib/ics.ts'
 import type { Application } from '../../lib/types.ts'
 import { InterviewsArea } from './InterviewsArea.tsx'
+import { MailReplyArea } from './MailReplyArea.tsx'
 import { NotesArea } from './NotesArea.tsx'
 
-type Area = 'notes' | 'interviews'
+type Area = 'notes' | 'interviews' | 'replies'
 
 interface FollowUpPanelProps {
   application: Application
   followUp: FollowUp
+  /** Qué puede salir del navegador; lo de calendario lo decide este interruptor. */
+  privacy: Privacy
   /** El id del contenedor, para que quien lo abre apunte con `aria-controls`. */
   id: string
 }
@@ -28,15 +33,19 @@ interface FollowUpPanelProps {
 export function FollowUpPanel({
   application,
   followUp,
+  privacy,
   id,
 }: FollowUpPanelProps) {
+  const t = useT()
   const [area, setArea] = useState<Area>('notes')
   const notes = notesFor(followUp.state, application.id)
   const interviews = interviewsFor(followUp.state, application.id)
+  const replies = repliesFor(followUp.state, application.id)
 
   const areas: { key: Area; label: string; count: number }[] = [
     { key: 'notes', label: 'Notas', count: notes.length },
     { key: 'interviews', label: 'Entrevistas', count: interviews.length },
+    { key: 'replies', label: t('followup.mail.tab'), count: replies.length },
   ]
 
   return (
@@ -73,10 +82,34 @@ export function FollowUpPanel({
           onEdit={followUp.editNote}
           onRemove={followUp.removeNote}
         />
+      ) : area === 'replies' ? (
+        <MailReplyArea
+          replies={replies}
+          onCreateInterview={(date, time) =>
+            followUp.saveInterview({
+              applicationId: application.id,
+              date,
+              time: time ?? '10:00',
+              place: '',
+              link: '',
+              contact: '',
+            })
+          }
+          onNoteOnApplication={(summary) =>
+            followUp.addNote(application.id, summary)
+          }
+          onRemove={followUp.removeReply}
+          onSave={(draft) =>
+            followUp.addReply({ ...draft, applicationId: application.id })
+          }
+        />
       ) : (
         <InterviewsArea
           applicationId={application.id}
+          company={application.company}
           interviews={interviews}
+          privacy={privacy}
+          title={application.title}
           onCalendar={(interview) =>
             downloadIcs(
               buildInterviewIcs({

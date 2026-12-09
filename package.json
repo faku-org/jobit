@@ -1,6 +1,6 @@
 {
   "name": "jobit",
-  "version": "0.42.0",
+  "version": "0.42.1",
   "private": true,
   "license": "Apache-2.0",
   "workspaces": [
@@ -33,7 +33,7 @@
   },
   "devDependencies": {
     "oxfmt": "^0.63.0",
-    "oxlint": "^1.78.0",
-    "typescript": "~6.0.2"
+    "oxlint": "^1.97.0",
+    "typescript": "~6.0.3"
   }
 }

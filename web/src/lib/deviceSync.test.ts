@@ -170,7 +170,11 @@ describe('el estado cifrado', () => {
     const blob = await encryptState(linkKey, state('a'))
 
     expect(await decryptState(newLinkKey(), blob)).toBeNull()
-    expect(await decryptState(linkKey, blob.replace(/.$/, 'A'))).toBeNull()
+    // Un carácter del medio del cifrado, siempre distinto del que había: el
+    // último puede ser 'A' ya o llevar bits de relleno que no cambian los bytes.
+    const at = Math.floor(blob.length * 0.75)
+    const tampered = `${blob.slice(0, at)}${blob[at] === 'A' ? 'B' : 'A'}${blob.slice(at + 1)}`
+    expect(await decryptState(linkKey, tampered)).toBeNull()
     expect(await decryptState(linkKey, `2.${blob.slice(2)}`)).toBeNull()
     expect(await decryptState(linkKey, '1.x')).toBeNull()
     expect(await decryptState(linkKey, '')).toBeNull()

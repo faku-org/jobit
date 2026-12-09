@@ -1,0 +1,22 @@
+[Unit]
+Description=JobIt borrado de postulaciones vencidas
+Documentation=https://github.com/faku-org/jobit
+
+[Service]
+Type=oneshot
+User=jobit
+Group=jobit
+# Misma base que la API: solo borra, no descifra nada.
+WorkingDirectory=/srv/jobit
+Environment=DB_FILE=/srv/jobit/data/jobit.db
+ExecStart=/opt/bun/bun run api/src/purge-applications.ts
+
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/jobit/data
+RestrictAddressFamilies=AF_UNIX
+MemoryDenyWriteExecute=false
+TimeoutStartSec=5min

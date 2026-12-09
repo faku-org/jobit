@@ -11,7 +11,8 @@ import { AnimatePresence, m } from 'motion/react'
 import { useState } from 'react'
 import type { FollowUp } from '../../hooks/useFollowUp.ts'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
-import { interviewsFor, notesFor } from '../../lib/followup.ts'
+import { interviewsFor, notesFor, repliesFor } from '../../lib/followup.ts'
+import type { Privacy } from '../../lib/privacy.ts'
 import { APPLICATION_STATUS_KEY, formatDay } from '../../lib/format.ts'
 import { fadeUpTransition, stagger } from '../../lib/motion.ts'
 import type { Application, ApplicationStatus } from '../../lib/types.ts'
@@ -32,6 +33,8 @@ interface TrackingProps {
   onPractice: (application: Application) => void
   /** Notas y entrevistas: solo del navegador, no viajan con la cuenta. */
   followUp: FollowUp
+  /** Qué puede salir del navegador (p. ej. conectar un calendario). */
+  privacy: Privacy
   onSetStatus: (id: string, status: ApplicationStatus) => void
   onRemove: (id: string) => void
 }
@@ -83,6 +86,7 @@ export function Tracking({
   onOpen,
   onPractice,
   followUp,
+  privacy,
   onSetStatus,
   onRemove,
 }: TrackingProps) {
@@ -94,7 +98,8 @@ export function Tracking({
   const [removingId, setRemovingId] = useState<string | null>(null)
   const countFor = (id: string) =>
     notesFor(followUp.state, id).length +
-    interviewsFor(followUp.state, id).length
+    interviewsFor(followUp.state, id).length +
+    repliesFor(followUp.state, id).length
 
   if (applications.length === 0) {
     return (
@@ -285,6 +290,7 @@ export function Tracking({
                       application={entry}
                       followUp={followUp}
                       id={`followup-${entry.id}`}
+                      privacy={privacy}
                     />
                   ) : null}
                 </m.article>

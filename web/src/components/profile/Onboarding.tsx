@@ -335,6 +335,21 @@ export function Onboarding({
   const [cvMissed, setCvMissed] = useState(false)
   /** Los pasos que la lectura del CV dejó contestados, sacados del recorrido. */
   const [skipped, setSkipped] = useState<string[]>([])
+  /**
+   * Si la persona ya tocó los pasos de rubros o de zona (o ya traía una
+   * elección guardada): la preselección de lo detectado es una sugerencia
+   * para quien todavía no eligió, nunca una corrección de lo que ya eligió.
+   */
+  const [touchedAreas, setTouchedAreas] = useState(
+    () =>
+      preferences.categories.length > 0 ||
+      preferences.hiddenCategories.length > 0,
+  )
+  const [touchedWhere, setTouchedWhere] = useState(
+    () =>
+      preferences.departments.length > 0 ||
+      preferences.hiddenDepartments.length > 0,
+  )
   const t = useT()
   const locale = useLocale()
   const duration = useTestDuration()
@@ -400,6 +415,44 @@ export function Onboarding({
     detectRubros(draftProfile, draftResume),
   )
   const zones = splitDepartments(departments.slice(0, 19), draftResume)
+
+  /**
+   * Sugerencia preseleccionada: lo detectado entra como "querido" sólo
+   * mientras la persona no tocó ese paso ni traía una elección guardada.
+   * Lo que está oculto a propósito no se desoculta, y tocar un chip apaga la
+   * sugerencia para siempre en esta pasada.
+   */
+  const detectedRubrosKey = rubros.detected
+    .map((facet) => facet.value)
+    .join(',')
+  useEffect(() => {
+    if (touchedAreas || detectedRubrosKey === '') return
+    const wanted = detectedRubrosKey.split(',')
+    setDraftPreferences((current) => {
+      const missing = wanted.filter(
+        (value) =>
+          !current.categories.includes(value) &&
+          !current.hiddenCategories.includes(value),
+      )
+      if (missing.length === 0) return current
+      return { ...current, categories: [...missing, ...current.categories] }
+    })
+  }, [detectedRubrosKey, touchedAreas])
+
+  const detectedZonesKey = zones.detected.map((facet) => facet.value).join(',')
+  useEffect(() => {
+    if (touchedWhere || detectedZonesKey === '') return
+    const wanted = detectedZonesKey.split(',')
+    setDraftPreferences((current) => {
+      const missing = wanted.filter(
+        (value) =>
+          !current.departments.includes(value) &&
+          !current.hiddenDepartments.includes(value),
+      )
+      if (missing.length === 0) return current
+      return { ...current, departments: [...missing, ...current.departments] }
+    })
+  }, [detectedZonesKey, touchedWhere])
 
   /**
    * One question per screen. Two of the old steps hid a control below the fold
@@ -491,11 +544,12 @@ export function Onboarding({
           hint={t('onboarding.areas.stanceHint')}
           lists={categoryStances(draftPreferences)}
           title={t('onboarding.areas.group')}
-          onChange={(lists) =>
+          onChange={(lists) => {
+            setTouchedAreas(true)
             setDraftPreferences((current) =>
               withCategoryStances(current, lists),
             )
-          }
+          }}
         />
       ),
     },
@@ -541,11 +595,12 @@ export function Onboarding({
           hint={t('onboarding.where.stanceHint')}
           lists={departmentStances(draftPreferences)}
           title={t('onboarding.where.group')}
-          onChange={(lists) =>
+          onChange={(lists) => {
+            setTouchedWhere(true)
             setDraftPreferences((current) =>
               withDepartmentStances(current, lists),
             )
-          }
+          }}
         />
       ),
     },
@@ -830,6 +885,14 @@ export function Onboarding({
                 onApply={(profile, preferences) => {
                   setDraftProfile(profile)
                   setDraftPreferences(preferences)
+                  setTouchedAreas(
+                    preferences.categories.length > 0 ||
+                      preferences.hiddenCategories.length > 0,
+                  )
+                  setTouchedWhere(
+                    preferences.departments.length > 0 ||
+                      preferences.hiddenDepartments.length > 0,
+                  )
                   startSteps(
                     answeredSteps(profile, preferences),
                     profile.courses,

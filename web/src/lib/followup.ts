@@ -1,5 +1,5 @@
 /**
- * Notas y entrevistas de cada postulación.
+ * Notas, entrevistas y respuestas pegadas de cada postulación.
  *
  * Viven solo en este navegador, bajo su propia clave: a propósito NO están en
  * `Application` ni en `SyncedState`, así que ni el sync de la cuenta ni
@@ -18,6 +18,8 @@ export const MAX_CONTACT = 120
  * es chico y lo que se lee de ahí no es confiable. */
 export const MAX_NOTES = 500
 export const MAX_INTERVIEWS = 200
+export const MAX_REPLIES = 200
+export const MAX_REPLY_SUMMARY = 1000
 
 export interface Note {
   id: string
@@ -45,12 +47,38 @@ export interface Interview {
   revision: number
 }
 
+/** El vocabulario es el mismo que clasifica `lib/mailReply.ts`. */
+export type MailReplyKind = 'rejection' | 'interview' | 'other'
+
+/**
+ * Una respuesta pegada a mano y analizada en el dispositivo (etapa 2 del
+ * #74). Solo guarda el resumen que la persona revisó: el texto pegado no se
+ * guarda. Vive en este mismo store, asociado a la postulación desde cuyo
+ * panel se pegó.
+ */
+export interface MailReplyRecord {
+  id: string
+  applicationId: string
+  kind: MailReplyKind
+  summary: string
+  /** `YYYY-MM-DD` si el texto traía una fecha legible; si no, `null`. */
+  suggestedDate: string | null
+  /** `HH:MM` si el texto traía una hora legible; si no, `null`. */
+  suggestedTime: string | null
+  createdAt: string
+}
+
 export interface FollowUpState {
   notes: Note[]
   interviews: Interview[]
+  replies: MailReplyRecord[]
 }
 
-export const EMPTY_FOLLOWUP: FollowUpState = { notes: [], interviews: [] }
+export const EMPTY_FOLLOWUP: FollowUpState = {
+  notes: [],
+  interviews: [],
+  replies: [],
+}
 
 /* ───────────── Lectura saneada ───────────── */
 
@@ -160,6 +188,46 @@ function readInterviews(value: unknown): Interview[] {
     .slice(0, MAX_INTERVIEWS)
 }
 
+const REPLY_KINDS: readonly MailReplyKind[] = [
+  'rejection',
+  'interview',
+  'other',
+]
+
+function readReplies(value: unknown): MailReplyRecord[] {
+  if (!Array.isArray(value)) return []
+
+  return value
+    .flatMap((item): MailReplyRecord[] => {
+      if (typeof item !== 'object' || item === null) return []
+      const raw = item as Record<string, unknown>
+      const summary = text(raw.summary, MAX_REPLY_SUMMARY)
+      const suggestedDate = text(raw.suggestedDate, 10)
+      const suggestedTime = text(raw.suggestedTime, 5)
+      if (
+        typeof raw.id !== 'string' ||
+        typeof raw.applicationId !== 'string' ||
+        typeof raw.kind !== 'string' ||
+        !REPLY_KINDS.includes(raw.kind as MailReplyKind) ||
+        summary.trim() === ''
+      ) {
+        return []
+      }
+      return [
+        {
+          id: raw.id,
+          applicationId: raw.applicationId,
+          kind: raw.kind as MailReplyKind,
+          summary,
+          suggestedDate: isValidDate(suggestedDate) ? suggestedDate : null,
+          suggestedTime: isValidTime(suggestedTime) ? suggestedTime : null,
+          createdAt: text(raw.createdAt, 40),
+        },
+      ]
+    })
+    .slice(0, MAX_REPLIES)
+}
+
 /** Lo guardado se trata como no confiable: se recorta y se descarta lo que no
  * tenga forma de nota o de entrevista. */
 export function readFollowUp(value: unknown): FollowUpState {
@@ -168,6 +236,7 @@ export function readFollowUp(value: unknown): FollowUpState {
   return {
     notes: readNotes(raw.notes),
     interviews: readInterviews(raw.interviews),
+    replies: readReplies(raw.replies),
   }
 }
 
@@ -261,6 +330,63 @@ export const removeInterview = (
   interviews: state.interviews.filter((item) => item.id !== id),
 })
 
+export interface MailReplyDraft {
+  id: string
+  applicationId: string
+  kind: MailReplyKind
+  summary: string
+  suggestedDate: string | null
+  suggestedTime: string | null
+  now: string
+}
+
+export function addReply(
+  state: FollowUpState,
+  draft: MailReplyDraft,
+): FollowUpState {
+  const summary = draft.summary.trim().slice(0, MAX_REPLY_SUMMARY)
+  if (summary === '' || state.replies.length >= MAX_REPLIES) return state
+
+  return {
+    ...state,
+    replies: [
+      {
+        id: draft.id,
+        applicationId: draft.applicationId,
+        kind: draft.kind,
+        summary,
+        suggestedDate:
+          draft.suggestedDate && isValidDate(draft.suggestedDate)
+            ? draft.suggestedDate
+            : null,
+        suggestedTime:
+          draft.suggestedTime && isValidTime(draft.suggestedTime)
+            ? draft.suggestedTime
+            : null,
+        createdAt: draft.now,
+      },
+      ...state.replies,
+    ],
+  }
+}
+
+export const removeReply = (
+  state: FollowUpState,
+  id: string,
+): FollowUpState => ({
+  ...state,
+  replies: state.replies.filter((reply) => reply.id !== id),
+})
+
+/** Lo más reciente primero. */
+export const repliesFor = (
+  state: FollowUpState,
+  applicationId: string,
+): MailReplyRecord[] =>
+  state.replies
+    .filter((reply) => reply.applicationId === applicationId)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+
 /** Al quitar una postulación del seguimiento se va con sus notas y entrevistas:
  * no queda nada colgando de algo que ya no se ve. */
 export const removeForApplication = (
@@ -270,6 +396,9 @@ export const removeForApplication = (
   notes: state.notes.filter((note) => note.applicationId !== applicationId),
   interviews: state.interviews.filter(
     (item) => item.applicationId !== applicationId,
+  ),
+  replies: state.replies.filter(
+    (reply) => reply.applicationId !== applicationId,
   ),
 })
 

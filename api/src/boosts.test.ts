@@ -357,8 +357,17 @@ describe('admin', () => {
       await call('/api/admin/services/boosts', withCookie(cookie))
     ).json()) as {
       boosts: { service_id: string }[]
+      services: { id: string; title: string; featured: boolean }[]
     }
     expect(listed.boosts.map((boost) => boost.service_id)).toEqual([id])
+    /* La pantalla de destacados necesita a quién otorgarle: los publicados,
+       con si hoy están destacados. */
+    expect(listed.services).toHaveLength(1)
+    expect(listed.services[0]).toMatchObject({
+      id,
+      title: 'A',
+      featured: true,
+    })
 
     const revoked = await call(
       `/api/admin/services/${id}/boost`,

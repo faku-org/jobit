@@ -1,4 +1,5 @@
 import type { MessageKey } from '../lib/i18n.ts'
+import type { Question } from '../lib/questions.ts'
 
 export const COMPANY_STATUSES = ['pending', 'approved', 'suspended'] as const
 export type CompanyStatus = (typeof COMPANY_STATUSES)[number]
@@ -496,3 +497,83 @@ export const CATEGORIES: { slug: string; label: string }[] = [
   { slug: 'diseno', label: 'Diseño y creatividad' },
   { slug: 'otros', label: 'Otros' },
 ]
+
+/* --- Preguntas de la oferta ---------------------------------------------- */
+
+export const getQuestions = (
+  offerId: string,
+): Promise<{ questions: Question[] }> => send(`/offers/${offerId}/questions`)
+
+export const saveQuestions = (
+  offerId: string,
+  questions: Question[],
+): Promise<{ questions: Question[] }> =>
+  send(`/offers/${offerId}/questions`, {
+    method: 'PUT',
+    body: JSON.stringify({ questions }),
+  })
+
+/* --- Postulaciones de la oferta ------------------------------------------ */
+
+export interface OfferApplication {
+  id: string
+  applicant: { handle: string; display_name: string }
+  answers: Record<string, string>
+  message: string
+  created_on: string
+  unmet: string[]
+  kept: boolean
+}
+
+export const listApplications = (
+  offerId: string,
+  filter: Record<string, string> = {},
+): Promise<{ questions: Question[]; applications: OfferApplication[] }> =>
+  send(
+    `/offers/${offerId}/applications${
+      Object.keys(filter).length > 0
+        ? `?filter=${encodeURIComponent(JSON.stringify(filter))}`
+        : ''
+    }`,
+  )
+
+export const discardApplications = (
+  offerId: string,
+  input: { ids?: string[]; unmet?: boolean },
+): Promise<{ discarded: number }> =>
+  send(`/offers/${offerId}/applications/discard`, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  })
+
+/* --- Conversación con quien se postuló ------------------------------------- */
+
+export type { ChatMessage, ConversationThread } from '../lib/postulaciones.ts'
+import type {
+  ChatMessage,
+  ConversationAction,
+  ConversationThread,
+} from '../lib/postulaciones.ts'
+
+export const fetchApplicationConversation = (
+  applicationId: string,
+): Promise<ConversationThread> =>
+  send(`/applications/${applicationId}/conversation`)
+
+export const sendApplicationConversationMessage = (
+  applicationId: string,
+  body: string,
+): Promise<ChatMessage> =>
+  send(`/applications/${applicationId}/conversation/messages`, {
+    method: 'POST',
+    body: JSON.stringify({ body }),
+  })
+
+export const applicationConversationAction = (
+  applicationId: string,
+  action: ConversationAction,
+): Promise<ConversationThread> =>
+  send(`/applications/${applicationId}/conversation/${action}`, {
+    method: 'POST',
+    body: JSON.stringify({}),
+  })

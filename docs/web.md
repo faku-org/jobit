@@ -141,7 +141,18 @@ y entrevistas (con confirmación si tiene).
 - `components/followup/`: `FollowUpPanel`, `NotesArea`, `InterviewsArea`,
   `ConfirmDelete`.
 
-Conectar Google Calendar / Outlook (paso 2 del issue #73) no está hecho.
+Conectar Google Calendar / Outlook (paso 2 del issue #73) está hecho, solo
+en el navegador: OAuth 2.0 + PKCE (cliente público, sin secreto) en
+`lib/calendarConnect.ts`, con builders puros para Google
+(`calendars/primary/events`) y Graph (`me/events`) en `America/Montevideo`
+con aviso un día antes, los mismos que el `.ics`. El token vive únicamente en
+`sessionStorage` (`jobit.calendar.token`): nunca en `localStorage` ni en la
+API, y la categoría de privacidad `calendar` (apagada o en modo ZDR) lo bloquea.
+Se enciende con `VITE_GOOGLE_CLIENT_ID` / `VITE_MICROSOFT_CLIENT_ID` del build
+(ver `web/.env.example`); sin ellas no aparece nada y el `.ics` sigue igual.
+Al registrar las apps hay que autorizar como redirect URI el origen del sitio
+con la ruta del tablero. La vuelta del proveedor la atiende
+`hooks/useCalendarConnect.ts` desde `App.tsx`.
 
 ## Estilo
 
