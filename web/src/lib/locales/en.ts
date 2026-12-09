@@ -1644,6 +1644,56 @@ export const en: Partial<Messages> = {
   'ai.draft.sources': 'From: {sources}',
   'ai.draft.use': 'Use this text',
   'ai.draft.discard': 'Discard',
+  'ai.error.notConfigured': 'The AI tools are not configured yet.',
+  'ai.error.noPlan': 'Your company does not have an active AI plan.',
+  'ai.error.dailyLimit': 'Your company reached the daily limit of this tool.',
+  'ai.error.providerFailed':
+    'The AI provider failed or took too long. Try again in a while.',
+  'ai.error.keyNoEncryption':
+    'The key cannot be stored: the server encryption key is missing.',
+  'ai.error.keyInvalid': 'The key does not have a valid format.',
+  'ai.video.title': 'Job video',
+  'ai.video.intro':
+    'A short script of the posting, read aloud. You generate it, review it, listen to the voice and only then it gets published.',
+  'ai.video.noScript':
+    'There is no script yet. Generating one publishes nothing.',
+  'ai.video.generateScript': 'Generate script',
+  'ai.video.regenerateScript': 'Regenerate the script',
+  'ai.video.narration': 'What the voice says',
+  'ai.video.editHint':
+    'If you change a narration, the audio is deleted and the video is unpublished.',
+  'ai.video.invalidated':
+    'You saved script changes: the previous audio was deleted and must be generated again.',
+  'ai.video.saveScript': 'Save changes',
+  'ai.video.generateAudio': 'Generate the voice',
+  'ai.video.regenerateAudio': 'Regenerate the voice',
+  'ai.video.listen': 'Listen before publishing',
+  'ai.video.needAudio': 'Generate the audio and listen to it first.',
+  'ai.video.publish': 'Publish video',
+  'ai.video.unpublish': 'Unpublish',
+  'ai.video.published': 'Published',
+  'ai.video.remove': 'Delete video',
+  'ai.video.models': 'Script: {text} · Voice: {voice}',
+  'ai.video.voiceModel': 'Voice: {model}',
+  'ai.video.publicNote':
+    'Video put together by the company from what the posting says.',
+  'ai.key.title': 'Own AI keys',
+  'ai.key.description':
+    'Your company can use its own Anthropic key for text and ElevenLabs key for voice instead of JobIt’s. It is stored encrypted and never shown again.',
+  'ai.key.textLabel': 'Text key (Anthropic)',
+  'ai.key.voiceLabel': 'Voice key (ElevenLabs)',
+  'ai.key.placeholder': 'New key',
+  'ai.key.save': 'Save key',
+  'ai.key.remove': 'Remove key',
+  'ai.key.stored': 'An own key is stored.',
+  'ai.key.notStored': 'No own key is stored.',
+  'ai.key.usingOwn': 'In use: your own key ({model})',
+  'ai.key.usingPlatform': 'In use: JobIt’s key ({model})',
+  'ai.key.unavailable': 'No provider configured.',
+  'ai.key.planInactive':
+    'Using the tools requires an active AI plan, even with your own key.',
+  'ai.key.saved': 'Key saved.',
+  'ai.key.removed': 'Key removed.',
   'page.back': 'Back to the offers',
 
   'help.title': 'Help',
@@ -2059,6 +2109,7 @@ export const en: Partial<Messages> = {
   'account.emailResend': 'Send the code again',
 
   'account.emailResent': 'We sent you a new code.',
+  'panel.area.ai': 'AI',
 
   'panel.area.emails': 'Emails',
 

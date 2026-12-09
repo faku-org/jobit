@@ -1643,6 +1643,56 @@ export const es = {
   'ai.draft.sources': 'Sale de: {sources}',
   'ai.draft.use': 'Usar este texto',
   'ai.draft.discard': 'Descartar',
+  'ai.error.notConfigured':
+    'Las herramientas de IA no están configuradas todavía.',
+  'ai.error.noPlan': 'Tu empresa no tiene un plan de IA vigente.',
+  'ai.error.dailyLimit': 'Tu empresa llegó al tope diario de esta herramienta.',
+  'ai.error.providerFailed':
+    'El proveedor de IA falló o tardó demasiado. Probá de nuevo en un rato.',
+  'ai.error.keyNoEncryption':
+    'No se puede guardar la clave: falta la clave de cifrado del servidor.',
+  'ai.error.keyInvalid': 'La clave no tiene un formato válido.',
+  'ai.video.title': 'Video del puesto',
+  'ai.video.intro':
+    'Un guion corto del aviso, leído en voz alta. Lo generás, lo revisás, escuchás la voz y recién ahí se publica.',
+  'ai.video.noScript': 'Todavía no hay guion. Generarlo no publica nada.',
+  'ai.video.generateScript': 'Generar guion',
+  'ai.video.regenerateScript': 'Volver a generar el guion',
+  'ai.video.narration': 'Lo que dice la voz',
+  'ai.video.editHint':
+    'Si cambiás una narración, se borra el audio y el video se despublica.',
+  'ai.video.invalidated':
+    'Guardaste cambios en el guion: el audio anterior se borró y hay que generarlo de nuevo.',
+  'ai.video.saveScript': 'Guardar cambios',
+  'ai.video.generateAudio': 'Generar la voz',
+  'ai.video.regenerateAudio': 'Volver a generar la voz',
+  'ai.video.listen': 'Escuchá antes de publicar',
+  'ai.video.needAudio': 'Primero generá el audio y escuchalo.',
+  'ai.video.publish': 'Publicar video',
+  'ai.video.unpublish': 'Despublicar',
+  'ai.video.published': 'Publicado',
+  'ai.video.remove': 'Borrar video',
+  'ai.video.models': 'Guion: {text} · Voz: {voice}',
+  'ai.video.voiceModel': 'Voz: {model}',
+  'ai.video.publicNote':
+    'Video armado por la empresa a partir de lo que dice el aviso.',
+  'ai.key.title': 'Claves propias de IA',
+  'ai.key.description':
+    'Tu empresa puede usar su propia clave de Anthropic para el texto y de ElevenLabs para la voz, en vez de la de JobIt. Se guarda cifrada y nunca se vuelve a mostrar.',
+  'ai.key.textLabel': 'Clave de texto (Anthropic)',
+  'ai.key.voiceLabel': 'Clave de voz (ElevenLabs)',
+  'ai.key.placeholder': 'Nueva clave',
+  'ai.key.save': 'Guardar clave',
+  'ai.key.remove': 'Quitar clave',
+  'ai.key.stored': 'Hay una clave propia guardada.',
+  'ai.key.notStored': 'No hay una clave propia guardada.',
+  'ai.key.usingOwn': 'En uso: tu clave propia ({model})',
+  'ai.key.usingPlatform': 'En uso: la clave de JobIt ({model})',
+  'ai.key.unavailable': 'Sin proveedor configurado.',
+  'ai.key.planInactive':
+    'Para usar las herramientas hace falta el plan de IA vigente, incluso con clave propia.',
+  'ai.key.saved': 'Clave guardada.',
+  'ai.key.removed': 'Clave quitada.',
   'page.back': 'Volver a las ofertas',
 
   'help.title': 'Ayuda',
@@ -2059,6 +2109,7 @@ export const es = {
   'account.emailResend': 'Reenviar el código',
 
   'account.emailResent': 'Te mandamos un código nuevo.',
+  'panel.area.ai': 'IA',
 
   'panel.area.emails': 'Correos',
 

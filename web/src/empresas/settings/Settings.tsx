@@ -5,6 +5,7 @@ import {
   Mail,
   Share2,
   ShieldCheck,
+  Sparkles,
   Users,
 } from 'lucide-react'
 import { useState } from 'react'
@@ -13,6 +14,7 @@ import type { MessageKey } from '../../lib/i18n.ts'
 import type { Company } from '../api.ts'
 import { CompanyEmails } from '../CompanyEmails.tsx'
 import { Members } from '../Members.tsx'
+import { AreaAi } from './AiKeys.tsx'
 import { AreaIdentity } from './Identity.tsx'
 import { AreaImage } from './Image.tsx'
 import { AreaPrivacy } from './Privacy.tsx'
@@ -27,6 +29,7 @@ interface AreaProps {
 }
 
 const AREAS = [
+  { id: 'ia', label: 'panel.area.ai', icon: Sparkles },
   { id: 'imagen', label: 'panel.area.image', icon: ImageIcon },
   { id: 'identidad', label: 'panel.area.identity', icon: AtSign },
   { id: 'redes', label: 'panel.area.socials', icon: Share2 },
@@ -79,6 +82,7 @@ export function Settings({ company, onUpdated, onFail, onLeft }: AreaProps) {
       {/* La `key` remonta el área al cambiar: cada una arranca del estado actual
           de la empresa y no de lo que quedó a medio editar en otra. */}
       <div className="mt-3" key={area}>
+        {area === 'ia' ? <AreaAi onFail={onFail} /> : null}
         {area === 'imagen' ? <AreaImage {...props} /> : null}
         {area === 'identidad' ? <AreaIdentity {...props} /> : null}
         {area === 'redes' ? <AreaSocials {...props} /> : null}
