@@ -1,0 +1,304 @@
+# JobIt self-hosted: vhost de nginx parametrizado.
+#
+# Variables (ver README.md de esta carpeta): ${DOMAIN}, ${DOCROOT},
+# ${API_PORT}, ${MCP_PORT}, ${SSL_CERT}, ${SSL_KEY}.
+# OJO al renderizar con envsubst: pasar la lista explícita de variables de
+# esta plantilla. Sin lista, envsubst también se come las variables propias
+# de nginx ($host, $uri, $remote_addr...) y el archivo queda roto.
+#
+# El bloque map/log_format va en el contexto http{} (al mismo nivel que
+# este server, si el archivo se incluye desde http). Registra la IP
+# truncada, la ruta sin query y sin user agent: nadie queda identificado
+# por el log de acceso. Si tu nginx ya tiene estos nombres definidos,
+# borralos de acá.
+#
+# Gate opcional de origen (en producción hay uno de Cloudflare): si tu
+# servidor está detrás de un CDN/proxy confiable y querés aceptar solo ese
+# tráfico, agregá tu propio control de origen acá, por ejemplo un
+# `allow`/`deny` o un snippet de edge. Esta plantilla no lo trae a
+# propósito: sin edge delante, bloquear por IP rompería a tus visitantes.
+# if ($tu_gate = 0) { return 403; }
+
+map $remote_addr $jobit_ip_anon {
+    ~^(?P<net>\d+\.\d+\.\d+)\.\d+$       $net.0;
+    ~^(?P<net>[0-9a-f]+:[0-9a-f]+):.*$   $net::;
+    default                              0.0.0.0;
+}
+
+log_format jobit_anon '$jobit_ip_anon [$time_local] "$request_method $uri" '
+                      '$status $body_bytes_sent "$http_referer"';
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ${DOMAIN};
+    access_log /var/log/nginx/${DOMAIN}.access.log jobit_anon;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name ${DOMAIN};
+
+    access_log /var/log/nginx/${DOMAIN}.access.log jobit_anon;
+
+    ssl_certificate     ${SSL_CERT};
+    ssl_certificate_key ${SSL_KEY};
+
+    root ${DOCROOT};
+    index index.html;
+    charset utf-8;
+
+    # Headers básicos. Ojo: nginx no hereda add_header a un location que
+    # define el suyo; los locations con Cache-Control propio pierden estos.
+    # En producción esto vive en un snippet compartido del host
+    # (deploy/nginx.conf); acá queda inline y mínimo a propósito.
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy no-referrer always;
+
+    gzip on;
+    gzip_types text/css text/plain application/javascript application/json image/svg+xml;
+    gzip_min_length 1024;
+
+    # El build lleva hash en el nombre, así que puede cachearse para siempre.
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
+    location = /index.html {
+        add_header Cache-Control "no-cache";
+    }
+
+    # El panel de admin y el de empresa son bundles propios del build.
+    location = /admin {
+        try_files /admin.html =404;
+        add_header Cache-Control "no-cache";
+    }
+
+    location = /empresas {
+        try_files /empresas.html =404;
+        add_header Cache-Control "no-cache";
+    }
+
+    # Las dos legales son archivos sueltos del build.
+    location = /terminos {
+        try_files /terminos.html =404;
+    }
+
+    location = /privacidad {
+        try_files /privacidad.html =404;
+    }
+
+    # La ingesta desde otra máquina (bun run scrape:push) es el único POST
+    # grande de la API: necesita su propio bloque porque el general corta
+    # en 16k. La ruta contesta 404 mientras no haya token configurado.
+    location = /api/ingest/jobs {
+        client_max_body_size 4m;
+
+        proxy_pass http://127.0.0.1:${API_PORT};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 120s;
+    }
+
+    # El logo y el banner de la empresa suben por acá (hasta 5 MB).
+    location /api/empresas/media/ {
+        client_max_body_size 5m;
+
+        proxy_pass http://127.0.0.1:${API_PORT};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 30s;
+    }
+
+    location /api/ {
+        # 16k alcanza para la fila de estadísticas, que es lo único que
+        # manda el navegador por POST. La ingesta tiene su bloque arriba.
+        client_max_body_size 16k;
+
+        proxy_pass http://127.0.0.1:${API_PORT};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 30s;
+    }
+
+    location = /health {
+        proxy_pass http://127.0.0.1:${API_PORT}/health;
+        access_log off;
+    }
+
+    # El servidor MCP, para conectar un agente por URL: POST JSON y, si el
+    # cliente pide stream, SSE. Por eso el buffering va apagado.
+    location = /mcp {
+        client_max_body_size 1m;
+        proxy_pass http://127.0.0.1:${MCP_PORT};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_buffering off;
+        proxy_read_timeout 300s;
+    }
+
+    # Las direcciones con contenido indexable las sirve la API. Van antes
+    # del catch-all, que si no devolvería la app.
+    location ^~ /empleo/ {
+        proxy_pass http://127.0.0.1:${API_PORT};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 30s;
+    }
+
+    location = /mercado {
+        proxy_pass http://127.0.0.1:${API_PORT};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 30s;
+    }
+
+    location ^~ /rubro/ {
+        proxy_pass http://127.0.0.1:${API_PORT};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 30s;
+    }
+
+    location ^~ /departamento/ {
+        proxy_pass http://127.0.0.1:${API_PORT};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 30s;
+    }
+
+    location ^~ /puesto/ {
+        proxy_pass http://127.0.0.1:${API_PORT};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 30s;
+    }
+
+    location ^~ /servicios/ {
+        proxy_pass http://127.0.0.1:${API_PORT};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 30s;
+    }
+
+    location = /sitemap.xml {
+        proxy_pass http://127.0.0.1:${API_PORT};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 30s;
+    }
+
+    location = /publicar {
+        proxy_pass http://127.0.0.1:${API_PORT};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 30s;
+    }
+
+    location = /pages.css {
+        proxy_pass http://127.0.0.1:${API_PORT};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+    }
+
+    # Las páginas de marca: diseño, prensa, inversores y contacto.
+    location ~ ^/(design|press|investors|contacto)$ {
+        proxy_pass http://127.0.0.1:${API_PORT};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 30s;
+    }
+
+    location ^~ /entrevista/ {
+        proxy_pass http://127.0.0.1:${API_PORT};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 30s;
+    }
+
+    location = /recursos {
+        proxy_pass http://127.0.0.1:${API_PORT};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 30s;
+    }
+
+    location ^~ /recursos/ {
+        proxy_pass http://127.0.0.1:${API_PORT};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 30s;
+    }
+
+    location ^~ /empresa/ {
+        proxy_pass http://127.0.0.1:${API_PORT};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 30s;
+    }
+
+    # La app vive en una sola url (`/`) y usa query params, así que una ruta
+    # que no es de ningún location de arriba ni un archivo del build no
+    # existe: contesta 404 de verdad y sigue mostrando la app, para que un
+    # enlace viejo no deje a la persona frente a una página en blanco.
+    location / {
+        try_files $uri $uri/ =404;
+        error_page 404 /index.html;
+    }
+}

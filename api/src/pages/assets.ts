@@ -32,6 +32,48 @@ const ASSETS: { file: string; title: string; use: string; alt: string }[] = [
     use: 'La que se ve al compartir un enlace de JobIt.',
     alt: 'Imagen para compartir JobIt',
   },
+  {
+    file: 'brand/JobIt.png',
+    title: 'Marca JobIt',
+    use: 'La marca en su tamaño grande, tal cual sale de la carpeta de marca.',
+    alt: 'Marca de JobIt',
+  },
+  {
+    file: 'brand/JobIt_Logo.png',
+    title: 'Logo de marca',
+    use: 'El logo de la carpeta de marca, sin fondo. Para prensa y redes.',
+    alt: 'Logo de JobIt de la carpeta de marca',
+  },
+  {
+    file: 'brand/JobIt_Logo_Alt.png',
+    title: 'Logo alternativo',
+    use: 'La variante alternativa del logo, sin fondo.',
+    alt: 'Logo alternativo de JobIt',
+  },
+  {
+    file: 'brand/JobIt_Logo_Fondo.png',
+    title: 'Logo con fondo',
+    use: 'El logo con su fondo ya puesto. Para piezas donde no conviene la transparencia.',
+    alt: 'Logo de JobIt con fondo',
+  },
+  {
+    file: 'brand/JobIt_Logo_Fondo_Alt.png',
+    title: 'Logo alternativo con fondo',
+    use: 'La variante alternativa del logo, con su fondo ya puesto.',
+    alt: 'Logo alternativo de JobIt con fondo',
+  },
+  {
+    file: 'brand/JobIt_Banner_Fondo.png',
+    title: 'Banner con fondo',
+    use: 'El banner horizontal con fondo, para portadas y piezas anchas.',
+    alt: 'Banner de JobIt con fondo',
+  },
+  {
+    file: 'brand/JobIt_Banner_Fondo_Alt.png',
+    title: 'Banner alternativo con fondo',
+    use: 'La variante alternativa del banner horizontal, con fondo.',
+    alt: 'Banner alternativo de JobIt con fondo',
+  },
 ]
 
 /** Tarjetas de archivos de marca: vista previa, nombre, uso y descarga. */
