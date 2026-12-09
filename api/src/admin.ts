@@ -17,8 +17,8 @@ import * as queue from './queue.ts'
 import { DECISIONS } from './queue.ts'
 import { REVIEW_STATUSES, byId as reviewsById } from './reviews.ts'
 import { searchReport } from './searchconsole.ts'
-import { byId as servicesById } from './services.ts'
-import { loadUsage } from './usage.ts'
+import { byId as servicesById, list as servicesList } from './services.ts'
+import { loadAnalyticsExport, loadUsage } from './usage.ts'
 
 /**
  * Probar claves es lo único que se puede atacar sin estar adentro, así que
@@ -132,6 +132,23 @@ export const admin = new Elysia({ prefix: '/api/admin' })
       days: t.Optional(t.Numeric({ minimum: 1, maximum: 365 })),
     }),
   })
+  /** El mismo corte del panel, en un solo JSON para llevarse a otro sistema
+   * (ver `docs/analytics.md`). Trae `schema_version` y solo agregados ya
+   * recortados: ningún evento crudo ni ningún dato de una persona. */
+  .get(
+    '/analytics/export',
+    async ({ query, set }) => {
+      const report = await loadAnalyticsExport(query.days ?? 30)
+      set.headers['content-disposition'] =
+        `attachment; filename="jobit-analytics-${report.from}-${report.to}.json"`
+      return report
+    },
+    {
+      query: t.Object({
+        days: t.Optional(t.Numeric({ minimum: 1, maximum: 395 })),
+      }),
+    },
+  )
   /** Las consultas de Google que llevaron a JobIt. Sin configurar contesta
    * `enabled: false` y no sale ninguna llamada: es opcional. */
   .get(
@@ -258,8 +275,14 @@ export const admin = new Elysia({ prefix: '/api/admin' })
     },
   )
   /** Destacados (#33). Todavía no hay cobro: los otorga el admin a mano. Un
-   * servicio ajeno o inexistente contesta lo mismo. */
-  .get('/services/boosts', () => ({ boosts: boosts.active() }))
+   * servicio ajeno o inexistente contesta lo mismo. La pantalla de destacados
+   * necesita algo más que los vigentes: los publicados a los que se les puede
+   * otorgar (con su `boost_until` y si hoy está destacado, que ya calculó
+   * `hydrate`). */
+  .get('/services/boosts', () => ({
+    boosts: boosts.active(),
+    services: servicesList({ status: 'published' }),
+  }))
   .post(
     '/services/:id/boost',
     ({ body, params, status }) => {

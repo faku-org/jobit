@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { readFileSync, rmSync } from 'node:fs'
+import { existsSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 
 const FILE = join(import.meta.dir, '../../data/test-events.jsonl')
@@ -104,6 +104,27 @@ describe('el id de la oferta', () => {
 
   test('tira el evento si el id viene con espacios', async () => {
     expect(await appendEvents([apply({ job: 'juan perez' })])).toBe(0)
+  })
+})
+
+describe('section_view', () => {
+  test('una sección del vocabulario se guarda tal cual, sin nada más', async () => {
+    await appendEvents([{ kind: 'section_view', section: 'services' }])
+
+    const [row] = rows()
+    expect(row).toMatchObject({ kind: 'section_view', section: 'services' })
+    expect(Object.keys(row ?? {}).sort()).toEqual(['day', 'kind', 'section'])
+  })
+
+  test('un nombre que no es una vista no se guarda', async () => {
+    expect(
+      await appendEvents([
+        { kind: 'section_view', section: 'juan perez 099123456' },
+      ]),
+    ).toBe(0)
+    expect(existsSync(FILE) ? readFileSync(FILE, 'utf8') : '').not.toContain(
+      'juan',
+    )
   })
 })
 

@@ -40,6 +40,7 @@ import { formatJob, formatJobs } from './raw.ts'
 import { XLSX_MIME, toXlsx } from './xlsx.ts'
 import { type Ranking, isEmptyRanking, isMix } from './rank.ts'
 import { appendEvents, eventsFilePath, eventsSchema } from './events.ts'
+import { pruneUsage } from './retention.ts'
 import { testDuration } from './selftest.ts'
 import { appendStats, statsFilePath, statsSchema } from './stats.ts'
 import { loadFeed, lookupJob } from './feed.ts'
@@ -741,6 +742,18 @@ export const app = new Elysia()
   .get('/api/selftest/duration', () => testDuration())
 
 if (import.meta.main) {
+  /** Retención del registro de uso (ver retention.ts): al arrancar y después
+   * una vez por día. Idempotente, así que un reinicio no borra de más. Solo
+   * acá, con el servidor levantado de verdad: importar la app en un test no
+   * agenda nada. */
+  const prune = () =>
+    void pruneUsage().catch((cause: unknown) =>
+      console.error(`[jobit] retención de uso: ${String(cause)}`),
+    )
+  prune()
+  const retentionTimer = setInterval(prune, 24 * 60 * 60_000)
+  retentionTimer.unref?.()
+
   app.listen({ port: PORT, hostname: HOST })
   console.log(`jobit api on http://${HOST}:${PORT}`)
   console.log(`reading ${jobsFilePath()}`)

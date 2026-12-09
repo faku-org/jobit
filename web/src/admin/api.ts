@@ -394,6 +394,44 @@ export const decideService = (
     body: JSON.stringify({ decision }),
   })
 
+/** Un destacado vigente: clase y hasta qué día (inclusive) aparece antes. */
+export interface Boost {
+  service_id: string
+  kind: 'featured'
+  until: string
+}
+
+/** Un servicio publicado al que se le puede otorgar un destacado. Es la fila
+ * del panel, recortada a lo que esta pantalla necesita. */
+export interface BoostableService {
+  id: string
+  title: string
+  category: string
+  status: ServiceStatus
+  boost_until: string
+  featured: boolean
+  owner_handle: string
+}
+
+export interface BoostsReport {
+  boosts: Boost[]
+  services: BoostableService[]
+}
+
+export const listBoosts = (): Promise<BoostsReport> => send('/services/boosts')
+
+export const grantBoost = (
+  id: string,
+  days: number,
+): Promise<{ service_id: string; kind: string; until: string }> =>
+  send(`/services/${id}/boost`, {
+    method: 'POST',
+    body: JSON.stringify({ kind: 'featured', days }),
+  })
+
+export const revokeBoost = (id: string): Promise<{ status: string }> =>
+  send(`/services/${id}/boost`, { method: 'DELETE' })
+
 /** Bajar la calificación o dejarla: en las dos la denuncia queda atendida. */
 export const decideReview = (
   id: string,

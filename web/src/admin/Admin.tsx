@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import type { MessageKey } from '../lib/i18n.ts'
 import { Unauthorized, logout } from './api.ts'
+import { Boosts } from './Boosts.tsx'
 import { Companies } from './Companies.tsx'
 import { Offers } from './Offers.tsx'
 import { Services } from './Services.tsx'
@@ -12,6 +13,7 @@ const TABS = [
   { id: 'companies', label: 'admin.tab.companies' },
   { id: 'offers', label: 'admin.tab.offers' },
   { id: 'services', label: 'admin.tab.services' },
+  { id: 'featured', label: 'admin.tab.featured' },
   { id: 'usage', label: 'admin.tab.usage' },
 ] as const satisfies readonly { id: string; label: MessageKey }[]
 
@@ -90,6 +92,8 @@ export function Admin({ onLeft }: { onLeft: () => void }) {
           <Offers onFail={handle} />
         ) : tab === 'services' ? (
           <Services onFail={handle} />
+        ) : tab === 'featured' ? (
+          <Boosts onFail={handle} />
         ) : (
           <Usage onFail={handle} />
         )}
