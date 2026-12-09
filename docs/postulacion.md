@@ -173,6 +173,30 @@ Buscar ofertas y abrir el aviso original siguen sin pedir cuenta.
   copia no se abre. Una frase que no abre la copia anterior no toca nada: el
   sobre guardado queda intacto. La copia se abre desde «Mis postulaciones».
 
+## Pegar una respuesta (etapa 2 del #74)
+
+En el panel de seguimiento de cada postulación hay una tercera área,
+"Respuestas": se pega el texto completo del correo y un análisis local
+(`lib/mailReply.ts`, palabras clave en es/en/pt, sin red ni IA generativa) lo
+clasifica como rechazo, invitación a una entrevista o sin clasificar,
+extrae la fecha/hora si están escritas y arma un resumen de las primeras
+líneas. La interfaz lo dice tal cual y pide revisar el resumen antes de
+guardar; el resumen se puede editar y el registro se puede borrar. El texto
+pegado no se guarda: solo el resumen revisado, en el mismo store local de
+siempre (`jobit.followup.v1`, sin entrar al sync). Con fecha sugerida se
+puede crear la entrevista desde ahí; si parece un rechazo, se puede dejar
+como nota de la postulación. No lleva categoría de privacidad nueva: nada
+sale del navegador, así que el modo ZDR no tiene nada que bloquear.
+
+Bloqueado, no hecho:
+
+- **Etapa 1 (mandar el correo desde acá)** necesita las apps OAuth de Faku y,
+  para Google, la verificación de la pantalla de consentimiento. Hasta
+  entonces el envío sigue siendo por el cliente de correo de cada quien
+  (la sección de arriba).
+- **Etapa 3 (leer la bandeja de entrada)** necesita una auditoría CASA paga
+  para el alcance de lectura de Gmail; no se empezó.
+
 ## Pendiente
 
 - El import de CV no completa el nombre.

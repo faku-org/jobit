@@ -126,6 +126,12 @@ const CATEGORY_KEYS: Record<
     sends: 'settings.privacy.links.sends',
     loses: 'settings.privacy.links.loses',
   },
+  calendar: {
+    label: 'settings.privacy.calendar.label',
+    hint: 'settings.privacy.calendar.hint',
+    sends: 'settings.privacy.calendar.sends',
+    loses: 'settings.privacy.calendar.loses',
+  },
 }
 
 const CvImport = lazy(() =>

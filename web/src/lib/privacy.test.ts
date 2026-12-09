@@ -37,6 +37,7 @@ const only = (category: PrivacyCategory): Privacy =>
       feeds: category === 'feeds',
       ranking: category === 'ranking',
       links: category === 'links',
+      calendar: category === 'calendar',
     },
     { shareStats: category === 'stats' },
   )

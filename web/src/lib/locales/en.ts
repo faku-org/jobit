@@ -83,6 +83,13 @@ export const en: Partial<Messages> = {
     'Only the link you marked is read, and only when you tap “Read now”.',
   'settings.privacy.links.loses':
     'If you turn it off, links stay saved but none is read and no data is suggested.',
+  'settings.privacy.calendar.label': 'Connect your calendar',
+  'settings.privacy.calendar.hint':
+    'If you connect Google Calendar or Outlook from an interview, this browser talks straight to them to create the event: JobIt does not store the token or see the connection, and the token lives only in this browser’s session. Connecting is always your own action, interview by interview.',
+  'settings.privacy.calendar.sends':
+    'Only when you tap connect or create an event, and only with that interview.',
+  'settings.privacy.calendar.loses':
+    'If you turn it off, no calendar can be connected: the .ics file to download stays.',
   'settings.privacy.search.label': 'What you type in the search box',
   'settings.privacy.search.hint':
     'The text you type travels as the search itself, without an account and without saving any history: there is no switch because it is the search. For semantic search, the server turns your text into a vector with a model on its own server and remembers it for an hour, indexed by a hash of the text, with nothing linking it to whoever asked. The same goes for “See offers with this” in your CV.',
@@ -932,6 +939,37 @@ export const en: Partial<Messages> = {
   'conversation.keptNote':
     'Both sides agreed to keep it: it survives the 30-day purge.',
   'conversation.blocked': 'This conversation is blocked and takes no messages.',
+
+  'followup.calendar.connectGoogle': 'Connect Google',
+  'followup.calendar.connectOutlook': 'Connect Outlook',
+  'followup.calendar.disconnect': 'Disconnect',
+  'followup.calendar.connected': 'Connected with {provider}',
+  'followup.calendar.addDirect': 'Create in {provider}',
+  'followup.calendar.created': 'Created in your calendar.',
+  'followup.calendar.expired': 'The connection expired: connect again.',
+  'followup.calendar.forbidden':
+    'The calendar refused to create it, without permission for that event.',
+  'followup.calendar.network': 'Could not reach the calendar.',
+  'followup.calendar.error': 'The event could not be created.',
+
+  'followup.mail.tab': 'Replies',
+  'followup.mail.title': 'Paste a reply',
+  'followup.mail.hint':
+    'Paste the full text of the email. The analysis is local, in your browser, with no generative AI: review the summary before saving.',
+  'followup.mail.pasteLabel': 'Email text',
+  'followup.mail.analyze': 'Analyse',
+  'followup.mail.kind.rejection': 'Looks like a rejection',
+  'followup.mail.kind.interview': 'Looks like an interview invitation',
+  'followup.mail.kind.other': 'Unclassified',
+  'followup.mail.summaryLabel': 'Summary (you can edit it)',
+  'followup.mail.suggested': 'Suggested date: {when}',
+  'followup.mail.save': 'Save reply',
+  'followup.mail.createInterview': 'Create an interview with this date',
+  'followup.mail.noteOnApplication': 'Note it on the application',
+  'followup.mail.empty':
+    'You have not pasted any reply for this application yet.',
+  'followup.mail.delete': 'Delete this reply',
+  'followup.mail.deleteQuestion': 'Delete this reply? This cannot be undone.',
 
   'confirm.yes': 'Yes, delete',
 

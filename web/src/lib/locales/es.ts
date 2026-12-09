@@ -89,6 +89,13 @@ export const es = {
     'Solo se lee el link que vos marcaste, y solo cuando tocás “Leer ahora”.',
   'settings.privacy.links.loses':
     'Si lo apagás, los links quedan guardados pero no se lee ninguno ni se proponen datos.',
+  'settings.privacy.calendar.label': 'Conectar tu calendario',
+  'settings.privacy.calendar.hint':
+    'Si conectás Google Calendar u Outlook desde una entrevista, este navegador habla directo con ellos para crear el evento: JobIt no guarda el token ni ve la conexión, y el token vive solo en la sesión de este navegador. Conectar es siempre una acción tuya, entrevista por entrevista.',
+  'settings.privacy.calendar.sends':
+    'Solo cuando tocás conectar o crear un evento, y solo con esa entrevista.',
+  'settings.privacy.calendar.loses':
+    'Si lo apagás, no se puede conectar ningún calendario: queda el archivo .ics para bajar.',
   'settings.privacy.search.label': 'Lo que escribís en el buscador',
   'settings.privacy.search.hint':
     'El texto que escribís viaja como la búsqueda misma, sin cuenta y sin guardar historial: no hay interruptor porque es la búsqueda. Para la búsqueda por significado, el servidor convierte tu texto en un vector con un modelo propio y lo recuerda una hora, indexado por un hash del texto, sin nada que lo ligue a quien lo pidió. Lo mismo vale para “Ver ofertas con esto” en tu CV.',
@@ -937,6 +944,38 @@ export const es = {
     'Las dos partes aceptaron conservarla: sobrevive a la purga de los 30 días.',
   'conversation.blocked':
     'Esta conversación está bloqueada y no recibe mensajes.',
+
+  'followup.calendar.connectGoogle': 'Conectar Google',
+  'followup.calendar.connectOutlook': 'Conectar Outlook',
+  'followup.calendar.disconnect': 'Desconectar',
+  'followup.calendar.connected': 'Conectado con {provider}',
+  'followup.calendar.addDirect': 'Crear en {provider}',
+  'followup.calendar.created': 'Se creó en tu calendario.',
+  'followup.calendar.expired': 'La conexión venció: conectá de nuevo.',
+  'followup.calendar.forbidden':
+    'El calendario rechazó la creación, sin permiso para ese evento.',
+  'followup.calendar.network': 'No se pudo hablar con el calendario.',
+  'followup.calendar.error': 'No se pudo crear el evento.',
+
+  'followup.mail.tab': 'Respuestas',
+  'followup.mail.title': 'Pegar una respuesta',
+  'followup.mail.hint':
+    'Pegá el texto completo del correo. El análisis es local, en tu navegador, sin IA generativa: revisá el resumen antes de guardar.',
+  'followup.mail.pasteLabel': 'Texto del correo',
+  'followup.mail.analyze': 'Analizar',
+  'followup.mail.kind.rejection': 'Parece un rechazo',
+  'followup.mail.kind.interview': 'Parece una invitación a una entrevista',
+  'followup.mail.kind.other': 'Sin clasificar',
+  'followup.mail.summaryLabel': 'Resumen (lo podés editar)',
+  'followup.mail.suggested': 'Fecha sugerida: {when}',
+  'followup.mail.save': 'Guardar respuesta',
+  'followup.mail.createInterview': 'Crear entrevista con esta fecha',
+  'followup.mail.noteOnApplication': 'Anotar como nota de la postulación',
+  'followup.mail.empty':
+    'Todavía no pegaste ninguna respuesta de esta postulación.',
+  'followup.mail.delete': 'Borrar esta respuesta',
+  'followup.mail.deleteQuestion':
+    '¿Borrar esta respuesta? No se puede deshacer.',
 
   'confirm.yes': 'Sí, borrar',
 
