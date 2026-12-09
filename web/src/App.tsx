@@ -32,6 +32,7 @@ import {
   entriesSince,
   latestVersion,
 } from './lib/changelog.ts'
+import { useCalendarConnect } from './hooks/useCalendarConnect.ts'
 import { useFollowUp } from './hooks/useFollowUp.ts'
 import { useDisplay } from './hooks/useDisplay.ts'
 import { useJobPrefs } from './hooks/useJobPrefs.ts'
@@ -305,6 +306,16 @@ export default function App() {
     },
     !showIntro,
   )
+  /** Vuelta de Google/Outlook: el token queda en la sesión del navegador y
+   * la vista vuelve a la que originó la conexión. */
+  useCalendarConnect((returnTo) => {
+    const restored = readViewState(
+      new URL(returnTo, window.location.origin).search,
+    )
+    setView(restored.view)
+    setSavedTab(restored.tab)
+    setFilters(restored.filters)
+  })
 
   const savedIds = [...prefs.saved].sort()
   /** Lo marcado para comparar que sigue guardado, en el orden de Guardadas. */
@@ -869,6 +880,7 @@ export default function App() {
                 <Tracking
                   applications={prefs.applications}
                   followUp={followUp}
+                  privacy={prefs.privacy}
                   goneIds={goneIds}
                   openingId={openingId}
                   onOpen={openTracked}
