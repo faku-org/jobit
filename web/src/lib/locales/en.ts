@@ -63,9 +63,9 @@ export const en: Partial<Messages> = {
     'If you turn it off, this browser reads and writes nothing, neither to your account nor to linked devices, and no new devices can be linked. What is already stored there is deleted from Account and sync or from Devices.',
   'settings.privacy.feeds.label': 'Read your own feeds',
   'settings.privacy.feeds.hint':
-    'The feeds you added are requested by this browser straight from their server: that server sees someone from your connection asked for them.',
+    'The feeds you added are requested by this browser straight from their server: that server sees someone from your connection asked for them. API sources you declare in Sources (such as Treg) go through JobIt’s proxy, which forwards the query without storing your key.',
   'settings.privacy.feeds.sends':
-    'Requested when the board opens, never through the JobIt API.',
+    'Requested when the board opens. API sources go through JobIt’s proxy, without storing the key; your own feeds go straight to their server.',
   'settings.privacy.feeds.loses':
     'If you turn it off, the feeds stay saved but their offers stop showing up on the board.',
   'settings.privacy.ranking.label': 'Sort the list with your profile',
@@ -82,6 +82,9 @@ export const en: Partial<Messages> = {
     'Only the link you marked is read, and only when you tap “Read now”.',
   'settings.privacy.links.loses':
     'If you turn it off, links stay saved but none is read and no data is suggested.',
+  'settings.privacy.search.label': 'What you type in the search box',
+  'settings.privacy.search.hint':
+    'The text you type travels as the search itself, without an account and without saving any history: there is no switch because it is the search. For semantic search, the server turns your text into a vector with a model on its own server and remembers it for an hour, indexed by a hash of the text, with nothing linking it to whoever asked. The same goes for “See offers with this” in your CV.',
   'settings.privacy.showPayload': 'See exactly what is sent',
   'settings.privacy.syncBlocked':
     'Privacy turns it off in this browser: turn it on in Settings → Privacy.',
@@ -284,6 +287,7 @@ export const en: Partial<Messages> = {
   'onboarding.perfil.roleHint': 'With this the board filters by title.',
   'onboarding.perfil.rolePlaceholder': 'Cashier, developer, driver…',
   'onboarding.perfil.languages': 'Languages',
+  'onboarding.perfil.links': 'Web and social links',
   'priority.up': 'Move {label} up',
   'priority.down': 'Move {label} down',
   'priority.remove': 'Remove {label}',
@@ -342,7 +346,7 @@ export const en: Partial<Messages> = {
   'links.read.via.github': 'GitHub’s public API, from your browser',
   'links.read.via.site': 'Through JobIt’s API, storing nothing',
   'links.read.linkedin':
-    'LinkedIn can’t be read: it has no open API and JobIt does not scrape. Open your profile, “More” → “Save to PDF”, and upload that file in Import CV.',
+    'LinkedIn can’t be read: it has no open API and JobIt does not scrape. Open your profile, “More” → “Save to PDF”, and upload that file in Import CV. An exported BuscoJobs PDF works there too.',
   'links.read.linkedinGo': 'Go to Import CV',
   'links.read.proposals': 'Suggestions',
   'links.read.proposalsHint':
@@ -407,7 +411,7 @@ export const en: Partial<Messages> = {
   'cv.explainBefore': 'I read the file',
   'cv.explainHere': 'in this browser',
   'cv.explainAfter':
-    ' and look for your degrees, courses and years of experience{extra}. It is not uploaded anywhere. Your LinkedIn profile works too: open it, “More” → “Save as PDF”, and upload that file.',
+    ' and look for your degrees, courses and years of experience{extra}. It is not uploaded anywhere. Your LinkedIn profile (open it, “More” → “Save as PDF”) and an exported BuscoJobs PDF work too.',
   'cv.extraLinks': ', languages and links',
   'cv.pick': 'Choose a file (PDF or text)',
   'cv.addToProfile': 'Add to my profile',
@@ -3221,6 +3225,23 @@ export const en: Partial<Messages> = {
   'selftest.erase.confirm': 'Yes, delete',
 
   'selftest.erase.title': 'Delete your answers?',
+
+  'selftest.import.title': 'Import a result',
+
+  'selftest.import.hint':
+    'Paste the result of another test or upload a .txt, .md or .json file: it needs all five traits with their scores, for example “Openness: 72%”. It is read in this browser and is not uploaded anywhere.',
+
+  'selftest.import.label': 'Pasted result',
+
+  'selftest.import.placeholder':
+    'Extraversion: 70\nAgreeableness: 60\nConscientiousness: 80\nEmotional stability: 50\nOpenness: 90',
+
+  'selftest.import.file': 'Choose a file',
+
+  'selftest.import.button': 'Import result',
+
+  'selftest.import.error':
+    'I could not read that result: all five traits need their scores (for example “Openness: 72”). Nothing was changed.',
 
   'selftest.short.extroversion': 'Extraversion',
 

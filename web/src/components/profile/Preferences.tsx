@@ -14,6 +14,14 @@ import {
   formatScrapedAt,
   pluralOffers,
 } from '../../lib/format.ts'
+import { useT } from '../../hooks/useLocale.ts'
+import {
+  detectRubros,
+  splitDepartments,
+  splitRubros,
+} from '../../lib/detect.ts'
+import type { Profile } from '../../lib/profile.ts'
+import type { Resume } from '../../lib/resume.ts'
 import type {
   Facet,
   JobType,
@@ -48,6 +56,9 @@ interface PreferencesPanelProps {
   categories: Facet[]
   departments: Facet[]
   preferences: Preferences
+  /** Lo que el perfil sugiere (rubros y zona): ordena primero, no marca solo. */
+  profile: Profile
+  resume: Resume
   onChange: (preferences: Preferences) => void
 }
 
@@ -139,10 +150,16 @@ export function PreferencesPanel({
   categories,
   departments,
   preferences,
+  profile,
+  resume,
   onChange,
 }: PreferencesPanelProps) {
+  const t = useT()
   const count = preferenceCount(preferences)
   const hidden = hiddenCount(preferences)
+  /** Igual que en el onboarding: lo detectado va primero, sin marcarse solo. */
+  const rubros = splitRubros(categories, detectRubros(profile, resume))
+  const zones = splitDepartments(departments.slice(0, 19), resume)
 
   return (
     <>
@@ -221,7 +238,9 @@ export function PreferencesPanel({
       </Group>
 
       <StanceChips
-        facets={categories}
+        detected={rubros.detected}
+        detectedTitle={t('onboarding.areas.detected')}
+        facets={[...rubros.detected, ...rubros.rest]}
         hint="Tocá: priorizar, ocultar o neutro."
         lists={categoryStances(preferences)}
         title="Rubros"
@@ -258,7 +277,9 @@ export function PreferencesPanel({
       </Group>
 
       <StanceChips
-        facets={departments.slice(0, 19)}
+        detected={zones.detected}
+        detectedTitle={t('onboarding.where.detected')}
+        facets={[...zones.detected, ...zones.rest]}
         hint="Priorizá dónde querés trabajar y ocultá lo que no te sirve."
         lists={departmentStances(preferences)}
         title="Zona"

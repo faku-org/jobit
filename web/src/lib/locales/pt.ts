@@ -61,9 +61,9 @@ export const pt: Partial<Messages> = {
     'Se você desligar, este navegador não lê nem escreve nada, nem na conta nem nos dispositivos vinculados, e não dá para vincular outros. O que já está guardado lá é apagado em Conta e sincronização ou em Dispositivos.',
   'settings.privacy.feeds.label': 'Ler as suas fontes próprias',
   'settings.privacy.feeds.hint':
-    'As fontes que você adicionou são pedidas pelo navegador direto ao servidor delas: esse servidor vê que alguém da sua conexão as pediu.',
+    'As fontes que você adicionou são pedidas pelo navegador direto ao servidor delas: esse servidor vê que alguém da sua conexão as pediu. As fontes por API que você declara em Fontes (como o Treg) passam pelo proxy do JobIt, que encaminha a consulta sem guardar sua chave.',
   'settings.privacy.feeds.sends':
-    'São pedidas ao abrir o painel, nunca pela API do JobIt.',
+    'São pedidas ao abrir o painel. As de API passam pelo proxy do JobIt, sem guardar a chave; as próprias vão direto ao servidor delas.',
   'settings.privacy.feeds.loses':
     'Se desligar, as fontes ficam salvas mas as ofertas delas não aparecem no painel.',
   'settings.privacy.ranking.label': 'Ordenar a lista com o seu perfil',
@@ -80,6 +80,9 @@ export const pt: Partial<Messages> = {
     'Só se lê o link que você marcou, e só quando toca em “Ler agora”.',
   'settings.privacy.links.loses':
     'Se desligar, os links ficam salvos, mas nenhum é lido nem se sugerem dados.',
+  'settings.privacy.search.label': 'O que você escreve na busca',
+  'settings.privacy.search.hint':
+    'O texto que você escreve viaja como a própria busca, sem conta e sem guardar histórico: não há interruptor porque é a busca. Para a busca semântica, o servidor converte seu texto em um vetor com um modelo próprio e o guarda por uma hora, indexado por um hash do texto, sem nada que o ligue a quem pediu. O mesmo vale para “Ver ofertas com isso” no seu currículo.',
   'settings.privacy.showPayload': 'Ver exatamente o que é enviado',
   'settings.privacy.syncBlocked':
     'A privacidade desliga isso neste navegador: ative em Configurações → Privacidade.',
@@ -280,6 +283,7 @@ export const pt: Partial<Messages> = {
   'onboarding.perfil.roleHint': 'Com isso o painel filtra pelo título.',
   'onboarding.perfil.rolePlaceholder': 'Caixa, desenvolvedora, motorista…',
   'onboarding.perfil.languages': 'Idiomas',
+  'onboarding.perfil.links': 'Web e redes',
   'priority.up': 'Subir {label}',
   'priority.down': 'Descer {label}',
   'priority.remove': 'Remover {label}',
@@ -339,7 +343,7 @@ export const pt: Partial<Messages> = {
   'links.read.via.github': 'API pública do GitHub, do seu navegador',
   'links.read.via.site': 'Pela API do JobIt, sem guardar nada',
   'links.read.linkedin':
-    'O LinkedIn não pode ser lido: não tem API aberta e o JobIt não faz scraping. Entre no seu perfil, “Mais” → “Salvar em PDF”, e envie esse arquivo em Importar CV.',
+    'O LinkedIn não pode ser lido: não tem API aberta e o JobIt não faz scraping. Entre no seu perfil, “Mais” → “Salvar em PDF”, e envie esse arquivo em Importar CV. O PDF exportado do BuscoJobs também serve aí.',
   'links.read.linkedinGo': 'Ir para Importar CV',
   'links.read.proposals': 'Sugestões',
   'links.read.proposalsHint':
@@ -405,7 +409,7 @@ export const pt: Partial<Messages> = {
   'cv.explainBefore': 'Eu leio o arquivo',
   'cv.explainHere': 'neste navegador',
   'cv.explainAfter':
-    ' e procuro seus títulos, cursos e anos de experiência{extra}. Não é enviado para lugar nenhum. Seu perfil do LinkedIn também serve: abra-o, “Mais” → “Salvar como PDF”, e envie esse arquivo.',
+    ' e procuro seus títulos, cursos e anos de experiência{extra}. Não é enviado para lugar nenhum. Seu perfil do LinkedIn (abra-o, “Mais” → “Salvar como PDF”) e o PDF exportado do BuscoJobs também servem.',
   'cv.extraLinks': ', idiomas e links',
   'cv.pick': 'Escolher arquivo (PDF ou texto)',
   'cv.addToProfile': 'Adicionar ao meu perfil',
@@ -3214,6 +3218,23 @@ export const pt: Partial<Messages> = {
   'selftest.erase.confirm': 'Sim, apagar',
 
   'selftest.erase.title': 'Apagar suas respostas?',
+
+  'selftest.import.title': 'Importar um resultado',
+
+  'selftest.import.hint':
+    'Cole o resultado de outro teste ou envie um arquivo .txt, .md ou .json: precisa trazer os cinco traços com suas pontuações, por exemplo “Abertura: 72%”. É lido neste navegador e não é enviado para lugar nenhum.',
+
+  'selftest.import.label': 'Resultado colado',
+
+  'selftest.import.placeholder':
+    'Extroversão: 70\nAmabilidade: 60\nResponsabilidade: 80\nEstabilidade: 50\nAbertura: 90',
+
+  'selftest.import.file': 'Escolher arquivo',
+
+  'selftest.import.button': 'Importar resultado',
+
+  'selftest.import.error':
+    'Não consegui ler esse resultado: os cinco traços precisam das suas pontuações (por exemplo “Abertura: 72”). Nada foi alterado.',
 
   'selftest.short.extroversion': 'Extroversão',
 

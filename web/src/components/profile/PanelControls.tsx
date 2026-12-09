@@ -127,8 +127,10 @@ export function StanceChips({
   lists: StanceLists
   onChange: (lists: StanceLists) => void
   /** Lo que la lectura de la persona sugiere (`lib/detect.ts`): va primero,
-   * bajo su propio título, y el resto de las opciones sigue después. Sólo
-   * cambia el orden; nada se marca solo. */
+   * bajo su propio título, y el resto de las opciones sigue después. Este
+   * control no marca nada solo: en el onboarding, quien llama puede
+   * preseleccionar lo detectado como sugerencia antes de que la persona
+   * toque el paso; en Preferencias, nunca. */
   detected?: Facet[]
   detectedTitle?: string
 }) {
