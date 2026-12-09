@@ -105,9 +105,10 @@ completo y el [`README.md`](../README.md) para la tabla de rutas.
 ### Panel de administración
 
 Todo bajo `/api/admin` y apagado entero si falta el hash. Incluye login, listado
-y edición de empresas y ofertas, `/api/admin/usage` con el uso agregado y
+y edición de empresas y ofertas, `/api/admin/usage` con el uso agregado,
 `/api/admin/search-console` con las consultas de Google (opcional, ver
-[`search-console.md`](search-console.md)).
+[`search-console.md`](search-console.md)) y las claves de API pública
+(`/api/admin/api-keys`, ver la sección siguiente).
 
 ### Ingesta y estadísticas
 
@@ -166,7 +167,8 @@ quién. El caché es el de `api/src/cache.ts` (una hora).
 
 ## Límites de peticiones
 
-Por dirección y en memoria (`api/src/limit.ts`):
+Por dirección y en memoria (`api/src/limit.ts`). Con clave de API, la lectura y
+la escritura pasan a ser por clave y por plan: ver "Claves de API y planes".
 
 | Bucket                   | Ventana    | Máximo |
 | ------------------------ | ---------- | ------ |
@@ -176,6 +178,60 @@ Por dirección y en memoria (`api/src/limit.ts`):
 | Auth (login, alta, TOTP) | 15 minutos | 10     |
 | Lectura de links         | 1 hora     | 30     |
 | Fuentes por API (treg)   | 1 minuto   | 6      |
+
+## Claves de API y planes
+
+Los endpoints públicos se pueden usar sin clave, con el presupuesto por
+dirección de la tabla de arriba. Quien consume la API desde afuera (un script,
+otra integración) puede pedir una **clave de API**, y el presupuesto pasa a ser
+**por clave y por plan**:
+
+|                                       | Anónimo (sin clave) | `free`   | `paid`    |
+| ------------------------------------- | ------------------- | -------- | --------- |
+| Lectura (`r`: todo lo demás)          | 120 por minuto / IP | 600/min  | 6000/min  |
+| Escritura (`w`: POST que no es panel) | 20 por hora / IP    | 100/hora | 1000/hora |
+
+Un balde con clave no gasta el de la dirección, ni al revés: son presupuestos
+separados. Los baldes de defensa (eventos, auth, links, fuentes, rastreador)
+siguen siendo por dirección, con o sin clave. No hay cabeceras de cupo en la
+respuesta: el único aviso es el `429` de siempre, con `Retry-After` en
+segundos. Y no se guarda ningún registro de uso por clave ni por persona: los
+contadores viven en memoria y se pierden al reiniciar (ver `api/src/limit.ts`).
+
+### Cómo se presenta la clave
+
+En cualquier endpoint, por `X-Api-Key` o por `Authorization: Bearer`:
+
+```bash
+curl -H "X-Api-Key: jobit_…" https://jobs.wefaber.net/api/jobs?limit=5
+curl -H "Authorization: Bearer jobit_…" https://jobs.wefaber.net/api/meta
+```
+
+Si la petición presenta una clave, esa manda: válida y activa, presupuesto por
+clave; **inválida o revocada, `401 { "error": "clave de API inválida" }`** — no
+cae en silencio al presupuesto anónimo. (Excepción: la ingesta y el webhook de
+dLocal no interpretan su `Authorization` como clave de API; es de otro sistema.)
+
+### Cómo se consigue una clave
+
+Las crea el admin desde el panel (`/api/admin/api-keys`, con la sesión del
+panel — ver "Panel de administración" más arriba):
+
+| Ruta                             | Qué hace                                                                                                                                                                                                                  |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/admin/api-keys`       | Crea una clave. Body: `{ "label": "…", "plan": "free" }` (`plan` opcional, `free` por defecto). Responde `201` con `{ id, label, plan, created_at, revoked_at, key }`: **la clave en claro sale solo en esta respuesta**. |
+| `GET /api/admin/api-keys`        | Lista las claves sin material secreto (`id`, `label`, `plan`, `created_at`, `revoked_at`).                                                                                                                                |
+| `DELETE /api/admin/api-keys/:id` | Revoca la clave (queda en la lista con fecha). Revocar dos veces es lo mismo; una clave que no existe da `404`.                                                                                                           |
+
+En la base solo queda el `sha256` de la clave (tabla `api_keys`, ver
+[`database.md`](database.md)): una copia de la base no alcanza para usarla, y
+no hay forma de recuperar una clave perdida — se revoca y se crea otra.
+
+El plan `paid` hoy **lo otorga el admin a mano** desde el panel, igual que el
+plan de IA de las empresas: todavía no hay cobro detrás (precio y procesador
+sin decidir, ver [`pricing.md`](pricing.md)). Cuando exista el cobro, el alta
+paga se automatiza; el formato de la clave y los presupuestos de arriba no
+cambian.
 
 ## Test
 

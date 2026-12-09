@@ -30,6 +30,7 @@ import {
   jobsOfCategory,
 } from './market.ts'
 import { marketHistory } from './market-history.ts'
+import { type ApiKeyPlan, presentedApiKey, resolveApiKey } from './api-keys.ts'
 import {
   boardView,
   formatMarket,
@@ -127,6 +128,23 @@ const LINK_READ_LIMIT: Limit = { windowMs: HOUR, max: 30 }
  * de la persona ni el proxy sirva de puerta abierta hacia el gateway.
  */
 const FUENTES_LIMIT: Limit = { windowMs: MINUTE, max: 6 }
+/**
+ * Claves de API pública (#9, ver api-keys.ts): con una clave válida el
+ * presupuesto de lectura y de escritura es por clave y por plan, no por
+ * dirección. Son las mismas proporciones que el anónimo (lectura x5 / x50
+ * sobre 120; escritura x5 / x50 sobre 20). El resto de los baldes (eventos,
+ * auth, links, fuentes, rastreador) sigue por dirección: son defensas contra
+ * abuso y costo, no el presupuesto de lectura de quien consume la API.
+ */
+const FREE_KEY_READ_LIMIT: Limit = { windowMs: MINUTE, max: 600 }
+const PAID_KEY_READ_LIMIT: Limit = { windowMs: MINUTE, max: 6000 }
+const FREE_KEY_WRITE_LIMIT: Limit = { windowMs: HOUR, max: 100 }
+const PAID_KEY_WRITE_LIMIT: Limit = { windowMs: HOUR, max: 1000 }
+
+const keyReadLimit = (plan: ApiKeyPlan): Limit =>
+  plan === 'paid' ? PAID_KEY_READ_LIMIT : FREE_KEY_READ_LIMIT
+const keyWriteLimit = (plan: ApiKeyPlan): Limit =>
+  plan === 'paid' ? PAID_KEY_WRITE_LIMIT : FREE_KEY_WRITE_LIMIT
 
 /**
  * A failed read names a path on the box. That is nothing the browser can act
@@ -365,6 +383,26 @@ export const app = new Elysia()
    * sesión y con su propio límite en el login. */
   .onBeforeHandle(({ request, server, path, set, status }) => {
     const key = clientKey(request, server?.requestIP(request)?.address ?? null)
+    /**
+     * Clave de API (#9): si la petición presentó una, manda ella — válida,
+     * presupuesto por clave y plan; inválida o revocada, 401 sin caer en
+     * silencio al presupuesto por dirección. Sin clave, el comportamiento es
+     * el de siempre. La ingesta y el webhook de dLocal quedan afuera porque su
+     * `Authorization` es otro sistema (token de ingesta, firma del proveedor),
+     * no una clave de API.
+     */
+    const presented =
+      path.startsWith('/api/ingest/') || path === '/api/webhooks/dlocalgo'
+        ? undefined
+        : presentedApiKey(request)
+    let keyedPlan: ApiKeyPlan | undefined
+    let keyedId: string | undefined
+    if (presented !== undefined) {
+      const resolved = resolveApiKey(presented)
+      if (!resolved) return status(401, { error: 'clave de API inválida' })
+      keyedPlan = resolved.plan
+      keyedId = resolved.id
+    }
     const crawler =
       request.method === 'GET' &&
       CRAWLER_UA.test(request.headers.get('user-agent') ?? '')
@@ -393,7 +431,18 @@ export const app = new Elysia()
                         ? (['w', WRITE_LIMIT] as const)
                         : (['r', READ_LIMIT] as const)
 
-    const allowance = take(`${bucket}:${key}`, limit)
+    /**
+     * Con clave, solo lectura (`r`) y escritura (`w`) cambian de dueño y de
+     * techo: pasan a la clave y al plan. Los demás baldes quedan por dirección.
+     */
+    const [effectiveKey, effectiveLimit]: [string, Limit] =
+      keyedPlan && keyedId && bucket === 'r'
+        ? [`key:${keyedId}`, keyReadLimit(keyedPlan)]
+        : keyedPlan && keyedId && bucket === 'w'
+          ? [`key:${keyedId}`, keyWriteLimit(keyedPlan)]
+          : [key, limit]
+
+    const allowance = take(`${bucket}:${effectiveKey}`, effectiveLimit)
     if (allowance.ok) return
 
     set.headers['retry-after'] = String(allowance.retryAfter)
