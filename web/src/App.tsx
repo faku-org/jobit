@@ -50,7 +50,11 @@ import { useAnalyst } from './hooks/useAnalyst.ts'
 import { useNews } from './hooks/useNews.ts'
 import { onIdle, usePrefetchViews } from './hooks/usePrefetch.ts'
 import { useStats } from './hooks/useStats.ts'
-import { useSearchTracking, useTracking } from './hooks/useTracking.ts'
+import {
+  useSearchTracking,
+  useSectionTracking,
+  useTracking,
+} from './hooks/useTracking.ts'
 import { useTheme } from './hooks/useTheme.ts'
 import { type Translate, useLocale, useT } from './hooks/useLocale.ts'
 import { takePendingCode } from './lib/deviceSync.ts'
@@ -587,6 +591,7 @@ export default function App() {
   )
   useTracking(prefs.privacy)
   useSearchTracking(effectiveFilters, total, status === 'ready')
+  useSectionTracking(view, !showIntro)
 
   /** Las empresas que la persona cargó como suyas: solo marcan la oferta. */
   const workedSlugs = new Set(prefs.companies)

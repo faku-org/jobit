@@ -1664,6 +1664,14 @@ export const es = {
 
   'svc.mine.delete': 'Borrar {title}',
 
+  'svc.mine.metrics': 'Métricas',
+
+  'svc.mine.metricsEmpty': 'Todavía sin vistas ni contactos en este período.',
+
+  'svc.mine.metricsViews': '{n} vistas',
+
+  'svc.mine.metricsContacts': '{n} contactos',
+
   'svc.form.newTitle': 'Publicar un servicio',
 
   'svc.form.editTitle': 'Editar el servicio',
@@ -3014,7 +3022,34 @@ export const es = {
 
   'admin.services.waitingOne': '1 servicio esperando',
 
+  'admin.boosts.lead':
+    'Destacados a mano, sin cobro todavía: aparecer antes en la lista, siempre marcado. Un destacado vence solo el día que dice su fila.',
+
+  'admin.boosts.empty': 'No hay servicios publicados para destacar.',
+
+  'admin.boosts.activeTitle': 'Destacados ahora',
+
+  'admin.boosts.activeEmpty': 'Ninguno ahora.',
+
+  'admin.boosts.allTitle': 'Servicios publicados',
+
+  'admin.boosts.until': 'hasta el {date}',
+
+  'admin.boosts.days': 'Días de destacado',
+
+  'admin.boosts.daysOption': '{n} días',
+
+  'admin.boosts.grant': 'Destacar',
+
+  'admin.boosts.extend': 'Extender',
+
+  'admin.boosts.revoke': 'Quitar',
+
+  'admin.boosts.revokeAria': 'Quitar el destacado a {title}',
+
   'admin.tab.companies': 'Empresas',
+
+  'admin.tab.featured': 'Destacados',
 
   'admin.tab.offers': 'Ofertas',
 

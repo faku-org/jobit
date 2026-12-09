@@ -1660,6 +1660,14 @@ export const en: Partial<Messages> = {
 
   'svc.mine.delete': 'Delete {title}',
 
+  'svc.mine.metrics': 'Metrics',
+
+  'svc.mine.metricsEmpty': 'No views or contacts yet in this period.',
+
+  'svc.mine.metricsViews': '{n} views',
+
+  'svc.mine.metricsContacts': '{n} contacts',
+
   'svc.form.newTitle': 'Publish a service',
 
   'svc.form.editTitle': 'Edit the service',
@@ -3007,7 +3015,34 @@ export const en: Partial<Messages> = {
 
   'admin.services.waitingOne': '1 service waiting',
 
+  'admin.boosts.lead':
+    'Featured by hand, not charged yet: appearing earlier in the list, always labelled. A feature expires on its own on the day its row says.',
+
+  'admin.boosts.empty': 'There are no published services to feature.',
+
+  'admin.boosts.activeTitle': 'Featured now',
+
+  'admin.boosts.activeEmpty': 'None right now.',
+
+  'admin.boosts.allTitle': 'Published services',
+
+  'admin.boosts.until': 'until {date}',
+
+  'admin.boosts.days': 'Feature days',
+
+  'admin.boosts.daysOption': '{n} days',
+
+  'admin.boosts.grant': 'Feature',
+
+  'admin.boosts.extend': 'Extend',
+
+  'admin.boosts.revoke': 'Remove',
+
+  'admin.boosts.revokeAria': 'Remove the feature from {title}',
+
   'admin.tab.companies': 'Companies',
+
+  'admin.tab.featured': 'Featured',
 
   'admin.tab.offers': 'Offers',
 

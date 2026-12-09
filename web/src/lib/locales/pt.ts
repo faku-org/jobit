@@ -1653,6 +1653,15 @@ export const pt: Partial<Messages> = {
 
   'svc.mine.delete': 'Apagar {title}',
 
+  'svc.mine.metrics': 'Métricas',
+
+  'svc.mine.metricsEmpty':
+    'Ainda sem visualizações nem contatos neste período.',
+
+  'svc.mine.metricsViews': '{n} visualizações',
+
+  'svc.mine.metricsContacts': '{n} contatos',
+
   'svc.form.newTitle': 'Publicar um serviço',
 
   'svc.form.editTitle': 'Editar o serviço',
@@ -3005,7 +3014,34 @@ export const pt: Partial<Messages> = {
 
   'admin.services.waitingOne': '1 serviço esperando',
 
+  'admin.boosts.lead':
+    'Destaques à mão, sem cobrança ainda: aparecer antes na lista, sempre marcado. Um destaque vence sozinho no dia indicado na sua linha.',
+
+  'admin.boosts.empty': 'Não há serviços publicados para destacar.',
+
+  'admin.boosts.activeTitle': 'Destaques agora',
+
+  'admin.boosts.activeEmpty': 'Nenhum agora.',
+
+  'admin.boosts.allTitle': 'Serviços publicados',
+
+  'admin.boosts.until': 'até {date}',
+
+  'admin.boosts.days': 'Dias de destaque',
+
+  'admin.boosts.daysOption': '{n} dias',
+
+  'admin.boosts.grant': 'Destacar',
+
+  'admin.boosts.extend': 'Estender',
+
+  'admin.boosts.revoke': 'Remover',
+
+  'admin.boosts.revokeAria': 'Remover o destaque de {title}',
+
   'admin.tab.companies': 'Empresas',
+
+  'admin.tab.featured': 'Destaques',
 
   'admin.tab.offers': 'Ofertas',
 

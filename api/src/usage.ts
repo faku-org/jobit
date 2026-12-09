@@ -1,7 +1,7 @@
 import { stat } from 'node:fs/promises'
 import { CATEGORIES } from '@jobit/worker/categories'
 import { ROLES } from '@jobit/worker/roles'
-import { eventsFilePath } from './events.ts'
+import { SECTION_VIEWS, eventsFilePath } from './events.ts'
 import { loadFeed } from './feed.ts'
 import { type ServiceDailyRow, serviceUsageRows } from './metrics.ts'
 import { statsFilePath } from './stats.ts'
@@ -55,6 +55,8 @@ export type EventLine =
       results: number
     }
   | { day: string; kind: 'service_contact'; category: string; channel: string }
+  | { day: string; kind: 'section_view'; section: string }
+  | { day: string; kind: 'test_done'; minutes?: number }
 
 export interface Count {
   value: string
@@ -238,6 +240,20 @@ export function parseEventLine(raw: unknown): EventLine | null {
       category: asString(row.category),
       channel: asString(row.channel),
     }
+  }
+
+  if (row.kind === 'section_view') {
+    return { day, kind: 'section_view', section: asString(row.section) }
+  }
+
+  if (row.kind === 'test_done') {
+    const minutes =
+      typeof row.minutes === 'number' && Number.isFinite(row.minutes)
+        ? Math.min(Math.max(Math.round(row.minutes), 1), 60)
+        : undefined
+    return minutes === undefined
+      ? { day, kind: 'test_done' }
+      : { day, kind: 'test_done', minutes }
   }
 
   return null
@@ -524,6 +540,155 @@ export async function loadUsage(
       /** Sin base todavía (despliegue nuevo) el corte sale vacío en vez de romper el panel. */
       services: servicesRows(days, today),
     },
+  )
+}
+
+/**
+ * El export de analítica (`GET /api/admin/analytics/export`, ver
+ * `docs/analytics.md`). Es el mismo corte que arma el panel, más el detalle por
+ * día y tipo y las secciones vistas: todo ya recortado contra vocabularios
+ * cuando entró, así que exportar no agrega ninguna fila nueva ni ningún campo.
+ * `schema_version` va en cada archivo para que quien lo lea en otro sistema
+ * (LearnIt) sepa contra qué esquema parsear.
+ */
+export const ANALYTICS_SCHEMA_VERSION = 1
+
+export interface AnalyticsExport {
+  schema_version: typeof ANALYTICS_SCHEMA_VERSION
+  days: number
+  from: string
+  to: string
+  totals: {
+    summaries: number
+    searches: number
+    applies: number
+    saved: number
+    applications: number
+    interviews: number
+    closed: number
+    empty_searches: number
+    service_searches: number
+    empty_service_searches: number
+    test_done: number
+  }
+  /** Cada par día/tipo con su conteo, en orden cronológico. */
+  events_by_day_kind: { day: string; kind: string; count: number }[]
+  by_kind: Count[]
+  /** Secciones principales vistas, solo nombres de la lista cerrada. */
+  sections: Count[]
+  test_done_minutes: Count[]
+  roles: Labelled[]
+  empty_roles: Labelled[]
+  filters: Count[]
+  categories: Labelled[]
+  education: Count[]
+  sources: Count[]
+  top_offers: JobClicks[]
+  top_services: ServiceClicks[]
+  services: ServicesUsage
+}
+
+export function buildAnalyticsExport(
+  stats: StatsLine[],
+  events: EventLine[],
+  jobs: Job[],
+  options: { days: number; today?: Date; services?: ServiceDailyRow[] } = {
+    days: 30,
+  },
+): AnalyticsExport {
+  const report = buildUsageReport(stats, events, jobs, options)
+  const { from, to } = report
+  const used = events.filter((event) => event.day >= from && event.day <= to)
+
+  const byDayKind = new Map<string, number>()
+  for (const event of used) {
+    const key = `${event.day}|${event.kind}`
+    byDayKind.set(key, (byDayKind.get(key) ?? 0) + 1)
+  }
+
+  const knownSections = new Set<string>(SECTION_VIEWS)
+  const serviceSearches = used.filter(
+    (event) => event.kind === 'service_search',
+  )
+  const testDone = used.filter(
+    (event): event is Extract<EventLine, { kind: 'test_done' }> =>
+      event.kind === 'test_done',
+  )
+
+  return {
+    schema_version: ANALYTICS_SCHEMA_VERSION,
+    days: report.days,
+    from,
+    to,
+    totals: {
+      summaries: report.summaries,
+      searches: report.searches,
+      applies: report.applies,
+      saved: report.saved,
+      applications: report.applications,
+      interviews: report.interviews,
+      closed: report.closed,
+      empty_searches: report.empty,
+      service_searches: serviceSearches.length,
+      empty_service_searches: serviceSearches.filter(
+        (event) => event.results === 0,
+      ).length,
+      test_done: testDone.length,
+    },
+    events_by_day_kind: [...byDayKind]
+      .map(([key, count]) => {
+        const [day, kind] = key.split('|') as [string, string]
+        return { day, kind, count }
+      })
+      .sort(
+        (a, b) => a.day.localeCompare(b.day) || a.kind.localeCompare(b.kind),
+      ),
+    by_kind: ranked(tally(used.map((event) => event.kind))),
+    sections: ranked(
+      tally(
+        used.flatMap((event) =>
+          event.kind === 'section_view' && knownSections.has(event.section)
+            ? [event.section]
+            : [],
+        ),
+      ),
+    ),
+    test_done_minutes: ranked(
+      tally(
+        testDone.flatMap((event) =>
+          event.minutes === undefined ? [] : [String(event.minutes)],
+        ),
+      ),
+    ),
+    roles: report.roles,
+    empty_roles: report.emptyRoles,
+    filters: report.filters,
+    categories: report.categories,
+    education: report.education,
+    sources: report.sources,
+    top_offers: report.jobs,
+    top_services: report.services.top,
+    services: report.services,
+  }
+}
+
+/** Lo mismo que `loadUsage` pero para el archivo: mismos archivos, mismo
+ * recorte, ninguna lectura nueva. */
+export async function loadAnalyticsExport(
+  days: number,
+  today?: Date,
+): Promise<AnalyticsExport> {
+  const [stats, events, feed] = await Promise.all([
+    readRows(statsFilePath()),
+    readRows(eventsFilePath()),
+    loadFeed(),
+  ])
+
+  return buildAnalyticsExport(
+    stats.map(parseStatsLine).filter((row): row is StatsLine => row !== null),
+    events.map(parseEventLine).filter((row): row is EventLine => row !== null),
+    feed.ok ? feed.value.jobs : [],
+    { days, today, services: servicesRows(days, today) },
   )
 }
 
