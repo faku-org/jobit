@@ -56,8 +56,19 @@ campos y botones: `rounded-xl`; chips: `rounded-lg`/`rounded-full`.
 
 En **teléfono** (debajo de `md` y con `pointer: coarse`) las esquinas pasan a
 _squircle_, la superelipse de iOS (`corner-shape` en `web/src/index.css`), salvo
-lo que es círculo o píldora. En **escritorio** queda el radio de Tailwind tal
-cual: no es una diferencia de tema, es del dispositivo.
+lo que es círculo o píldora. El logo es la excepción a la excepción: es un
+ícono de app, así que lleva `brand-mark` y en teléfono también va en squircle
+aunque en escritorio sea redondo. En **escritorio** queda el radio de Tailwind
+tal cual: no es una diferencia de tema, es del dispositivo.
+
+Sin vidrio esmerilado: ningún fondo translúcido lleva `backdrop-blur` (ni
+`backdrop-filter` en CSS). La barra inferior del teléfono, la isla y las
+pastillas flotantes de la ficha usan fondos sólidos de token (`surface`,
+`panel`); los scrims de los modales usan el token `--scrim` sin desenfoque
+detrás. La ficha de la oferta scrollea sin barra visible (`no-scrollbar` en
+`web/src/index.css`): rueda, dedo y teclado siguen scrolleando, y su contenido
+reserva abajo el alto de la pastilla flotante más el safe-area, para que el
+último renglón nunca quede tapado.
 
 ### Tipografía
 

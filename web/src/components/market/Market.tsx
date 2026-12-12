@@ -19,6 +19,7 @@ import {
   SOURCE_LABEL,
   WORK_MODE_LABEL,
   formatScrapedAt,
+  withFinalPeriod,
 } from '../../lib/format.ts'
 import {
   type Breakdown,
@@ -33,7 +34,9 @@ import { chipClass, fieldClass } from '../../lib/styles.ts'
 import type { JobType, Level, WorkMode } from '../../lib/types.ts'
 import { Chart, type ChartKind, type ChartRow, ChartSwitch } from './Chart.tsx'
 import { DepartmentHeatmap } from './Heatmap.tsx'
+import { MarketPanelSkeleton } from './MarketSkeleton.tsx'
 import { FadeUp } from '../ui/FadeUp.tsx'
+import { Select } from '../ui/Select.tsx'
 import { Tabs } from '../ui/Tabs.tsx'
 import { useT } from '../../hooks/useLocale.ts'
 import { useMarketOf } from '../../hooks/useMarket.ts'
@@ -58,10 +61,6 @@ const EMPTY_REPORT: MarketReport = {
   jobTypes: [],
   entryFriendly: [],
 }
-
-/** Chips de rubro con el mismo aspecto que los del tablero. */
-const rubroChip =
-  'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors'
 
 interface MarketProps {
   report: MarketReport
@@ -316,11 +315,11 @@ export function Market({
         label: role.label,
         value: role.count,
         note: role.salary
-          ? `${role.count} · ${formatPesos(role.salary.median)}`
+          ? `${role.count} · ${t('market.salary.median')} ${formatPesos(role.salary.median)}`
           : String(role.count),
         onClick: () => onSearch(role.label.split(' / ')[0] ?? role.label),
       })),
-    [view.roles, onSearch],
+    [view.roles, onSearch, t],
   )
 
   const skillRows = useMemo<ChartRow[]>(
@@ -330,11 +329,11 @@ export function Market({
         label: skill.label,
         value: skill.count,
         note: skill.salary
-          ? `${skill.count} · ${formatPesos(skill.salary.median)}`
+          ? `${skill.count} · ${t('market.salary.median')} ${formatPesos(skill.salary.median)}`
           : String(skill.count),
         onClick: () => onSearch(skill.label),
       })),
-    [view.skills, onSearch],
+    [view.skills, onSearch, t],
   )
 
   const categoryRows = useMemo<ChartRow[]>(
@@ -344,7 +343,7 @@ export function Market({
         label: rubroLabel(category.value, category.label, t),
         value: category.count,
         note: category.salary
-          ? `${category.count} · ${formatPesos(category.salary.median)}`
+          ? `${category.count} · ${t('market.salary.median')} ${formatPesos(category.salary.median)}`
           : String(category.count),
         onClick: () => onExploreCategory(category.value),
       })),
@@ -358,10 +357,10 @@ export function Market({
         label: department.value,
         value: department.count,
         note: department.salary
-          ? `${department.count} · ${formatPesos(department.salary.median)}`
+          ? `${department.count} · ${t('market.salary.median')} ${formatPesos(department.salary.median)}`
           : String(department.count),
       })),
-    [view.departments],
+    [view.departments, t],
   )
 
   const paidRoles = useMemo<ChartRow[]>(
@@ -407,26 +406,13 @@ export function Market({
     <div className="space-y-4">
       <FadeUp>
         <div className="space-y-2">
-          <div
-            aria-label={t('market.rubro.label')}
-            className="flex flex-wrap gap-1.5"
-            role="group"
-          >
-            {rubroOptions.map((option) => (
-              <button
-                key={option.value || 'all'}
-                aria-pressed={rubro === option.value}
-                className={`${rubroChip} ${
-                  rubro === option.value
-                    ? 'border-panel bg-panel text-onpanel'
-                    : 'border-sky/60 bg-surface text-muted hover:border-brand hover:text-ink'
-                }`}
-                type="button"
-                onClick={() => setRubro(option.value)}
-              >
-                {option.label}
-              </button>
-            ))}
+          <div className="max-w-xs">
+            <Select
+              label={t('market.rubro.label')}
+              options={rubroOptions}
+              value={rubro}
+              onChange={setRubro}
+            />
           </div>
           <p className="px-1 text-[0.6875rem] leading-relaxed text-faint">
             {t('market.rubro.hint')}
@@ -490,11 +476,13 @@ export function Market({
       ) : null}
 
       {data === null ? (
-        <p className="py-10 text-center text-sm text-muted" role="status">
-          {scoped.status === 'error'
-            ? t('market.rubro.error')
-            : t('market.rubro.loading')}
-        </p>
+        scoped.status === 'error' ? (
+          <p className="py-10 text-center text-sm text-muted" role="status">
+            {t('market.rubro.error')}
+          </p>
+        ) : (
+          <MarketPanelSkeleton />
+        )
       ) : (
         <FadeUp delay={0.06}>
           <Section current={section} id="resumen" seen={seen}>
@@ -705,9 +693,9 @@ export function Market({
           {view.sources
             .map((source) => SOURCE_LABEL[source.value] ?? source.value)
             .join(' y ')}
-          , actualizados el {formatScrapedAt(view.scraped_at)}. No es una
-          estadística oficial del mercado laboral: es lo que estas fuentes
-          publicaron.
+          , actualizados el {withFinalPeriod(formatScrapedAt(view.scraped_at))}{' '}
+          No es una estadística oficial del mercado laboral: es lo que estas
+          fuentes publicaron.
         </p>
       ) : null}
     </div>
