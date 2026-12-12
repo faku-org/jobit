@@ -75,7 +75,7 @@ describe('LinkReader', () => {
   test('con ZDR queda bloqueada aunque la categoría esté prendida', () => {
     const html = render([github], withZdr(open, true))
     expect(hasReadButton(html)).toBe(false)
-    expect(html).toContain('ZDR')
+    expect(html).toContain('modo privado total')
     expect(html).toContain('disabled')
   })
 
