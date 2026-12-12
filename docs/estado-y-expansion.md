@@ -23,16 +23,16 @@ métricas de una empresa son contadores por oferta y por día, nunca por persona
 
 ### Construido y en uso
 
-| Pieza                      | Dónde                           | Estado                                                                                                        |
-| -------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Tablero público de ofertas | `web/`                          | Funciona sin cuenta.                                                                                          |
-| Scrapers de portales       | `worker/`                       | Escribe `worker/output/jobs.json`.                                                                            |
-| API                        | `api/` (Bun + Elysia, loopback) | Sirve tablero, cuentas, empresas y páginas indexables.                                                        |
-| Cuentas de quien publica   | `jobit_session`                 | Handle + contraseña; 2FA opcional.                                                                            |
-| Panel de empresa           | `jobit_company`                 | Alta, perfil, redes, correos verificados, miembros, verificación de dominio por DNS TXT. **2FA obligatorio.** |
-| Panel de administración    | `jobit_admin`                   | Clave argon2id en archivo de entorno.                                                                         |
-| Analítica propia           | `api/src/events.ts`, `usage.ts` | Eventos anónimos, sin identificador, con día y sin hora.                                                      |
-| Correo transaccional       | Resend                          | Sin `RESEND_API_KEY` no envía: el contenido queda en el log.                                                  |
+| Pieza                      | Dónde                                                   | Estado                                                                                                                                                                                                        |
+| -------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tablero público de ofertas | `web/`                                                  | Funciona sin cuenta.                                                                                                                                                                                          |
+| Scrapers de portales       | `worker/`                                               | Escribe `worker/output/jobs.json`.                                                                                                                                                                            |
+| API                        | `api/` (Bun + Elysia, loopback)                         | Sirve tablero, cuentas, empresas y páginas indexables.                                                                                                                                                        |
+| Cuentas de quien publica   | `jobit_session`                                         | Handle + contraseña; 2FA opcional.                                                                                                                                                                            |
+| Panel de empresa           | `jobit_company`                                         | Alta, perfil, redes, correos verificados, miembros, verificación de dominio por DNS TXT. **2FA obligatorio.**                                                                                                 |
+| Panel de administración    | `jobit_admin`                                           | Clave argon2id en archivo de entorno.                                                                                                                                                                         |
+| Analítica propia           | `api/src/events.ts`, `usage.ts`                         | Eventos anónimos, sin identificador, con día y sin hora.                                                                                                                                                      |
+| Correo transaccional       | Proveedor de correo (Cloudflare Email Service o Resend) | Sin proveedor configurado no envía: con el correo apagado, el log lleva el correo completo solo con `ADMIN_INSECURE_COOKIES=true` (desarrollo); en cualquier otro caso, una línea sin destinatario ni cuerpo. |
 
 ### En curso (rama `feat/empresa-perfil`)
 

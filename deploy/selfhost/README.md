@@ -12,9 +12,10 @@ plantillas parametrizadas de las mismas units y el mismo vhost, con
 - Un **reverse proxy propio** con TLS para tu dominio (el `nginx.conf.template`
   de esta carpeta, si usás nginx), o el que ya tengas apuntando al puerto de
   la API.
-- Opcional: una cuenta en [Resend](https://resend.com) para los correos de
-  verificación, y un certificado TLS válido para tu dominio (por ejemplo
-  con certbot).
+- Opcional: una cuenta en Cloudflare Email Service o en
+  [Resend](https://resend.com), el proveedor de correo que elijas, para los
+  correos de verificación, y un certificado TLS válido para tu dominio (por
+  ejemplo con certbot).
 
 ## Variables de las plantillas
 
@@ -181,9 +182,12 @@ carpeta que `git pull` no pisa: no están versionados.
 - **Alta de empresa sin `secret.key` no existe.** El 2FA es obligatorio
   para empresas y su secreto se guarda cifrado con esa clave: sin el
   archivo, el alta falla cerrado. Buscar trabajo no se afecta.
-- **Sin `RESEND_API_KEY` no sale correo.** Los enlaces de verificación y
-  recuperación quedan en el journal de la API (`journalctl -u jobit-api`):
-  sirve para probar, no para producción.
+- **Sin proveedor de correo configurado no sale correo** (Cloudflare Email
+  Service o Resend). Con el correo apagado, el log lleva el correo completo
+  solo con `ADMIN_INSECURE_COOKIES=true` (desarrollo): ahí los enlaces de
+  verificación y recuperación quedan en el journal de la API
+  (`journalctl -u jobit-api`) y sirve para probar, no para producción; en
+  cualquier otro caso, una línea sin destinatario ni cuerpo.
 - **El template de nginx es mínimo.** Trae headers básicos inline, no el
   CSP completo de producción (que en WeFaber vive en un snippet del host,
   `deploy/nginx.conf`). Si tu `?embed=` o tus fuentes externas se rompen,

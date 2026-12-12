@@ -17,9 +17,9 @@ Restart=on-failure
 RestartSec=5
 
 # Configuración extra que no vive en el repo: si existe /srv/jobit/api/.env lo
-# carga. De ahí salen RESEND_API_KEY y MAIL_FROM, que son los que mandan los
-# correos de verificación y de recuperación. Las variables de abajo pisan a las
-# del archivo, así que las críticas siguen viviendo acá.
+# carga. De ahí salen el proveedor de correo (Cloudflare o Resend) y MAIL_FROM,
+# que mandan los correos de verificación y de recuperación. Las variables de
+# abajo pisan a las del archivo, así que las críticas siguen viviendo acá.
 EnvironmentFile=-/srv/jobit/api/.env
 
 # Solo escucha en loopback: nginx es el único que llega, y por eso el
