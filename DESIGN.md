@@ -56,8 +56,10 @@ campos y botones: `rounded-xl`; chips: `rounded-lg`/`rounded-full`.
 
 En **teléfono** (debajo de `md` y con `pointer: coarse`) las esquinas pasan a
 _squircle_, la superelipse de iOS (`corner-shape` en `web/src/index.css`), salvo
-lo que es círculo o píldora. En **escritorio** queda el radio de Tailwind tal
-cual: no es una diferencia de tema, es del dispositivo.
+lo que es círculo o píldora. El logo es la excepción a la excepción: es un
+ícono de app, así que lleva `brand-mark` y en teléfono también va en squircle
+aunque en escritorio sea redondo. En **escritorio** queda el radio de Tailwind
+tal cual: no es una diferencia de tema, es del dispositivo.
 
 ### Tipografía
 
