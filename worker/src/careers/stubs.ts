@@ -69,6 +69,7 @@ export function toDetail(offer: RawOffer): JobDetail {
     schedule: null,
     vacancies: null,
     closes_at: null,
+    opens_at: null,
     no_experience: false,
     job_type: null,
   }

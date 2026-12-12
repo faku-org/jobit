@@ -80,7 +80,7 @@ no está en `develop`).
 | 6, 8  | Cloudflare está delante como proxy                                                                                                                                              | comentarios de `deploy/nginx.conf` y `deploy/README.md`                                                     | host      |
 | 7     | Cookies: `jobit_session`, `jobit_company`, `jobit_admin`, `jobit_2fa`, `jobit_company_2fa` con sus atributos                                                                    | `api/src/account.ts`, `empresas.ts`, `admin.ts`, `session.ts`, `auth.ts`                                    | ok        |
 | 7     | `Secure` en producción                                                                                                                                                          | `ADMIN_INSECURE_COOKIES` en `session.ts`, `empresas.ts`, `account.ts`                                       | ok        |
-| 8     | El correo sale por Resend                                                                                                                                                       | `api/src/mail.ts`; llamadas en `empresas.ts` y `notify.ts`                                                  | ok        |
+| 8     | El correo sale por el proveedor de correo (Cloudflare Email Service o Resend)                                                                                                   | `api/src/mail.ts`; llamadas en `empresas.ts` y `notify.ts`                                                  | ok        |
 | 8     | `Referrer-Policy: no-referrer`                                                                                                                                                  | `index.ts` (`onAfterHandle`); para el html, el snippet del host (`deploy/nginx.conf`)                       | ok / host |
 | 8     | El mapa pide mosaicos a CARTO al tocar "Ver en el mapa"                                                                                                                         | `components/map/Map.tsx`, `islands/job-map.tsx`                                                             | ok        |
 | 8     | Enlaces a Google Maps y a Uber                                                                                                                                                  | `api/src/place.ts` (`directionsUrl`, `uberUrl`)                                                             | ok        |
@@ -125,8 +125,9 @@ Cosas que el texto anterior prometía y el código no sostiene:
   salen el ranking por perfil, la sincronización y los reenvíos de fuentes y
   sitios, y el texto del buscador viaja para buscar.
 - **"No hay proveedores procesando datos" y "un único servidor"**: Cloudflare
-  está delante, el correo sale por Resend, el mapa pide mosaicos a CARTO y la
-  ubicación de ofertas pasa por Google Places o Serper.
+  está delante, el correo sale por el proveedor de correo (Cloudflare Email
+  Service o Resend), el mapa pide mosaicos a CARTO y la ubicación de ofertas
+  pasa por Google Places o Serper.
 - **"Hay dos cookies"**: hay cinco (la de empresa y los dos desafíos de segundo
   paso no figuraban).
 - **"El email solo sirve para recuperar la cuenta"**: hoy no se usa para nada
@@ -169,7 +170,8 @@ No se escribió porque no hay cómo verificarlo desde este repo:
 - Una base legal o un consentimiento: el alta de cuenta (persona y empresa) no
   tiene casilla de aceptación ni enlaza los términos.
 - La edad mínima para tener cuenta.
-- La retención de las copias de respaldo y la de los correos en Resend.
+- La retención de las copias de respaldo y la de los correos en el proveedor
+  de correo (Cloudflare Email Service o Resend).
 - El país y el proveedor del servidor; si Cloudflare envía la IP real a nginx.
 
 ## Deuda conocida

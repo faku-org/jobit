@@ -24,6 +24,7 @@ import {
   closesIn,
   closingSoon,
   formatSalary,
+  opensOn,
   relativeDate,
 } from '../../lib/format.ts'
 import { htmlLang } from '../../lib/i18n.ts'
@@ -163,6 +164,9 @@ export function JobChips({ job, actions }: JobChipsProps) {
   const salary = formatSalary(job.salary, locale)
   const mode = workMode(job)
   const closing = closesIn(job.closes_at, locale)
+  /* Todavía no abrió: la fecha de publicación es la apertura futura, y
+     decir "hoy" acá también mentiría. */
+  const upcoming = opensOn(job.opens_at, locale)
   const meets = meetsEducation(job, actions.profile)
   const hours = jobWeeklyHours(job)
   const t = useT()
@@ -185,8 +189,10 @@ export function JobChips({ job, actions }: JobChipsProps) {
     <div className="flex flex-wrap items-center gap-2">
       <span className={mutedChip}>
         <Clock3 aria-hidden className="size-3.5" />
-        {relativeDate(job.date_posted, locale).charAt(0).toUpperCase() +
-          relativeDate(job.date_posted, locale).slice(1)}
+        {upcoming
+          ? upcoming.charAt(0).toLowerCase() + upcoming.slice(1)
+          : relativeDate(job.date_posted, locale).charAt(0).toUpperCase() +
+            relativeDate(job.date_posted, locale).slice(1)}
       </span>
 
       <TagChip

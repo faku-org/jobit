@@ -13,8 +13,7 @@ const { resetSecretKey } = await import('./crypto.ts')
 const { resetLimits } = await import('./limit.ts')
 const { totp } = await import('./totp.ts')
 const { app } = await import('./index.ts')
-
-const ADMIN_HASH = await Bun.password.hash('abrite sesamo')
+const { seedAdmin } = await import('./test/admin.ts')
 
 beforeEach(() => {
   closeDb()
@@ -22,8 +21,6 @@ beforeEach(() => {
   resetSecretKey()
   process.env.JOBIT_SECRET_KEY = KEY
   delete process.env.JOBIT_SECRET_KEY_FILE
-  process.env.ADMIN_PASSWORD_HASH = ADMIN_HASH
-  delete process.env.ADMIN_PASSWORD_HASH_FILE
 })
 
 const call = (path: string, init: RequestInit = {}): Promise<Response> =>
@@ -331,13 +328,7 @@ describe('la cuenta propia', () => {
 })
 
 describe('aislamiento del panel', () => {
-  const adminLogin = async (): Promise<string> => {
-    const response = await call(
-      '/api/admin/login',
-      json({ password: 'abrite sesamo' }),
-    )
-    return cookieNamed(response, 'jobit_admin')
-  }
+  const adminLogin = async (): Promise<string> => seedAdmin().cookie
 
   test('una sesión de usuario no abre el panel', async () => {
     const { cookie } = await register()

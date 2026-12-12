@@ -34,7 +34,8 @@ const NO_MATCH = 'none'
 /**
  * La lista de guardadas es el orden de la persona, y la de Estado es una
  * carrera contra la fecha de cierre: ninguna de las dos es lugar para que un
- * puntaje opine.
+ * puntaje opine. Sin nada cargado no hay encaje que ordenar: manda el orden
+ * de primer empleo, que no necesita perfil ni viaja en la consulta.
  */
 function sortFor(
   view: View,
@@ -44,7 +45,8 @@ function sortFor(
 ): Sort | undefined {
   if (stateOnly) return 'closing'
   if (view === 'saved') return undefined
-  return preferences.rankByFit && !isEmptyRanking(ranking) ? 'match' : undefined
+  if (isEmptyRanking(ranking)) return 'first-job'
+  return preferences.rankByFit ? 'match' : undefined
 }
 
 export function jobsQuery(view: View, context: BoardContext): JobsQueryOptions {

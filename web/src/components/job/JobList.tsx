@@ -1,5 +1,6 @@
+import { Loader2 } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { fadeUpTransition, stagger } from '../../lib/motion.ts'
 import { type Job, groupByCategory } from '../../lib/types.ts'
 
@@ -8,6 +9,17 @@ interface JobListProps {
   /** Splits the list into one section per rubro, biggest first. */
   byCategory?: boolean
   renderJob: (job: Job) => ReactNode
+  /** Hay otra página para traer: se muestra el centinela y el botón. */
+  hasMore?: boolean
+  /** Una página se está trayendo: el botón se deshabilita y no se repite
+   * el pedido aunque el centinela siga a la vista. */
+  loadingMore?: boolean
+  /** Texto del botón de respaldo, el que queda para teclado y lector. */
+  moreLabel?: string
+  /** Texto del botón mientras llega la página siguiente. */
+  loadingMoreLabel?: string
+  /** Trae la página siguiente; lo dispara el centinela y el botón. */
+  onLoadMore?: () => void
 }
 
 /** Las que alguien llega a ver entrar. Cambiar de pestaña con cincuenta
@@ -53,7 +65,67 @@ function Item({ index, children }: { index: number; children: ReactNode }) {
 }
 
 /** The animated list of offers, flat or split by rubro. */
-export function JobList({ jobs, byCategory = false, renderJob }: JobListProps) {
+export function JobList({
+  jobs,
+  byCategory = false,
+  renderJob,
+  hasMore = false,
+  loadingMore = false,
+  moreLabel,
+  loadingMoreLabel,
+  onLoadMore,
+}: JobListProps) {
+  const sentinel = useRef<HTMLDivElement>(null)
+  const loadRef = useRef(onLoadMore)
+
+  useEffect(() => {
+    loadRef.current = onLoadMore
+  }, [onLoadMore])
+
+  /* Al acercarse al final se trae la página siguiente sola. El centinela es
+   * una línea de 1 px siempre presente con hasMore, así que disparar no
+   * mueve nada: el botón de respaldo queda donde estaba. Al disparar se
+   * desconecta, y el efecto se rearma recién cuando el pedido termina; si
+   * la lista nueva todavía no llena la pantalla, vuelve a disparar. */
+  useEffect(() => {
+    if (!hasMore || loadingMore || !onLoadMore) return
+    const node = sentinel.current
+    if (!node || typeof IntersectionObserver === 'undefined') return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return
+        observer.disconnect()
+        loadRef.current?.()
+      },
+      { rootMargin: '480px 0px' },
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [hasMore, loadingMore, onLoadMore])
+
+  const footer =
+    hasMore && onLoadMore ? (
+      <>
+        <div aria-hidden className="h-px" ref={sentinel} />
+        <div className="mt-6 flex justify-center">
+          <m.button
+            aria-busy={loadingMore || undefined}
+            className="inline-flex items-center gap-2 rounded-xl border border-sky/70 bg-surface px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-brand hover:bg-mist disabled:opacity-60"
+            disabled={loadingMore}
+            type="button"
+            whileTap={{ scale: 0.97 }}
+            onClick={onLoadMore}
+          >
+            {loadingMore ? (
+              <Loader2 aria-hidden className="size-4 animate-spin" />
+            ) : null}
+            {loadingMore && loadingMoreLabel ? loadingMoreLabel : moreLabel}
+          </m.button>
+        </div>
+      </>
+    ) : null
+
   if (!byCategory) {
     return (
       <div className="isolate space-y-3">
@@ -64,6 +136,7 @@ export function JobList({ jobs, byCategory = false, renderJob }: JobListProps) {
             </Item>
           ))}
         </AnimatePresence>
+        {footer}
       </div>
     )
   }
@@ -91,6 +164,7 @@ export function JobList({ jobs, byCategory = false, renderJob }: JobListProps) {
           </div>
         </section>
       ))}
+      {footer}
     </div>
   )
 }

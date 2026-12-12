@@ -40,6 +40,7 @@ describe('Configuración → Privacidad: leer los sitios enlazados', () => {
 
   test('con ZDR el interruptor queda apagado y bloqueado', () => {
     const html = render(true)
+    expect(html).toContain('Modo privado total')
     const tag =
       /<button[^>]*aria-label="Leer los sitios que enlazás"[^>]*>/.exec(
         html,

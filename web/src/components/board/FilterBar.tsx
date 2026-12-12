@@ -1,22 +1,26 @@
 import {
   Bookmark,
   Building2,
+  ChevronDown,
   EyeOff,
   Landmark,
+  SlidersHorizontal,
   Sparkles,
   Target,
   X,
 } from 'lucide-react'
 import { m } from 'motion/react'
+import { useState } from 'react'
 import { useBelowMd } from '../../hooks/useBelowMd.ts'
 import { type Translate, useT } from '../../hooks/useLocale.ts'
 import { JOB_TYPE_KEY, LEVEL_KEY, WORK_MODE_KEY } from '../../lib/format.ts'
-import type {
-  Facet,
-  Filters,
-  JobType,
-  Level,
-  WorkMode,
+import {
+  type Facet,
+  type Filters,
+  type JobType,
+  type Level,
+  type WorkMode,
+  desktopHiddenFilterCount,
 } from '../../lib/types.ts'
 import type { SearchToken } from '../../lib/search.ts'
 import { type Option, Select } from '../ui/Select.tsx'
@@ -187,6 +191,11 @@ export function FilterBar({
 }: FilterBarProps) {
   const t = useT()
   const belowMd = useBelowMd()
+  /** Escritorio: el resto de los filtros vive detrás de este toggle. */
+  const [moreOpen, setMoreOpen] = useState(false)
+  const hiddenCount =
+    desktopHiddenFilterCount(filters, { includeState: showState }) +
+    (onlySimilar ? 1 : 0)
 
   /* Filtros del tablero que se ven como pastilla debajo de `md`, en el orden
    * en que la barra los muestra. Cada uno vacía su propio campo. */
@@ -277,7 +286,7 @@ export function FilterBar({
 
   /* Los selectores y las pastillas de alternar son los mismos en la barra de
    * escritorio y en la hoja: se arman una vez y se montan donde toca. */
-  const selects = (
+  const primarySelects = (
     <>
       {showCategory ? (
         <Select
@@ -297,6 +306,11 @@ export function FilterBar({
         value={filters.department}
         onChange={(value) => onChange({ ...filters, department: value })}
       />
+    </>
+  )
+
+  const extraSelects = (
+    <>
       {employers.length > 0 ? (
         <Select
           label={t('filters.company')}
@@ -342,7 +356,7 @@ export function FilterBar({
     </>
   )
 
-  const toggles = (
+  const stateToggles = (
     <>
       {showState ? (
         <Toggle
@@ -362,18 +376,24 @@ export function FilterBar({
           {matchCount > 0 ? ` (${matchCount})` : ''}
         </Toggle>
       ) : null}
+    </>
+  )
 
-      <Toggle
-        active={filters.noExperience}
-        icon={Sparkles}
-        onClick={() =>
-          onChange({ ...filters, noExperience: !filters.noExperience })
-        }
-      >
-        {t('filters.noExperience')}
-        {noExperienceCount > 0 ? ` (${noExperienceCount})` : ''}
-      </Toggle>
+  const primaryToggle = (
+    <Toggle
+      active={filters.noExperience}
+      icon={Sparkles}
+      onClick={() =>
+        onChange({ ...filters, noExperience: !filters.noExperience })
+      }
+    >
+      {t('filters.noExperience')}
+      {noExperienceCount > 0 ? ` (${noExperienceCount})` : ''}
+    </Toggle>
+  )
 
+  const secondaryToggles = (
+    <>
       {myCompaniesCount > 0 ? (
         <Toggle
           active={filters.myCompanies}
@@ -446,10 +466,34 @@ export function FilterBar({
       ) : null}
 
       <div className="hidden md:block">
-        <div className="mt-3 grid gap-2 sm:grid-cols-3">{selects}</div>
-
+        {/* Una sola fila: Rubro, Departamento, Sin experiencia y Más filtros. */}
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          {toggles}
+          <div className="grid min-w-0 flex-1 gap-2 sm:grid-cols-2">
+            {primarySelects}
+          </div>
+
+          {primaryToggle}
+
+          <button
+            aria-controls="desktop-more-filters"
+            aria-expanded={moreOpen}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+              moreOpen || hiddenCount > 0
+                ? 'border-panel bg-panel text-onpanel'
+                : 'border-sky/60 bg-surface text-muted hover:border-brand hover:text-ink'
+            }`}
+            type="button"
+            onClick={() => setMoreOpen((open) => !open)}
+          >
+            <SlidersHorizontal aria-hidden className="size-3.5" />
+            {hiddenCount > 0
+              ? t('filters.moreActive', { n: hiddenCount })
+              : t('filters.more')}
+            <ChevronDown
+              aria-hidden
+              className={`size-3.5 transition-transform ${moreOpen ? 'rotate-180' : ''}`}
+            />
+          </button>
 
           {isDirty ? (
             <button
@@ -462,6 +506,16 @@ export function FilterBar({
             </button>
           ) : null}
         </div>
+
+        {moreOpen ? (
+          <div className="mt-3" id="desktop-more-filters">
+            <div className="grid gap-2 sm:grid-cols-3">{extraSelects}</div>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              {stateToggles}
+              {secondaryToggles}
+            </div>
+          </div>
+        ) : null}
       </div>
 
       <FilterSheet
@@ -477,8 +531,15 @@ export function FilterBar({
         onClear={onReset}
         onClose={onSheetClose}
       >
-        <div className="grid gap-2">{selects}</div>
-        <div className="mt-4 flex flex-wrap gap-2">{toggles}</div>
+        <div className="grid gap-2">
+          {primarySelects}
+          {extraSelects}
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {primaryToggle}
+          {stateToggles}
+          {secondaryToggles}
+        </div>
       </FilterSheet>
     </div>
   )

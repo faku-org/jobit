@@ -1,21 +1,70 @@
 import type { MessageKey } from '../../lib/i18n.ts'
 
-/** Las sub-secciones de Perfil, en el orden de la barra. El id es el ancla
- * (`?view=settings#cv`). */
+/** Las tarjetas del perfil en Configuración, en el orden en que se leen. El id
+ * es el ancla (`?view=settings#cv`); el título y la línea de ayuda salen del
+ * diccionario. Cómo se agrupan lo decide `settings/settings-groups.ts`. */
 export const PROFILE_SECTIONS = [
-  { id: 'perfil', label: 'settings.profile.basics' },
-  { id: 'cv', label: 'settings.profile.cv' },
-  { id: 'cv-datos', label: 'settings.profile.cvData' },
-  { id: 'cv-redes', label: 'settings.profile.cvLinks' },
-  { id: 'cv-puesto', label: 'settings.profile.cvRole' },
-  { id: 'cv-extra', label: 'settings.profile.cvExtra' },
-  { id: 'busqueda', label: 'settings.profile.search' },
-  { id: 'fuentes', label: 'settings.profile.sources' },
-  { id: 'autoconocimiento', label: 'settings.profile.test' },
-  { id: 'cuenta', label: 'settings.profile.account' },
-  { id: 'dispositivos', label: 'settings.profile.devices' },
-  { id: 'agentes', label: 'settings.profile.agents' },
-  { id: 'privacidad', label: 'settings.profile.privacy' },
-] as const satisfies readonly { id: string; label: MessageKey }[]
+  {
+    id: 'perfil',
+    title: 'settings.card.perfil',
+    hint: 'settings.card.perfilHint',
+  },
+  { id: 'cv', title: 'settings.card.cv', hint: 'settings.card.cvHint' },
+  {
+    id: 'cv-datos',
+    title: 'settings.card.cvData',
+    hint: 'settings.card.cvDataHint',
+  },
+  {
+    id: 'cv-redes',
+    title: 'settings.card.cvLinks',
+    hint: 'settings.card.cvLinksHint',
+  },
+  {
+    id: 'cv-puesto',
+    title: 'settings.card.cvRole',
+    hint: 'settings.card.cvRoleHint',
+  },
+  {
+    id: 'cv-extra',
+    title: 'settings.card.cvExtra',
+    hint: 'settings.card.cvExtraHint',
+  },
+  {
+    id: 'busqueda',
+    title: 'settings.card.search',
+    hint: 'settings.card.searchHint',
+  },
+  {
+    id: 'fuentes',
+    title: 'settings.card.sources',
+    hint: 'settings.card.sourcesHint',
+  },
+  { id: 'autoconocimiento', title: 'settings.card.test', hint: null },
+  {
+    id: 'cuenta',
+    title: 'settings.card.account',
+    hint: 'settings.card.accountHint',
+  },
+  {
+    id: 'dispositivos',
+    title: 'settings.card.devices',
+    hint: 'deviceSync.hint',
+  },
+  {
+    id: 'agentes',
+    title: 'settings.card.agents',
+    hint: 'settings.card.agentsHint',
+  },
+  {
+    id: 'privacidad',
+    title: 'settings.card.privacy',
+    hint: 'settings.card.privacyHint',
+  },
+] as const satisfies readonly {
+  id: string
+  title: MessageKey
+  hint: MessageKey | null
+}[]
 
 export type ProfileSectionId = (typeof PROFILE_SECTIONS)[number]['id']

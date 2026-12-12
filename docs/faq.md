@@ -27,14 +27,19 @@ bun run scrape   # o poné un worker/output/jobs.json
 bun run dev      # API :3000 y web :5173
 ```
 
-**¿Por qué el panel de admin me da 404?**
-Sin `ADMIN_PASSWORD_HASH_FILE` (o `ADMIN_PASSWORD_HASH`) el panel queda apagado
-entero, a propósito. Generá el hash, apuntá la variable en `api/.env`, y en
-desarrollo agregá `ADMIN_INSECURE_COOKIES=true`.
+**¿Cómo entro al panel de admin?**
+Hace falta `JOBIT_SECRET_KEY_FILE` (sin ella el panel contesta 503). Con la base
+vacía, `/admin` muestra "Primera configuración": pegá el token que la API dejó
+en `data/admin-setup.token` (el log dice la ruta), elegí usuario y contraseña y
+confirmá el código de tu app de autenticación. En desarrollo agregá
+`ADMIN_INSECURE_COOKIES=true`. Los demás admins entran por invitación desde la
+pestaña Admins.
 
 **¿Cómo pruebo los correos sin mandarlos?**
-Sin `RESEND_API_KEY` no se manda nada: el contenido queda en la consola de la
-API, con el enlace adentro.
+Sin proveedor de correo configurado (Cloudflare Email Service o Resend) no se
+manda nada. Con el correo apagado, el log lleva el correo completo solo con
+`ADMIN_INSECURE_COOKIES=true` (desarrollo), con el enlace adentro; en
+cualquier otro caso, una línea sin destinatario ni cuerpo.
 
 **¿Cómo empiezo de cero?**
 Borrá `data/jobit.db` (y `-wal`/`-shm`). Se recrea sola.
@@ -63,9 +68,12 @@ panel. Después tocá "Verificar ahora". Se re-chequea cada 24 h: si borrás el
 registro, la verificación se cae.
 
 **El correo de verificación no llega.**
-Sin `RESEND_API_KEY` queda en el log de la API. Con proveedor configurado,
-revisá el spam y que el dominio del remitente esté verificado en Resend
-(SPF/DKIM).
+Sin proveedor de correo configurado (Cloudflare Email Service o Resend) no
+llega: con el correo apagado, el log lleva el correo completo solo con
+`ADMIN_INSECURE_COOKIES=true` (desarrollo); en cualquier otro caso, una
+línea sin destinatario ni cuerpo. Con proveedor configurado, revisá el spam
+y que el dominio del remitente esté dado de alta en el proveedor
+(onboarded en Cloudflare Email Service o verificado en Resend, SPF/DKIM).
 
 **¿Cómo cambio la contraseña de la empresa?**
 En Seguridad: contraseña actual, código de la app (2FA) y un código de 6 dígitos

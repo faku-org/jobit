@@ -8,6 +8,7 @@ export const en: Partial<Messages> = {
   'island.filters': 'Filters',
   'island.preferences': 'Preferences',
   'island.beta': 'JobIt is in beta: what you see may change.',
+  'island.publish': 'Hiring? Post for free',
 
   'menu.theme': 'Theme',
   'menu.language': 'Language',
@@ -24,30 +25,56 @@ export const en: Partial<Messages> = {
   'theme.system': 'System',
 
   'settings.title': 'Settings',
-  'settings.tab.profile': 'Profile',
-  'settings.subsections': 'Profile sections',
-  'settings.profile.basics': 'Profile',
-  'settings.profile.cv': 'CV',
-  'settings.profile.cvData': 'Details',
-  'settings.profile.cvLinks': 'Links',
-  'settings.profile.cvRole': 'Role',
-  'settings.profile.cvExtra': 'Extras',
-  'settings.profile.search': 'Search',
-  'settings.profile.sources': 'Sources',
-  'settings.profile.test': 'Self-assessment',
-  'settings.profile.account': 'Account',
-  'settings.profile.agents': 'Agents',
-  'settings.profile.privacy': 'Privacy',
-  'settings.profile.devices': 'Devices',
+  'settings.nav': 'Settings groups',
+  'settings.navInPage': 'In this group',
+  'settings.group.about': 'About you',
+  'settings.group.looking': 'What you look for',
+  'settings.group.self': 'Self-knowledge',
+  'settings.group.account': 'Account and privacy',
+  'settings.app.title': 'This app',
+  'settings.app.hint': 'How JobIt looks and moves on this device.',
+  'settings.card.perfil': 'Basics',
+  'settings.card.perfilHint':
+    'Your education and experience: they sort the list and warn you when an offer asks for more.',
+  'settings.card.cv': 'Your CV',
+  'settings.card.cvHint':
+    'Import a CV you already have: it is read in your browser and you choose what gets used.',
+  'settings.card.cvData': 'Your details',
+  'settings.card.cvDataHint':
+    'Photo, where you live and languages. They stay in this browser.',
+  'settings.card.cvLinks': 'Your links',
+  'settings.card.cvLinksHint':
+    'Links are read only if you tick them, and only when you want.',
+  'settings.card.cvExtra': 'References and more',
+  'settings.card.cvExtraHint': 'References and, if you want, disability.',
+  'settings.card.cvRole': 'The role you want',
+  'settings.card.cvRoleHint': 'The board uses this to filter and sort offers.',
+  'settings.card.search': 'Search preferences',
+  'settings.card.searchHint':
+    'How the list is sorted and which fields and areas interest you.',
+  'settings.card.sources': 'Sources',
+  'settings.card.sourcesHint':
+    'Where offers come from, and your own sources if you want to add one.',
+  'settings.card.test': 'Self-knowledge',
+  'settings.card.account': 'Account and sync',
+  'settings.card.accountHint':
+    'It is the only thing in the app that lives on the server, and it is optional.',
+  'settings.card.devices': 'Devices',
+  'settings.card.agents': 'Agents',
+  'settings.card.agentsHint':
+    'Connect an agent (Claude, Cursor or any MCP client) to the search.',
+  'settings.card.privacy': 'Privacy and deletion',
+  'settings.card.privacyHint':
+    'What is stored, what is shared and how to delete everything.',
   'settings.privacyNote':
     'Nothing you write here leaves your browser unless you turn on account sync.',
 
   'settings.privacy.zdr.label':
-    'ZDR mode: nothing optional leaves this browser',
+    'Full private mode: nothing optional leaves this browser',
   'settings.privacy.zdr.hint':
     'Turns off and locks the switches below. Search, your profile and the offers keep working the same: only the optional part stops travelling. Leaving the mode brings back what you had chosen.',
   'settings.privacy.zdr.locked':
-    'The switches are locked while ZDR mode is on.',
+    'The switches are locked while full private mode is on.',
   'settings.privacy.stats.label': 'Anonymous usage statistics',
   'settings.privacy.stats.hint':
     'Once a day, your education level and how many degrees, courses, saved jobs and applications you have. While you browse, the role you are looking for, the filters you use and which offers got an “Apply” from you. No name, no identifier and none of the text you type.',
@@ -99,7 +126,6 @@ export const en: Partial<Messages> = {
   'settings.privacy.policy': 'Privacy policy',
   'settings.privacy.terms': 'Terms of service',
   'settings.lead': 'Your profile, how you search and how the app looks.',
-  'settings.sections': 'Settings sections',
   'settings.tab.appearance': 'Appearance',
   'settings.tab.language': 'Language',
   'settings.tab.accessibility': 'Accessibility',
@@ -159,8 +185,10 @@ export const en: Partial<Messages> = {
   'onboarding.welcome.privacyLead': 'What you do here',
   'onboarding.welcome.privacyStrong': 'is not uploaded to any cloud',
   'onboarding.welcome.privacyRest':
-    '. Searching for jobs requires no account or password: everything stays saved in this browser and companies see none of it. Account asks for only one thing, publishing a service, and it is so you can edit it later.',
-  'onboarding.welcome.zdr': 'ZDR mode from the start',
+    '. Searching for jobs requires no account or password: everything stays saved in this browser and companies see none of it.',
+  'onboarding.welcome.privacyService':
+    ' Account asks for only one thing, publishing a service, and it is so you can edit it later.',
+  'onboarding.welcome.zdr': 'Full private mode from the start',
   'onboarding.welcome.zdrHint':
     'Leaves everything optional off and locked: no statistics, no sync and no profile data in the query. Change it anytime in Settings → Privacy.',
   'onboarding.welcome.cta': 'Got it, continue',
@@ -346,7 +374,7 @@ export const en: Partial<Messages> = {
     'Only the links you marked are read, and only when you tap “Read now”. What is read is suggested one item at a time: nothing in your profile changes until you accept it, and what was read is not stored.',
   'links.read.off': 'Link reading is turned off in Settings → Privacy.',
   'links.read.zdr':
-    'ZDR mode blocks link reading. Turn it off in Settings → Privacy.',
+    'Full private mode blocks link reading. Turn it off in Settings → Privacy.',
   'links.read.toggle': 'Let JobIt read it',
   'links.read.now': 'Read now',
   'links.read.reading': 'Reading…',
@@ -532,7 +560,7 @@ export const en: Partial<Messages> = {
   'deviceSync.blockedOff':
     'Sync is turned off in Privacy: this browser sends and fetches nothing.',
   'deviceSync.blockedZdr':
-    'ZDR mode keeps sync off and locked. Turn it off in Privacy to link devices.',
+    'Full private mode keeps sync off and locked. Turn it off in Privacy to link devices.',
   'deviceSync.blocked':
     "This browser's privacy settings don't allow syncing right now.",
   'deviceSync.linked.title': 'This browser is linked',
@@ -598,6 +626,7 @@ export const en: Partial<Messages> = {
   'market.rubro.loading': 'Loading the market for this sector…',
   'market.rubro.error':
     'Could not load the market for this sector. Try again in a while.',
+  'market.salary.median': 'Median salary',
   'market.heat.title': 'Where the work is',
   'market.heat.hint':
     'How many offers are published in each department. Schematic map, not official: good to locate, not to measure borders.',
@@ -638,6 +667,8 @@ export const en: Partial<Messages> = {
 
   'filters.open': 'Open filters',
   'filters.openActive': 'Open filters ({n} active)',
+  'filters.more': 'More filters',
+  'filters.moreActive': 'More filters ({n} active)',
   'filters.category': 'Industry',
 
   'filters.categoryAll': 'All industries',
@@ -769,6 +800,8 @@ export const en: Partial<Messages> = {
 
   'board.more': 'See more offers',
 
+  'board.loadingMore': 'Loading more offers…',
+
   'board.prep.title': 'Get ready for your {label} interview',
 
   'board.prep.link': 'See the full {label} guide',
@@ -822,8 +855,6 @@ export const en: Partial<Messages> = {
   'card.restore': 'Restore offer',
 
   'card.describe': 'See description and tips',
-  'card.hideShort': 'Hide',
-  'card.restoreShort': 'Restore',
 
   'card.worked': 'You worked here',
 
@@ -1018,6 +1049,8 @@ export const en: Partial<Messages> = {
   'dates.closesInDays': 'closes in {n} days',
 
   'dates.closesOn': 'closes {date}',
+
+  'dates.opensOn': 'Opens on {date}',
 
   'salary.range': '{symbol} {min} to {max}',
 
@@ -2441,6 +2474,8 @@ export const en: Partial<Messages> = {
 
   'panel.login.create': 'Create the account',
 
+  'panel.login.fieldMissing': 'This field is still empty.',
+
   'panel.login.forgot': 'I forgot my password or lost my second step',
 
   'panel.login.generating': 'Generating your key…',
@@ -2470,16 +2505,37 @@ export const en: Partial<Messages> = {
 
   'panel.login.identifier': 'Email or name in the URL',
 
+  'panel.login.intro':
+    'In your company panel you publish offers, see the applications you receive, and track how they perform, with their metrics.',
+
   'panel.login.linkSent':
     'If that company has a verified recovery email, a link to choose a new password will arrive. It expires in 30 minutes.',
 
   'panel.login.minimum': 'At least {n} characters.',
+
+  'panel.login.missingSummary': 'Missing:',
 
   'panel.login.next': 'Next',
 
   'panel.login.noAccount': 'No account yet? Sign up',
 
   'panel.login.phone': 'Phone (optional)',
+
+  'panel.login.recoverByCode': 'With a backup code',
+
+  'panel.login.recoverByEmail': 'No code? By email',
+
+  'panel.login.recoverEmailHint':
+    'We send a link to that email so you can choose a new password. The account needs a verified recovery email.',
+
+  'panel.login.recoverLead':
+    'With a backup code you sign in directly; without one, we send a link to the recovery email.',
+
+  'panel.login.recoverOr': 'or',
+
+  'panel.login.recoverTitle': 'Recover access',
+
+  'panel.login.resetMissingSummary': 'Still needed:',
 
   'panel.login.recovery': 'Recovery email (optional)',
 
@@ -2894,6 +2950,25 @@ export const en: Partial<Messages> = {
 
   'panel.verifyDomain.verified': 'Domain verified',
 
+  'admin.admins.cancel': 'Cancel',
+  'admin.admins.copied': 'Copied',
+  'admin.admins.copy': 'Copy',
+  'admin.admins.created': 'Created {date}',
+  'admin.admins.hint':
+    'Who can sign in to the panel. Each account has its own password and its own second step. An invitation link works once and expires after 48 hours.',
+  'admin.admins.invite': 'Create invitation link',
+  'admin.admins.inviteExpires': 'Expires on {date} (UTC) and works once.',
+  'admin.admins.inviteLink': 'Invitation link',
+  'admin.admins.inviteReady':
+    'Link created. It is shown only once: copy it now and send it to the person you are inviting.',
+  'admin.admins.invitedBy': 'invited by {name}',
+  'admin.admins.revoke': 'Revoke',
+  'admin.admins.revokeConfirm':
+    'Revoking closes all of their sessions and that account cannot sign in again. This cannot be undone.',
+  'admin.admins.revokeYes': 'Yes, revoke',
+  'admin.admins.revoked': 'Revoked on {date}',
+  'admin.admins.title': 'Admins',
+  'admin.admins.you': 'you',
   'admin.company.add': 'Add company',
 
   'admin.company.approve': 'Approve',
@@ -2924,6 +2999,11 @@ export const en: Partial<Messages> = {
 
   'admin.emptyFilter': 'Nothing matches that.',
 
+  'admin.form.invalidCode': 'The code has six digits.',
+  'admin.form.invalidPassword': 'The password needs at least 10 characters.',
+  'admin.form.missing': 'This field is required.',
+  'admin.form.summaryInvalid': 'Needs fixing:',
+  'admin.form.summaryMissing': 'Still to fill in:',
   'admin.gsc.clicks': 'Clicks',
 
   'admin.gsc.empty': 'Google has not returned queries for {from} to {to} yet.',
@@ -2949,16 +3029,28 @@ export const en: Partial<Messages> = {
   'admin.gsc.totals':
     '{from} to {to} · {clicks} clicks and {impressions} impressions across the {rows} queries above.',
 
+  'admin.invite.hint':
+    'Choose your username and password and set up the second step. The link works only once.',
+  'admin.invite.invalid':
+    'This link is not valid or has expired. Ask the person who invited you for a new one.',
+  'admin.invite.title': 'You have been invited to the panel',
+  'admin.invite.toLogin': 'Go to sign in',
+  'admin.login.back': 'Back',
+  'admin.login.code': 'Six-digit code',
+  'admin.login.codeHint':
+    'Open your authenticator app and type the current code.',
   'admin.login.failed': 'could not sign in',
 
   'admin.login.hint': 'Company administration. Nothing here is public.',
 
+  'admin.login.next': 'Continue',
   'admin.login.password': 'Password',
 
   'admin.login.submit': 'Sign in',
 
   'admin.login.title': 'JobIt panel',
 
+  'admin.login.username': 'Username',
   'admin.offer.stuck':
     "The company isn't approved, so this does not go to the board.",
 
@@ -3040,6 +3132,24 @@ export const en: Partial<Messages> = {
 
   'admin.boosts.revokeAria': 'Remove the feature from {title}',
 
+  'admin.setup.finish': 'Create the account',
+  'admin.setup.hint':
+    'There are no administrators yet. To claim the panel you have to prove you have access to the server.',
+  'admin.setup.manual': 'Or enter this key by hand in the app:',
+  'admin.setup.notReady':
+    'The panel is off: the server is missing JOBIT_SECRET_KEY_FILE. Without the encryption key nobody can sign in or set it up.',
+  'admin.setup.password': 'Choose a password',
+  'admin.setup.passwordHint':
+    'At least 10 characters, with more than one kind (upper case, lower case, digits or symbols).',
+  'admin.setup.proof': 'Server token or legacy password',
+  'admin.setup.proofHint':
+    'The token is in the admin-setup.token file, next to the database. On a deployment that already had a panel, the ADMIN_PASSWORD_HASH password also works.',
+  'admin.setup.qrHint':
+    'Scan the QR with your authenticator app and type the code. The account is created only once the code is confirmed.',
+  'admin.setup.start': 'Continue',
+  'admin.setup.title': 'First setup',
+  'admin.setup.username': 'Choose a username',
+  'admin.tab.admins': 'Admins',
   'admin.tab.companies': 'Companies',
 
   'admin.tab.featured': 'Featured',
