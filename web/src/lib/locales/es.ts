@@ -601,6 +601,7 @@ export const es = {
   'market.rubro.loading': 'Cargando el mercado de este rubro…',
   'market.rubro.error':
     'No se pudo cargar el mercado de este rubro. Probá de nuevo en un rato.',
+  'market.salary.median': 'Sueldo mediano',
   'market.heat.title': 'Dónde se concentra el trabajo',
   'market.heat.hint':
     'Cuántas ofertas se publican en cada departamento. Mapa esquemático, no oficial: sirve para ubicar, no para medir límites.',

@@ -120,6 +120,18 @@ export function formatScrapedAt(iso: string, locale: Locale = 'es'): string {
   }).format(date)
 }
 
+/**
+ * Cierra una frase con un solo punto. Las fechas de Intl ya terminan en punto
+ * ("... a las 03:30 p. m."), así que agregar el punto de la oración encima
+ * duplicaba el cierre ("p. m.."). Una cadena vacía (fecha inválida) queda vacía.
+ */
+export function withFinalPeriod(text: string): string {
+  const value = text.trim()
+  if (!value) return value
+  if (/[.!?…]$/.test(value)) return value.replace(/\.{2,}$/, '.')
+  return `${value}.`
+}
+
 export function formatSalary(
   salary: Salary | null,
   locale: Locale = 'es',
