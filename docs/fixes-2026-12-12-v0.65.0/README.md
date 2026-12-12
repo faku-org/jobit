@@ -77,13 +77,17 @@ Seguimiento: #186. Verificado con `bun run check` y capturas de Playwright
 
 ### Panel de admin
 
-- [~] Primera configuración del panel de admin y acceso de varios admins: la
-  primera vez se crea el primer admin (hoy hay una sola clave en el
-  entorno) y desde el panel se invita a otros, cada uno con su usuario,
-  contraseña y 2FA. Rama `feat/admin-multiacceso`: API revisada y probada
-  de punta a punta; falta que los botones no se deshabiliten y la
-  verificación visual completa. Depende de `JOBIT_SECRET_KEY_FILE` en
-  producción (sin la clave el panel contesta 503).
+- [x] Primera configuración del panel de admin y acceso de varios admins: la
+      primera vez se crea el primer admin (hoy hay una sola clave en el
+      entorno) y desde el panel se invita a otros, cada uno con su usuario,
+      contraseña y 2FA. #196: API revisada y probada de punta a punta, UI
+      verificada con Playwright (setup, QR, login, Admins, invitación).
+      Necesita `JOBIT_SECRET_KEY_FILE` en producción: confirmada el 12/12.
+
+### General (después de la revisión)
+
+- [x] El logo de la isla quedaba redondo cuando se aplica el squircle en el
+      teléfono. #197
 
 ## API
 
@@ -94,10 +98,18 @@ Seguimiento: #186. Verificado con `bun run check` y capturas de Playwright
   el resto del panel.
 - [ ] Rate limit de cambios.
 - [ ] Caching.
-- [ ] Alta de empresa en producción: depende de `secret.key` para el 2FA y nadie
-      confirmó que esté en el servidor. Sin eso, el alta falla cerrada. Desde
-      afuera no se puede confirmar: `/health` da 200 y ninguna ruta pública
-      dice si la clave está.
+- [x] Alta de empresa en producción: depende de `secret.key` para el 2FA y nadie
+      confirmó que esté en el servidor. Confirmado en el VPS el 12/12:
+      `/srv/jobit/data/secret.key` existe desde el 8/12 (`jobit:jobit`, 600,
+      decodifica a 32 bytes), la unidad `jobit-api` tiene
+      `JOBIT_SECRET_KEY_FILE` y el servicio arrancó después (11/12). Ya hay
+      una cuenta de usuario y una de empresa con el 2FA cifrado y prendido.
+- [ ] Correo en producción: `/srv/jobit/api/.env` no existe, así que no hay
+      `RESEND_API_KEY` ni `MAIL_FROM` y no sale ningún código por correo
+      (pendiente que viene del lote del 8/12).
+- [ ] Panel de admin en producción: `/srv/jobit/data/admin.hash` no existe, así
+      que hoy `/api/admin` da 404. Con #196 se reclama con
+      `admin-setup.token`.
 
 ## Side notes
 
