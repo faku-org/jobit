@@ -453,6 +453,8 @@ export function publishedJobs(): Job[] {
       schedule: null,
       vacancies: null,
       closes_at: offer.closes_at || null,
+      /* Las ofertas propias se publican abiertas: no tienen apertura futura. */
+      opens_at: null,
       description: offer.description,
       requirements: offer.requirements || null,
       apply_url: offer.apply_url,

@@ -1024,6 +1024,8 @@ export const en: Partial<Messages> = {
 
   'dates.closesOn': 'closes {date}',
 
+  'dates.opensOn': 'Opens on {date}',
+
   'salary.range': '{symbol} {min} to {max}',
 
   'dates.offers.one': '1 offer',

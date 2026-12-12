@@ -1,0 +1,48 @@
+import { describe, expect, test } from 'bun:test'
+import { isNotYetOpen, opensOn } from './format.ts'
+
+const NOW = Date.parse('2026-12-12T12:00:00Z')
+
+describe('apertura futura', () => {
+  test('isNotYetOpen solo cuando la apertura es posterior a ahora', () => {
+    expect(isNotYetOpen('2027-01-26T00:00:00.000Z', NOW)).toBe(true)
+    expect(isNotYetOpen('2026-12-01T00:00:00.000Z', NOW)).toBe(false)
+    expect(isNotYetOpen('2026-12-12T12:00:00Z', NOW)).toBe(false)
+    expect(isNotYetOpen(null, NOW)).toBe(false)
+    expect(isNotYetOpen(undefined, NOW)).toBe(false)
+    expect(isNotYetOpen('sin fecha', NOW)).toBe(false)
+  })
+
+  test('en español: sin año si abre este año, con año si abre el que viene', () => {
+    expect(opensOn('2026-12-20T00:00:00.000Z', 'es', NOW)).toBe(
+      'Abre el 20 de diciembre',
+    )
+    expect(opensOn('2027-01-26T00:00:00.000Z', 'es', NOW)).toBe(
+      'Abre el 26 de enero de 2027',
+    )
+  })
+
+  test('en inglés y portugués el día se nombra en ese idioma', () => {
+    expect(opensOn('2027-01-26T00:00:00.000Z', 'en', NOW)).toBe(
+      'Opens on January 26, 2027',
+    )
+    expect(opensOn('2026-12-20T00:00:00.000Z', 'en', NOW)).toBe(
+      'Opens on December 20',
+    )
+    expect(opensOn('2027-01-26T00:00:00.000Z', 'pt', NOW)).toBe(
+      'Abre em 26 de janeiro de 2027',
+    )
+  })
+
+  test('el día es el del calendario publicado, no el de la zona horaria', () => {
+    // Medianoche UTC del 26 ya es la noche del 25 en Uruguay: abre el 26.
+    expect(opensOn('2027-01-26', 'es', NOW)).toBe('Abre el 26 de enero de 2027')
+  })
+
+  test('sin apertura futura no hay aviso', () => {
+    expect(opensOn('2026-12-01T00:00:00.000Z', 'es', NOW)).toBeNull()
+    expect(opensOn(null, 'es', NOW)).toBeNull()
+    expect(opensOn(undefined, 'es', NOW)).toBeNull()
+    expect(opensOn('sin fecha', 'es', NOW)).toBeNull()
+  })
+})
