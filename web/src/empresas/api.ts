@@ -231,6 +231,32 @@ export interface Metrics extends Counts {
  * entrada, así que se distingue del resto. */
 export class Unauthorized extends Error {}
 
+/** Lo que la API manda cuando la cookie de sesión falta o venció. */
+export const SESSION_EXPIRED = 'sesión vencida'
+
+export interface Failure {
+  message: string
+  /** Solo cuando hay que volver al login. */
+  expired: boolean
+}
+
+/**
+ * Un 401 no siempre es la sesión: la contraseña mal, el código del segundo
+ * paso mal o el paso vencido también vuelven 401, cada uno con su mensaje.
+ * Antes todos se convertían en "sesión vencida" y el mensaje real se perdía.
+ * Solo es la sesión cuando la API lo dice, o cuando el 401 llega sin cuerpo.
+ */
+export async function readFailure(response: Response): Promise<Failure> {
+  const body = (await response.json().catch(() => null)) as {
+    error?: unknown
+  } | null
+  const said = typeof body?.error === 'string' && body.error ? body.error : ''
+  return {
+    message: said || `La API respondió ${response.status}`,
+    expired: response.status === 401 && (!said || said === SESSION_EXPIRED),
+  }
+}
+
 async function send<T>(path: string, init: RequestInit = {}): Promise<T> {
   /** El multipart lo arma el navegador: si le ponemos el content-type, deja de
    * llevar el boundary y el archivo no llega. */
@@ -244,13 +270,10 @@ async function send<T>(path: string, init: RequestInit = {}): Promise<T> {
     },
   })
 
-  if (response.status === 401) throw new Unauthorized('sesión vencida')
-
   if (!response.ok) {
-    const body = (await response.json().catch(() => null)) as {
-      error?: string
-    } | null
-    throw new Error(body?.error ?? `La API respondió ${response.status}`)
+    const failure = await readFailure(response)
+    if (failure.expired) throw new Unauthorized(SESSION_EXPIRED)
+    throw new Error(failure.message)
   }
 
   return (await response.json()) as T

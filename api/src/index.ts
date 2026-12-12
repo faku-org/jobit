@@ -16,6 +16,7 @@ import { postulaciones } from './postulaciones.ts'
 import { ratings } from './ratings.ts'
 import { EmbedderError } from './embeddings.ts'
 import { empresas } from './empresas.ts'
+import { encryptionEnabled } from './crypto.ts'
 import {
   contentFilePath,
   isContentKind,
@@ -870,4 +871,16 @@ if (import.meta.main) {
         : 'correo: apagado (falta un proveedor configurado o MAIL_FROM)',
     )
   }
+  /** Sin `JOBIT_SECRET_KEY` no hay alta de empresas: es un aviso, no detalle,
+   * así que sale siempre, también en `warn`/`error`. El aviso positivo queda
+   * como detalle del arranque, igual que ingesta y correo. */
+  void encryptionEnabled().then((enabled) => {
+    if (!enabled) {
+      console.warn(
+        'empresas: sin alta (falta JOBIT_SECRET_KEY), el segundo paso responde 503',
+      )
+    } else if (showInfo) {
+      console.log('empresas: habilitadas')
+    }
+  })
 }

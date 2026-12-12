@@ -1,4 +1,4 @@
-import { Unauthorized } from './api.ts'
+import { SESSION_EXPIRED, Unauthorized, readFailure } from './api.ts'
 import type { MessageKey } from '../lib/i18n.ts'
 
 /** El fallo de la API de IA con su código, para mostrarlo en el idioma de
@@ -86,16 +86,10 @@ async function send<T>(path: string, init: RequestInit = {}): Promise<T> {
     headers: { 'Content-Type': 'application/json', ...init.headers },
   })
 
-  if (response.status === 401) throw new Unauthorized('sesión vencida')
-
   if (!response.ok) {
-    const body = (await response.json().catch(() => null)) as {
-      error?: string
-    } | null
-    throw new AiApiError(
-      body?.error ?? `La API respondió ${response.status}`,
-      response.status,
-    )
+    const failure = await readFailure(response)
+    if (failure.expired) throw new Unauthorized(SESSION_EXPIRED)
+    throw new AiApiError(failure.message, response.status)
   }
 
   return (await response.json()) as T
