@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import {
   EMPTY_RANKING,
   type Ranking,
+  firstJobScore,
   isEmptyRanking,
   requiredEducation,
   scoreJob,
@@ -193,5 +194,67 @@ describe('requiredEducation', () => {
   test('stays quiet on an unknown wording and on nothing at all', () => {
     expect(requiredEducation('A convenir')).toBeNull()
     expect(requiredEducation(null)).toBeNull()
+  })
+})
+
+describe('firstJobScore', () => {
+  test('sin experiencia y pasantía puntúan arriba de todo', () => {
+    const starter = firstJobScore(
+      job({ no_experience: true, level: 'entry', job_type: 'internship' }),
+    )
+    const junior = firstJobScore(
+      job({ level: 'entry', experience_years_min: null }),
+    )
+    const experienced = firstJobScore(job({ level: 'mid' }))
+
+    expect(starter).toBeGreaterThan(junior)
+    expect(junior).toBeGreaterThan(experienced)
+  })
+
+  test('los años pedidos y el nivel senior restan', () => {
+    const senior = firstJobScore(
+      job({ level: 'senior', experience_years_min: 5 }),
+    )
+    const mid = firstJobScore(job({ level: 'mid', experience_years_min: 2 }))
+
+    expect(mid).toBeGreaterThan(senior)
+  })
+
+  test('un llamado público especializado queda abajo de un puesto común', () => {
+    const traumatologo = firstJobScore(
+      job({
+        source: 'uruguayconcursa',
+        title: 'Traumatólogo para el hospital',
+        level: null,
+        experience_years_min: null,
+      }),
+    )
+    const profesor = firstJobScore(
+      job({
+        source: 'uruguayconcursa',
+        title: 'Profesor Adjunto de Matemática',
+        level: null,
+        experience_years_min: null,
+      }),
+    )
+    const common = firstJobScore(job({ level: 'mid', experience_years_min: 1 }))
+
+    expect(common).toBeGreaterThan(traumatologo)
+    expect(common).toBeGreaterThan(profesor)
+  })
+
+  test('un llamado público de entrada no se castiga por la fuente', () => {
+    const admin = firstJobScore(
+      job({
+        source: 'uruguayconcursa',
+        title: 'Auxiliar administrativo',
+        no_experience: true,
+        level: 'entry',
+        experience_years_min: null,
+        education_level: 'Bachillerato completo',
+      }),
+    )
+
+    expect(admin).toBeGreaterThan(0)
   })
 })

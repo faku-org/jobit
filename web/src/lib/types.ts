@@ -176,8 +176,9 @@ export type View =
 /** Las dos listas que viven bajo Guardadas. */
 export type SavedTab = 'saved' | 'tracking'
 
-/** How the feed is ordered: newest, best fit, or nearest deadline. */
-export type Sort = 'recent' | 'match' | 'closing'
+/** How the feed is ordered: newest, best fit, nearest deadline, or the
+ * no-profile default that puts first-job openings first. */
+export type Sort = 'recent' | 'match' | 'closing' | 'first-job'
 
 /** The job board that publishes the public-sector calls. */
 export const STATE_SOURCE = 'uruguayconcursa'
@@ -255,6 +256,25 @@ export const activeFilterCount = (filters: Filters): number =>
     filters.days !== null,
     filters.myCompanies,
     filters.stateOnly,
+  ].filter(Boolean).length
+
+/**
+ * Cuántos filtros quedan detrás de "Más filtros" en el escritorio: todo lo
+ * que no se ve de entrada (Rubro, Departamento y Sin experiencia van siempre
+ * visibles). El de Estado solo cuenta donde se muestra.
+ */
+export const desktopHiddenFilterCount = (
+  filters: Filters,
+  options: { includeState?: boolean } = {},
+): number =>
+  [
+    filters.company !== '',
+    filters.jobType !== '',
+    filters.level !== '',
+    filters.mode !== '',
+    filters.days !== null,
+    filters.myCompanies,
+    options.includeState !== false && filters.stateOnly,
   ].filter(Boolean).length
 
 /** A monthly pay range in pesos; null on an end means it is not bounded. */

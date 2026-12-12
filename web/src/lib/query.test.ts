@@ -36,8 +36,12 @@ describe('jobsQuery', () => {
     expect(query.ranking?.categories).toEqual(['tecnologia'])
   })
 
-  test('sin nada cargado no hay con qué ordenar', () => {
-    expect(jobsQuery('all', context()).sort).toBeUndefined()
+  test('sin nada cargado manda el orden de primer empleo', () => {
+    const query = jobsQuery('all', context())
+
+    expect(query.sort).toBe('first-job')
+    expect(query.ranking).toBeUndefined()
+    expect(jobsQueryKey(query)).toContain('sort=first-job')
   })
 
   test('el filtro Estado va a su fuente y corre contra la fecha de cierre', () => {

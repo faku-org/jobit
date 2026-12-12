@@ -248,7 +248,12 @@ const jobsQuerySchema = t.Object({
   no_experience: t.Optional(t.BooleanString()),
   days: t.Optional(t.Numeric({ minimum: 1 })),
   sort: t.Optional(
-    t.Union([t.Literal('recent'), t.Literal('closing'), t.Literal('match')]),
+    t.Union([
+      t.Literal('recent'),
+      t.Literal('closing'),
+      t.Literal('match'),
+      t.Literal('first-job'),
+    ]),
   ),
   rank_category: t.Optional(t.String()),
   rank_department: t.Optional(t.String()),

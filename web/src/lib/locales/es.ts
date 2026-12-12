@@ -640,6 +640,8 @@ export const es = {
 
   'filters.open': 'Abrir filtros',
   'filters.openActive': 'Abrir filtros ({n} activos)',
+  'filters.more': 'Más filtros',
+  'filters.moreActive': 'Más filtros ({n} activos)',
   'filters.category': 'Rubro',
 
   'filters.categoryAll': 'Todos los rubros',
@@ -771,6 +773,8 @@ export const es = {
 
   'board.more': 'Ver más ofertas',
 
+  'board.loadingMore': 'Cargando más ofertas…',
+
   'board.prep.title': 'Prepará tu entrevista de {label}',
 
   'board.prep.link': 'Ver la guía completa de {label}',
@@ -824,8 +828,6 @@ export const es = {
   'card.restore': 'Restaurar oferta',
 
   'card.describe': 'Ver descripción y tips',
-  'card.hideShort': 'Ocultar',
-  'card.restoreShort': 'Restaurar',
 
   'card.worked': 'Ya trabajaste acá',
 
