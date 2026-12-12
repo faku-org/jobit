@@ -127,7 +127,10 @@ cae. Cambiar el dominio pide un token nuevo.
 Cada correo (facturación, contacto, soporte, recuperación) se confirma con un
 enlace de un solo uso que vence a las 24 horas. El de recuperación es el alterno
 al de contacto y es la salida para recuperar la cuenta. Los enlaces salen por
-Resend; sin `RESEND_API_KEY` quedan en el log.
+el proveedor de correo (Cloudflare Email Service o Resend); sin proveedor
+configurado no se mandan y, con el correo apagado, el log lleva el correo
+completo solo con `ADMIN_INSECURE_COOKIES=true` (desarrollo); en cualquier
+otro caso, una línea sin destinatario ni cuerpo.
 
 ### Miembros
 
@@ -170,5 +173,7 @@ bun run dev
 ```
 
 Creá la empresa en `/empresas` (con su segundo paso), aprobala en `/admin` y
-recién ahí publica. Los correos de verificación, sin `RESEND_API_KEY`, quedan en
-la consola de la API con el enlace para abrirlos a mano.
+recién ahí publica. Los correos de verificación, sin proveedor de correo
+configurado (Cloudflare Email Service o Resend) y con
+`ADMIN_INSECURE_COOKIES=true`, quedan en la consola de la API con el enlace
+para abrirlos a mano.

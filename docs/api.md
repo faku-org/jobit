@@ -19,30 +19,66 @@ La configuración va en **`api/.env`** (no en la raíz): la API arranca con
 
 ## Variables de entorno
 
-| Variable                   | Por defecto                | Qué hace                                                    |
-| -------------------------- | -------------------------- | ----------------------------------------------------------- |
-| `PORT`                     | `3000`                     | Puerto. En el VPS es `3200`.                                |
-| `HOST`                     | `127.0.0.1`                | Interfaz. No lo abras salvo que sepas por qué.              |
-| `CORS_ORIGIN`              | `http://localhost:5173`    | Orígenes permitidos, separados por coma.                    |
-| `JOBS_FILE`                | `worker/output/jobs.json`  | El JSON del scraper.                                        |
-| `DB_FILE`                  | `data/jobit.db`            | SQLite de empresas, ofertas y cuentas.                      |
-| `STATS_FILE`               | `data/stats.jsonl`         | Resúmenes anónimos de uso.                                  |
-| `EVENTS_FILE`              | `data/events.jsonl`        | Eventos anónimos de uso.                                    |
-| `UPLOADS_DIR`              | `data/uploads`             | Logo y banner de empresas.                                  |
-| `ADMIN_PASSWORD_HASH_FILE` | —                          | Archivo con el hash del panel. Sin él, `/api/admin` da 404. |
-| `ADMIN_PASSWORD_HASH`      | —                          | El hash inline (hay que escapar cada `$` como `\$`).        |
-| `ADMIN_INSECURE_COOKIES`   | —                          | `true` saca `Secure` de las cookies. Solo desarrollo.       |
-| `INGEST_TOKEN_FILE`        | —                          | Token de ingesta. Sin él, `/api/ingest` da 404.             |
-| `INGEST_TOKEN`             | —                          | El token inline.                                            |
-| `JOBIT_SECRET_KEY_FILE`    | —                          | Clave de 32 bytes que cifra email, TOTP y sync.             |
-| `JOBIT_SECRET_KEY`         | —                          | La clave inline (base64, base64url o hex).                  |
-| `RESEND_API_KEY`           | —                          | Clave de Resend. Sin ella, los correos van al log.          |
-| `MAIL_FROM`                | —                          | Remitente de los correos, con dominio verificado en Resend. |
-| `PUBLIC_ORIGIN`            | `https://jobs.wefaber.net` | Origen de los enlaces en correos y del canonical.           |
-| `ADMIN_NOTIFY_EMAIL`       | —                          | Correo que avisa de empresas nuevas y ofertas publicadas.   |
-| `REDIS_URL`                | —                          | Redis para la caché de consultas. Sin él, memoria.          |
-| `GSC_SITE_URL`             | —                          | Propiedad de Search Console (ver `search-console.md`).      |
-| `GSC_SERVICE_ACCOUNT_FILE` | —                          | JSON de la cuenta de servicio de solo lectura.              |
+| Variable                      | Por defecto                | Qué hace                                                                                                                                           |
+| ----------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                        | `3000`                     | Puerto. En el VPS es `3200`.                                                                                                                       |
+| `HOST`                        | `127.0.0.1`                | Interfaz. No lo abras salvo que sepas por qué.                                                                                                     |
+| `CORS_ORIGIN`                 | `http://localhost:5173`    | Orígenes permitidos, separados por coma.                                                                                                           |
+| `JOBS_FILE`                   | `worker/output/jobs.json`  | El JSON del scraper.                                                                                                                               |
+| `DB_FILE`                     | `data/jobit.db`            | SQLite de empresas, ofertas y cuentas.                                                                                                             |
+| `STATS_FILE`                  | `data/stats.jsonl`         | Resúmenes anónimos de uso.                                                                                                                         |
+| `EVENTS_FILE`                 | `data/events.jsonl`        | Eventos anónimos de uso.                                                                                                                           |
+| `UPLOADS_DIR`                 | `data/uploads`             | Logo y banner de empresas.                                                                                                                         |
+| `ADMIN_PASSWORD_HASH_FILE`    | —                          | Archivo con el hash del panel. Sin él, `/api/admin` da 404.                                                                                        |
+| `ADMIN_PASSWORD_HASH`         | —                          | El hash inline (hay que escapar cada `$` como `\$`).                                                                                               |
+| `ADMIN_INSECURE_COOKIES`      | —                          | `true` saca `Secure` de las cookies. Solo desarrollo.                                                                                              |
+| `INGEST_TOKEN_FILE`           | —                          | Token de ingesta. Sin él, `/api/ingest` da 404.                                                                                                    |
+| `INGEST_TOKEN`                | —                          | El token inline.                                                                                                                                   |
+| `JOBIT_SECRET_KEY_FILE`       | —                          | Clave de 32 bytes que cifra email, TOTP y sync.                                                                                                    |
+| `JOBIT_SECRET_KEY`            | —                          | La clave inline (base64, base64url o hex).                                                                                                         |
+| `MAIL_PROVIDER`               | —                          | `cloudflare` o `resend`. Sin ella, Cloudflare si está configurado; si no, Resend.                                                                  |
+| `CLOUDFLARE_ACCOUNT_ID`       | —                          | Cuenta de Cloudflare Email Service (`<account_id>`). Junto con el token habilita el proveedor Cloudflare.                                          |
+| `CLOUDFLARE_EMAIL_TOKEN`      | —                          | Token inline de Cloudflare, con permiso Email Sending. Para desarrollo; en producción va el archivo.                                               |
+| `CLOUDFLARE_EMAIL_TOKEN_FILE` | —                          | Archivo con el token de Cloudflare; gana sobre el inline.                                                                                          |
+| `RESEND_API_KEY`              | —                          | Clave de Resend. Sin ningún proveedor, los correos van al log.                                                                                     |
+| `MAIL_FROM`                   | —                          | Remitente de los correos, con el dominio dado de alta en el proveedor (onboarded en Cloudflare o verificado en Resend). Sin ella no se manda nada. |
+| `PUBLIC_ORIGIN`               | `https://jobs.wefaber.net` | Origen de los enlaces en correos y del canonical.                                                                                                  |
+| `ADMIN_NOTIFY_EMAIL`          | —                          | Correo que avisa de empresas nuevas y ofertas publicadas.                                                                                          |
+| `REDIS_URL`                   | —                          | Redis para la caché de consultas. Sin él, memoria.                                                                                                 |
+| `GSC_SITE_URL`                | —                          | Propiedad de Search Console (ver `search-console.md`).                                                                                             |
+| `GSC_SERVICE_ACCOUNT_FILE`    | —                          | JSON de la cuenta de servicio de solo lectura.                                                                                                     |
+
+## Correo
+
+Los enlaces de verificación, de recuperación y los códigos salen por un
+proveedor HTTP (`fetch`, sin dependencia), elegido en `api/src/mail.ts`:
+
+- **Cloudflare Email Service** (`POST
+https://api.cloudflare.com/client/v4/accounts/<account_id>/email/sending/send`,
+  bearer `CLOUDFLARE_EMAIL_TOKEN`). Necesita `CLOUDFLARE_ACCOUNT_ID` y el
+  token, que en producción va a un archivo (`CLOUDFLARE_EMAIL_TOKEN_FILE` en
+  `/srv/jobit/data`, que gana sobre el inline) con el permiso Email Sending.
+  Para mandar a cualquier destinatario hace falta el plan Workers Paid: 3.000
+  correos/mes incluidos y después USD 0,35 cada 1.000. El dominio remitente
+  tiene que estar onboarded en Cloudflare Email Service, que suma los
+  registros SPF/DKIM que hacen falta.
+- **Resend**, con `RESEND_API_KEY` y el dominio verificado en Resend.
+
+`MAIL_FROM` hace falta en los dos. `MAIL_PROVIDER=cloudflare|resend` fuerza
+uno; sin esa variable manda Cloudflare si está configurado y, si no, Resend.
+Un proveedor explícito pero incompleto apaga el correo en vez de caer al otro
+en silencio. Al arrancar, la API deja una línea con el proveedor activo (o
+que el correo está apagado), sin valores.
+
+Sin proveedor configurado no se manda nada. Con el correo apagado, el log
+lleva el correo completo solo con `ADMIN_INSECURE_COOKIES=true`
+(desarrollo), para probar el recorrido; en cualquier otro caso, una línea
+sin destinatario ni cuerpo:
+`correo apagado: no se mandó «<asunto limpio>»`. Ahí van direcciones,
+códigos y enlaces de un solo uso, y el journal no es un lugar para eso
+(Zero Data Policy). Los asuntos actuales no llevan datos personales salvo
+el código de seis cifras de la confirmación de correo, que esa línea
+limpia antes de escribirlo.
 
 ## Endpoints
 
@@ -240,4 +276,5 @@ bun run --cwd api test
 ```
 
 Los tests usan `DB_FILE=:memory:` y no tocan la red. El servicio de correo, sin
-`RESEND_API_KEY`, escribe en el log en vez de mandar.
+proveedor configurado, escribe en el log en vez de mandar (en desarrollo, el
+correo completo; ver «Correo»).

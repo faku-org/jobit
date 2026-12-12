@@ -9,6 +9,7 @@ import { aiVideo } from './ai/video-routes.ts'
 import { adminEnabled } from './auth.ts'
 import { catalog } from './catalog.ts'
 import { ingest, ingestEnabled } from './ingest.ts'
+import { mailEnabled, mailProvider } from './mail.ts'
 import { linkReader } from './link-reader.ts'
 import { publish } from './publish.ts'
 import { postulaciones } from './postulaciones.ts'
@@ -834,5 +835,10 @@ if (import.meta.main) {
     ingestEnabled()
       ? 'ingesta: habilitada'
       : 'ingesta: apagada (falta INGEST_TOKEN), /api/ingest responde 404',
+  )
+  console.log(
+    mailEnabled()
+      ? `correo: habilitado (${mailProvider()})`
+      : 'correo: apagado (falta un proveedor configurado o MAIL_FROM)',
   )
 }
