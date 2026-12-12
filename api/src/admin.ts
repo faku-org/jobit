@@ -7,6 +7,12 @@ import {
   sessionValid,
   verifyPassword,
 } from './auth.ts'
+import {
+  API_KEY_PLANS,
+  createApiKey,
+  listApiKeys,
+  revokeApiKey,
+} from './api-keys.ts'
 import * as boosts from './boosts.ts'
 import * as companies from './companies.ts'
 import { COMPANY_STATUSES } from './companies.ts'
@@ -17,8 +23,8 @@ import * as queue from './queue.ts'
 import { DECISIONS } from './queue.ts'
 import { REVIEW_STATUSES, byId as reviewsById } from './reviews.ts'
 import { searchReport } from './searchconsole.ts'
-import { byId as servicesById } from './services.ts'
-import { loadUsage } from './usage.ts'
+import { byId as servicesById, list as servicesList } from './services.ts'
+import { loadAnalyticsExport, loadUsage } from './usage.ts'
 
 /**
  * Probar claves es lo único que se puede atacar sin estar adentro, así que
@@ -29,6 +35,8 @@ const LOGIN_LIMIT: Limit = { windowMs: 15 * 60_000, max: 10 }
 const SECURE_COOKIES = process.env.ADMIN_INSECURE_COOKIES !== 'true'
 
 const statusSchema = t.Union(COMPANY_STATUSES.map((value) => t.Literal(value)))
+
+const apiKeyPlanSchema = t.Union(API_KEY_PLANS.map((value) => t.Literal(value)))
 
 /** Elysia entrega el valor de la cookie como unknown mientras no se le declare
  * un esquema; acá alcanza con quedarse solo con lo que sea texto. */
@@ -132,6 +140,23 @@ export const admin = new Elysia({ prefix: '/api/admin' })
       days: t.Optional(t.Numeric({ minimum: 1, maximum: 365 })),
     }),
   })
+  /** El mismo corte del panel, en un solo JSON para llevarse a otro sistema
+   * (ver `docs/analytics.md`). Trae `schema_version` y solo agregados ya
+   * recortados: ningún evento crudo ni ningún dato de una persona. */
+  .get(
+    '/analytics/export',
+    async ({ query, set }) => {
+      const report = await loadAnalyticsExport(query.days ?? 30)
+      set.headers['content-disposition'] =
+        `attachment; filename="jobit-analytics-${report.from}-${report.to}.json"`
+      return report
+    },
+    {
+      query: t.Object({
+        days: t.Optional(t.Numeric({ minimum: 1, maximum: 395 })),
+      }),
+    },
+  )
   /** Las consultas de Google que llevaron a JobIt. Sin configurar contesta
    * `enabled: false` y no sale ninguna llamada: es opcional. */
   .get(
@@ -258,8 +283,14 @@ export const admin = new Elysia({ prefix: '/api/admin' })
     },
   )
   /** Destacados (#33). Todavía no hay cobro: los otorga el admin a mano. Un
-   * servicio ajeno o inexistente contesta lo mismo. */
-  .get('/services/boosts', () => ({ boosts: boosts.active() }))
+   * servicio ajeno o inexistente contesta lo mismo. La pantalla de destacados
+   * necesita algo más que los vigentes: los publicados a los que se les puede
+   * otorgar (con su `boost_until` y si hoy está destacado, que ya calculó
+   * `hydrate`). */
+  .get('/services/boosts', () => ({
+    boosts: boosts.active(),
+    services: servicesList({ status: 'published' }),
+  }))
   .post(
     '/services/:id/boost',
     ({ body, params, status }) => {
@@ -280,4 +311,31 @@ export const admin = new Elysia({ prefix: '/api/admin' })
     boosts.revoke(params.id)
       ? { status: 'ok' }
       : status(404, { error: 'ese servicio no existe' }),
+  )
+  /** Claves de API pública (#9). El plan `paid` se otorga a mano desde acá,
+   * igual que el plan de IA: el cobro todavía no existe (docs/pricing.md). La
+   * clave en claro sale una sola vez, en la respuesta del alta. */
+  .get('/api-keys', () => ({ api_keys: listApiKeys() }))
+  .post(
+    '/api-keys',
+    ({ body, status }) => {
+      const created = createApiKey(body)
+      return created.ok
+        ? status(201, created.value)
+        : status(422, { error: created.error })
+    },
+    {
+      body: t.Object({
+        label: t.String({ minLength: 1, maxLength: 200 }),
+        plan: t.Optional(apiKeyPlanSchema),
+      }),
+    },
+  )
+  .delete(
+    '/api-keys/:id',
+    ({ params, status }) =>
+      revokeApiKey(params.id)
+        ? { status: 'ok' }
+        : status(404, { error: 'esa clave no existe' }),
+    { params: t.Object({ id: t.String({ maxLength: 64 }) }) },
   )

@@ -1,6 +1,6 @@
 {
   "name": "jobit",
-  "version": "0.53.0",
+  "version": "0.64.0",
   "private": true,
   "license": "Apache-2.0",
   "workspaces": [
@@ -32,8 +32,8 @@
     "embed": "bun run --cwd api embed"
   },
   "devDependencies": {
-    "oxfmt": "^0.63.0",
-    "oxlint": "^1.78.0",
-    "typescript": "~6.0.2"
+    "oxfmt": "^0.67.0",
+    "oxlint": "^1.97.0",
+    "typescript": "~6.0.3"
   }
 }

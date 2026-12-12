@@ -5,8 +5,12 @@ import {
   offerClick,
   offerView,
   searchEvent,
+  sectionView,
+  serviceSearchEvent,
+  serviceView,
   testDoneEvent,
 } from './events.ts'
+import { EMPTY_SERVICE_FILTERS, type Service } from './services.ts'
 import { EMPTY_FILTERS, type Job } from './types.ts'
 
 const job: Job = {
@@ -95,6 +99,68 @@ describe('métricas de una oferta propia', () => {
     expect(offerView(job)).toBeNull()
     expect(offerClick(job)).toBeNull()
     expect(offerApply(job)).toBeNull()
+  })
+})
+
+describe('serviceSearchEvent', () => {
+  test('lista solo nombres del vocabulario de /api/services, sin el texto', () => {
+    const event = serviceSearchEvent(
+      {
+        ...EMPTY_SERVICE_FILTERS,
+        q: 'electricista a domicilio',
+        category: 'oficios',
+        department: 'Montevideo',
+        mode: 'onsite',
+        priceMax: 5000,
+        ratingMin: 4,
+        sort: 'rating',
+      },
+      7,
+    )
+
+    expect(event).toEqual({
+      kind: 'service_search',
+      category: 'oficios',
+      filters: [
+        'q',
+        'category',
+        'department',
+        'remote',
+        'price',
+        'currency',
+        'rating',
+        'sort',
+      ],
+      results: 7,
+    })
+    expect(JSON.stringify(event)).not.toContain('electricista')
+    expect(JSON.stringify(event)).not.toContain('Montevideo')
+  })
+
+  test('sin filtros no nombra ninguno y acota el total', () => {
+    expect(serviceSearchEvent(EMPTY_SERVICE_FILTERS, -3).filters).toEqual([])
+    expect(serviceSearchEvent(EMPTY_SERVICE_FILTERS, 9_999_999).results).toBe(
+      1_000_000,
+    )
+  })
+})
+
+describe('serviceView y sectionView', () => {
+  test('la vista lleva solo el id público y el rubro del servicio', () => {
+    const service = { id: 's1', category: 'oficios' } as Service
+    expect(serviceView(service)).toEqual({
+      kind: 'service_view',
+      id: 's1',
+      category: 'oficios',
+    })
+  })
+
+  test('la sección es el nombre de la vista, y una que no existe no sale', () => {
+    expect(sectionView('services')).toEqual({
+      kind: 'section_view',
+      section: 'services',
+    })
+    expect(sectionView('algo-raro' as never)).toBeNull()
   })
 })
 

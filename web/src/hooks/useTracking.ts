@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
-import { searchEvent } from '../lib/events.ts'
+import { searchEvent, sectionView } from '../lib/events.ts'
 import { type Privacy, allows } from '../lib/privacy.ts'
 import { flushEvents, setTracking, track } from '../lib/track.ts'
-import { type Filters, hasActiveFilters } from '../lib/types.ts'
+import { type Filters, type View, hasActiveFilters } from '../lib/types.ts'
 
 /**
  * Enciende y apaga la cola con la misma casilla que el resumen diario, y manda
@@ -53,4 +53,25 @@ export function useSearchTracking(
     sent.current = key
     track(searchEvent(filters, total))
   }, [filters, total, ready])
+}
+
+/**
+ * Una fila por sección abierta, con el nombre de la vista y nada más: ni URL,
+ * ni filtros, ni de dónde vino el enlace. Incluye la primera sección al
+ * terminar la bienvenida (`ready`): entrar a la app ya es abrir una sección, y
+ * es la única manera de saber si alguien llega siempre al tablero y nunca a
+ * Servicios. La casilla de estadísticas la respeta `track`, como todo.
+ */
+export function useSectionTracking(view: View, ready: boolean): void {
+  const sent = useRef<View | ''>('')
+
+  useEffect(() => {
+    if (!ready || sent.current === view) return
+
+    const event = sectionView(view)
+    if (event === null) return
+
+    sent.current = view
+    track(event)
+  }, [view, ready])
 }

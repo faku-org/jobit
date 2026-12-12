@@ -97,7 +97,15 @@ CREATE TABLE IF NOT EXISTS users (
   totp_enabled    INTEGER NOT NULL DEFAULT 0,
   status          TEXT NOT NULL DEFAULT 'active',
   created_at      TEXT NOT NULL,
-  updated_at      TEXT NOT NULL
+  updated_at      TEXT NOT NULL,
+  /* El correo no cuenta hasta que se confirma: el nuevo espera cifrado en
+     email_pending_enc con un código de seis cifras (solo su sha256), 15 minutos
+     y cinco intentos. email_enc es siempre el último confirmado. */
+  email_verified_at  TEXT NOT NULL DEFAULT '',
+  email_pending_enc  TEXT,
+  email_code_hash    TEXT NOT NULL DEFAULT '',
+  email_code_expires TEXT NOT NULL DEFAULT '',
+  email_code_tries   INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE INDEX IF NOT EXISTS users_handle ON users (handle);
@@ -108,7 +116,14 @@ CREATE TABLE IF NOT EXISTS user_sessions (
   user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   created_at  TEXT NOT NULL,
   expires_at  TEXT NOT NULL,
-  last_seen   TEXT NOT NULL
+  last_seen   TEXT NOT NULL,
+  /* La lista de dispositivos: navegador y sistema ya resumidos (nunca el user
+     agent), el país del edge (nunca la IP) y el nombre que puso la persona.
+     Viven lo que vive la sesión: se van al cerrarla o al vencer. */
+  browser     TEXT NOT NULL DEFAULT '',
+  os          TEXT NOT NULL DEFAULT '',
+  country     TEXT NOT NULL DEFAULT '',
+  label       TEXT NOT NULL DEFAULT ''
 );
 
 CREATE INDEX IF NOT EXISTS user_sessions_expiry ON user_sessions (expires_at);
@@ -452,6 +467,48 @@ CREATE TABLE IF NOT EXISTS offer_video (
   updated_at   TEXT NOT NULL,
   published_at TEXT NOT NULL DEFAULT ''
 );
+/* Claves de API pública (#9, ver api-keys.ts). La clave en claro se muestra una
+   sola vez al crearla: acá queda solo su sha256, nunca la clave. El uso no se
+   guarda: los contadores por clave viven en memoria (limit.ts), sin registro
+   por persona. revoked_at vacío es activa, como deactivated_at en
+   company_accounts. Tabla nueva: alcanza con CREATE TABLE IF NOT EXISTS; sin
+   columnas aditivas porque no existe antes. */
+CREATE TABLE IF NOT EXISTS api_keys (
+  id         TEXT PRIMARY KEY,
+  key_hash   TEXT NOT NULL UNIQUE,
+  label      TEXT NOT NULL DEFAULT '',
+  plan       TEXT NOT NULL DEFAULT 'free',
+  created_at TEXT NOT NULL,
+  revoked_at TEXT NOT NULL DEFAULT ''
+);
+
+
+/* Órdenes de pago (#33). Solo qué se compró, por cuánto y en qué jurisdicción:
+   quién pagó lo sabe la pasarela (Zero Data, ver payments.ts). external_id es
+   el id del proveedor y va con provider, nunca solo. Tabla nueva: alcanza con
+   CREATE TABLE IF NOT EXISTS; sin columnas aditivas porque no existe antes. */
+CREATE TABLE IF NOT EXISTS payment_orders (
+  id               TEXT PRIMARY KEY,
+  provider         TEXT NOT NULL,
+  external_id      TEXT,
+  service_id       TEXT NOT NULL REFERENCES services(id) ON DELETE CASCADE,
+  item_kind        TEXT NOT NULL,
+  days             INTEGER NOT NULL,
+  amount_value     INTEGER NOT NULL,
+  currency         TEXT NOT NULL,
+  rate_pair        TEXT,
+  rate_value       REAL,
+  rate_day         TEXT,
+  provider_country TEXT NOT NULL,
+  customer_country TEXT NOT NULL,
+  regime           TEXT NOT NULL,
+  tax_rate         REAL NOT NULL,
+  status           TEXT NOT NULL DEFAULT 'pending',
+  day              TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS payment_orders_external ON payment_orders (provider, external_id);
+CREATE INDEX IF NOT EXISTS payment_orders_service ON payment_orders (service_id);
 `
 
 /**
@@ -523,6 +580,17 @@ function migrate(database: Database): void {
   ]
   for (const [name, definition] of profileColumns)
     add('companies', name, definition)
+
+  /* Las sesiones y el correo de las cuentas de usuario crecieron después. */
+  add('user_sessions', 'browser', "TEXT NOT NULL DEFAULT ''")
+  add('user_sessions', 'os', "TEXT NOT NULL DEFAULT ''")
+  add('user_sessions', 'country', "TEXT NOT NULL DEFAULT ''")
+  add('user_sessions', 'label', "TEXT NOT NULL DEFAULT ''")
+  add('users', 'email_verified_at', "TEXT NOT NULL DEFAULT ''")
+  add('users', 'email_pending_enc', 'TEXT')
+  add('users', 'email_code_hash', "TEXT NOT NULL DEFAULT ''")
+  add('users', 'email_code_expires', "TEXT NOT NULL DEFAULT ''")
+  add('users', 'email_code_tries', 'INTEGER NOT NULL DEFAULT 0')
 
   add('company_accounts', 'totp_secret_enc', 'TEXT')
   add('company_accounts', 'totp_enabled', 'INTEGER NOT NULL DEFAULT 0')

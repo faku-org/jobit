@@ -1,5 +1,7 @@
 import { roleOf } from '@jobit/worker/roles'
-import type { Filters, Job } from './types.ts'
+import type { Service, ServiceFilters } from './services.ts'
+import type { Filters, Job, View } from './types.ts'
+import { VIEWS } from './url.ts'
 
 /**
  * Eventos de uso, al lado del resumen diario de stats.ts. Se arman acá, en un
@@ -73,6 +75,15 @@ export interface ServiceContactEvent {
 }
 
 /**
+ * Qué sección principal se abrió. Solo el nombre de la lista cerrada de
+ * `lib/url.ts` (`VIEWS`): nunca la URL, la query ni texto libre.
+ */
+export interface SectionViewEvent {
+  kind: 'section_view'
+  section: View
+}
+
+/**
  * El test de autoconocimiento terminado. No lleva nada: ni respuestas, ni
  * puntajes, ni el perfil que dio. El servidor solo suma una fila con el día, y
  * eso alcanza para saber cuántas personas lo completan por día.
@@ -97,6 +108,7 @@ export type UsageEvent =
   | ServiceSearchEvent
   | ServiceViewEvent
   | ServiceContactEvent
+  | SectionViewEvent
 
 /** Los nombres de los filtros puestos, sin sus valores: sirve para saber cuáles
  * se usan, no qué buscó nadie en particular. */
@@ -142,3 +154,44 @@ export const offerClick = (job: Job): OfferClickEvent | null =>
 
 export const offerApply = (job: Job): OfferApplyEvent | null =>
   job.source === 'jobit' ? { kind: 'offer_apply', id: job.id } : null
+
+/** Los nombres de filtro que entiende `/api/services`, con los mismos nombres
+ * que el servidor acepta (`SERVICE_FILTERS` en `api/src/events.ts`): cuáles se
+ * usan, nunca con qué valor. El texto buscado no viaja. */
+function activeServiceFilters(filters: ServiceFilters): string[] {
+  const names: string[] = []
+  if (filters.q.trim() !== '') names.push('q')
+  if (filters.category !== '') names.push('category')
+  if (filters.department !== '') names.push('department')
+  if (filters.mode !== '') names.push('remote')
+  if (filters.priceMax !== null) {
+    names.push('price')
+    names.push('currency')
+  }
+  if (filters.ratingMin !== null) names.push('rating')
+  if (filters.sort !== 'recent') names.push('sort')
+  return names
+}
+
+export function serviceSearchEvent(
+  filters: ServiceFilters,
+  results: number,
+): ServiceSearchEvent {
+  return {
+    kind: 'service_search',
+    category: filters.category,
+    filters: activeServiceFilters(filters),
+    results: Math.min(Math.max(Math.round(results), 0), 1_000_000),
+  }
+}
+
+/** Abrir la ficha de un servicio. Lleva solo su id público y su rubro. */
+export const serviceView = (service: Service): ServiceViewEvent => ({
+  kind: 'service_view',
+  id: service.id,
+  category: service.category,
+})
+
+/** La sección que se abrió, si está en la lista cerrada de vistas. */
+export const sectionView = (view: View): SectionViewEvent | null =>
+  VIEWS.includes(view) ? { kind: 'section_view', section: view } : null

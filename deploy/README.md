@@ -111,6 +111,15 @@ El dominio del remitente tiene que estar verificado en Resend (SPF/DKIM) o los
 correos caen en spam. Sin `RESEND_API_KEY` no se manda nada y los enlaces quedan
 en `journalctl -u jobit-api`, que alcanza para probar.
 
+**Pagos (dLocal Go).** El cobro del destacado está apagado por defecto y solo se
+prende con las cuatro variables juntas en el mismo `/srv/jobit/api/.env`:
+`DLOCALGO_API_KEY`, `DLOCALGO_SECRET_KEY`, `PAYMENTS_PUBLIC_URL` y
+`BOOST_PRICE_PER_DAY_UYU` (entero, precio por día en UYU). Opcionales:
+`DLOCALGO_BASE_URL` (sin el valor, sandbox) y `DLOCALGO_SPLIT_CODE` (hoy sin
+uso). En vivo además faltan CFE, Formulario 5000, la decisión de precio y
+reescribir `terminos.html`; ver `docs/destacados-y-apoyo.md`, sección 5.1. Sin
+las cuatro, la API contesta que los pagos no están configurados.
+
 El logo y el banner se guardan en `/srv/jobit/data/uploads`, dentro de lo que la
 unidad ya deja escribir. En nginx, `/api/empresas/media/` tiene su propio
 `location` con `client_max_body_size 5m`: el bloque general de `/api/` corta en

@@ -1,11 +1,13 @@
 import { Loader2, Plus, SearchX, TriangleAlert, UserRound } from 'lucide-react'
 import { m } from 'motion/react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useAccount } from '../../hooks/useAccount.ts'
 import { useDebounced } from '../../hooks/useDebounced.ts'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { useServices, useServicesMeta } from '../../hooks/useServices.ts'
+import { serviceSearchEvent } from '../../lib/events.ts'
 import { fadeUpTransition, stagger } from '../../lib/motion.ts'
+import { track } from '../../lib/track.ts'
 import {
   EMPTY_SERVICE_FILTERS,
   type Service,
@@ -71,6 +73,21 @@ export function Services({ active, onOpen }: ServicesProps) {
   const list = useServices({ ...filters, q: debounced }, active)
 
   const isDirty = hasActiveServiceFilters(filters)
+
+  /** Una fila por búsqueda resuelta, igual que en el tablero: con filtros
+   * puestos (sin filtros la lista entera no es una búsqueda), una vez por
+   * combinación y paginar no cuenta de nuevo. Sale el rubro y los nombres de
+   * filtro, nunca el texto buscado. */
+  const sentSearch = useRef('')
+  useEffect(() => {
+    if (list.status !== 'ready' || !isDirty) return
+
+    const key = JSON.stringify({ ...filters, q: debounced })
+    if (sentSearch.current === key) return
+
+    sentSearch.current = key
+    track(serviceSearchEvent({ ...filters, q: debounced }, list.total))
+  }, [filters, debounced, isDirty, list.status, list.total])
 
   /** Publicar pide sesión, así que la cuenta aparece acá adentro y no como
    * una sección aparte: es un paso del alta, no un lugar al que ir. */

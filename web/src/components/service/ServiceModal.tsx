@@ -10,7 +10,9 @@ import {
 import { m } from 'motion/react'
 import { useCallback, useEffect, useState } from 'react'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
+import { serviceView } from '../../lib/events.ts'
 import { islandTransition } from '../../lib/motion.ts'
+import { track } from '../../lib/track.ts'
 import {
   type ReportReason,
   REPORT_REASONS,
@@ -153,6 +155,14 @@ export function ServiceModal({ service, onClose }: ServiceModalProps) {
         : t('svc.years.other', { n: service.experience_years }),
     service.fixed_price ? t('svc.price.fixed') : t('svc.price.agree'),
   ].filter(Boolean)
+
+  /** Abrir la ficha cuenta una vista para quien publica, por el canal
+   * anónimo de siempre: solo el id público del servicio y su rubro. No hay
+   * botón de contacto en esta ficha (la sección de contacto dice que no hay
+   * datos guardados), así que no sale ningún `service_contact`. */
+  useEffect(() => {
+    track(serviceView(service))
+  }, [service])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
