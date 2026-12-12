@@ -200,6 +200,62 @@ export function closesIn(
   return translate(locale, 'dates.closesOn', { date: formatDay(iso, locale) })
 }
 
+/**
+ * El día calendario que nombra un ISO, sin mirar la zona horaria: el worker
+ * emite la apertura como medianoche UTC (`2027-01-26T00:00:00.000Z`), que en
+ * Uruguay es la noche anterior, pero el aviso abre el 26.
+ */
+const calendarDay = (iso: string): { day: Date; year: number } | null => {
+  const match = iso.match(/^(\d{4})-(\d{2})-(\d{2})/)
+  if (!match?.[1] || !match[2] || !match[3]) return null
+  const year = Number(match[1])
+  const day = new Date(Date.UTC(year, Number(match[2]) - 1, Number(match[3])))
+  return Number.isNaN(day.getTime()) ? null : { day, year }
+}
+
+const formatCalendarDay = (
+  iso: string,
+  locale: Locale,
+  withYear: boolean,
+): string => {
+  const parsed = calendarDay(iso)
+  if (!parsed) return ''
+  return dateFormat(locale, withYear ? 'openDayYear' : 'openDay', {
+    day: 'numeric',
+    month: 'long',
+    ...(withYear ? { year: 'numeric' as const } : {}),
+    timeZone: 'UTC',
+  }).format(parsed.day)
+}
+
+/** True when the source says applications have not opened yet. */
+export function isNotYetOpen(
+  iso: string | null | undefined,
+  now: number = Date.now(),
+): boolean {
+  if (!iso) return false
+  const opens = Date.parse(iso)
+  return !Number.isNaN(opens) && opens > now
+}
+
+/**
+ * "Abre el 26 de enero", con el año cuando la apertura no es este año
+ * ("Abre el 26 de enero de 2027"). Null cuando ya abrió o no hay fecha.
+ */
+export function opensOn(
+  iso: string | null | undefined,
+  locale: Locale = 'es',
+  now: number = Date.now(),
+): string | null {
+  if (!iso || !isNotYetOpen(iso, now)) return null
+  const parsed = calendarDay(iso)
+  if (!parsed) return null
+  const withYear = parsed.year !== new Date(now).getUTCFullYear()
+  return translate(locale, 'dates.opensOn', {
+    date: formatCalendarDay(iso, locale, withYear),
+  })
+}
+
 /** Si el aviso cierra hoy, mañana o ya cerró: el chip se marca. */
 export function closingSoon(
   iso: string | null,

@@ -100,6 +100,7 @@ export function readFeedJob(value: unknown, feed: CustomFeed): Job | null {
     schedule: nullableStr(raw.schedule),
     vacancies: num(raw.vacancies),
     closes_at: nullableStr(raw.closes_at),
+    opens_at: nullableStr(raw.opens_at),
     description: str(raw.description),
     requirements: nullableStr(raw.requirements),
     apply_url: applyUrl,

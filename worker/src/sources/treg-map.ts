@@ -331,6 +331,7 @@ export function parseDetail(raw: unknown): JobDetail | null {
     schedule: null,
     vacancies: null,
     closes_at: null,
+    opens_at: null,
     no_experience: false,
     job_type: /intern|pasant/.test(kind)
       ? 'internship'

@@ -7,6 +7,7 @@ import {
   isOpen,
   isRepost,
   parseClosesAt,
+  parseOpensAt,
   parseEducation,
   parseExperience,
   parseJobType,
@@ -60,6 +61,16 @@ describe('fecha de cierre', () => {
 
   test('sin ventana publicada no hay fecha', () => {
     expect(parseClosesAt('Enviá tu CV a etechuruy@gmail.com')).toBeNull()
+  })
+
+  test('la ventana también trae el primer día: la apertura', () => {
+    expect(parseOpensAt('Postulación del 30/11/2026 al 14/12/2026.')).toBe(
+      '2026-11-30',
+    )
+    expect(parseOpensAt('Postulaciones del 7/12/2026 al 3/1/2027')).toBe(
+      '2026-12-07',
+    )
+    expect(parseOpensAt('Enviá tu CV a etechuruy@gmail.com')).toBeNull()
   })
 })
 
@@ -216,6 +227,7 @@ describe('detalle', () => {
     expect(empleo.parseDetail(post)).toMatchObject({
       salary: { min: 48_000, max: null, currency: 'UYU' },
       closes_at: '2026-12-14',
+      opens_at: '2026-11-30',
       vacancies: 2,
       job_type: 'full_time',
       requirements: expect.stringContaining('Experiencia previa en retail'),

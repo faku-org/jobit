@@ -1018,6 +1018,8 @@ export const pt: Partial<Messages> = {
 
   'dates.closesOn': 'encerra {date}',
 
+  'dates.opensOn': 'Abre em {date}',
+
   'salary.range': '{symbol} {min} a {max}',
 
   'dates.offers.one': '1 vaga',

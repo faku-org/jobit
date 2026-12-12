@@ -402,6 +402,18 @@ ul.checks .tick {
 .apply .btn.main {
   flex: 2 1 12rem;
 }
+/* Inscripciones que todavía no abrieron: aviso, no botón. */
+.apply .btn[aria-disabled='true'] {
+  background: var(--surface);
+  color: var(--muted);
+  border-color: var(--edge);
+  cursor: default;
+}
+.apply .btn[aria-disabled='true']:hover {
+  background: var(--surface);
+  border-color: var(--edge);
+  color: var(--muted);
+}
 .keep {
   margin-top: 1.75rem;
   background: var(--panel);

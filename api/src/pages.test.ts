@@ -21,6 +21,7 @@ import {
   investorsPageHtml,
   marketPageHtml,
   notFoundPage,
+  opensLabel,
   pressPageHtml,
   publishPageHtml,
   serviceJsonLd,
@@ -733,6 +734,58 @@ describe('closingLabel', () => {
       text: 'Cierra en 10 días',
       urgent: false,
     })
+  })
+})
+
+describe('opensLabel', () => {
+  const now = Date.parse('2026-12-12T12:00:00Z')
+
+  test('un llamado que abre el año que viene lleva el año', () => {
+    expect(opensLabel('2027-01-26T00:00:00.000Z', now)).toBe(
+      'Abre el 26 de enero de 2027',
+    )
+  })
+
+  test('uno que abre este año va sin año', () => {
+    expect(opensLabel('2026-12-20T00:00:00.000Z', now)).toBe(
+      'Abre el 20 de diciembre',
+    )
+  })
+
+  test('ya abierto, o sin fecha, no hay aviso', () => {
+    expect(opensLabel('2026-12-01T00:00:00.000Z', now)).toBeNull()
+    expect(opensLabel(null, now)).toBeNull()
+    expect(opensLabel(undefined, now)).toBeNull()
+    expect(opensLabel('sin fecha', now)).toBeNull()
+  })
+
+  test('la ficha muestra el aviso en vez del botón de postulación', () => {
+    const html = jobPageHtml(
+      job({
+        source: 'uruguayconcursa',
+        source_id: '44219',
+        apply_url: 'https://www.uruguayconcursa.gub.uy/llamado/44219',
+        date_posted: '2999-01-26T00:00:00.000Z',
+        opens_at: '2999-01-26T00:00:00.000Z',
+      }),
+    )
+    expect(html).toContain('Abre el 26 de enero de 2999')
+    expect(html).toContain('aria-disabled="true"')
+    expect(html).not.toContain('Postularme en el aviso original')
+    expect(html).not.toContain(
+      'href="https://www.uruguayconcursa.gub.uy/llamado/44219"',
+    )
+  })
+
+  test('con la apertura pasada, el botón de postulación sigue', () => {
+    const html = jobPageHtml(
+      job({
+        apply_url: 'https://www.uruguayconcursa.gub.uy/llamado/44219',
+        opens_at: '2020-01-26T00:00:00.000Z',
+      }),
+    )
+    expect(html).toContain('Postularme en el aviso original')
+    expect(html).not.toContain('aria-disabled="true"')
   })
 })
 

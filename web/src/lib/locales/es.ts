@@ -1025,6 +1025,8 @@ export const es = {
 
   'dates.closesOn': 'cierra {date}',
 
+  'dates.opensOn': 'Abre el {date}',
+
   'salary.range': '{symbol} {min} a {max}',
 
   'dates.offers.one': '1 oferta',

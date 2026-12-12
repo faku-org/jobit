@@ -8,6 +8,7 @@ import {
   Wallet,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useLocale } from '../../hooks/useLocale.ts'
 import { useTheme } from '../../hooks/useTheme.ts'
 import { fetchJob, isAbortError } from '../../lib/api.ts'
 import {
@@ -15,6 +16,7 @@ import {
   WORK_MODE_LABEL,
   formatLocation,
   formatSalary,
+  opensOn,
   relativeDate,
 } from '../../lib/format.ts'
 import { jobLink } from '../../lib/share.ts'
@@ -35,21 +37,28 @@ function Frame({ children }: { children: React.ReactNode }) {
 }
 
 function Card({ job }: { job: Job }) {
+  const locale = useLocale()
   const mode = workMode(job)
   const salary = formatSalary(job.salary)
+  /* Todavía no abrió: el título no enlaza a postularse y el botón es aviso. */
+  const upcoming = opensOn(job.opens_at, locale)
 
   return (
     <Frame>
       <div className="flex items-start justify-between gap-3">
         <h1 className="text-[0.9375rem] leading-snug font-semibold tracking-tight">
-          <a
-            className="transition-colors hover:text-brand"
-            href={job.apply_url}
-            rel="noreferrer noopener"
-            target="_blank"
-          >
-            {job.title}
-          </a>
+          {upcoming ? (
+            job.title
+          ) : (
+            <a
+              className="transition-colors hover:text-brand"
+              href={job.apply_url}
+              rel="noreferrer noopener"
+              target="_blank"
+            >
+              {job.title}
+            </a>
+          )}
         </h1>
         <span className="shrink-0 text-xs text-muted">
           {relativeDate(job.date_posted)}
@@ -106,15 +115,25 @@ function Card({ job }: { job: Job }) {
           <Clock3 aria-hidden className="size-3.5" />
           Ver en JobIt
         </a>
-        <a
-          className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-panel px-3.5 py-2 text-sm font-medium text-onpanel transition-colors hover:bg-brand"
-          href={job.apply_url}
-          rel="noreferrer noopener"
-          target="_blank"
-        >
-          Postularme
-          <ArrowUpRight aria-hidden className="size-4" />
-        </a>
+        {upcoming ? (
+          <span
+            aria-disabled="true"
+            className="inline-flex shrink-0 cursor-not-allowed items-center gap-1 rounded-xl border border-sky/70 px-3.5 py-2 text-sm font-medium text-muted"
+          >
+            <Clock3 aria-hidden className="size-4" />
+            {upcoming}
+          </span>
+        ) : (
+          <a
+            className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-panel px-3.5 py-2 text-sm font-medium text-onpanel transition-colors hover:bg-brand"
+            href={job.apply_url}
+            rel="noreferrer noopener"
+            target="_blank"
+          >
+            Postularme
+            <ArrowUpRight aria-hidden className="size-4" />
+          </a>
+        )}
       </div>
     </Frame>
   )

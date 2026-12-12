@@ -85,6 +85,7 @@ export function toJob(stub: JobStub, detail: JobDetail | null): Job {
     schedule: detail?.schedule ?? null,
     vacancies: detail?.vacancies ?? null,
     closes_at: detail?.closes_at ?? null,
+    opens_at: detail?.opens_at ?? null,
     description,
     requirements: detail?.requirements ? plainText(detail.requirements) : null,
     apply_url: stub.apply_url,

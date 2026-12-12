@@ -202,6 +202,31 @@ function describeOtherOrganism(llamado: RawLlamado): string {
 const isoDay = (day: string | undefined, endOfDay = false): string | null =>
   day ? `${day}T${endOfDay ? '23:59:59' : '00:00:00'}.000Z` : null
 
+const pad2 = (value: string): string => value.padStart(2, '0')
+
+/**
+ * "26/01/2027 - 20/02/2027" (`PeriodoInscripciones`): the same window the
+ * structured `LlaFchApeIns`/`LlaFchCieIns` carry, as a fallback when those
+ * fields come empty. Returns `YYYY-MM-DD` days, or nulls.
+ */
+export function parsePeriodo(periodo: string | undefined): {
+  opens: string | null
+  closes: string | null
+} {
+  const match = periodo?.match(
+    /(\d{1,2})\/(\d{1,2})\/(\d{4})\s*-\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/,
+  )
+  const day = (d?: string, m?: string, y?: string): string | null => {
+    if (!d || !m || !y) return null
+    const iso = `${y}-${pad2(m)}-${pad2(d)}`
+    return Number.isNaN(Date.parse(iso)) ? null : iso
+  }
+  return {
+    opens: day(match?.[1], match?.[2], match?.[3]),
+    closes: day(match?.[4], match?.[5], match?.[6]),
+  }
+}
+
 function toStub(llamado: RawLlamado): JobStub {
   const title =
     llamado.LlaTit?.trim() || llamado.CarNom?.trim() || 'Llamado público'
@@ -288,6 +313,8 @@ export const uruguayconcursa: Source = {
       ? stripHtml(llamado.DatosOO?.LLaOOPerReqEsp ?? '')
       : (llamado.LlaReqExc?.trim() ?? '')
 
+    const periodo = parsePeriodo(llamado.PeriodoInscripciones)
+
     return {
       description: otherOrganism
         ? describeOtherOrganism(llamado)
@@ -299,7 +326,13 @@ export const uruguayconcursa: Source = {
       education_level: parseEducation(requirements || role),
       schedule: llamado.LlaCarHor?.trim() || null,
       vacancies: vacancies(llamado.listaOrganismoCantPuestos),
-      closes_at: isoDay(llamado.LlaFchCieIns, true),
+      closes_at:
+        isoDay(llamado.LlaFchCieIns, true) ??
+        isoDay(periodo.closes ?? undefined, true),
+      // Calls listed as "Próximo" carry a future opening here: applications
+      // are not open yet, and the UI must say so instead of offering to apply.
+      opens_at:
+        isoDay(llamado.LlaFchApeIns) ?? isoDay(periodo.opens ?? undefined),
       no_experience: false,
       job_type: parseJobType(llamado.LlaCarHor || role),
     } satisfies JobDetail

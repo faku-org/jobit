@@ -31,6 +31,8 @@ export interface Job {
   experience_years_min: number | null
   no_experience: boolean
   closes_at: string | null
+  /** When applications open, when the source publishes it; absent = open. */
+  opens_at?: string | null
   description: string
   requirements: string | null
   apply_url: string

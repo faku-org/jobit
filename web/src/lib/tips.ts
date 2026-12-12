@@ -1,4 +1,4 @@
-import { JOB_TYPE_KEY, relativeDate } from './format.ts'
+import { JOB_TYPE_KEY, isNotYetOpen, relativeDate } from './format.ts'
 import { type Locale, type MessageKey, translate } from './i18n.ts'
 import type { Job } from './types.ts'
 
@@ -39,7 +39,9 @@ export function applyTips(
 
   if (job.requirements) tips.push(translate(locale, 'tips.requirements'))
 
-  if (age !== null && age <= 2) {
+  /* Un llamado que todavía no abrió no es "recién publicado": su fecha es
+     la apertura futura, y decir que te postules hoy sería mentira. */
+  if (age !== null && age <= 2 && !isNotYetOpen(job.opens_at, now)) {
     tips.push(translate(locale, 'tips.fresh'))
   } else if (age !== null && age >= 21) {
     tips.push(
