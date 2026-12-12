@@ -215,8 +215,8 @@ Variables de entorno: `PORT` (3000), `HOST` (127.0.0.1), `JOBS_FILE` (ruta al
 JSON del worker), `CONTENT_FILE` (ruta al `content.json` del worker), `DB_FILE`
 (SQLite de empresas, ofertas propias y cuentas),
 `STATS_FILE` y `EVENTS_FILE` (rutas de los `.jsonl`), `CORS_ORIGIN` (origen del
-dev server de Vite), `ADMIN_PASSWORD_HASH_FILE` (archivo con el hash del panel;
-sin él `/api/admin` responde 404), `INGEST_TOKEN_FILE` (archivo con el token de
+dev server de Vite), `ADMIN_SETUP_TOKEN_FILE` (dónde deja la API el token de la
+primera configuración del panel), `INGEST_TOKEN_FILE` (archivo con el token de
 ingesta; sin él `/api/ingest` responde 404), `JOBIT_SECRET_KEY_FILE` (archivo
 con la clave de 32 bytes que cifra el email y el secreto TOTP de las cuentas;
 sin ella, el alta sin email sigue andando pero el email y el 2FA quedan
@@ -535,28 +535,32 @@ sin identificador y con el día y nunca la hora, así que sigue sin haber nada p
 persona. Las búsquedas sin resultados son el único corte que dice qué se busca y
 el tablero no tiene.
 
-La credencial es un hash argon2id. El panel no tiene tabla de usuarios propia ni
-clave en texto plano en ningún lado, y sin hash configurado el panel queda
-apagado entero: `/api/admin` contesta 404, así que un despliegue sin configurar
-se queda sin admin en vez de con un admin abierto.
+Las cuentas del panel son filas de la tabla `admins`: usuario, contraseña
+argon2id y un segundo paso TOTP obligatorio, con el secreto cifrado. La pestaña
+**Admins** lista las cuentas, crea invitaciones (un enlace de 48 horas y un solo
+uso) y revoca a otro admin, lo que le cierra las sesiones; nadie se revoca a sí
+mismo ni deja el panel sin un admin activo. Sin `JOBIT_SECRET_KEY_FILE` el panel
+falla cerrado (503). Con la base vacía, `/admin` muestra "Primera
+configuración", que se reclama con el token que la API deja en
+`admin-setup.token` junto a la base (o, en un despliegue que ya tenía panel, con
+la clave heredada de `ADMIN_PASSWORD_HASH_FILE`, que después ya no inicia
+sesión). Ver `deploy/README.md`.
 
 La configuración de la API va en **`api/.env`**, no en la raíz: la API arranca
 con `bun run --cwd api start`, así que Bun carga el `.env` de ese directorio y
 el de la raíz no lo ve. En `api/.env.example` están todas las variables.
 
 ```bash
-bun -e 'await Bun.write("data/admin.hash", await Bun.password.hash(prompt("clave: ")))'
-cp api/.env.example api/.env   # y descomentá ADMIN_PASSWORD_HASH_FILE
+bun -e 'await Bun.write("data/secret.key", Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64url"))'
+cp api/.env.example api/.env   # y descomentá JOBIT_SECRET_KEY_FILE y ADMIN_INSECURE_COOKIES
 bun run dev
 ```
 
-El hash va a un archivo (`ADMIN_PASSWORD_HASH_FILE`) y no a una variable por
-una razón concreta: empieza con `$argon2id$` y tiene varios `$` adentro, que
-casi todo lo que lo transporta interpola. El shell los expande, y el parser de
-`.env` de Bun también, con comillas simples, dobles o sin ninguna. El valor
-queda en `=19=65536,t=2,p=1...` y la clave deja de coincidir sin dar un solo
-error que lo explique. `ADMIN_PASSWORD_HASH` con el hash inline sigue andando
-si se escapa cada `$` como `\$`.
+Al arrancar con la base vacía la API deja `data/admin-setup.token` y el log dice
+la ruta (nunca el token). En `/admin`, "Primera configuración" pide ese token,
+un usuario, una contraseña y el código de tu app de autenticación; después los
+demás admins entran por invitación. Sin `JOBIT_SECRET_KEY_FILE` el panel
+contesta 503.
 
 `ADMIN_INSECURE_COOKIES=true` saca el flag `secure` de la cookie, que sobre
 `http://` la haría inservible. En producción no se pone.
@@ -660,8 +664,7 @@ agrega una fila por persona.
 
 ```bash
 bun install
-cp api/.env.example api/.env   # descomentá ADMIN_PASSWORD_HASH_FILE, ADMIN_INSECURE_COOKIES y JOBIT_SECRET_KEY_FILE
-bun -e 'await Bun.write("data/admin.hash", await Bun.password.hash(prompt("clave: ")))'
+cp api/.env.example api/.env   # descomentá ADMIN_INSECURE_COOKIES y JOBIT_SECRET_KEY_FILE
 bun -e 'await Bun.write("data/secret.key", Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64url"))'
 bun run dev
 ```

@@ -1,4 +1,4 @@
-import { Bell, HelpCircle, ListFilter } from 'lucide-react'
+import { Bell, Briefcase, HelpCircle, ListFilter } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { useState } from 'react'
 import { useDismissable } from '../../hooks/useDismissable.ts'
@@ -89,7 +89,7 @@ export function DynamicIsland({
             del contenedor, fuera de él, para que no quede cortado. */}
         <m.header
           layout
-          className="pointer-events-auto w-full overflow-hidden rounded-[26px] bg-panel text-onpanel shadow-[var(--shadow-panel)] ring-1 ring-onpanel/10 backdrop-blur-xl"
+          className="pointer-events-auto w-full overflow-hidden rounded-[26px] bg-panel text-onpanel shadow-[var(--shadow-panel)] ring-1 ring-onpanel/10"
           initial={{ opacity: 0, y: -16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={islandTransition}
@@ -100,11 +100,11 @@ export function DynamicIsland({
           >
             <m.span
               layout
-              className="grid size-8 shrink-0 place-items-center rounded-full bg-brand text-white"
+              className="brand-mark grid size-8 shrink-0 place-items-center rounded-full bg-brand text-white"
             >
               <img
                 alt="JobIt"
-                className="size-full rounded-full"
+                className="brand-mark size-full rounded-full"
                 height={32}
                 src="/icon-64.png"
                 width={32}
@@ -135,6 +135,20 @@ export function DynamicIsland({
                 )}
               </AnimatePresence>
             </m.div>
+
+            {compact ? null : (
+              <m.a
+                layout
+                className="hidden shrink-0 items-center gap-1.5 rounded-full bg-onpanel-wash px-3 py-1.5 text-xs font-medium text-onpanel transition-colors hover:bg-onpanel/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:inline-flex"
+                href="/publicar"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+              >
+                <Briefcase aria-hidden className="size-3.5 shrink-0" />
+                {t('island.publish')}
+              </m.a>
+            )}
 
             {filters ? (
               <m.button

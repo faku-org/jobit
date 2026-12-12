@@ -28,22 +28,16 @@ export function MobileTabBar({
   const t = useT()
   const still = useMotionReduced()
   const bar = useRef<HTMLElement>(null)
-  const scrim = useRef<HTMLDivElement>(null)
-  useScrollFollow(bar, { reduced: still, paused: false, fadeRef: scrim })
+  useScrollFollow(bar, { reduced: still, paused: false })
 
   return (
     <>
-      {/* Velo de desenfoque bajo la barra: el contenido que pasa por abajo se
-          difumina en vez de cortarse en seco. Se desvanece junto con la barra. */}
-      <div
-        ref={scrim}
-        aria-hidden
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(5.75rem+env(safe-area-inset-bottom))] bg-[linear-gradient(to_top,color-mix(in_oklab,var(--color-canvas)_85%,transparent),transparent)] backdrop-blur-md [-webkit-mask-image:linear-gradient(to_top,black_45%,transparent)] [mask-image:linear-gradient(to_top,black_45%,transparent)] md:hidden"
-      />
+      {/* Fondo sólido, sin vidrio: el contenido no se difumina detrás de la
+          barra, queda tapado por la pastilla opaca. */}
       <nav
         ref={bar}
         aria-label={t('tabs.label')}
-        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-[26px] bg-surface/80 shadow-[var(--shadow-panel)] ring-1 ring-ink/10 backdrop-blur-xl md:hidden"
+        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-[26px] bg-surface shadow-[var(--shadow-panel)] ring-1 ring-ink/10 md:hidden"
       >
         <div className={`grid ${TAB_GRID_COLS} gap-1 p-1`}>
           {TABS.map((tab) => {

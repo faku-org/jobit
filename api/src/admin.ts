@@ -1,11 +1,13 @@
 import { Elysia, t } from 'elysia'
+import * as admins from './admins.ts'
 import {
   SESSION_COOKIE,
-  adminEnabled,
   createSession,
   destroySession,
+  destroySessionsOf,
+  sessionAdminId,
   sessionValid,
-  verifyPassword,
+  sha256,
 } from './auth.ts'
 import {
   API_KEY_PLANS,
@@ -16,6 +18,7 @@ import {
 import * as boosts from './boosts.ts'
 import * as companies from './companies.ts'
 import { COMPANY_STATUSES } from './companies.ts'
+import { keyConfigured, sign, verifySignature } from './crypto.ts'
 import { type Limit, clientKey, take } from './limit.ts'
 import * as offers from './offers.ts'
 import { OFFER_STATUSES } from './offers.ts'
@@ -24,15 +27,74 @@ import { DECISIONS } from './queue.ts'
 import { REVIEW_STATUSES, byId as reviewsById } from './reviews.ts'
 import { searchReport } from './searchconsole.ts'
 import { byId as servicesById, list as servicesList } from './services.ts'
+import { generateSecret, otpauthUrl, verifyTotp } from './totp.ts'
 import { loadAnalyticsExport, loadUsage } from './usage.ts'
 
 /**
  * Probar claves es lo único que se puede atacar sin estar adentro, así que
- * tiene su propio presupuesto y es mucho más chico que el del resto.
+ * tiene su propio presupuesto y es mucho más chico que el del resto. El código
+ * del segundo paso y el alta (primera configuración e invitaciones) tienen el
+ * suyo: son lo otro que se puede probar desde afuera.
  */
 const LOGIN_LIMIT: Limit = { windowMs: 15 * 60_000, max: 10 }
+const CODE_LIMIT: Limit = { windowMs: 15 * 60_000, max: 10 }
+const ENROL_LIMIT: Limit = { windowMs: 15 * 60_000, max: 20 }
+/** Crear enlaces es de quien ya está adentro, pero igual no se hace a ráfagas. */
+const INVITE_LIMIT: Limit = { windowMs: 60 * 60_000, max: 20 }
 
 const SECURE_COOKIES = process.env.ADMIN_INSECURE_COOKIES !== 'true'
+const CHALLENGE_COOKIE = 'jobit_admin_2fa'
+const ENROL_COOKIE = 'jobit_admin_enrol'
+const CHALLENGE_MS = 10 * 60_000
+const ISSUER = 'JobIt'
+const COOKIE_PATH = '/api/admin'
+
+const NOT_READY =
+  'el panel necesita JOBIT_SECRET_KEY_FILE: sin la clave de cifrado no se puede entrar ni configurar'
+
+interface CookieJar {
+  [key: string]:
+    | { set: (options: Record<string, unknown>) => void; remove: () => void }
+    | undefined
+}
+
+/** Las tres cookies viajan solo a /api/admin, httpOnly y strict: ningún sitio
+ * ajeno puede disparar una acción del panel con la cookie puesta. */
+const cookieOptions = (value: string, extra: Record<string, unknown>) => ({
+  value,
+  httpOnly: true,
+  secure: SECURE_COOKIES,
+  sameSite: 'strict' as const,
+  path: COOKIE_PATH,
+  ...extra,
+})
+
+/** El segundo paso del ingreso no crea sesión: el desafío viaja firmado y vence. */
+async function signChallenge(adminId: string): Promise<string | null> {
+  const payload = `${adminId}.${Date.now() + CHALLENGE_MS}`
+  const signature = await sign(payload)
+  return signature.ok ? `${payload}.${signature.value}` : null
+}
+
+async function readChallenge(token: string): Promise<string | null> {
+  const parts = token.split('.')
+  if (parts.length !== 3) return null
+  const [adminId, expiresAt, signature] = parts
+  if (!adminId || !expiresAt || !signature) return null
+
+  const expires = Number(expiresAt)
+  if (!Number.isFinite(expires) || expires < Date.now()) return null
+  return (await verifySignature(`${adminId}.${expiresAt}`, signature))
+    ? adminId
+    : null
+}
+
+const keyOf = (
+  request: Request,
+  server: {
+    requestIP: (request: Request) => { address: string } | null
+  } | null,
+): string => clientKey(request, server?.requestIP(request)?.address ?? null)
 
 const statusSchema = t.Union(COMPANY_STATUSES.map((value) => t.Literal(value)))
 
@@ -76,55 +138,287 @@ const companyBody = t.Object({
   notes: t.Optional(t.String({ maxLength: 4000 })),
 })
 
+/** Abre la sesión y deja la cookie. strict: ningún sitio ajeno puede disparar
+ * una acción del panel llevando la cookie puesta, que es el vector de CSRF acá. */
+function openSession(cookie: CookieJar, adminId: string): void {
+  const session = createSession(adminId)
+  cookie[SESSION_COOKIE]?.set(
+    cookieOptions(session.token, { expires: new Date(session.expiresAt) }),
+  )
+}
+
+type Status = (code: number, body: unknown) => unknown
+
 /**
- * Todo cuelga de /api/admin y nada de acá se sirve si falta la credencial en
- * el entorno: sin ADMIN_PASSWORD_HASH las rutas contestan 404, de modo que un
- * despliegue sin configurar no expone ni siquiera que el panel existe.
+ * Comparte la primera configuración y las invitaciones: valida usuario y
+ * contraseña, genera el secreto del segundo paso y deja todo en una cookie
+ * cifrada que vence a los diez minutos. La cuenta todavía no existe.
+ */
+async function startEnrolment(
+  cookie: unknown,
+  status: Status,
+  input: {
+    kind: 'setup' | 'invite'
+    ref: string
+    username: string
+    password: string
+  },
+) {
+  const username = admins.cleanUsername(input.username)
+  if (!username.ok) return status(422, { error: username.error })
+  const password = admins.cleanPassword(input.password)
+  if (!password.ok) return status(422, { error: password.error })
+  if (!admins.usernameFree(username.value)) {
+    return status(409, { error: admins.ERR.usernameTaken })
+  }
+
+  const secret = generateSecret()
+  const sealed = await admins.seal({
+    kind: input.kind,
+    ref: input.ref,
+    username: username.value,
+    passwordHash: await admins.hashPassword(password.value),
+    secret,
+    exp: admins.pendingExpiry(),
+  })
+  if (!sealed) return status(503, { error: NOT_READY })
+
+  const jar = cookie as CookieJar
+  jar[ENROL_COOKIE]?.set(
+    cookieOptions(sealed, { maxAge: admins.ENROL_MINUTES * 60 }),
+  )
+  return {
+    status: 'setup',
+    username: username.value,
+    secret,
+    otpauth: otpauthUrl({ secret, account: username.value, issuer: ISSUER }),
+  }
+}
+
+/** Confirma el código, crea la cuenta y abre la sesión. */
+async function confirmEnrolment(
+  cookie: unknown,
+  status: Status,
+  kind: 'setup' | 'invite',
+  code: string,
+) {
+  const jar = cookie as CookieJar & Record<string, { value?: unknown }>
+  const pending = await admins.unseal(tokenOf(jar[ENROL_COOKIE]?.value) ?? '')
+  if (!pending || pending.kind !== kind) {
+    return status(401, { error: 'el paso venció, volvé a empezar' })
+  }
+
+  if (!(await verifyTotp(pending.secret, code)).ok) {
+    return status(401, { error: 'código incorrecto' })
+  }
+
+  const created = await admins.finishEnrolment(pending)
+  if (!created.ok) {
+    if (created.error === admins.ERR.setupClosed) {
+      return status(404, { error: 'no encontrado' })
+    }
+    if (created.error === admins.ERR.inviteInvalid) {
+      return status(404, { error: created.error })
+    }
+    if (created.error === admins.ERR.usernameTaken) {
+      return status(409, { error: created.error })
+    }
+    return status(503, { error: created.error })
+  }
+
+  openSession(jar, created.value.id)
+  jar[ENROL_COOKIE]?.remove()
+  return status(201, { status: 'ok', username: created.value.username })
+}
+
+const loginBody = t.Object({
+  username: t.String({ maxLength: 64 }),
+  password: t.String({ maxLength: 200 }),
+})
+const codeBody = t.Object({ code: t.String({ maxLength: 16 }) })
+const enrolBody = t.Object({
+  username: t.String({ maxLength: 64 }),
+  password: t.String({ maxLength: 200 }),
+})
+const setupStartBody = t.Composite([
+  enrolBody,
+  t.Object({ proof: t.String({ maxLength: 400 }) }),
+])
+const inviteTokenBody = t.Object({ token: t.String({ maxLength: 200 }) })
+const inviteStartBody = t.Composite([enrolBody, inviteTokenBody])
+
+/**
+ * Todo cuelga de /api/admin. Lo que no necesita sesión (estado, primera
+ * configuración, invitaciones, ingreso) falla cerrado si falta la clave de
+ * cifrado: contesta 503 y dice por qué, porque sin ella no hay cómo guardar ni
+ * comprobar el segundo paso. Lo demás pide una sesión de una cuenta activa.
  */
 export const admin = new Elysia({ prefix: '/api/admin' })
-  .guard({
-    beforeHandle({ status }) {
-      if (!adminEnabled()) return status(404, { error: 'no encontrado' })
-    },
-  })
+  /** Lo único que la pantalla necesita saber antes de pintar nada. */
+  .get('/state', () => ({
+    ready: keyConfigured(),
+    setup_required: admins.setupOpen(),
+  }))
+  /* --- Primera configuración -------------------------------------------- */
+  /**
+   * Paso 1: prueba de acceso al servidor + usuario y contraseña. No crea nada:
+   * devuelve el secreto del segundo paso y deja lo elegido en una cookie
+   * cifrada. Con un admin ya creado deja de existir (404).
+   */
   .post(
-    '/login',
+    '/setup/start',
     async ({ body, cookie, request, server, status }) => {
-      const key = clientKey(
-        request,
-        server?.requestIP(request)?.address ?? null,
-      )
-      const allowance = take(`login:${key}`, LOGIN_LIMIT)
-      if (!allowance.ok) {
+      if (!admins.setupOpen()) return status(404, { error: 'no encontrado' })
+      if (!keyConfigured()) return status(503, { error: NOT_READY })
+      if (!take(`enrol:${keyOf(request, server)}`, ENROL_LIMIT).ok) {
         return status(429, { error: 'demasiados intentos, probá más tarde' })
       }
 
-      if (!(await verifyPassword(body.password))) {
-        return status(401, { error: 'clave incorrecta' })
+      if (!(await admins.setupProofValid(body.proof))) {
+        return status(401, {
+          error: 'esa prueba de acceso al servidor no es válida',
+        })
+      }
+      return startEnrolment(cookie, status, {
+        kind: 'setup',
+        ref: '',
+        username: body.username,
+        password: body.password,
+      })
+    },
+    { body: setupStartBody },
+  )
+  /** Paso 2: el código confirma el secreto y recién ahí existe la cuenta. */
+  .post(
+    '/setup/confirm',
+    async ({ body, cookie, request, server, status }) => {
+      if (!admins.setupOpen()) return status(404, { error: 'no encontrado' })
+      if (!keyConfigured()) return status(503, { error: NOT_READY })
+      if (!take(`enrol-code:${keyOf(request, server)}`, CODE_LIMIT).ok) {
+        return status(429, { error: 'demasiados intentos, probá más tarde' })
+      }
+      return confirmEnrolment(cookie, status, 'setup', body.code)
+    },
+    { body: codeBody },
+  )
+  /* --- Invitaciones: el lado de quien recibe el enlace ------------------- */
+  .post(
+    '/invite/check',
+    ({ body, request, server, status }) => {
+      if (!keyConfigured()) return status(503, { error: NOT_READY })
+      if (!take(`enrol:${keyOf(request, server)}`, ENROL_LIMIT).ok) {
+        return status(429, { error: 'demasiados intentos, probá más tarde' })
+      }
+      return admins.inviteValid(body.token)
+        ? { status: 'ok' }
+        : status(404, { error: admins.ERR.inviteInvalid })
+    },
+    { body: inviteTokenBody },
+  )
+  .post(
+    '/invite/start',
+    async ({ body, cookie, request, server, status }) => {
+      if (!keyConfigured()) return status(503, { error: NOT_READY })
+      if (!take(`enrol:${keyOf(request, server)}`, ENROL_LIMIT).ok) {
+        return status(429, { error: 'demasiados intentos, probá más tarde' })
+      }
+      if (!admins.inviteValid(body.token)) {
+        return status(404, { error: admins.ERR.inviteInvalid })
+      }
+      return startEnrolment(cookie, status, {
+        kind: 'invite',
+        ref: sha256(body.token),
+        username: body.username,
+        password: body.password,
+      })
+    },
+    { body: inviteStartBody },
+  )
+  .post(
+    '/invite/confirm',
+    async ({ body, cookie, request, server, status }) => {
+      if (!keyConfigured()) return status(503, { error: NOT_READY })
+      if (!take(`enrol-code:${keyOf(request, server)}`, CODE_LIMIT).ok) {
+        return status(429, { error: 'demasiados intentos, probá más tarde' })
+      }
+      return confirmEnrolment(cookie, status, 'invite', body.code)
+    },
+    { body: codeBody },
+  )
+  /* --- Ingreso: usuario y contraseña, después el código ------------------ */
+  .post(
+    '/login',
+    async ({ body, cookie, request, server, status }) => {
+      if (!keyConfigured()) return status(503, { error: NOT_READY })
+      if (!take(`login:${keyOf(request, server)}`, LOGIN_LIMIT).ok) {
+        return status(429, { error: 'demasiados intentos, probá más tarde' })
+      }
+      if (admins.setupOpen()) {
+        return status(409, {
+          error:
+            'todavía no hay administradores: falta la primera configuración',
+        })
       }
 
-      const session = createSession()
-      cookie[SESSION_COOKIE]?.set({
-        value: session.token,
-        httpOnly: true,
-        secure: SECURE_COOKIES,
-        /** strict: ningún sitio ajeno puede disparar una acción del panel
-         * llevando la cookie puesta, que es el vector de CSRF acá. */
-        sameSite: 'strict',
-        path: '/api/admin',
-        expires: new Date(session.expiresAt),
-      })
+      const checked = await admins.checkCredentials(
+        body.username,
+        body.password,
+      )
+      if (!checked.ok) {
+        return checked.reason === 'revoked'
+          ? status(403, { error: 'esa cuenta fue revocada' })
+          : status(401, { error: 'usuario o contraseña incorrectos' })
+      }
 
-      return { status: 'ok' }
+      const challenge = await signChallenge(checked.admin.id)
+      if (!challenge) return status(503, { error: NOT_READY })
+      const jar = cookie as CookieJar
+      jar[CHALLENGE_COOKIE]?.set(
+        cookieOptions(challenge, { maxAge: CHALLENGE_MS / 1000 }),
+      )
+      return { status: 'totp_required' }
     },
-    { body: t.Object({ password: t.String({ maxLength: 200 }) }) },
+    { body: loginBody },
+  )
+  .post(
+    '/login/totp',
+    async ({ body, cookie, request, server, status }) => {
+      if (!keyConfigured()) return status(503, { error: NOT_READY })
+      if (!take(`login-code:${keyOf(request, server)}`, CODE_LIMIT).ok) {
+        return status(429, { error: 'demasiados intentos, probá más tarde' })
+      }
+
+      const expired = () =>
+        status(401, { error: 'el segundo paso venció, volvé a entrar' })
+
+      const adminId = await readChallenge(
+        tokenOf(cookie[CHALLENGE_COOKIE]?.value) ?? '',
+      )
+      if (!adminId) return expired()
+
+      const account = admins.byId(adminId)
+      if (!account || account.revoked_at) return expired()
+
+      const secret = await admins.totpSecret(adminId)
+      if (!secret) return status(503, { error: NOT_READY })
+
+      if (!(await verifyTotp(secret, body.code)).ok) {
+        return status(401, { error: 'código incorrecto' })
+      }
+
+      const jar = cookie as CookieJar
+      openSession(jar, account.id)
+      jar[CHALLENGE_COOKIE]?.remove()
+      return { status: 'ok', username: account.username }
+    },
+    { body: codeBody },
   )
   .post('/logout', ({ cookie }) => {
     destroySession(tokenOf(cookie[SESSION_COOKIE]?.value))
     cookie[SESSION_COOKIE]?.remove()
     return { status: 'ok' }
   })
-  /** De acá para abajo hay que estar adentro. */
+  /** De acá para abajo hay que estar adentro, con una cuenta que no esté revocada. */
   .guard({
     beforeHandle({ cookie, status }) {
       if (!sessionValid(tokenOf(cookie[SESSION_COOKIE]?.value))) {
@@ -132,7 +426,44 @@ export const admin = new Elysia({ prefix: '/api/admin' })
       }
     },
   })
-  .get('/session', () => ({ status: 'ok' }))
+  /** Quién es, para lo que depende de la cuenta (la lista, invitar, revocar). */
+  .derive(({ cookie }) => ({
+    adminId: sessionAdminId(tokenOf(cookie[SESSION_COOKIE]?.value)),
+  }))
+  .get('/session', ({ adminId }) => {
+    const account = adminId ? admins.byId(adminId) : null
+    return { status: 'ok', username: account?.username ?? '' }
+  })
+  /* --- Admins: la lista, las invitaciones y la revocación ---------------- */
+  .get('/admins', ({ adminId }) => ({
+    admins: admins.list().map((entry) => ({
+      ...entry,
+      self: entry.id === adminId,
+    })),
+  }))
+  /** El enlace se muestra una sola vez: en la base queda el sha256. */
+  .post('/admins/invites', ({ adminId, status }) => {
+    if (!adminId) return status(401, { error: 'sesión vencida' })
+    if (!take(`invite-new:${adminId}`, INVITE_LIMIT).ok) {
+      return status(429, { error: 'demasiadas invitaciones, probá más tarde' })
+    }
+    return status(201, admins.createInvite(adminId))
+  })
+  .delete(
+    '/admins/:id',
+    ({ adminId, params, status }) => {
+      if (!adminId) return status(401, { error: 'sesión vencida' })
+      const revoked = admins.revoke(params.id, adminId)
+      if (revoked.ok) {
+        destroySessionsOf(params.id)
+        return { status: 'ok' }
+      }
+      return revoked.error === admins.ERR.notFound
+        ? status(404, { error: revoked.error })
+        : status(422, { error: revoked.error })
+    },
+    { params: t.Object({ id: t.String({ maxLength: 64 }) }) },
+  )
   /** Lo que ya llegó a stats.jsonl y events.jsonl, sumado. Vive acá y no en
    * /api porque es lo único del sistema que mira el uso de todos juntos. */
   .get('/usage', ({ query }) => loadUsage(query.days ?? 30), {

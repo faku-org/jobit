@@ -10,7 +10,7 @@ una sección y arranca con los pasos para ejecutarla.
 | [`perfil.md`](perfil.md)                                          | El perfil completo: campos, dónde se guarda, import de CV y export JSON.                                                                                       |
 | [`recomendador.md`](recomendador.md)                              | Cómo puntúa el recomendador: pesos, razones, habilidades y qué nunca sale del navegador.                                                                       |
 | [`perfil-desde-sitios.md`](perfil-desde-sitios.md)                | Completar el perfil desde GitHub o una web enlazada: opt-in por link, proxy con defensa SSRF, propuestas una por una y nada guardado.                          |
-| [`privacidad.md`](privacidad.md)                                  | Qué sale del navegador y cómo se apaga: un interruptor por categoría, el modo ZDR y el módulo que decide.                                                      |
+| [`privacidad.md`](privacidad.md)                                  | Qué sale del navegador y cómo se apaga: un interruptor por categoría, el modo privado total y el módulo que decide.                                            |
 | [`analytics.md`](analytics.md)                                    | La analítica propia: qué se guarda (día, sin hora ni identidad), el recorte contra vocabularios, la retención de 395 días y el export del panel.               |
 | [`sync-dispositivos.md`](sync-dispositivos.md)                    | Sincronizar dispositivos sin cuenta con un QR o un código: el protocolo, la clave derivada en el navegador, qué ve el servidor y cómo vence.                   |
 | [`postulacion.md`](postulacion.md)                                | El mensaje de postulación (plantillas, `mailto`) y las postulaciones con preguntas a ofertas de JobIt: cifrado, retención, conversación, export y copia local. |
@@ -45,6 +45,7 @@ una sección y arranca con los pasos para ejecutarla.
 | [`fixes-2026-12-04-v0.23.0/`](fixes-2026-12-04-v0.23.0/README.md) | Lugar de trabajo con mapa, duración del cargo en el modal y leyes enlazadas a IMPO.                                                                            |
 | [`fixes-2026-12-04-v0.22.0/`](fixes-2026-12-04-v0.22.0/README.md) | Ficha `/empleo/<id>` rediseñada, contraste AA de los tokens y ajustes de build de la portada.                                                                  |
 | [`fixes-2026-12-05-v0.49.0/`](fixes-2026-12-05-v0.49.0/README.md) | Lote del 5/12: esquinas de escritorio, pruebas locales de Maps y Exa, páginas de marca y pricing.                                                              |
+| [`fixes-2026-12-12-v0.65.0/`](fixes-2026-12-12-v0.65.0/README.md) | Lote del 12/12: sin blur, enlaces a empresas, filtros, llamados sin abrir, Configuración en 4 grupos, Mercado, login de empresa, `bun dev`.                    |
 
 Para el panorama general ver [`../Architecture.md`](../Architecture.md) y para
 las convenciones de interfaz [`../DESIGN.md`](../DESIGN.md).
@@ -59,12 +60,11 @@ bun install
 # Configuración de la API (opcional para lo básico)
 cp api/.env.example api/.env
 
-# Panel de admin (si lo vas a usar)
-bun -e 'await Bun.write("data/admin.hash", await Bun.password.hash(prompt("clave: ")))'
-# y en api/.env descomentá ADMIN_PASSWORD_HASH_FILE=../data/admin.hash y
-# ADMIN_INSECURE_COOKIES=true para desarrollo sobre http://
+# Panel de admin: en api/.env descomentá ADMIN_INSECURE_COOKIES=true para
+# desarrollo sobre http://; la primera cuenta se reclama en /admin con el token
+# que la API deja en data/admin-setup.token
 
-# Clave de cifrado (obligatoria para cuentas de empresa)
+# Clave de cifrado (obligatoria para cuentas de empresa y para el panel de admin)
 bun -e 'await Bun.write("data/secret.key", Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64url"))'
 # y en api/.env descomentá JOBIT_SECRET_KEY_FILE=../data/secret.key
 
@@ -75,6 +75,12 @@ bun run dev           # API en :3000 y web en :5173
 ```
 
 Abrí `http://localhost:5173`. La web proxea `/api` hacia la API.
+
+`bun run dev` lo levanta todo con el runner `scripts/dev.ts` (la API y la
+web): un solo Ctrl+C detiene ambos procesos, sin huérfanos con el puerto
+tomado. Arranca en modo callado —solo las URLs y los errores—; con
+`LOG_LEVEL=info bun run dev` vuelve el detalle de siempre (en PowerShell:
+`$env:LOG_LEVEL="info"`). Otros puertos: `DEV_API_PORT` / `DEV_WEB_PORT`.
 
 | URL                              | Qué es                      |
 | -------------------------------- | --------------------------- |
