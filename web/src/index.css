@@ -58,6 +58,13 @@
     [class*='rounded-full']::after {
       corner-shape: round;
     }
+
+    /* El logo es un ícono de app, no un círculo: en teléfono toma la misma
+       superelipse que el resto aunque en escritorio sea redondo. Va después de
+       la excepción de arriba para ganarle con la misma especificidad. */
+    .brand-mark {
+      corner-shape: squircle;
+    }
   }
 }
 
