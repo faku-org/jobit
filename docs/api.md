@@ -19,30 +19,31 @@ La configuración va en **`api/.env`** (no en la raíz): la API arranca con
 
 ## Variables de entorno
 
-| Variable                   | Por defecto                | Qué hace                                                    |
-| -------------------------- | -------------------------- | ----------------------------------------------------------- |
-| `PORT`                     | `3000`                     | Puerto. En el VPS es `3200`.                                |
-| `HOST`                     | `127.0.0.1`                | Interfaz. No lo abras salvo que sepas por qué.              |
-| `CORS_ORIGIN`              | `http://localhost:5173`    | Orígenes permitidos, separados por coma.                    |
-| `JOBS_FILE`                | `worker/output/jobs.json`  | El JSON del scraper.                                        |
-| `DB_FILE`                  | `data/jobit.db`            | SQLite de empresas, ofertas y cuentas.                      |
-| `STATS_FILE`               | `data/stats.jsonl`         | Resúmenes anónimos de uso.                                  |
-| `EVENTS_FILE`              | `data/events.jsonl`        | Eventos anónimos de uso.                                    |
-| `UPLOADS_DIR`              | `data/uploads`             | Logo y banner de empresas.                                  |
-| `ADMIN_PASSWORD_HASH_FILE` | —                          | Archivo con el hash del panel. Sin él, `/api/admin` da 404. |
-| `ADMIN_PASSWORD_HASH`      | —                          | El hash inline (hay que escapar cada `$` como `\$`).        |
-| `ADMIN_INSECURE_COOKIES`   | —                          | `true` saca `Secure` de las cookies. Solo desarrollo.       |
-| `INGEST_TOKEN_FILE`        | —                          | Token de ingesta. Sin él, `/api/ingest` da 404.             |
-| `INGEST_TOKEN`             | —                          | El token inline.                                            |
-| `JOBIT_SECRET_KEY_FILE`    | —                          | Clave de 32 bytes que cifra email, TOTP y sync.             |
-| `JOBIT_SECRET_KEY`         | —                          | La clave inline (base64, base64url o hex).                  |
-| `RESEND_API_KEY`           | —                          | Clave de Resend. Sin ella, los correos van al log.          |
-| `MAIL_FROM`                | —                          | Remitente de los correos, con dominio verificado en Resend. |
-| `PUBLIC_ORIGIN`            | `https://jobs.wefaber.net` | Origen de los enlaces en correos y del canonical.           |
-| `ADMIN_NOTIFY_EMAIL`       | —                          | Correo que avisa de empresas nuevas y ofertas publicadas.   |
-| `REDIS_URL`                | —                          | Redis para la caché de consultas. Sin él, memoria.          |
-| `GSC_SITE_URL`             | —                          | Propiedad de Search Console (ver `search-console.md`).      |
-| `GSC_SERVICE_ACCOUNT_FILE` | —                          | JSON de la cuenta de servicio de solo lectura.              |
+| Variable                   | Por defecto                              | Qué hace                                                                                                        |
+| -------------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `PORT`                     | `3000`                                   | Puerto. En el VPS es `3200`.                                                                                    |
+| `HOST`                     | `127.0.0.1`                              | Interfaz. No lo abras salvo que sepas por qué.                                                                  |
+| `CORS_ORIGIN`              | `http://localhost:5173`                  | Orígenes permitidos, separados por coma.                                                                        |
+| `JOBS_FILE`                | `worker/output/jobs.json`                | El JSON del scraper.                                                                                            |
+| `DB_FILE`                  | `data/jobit.db`                          | SQLite de empresas, ofertas y cuentas.                                                                          |
+| `STATS_FILE`               | `data/stats.jsonl`                       | Resúmenes anónimos de uso.                                                                                      |
+| `EVENTS_FILE`              | `data/events.jsonl`                      | Eventos anónimos de uso.                                                                                        |
+| `UPLOADS_DIR`              | `data/uploads`                           | Logo y banner de empresas.                                                                                      |
+| `ADMIN_SETUP_TOKEN_FILE`   | `<carpeta de DB_FILE>/admin-setup.token` | Dónde deja la API el token de la primera configuración del panel.                                               |
+| `ADMIN_PASSWORD_HASH_FILE` | —                                        | **Heredada.** Hash de la clave de antes: ya no inicia sesión, solo vale para reclamar la primera configuración. |
+| `ADMIN_PASSWORD_HASH`      | —                                        | Lo mismo, inline (hay que escapar cada `$` como `\$`).                                                          |
+| `ADMIN_INSECURE_COOKIES`   | —                                        | `true` saca `Secure` de las cookies. Solo desarrollo.                                                           |
+| `INGEST_TOKEN_FILE`        | —                                        | Token de ingesta. Sin él, `/api/ingest` da 404.                                                                 |
+| `INGEST_TOKEN`             | —                                        | El token inline.                                                                                                |
+| `JOBIT_SECRET_KEY_FILE`    | —                                        | Clave de 32 bytes que cifra email, TOTP y sync.                                                                 |
+| `JOBIT_SECRET_KEY`         | —                                        | La clave inline (base64, base64url o hex).                                                                      |
+| `RESEND_API_KEY`           | —                                        | Clave de Resend. Sin ella, los correos van al log.                                                              |
+| `MAIL_FROM`                | —                                        | Remitente de los correos, con dominio verificado en Resend.                                                     |
+| `PUBLIC_ORIGIN`            | `https://jobs.wefaber.net`               | Origen de los enlaces en correos y del canonical.                                                               |
+| `ADMIN_NOTIFY_EMAIL`       | —                                        | Correo que avisa de empresas nuevas y ofertas publicadas.                                                       |
+| `REDIS_URL`                | —                                        | Redis para la caché de consultas. Sin él, memoria.                                                              |
+| `GSC_SITE_URL`             | —                                        | Propiedad de Search Console (ver `search-console.md`).                                                          |
+| `GSC_SERVICE_ACCOUNT_FILE` | —                                        | JSON de la cuenta de servicio de solo lectura.                                                                  |
 
 ## Endpoints
 
@@ -104,11 +105,42 @@ completo y el [`README.md`](../README.md) para la tabla de rutas.
 
 ### Panel de administración
 
-Todo bajo `/api/admin` y apagado entero si falta el hash. Incluye login, listado
-y edición de empresas y ofertas, `/api/admin/usage` con el uso agregado,
+Todo bajo `/api/admin`. El panel tiene **cuentas** (`admins`): usuario,
+contraseña argon2id y un segundo paso TOTP obligatorio. Sin
+`JOBIT_SECRET_KEY(_FILE)` falla cerrado: la primera configuración, las
+invitaciones y el ingreso contestan `503` con el motivo. Detrás de la sesión
+está el listado y edición de empresas y ofertas, `/api/admin/usage` con el uso agregado,
 `/api/admin/search-console` con las consultas de Google (opcional, ver
 [`search-console.md`](search-console.md)) y las claves de API pública
 (`/api/admin/api-keys`, ver la sección siguiente).
+
+Lo que no pide sesión (todo con límite de intentos por dirección y respuesta
+`429` al pasarse):
+
+| Ruta                                               | Descripción                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /api/admin/state`                             | `{ ready, setup_required }`: si el servidor tiene la clave de cifrado y si falta la primera configuración. La pantalla decide con esto qué pintar.                                                                                                                                                                                                                                                                                               |
+| `POST /api/admin/setup/start`                      | Primera configuración, paso 1. Body `{ proof, username, password }`. `proof` es el token de `admin-setup.token` o la clave heredada de `ADMIN_PASSWORD_HASH`. Valida usuario y contraseña (misma política que las empresas), devuelve `{ secret, otpauth }` y deja lo elegido en una cookie cifrada de 10 minutos; **no crea la cuenta**. `401` si la prueba no vale, `422` por usuario o contraseña, `404` si ya hay un admin, `503` sin clave. |
+| `POST /api/admin/setup/confirm`                    | Paso 2. Body `{ code }`. Con el código correcto crea la cuenta, borra el token, abre sesión y responde `201`. `401` si el código es incorrecto o el paso venció.                                                                                                                                                                                                                                                                                 |
+| `POST /api/admin/invite/check`                     | Body `{ token }`. `200` si la invitación vale, `404` si venció, se usó o no existe.                                                                                                                                                                                                                                                                                                                                                              |
+| `POST /api/admin/invite/start` y `/invite/confirm` | Lo mismo que `setup/start` y `setup/confirm` pero con `{ token, username, password }` y sin prueba de servidor. La invitación se gasta al confirmar, de forma atómica. `409` si el usuario ya existe.                                                                                                                                                                                                                                            |
+| `POST /api/admin/login`                            | Paso 1. Body `{ username, password }`. `401` `usuario o contraseña incorrectos` (la misma respuesta para el usuario que no existe), `403` si la cuenta está revocada (solo tras acertar la contraseña), `409` si todavía no hay admins. Responde `{ status: "totp_required" }` y una cookie de desafío firmada de 10 minutos; **no abre sesión**.                                                                                                |
+| `POST /api/admin/login/totp`                       | Paso 2. Body `{ code }`. `401` `código incorrecto`, o `el segundo paso venció` si falta el desafío o venció. Con el código correcto abre la sesión (`jobit_admin`, 12 horas).                                                                                                                                                                                                                                                                    |
+| `POST /api/admin/logout`                           | Cierra la sesión.                                                                                                                                                                                                                                                                                                                                                                                                                                |
+
+Con sesión (una cuenta revocada pierde las suyas al instante):
+
+| Ruta                             | Descripción                                                                                                                                                          |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/admin/session`         | `{ status, username }`.                                                                                                                                              |
+| `GET /api/admin/admins`          | Las cuentas: `username`, `created_at`, `invited_by` (el nombre de quien invitó), `revoked_at` y `self`.                                                              |
+| `POST /api/admin/admins/invites` | Crea una invitación. `201` con `{ token, expires_at }`: **el token sale solo en esta respuesta**; en la base queda el sha256. Vence a las 48 horas y se usa una vez. |
+| `DELETE /api/admin/admins/:id`   | Revoca la cuenta y le cierra todas las sesiones. `422` si es la propia, si ya estaba revocada o si es el último admin activo; `404` si no existe.                    |
+
+Las cookies (`jobit_admin`, `jobit_admin_2fa`, `jobit_admin_enrol`) son
+`HttpOnly`, `SameSite=Strict`, de ruta `/api/admin` y `Secure` salvo con
+`ADMIN_INSECURE_COOKIES=true`. No se guarda IP, user agent ni historial de
+ingresos.
 
 ### Ingesta y estadísticas
 

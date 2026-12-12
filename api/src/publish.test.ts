@@ -6,6 +6,7 @@ process.env.ADMIN_INSECURE_COOKIES = 'true'
 const { closeDb } = await import('./db.ts')
 const { resetLimits } = await import('./limit.ts')
 const { app } = await import('./index.ts')
+const { seedAdmin } = await import('./test/admin.ts')
 
 beforeEach(() => {
   closeDb()
@@ -184,17 +185,8 @@ describe('con sesión', () => {
 })
 
 describe('la cola en el panel', () => {
-  const PANEL = 'abrite sesamo'
-
   /** La cookie del panel, que es otra sesión y otra cookie. */
-  async function admin(): Promise<string> {
-    process.env.ADMIN_PASSWORD_HASH = await Bun.password.hash(PANEL)
-    const response = await call(
-      '/api/admin/login',
-      send('POST', { password: PANEL }),
-    )
-    return cookieOf(response)
-  }
+  const admin = async (): Promise<string> => seedAdmin().cookie
 
   test('muestra lo que espera, con el motivo al lado', async () => {
     const cookie = await sesion()

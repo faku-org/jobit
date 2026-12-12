@@ -2,16 +2,16 @@ import { readFileSync } from 'node:fs'
 import { db } from './db.ts'
 
 /**
- * Una sola persona administra esto, así que no hay tabla de usuarios: la
- * credencial es un hash argon2id que vive en el entorno y nunca en el repo ni
- * en la base.
+ * Las sesiones del panel de administración y la credencial heredada.
+ *
+ * El panel tiene cuentas (`admins.ts`): usuario, contraseña y un segundo paso
+ * obligatorio. Lo que sigue de la época de la clave única en el entorno
+ * (`ADMIN_PASSWORD_HASH` / `ADMIN_PASSWORD_HASH_FILE`) ya no inicia sesión: sirve
+ * solo para probar que quien reclama la primera configuración tiene el servidor
+ * en la mano, y solo mientras no exista ningún admin.
  *
  * Se genera con:
  *   bun -e 'console.log(await Bun.password.hash(prompt("clave: ")))'
- *
- * Sin ADMIN_PASSWORD_HASH el panel queda apagado entero. Falla cerrado a
- * propósito: un despliegue al que se le olvidó la variable tiene que quedarse
- * sin admin, no con un admin abierto.
  */
 /**
  * El hash argon2id trae varios `$`, y casi todo lo que lo lleva a un proceso
@@ -29,14 +29,15 @@ export function adminPasswordHash(): string {
     try {
       return readFileSync(path, 'utf8').trim()
     } catch {
-      // Un archivo ilegible deja el panel apagado, que es como tiene que fallar.
+      // Un archivo ilegible no es una credencial, que es como tiene que fallar.
       return ''
     }
   }
   return (process.env.ADMIN_PASSWORD_HASH ?? '').trim()
 }
 
-export const adminEnabled = (): boolean => adminPasswordHash().length > 0
+export const legacyPasswordConfigured = (): boolean =>
+  adminPasswordHash().length > 0
 
 const SESSION_HOURS = 12
 const HOUR_MS = 3_600_000
@@ -47,10 +48,11 @@ export const sha256 = (value: string): string =>
   new Bun.CryptoHasher('sha256').update(value).digest('hex')
 
 /**
- * Compara contra el hash del entorno. argon2id ya es lento y de tiempo
- * constante, que es justo lo que hace falta acá.
+ * Compara contra el hash heredado del entorno. argon2id ya es lento y de
+ * tiempo constante, que es justo lo que hace falta acá. Solo lo usa la primera
+ * configuración.
  */
-export async function verifyPassword(password: string): Promise<boolean> {
+export async function verifyLegacyPassword(password: string): Promise<boolean> {
   const hash = adminPasswordHash()
   if (!hash) return false
 
@@ -67,7 +69,10 @@ export interface Session {
   expiresAt: string
 }
 
-export function createSession(now: Date = new Date()): Session {
+export function createSession(
+  adminId: string,
+  now: Date = new Date(),
+): Session {
   const token = Buffer.from(
     crypto.getRandomValues(new Uint8Array(32)),
   ).toString('base64url')
@@ -77,45 +82,62 @@ export function createSession(now: Date = new Date()): Session {
   const stamp = now.toISOString()
 
   db().run(
-    `INSERT INTO admin_sessions (token_hash, created_at, expires_at, last_seen)
-     VALUES (?, ?, ?, ?)`,
-    [sha256(token), stamp, expiresAt, stamp],
+    `INSERT INTO admin_sessions (token_hash, admin_id, created_at, expires_at, last_seen)
+     VALUES (?, ?, ?, ?, ?)`,
+    [sha256(token), adminId, stamp, expiresAt, stamp],
   )
 
   return { token, expiresAt }
 }
 
-/** Aprovecha cada visita para sacar las sesiones que ya vencieron. */
-export function sessionValid(
+/**
+ * A quién pertenece la sesión, o `null` si no vale. Una cuenta revocada no
+ * tiene sesión aunque la fila siga ahí. Aprovecha cada visita para sacar las
+ * sesiones que ya vencieron.
+ */
+export function sessionAdminId(
   token: string | undefined,
   now: Date = new Date(),
-): boolean {
-  if (!token) return false
+): string | null {
+  if (!token) return null
 
   const stamp = now.toISOString()
   db().run('DELETE FROM admin_sessions WHERE expires_at <= ?', [stamp])
 
   const row = db()
-    .query<{ token_hash: string }, [string, string]>(
-      'SELECT token_hash FROM admin_sessions WHERE token_hash = ? AND expires_at > ?',
+    .query<{ admin_id: string }, [string, string]>(
+      `SELECT s.admin_id AS admin_id
+         FROM admin_sessions s
+         JOIN admins a ON a.id = s.admin_id
+        WHERE s.token_hash = ? AND s.expires_at > ? AND a.revoked_at IS NULL`,
     )
     .get(sha256(token), stamp)
 
-  if (!row) return false
+  if (!row) return null
 
   db().run('UPDATE admin_sessions SET last_seen = ? WHERE token_hash = ?', [
     stamp,
     sha256(token),
   ])
-  return true
+  return row.admin_id
 }
+
+export const sessionValid = (
+  token: string | undefined,
+  now: Date = new Date(),
+): boolean => sessionAdminId(token, now) !== null
 
 export function destroySession(token: string | undefined): void {
   if (!token) return
   db().run('DELETE FROM admin_sessions WHERE token_hash = ?', [sha256(token)])
 }
 
-/** Cierra todo lo abierto: sirve si se cambia la clave o se sospecha una fuga. */
+/** Todo lo abierto de una cuenta: lo usa la revocación. */
+export function destroySessionsOf(adminId: string): void {
+  db().run('DELETE FROM admin_sessions WHERE admin_id = ?', [adminId])
+}
+
+/** Cierra todo lo abierto: sirve si se sospecha una fuga. */
 export function destroyAllSessions(): void {
   db().run('DELETE FROM admin_sessions')
 }

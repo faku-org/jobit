@@ -2901,6 +2901,25 @@ export const es = {
 
   'panel.verifyDomain.verified': 'Dominio verificado',
 
+  'admin.admins.cancel': 'Cancelar',
+  'admin.admins.copied': 'Copiado',
+  'admin.admins.copy': 'Copiar',
+  'admin.admins.created': 'Alta {date}',
+  'admin.admins.hint':
+    'Quién puede entrar al panel. Cada cuenta tiene su contraseña y su propio segundo paso. Un enlace de invitación sirve una sola vez y vence a las 48 horas.',
+  'admin.admins.invite': 'Crear enlace de invitación',
+  'admin.admins.inviteExpires': 'Vence el {date} (UTC) y sirve una sola vez.',
+  'admin.admins.inviteLink': 'Enlace de invitación',
+  'admin.admins.inviteReady':
+    'Enlace creado. Se muestra una sola vez: copialo ahora y mandáselo a quien invitás.',
+  'admin.admins.invitedBy': 'invitó {name}',
+  'admin.admins.revoke': 'Revocar',
+  'admin.admins.revokeConfirm':
+    'Revocar cierra todas sus sesiones y esa cuenta no vuelve a entrar. No se puede deshacer.',
+  'admin.admins.revokeYes': 'Sí, revocar',
+  'admin.admins.revoked': 'Revocado el {date}',
+  'admin.admins.title': 'Admins',
+  'admin.admins.you': 'vos',
   'admin.company.add': 'Agregar empresa',
 
   'admin.company.approve': 'Aprobar',
@@ -2931,6 +2950,12 @@ export const es = {
 
   'admin.emptyFilter': 'Nada que coincida con eso.',
 
+  'admin.form.invalidCode': 'El código tiene seis dígitos.',
+  'admin.form.invalidPassword':
+    'La contraseña necesita al menos 10 caracteres.',
+  'admin.form.missing': 'Falta completar este campo.',
+  'admin.form.summaryInvalid': 'No cierra:',
+  'admin.form.summaryMissing': 'Falta completar:',
   'admin.gsc.clicks': 'Clics',
 
   'admin.gsc.empty': 'Google todavía no devolvió consultas para {from} a {to}.',
@@ -2956,16 +2981,28 @@ export const es = {
   'admin.gsc.totals':
     '{from} a {to} · {clicks} clics y {impressions} impresiones en las {rows} consultas de arriba.',
 
+  'admin.invite.hint':
+    'Elegí tu usuario y tu contraseña y activá el segundo paso. El enlace sirve una sola vez.',
+  'admin.invite.invalid':
+    'Este enlace no vale o venció. Pedile uno nuevo a quien te invitó.',
+  'admin.invite.title': 'Te invitaron al panel',
+  'admin.invite.toLogin': 'Ir al ingreso',
+  'admin.login.back': 'Volver',
+  'admin.login.code': 'Código de seis dígitos',
+  'admin.login.codeHint':
+    'Abrí tu app de autenticación y escribí el código de ahora.',
   'admin.login.failed': 'no se pudo entrar',
 
   'admin.login.hint': 'Administración de empresas. Nada de acá es público.',
 
+  'admin.login.next': 'Continuar',
   'admin.login.password': 'Clave',
 
   'admin.login.submit': 'Entrar',
 
   'admin.login.title': 'Panel de JobIt',
 
+  'admin.login.username': 'Usuario',
   'admin.offer.stuck':
     'La empresa no está aprobada, así que esto no sale al tablero.',
 
@@ -3047,6 +3084,24 @@ export const es = {
 
   'admin.boosts.revokeAria': 'Quitar el destacado a {title}',
 
+  'admin.setup.finish': 'Crear la cuenta',
+  'admin.setup.hint':
+    'Todavía no hay administradores. Para reclamar el panel hay que demostrar que se tiene acceso al servidor.',
+  'admin.setup.manual': 'O cargá esta clave a mano en la app:',
+  'admin.setup.notReady':
+    'El panel está apagado: al servidor le falta JOBIT_SECRET_KEY_FILE. Sin la clave de cifrado no se puede entrar ni configurar.',
+  'admin.setup.password': 'Elegí una contraseña',
+  'admin.setup.passwordHint':
+    'Al menos 10 caracteres, con más de un tipo (mayúsculas, minúsculas, números o símbolos).',
+  'admin.setup.proof': 'Token del servidor o clave heredada',
+  'admin.setup.proofHint':
+    'El token está en el archivo admin-setup.token, junto a la base de datos. En un despliegue que ya tenía panel también vale la clave de ADMIN_PASSWORD_HASH.',
+  'admin.setup.qrHint':
+    'Escaneá el QR con tu app de autenticación y escribí el código. La cuenta se crea recién con el código.',
+  'admin.setup.start': 'Continuar',
+  'admin.setup.title': 'Primera configuración',
+  'admin.setup.username': 'Elegí un usuario',
+  'admin.tab.admins': 'Admins',
   'admin.tab.companies': 'Empresas',
 
   'admin.tab.featured': 'Destacados',

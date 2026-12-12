@@ -14,13 +14,11 @@ const {
   revokeApiKey,
 } = await import('./api-keys.ts')
 const { app } = await import('./index.ts')
-
-const HASH = await Bun.password.hash('abrite sesamo')
+const { seedAdmin } = await import('./test/admin.ts')
 
 beforeEach(() => {
   closeDb()
   resetLimits()
-  process.env.ADMIN_PASSWORD_HASH = HASH
 })
 
 const call = (path: string, init: RequestInit = {}): Promise<Response> =>
@@ -32,14 +30,7 @@ const json = (body: unknown): RequestInit => ({
   body: JSON.stringify(body),
 })
 
-async function login(): Promise<string> {
-  const response = await call(
-    '/api/admin/login',
-    json({ password: 'abrite sesamo' }),
-  )
-  const raw = response.headers.get('set-cookie') ?? ''
-  return raw.split(';')[0] ?? ''
-}
+const login = async (): Promise<string> => seedAdmin().cookie
 
 const asRequest = (headers: Record<string, string> = {}): Request =>
   new Request('http://localhost/api/jobs', { headers })

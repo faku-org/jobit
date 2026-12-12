@@ -72,10 +72,34 @@ CREATE TABLE IF NOT EXISTS offers (
 CREATE INDEX IF NOT EXISTS offers_feed ON offers (status, published_at DESC);
 CREATE INDEX IF NOT EXISTS offers_company ON offers (company_id);
 
+/* Las cuentas del panel de administración. El segundo paso es obligatorio, así
+   que el secreto TOTP no admite nulo (y va cifrado). Una cuenta revocada queda
+   en la tabla para que se vea quién invitó a quién; no inicia sesión. */
+CREATE TABLE IF NOT EXISTS admins (
+  id              TEXT PRIMARY KEY,
+  username        TEXT NOT NULL UNIQUE,
+  password_hash   TEXT NOT NULL,
+  totp_secret_enc TEXT NOT NULL,
+  created_at      TEXT NOT NULL,
+  invited_by      TEXT,
+  revoked_at      TEXT
+);
+
+/* Las invitaciones: solo el sha256 del token, 48 horas, un solo uso. */
+CREATE TABLE IF NOT EXISTS admin_invites (
+  token_hash  TEXT PRIMARY KEY,
+  created_by  TEXT NOT NULL REFERENCES admins(id),
+  created_at  TEXT NOT NULL,
+  expires_at  TEXT NOT NULL,
+  used_at     TEXT
+);
+
 /* El token nunca se guarda: solo su sha256, así que una copia de la base no
-   alcanza para hacerse pasar por una sesión abierta. */
+   alcanza para hacerse pasar por una sesión abierta. admin_id llegó después
+   (ver migrate): una sesión sin él no pertenece a nadie y no vale. */
 CREATE TABLE IF NOT EXISTS admin_sessions (
   token_hash  TEXT PRIMARY KEY,
+  admin_id    TEXT REFERENCES admins(id) ON DELETE CASCADE,
   created_at  TEXT NOT NULL,
   expires_at  TEXT NOT NULL,
   last_seen   TEXT NOT NULL
@@ -596,6 +620,15 @@ function migrate(database: Database): void {
   add('company_accounts', 'totp_enabled', 'INTEGER NOT NULL DEFAULT 0')
   add('company_accounts', 'totp_pending_enc', 'TEXT')
   add('company_accounts', 'deactivated_at', "TEXT NOT NULL DEFAULT ''")
+
+  /* El panel pasó de una clave única en el entorno a cuentas. Las sesiones
+     abiertas antes no tienen dueño: se descartan, no se adoptan. */
+  add(
+    'admin_sessions',
+    'admin_id',
+    'TEXT REFERENCES admins(id) ON DELETE CASCADE',
+  )
+  database.run('DELETE FROM admin_sessions WHERE admin_id IS NULL')
 }
 
 export function db(): Database {
