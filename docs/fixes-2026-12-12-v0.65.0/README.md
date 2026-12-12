@@ -74,7 +74,7 @@ Seguimiento: #186. Verificado con `bun run check` y capturas de Playwright
       (`Login.tsx`), contra `DESIGN.md`. Dejarlo activo y, al tocarlo, resumir
       lo que falta. #192
 - [x] Las secciones de recuperar contraseña se ven como un link suelto. #192
-- [x] Al crear la empresa, el logo se extrae solo de la URL. #202: en el alta
+- [x] Al crear la empresa, el logo se extrae solo de la URL. #204: en el alta
       y al cargar el sitio por primera vez, con el lector seguro de enlaces;
       solo PNG, JPG, WEBP o GIF de 48 px o más, y uno subido a mano gana.
 
@@ -99,9 +99,9 @@ Seguimiento: #186. Verificado con `bun run check` y capturas de Playwright
   `web/src/empresas/api.test.ts`; #192 marca los campos con borde rojo y
   resume lo que falta en el login. Falta destacar los errores de la API en
   el resto del panel.
-- [x] Rate limit de cambios. #202: 60 cambios cada 10 minutos y 10 correos por
+- [x] Rate limit de cambios. #204: 60 cambios cada 10 minutos y 10 correos por
       hora, por empresa, con `retry-after`.
-- [x] Caching. #202: ETag y 304 en las lecturas públicas; el panel queda afuera.
+- [x] Caching. #204: ETag y 304 en las lecturas públicas; el panel queda afuera.
 - [x] Alta de empresa en producción: depende de `secret.key` para el 2FA y nadie
       confirmó que esté en el servidor. Confirmado en el VPS el 12/12:
       `/srv/jobit/data/secret.key` existe desde el 8/12 (`jobit:jobit`, 600,
@@ -130,12 +130,12 @@ Seguimiento: #186. Verificado con `bun run check` y capturas de Playwright
 - [x] `bun dev` imprime mucha basura en la terminal. #194 (de 23 líneas a 4)
 - [x] Revisar SEO con [openaeo](https://github.com/wespreadjam/openaeo),
       [marketingskills](https://github.com/coreyhaines31/marketingskills) y
-      [open-seo](https://github.com/every-app/open-seo). #202: auditoría que
+      [open-seo](https://github.com/every-app/open-seo). #204: auditoría que
       recorre el sitemap (`api/src/seo-audit.test.ts`): 200 sin JavaScript,
       indexable, título, descripción, canonical propio, un h1 y JSON-LD válido,
       y robots abierto a los rastreadores de IA. Acortó 16 títulos largos. Las
       partes de esas guías que miden menciones en respuestas de IA o rankings
       necesitan sus propias cuentas y quedan para hacerlas a mano.
-- [~] Probar E2E. #202: el recorrido entero de una empresa por la API, del
+- [~] Probar E2E. #204: el recorrido entero de una empresa por la API, del
   alta con 2FA a la oferta archivada (`api/src/empresas-flow.test.ts`).
   Falta la parte en navegador: en este entorno no se pudo instalar uno.
