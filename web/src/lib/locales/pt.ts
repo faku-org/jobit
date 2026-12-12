@@ -638,6 +638,8 @@ export const pt: Partial<Messages> = {
 
   'filters.open': 'Abrir filtros',
   'filters.openActive': 'Abrir filtros ({n} ativos)',
+  'filters.more': 'Mais filtros',
+  'filters.moreActive': 'Mais filtros ({n} ativos)',
   'filters.category': 'Área',
 
   'filters.categoryAll': 'Todas as áreas',
@@ -769,6 +771,8 @@ export const pt: Partial<Messages> = {
 
   'board.more': 'Ver mais vagas',
 
+  'board.loadingMore': 'Carregando mais vagas…',
+
   'board.prep.title': 'Prepare sua entrevista de {label}',
 
   'board.prep.link': 'Ver o guia completo de {label}',
@@ -822,8 +826,6 @@ export const pt: Partial<Messages> = {
   'card.restore': 'Restaurar vaga',
 
   'card.describe': 'Ver descrição e dicas',
-  'card.hideShort': 'Ocultar',
-  'card.restoreShort': 'Restaurar',
 
   'card.worked': 'Você já trabalhou aqui',
 

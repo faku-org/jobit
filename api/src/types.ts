@@ -66,7 +66,7 @@ export interface JobsFile {
 }
 
 /** Nearest deadline first, best fit first, or newest first. */
-export type Sort = 'recent' | 'closing' | 'match'
+export type Sort = 'recent' | 'closing' | 'match' | 'first-job'
 
 export interface SalaryRange {
   min: number | null
