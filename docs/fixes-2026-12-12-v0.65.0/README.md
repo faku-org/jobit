@@ -4,7 +4,8 @@ Revisión hecha sobre producción (v0.53). En `develop` se confirmó que siguen
 igual la bienvenida, los llamados sin abrir, los enlaces a empresas, el botón
 Entrar y el blur; lo demás puede haber cambiado. Tilda solo lo verificado.
 Seguimiento: #186. Verificado con `bun run check` y capturas de Playwright
-(1440 y 390 px) sobre cada rama.
+(1440 y 390 px) sobre cada rama. Mergeado en `develop` el 2026-12-12 (PRs
+#187–#199 excepto #195 mismo y #185).
 
 ## UI/UX
 
@@ -104,9 +105,16 @@ Seguimiento: #186. Verificado con `bun run check` y capturas de Playwright
       decodifica a 32 bytes), la unidad `jobit-api` tiene
       `JOBIT_SECRET_KEY_FILE` y el servicio arrancó después (11/12). Ya hay
       una cuenta de usuario y una de empresa con el 2FA cifrado y prendido.
-- [ ] Correo en producción: `/srv/jobit/api/.env` no existe, así que no hay
-      `RESEND_API_KEY` ni `MAIL_FROM` y no sale ningún código por correo
-      (pendiente que viene del lote del 8/12).
+- [x] El deploy borraba `/srv/jobit/api/.env` en cada `rsync --delete` (por eso
+      no había correo en producción). #199 lo excluye; probado con un dry-run
+      en la VPS.
+- [x] Proveedor de correo: Cloudflare Email Service o Resend (#198); con el
+      correo apagado el log ya no lleva destinatario ni códigos. Se usa Resend.
+- [ ] Correo en producción (pendiente que viene del lote del 8/12): crear la
+      cuenta de Resend y el dominio `jobs.wefaber.net`, y crear
+      `/srv/jobit/api/.env` con `RESEND_API_KEY` y
+      `MAIL_FROM=JobIt <no-reply@jobs.wefaber.net>` después de que #199 llegue
+      a `main`.
 - [ ] Panel de admin en producción: `/srv/jobit/data/admin.hash` no existe, así
       que hoy `/api/admin` da 404. Con #196 se reclama con
       `admin-setup.token`.
