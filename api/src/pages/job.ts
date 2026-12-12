@@ -127,6 +127,37 @@ export function closingLabel(
   return { text: `Cierra el ${dateLabel(closesAt)}`, urgent: false }
 }
 
+/**
+ * "Abre el 26 de enero" cuando las inscripciones todavía no abrieron, con el
+ * año si la apertura no es este año. Null si ya abrió o no publica fecha:
+ * la fuente es la que manda, no la fecha de publicación.
+ */
+export function opensLabel(
+  opensAt: string | null | undefined,
+  now: number = Date.now(),
+): string | null {
+  if (!opensAt) return null
+  const opens = Date.parse(opensAt)
+  if (Number.isNaN(opens) || opens <= now) return null
+  const match = opensAt.match(/^(\d{4})-(\d{2})-(\d{2})/)
+  const year = match?.[1] ? Number(match[1]) : new Date(opens).getUTCFullYear()
+  const withYear = year !== new Date(now).getUTCFullYear()
+  const day = new Date(
+    Date.UTC(
+      year,
+      (match?.[2] ? Number(match[2]) : new Date(opens).getUTCMonth() + 1) - 1,
+      match?.[3] ? Number(match[3]) : new Date(opens).getUTCDate(),
+    ),
+  )
+  const label = day.toLocaleDateString('es-UY', {
+    day: 'numeric',
+    month: 'long',
+    ...(withYear ? { year: 'numeric' as const } : {}),
+    timeZone: 'UTC',
+  })
+  return `Abre el ${label}`
+}
+
 export const chip = (
   label: string,
   name?: keyof typeof ICON,
@@ -312,6 +343,7 @@ export function jobPageHtml(
   }
 
   const closing = closingLabel(job.closes_at)
+  const upcoming = opensLabel(job.opens_at)
   const {
     text: descriptionText,
     place,
@@ -355,9 +387,11 @@ ${requirementsHtml(requirementsText)}
 <div class="apply-zone"><i></i><i></i><i></i><i></i><i></i>
 <div class="apply">
 ${
-  job.apply_url
-    ? `<a class="btn main" href="${escapeHtml(job.apply_url)}" rel="noopener nofollow" target="_blank">Postularme en el aviso original${icon('out')}</a>`
-    : `<a class="btn main" href="${inApp}">Abrir en JobIt y postularme${icon('out')}</a>`
+  upcoming
+    ? `<span class="btn main" aria-disabled="true">${escapeHtml(upcoming)}</span>`
+    : job.apply_url
+      ? `<a class="btn main" href="${escapeHtml(job.apply_url)}" rel="noopener nofollow" target="_blank">Postularme en el aviso original${icon('out')}</a>`
+      : `<a class="btn main" href="${inApp}">Abrir en JobIt y postularme${icon('out')}</a>`
 }
 </div>
 </div>

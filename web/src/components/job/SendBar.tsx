@@ -1,6 +1,7 @@
-import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react'
+import { ArrowUpRight, Check, Clock3, Copy, Mail } from 'lucide-react'
 import type { Ref } from 'react'
-import { useT } from '../../hooks/useLocale.ts'
+import { useLocale, useT } from '../../hooks/useLocale.ts'
+import { opensOn } from '../../lib/format.ts'
 import type { Job } from '../../lib/types.ts'
 
 /* `float-pill-action`: el radio de los botones sigue al de la pastilla con
@@ -99,6 +100,10 @@ export function SendBar({
   pillRef,
 }: SendBarProps) {
   const t = useT()
+  const locale = useLocale()
+  /* Si las inscripciones abren más adelante, acá tampoco hay envío posible,
+     aunque se llegue a esta página por el enlace directo. */
+  const upcoming = opensOn(job.opens_at, locale)
 
   /* Pastilla con radio concéntrico a la esquina del iPhone (float-pill) y
      márgenes laterales que respetan el safe area en landscape. */
@@ -122,31 +127,41 @@ export function SendBar({
         )}
       </p>
 
-      <div className="flex items-center gap-2">
-        <SendAction
-          email={email}
-          job={job}
-          mailto={mailto}
-          ready={ready}
-          onAskName={onAskName}
-          onCopy={onCopy}
-          onSend={onSend}
-        />
-
-        <button
-          className={quietClass}
-          type="button"
-          onClick={ready ? onCopy : onAskName}
+      {upcoming ? (
+        <span
+          aria-disabled="true"
+          className={`${actionClass} cursor-not-allowed border border-sky/70 bg-surface text-muted`}
         >
-          {copied ? (
-            <Check aria-hidden className="size-4" />
-          ) : (
-            <Copy aria-hidden className="size-4" />
-          )}
-          {t('message.send.copyButton')}
-          <span className="sr-only">{t('message.send.copySr')}</span>
-        </button>
-      </div>
+          <Clock3 aria-hidden className="size-4" />
+          {upcoming}
+        </span>
+      ) : (
+        <div className="flex items-center gap-2">
+          <SendAction
+            email={email}
+            job={job}
+            mailto={mailto}
+            ready={ready}
+            onAskName={onAskName}
+            onCopy={onCopy}
+            onSend={onSend}
+          />
+
+          <button
+            className={quietClass}
+            type="button"
+            onClick={ready ? onCopy : onAskName}
+          >
+            {copied ? (
+              <Check aria-hidden className="size-4" />
+            ) : (
+              <Copy aria-hidden className="size-4" />
+            )}
+            {t('message.send.copyButton')}
+            <span className="sr-only">{t('message.send.copySr')}</span>
+          </button>
+        </div>
+      )}
     </div>
   )
 }

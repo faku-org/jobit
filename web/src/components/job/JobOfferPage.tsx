@@ -17,6 +17,7 @@ import {
   SOURCE_LABEL,
   formatDay,
   formatLocation,
+  isNotYetOpen,
 } from '../../lib/format.ts'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { islandTransition } from '../../lib/motion.ts'
@@ -310,6 +311,8 @@ export function JobOfferPage({
 }: JobOfferPageProps) {
   const { job } = header
   const t = useT()
+  /* Todavía no abrió: el aviso no pregunta al volver si te postulaste. */
+  const upcoming = isNotYetOpen(job.opens_at)
   const [pillRef, pillHeight] = usePillHeight()
   const questions = useOfferQuestions(job)
 
@@ -403,9 +406,17 @@ export function JobOfferPage({
           isApplied={isApplied}
           job={job}
           left={
-            <p className="hidden text-xs text-muted sm:block">
-              {isApplied ? t('offer.inTracking') : t('offer.askOnReturn')}
-            </p>
+            isApplied ? (
+              <p className="hidden text-xs text-muted sm:block">
+                {t('offer.inTracking')}
+              </p>
+            ) : upcoming ? (
+              <span />
+            ) : (
+              <p className="hidden text-xs text-muted sm:block">
+                {t('offer.askOnReturn')}
+              </p>
+            )
           }
           onCompose={onCompose}
         />

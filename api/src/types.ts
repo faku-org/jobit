@@ -51,6 +51,12 @@ export interface Job {
   vacancies: number | null
   /** Deadline to apply, only published by the public-sector source. */
   closes_at: string | null
+  /**
+   * When applications open, when the source publishes it. Optional (and
+   * absent in older jobs.json files) for backward compatibility: absent or
+   * `null` means the offer is assumed open.
+   */
+  opens_at?: string | null
   description: string
   requirements: string | null
   apply_url: string

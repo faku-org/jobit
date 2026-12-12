@@ -25,6 +25,7 @@ const job = (overrides: Partial<Job>): Job =>
     schedule: null,
     vacancies: null,
     closes_at: null,
+    opens_at: null,
     description: '',
     requirements: null,
     apply_url: 'https://x.test/1',
