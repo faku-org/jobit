@@ -112,7 +112,19 @@ function cliRoutes(): Plugin {
   }
 }
 
-export default defineConfig({
+/**
+ * Nivel de logs del dev server según `LOG_LEVEL`: el runner de dev pide
+ * `warn` (solo errores, sin el banner de arranque ni las recargas del HMR) y
+ * `bun run dev` directo en `web/` no cambia. En build no aplica.
+ */
+function devLogLevel(raw: string | undefined): 'warn' | 'error' | undefined {
+  const value = raw?.toLowerCase()
+  return value === 'warn' ? 'warn' : value === 'error' ? 'error' : undefined
+}
+
+export default defineConfig(({ command }) => ({
+  logLevel:
+    command === 'serve' ? devLogLevel(process.env.LOG_LEVEL) : undefined,
   plugins: [
     react(),
     babel({ presets: [reactCompilerPreset()] }),
@@ -152,4 +164,4 @@ export default defineConfig({
   preview: {
     proxy: PROXY,
   },
-})
+}))
