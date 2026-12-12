@@ -1,0 +1,111 @@
+# Fixes 2026-12-12 · v0.65.0
+
+Revisión hecha sobre producción (v0.53). En `develop` se confirmó que siguen
+igual la bienvenida, los llamados sin abrir, los enlaces a empresas, el botón
+Entrar y el blur; lo demás puede haber cambiado. Tilda solo lo verificado.
+Seguimiento: #186. Verificado con `bun run check` y capturas de Playwright
+(1440 y 390 px) sobre cada rama.
+
+## UI/UX
+
+### General
+
+- [x] Sacar el vidrio esmerilado: barra inferior del celular, barra de postular,
+      isla y fondo de los modales usan blur con fondo translúcido. Pasar a
+      fondos sólidos. #188
+- [x] La app no enlaza a `/publicar` ni a `/empresas`. Sumar "¿Contratás?
+      Publicá gratis" en el encabezado y en el pie. #192
+
+### Bienvenida
+
+- [x] El interruptor "Modo ZDR" no se ve: texto blanco sobre celeste, usa el
+      Switch del panel azul (`Onboarding.tsx`). Usar la variante clara y
+      renombrarlo sin jerga ("Modo privado total"). #187
+- [x] El texto dice que la cuenta sirve para publicar un servicio, pero la
+      pestaña Servicios está apagada. #187
+
+### Ofertas
+
+- [x] Sin perfil, la lista arranca con más de 15 llamados de Udelar y ASSE
+      (traumatólogo, profesor adjunto). Subir lo que no pide experiencia y lo
+      junior. #191
+- [x] En escritorio los filtros ocupan media pantalla (7 desplegables y 2
+      botones) y la primera oferta arranca a ~490 px. Dejar Rubro,
+      Departamento y Sin experiencia; el resto en "Más filtros". #191 (ahora
+      arranca a ~346 px)
+- [x] En celular, Compartir, Guardar y Ocultar quedan entre el título y la
+      empresa, y entran 2 ofertas por pantalla. Pasarlos a la fila de acciones
+      de abajo. #191
+- [x] Al llegar al final, las ofertas se cargan solas. #191
+
+### Ficha de oferta
+
+- [x] Llamados del Estado que todavía no abrieron: dice "Se publicó recién,
+      postulate hoy" y Postularme está activo, con inscripciones desde el
+      26/01/2027. Leer la fecha de apertura y mostrar "Abre el 26 de enero" en
+      lugar del botón. #193 (verificado con un `jobs.json` de prueba; los datos
+      reales lo traen en el próximo scrape)
+- [x] Quitar la scrollbar de los modales de trabajo. #188
+- [x] La barra de postular tapa el texto que queda debajo. #188
+
+### Configuración
+
+- [x] Rediseño de la sección. #190
+- [x] 13 pestañas en dos filas, "Perfil" dentro de "Perfil" y el panel azul
+      vacío en dos tercios. Agrupar en 4 (Sobre vos, Qué buscás,
+      Autoconocimiento, Cuenta y privacidad) con fondo claro y tarjetas. #190
+
+### Mercado
+
+- [x] 17 rubros en 4 renglones antes de cualquier dato. Pasarlos a un
+      desplegable. #189
+- [x] El "$ 40.000" al lado del conteo no dice qué es. Rotularlo como sueldo
+      mediano. #189
+- [~] Mientras carga muestra esqueletos de tarjetas de oferta, no de gráficos.
+  #189 cambia el fallback a `MarketSkeleton`; la carga local fue demasiado
+  rápida para capturarlo.
+- [x] El pie dice "p. m.." con doble punto. #189
+
+### Panel de empresa
+
+- [x] `/empresas` es un login pelado: decir qué es y enlazar `/publicar`. #192
+- [x] El botón Entrar está deshabilitado hasta completar los campos
+      (`Login.tsx`), contra `DESIGN.md`. Dejarlo activo y, al tocarlo, resumir
+      lo que falta. #192
+- [x] Las secciones de recuperar contraseña se ven como un link suelto. #192
+- [ ] Al crear la empresa, el logo se extrae solo de la URL.
+
+### Panel de admin
+
+- [~] Primera configuración del panel de admin y acceso de varios admins: la
+  primera vez se crea el primer admin (hoy hay una sola clave en el
+  entorno) y desde el panel se invita a otros, cada uno con su usuario,
+  contraseña y 2FA. Rama `feat/admin-multiacceso`: API revisada y probada
+  de punta a punta; falta que los botones no se deshabiliten y la
+  verificación visual completa. Depende de `JOBIT_SECRET_KEY_FILE` en
+  producción (sin la clave el panel contesta 503).
+
+## API
+
+- [~] Los errores no son claros ni se destacan (todo daba "sesión vencida").
+  #185 (v0.64.1) muestra el error real con tests en
+  `web/src/empresas/api.test.ts`; #192 marca los campos con borde rojo y
+  resume lo que falta en el login. Falta destacar los errores de la API en
+  el resto del panel.
+- [ ] Rate limit de cambios.
+- [ ] Caching.
+- [ ] Alta de empresa en producción: depende de `secret.key` para el 2FA y nadie
+      confirmó que esté en el servidor. Sin eso, el alta falla cerrada. Desde
+      afuera no se puede confirmar: `/health` da 200 y ninguna ruta pública
+      dice si la clave está.
+
+## Side notes
+
+- [~] `bun dev` no se cierra con Ctrl+C. #194: probado matando el árbol en
+  Windows y con SIGINT en Linux; falta un Ctrl+C de teclado en una
+  terminal real de Windows.
+- [x] `bun dev` imprime mucha basura en la terminal. #194 (de 23 líneas a 4)
+- [ ] Revisar SEO con [openaeo](https://github.com/wespreadjam/openaeo),
+      [marketingskills](https://github.com/coreyhaines31/marketingskills) y
+      [open-seo](https://github.com/every-app/open-seo).
+- [ ] Probar E2E.
