@@ -37,7 +37,9 @@ Environment=DB_FILE=/srv/jobit/data/jobit.db
 # un archivo y no a la variable directa porque el hash trae varios $ y casi
 # todo lo que lo transporta los interpola (el shell y el parser de .env de Bun
 # seguro, con comillas o sin ellas). Un archivo no lo toca nadie.
-# Sin esto el panel queda apagado y /api/admin da 404.
+# HEREDADO: ya no inicia sesión. Solo sirve de prueba de acceso para la
+# primera configuración del panel (la alternativa es el token de
+# admin-setup.token); quitarlo una vez creado el primer admin. Ver README.md.
 #   bun -e 'await Bun.write("/srv/jobit/data/admin.hash", await Bun.password.hash(prompt("clave: ")))'
 #   chown jobit:jobit /srv/jobit/data/admin.hash && chmod 600 /srv/jobit/data/admin.hash
 Environment=ADMIN_PASSWORD_HASH_FILE=/srv/jobit/data/admin.hash

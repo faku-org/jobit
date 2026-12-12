@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import type { MessageKey } from '../lib/i18n.ts'
 import { Unauthorized, logout } from './api.ts'
+import { Admins } from './Admins.tsx'
 import { Boosts } from './Boosts.tsx'
 import { Companies } from './Companies.tsx'
 import { Offers } from './Offers.tsx'
@@ -15,6 +16,7 @@ const TABS = [
   { id: 'services', label: 'admin.tab.services' },
   { id: 'featured', label: 'admin.tab.featured' },
   { id: 'usage', label: 'admin.tab.usage' },
+  { id: 'admins', label: 'admin.tab.admins' },
 ] as const satisfies readonly { id: string; label: MessageKey }[]
 
 type Tab = (typeof TABS)[number]['id']
@@ -58,12 +60,12 @@ export function Admin({ onLeft }: { onLeft: () => void }) {
           </button>
         </div>
 
-        <nav className="mx-auto flex max-w-3xl gap-1 px-5">
+        <nav className="mx-auto flex max-w-3xl gap-1 overflow-x-auto px-5">
           {TABS.map((item) => (
             <button
               key={item.id}
               aria-current={tab === item.id ? 'page' : undefined}
-              className={`-mb-px border-b-2 px-2.5 py-2 text-xs font-medium ${tab === item.id ? 'border-brand text-ink' : 'border-transparent text-muted hover:text-ink'}`}
+              className={`-mb-px shrink-0 whitespace-nowrap border-b-2 px-2.5 py-2 text-xs font-medium ${tab === item.id ? 'border-brand text-ink' : 'border-transparent text-muted hover:text-ink'}`}
               type="button"
               onClick={() => {
                 setTab(item.id)
@@ -94,8 +96,10 @@ export function Admin({ onLeft }: { onLeft: () => void }) {
           <Services onFail={handle} />
         ) : tab === 'featured' ? (
           <Boosts onFail={handle} />
-        ) : (
+        ) : tab === 'usage' ? (
           <Usage onFail={handle} />
+        ) : (
+          <Admins onFail={handle} />
         )}
       </main>
     </div>

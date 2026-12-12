@@ -2893,6 +2893,25 @@ export const pt: Partial<Messages> = {
 
   'panel.verifyDomain.verified': 'Domínio verificado',
 
+  'admin.admins.cancel': 'Cancelar',
+  'admin.admins.copied': 'Copiado',
+  'admin.admins.copy': 'Copiar',
+  'admin.admins.created': 'Criado em {date}',
+  'admin.admins.hint':
+    'Quem pode entrar no painel. Cada conta tem a sua senha e o seu próprio segundo passo. Um link de convite serve uma só vez e vence em 48 horas.',
+  'admin.admins.invite': 'Criar link de convite',
+  'admin.admins.inviteExpires': 'Vence em {date} (UTC) e serve uma só vez.',
+  'admin.admins.inviteLink': 'Link de convite',
+  'admin.admins.inviteReady':
+    'Link criado. Aparece uma só vez: copie agora e envie para quem você está convidando.',
+  'admin.admins.invitedBy': 'convidado por {name}',
+  'admin.admins.revoke': 'Revogar',
+  'admin.admins.revokeConfirm':
+    'Revogar encerra todas as sessões e essa conta não volta a entrar. Não dá para desfazer.',
+  'admin.admins.revokeYes': 'Sim, revogar',
+  'admin.admins.revoked': 'Revogado em {date}',
+  'admin.admins.title': 'Admins',
+  'admin.admins.you': 'você',
   'admin.company.add': 'Adicionar empresa',
 
   'admin.company.approve': 'Aprovar',
@@ -2923,6 +2942,11 @@ export const pt: Partial<Messages> = {
 
   'admin.emptyFilter': 'Nada que combine com isso.',
 
+  'admin.form.invalidCode': 'O código tem seis dígitos.',
+  'admin.form.invalidPassword': 'A senha precisa de pelo menos 10 caracteres.',
+  'admin.form.missing': 'Falta preencher este campo.',
+  'admin.form.summaryInvalid': 'Precisa de ajuste:',
+  'admin.form.summaryMissing': 'Falta preencher:',
   'admin.gsc.clicks': 'Cliques',
 
   'admin.gsc.empty': 'O Google ainda não devolveu consultas de {from} a {to}.',
@@ -2948,16 +2972,28 @@ export const pt: Partial<Messages> = {
   'admin.gsc.totals':
     '{from} a {to} · {clicks} cliques e {impressions} impressões nas {rows} consultas acima.',
 
+  'admin.invite.hint':
+    'Escolha seu usuário e sua senha e ative o segundo passo. O link serve uma só vez.',
+  'admin.invite.invalid':
+    'Este link não vale ou venceu. Peça um novo a quem convidou você.',
+  'admin.invite.title': 'Você foi convidado para o painel',
+  'admin.invite.toLogin': 'Ir para a entrada',
+  'admin.login.back': 'Voltar',
+  'admin.login.code': 'Código de seis dígitos',
+  'admin.login.codeHint':
+    'Abra seu app de autenticação e digite o código atual.',
   'admin.login.failed': 'não foi possível entrar',
 
   'admin.login.hint': 'Administração de empresas. Nada aqui é público.',
 
+  'admin.login.next': 'Continuar',
   'admin.login.password': 'Chave',
 
   'admin.login.submit': 'Entrar',
 
   'admin.login.title': 'Painel do JobIt',
 
+  'admin.login.username': 'Usuário',
   'admin.offer.stuck':
     'A empresa não está aprovada, então isto não sai no quadro.',
 
@@ -3039,6 +3075,24 @@ export const pt: Partial<Messages> = {
 
   'admin.boosts.revokeAria': 'Remover o destaque de {title}',
 
+  'admin.setup.finish': 'Criar a conta',
+  'admin.setup.hint':
+    'Ainda não há administradores. Para reivindicar o painel é preciso provar que se tem acesso ao servidor.',
+  'admin.setup.manual': 'Ou digite esta chave à mão no app:',
+  'admin.setup.notReady':
+    'O painel está desligado: o servidor não tem JOBIT_SECRET_KEY_FILE. Sem a chave de criptografia ninguém consegue entrar nem configurar.',
+  'admin.setup.password': 'Escolha uma senha',
+  'admin.setup.passwordHint':
+    'Pelo menos 10 caracteres, com mais de um tipo (maiúsculas, minúsculas, números ou símbolos).',
+  'admin.setup.proof': 'Token do servidor ou senha herdada',
+  'admin.setup.proofHint':
+    'O token está no arquivo admin-setup.token, ao lado do banco de dados. Em uma instalação que já tinha painel, a senha de ADMIN_PASSWORD_HASH também vale.',
+  'admin.setup.qrHint':
+    'Escaneie o QR com seu app de autenticação e digite o código. A conta só é criada quando o código é confirmado.',
+  'admin.setup.start': 'Continuar',
+  'admin.setup.title': 'Primeira configuração',
+  'admin.setup.username': 'Escolha um usuário',
+  'admin.tab.admins': 'Admins',
   'admin.tab.companies': 'Empresas',
 
   'admin.tab.featured': 'Destaques',

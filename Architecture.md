@@ -57,7 +57,7 @@ Hay **tres identidades que no se cruzan**, cada una con su cookie y su tabla:
 
 | Quién                     | Cookie          | Alcance         | Cómo entra                                       |
 | ------------------------- | --------------- | --------------- | ------------------------------------------------ |
-| Panel de administración   | `jobit_admin`   | `/api/admin`    | Una clave argon2id en un archivo del entorno.    |
+| Panel de administración   | `jobit_admin`   | `/api/admin`    | Usuario + contraseña + **2FA obligatorio**.      |
 | Quien publica un servicio | `jobit_session` | `/api`          | Handle + contraseña; 2FA opcional.               |
 | Una empresa               | `jobit_company` | `/api/empresas` | Correo o slug + contraseña; **2FA obligatorio**. |
 
@@ -75,7 +75,7 @@ Reglas comunes:
 El segundo paso es TOTP (RFC 6238) con HMAC-SHA1, armado sobre `crypto.subtle`.
 El secreto se cifra en reposo con AES-256-GCM y una clave que vive en
 `JOBIT_SECRET_KEY_FILE`. Sin esa clave, el 2FA de empresa falla cerrado: no hay
-alta.
+alta, y el panel de administración tampoco abre (503).
 
 ## Privacidad (Zero Data Policy)
 
@@ -138,16 +138,35 @@ cae. Es un estado vivo, no una marca que se saca una vez.
   intentos, un reenvío por minuto); `email_enc` es siempre el último confirmado.
   Sin proveedor de correo en producción la API contesta 503 en vez de dejar un
   código que nunca llega.
+- **El panel de administración son cuentas con 2FA obligatorio (v0.71.0).**
+  Antes colgaba de una sola clave en el entorno: compartida, sin forma de saber
+  quién hizo qué ni de sacar a una persona sin cambiarla para todos. Ahora cada
+  admin es una fila de `admins` (usuario, contraseña argon2id, secreto TOTP
+  cifrado que no admite nulo) y se suma o se saca sin tocar el servidor: un
+  admin crea un enlace de invitación (48 horas, un solo uso, solo el sha256 en
+  la base) y puede revocar a otro, lo que le cierra las sesiones. Nadie se
+  revoca a sí mismo ni deja el panel sin un admin activo. Una cuenta recién
+  existe cuando se confirma el código del segundo paso; hasta entonces lo
+  elegido viaja en una cookie cifrada, nada en la base. **La primera cuenta se
+  reclama probando acceso al servidor**: mientras `admins` está vacío la API
+  deja un token de un solo uso en `admin-setup.token`, junto a la base, con
+  permisos 0600 y logueando solo la ruta; también vale la clave heredada de
+  `ADMIN_PASSWORD_HASH`, para que los despliegues que ya existen sigan
+  andando. Con el primer admin creado la configuración deja de existir (404),
+  el token se borra y la clave heredada no inicia sesión nunca más. Sin
+  `JOBIT_SECRET_KEY(_FILE)` el panel falla cerrado. No se agrega historial de
+  ingresos: sigue valiendo "sin IP ni user agent".
 - **El panel de empresa es su propio bundle**: quien busca trabajo no se baja el
   código de administrar empresas.
 
 ## Dónde mirar primero
 
-| Querés tocar…                 | Andá a                                                                  |
-| ----------------------------- | ----------------------------------------------------------------------- |
-| El tablero, filtros o ranking | `api/src/filter.ts`, `api/src/rank.ts`, `web/src/App.tsx`               |
-| Las cuentas                   | `api/src/users.ts`, `api/src/account.ts`, `web/src/components/account/` |
-| El panel de empresa           | `api/src/empresas.ts`, `api/src/company-*.ts`, `web/src/empresas/`      |
-| El scraper                    | `worker/src/`                                                           |
-| El diseño                     | [`DESIGN.md`](DESIGN.md)                                                |
-| El despliegue                 | [`deploy/README.md`](deploy/README.md)                                  |
+| Querés tocar…                 | Andá a                                                                       |
+| ----------------------------- | ---------------------------------------------------------------------------- |
+| El tablero, filtros o ranking | `api/src/filter.ts`, `api/src/rank.ts`, `web/src/App.tsx`                    |
+| Las cuentas                   | `api/src/users.ts`, `api/src/account.ts`, `web/src/components/account/`      |
+| El panel de empresa           | `api/src/empresas.ts`, `api/src/company-*.ts`, `web/src/empresas/`           |
+| El panel de administración    | `api/src/admin.ts`, `api/src/admins.ts`, `api/src/auth.ts`, `web/src/admin/` |
+| El scraper                    | `worker/src/`                                                                |
+| El diseño                     | [`DESIGN.md`](DESIGN.md)                                                     |
+| El despliegue                 | [`deploy/README.md`](deploy/README.md)                                       |

@@ -15,15 +15,14 @@ process.env.ADMIN_INSECURE_COOKIES = 'true'
 const { closeDb } = await import('./db.ts')
 const { resetLimits } = await import('./limit.ts')
 const { app } = await import('./index.ts')
+const { seedAdmin } = await import('./test/admin.ts')
 const { buildAnalyticsExport } = await import('./usage.ts')
 
-const HASH = await Bun.password.hash('abrite sesamo')
 const TODAY = new Date('2026-12-09T12:00:00Z')
 
 beforeEach(() => {
   closeDb()
   resetLimits()
-  process.env.ADMIN_PASSWORD_HASH = HASH
 })
 
 describe('buildAnalyticsExport', () => {
@@ -119,14 +118,7 @@ describe('GET /api/admin/analytics/export', () => {
   const call = (path: string, init: RequestInit = {}): Promise<Response> =>
     app.handle(new Request(`http://localhost${path}`, init))
 
-  async function login(): Promise<string> {
-    const response = await call('/api/admin/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password: 'abrite sesamo' }),
-    })
-    return (response.headers.get('set-cookie') ?? '').split(';')[0] ?? ''
-  }
+  const login = async (): Promise<string> => seedAdmin().cookie
 
   test('sin sesión contesta 401', async () => {
     const response = await call('/api/admin/analytics/export?days=7')

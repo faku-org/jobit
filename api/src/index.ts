@@ -6,7 +6,7 @@ import { aiAdmin } from './ai/admin-routes.ts'
 import { aiFaq } from './ai/faq-routes.ts'
 import { aiCompany } from './ai/routes.ts'
 import { aiVideo } from './ai/video-routes.ts'
-import { adminEnabled } from './auth.ts'
+import { bootAdmins } from './admins.ts'
 import { catalog } from './catalog.ts'
 import { ingest, ingestEnabled } from './ingest.ts'
 import { linkReader } from './link-reader.ts'
@@ -825,11 +825,7 @@ if (import.meta.main) {
   console.log(`stats -> ${statsFilePath()}`)
   console.log(`eventos -> ${eventsFilePath()}`)
   console.log(`cors origins: ${CORS_ORIGINS.join(', ')}`)
-  console.log(
-    adminEnabled()
-      ? 'admin: habilitado'
-      : 'admin: apagado (falta ADMIN_PASSWORD_HASH), /api/admin responde 404',
-  )
+  bootAdmins((line) => console.log(line))
   console.log(
     ingestEnabled()
       ? 'ingesta: habilitada'

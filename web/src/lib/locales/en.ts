@@ -2894,6 +2894,25 @@ export const en: Partial<Messages> = {
 
   'panel.verifyDomain.verified': 'Domain verified',
 
+  'admin.admins.cancel': 'Cancel',
+  'admin.admins.copied': 'Copied',
+  'admin.admins.copy': 'Copy',
+  'admin.admins.created': 'Created {date}',
+  'admin.admins.hint':
+    'Who can sign in to the panel. Each account has its own password and its own second step. An invitation link works once and expires after 48 hours.',
+  'admin.admins.invite': 'Create invitation link',
+  'admin.admins.inviteExpires': 'Expires on {date} (UTC) and works once.',
+  'admin.admins.inviteLink': 'Invitation link',
+  'admin.admins.inviteReady':
+    'Link created. It is shown only once: copy it now and send it to the person you are inviting.',
+  'admin.admins.invitedBy': 'invited by {name}',
+  'admin.admins.revoke': 'Revoke',
+  'admin.admins.revokeConfirm':
+    'Revoking closes all of their sessions and that account cannot sign in again. This cannot be undone.',
+  'admin.admins.revokeYes': 'Yes, revoke',
+  'admin.admins.revoked': 'Revoked on {date}',
+  'admin.admins.title': 'Admins',
+  'admin.admins.you': 'you',
   'admin.company.add': 'Add company',
 
   'admin.company.approve': 'Approve',
@@ -2924,6 +2943,11 @@ export const en: Partial<Messages> = {
 
   'admin.emptyFilter': 'Nothing matches that.',
 
+  'admin.form.invalidCode': 'The code has six digits.',
+  'admin.form.invalidPassword': 'The password needs at least 10 characters.',
+  'admin.form.missing': 'This field is required.',
+  'admin.form.summaryInvalid': 'Needs fixing:',
+  'admin.form.summaryMissing': 'Still to fill in:',
   'admin.gsc.clicks': 'Clicks',
 
   'admin.gsc.empty': 'Google has not returned queries for {from} to {to} yet.',
@@ -2949,16 +2973,28 @@ export const en: Partial<Messages> = {
   'admin.gsc.totals':
     '{from} to {to} · {clicks} clicks and {impressions} impressions across the {rows} queries above.',
 
+  'admin.invite.hint':
+    'Choose your username and password and set up the second step. The link works only once.',
+  'admin.invite.invalid':
+    'This link is not valid or has expired. Ask the person who invited you for a new one.',
+  'admin.invite.title': 'You have been invited to the panel',
+  'admin.invite.toLogin': 'Go to sign in',
+  'admin.login.back': 'Back',
+  'admin.login.code': 'Six-digit code',
+  'admin.login.codeHint':
+    'Open your authenticator app and type the current code.',
   'admin.login.failed': 'could not sign in',
 
   'admin.login.hint': 'Company administration. Nothing here is public.',
 
+  'admin.login.next': 'Continue',
   'admin.login.password': 'Password',
 
   'admin.login.submit': 'Sign in',
 
   'admin.login.title': 'JobIt panel',
 
+  'admin.login.username': 'Username',
   'admin.offer.stuck':
     "The company isn't approved, so this does not go to the board.",
 
@@ -3040,6 +3076,24 @@ export const en: Partial<Messages> = {
 
   'admin.boosts.revokeAria': 'Remove the feature from {title}',
 
+  'admin.setup.finish': 'Create the account',
+  'admin.setup.hint':
+    'There are no administrators yet. To claim the panel you have to prove you have access to the server.',
+  'admin.setup.manual': 'Or enter this key by hand in the app:',
+  'admin.setup.notReady':
+    'The panel is off: the server is missing JOBIT_SECRET_KEY_FILE. Without the encryption key nobody can sign in or set it up.',
+  'admin.setup.password': 'Choose a password',
+  'admin.setup.passwordHint':
+    'At least 10 characters, with more than one kind (upper case, lower case, digits or symbols).',
+  'admin.setup.proof': 'Server token or legacy password',
+  'admin.setup.proofHint':
+    'The token is in the admin-setup.token file, next to the database. On a deployment that already had a panel, the ADMIN_PASSWORD_HASH password also works.',
+  'admin.setup.qrHint':
+    'Scan the QR with your authenticator app and type the code. The account is created only once the code is confirmed.',
+  'admin.setup.start': 'Continue',
+  'admin.setup.title': 'First setup',
+  'admin.setup.username': 'Choose a username',
+  'admin.tab.admins': 'Admins',
   'admin.tab.companies': 'Companies',
 
   'admin.tab.featured': 'Featured',
