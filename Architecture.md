@@ -55,11 +55,11 @@ SQLite, aparte.
 
 Hay **tres identidades que no se cruzan**, cada una con su cookie y su tabla:
 
-| Quién                     | Cookie          | Alcance         | Cómo entra                                       |
-| ------------------------- | --------------- | --------------- | ------------------------------------------------ |
-| Panel de administración   | `jobit_admin`   | `/api/admin`    | Usuario + contraseña + **2FA obligatorio**.      |
-| Quien publica un servicio | `jobit_session` | `/api`          | Handle + contraseña; 2FA opcional.               |
-| Una empresa               | `jobit_company` | `/api/empresas` | Correo o slug + contraseña; **2FA obligatorio**. |
+| Quién                     | Cookie          | Alcance         | Cómo entra                                                                                                                                             |
+| ------------------------- | --------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Panel de administración   | `jobit_admin`   | `/api/admin`    | Usuario + contraseña + **2FA obligatorio**; y, si `CF_ACCESS_*` está configurado, **Cloudflare Access** delante (JWT verificado también en el origen). |
+| Quien publica un servicio | `jobit_session` | `/api`          | Handle + contraseña; 2FA opcional.                                                                                                                     |
+| Una empresa               | `jobit_company` | `/api/empresas` | Correo o slug + contraseña; **2FA obligatorio**.                                                                                                       |
 
 Reglas comunes:
 
@@ -162,6 +162,20 @@ cae. Es un estado vivo, no una marca que se saca una vez.
   el token se borra y la clave heredada no inicia sesión nunca más. Sin
   `JOBIT_SECRET_KEY(_FILE)` el panel falla cerrado. No se agrega historial de
   ingresos: sigue valiendo "sin IP ni user agent".
+- **Cloudflare Access delante del panel, y JWT re-verificado en el origen
+  (v0.73.0).** nginx ya corta todo lo que no viene del edge de Cloudflare, y
+  encima una aplicación de Access (Zero Trust) autentica a la persona en
+  `/admin` y `/api/admin` antes de dejar pasar el pedido. La API vuelve a
+  verificar acá el JWT RS256 que el edge agrega (`Cf-Access-Jwt-Assertion`):
+  firma contra el JWKS del equipo, `aud`, `iss` y vencimiento. Hacen falta
+  las dos capas porque la cabecera, sin la verificación de firma, sería
+  falsificable por cualquiera que llegara al origen salteando el edge; y
+  hacen falta las dos configuradas, porque callar una sola convertiría un
+  error de tipeo en un panel abierto en silencio: media configuración
+  (`CF_ACCESS_TEAM_DOMAIN` o `CF_ACCESS_AUD` sola) cierra `/api/admin`
+  entero. Las cuentas del panel con TOTP obligatorio se quedan como están:
+  Access es el portero de afuera, no reemplaza la identidad de adentro. El
+  token y la identidad que trae no se guardan ni se loguean, como el resto.
 - **El panel de empresa es su propio bundle**: quien busca trabajo no se baja el
   código de administrar empresas.
 
