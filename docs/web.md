@@ -43,7 +43,7 @@ src/
     job/              tarjeta y ficha de una oferta
     market/           el informe del mercado
     profile/          onboarding, perfil, CV y preferencias de búsqueda (ver docs/perfil.md)
-    settings/         Configuración: la barra, ConfigPanel (columnas sin scroll), apariencia, idioma y accesibilidad
+    settings/         Configuración: grupos y anclas (settings-groups.ts), la página con su índice, ConfigPanel (tarjeta clara)
     test/             el test de autoconocimiento (ver docs/autoconocimiento.md)
     account/          cuenta de usuario (alta, login, 2FA, sync)
     ui/               piezas chicas (embeds, confirmaciones, aura…)
@@ -58,16 +58,16 @@ src/
 
 El estado de la pantalla vive en la URL (`lib/url.ts`, `hooks/useViewLink.ts`).
 
-| URL                  | Qué abre                                                                                       |
-| -------------------- | ---------------------------------------------------------------------------------------------- |
-| `/`                  | Ofertas. Con `?source=uruguayconcursa`, el filtro Estado.                                      |
-| `/?view=services`    | Servicios (solo con `VITE_SERVICES_ENABLED=true`; si no, cae en Ofertas).                      |
-| `/?view=saved`       | Guardadas. Con `&tab=tracking`, Seguimiento.                                                   |
-| `/?view=market`      | Mercado.                                                                                       |
-| `/?view=settings#cv` | Configuración: barra Perfil / Apariencia / Idioma / Accesibilidad; el ancla nombra la sección. |
-| `/?view=news`        | Novedades (campana de la isla).                                                                |
-| `/?view=help`        | Ayuda (signo de pregunta de la isla).                                                          |
-| `/?view=test`        | Test de autoconocimiento (desde Perfil).                                                       |
+| URL                  | Qué abre                                                                                                                             |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `/`                  | Ofertas. Con `?source=uruguayconcursa`, el filtro Estado.                                                                            |
+| `/?view=services`    | Servicios (solo con `VITE_SERVICES_ENABLED=true`; si no, cae en Ofertas).                                                            |
+| `/?view=saved`       | Guardadas. Con `&tab=tracking`, Seguimiento.                                                                                         |
+| `/?view=market`      | Mercado.                                                                                                                             |
+| `/?view=settings#cv` | Configuración: cuatro grupos (Sobre vos, Qué buscás, Autoconocimiento, Cuenta y privacidad); el ancla nombra una tarjeta o un grupo. |
+| `/?view=news`        | Novedades (campana de la isla).                                                                                                      |
+| `/?view=help`        | Ayuda (signo de pregunta de la isla).                                                                                                |
+| `/?view=test`        | Test de autoconocimiento (desde Perfil).                                                                                             |
 
 En el teléfono (debajo de `md`) las pestañas van en una barra fija abajo
 (`MobileTabBar`, la lista sale de `boardTabs.ts`): se esconde al bajar el scroll y
@@ -88,9 +88,32 @@ Guardadas hace `pushState`; editar filtros hace `replaceState`.
 
 Enlaces viejos: `?view=tracking` se lee como `?view=saved&tab=tracking` y
 `?view=state` como `/?source=uruguayconcursa`; `?view=profile` (el perfil pasó a
-ser la primera pestaña de Configuración) se lee como `?view=settings` y conserva
+pasó a ser Configuración) se lee como `?view=settings` y conserva
 el ancla. La barra se reescribe con
 `replaceState` al cargar. La regla de diseño está en `DESIGN.md` ("Navegación").
+
+## La lista de ofertas
+
+- **Filtros en escritorio** (`FilterBar`, desde `md`): a la vista quedan solo
+  Rubro, Departamento y Sin experiencia, en una sola fila bajo el buscador;
+  el resto (Empresa, Jornada, Nivel,
+  Modalidad, Publicadas, Estado, Solo similares, De mi experiencia y revisar
+  descartadas) vive detrás de «Más filtros», que muestra cuántos hay activos
+  (`desktopHiddenFilterCount` en `lib/types.ts`). En el teléfono no cambia
+  nada: todo sigue en la hoja de filtros.
+- **Tarjeta en el teléfono** (`JobCard`): Compartir, Guardar y Ocultar bajan a
+  la fila de «Ver descripción y tips», solo íconos con blancos de 44 px y sin
+  ocupar una fila propia: título y empresa quedan juntos arriba y la tarjeta
+  no crece. En escritorio las acciones siguen arriba a la derecha. La casilla
+  de Comparar no se mueve.
+- **Scroll infinito** (`JobList`): un centinela de 1 px con
+  `IntersectionObserver` (margen de 480 px) pide la página siguiente al
+  acercarse al final; el botón «Ver más ofertas» queda visible como respaldo
+  para teclado y lector, deshabilitado mientras carga. La paginación sigue
+  siendo la de `useJobs` (50 por página) y las tarjetas animadas siguen
+  topadas en las primeras 12.
+- **Sin perfil**, la lista se ordena de primer empleo primero
+  (`sort=first-job`); ver `docs/recomendador.md`.
 
 ## Servicios (apagado por defecto)
 

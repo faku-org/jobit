@@ -149,7 +149,9 @@ se pierden los secretos TOTP y los correos cifrados**, y esas cuentas no pueden
 entrar. Guardar copia.
 
 **El correo.** Los enlaces de verificación y de recuperación salen por Resend.
-Van en `/srv/jobit/api/.env`, que la unidad carga como `EnvironmentFile`:
+Van en `/srv/jobit/api/.env`, que la unidad carga como `EnvironmentFile`. El
+deploy lo excluye del `rsync --delete` (no está en el repo), así que sobrevive a
+cada despliegue. Dueño `jobit`, modo 600:
 
 ```
 RESEND_API_KEY=re_...

@@ -248,7 +248,12 @@ const jobsQuerySchema = t.Object({
   no_experience: t.Optional(t.BooleanString()),
   days: t.Optional(t.Numeric({ minimum: 1 })),
   sort: t.Optional(
-    t.Union([t.Literal('recent'), t.Literal('closing'), t.Literal('match')]),
+    t.Union([
+      t.Literal('recent'),
+      t.Literal('closing'),
+      t.Literal('match'),
+      t.Literal('first-job'),
+    ]),
   ),
   rank_category: t.Optional(t.String()),
   rank_department: t.Optional(t.String()),
@@ -818,17 +823,45 @@ if (import.meta.main) {
   const retentionTimer = setInterval(prune, 24 * 60 * 60_000)
   retentionTimer.unref?.()
 
+  /** Ctrl+C / SIGTERM: parar el servidor y salir. Sin handler, el proceso
+   * queda vivo si quien lo spawneó (el runner de dev, systemd) solo le
+   * reenvía la señal al padre. El segundo aviso fuerza la salida. */
+  let stopping = false
+  const stop = (): void => {
+    if (stopping) process.exit(130)
+    stopping = true
+    clearInterval(retentionTimer)
+    try {
+      app.stop()
+    } catch {
+      /** Ya estaba parado. */
+    }
+    process.exit(0)
+  }
+  process.on('SIGINT', stop)
+  process.on('SIGTERM', stop)
+
   app.listen({ port: PORT, hostname: HOST })
   console.log(`jobit api on http://${HOST}:${PORT}`)
-  console.log(`reading ${jobsFilePath()}`)
-  console.log(`contenido -> ${contentFilePath()}`)
-  console.log(`stats -> ${statsFilePath()}`)
-  console.log(`eventos -> ${eventsFilePath()}`)
-  console.log(`cors origins: ${CORS_ORIGINS.join(', ')}`)
+  /** Las cuentas del panel se preparan siempre (deja el token de la primera
+   * configuración y avisa dónde quedó, o que sobra la clave heredada): eso no
+   * depende del nivel de log, porque sin la ruta del token nadie entra. */
   bootAdmins((line) => console.log(line))
-  console.log(
-    ingestEnabled()
-      ? 'ingesta: habilitada'
-      : 'ingesta: apagada (falta INGEST_TOKEN), /api/ingest responde 404',
-  )
+  /** El detalle del arranque es para `LOG_LEVEL=info`; en `warn`/`error`
+   * queda la URL de arriba y los errores siguen saliendo siempre. */
+  const showInfo =
+    (process.env.LOG_LEVEL ?? 'info').toLowerCase() === 'info' ||
+    (process.env.LOG_LEVEL ?? '').toLowerCase() === 'debug'
+  if (showInfo) {
+    console.log(`reading ${jobsFilePath()}`)
+    console.log(`contenido -> ${contentFilePath()}`)
+    console.log(`stats -> ${statsFilePath()}`)
+    console.log(`eventos -> ${eventsFilePath()}`)
+    console.log(`cors origins: ${CORS_ORIGINS.join(', ')}`)
+    console.log(
+      ingestEnabled()
+        ? 'ingesta: habilitada'
+        : 'ingesta: apagada (falta INGEST_TOKEN), /api/ingest responde 404',
+    )
+  }
 }
