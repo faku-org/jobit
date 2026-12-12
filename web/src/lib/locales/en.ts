@@ -638,6 +638,8 @@ export const en: Partial<Messages> = {
 
   'filters.open': 'Open filters',
   'filters.openActive': 'Open filters ({n} active)',
+  'filters.more': 'More filters',
+  'filters.moreActive': 'More filters ({n} active)',
   'filters.category': 'Industry',
 
   'filters.categoryAll': 'All industries',
@@ -769,6 +771,8 @@ export const en: Partial<Messages> = {
 
   'board.more': 'See more offers',
 
+  'board.loadingMore': 'Loading more offers…',
+
   'board.prep.title': 'Get ready for your {label} interview',
 
   'board.prep.link': 'See the full {label} guide',
@@ -822,8 +826,6 @@ export const en: Partial<Messages> = {
   'card.restore': 'Restore offer',
 
   'card.describe': 'See description and tips',
-  'card.hideShort': 'Hide',
-  'card.restoreShort': 'Restore',
 
   'card.worked': 'You worked here',
 

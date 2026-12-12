@@ -296,3 +296,66 @@ describe('match sort', () => {
     expect(result.jobs.map((j) => j.id)).toEqual(['a', 'b', 'c'])
   })
 })
+
+describe('first-job sort', () => {
+  const board: Job[] = [
+    job({
+      id: 'public-specialised',
+      source: 'uruguayconcursa',
+      title: 'Traumatólogo',
+      level: 'senior',
+      experience_years_min: 6,
+      education_level: 'Título universitario',
+      date_posted: '2026-08-17T00:00:00',
+    }),
+    job({ id: 'common', date_posted: '2026-08-16T00:00:00' }),
+    job({
+      id: 'starter',
+      title: 'Cajero sin experiencia',
+      no_experience: true,
+      level: 'entry',
+      experience_years_min: null,
+      date_posted: '2026-07-01T00:00:00',
+    }),
+    job({
+      id: 'internship',
+      title: 'Pasantía administrativa',
+      job_type: 'internship',
+      no_experience: true,
+      level: 'entry',
+      experience_years_min: null,
+      date_posted: '2026-06-01T00:00:00',
+    }),
+  ]
+
+  test('primer empleo primero y lo especializado al final, aunque sea lo más nuevo', () => {
+    const result = filterJobs(board, { ...base, sort: 'first-job' }, NOW)
+    expect(result.jobs.map((j) => j.id)).toEqual([
+      'internship',
+      'starter',
+      'common',
+      'public-specialised',
+    ])
+  })
+
+  test('el orden no depende del orden de entrada', () => {
+    const reversed = [...board].reverse()
+    const result = filterJobs(reversed, { ...base, sort: 'first-job' }, NOW)
+    expect(result.jobs.map((j) => j.id)).toEqual([
+      'internship',
+      'starter',
+      'common',
+      'public-specialised',
+    ])
+  })
+
+  test('a igualdad de puntaje manda la fecha y después el id', () => {
+    const tied = [
+      job({ id: 'b', date_posted: '2026-08-16T00:00:00' }),
+      job({ id: 'a', date_posted: '2026-08-16T00:00:00' }),
+      job({ id: 'c', date_posted: '2026-08-17T00:00:00' }),
+    ]
+    const result = filterJobs(tied, { ...base, sort: 'first-job' }, NOW)
+    expect(result.jobs.map((j) => j.id)).toEqual(['c', 'a', 'b'])
+  })
+})

@@ -1,4 +1,4 @@
-import { GitCompareArrows, Loader2 } from 'lucide-react'
+import { GitCompareArrows } from 'lucide-react'
 import { m } from 'motion/react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { CategoryChips } from './components/board/CategoryChips.tsx'
@@ -1169,7 +1169,12 @@ export default function App() {
                   <JobList
                     key={listView}
                     byCategory={isSavedView && savedCategory === ''}
+                    hasMore={hasMore}
                     jobs={visible}
+                    loadingMore={status === 'loadingMore'}
+                    loadingMoreLabel={t('board.loadingMore')}
+                    moreLabel={t('board.more')}
+                    onLoadMore={loadMore}
                     renderJob={(job) => (
                       <JobCard
                         isApplied={prefs.appliedIds.has(job.id)}
@@ -1211,26 +1216,6 @@ export default function App() {
                       }}
                       onCompare={openCompare}
                     />
-                  ) : null}
-
-                  {hasMore ? (
-                    <div className="mt-6 flex justify-center">
-                      <m.button
-                        className="inline-flex items-center gap-2 rounded-xl border border-sky/70 bg-surface px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-brand hover:bg-mist disabled:opacity-60"
-                        disabled={status === 'loadingMore'}
-                        type="button"
-                        whileTap={{ scale: 0.97 }}
-                        onClick={loadMore}
-                      >
-                        {status === 'loadingMore' ? (
-                          <Loader2
-                            aria-hidden
-                            className="size-4 animate-spin"
-                          />
-                        ) : null}
-                        {t('board.more')}
-                      </m.button>
-                    </div>
                   ) : null}
                 </>
               )

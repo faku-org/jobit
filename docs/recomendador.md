@@ -44,7 +44,33 @@ Reglas que acotan el puntaje:
   ignora. El nivel contra los años solo se usa cuando la oferta no da años.
 - Una persona con más de 1 año de experiencia no suma por "no pide
   experiencia": esa oferta no es para quien ya tiene recorrido.
-- Sin preferencias ni perfil el puntaje es 0 y no hay razones.
+- Sin preferencias ni perfil el puntaje es 0 y no hay razones. El orden de la
+  lista en ese caso no sale de este puntaje: es el orden de primer empleo de
+  abajo.
+
+## Sin perfil: primer empleo primero
+
+Sin nada cargado (`isEmptyRanking` en `web/src/lib/query.ts`) la consulta pide
+`sort=first-job` a la API en vez de ningún orden, así que la lista no abre con
+lo más reciente ni con una pared de llamados públicos. Lo puntúa
+`firstJobScore` en `api/src/rank.ts` (tests en `api/src/rank.test.ts` y
+`api/src/filter.test.ts`), solo con campos que ya viajan en la oferta y sin
+datos de la persona:
+
+- Suman: no pedir experiencia (+40), pasantía (+25), nivel junior (+30).
+- Restan: nivel senior (−35), los años pedidos (−7 por año, tope 6), pedir
+  universitario o más (−18; tecnicatura −8).
+- Resta fuerte lo muy especializado (−45): cátedras (`profesor adjunto`,
+  `catedrático`, `docente investigador`) y especialidades médicas
+  (`traumatólogo`, `cirujano`, …), leídos del título y los requisitos.
+- Un llamado de Uruguay Concursa con alguna de esas exigencias resta −25 más;
+  uno de entrada no se castiga por la fuente.
+
+El desempate es estable (fecha reciente, después id), así que el mismo tablero
+da siempre la misma lista. Con perfil y «ordenar para vos» manda `sort=match`
+como siempre; Guardadas conserva su orden y el filtro Estado sigue yendo por
+fecha de cierre. Este orden no viaja con el perfil ni necesita permiso de
+privacidad: no lleva ningún dato de la persona.
 
 ## Habilidades
 

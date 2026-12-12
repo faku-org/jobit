@@ -92,6 +92,29 @@ ser la primera pestaña de Configuración) se lee como `?view=settings` y conser
 el ancla. La barra se reescribe con
 `replaceState` al cargar. La regla de diseño está en `DESIGN.md` ("Navegación").
 
+## La lista de ofertas
+
+- **Filtros en escritorio** (`FilterBar`, desde `md`): a la vista quedan solo
+  Rubro, Departamento y Sin experiencia, en una sola fila bajo el buscador;
+  el resto (Empresa, Jornada, Nivel,
+  Modalidad, Publicadas, Estado, Solo similares, De mi experiencia y revisar
+  descartadas) vive detrás de «Más filtros», que muestra cuántos hay activos
+  (`desktopHiddenFilterCount` en `lib/types.ts`). En el teléfono no cambia
+  nada: todo sigue en la hoja de filtros.
+- **Tarjeta en el teléfono** (`JobCard`): Compartir, Guardar y Ocultar bajan a
+  la fila de «Ver descripción y tips», solo íconos con blancos de 44 px y sin
+  ocupar una fila propia: título y empresa quedan juntos arriba y la tarjeta
+  no crece. En escritorio las acciones siguen arriba a la derecha. La casilla
+  de Comparar no se mueve.
+- **Scroll infinito** (`JobList`): un centinela de 1 px con
+  `IntersectionObserver` (margen de 480 px) pide la página siguiente al
+  acercarse al final; el botón «Ver más ofertas» queda visible como respaldo
+  para teclado y lector, deshabilitado mientras carga. La paginación sigue
+  siendo la de `useJobs` (50 por página) y las tarjetas animadas siguen
+  topadas en las primeras 12.
+- **Sin perfil**, la lista se ordena de primer empleo primero
+  (`sort=first-job`); ver `docs/recomendador.md`.
+
 ## Servicios (apagado por defecto)
 
 La sección Servicios (pestaña, `/?view=services`, fichas `?service=` y su
