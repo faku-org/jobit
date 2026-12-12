@@ -740,9 +740,9 @@ export default function App() {
             arriba suma el safe area para no quedar bajo la isla; los costados
             respetan el notch en landscape. Sin inset es lo de siempre. */
         className={`mx-auto pt-[calc(6rem+env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] sm:pt-[calc(7rem+env(safe-area-inset-top))] ${
-          /* Configuración usa el ancho para repartir en columnas lo que en
-             una sola no entra, y el alto de la ventana: no scrollea. */
-          isSettingsView ? 'max-w-6xl pb-4' : 'max-w-3xl pb-16'
+          /* Configuración lleva un índice a la izquierda y una columna de
+             tarjetas de 45rem al lado: necesita más ancho que el resto. */
+          isSettingsView ? 'max-w-5xl pb-16' : 'max-w-3xl pb-16'
         } ${
           /* Debajo de md, la barra inferior va fija y su alto (4rem más el safe
               area) queda reservado siempre: esconderla no mueve el contenido. */

@@ -24,21 +24,47 @@ export const en: Partial<Messages> = {
   'theme.system': 'System',
 
   'settings.title': 'Settings',
-  'settings.tab.profile': 'Profile',
-  'settings.subsections': 'Profile sections',
-  'settings.profile.basics': 'Profile',
-  'settings.profile.cv': 'CV',
-  'settings.profile.cvData': 'Details',
-  'settings.profile.cvLinks': 'Links',
-  'settings.profile.cvRole': 'Role',
-  'settings.profile.cvExtra': 'Extras',
-  'settings.profile.search': 'Search',
-  'settings.profile.sources': 'Sources',
-  'settings.profile.test': 'Self-assessment',
-  'settings.profile.account': 'Account',
-  'settings.profile.agents': 'Agents',
-  'settings.profile.privacy': 'Privacy',
-  'settings.profile.devices': 'Devices',
+  'settings.nav': 'Settings groups',
+  'settings.navInPage': 'In this group',
+  'settings.group.about': 'About you',
+  'settings.group.looking': 'What you look for',
+  'settings.group.self': 'Self-knowledge',
+  'settings.group.account': 'Account and privacy',
+  'settings.app.title': 'This app',
+  'settings.app.hint': 'How JobIt looks and moves on this device.',
+  'settings.card.perfil': 'Basics',
+  'settings.card.perfilHint':
+    'Your education and experience: they sort the list and warn you when an offer asks for more.',
+  'settings.card.cv': 'Your CV',
+  'settings.card.cvHint':
+    'Import a CV you already have: it is read in your browser and you choose what gets used.',
+  'settings.card.cvData': 'Your details',
+  'settings.card.cvDataHint':
+    'Photo, where you live and languages. They stay in this browser.',
+  'settings.card.cvLinks': 'Your links',
+  'settings.card.cvLinksHint':
+    'Links are read only if you tick them, and only when you want.',
+  'settings.card.cvExtra': 'References and more',
+  'settings.card.cvExtraHint': 'References and, if you want, disability.',
+  'settings.card.cvRole': 'The role you want',
+  'settings.card.cvRoleHint': 'The board uses this to filter and sort offers.',
+  'settings.card.search': 'Search preferences',
+  'settings.card.searchHint':
+    'How the list is sorted and which fields and areas interest you.',
+  'settings.card.sources': 'Sources',
+  'settings.card.sourcesHint':
+    'Where offers come from, and your own sources if you want to add one.',
+  'settings.card.test': 'Self-knowledge',
+  'settings.card.account': 'Account and sync',
+  'settings.card.accountHint':
+    'It is the only thing in the app that lives on the server, and it is optional.',
+  'settings.card.devices': 'Devices',
+  'settings.card.agents': 'Agents',
+  'settings.card.agentsHint':
+    'Connect an agent (Claude, Cursor or any MCP client) to the search.',
+  'settings.card.privacy': 'Privacy and deletion',
+  'settings.card.privacyHint':
+    'What is stored, what is shared and how to delete everything.',
   'settings.privacyNote':
     'Nothing you write here leaves your browser unless you turn on account sync.',
 
@@ -99,7 +125,6 @@ export const en: Partial<Messages> = {
   'settings.privacy.policy': 'Privacy policy',
   'settings.privacy.terms': 'Terms of service',
   'settings.lead': 'Your profile, how you search and how the app looks.',
-  'settings.sections': 'Settings sections',
   'settings.tab.appearance': 'Appearance',
   'settings.tab.language': 'Language',
   'settings.tab.accessibility': 'Accessibility',

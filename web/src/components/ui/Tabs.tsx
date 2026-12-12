@@ -26,6 +26,10 @@ interface TabsProps<T extends string> {
   /** True reparte el ancho entero entre las pestañas; false las deja de su
    * tamaño, alineadas a la izquierda. */
   fill?: boolean
+  /** True deja las pestañas en una sola fila que se desliza a los costados si
+   * no entran, en vez de partirlas en dos filas. Para barras con textos largos
+   * en el teléfono. */
+  scroll?: boolean
   className?: string
 }
 
@@ -42,6 +46,7 @@ export function Tabs<T extends string>({
   label,
   layoutId,
   fill = true,
+  scroll = false,
   className = '',
 }: TabsProps<T>) {
   const list = useRef<HTMLDivElement>(null)
@@ -70,9 +75,11 @@ export function Tabs<T extends string>({
       ref={list}
       aria-label={label}
       className={`gap-1 rounded-2xl border border-sky/50 bg-surface p-1 shadow-[var(--shadow-hairline)] ${
-        fill
-          ? 'flex flex-wrap sm:flex-nowrap'
-          : 'inline-flex max-w-full flex-wrap'
+        scroll
+          ? 'flex flex-nowrap overflow-x-auto overscroll-x-contain'
+          : fill
+            ? 'flex flex-wrap sm:flex-nowrap'
+            : 'inline-flex max-w-full flex-wrap'
       } ${className}`.trim()}
       role="tablist"
       onKeyDown={onKeyDown}
@@ -87,7 +94,7 @@ export function Tabs<T extends string>({
             aria-selected={active}
             className={`relative flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:min-h-0 sm:py-2 ${
               fill ? 'grow basis-auto sm:basis-0' : ''
-            } ${active ? 'text-onpanel' : 'text-muted hover:text-ink'}`}
+            } ${scroll ? 'shrink-0' : ''} ${active ? 'text-onpanel' : 'text-muted hover:text-ink'}`}
             role="tab"
             tabIndex={active ? 0 : -1}
             type="button"

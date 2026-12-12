@@ -220,30 +220,42 @@ span {
   outline-offset: 2px;
 }
 
-/* Configuración (components/settings/ConfigPanel.tsx): la página tiene el alto
-   de la ventana y una sección no crece hacia abajo: sus bloques se reparten
-   parejos entre las columnas que entran (`column-fill: balance`), así el texto
-   corre en horizontal aunque quepa en una sola, y lo que no entra pasa a la
-   derecha, no abajo. En el teléfono (debajo de md)
-   no hay ancho para dos columnas y la sección va de corrido.
-   `--config-blocks` lo escribe ConfigPanel (cantidad de hijos directos) y es
-   tope de columnas: con dos bloques, dos columnas que llenan el ancho; nunca
-   una columna vacía. Si el tope dejara contenido afuera, ConfigPanel lo quita
-   (vuelve `auto`). Sin valor, `auto` (sin tope). */
-.config-columns > * {
-  break-inside: avoid;
-  margin-bottom: 1.25rem;
+/* Tarjeta clara (components/settings/ConfigPanel.tsx). Los controles del perfil
+   (PanelChip, Switch, campos, listas) se escribieron para la isla oscura y
+   piden sus colores a los tokens `onpanel`, a veces con opacidad
+   (`text-onpanel/70`). Sobre una tarjeta clara esos mismos tokens pasan a ser
+   tinta: el texto, el tenue (muted), el más tenue (faint) y el lavado (wash)
+   siguen al tema y al alto contraste, y el relleno `panel` pasa a ser el wash,
+   así un botón relleno no queda azul oscuro con tinta encima. Se leen de tokens
+   que el scope no redefine (ink, muted, faint, wash): sin referencias
+   circulares.
+   En claro el texto es la tinta oscurecida un 30 %: la tinta pura a 70 % de
+   opacidad sobre blanco no llega a AA (4,2:1), así con ese oscurecido el 70 %
+   da 5:1. En oscuro la tinta ya es casi blanca y se queda como está. */
+.on-card {
+  --color-onpanel: color-mix(in srgb, var(--color-ink) 70%, #000);
+  --color-onpanel-muted: var(--color-muted);
+  --color-onpanel-faint: var(--color-faint);
+  --color-onpanel-wash: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  --color-panel: var(--color-wash);
 }
 
-@media (min-width: 48rem) {
-  .config-columns {
-    columns: var(--config-col, 19rem) var(--config-blocks, auto);
-    column-gap: 1.75rem;
-    column-fill: balance;
-    column-rule: 1px solid
-      color-mix(in srgb, var(--color-onpanel) 10%, transparent);
-    height: 100%;
-  }
+[data-theme='dark'] .on-card {
+  --color-onpanel: var(--color-ink);
+}
+
+/* `text-sky` es el celeste claro del texto sobre la isla (1,7:1 sobre blanco):
+   en la tarjeta, íconos y números chicos pasan al azul de enlaces, que sí
+   llega a AA. Los rellenos y bordes `sky` no se tocan. */
+.on-card .text-sky {
+  color: var(--color-link);
+}
+
+/* Un interruptor apagado es un lavado de 8 % sobre blanco: sin borde no se ve
+   dónde termina. En la isla oscura el lavado ya se lee solo. */
+.on-card [role='switch'] {
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--color-onpanel) 35%, transparent);
 }
 
 /* Pastilla flotante de la ficha y de armar mensaje (SendBar, pie de la oferta).

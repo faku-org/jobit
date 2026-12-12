@@ -48,7 +48,7 @@ entrada que importa la app.
 | Campo     | Qué es                                                                   |
 | --------- | ------------------------------------------------------------------------ |
 | `view`    | Una de las vistas de `?view=` (`all`, `news`, `settings`, `changelog`…). |
-| `section` | El ancla de una sub-sección de Configuración (`?view=settings#fuentes`). |
+| `section` | El ancla de una tarjeta de Configuración (`?view=settings#fuentes`).     |
 | `check`   | La frase que dice qué mirar. Se muestra siempre, también en producción.  |
 
 ## Cada PR agrega su entrada

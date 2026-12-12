@@ -115,38 +115,27 @@ listado. Reglas:
   vista y el ancla de la entrada; en producción marca con `Nuevo` lo que llegó
   desde la última visita (ver `docs/changelog.md`).
 
-### Configuración: una barra, nada de scroll
+### Configuración: cuatro grupos, tarjetas claras
 
-- Configuración (`?view=settings`) es una sola view con una barra: **Perfil,
-  Apariencia, Idioma, Accesibilidad**. Perfil lleva una segunda fila con sus
-  sub-secciones (Perfil, CV, Datos, Redes, Puesto, Extras, Búsqueda, Fuentes,
-  Autoconocimiento, Cuenta, Agentes, Privacidad; el CV se partió en cinco para
-  entrar sin scroll: "Datos" y "Redes" se separaron porque juntos no entraban a
-  1366×768 y las columnas se salían del panel). La sección elegida va en el ancla.
-- **Ninguna sección scrollea** desde `md`: la página tiene el alto de la ventana y
-  cada sección es un `ConfigPanel` (`web/src/components/settings/ConfigPanel.tsx`)
-  cuyo cuerpo reparte los bloques en columnas (`.config-columns`). El texto latino
-  corre en horizontal, así que lo que no entra en una columna sigue en la de al
-  lado, no abajo. Los hijos directos del panel son los bloques que se reparten.
-- Las columnas nunca superan la cantidad de bloques: con dos bloques, dos columnas
-  anchas que llenan el panel, no tres con una vacía (`--config-blocks`, medido por
-  `ConfigPanel`). Si ese tope dejara contenido afuera (un bloque más alto que el
-  panel), se quita y la sección vuelve a repartirse por ancho.
-- Si una sección no entra en 1366×768 en columnas, se parte en sub-secciones; no
-  se le agrega scroll.
-- En teléfono (debajo de `md`) las columnas pasan a una sola y la página scrollea:
-  no hay ancho para otra cosa.
-
-### Escala y accesibilidad
-
-- El texto se mide en **rem**, nunca en `text-[Npx]`: la escala de Preferencias
-  cambia el `font-size` de `<html>` y todo lo que se mide con rem la sigue. Un
-  test (`lib/display.test.ts`) falla si vuelve un `text-[Npx]`.
-- Reducir movimiento, alto contraste y subrayar enlaces son atributos de `<html>`
-  (`data-motion`, `data-contrast`, `data-links`); los componentes no se enteran.
-  Suman a lo que pide el sistema, nunca lo quitan.
-- Alto contraste redefine los tokens (tinta, bordes, secundarios) y mantiene AA
-  o más en el tema claro y en el oscuro.
+- Configuración (`?view=settings`) es una sola view con **cuatro grupos**, no dos
+  filas de pestañas: **Sobre vos** (Datos básicos, CV, Datos, Redes, Referencias),
+  **Qué buscás** (Puesto, Preferencias de búsqueda, Fuentes), **Autoconocimiento** y
+  **Cuenta y privacidad** (Cuenta, Dispositivos, Agentes, Privacidad y, al final bajo
+  "Esta app", Apariencia, Idioma y Accesibilidad). La fuente de verdad es
+  `components/settings/settings-groups.ts`.
+- Cada sección es una **tarjeta clara** (`bg-surface`, `rounded-2xl`, título y una
+  línea de ayuda) en una sola columna de 45 rem, con scroll normal de la página. No
+  hay columnas ni alto fijo.
+- Escritorio (`md`+): índice fijo a la izquierda con los grupos (ícono y nombre) y,
+  bajo el abierto, los títulos de sus tarjetas como enlaces. Teléfono: una fila de
+  cuatro pestañas (`Tabs` con `scroll`) pegada debajo de la barra.
+- El ancla nombra una tarjeta (`#cv`, abre su grupo y la trae a la vista) o un grupo
+  (`#que-buscas`); los alias de antes (`#tema`, `#escala`, `#preferencias`) siguen
+  abriendo donde quedó lo que nombran. Se escribe con `replaceState`.
+- Los controles del perfil se escribieron para la isla oscura (tokens `onpanel`). En
+  una tarjeta clara el scope `.on-card` (`index.css`) los remapea a tinta y wash, así
+  no hay una copia clara de cada componente: un control nuevo para Configuración usa
+  los mismos tokens y se ve bien en los dos fondos.
 
 ### Áreas, no scroll infinito
 
