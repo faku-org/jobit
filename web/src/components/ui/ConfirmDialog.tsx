@@ -111,7 +111,7 @@ function Dialog({
       <m.div
         animate={{ opacity: 1 }}
         aria-hidden
-        className="absolute inset-0 bg-[var(--scrim)] backdrop-blur-[2px]"
+        className="absolute inset-0 bg-[var(--scrim)]"
         exit={{ opacity: 0 }}
         initial={{ opacity: 0 }}
         onClick={onCancel}

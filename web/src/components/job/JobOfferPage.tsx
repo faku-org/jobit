@@ -326,68 +326,75 @@ export function JobOfferPage({
     >
       <OfferHeader {...header} />
 
+      {/* El scroll va sin barra visible (`no-scrollbar`) y el relleno de
+          abajo va en el contenido interno, no en el contenedor que scrollea:
+          así el final siempre supera a la pastilla flotante. El relleno suma
+          su alto (`--apply-pill`), el borde inferior que la separa del fondo
+          (0,75rem + safe-area en el teléfono, 1rem desde `sm`) y un respiro. */}
       <div
-        className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 pt-4 pb-[calc(var(--apply-pill,5rem)+1.5rem+env(safe-area-inset-bottom))] sm:space-y-6 sm:px-5 sm:pt-5"
+        className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4 sm:px-5 sm:pt-5"
         style={{ '--apply-pill': `${pillHeight}px` } as CSSProperties}
       >
-        <JobChips actions={tagActions} job={job} />
+        <div className="space-y-5 pb-[calc(var(--apply-pill,5rem)+1.5rem+env(safe-area-inset-bottom))] sm:space-y-6 sm:pb-[calc(var(--apply-pill,5rem)+1.75rem)]">
+          <JobChips actions={tagActions} job={job} />
 
-        <button
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-link transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-          type="button"
-          onClick={() => onOpenSalary(monthlyNominal(job.salary))}
-        >
-          <Calculator aria-hidden className="size-3.5" />
-          {t('net.openFromJob')}
-        </button>
+          <button
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-link transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            type="button"
+            onClick={() => onOpenSalary(monthlyNominal(job.salary))}
+          >
+            <Calculator aria-hidden className="size-3.5" />
+            {t('net.openFromJob')}
+          </button>
 
-        <JobFit
-          job={job}
-          profile={tagActions.profile}
-          recommendation={recommendation}
-        />
+          <JobFit
+            job={job}
+            profile={tagActions.profile}
+            recommendation={recommendation}
+          />
 
-        <Section title={t('offer.description')}>
-          {job.description ? (
-            <JobDescription
-              profile={tagActions.profile}
-              text={job.description}
-            />
-          ) : (
-            <p className="text-sm text-muted">{t('offer.noDescription')}</p>
-          )}
-        </Section>
-
-        {job.requirements ? (
-          <Section title={t('offer.requirements')}>
-            <JobDescription
-              profile={tagActions.profile}
-              text={job.requirements}
-            />
+          <Section title={t('offer.description')}>
+            {job.description ? (
+              <JobDescription
+                profile={tagActions.profile}
+                text={job.description}
+              />
+            ) : (
+              <p className="text-sm text-muted">{t('offer.noDescription')}</p>
+            )}
           </Section>
-        ) : null}
 
-        <OfferVideo job={job} />
+          {job.requirements ? (
+            <Section title={t('offer.requirements')}>
+              <JobDescription
+                profile={tagActions.profile}
+                text={job.requirements}
+              />
+            </Section>
+          ) : null}
 
-        <OfferFaq job={job} />
+          <OfferVideo job={job} />
 
-        <OfferQuestionsSection offerId={job.id} questions={questions} />
+          <OfferFaq job={job} />
 
-        <PrepSection job={job} />
+          <OfferQuestionsSection offerId={job.id} questions={questions} />
 
-        <RelatedSection applications={applications} job={job} />
+          <PrepSection job={job} />
 
-        <p className="text-xs text-muted">
-          {t('offer.source', {
-            source: SOURCE_LABEL[job.source] ?? job.source,
-          })}
-          {job.vacancies && job.vacancies > 1
-            ? ` · ${t('offer.vacancies', { n: job.vacancies })}`
-            : ''}
-          {job.duplicates.length > 0
-            ? ` · ${t('offer.duplicates', { n: job.duplicates.length })}`
-            : ''}
-        </p>
+          <RelatedSection applications={applications} job={job} />
+
+          <p className="text-xs text-muted">
+            {t('offer.source', {
+              source: SOURCE_LABEL[job.source] ?? job.source,
+            })}
+            {job.vacancies && job.vacancies > 1
+              ? ` · ${t('offer.vacancies', { n: job.vacancies })}`
+              : ''}
+            {job.duplicates.length > 0
+              ? ` · ${t('offer.duplicates', { n: job.duplicates.length })}`
+              : ''}
+          </p>
+        </div>
       </div>
 
       {/* El pie es un pill que flota sobre el borde de abajo, no una franja del
@@ -395,7 +402,7 @@ export function JobOfferPage({
           su alto (--apply-pill) para que nada quede tapado. */}
       <div
         ref={pillRef}
-        className="absolute bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] z-10 float-pill border border-sky/50 bg-surface/90 px-3 py-2.5 shadow-[var(--shadow-panel)] backdrop-blur-md sm:bottom-4 sm:left-[max(1rem,env(safe-area-inset-left))] sm:right-[max(1rem,env(safe-area-inset-right))] sm:px-4"
+        className="absolute bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] z-10 float-pill border border-sky/50 bg-surface px-3 py-2.5 shadow-[var(--shadow-panel)] sm:bottom-4 sm:left-[max(1rem,env(safe-area-inset-left))] sm:right-[max(1rem,env(safe-area-inset-right))] sm:px-4"
       >
         <ApplyFooter
           flow={flow}

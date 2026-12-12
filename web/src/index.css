@@ -265,6 +265,18 @@ span {
   border-radius: calc(0.75rem + env(safe-area-inset-bottom) * 0.35);
 }
 
+/* Área deslizable sin barra visible: la ficha de la oferta scrollea con
+   rueda, dedo y teclado, pero la barra de la derecha no se dibuja. Ocultarla
+   no quita el scroll (`overflow-y-auto` sigue), solo su riel. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Campos de texto en pantallas táctiles (#121). iOS hace zoom al enfocar un
    campo con letra menor a 16 px, y el zoom no se deshace solo. Esta regla va
    sin capa (`@layer`) a propósito: las utilidades de Tailwind (text-xs,
