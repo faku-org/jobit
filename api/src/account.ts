@@ -2,6 +2,7 @@ import { Elysia, t } from 'elysia'
 import { encryptionEnabled, sign, verifySignature } from './crypto.ts'
 import { describeClient } from './device.ts'
 import { mailEnabled, sendMail } from './mail.ts'
+import { codeMail } from './mail-layout.ts'
 import * as sync from './sync.ts'
 import { generateSecret, otpauthUrl, verifyTotp } from './totp.ts'
 import * as users from './users.ts'
@@ -89,12 +90,18 @@ async function mailCode(challenge: users.EmailChallenge): Promise<boolean> {
   const minutes = users.EMAIL_CODE_MS / 60_000
   const sent = await sendMail({
     to: challenge.email,
-    subject: `Tu código de JobIt: ${challenge.code}`,
-    text: [
-      `Tu código para confirmar este correo en JobIt es ${challenge.code}.`,
-      '',
-      `Vence en ${minutes} minutos. Si no lo pediste, ignorá este mensaje: sin el código el correo no se guarda.`,
-    ].join('\n'),
+    ...codeMail({
+      /* El código va en el cuerpo, grande para copiar: fuera del asunto,
+         que es lo que queda en bandejas y en la línea del log. */
+      subject: 'Tu código de JobIt',
+      heading: 'Confirmá tu correo',
+      preheader: 'Tu código para confirmar este correo en JobIt',
+      intro: 'Te escribimos este código para confirmar la dirección:',
+      code: challenge.code,
+      note: `Vence en ${minutes} minutos. Si no lo pediste, ignorá este mensaje: sin el código el correo no se guarda.`,
+      footerNote:
+        'Recibiste este correo porque pediste confirmar esta dirección en JobIt.',
+    }),
   })
   return sent.ok
 }

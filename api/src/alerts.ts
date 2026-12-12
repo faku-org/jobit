@@ -1,5 +1,6 @@
 import { db } from './db.ts'
 import { publicOrigin, sendMail, type Mail } from './mail.ts'
+import { renderMail, type MailBlock } from './mail-layout.ts'
 import { shiftDay, type Counts } from './metrics.ts'
 import type { Result } from './types.ts'
 
@@ -218,26 +219,53 @@ export function alertMail(
   to: string,
 ): Mail {
   const link = `${publicOrigin()}/empresas`
-  const lines = alerts.map(
-    (alert) => `- ${alert.title}: ${KIND_TITLE[alert.kind]}. ${alert.detail}`,
-  )
   const count = alerts.length
+  const subject =
+    count === 1
+      ? `JobIt: una oferta de ${company.name} necesita atención`
+      : `JobIt: ${count} ofertas de ${company.name} necesitan atención`
+  const blocks: MailBlock[] = [
+    { type: 'heading', text: 'Tus ofertas necesitan atención' },
+    {
+      type: 'paragraph',
+      text: `Hola, mirá cómo vienen estas ofertas de ${company.name}:`,
+    },
+  ]
+  alerts.forEach((alert, index) => {
+    blocks.push({
+      type: 'kv',
+      items: [
+        { label: 'Oferta', value: alert.title },
+        { label: 'Señal', value: KIND_TITLE[alert.kind] },
+        { label: 'Detalle', value: alert.detail },
+      ],
+    })
+    if (index < alerts.length - 1) blocks.push({ type: 'divider' })
+  })
+  blocks.push(
+    {
+      type: 'button',
+      label: 'Ver métricas',
+      url: link,
+    },
+    {
+      type: 'note',
+      text: 'Podés apagar estos avisos desde esa misma pantalla (sección Métricas).',
+    },
+    {
+      type: 'note',
+      text: 'Los números son contadores por oferta y por día: JobIt no guarda quién miró cada aviso.',
+    },
+  )
   return {
     to,
-    subject:
-      count === 1
-        ? `JobIt: una oferta de ${company.name} necesita atención`
-        : `JobIt: ${count} ofertas de ${company.name} necesitan atención`,
-    text: [
-      `Hola, estas ofertas de ${company.name} tienen algo para revisar:`,
-      '',
-      ...lines,
-      '',
-      `Mirá las métricas y el embudo de cada una en ${link} (sección Métricas).`,
-      'Podés apagar estos avisos desde esa misma pantalla.',
-      '',
-      'Los números son contadores por oferta y por día: JobIt no guarda quién miró cada aviso.',
-    ].join('\n'),
+    ...renderMail({
+      subject,
+      preheader: 'Mirá qué pasa con tus ofertas publicadas en JobIt',
+      blocks,
+      footerNote:
+        'Recibiste este correo porque tenés activadas las alertas de tu empresa en JobIt.',
+    }),
   }
 }
 

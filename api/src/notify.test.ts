@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, spyOn } from 'bun:test'
 import { companyRegistered, notifyEnabled, offerPublished } from './notify.ts'
 
+/* El correo completo sale al log solo en desarrollo; sin esto el test
+   dependía de que otro archivo de la suite dejara la variable puesta. */
+process.env.ADMIN_INSECURE_COOKIES = 'true'
+
 const saved = {
   notify: process.env.ADMIN_NOTIFY_EMAIL,
   key: process.env.RESEND_API_KEY,
@@ -40,6 +44,8 @@ describe('notifyAdmin', () => {
     const [line] = capture(() => companyRegistered('Acme'))
     expect(line).toContain('admin@example.com')
     expect(line).toContain('Empresa nueva para aprobar: Acme')
+    /* El cuerpo abre con el título del aviso, antes del detalle. */
+    expect(line).toContain('\nEmpresa nueva para aprobar\n\nAcme se registró')
     expect(line).toContain('/admin')
   })
 
