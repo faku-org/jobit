@@ -88,14 +88,54 @@ export function JobCard({
   const t = useT()
   const flow = useApplyFlow(job, isApplied, onApplied)
 
+  /* Compartir, guardar y ocultar: arriba en escritorio, y en el teléfono en
+   * la fila de "Ver descripción y tips" del pie, sin fila propia: así la
+   * tarjeta no crece y el título queda pegado a la empresa. */
+  const cardActions = (
+    <>
+      <ShareMenu
+        target={jobShare(job)}
+        triggerClass="max-md:min-h-11 max-md:min-w-11"
+      />
+      <m.button
+        aria-label={isSaved ? t('card.unsave') : t('card.save')}
+        aria-pressed={isSaved}
+        className={`${iconButtonClass} max-md:min-h-11 max-md:min-w-11 ${
+          isSaved ? 'border-panel bg-panel text-onpanel hover:text-onpanel' : ''
+        }`}
+        type="button"
+        whileTap={{ scale: 0.9 }}
+        onClick={() => onToggleSaved(job.id)}
+      >
+        <Bookmark
+          aria-hidden
+          className={`size-4 ${isSaved ? 'fill-current' : ''}`}
+        />
+      </m.button>
+      <m.button
+        aria-label={isDismissed ? t('card.restore') : t('card.dismiss')}
+        className={`${iconButtonClass} max-md:min-h-11 max-md:min-w-11`}
+        type="button"
+        whileTap={{ scale: 0.9 }}
+        onClick={() => onToggleDismissed(job.id)}
+      >
+        {isDismissed ? (
+          <Undo2 aria-hidden className="size-4" />
+        ) : (
+          <EyeOff aria-hidden className="size-4" />
+        )}
+      </m.button>
+    </>
+  )
+
   return (
     <article
       className={isMatch && !isDismissed ? 'aura-edge rounded-2xl' : cardShell}
     >
       <div className={`${cardBody} ${bodyClass(isDismissed, isMatch)}`}>
-        {/* Debajo de `md` las acciones bajan a su propia fila: así el título
-            ocupa el ancho y cada botón llega a 44 px. */}
-        <div className="flex items-start justify-between gap-3 max-md:flex-wrap">
+        {/* En el teléfono las acciones viven en la fila del pie: acá arriba
+            quedan solo el título y, en modo comparar, su casilla. */}
+        <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             {isMatch && !isDismissed ? (
               <m.span
@@ -119,7 +159,7 @@ export function JobCard({
             </h2>
           </div>
 
-          <div className="flex shrink-0 gap-1.5 max-md:w-full max-md:flex-wrap max-md:justify-end">
+          <div className="flex shrink-0 gap-1.5">
             {compare ? (
               <label
                 className={`inline-flex h-9 items-center max-md:min-h-11 gap-2 rounded-xl border px-2.5 text-xs font-medium transition-colors ${
@@ -142,44 +182,7 @@ export function JobCard({
                 {t('board.compare.pick')}
               </label>
             ) : null}
-            <ShareMenu
-              target={jobShare(job)}
-              triggerClass="max-md:min-h-11 max-md:min-w-11"
-            />
-            <m.button
-              aria-label={isSaved ? t('card.unsave') : t('card.save')}
-              aria-pressed={isSaved}
-              className={`${iconButtonClass} max-md:min-h-11 max-md:min-w-11 ${
-                isSaved
-                  ? 'border-panel bg-panel text-onpanel hover:text-onpanel'
-                  : ''
-              }`}
-              type="button"
-              whileTap={{ scale: 0.9 }}
-              onClick={() => onToggleSaved(job.id)}
-            >
-              <Bookmark
-                aria-hidden
-                className={`size-4 ${isSaved ? 'fill-current' : ''}`}
-              />
-            </m.button>
-            <m.button
-              aria-label={isDismissed ? t('card.restore') : t('card.dismiss')}
-              className={`${iconButtonClass} max-md:h-11 max-md:w-auto max-md:gap-1.5 max-md:px-3.5`}
-              type="button"
-              whileTap={{ scale: 0.9 }}
-              onClick={() => onToggleDismissed(job.id)}
-            >
-              {isDismissed ? (
-                <Undo2 aria-hidden className="size-4" />
-              ) : (
-                <EyeOff aria-hidden className="size-4" />
-              )}
-              {/* Debajo de `md` el ícono solo no alcanza para entender la acción. */}
-              <span className="hidden text-xs font-medium max-md:inline">
-                {isDismissed ? t('card.restoreShort') : t('card.hideShort')}
-              </span>
-            </m.button>
+            <span className="flex gap-1.5 max-md:hidden">{cardActions}</span>
           </div>
         </div>
 
@@ -228,13 +231,19 @@ export function JobCard({
             isApplied={isApplied}
             job={job}
             left={
-              <button
-                className="-mx-1 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium whitespace-nowrap text-muted transition-colors hover:text-ink sm:mx-0 sm:min-h-0 sm:px-1"
-                type="button"
-                onClick={() => onOpen(job)}
-              >
-                {t('card.describe')}
-              </button>
+              /* En el teléfono las acciones comparten la fila de "Ver
+               * descripción y tips" (44 px, solo íconos); en escritorio el
+               * contenedor se disuelve y queda el botón de siempre. */
+              <div className="flex w-full items-center justify-between gap-2 md:contents">
+                <span className="flex gap-1.5 md:hidden">{cardActions}</span>
+                <button
+                  className="-mx-1 inline-flex max-md:min-h-11 items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium whitespace-nowrap text-muted transition-colors hover:text-ink sm:mx-0 sm:px-1"
+                  type="button"
+                  onClick={() => onOpen(job)}
+                >
+                  {t('card.describe')}
+                </button>
+              </div>
             }
             onCompose={() => onCompose(job)}
           />

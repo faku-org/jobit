@@ -15,6 +15,7 @@ describe('codificación', () => {
   test('ningún fuente tiene texto con doble codificación', async () => {
     const root = `${import.meta.dir}/../../..`
     const offenders: string[] = []
+    const files: string[] = []
     for (const dir of ['web/src', 'api/src', 'worker/src', 'mcp']) {
       const glob = new Glob('**/*.{ts,tsx,css,html}')
       for await (const scanned of glob.scan({
@@ -23,9 +24,18 @@ describe('codificación', () => {
       })) {
         const file = scanned.replaceAll('\\', '/')
         if (file.includes('node_modules/')) continue
-        const text = await Bun.file(`${root}/${dir}/${file}`).text()
-        if (MOJIBAKE.test(text)) offenders.push(`${dir}/${file}`)
+        files.push(`${root}/${dir}/${file}`)
       }
+    }
+    /* En serie, leer cada archivo pasaba el timeout de 5 s en Windows; por
+       lotes la misma lectura entra. La aserción no cambia. */
+    for (let index = 0; index < files.length; index += 32) {
+      await Promise.all(
+        files.slice(index, index + 32).map(async (path) => {
+          const text = await Bun.file(path).text()
+          if (MOJIBAKE.test(text)) offenders.push(path.slice(root.length + 1))
+        }),
+      )
     }
     expect(offenders).toEqual([])
   })

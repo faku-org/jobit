@@ -155,6 +155,60 @@ function closingScore(job: Job, now: number): number {
   return WEIGHT.closing * Math.max(1 - days / 14, 0)
 }
 
+/** La fuente de llamados públicos; espejo de `STATE_SOURCE` en cli.ts. */
+const PUBLIC_SOURCE = 'uruguayconcursa'
+
+const fold = (value: string): string =>
+  value
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+
+/**
+ * Cargos muy especializados que casi nunca son un primer empleo: cátedras
+ * universitarias y especialidades médicas. Se lee solo el título y los
+ * requisitos, que es donde el cargo se nombra.
+ */
+const SPECIALISED_TITLE =
+  /profesor (adjunto|titular|asociado|doctor)|catedratico|docente investigador|investigador (senior|doctor)|jefe de (servicio|clinica|departamento)|director medico|medico especialista|especialista en medicina|traumatolog|cirujan|anestesiolog|intensivist|psiquiatr|cardiolog|neurolog|neurocirujan|ginecolog|oncolog|radiolog|hematolog|nefrolog|neumolog|endocrinolog|oftalmolog|otorrinolaringolog|reumatolog|infectolog|patolog|fisiatra/
+
+/**
+ * El orden de arranque, sin perfil: lo que pide poca experiencia y lo junior
+ * primero; lo senior, lo que pide años o estudios altos y los llamados
+ * públicos muy especializados, abajo. Es barato y determinista: solo lee
+ * campos ya cargados de la oferta, una vez por oferta, y el desempate lo
+ * pone quien ordena (fecha reciente, id).
+ */
+export function firstJobScore(job: Job): number {
+  let score = 0
+
+  if (job.no_experience) score += 40
+  if (job.job_type === 'internship') score += 25
+  if (job.level === 'entry') score += 30
+  else if (job.level === 'senior') score -= 35
+
+  const years = job.experience_years_min
+  if (years !== null) score -= Math.min(years, 6) * 7
+
+  const education = requiredEducation(job.education_level)
+  if (education !== null && education >= 5) score -= 18
+  else if (education === 4) score -= 8
+
+  const specialised = SPECIALISED_TITLE.test(
+    fold(`${job.title} ${job.requirements ?? ''}`),
+  )
+  if (specialised) score -= 45
+
+  const demanding =
+    specialised ||
+    job.level === 'senior' ||
+    (years !== null && years >= 3) ||
+    (education !== null && education >= 5)
+  if (job.source === PUBLIC_SOURCE && demanding) score -= 25
+
+  return score
+}
+
 /**
  * How well one offer answers what the person said they want. Every term is
  * additive and independent, which is what keeps the result explainable: a card
