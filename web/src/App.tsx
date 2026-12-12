@@ -24,6 +24,7 @@ import { CompareBar } from './components/board/CompareBar.tsx'
 import { ViewTabs } from './components/board/ViewTabs.tsx'
 import { MobileTabBar } from './components/board/MobileTabBar.tsx'
 import { MyApplicationsLink } from './components/postulaciones/MyApplicationsLink.tsx'
+import { MarketSkeleton } from './components/market/MarketSkeleton.tsx'
 import { useAccountSync } from './hooks/useAccountSync.ts'
 import { useDeviceSync } from './hooks/useDeviceSync.ts'
 import {
@@ -923,7 +924,7 @@ export default function App() {
             {market.status === 'error' ? (
               <ErrorState message="No se pudieron cargar las estadísticas del mercado." />
             ) : market.report ? (
-              <Suspense fallback={<JobListSkeleton />}>
+              <Suspense fallback={<MarketSkeleton />}>
                 <Market
                   report={market.report}
                   onOpenAnalyst={() => changeView('analyst')}
@@ -938,7 +939,7 @@ export default function App() {
                 />
               </Suspense>
             ) : (
-              <JobListSkeleton />
+              <MarketSkeleton />
             )}
           </div>
         ) : isAnalystView ? (
