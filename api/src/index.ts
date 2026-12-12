@@ -15,6 +15,7 @@ import { postulaciones } from './postulaciones.ts'
 import { ratings } from './ratings.ts'
 import { EmbedderError } from './embeddings.ts'
 import { empresas } from './empresas.ts'
+import { encryptionEnabled } from './crypto.ts'
 import {
   contentFilePath,
   isContentKind,
@@ -834,5 +835,12 @@ if (import.meta.main) {
     ingestEnabled()
       ? 'ingesta: habilitada'
       : 'ingesta: apagada (falta INGEST_TOKEN), /api/ingest responde 404',
+  )
+  void encryptionEnabled().then((enabled) =>
+    console.log(
+      enabled
+        ? 'empresas: habilitadas'
+        : 'empresas: sin alta (falta JOBIT_SECRET_KEY), el segundo paso responde 503',
+    ),
   )
 }
