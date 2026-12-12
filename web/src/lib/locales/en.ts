@@ -8,6 +8,7 @@ export const en: Partial<Messages> = {
   'island.filters': 'Filters',
   'island.preferences': 'Preferences',
   'island.beta': 'JobIt is in beta: what you see may change.',
+  'island.publish': 'Hiring? Post for free',
 
   'menu.theme': 'Theme',
   'menu.language': 'Language',
@@ -2441,6 +2442,8 @@ export const en: Partial<Messages> = {
 
   'panel.login.create': 'Create the account',
 
+  'panel.login.fieldMissing': 'This field is still empty.',
+
   'panel.login.forgot': 'I forgot my password or lost my second step',
 
   'panel.login.generating': 'Generating your key…',
@@ -2470,16 +2473,37 @@ export const en: Partial<Messages> = {
 
   'panel.login.identifier': 'Email or name in the URL',
 
+  'panel.login.intro':
+    'In your company panel you publish offers, see the applications you receive, and track how they perform, with their metrics.',
+
   'panel.login.linkSent':
     'If that company has a verified recovery email, a link to choose a new password will arrive. It expires in 30 minutes.',
 
   'panel.login.minimum': 'At least {n} characters.',
+
+  'panel.login.missingSummary': 'Missing:',
 
   'panel.login.next': 'Next',
 
   'panel.login.noAccount': 'No account yet? Sign up',
 
   'panel.login.phone': 'Phone (optional)',
+
+  'panel.login.recoverByCode': 'With a backup code',
+
+  'panel.login.recoverByEmail': 'No code? By email',
+
+  'panel.login.recoverEmailHint':
+    'We send a link to that email so you can choose a new password. The account needs a verified recovery email.',
+
+  'panel.login.recoverLead':
+    'With a backup code you sign in directly; without one, we send a link to the recovery email.',
+
+  'panel.login.recoverOr': 'or',
+
+  'panel.login.recoverTitle': 'Recover access',
+
+  'panel.login.resetMissingSummary': 'Still needed:',
 
   'panel.login.recovery': 'Recovery email (optional)',
 

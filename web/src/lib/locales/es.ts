@@ -14,6 +14,7 @@ export const es = {
   'island.filters': 'Filtros',
   'island.preferences': 'Preferencias',
   'island.beta': 'JobIt está en beta: lo que veas puede cambiar.',
+  'island.publish': '¿Contratás? Publicá gratis',
 
   'menu.theme': 'Tema',
   'menu.language': 'Idioma',
@@ -2446,6 +2447,8 @@ export const es = {
 
   'panel.login.create': 'Crear la cuenta',
 
+  'panel.login.fieldMissing': 'Falta completar este campo.',
+
   'panel.login.forgot': 'Olvidé la contraseña o perdí el segundo paso',
 
   'panel.login.generating': 'Generando tu clave…',
@@ -2475,16 +2478,37 @@ export const es = {
 
   'panel.login.identifier': 'Correo o nombre en la URL',
 
+  'panel.login.intro':
+    'En el panel de tu empresa publicás ofertas, ves las postulaciones que recibís y seguís cómo rinden, con sus métricas.',
+
   'panel.login.linkSent':
     'Si esa empresa tiene un correo de recuperación verificado, te va a llegar un enlace para elegir una contraseña nueva. Vence en 30 minutos.',
 
   'panel.login.minimum': 'Mínimo {n} caracteres.',
+
+  'panel.login.missingSummary': 'Falta:',
 
   'panel.login.next': 'Siguiente',
 
   'panel.login.noAccount': '¿Todavía no tenés cuenta? Registrate',
 
   'panel.login.phone': 'Teléfono (opcional)',
+
+  'panel.login.recoverByCode': 'Con un código de respaldo',
+
+  'panel.login.recoverByEmail': 'Sin código, por correo',
+
+  'panel.login.recoverEmailHint':
+    'Te mandamos un enlace a ese correo para elegir una contraseña nueva. Necesita que la cuenta tenga un correo de recuperación verificado.',
+
+  'panel.login.recoverLead':
+    'Con un código de respaldo entrás directo; sin código, te mandamos un enlace al correo de recuperación.',
+
+  'panel.login.recoverOr': 'o',
+
+  'panel.login.recoverTitle': 'Recuperar acceso',
+
+  'panel.login.resetMissingSummary': 'Falta completar:',
 
   'panel.login.recovery': 'Correo de recuperación (opcional)',
 

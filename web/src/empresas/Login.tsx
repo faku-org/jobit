@@ -1,4 +1,11 @@
-import { ArrowLeft, ArrowRight, Building2, Check, Loader2 } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  Building2,
+  Check,
+  Loader2,
+  TriangleAlert,
+} from 'lucide-react'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import type { MessageKey } from '../lib/i18n.ts'
@@ -17,11 +24,20 @@ import {
 } from './api.ts'
 import { DEFAULT_COUNTRY_ISO, composePhone } from '../lib/countries.ts'
 import { MIN_PASSWORD, passwordOk, passwordRules } from '../lib/password.ts'
+import {
+  LOGIN_FIELD_DOM_ID,
+  loginMissing,
+  type LoginMissingField,
+  recoveryEmailMissing,
+  resetMissing,
+} from './loginMissing.ts'
 import { PhoneField } from './PhoneField.tsx'
 import { TotpQr } from './TotpQr.tsx'
 
+/* Con `aria-invalid` el borde pasa al token de error (`danger`): el rojo bajo
+   el campo solo no se ve como campo marcado. */
 const field =
-  'mt-1.5 w-full rounded-xl border border-sky/70 bg-mist px-3 py-2.5 text-sm text-ink outline-none focus:border-brand'
+  'mt-1.5 w-full rounded-xl border border-sky/70 bg-mist px-3 py-2.5 text-sm text-ink outline-none focus:border-brand aria-invalid:border-danger'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -106,6 +122,10 @@ export function Login({
   const [step, setStep] = useState<Step>('login')
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
+  /** Se intentó enviar: recién ahí se marcan los campos que faltan. */
+  const [submitted, setSubmitted] = useState(false)
+  /** Se intentó mandar el enlace por correo sin identificar la cuenta. */
+  const [emailAttempted, setEmailAttempted] = useState(false)
 
   const [identifier, setIdentifier] = useState('')
   const [name, setName] = useState('')
@@ -163,6 +183,12 @@ export function Login({
       .finally(() => setSending(false))
   }, [step, t])
 
+  /** Cambiar de paso limpia lo que faltaba marcado en el anterior. */
+  useEffect(() => {
+    setSubmitted(false)
+    setEmailAttempted(false)
+  }, [step])
+
   const run = (task: () => Promise<void>) => {
     setSending(true)
     setError('')
@@ -189,6 +215,22 @@ export function Login({
   const submit = (event: FormEvent) => {
     event.preventDefault()
     if (sending) return
+
+    /* El botón nunca se deshabilita por incompleto: si falta algo, se marca,
+       se dice qué falta y el foco va al primer campo vacío. */
+    const stepMissing = loginMissing(step, {
+      identifier,
+      password,
+      code,
+      recoverIdentifier,
+      recoverCode,
+    })
+    if (stepMissing.length > 0) {
+      setSubmitted(true)
+      const [first] = stepMissing
+      document.getElementById(LOGIN_FIELD_DOM_ID[first!])?.focus()
+      return
+    }
 
     if (step === 'login') {
       run(async () => challenge(await login(identifier.trim(), password)))
@@ -228,11 +270,19 @@ export function Login({
     }
   }
 
-  const sendRecoveryLink = () =>
+  const sendRecoveryLink = () => {
+    if (sending) return
+    const missing = recoveryEmailMissing(recoverIdentifier)
+    if (missing.length > 0) {
+      setEmailAttempted(true)
+      document.getElementById('recover-identifier')?.focus()
+      return
+    }
     run(async () => {
       await recoverByEmail(recoverIdentifier.trim())
       setStep('recover-sent')
     })
+  }
 
   const errors = {
     name: name.trim().length < 2 ? t('panel.identity.nameError') : '',
@@ -335,16 +385,58 @@ export function Login({
     )
   }
 
-  const ready =
-    step === 'login'
-      ? identifier.trim() !== '' && password !== ''
-      : step === 'setup'
-        ? setup !== null && code !== ''
-        : step === 'totp'
-          ? code !== ''
-          : step === 'recover'
-            ? recoverIdentifier.trim() !== '' && recoverCode !== ''
-            : true
+  /** Lo que falta ahora mismo; en pantalla solo se ve tras intentar enviar. */
+  const missing = loginMissing(step, {
+    identifier,
+    password,
+    code,
+    recoverIdentifier,
+    recoverCode,
+  })
+  const shownMissing = submitted ? missing : []
+  const shownEmailMissing = emailAttempted
+    ? recoveryEmailMissing(recoverIdentifier)
+    : []
+  const missingLabel = (field: LoginMissingField): string =>
+    field === 'identifier' || field === 'recoverIdentifier'
+      ? t('panel.login.identifier')
+      : field === 'password'
+        ? t('panel.security.passwordLabel')
+        : field === 'code'
+          ? t('panel.login.code')
+          : t('panel.login.recoveryCode')
+  const focusMissing = (field: LoginMissingField) =>
+    document.getElementById(LOGIN_FIELD_DOM_ID[field])?.focus()
+  /** El resumen en vivo de lo que falta, arriba del botón de enviar. */
+  const missingSummary = (
+    fields: LoginMissingField[],
+    summaryId = 'login-missing-summary',
+  ) =>
+    fields.length > 0 ? (
+      <div
+        aria-live="polite"
+        className="mt-3 flex gap-1.5 text-xs leading-relaxed text-red-600"
+        id={summaryId}
+      >
+        <TriangleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+        <p>
+          {t('panel.login.missingSummary')}{' '}
+          {fields.map((field, index) => (
+            <span key={field}>
+              <button
+                className="underline underline-offset-2 hover:text-ink"
+                type="button"
+                onClick={() => focusMissing(field)}
+              >
+                {missingLabel(field)}
+              </button>
+              {index < fields.length - 1 ? ', ' : ''}
+            </span>
+          ))}
+          .
+        </p>
+      </div>
+    ) : null
 
   const registerSection =
     REGISTER_SECTIONS[registerIndex] ?? REGISTER_SECTIONS[0]!
@@ -371,52 +463,70 @@ export function Login({
           <h1 className="mt-4 text-xl font-semibold tracking-tight text-ink">
             {t('panel.login.title')}
           </h1>
-          <p className="mt-1.5 text-sm leading-relaxed text-muted">
-            {t(HINT[step])}
-          </p>
+          {/* En recuperar, el subtítulo de la tarjeta repetiría la bajada del
+              paso («Recuperar acceso»): se muestra solo esa. */}
+          {step === 'recover' ? null : (
+            <p className="mt-1.5 text-sm leading-relaxed text-muted">
+              {t(HINT[step])}
+            </p>
+          )}
 
           {step === 'login' ? (
             <>
-              <label
-                className="mt-5 block text-xs font-medium text-soft"
-                htmlFor="identifier"
-              >
-                {t('panel.login.identifier')}
-              </label>
-              <input
+              <div className="mt-4 rounded-xl bg-mist px-3.5 py-3">
+                <p className="text-xs leading-relaxed text-muted">
+                  {t('panel.login.intro')}
+                </p>
+                <a
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-lg text-xs font-medium text-link underline underline-offset-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                  href="/publicar"
+                >
+                  {t('island.publish')}
+                  <ArrowRight aria-hidden className="size-3.5 shrink-0" />
+                </a>
+              </div>
+
+              <Field
                 autoComplete="username"
                 autoFocus
-                className={field}
+                className="mt-5"
+                error={
+                  shownMissing.includes('identifier')
+                    ? t('panel.login.fieldMissing')
+                    : ''
+                }
                 id="identifier"
-                type="text"
+                label={t('panel.login.identifier')}
                 value={identifier}
-                onChange={(event) => setIdentifier(event.target.value)}
+                onChange={setIdentifier}
               />
-              <label
-                className="mt-4 block text-xs font-medium text-soft"
-                htmlFor="password"
-              >
-                {t('panel.security.passwordLabel')}
-              </label>
-              <input
+              <Field
                 autoComplete="current-password"
-                className={field}
+                error={
+                  shownMissing.includes('password')
+                    ? t('panel.login.fieldMissing')
+                    : ''
+                }
                 id="password"
+                label={t('panel.security.passwordLabel')}
                 type="password"
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
+                onChange={setPassword}
               />
-              <button
-                className="mt-3 text-xs font-medium text-link underline underline-offset-2 hover:text-ink"
-                type="button"
-                onClick={() => {
-                  setRecoverIdentifier(identifier)
-                  setError('')
-                  setStep('recover')
-                }}
-              >
-                {t('panel.login.forgot')}
-              </button>
+              <div className="mt-4 border-t border-line pt-3">
+                <button
+                  className="inline-flex items-center gap-1.5 rounded-lg text-xs font-medium text-link underline underline-offset-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                  type="button"
+                  onClick={() => {
+                    setRecoverIdentifier(identifier)
+                    setError('')
+                    setStep('recover')
+                  }}
+                >
+                  {t('panel.login.forgot')}
+                  <ArrowRight aria-hidden className="size-3.5 shrink-0" />
+                </button>
+              </div>
             </>
           ) : null}
 
@@ -605,6 +715,12 @@ export function Login({
                 {t('panel.login.code')}
               </label>
               <input
+                aria-describedby={
+                  shownMissing.includes('code')
+                    ? 'login-missing-summary'
+                    : undefined
+                }
+                aria-invalid={shownMissing.includes('code') || undefined}
                 autoComplete="one-time-code"
                 autoFocus
                 className={field}
@@ -644,42 +760,107 @@ export function Login({
 
           {step === 'recover' ? (
             <>
-              <Field
-                id="recover-identifier"
-                label={t('panel.login.identifier')}
-                value={recoverIdentifier}
-                onChange={setRecoverIdentifier}
-              />
-              <label
-                className="mt-4 block text-xs font-medium text-soft"
-                htmlFor="recover-code"
-              >
-                {t('panel.login.recoveryCode')}
-              </label>
-              <input
-                className={field}
-                id="recover-code"
-                value={recoverCode}
-                onChange={(event) => setRecoverCode(event.target.value)}
-              />
+              <h2 className="mt-5 text-sm font-semibold tracking-tight text-ink">
+                {t('panel.login.recoverTitle')}
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-muted">
+                {t('panel.login.recoverLead')}
+              </p>
+
+              <div className="mt-4 border-t border-line pt-4">
+                <p className="text-xs font-semibold text-ink">
+                  {t('panel.login.recoverByCode')}
+                </p>
+                <Field
+                  autoComplete="username"
+                  error={
+                    shownMissing.includes('recoverIdentifier') ||
+                    shownEmailMissing.includes('recoverIdentifier')
+                      ? t('panel.login.fieldMissing')
+                      : ''
+                  }
+                  id="recover-identifier"
+                  label={t('panel.login.identifier')}
+                  value={recoverIdentifier}
+                  onChange={setRecoverIdentifier}
+                />
+                <Field
+                  error={
+                    shownMissing.includes('recoverCode')
+                      ? t('panel.login.fieldMissing')
+                      : ''
+                  }
+                  id="recover-code"
+                  label={t('panel.login.recoveryCode')}
+                  value={recoverCode}
+                  onChange={setRecoverCode}
+                />
+              </div>
+
+              {error ? (
+                <p className="mt-3 text-xs leading-relaxed text-red-600">
+                  {error}
+                </p>
+              ) : null}
+
+              {missingSummary(shownMissing)}
+
               <button
-                className="mt-3 text-xs font-medium text-link underline underline-offset-2 hover:text-ink disabled:opacity-60"
-                disabled={sending || recoverIdentifier.trim() === ''}
-                type="button"
-                onClick={sendRecoveryLink}
+                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-panel px-4 py-2.5 text-sm font-medium text-onpanel transition-opacity hover:opacity-90 disabled:opacity-60"
+                disabled={sending}
+                type="submit"
               >
-                {t('panel.login.sendLink')}
+                {sending ? (
+                  <Loader2 aria-hidden className="size-4 animate-spin" />
+                ) : null}
+                {t('panel.login.submit.recover')}
               </button>
+
+              <div className="mt-5 flex items-center gap-3 text-xs text-faint">
+                <span aria-hidden className="h-px flex-1 bg-line" />
+                {t('panel.login.recoverOr')}
+                <span aria-hidden className="h-px flex-1 bg-line" />
+              </div>
+
+              <div className="mt-4 rounded-xl bg-mist px-3.5 py-3">
+                <p className="text-xs font-semibold text-ink">
+                  {t('panel.login.recoverByEmail')}
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-muted">
+                  {t('panel.login.recoverEmailHint')}
+                </p>
+                {missingSummary(
+                  shownEmailMissing,
+                  'login-email-missing-summary',
+                )}
+                <button
+                  className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-sky/70 bg-surface px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60"
+                  disabled={sending}
+                  type="button"
+                  onClick={sendRecoveryLink}
+                >
+                  {sending ? (
+                    <Loader2 aria-hidden className="size-4 animate-spin" />
+                  ) : null}
+                  {t('panel.login.sendLink')}
+                </button>
+              </div>
             </>
           ) : null}
 
           {step === 'recover-sent' ? (
-            <p className="mt-4 text-xs leading-relaxed text-muted">
-              {t('panel.login.linkSent')}
-            </p>
+            <>
+              <h2 className="mt-5 text-sm font-semibold tracking-tight text-ink">
+                {t('panel.login.recoverTitle')}
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-muted">
+                {t('panel.login.linkSent')}
+              </p>
+            </>
           ) : null}
 
-          {error ? (
+          {/* En recuperar el error va junto a su botón, dentro del paso. */}
+          {error && step !== 'recover' ? (
             <p className="mt-3 text-xs leading-relaxed text-red-600">{error}</p>
           ) : null}
 
@@ -718,17 +899,22 @@ export function Login({
                 </button>
               )}
             </div>
-          ) : step !== 'codes' && step !== 'recover-sent' ? (
-            <button
-              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-panel px-4 py-2.5 text-sm font-medium text-onpanel transition-opacity hover:opacity-90 disabled:opacity-60"
-              disabled={sending || !ready}
-              type="submit"
-            >
-              {sending ? (
-                <Loader2 aria-hidden className="size-4 animate-spin" />
-              ) : null}
-              {t(SUBMIT[step])}
-            </button>
+          ) : step !== 'codes' &&
+            step !== 'recover-sent' &&
+            step !== 'recover' ? (
+            <>
+              {missingSummary(shownMissing)}
+              <button
+                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-panel px-4 py-2.5 text-sm font-medium text-onpanel transition-opacity hover:opacity-90 disabled:opacity-60"
+                disabled={sending}
+                type="submit"
+              >
+                {sending ? (
+                  <Loader2 aria-hidden className="size-4 animate-spin" />
+                ) : null}
+                {t(SUBMIT[step])}
+              </button>
+            </>
           ) : null}
 
           {step === 'login' || step === 'register' ? (
@@ -745,15 +931,16 @@ export function Login({
                 ? t('panel.login.noAccount')
                 : t('panel.login.hasAccount')}
             </button>
-          ) : step === 'recover' ? (
+          ) : step === 'recover' || step === 'recover-sent' ? (
             <button
-              className="mt-3 w-full text-center text-xs text-muted hover:text-ink"
+              className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-sky/70 px-3.5 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               type="button"
               onClick={() => {
                 setStep('login')
                 setError('')
               }}
             >
+              <ArrowLeft aria-hidden className="size-4 shrink-0" />
               {t('panel.login.goBack')}
             </button>
           ) : null}
@@ -794,6 +981,7 @@ function Field({
   error,
   onBlur,
   autoFocus,
+  autoComplete,
   className = 'mt-4',
 }: {
   id: string
@@ -806,6 +994,7 @@ function Field({
   error?: string
   onBlur?: () => void
   autoFocus?: boolean
+  autoComplete?: string
   className?: string
 }) {
   const messageId = error ? `${id}-error` : hint ? `${id}-hint` : undefined
@@ -817,6 +1006,7 @@ function Field({
       <input
         aria-describedby={messageId}
         aria-invalid={error ? true : undefined}
+        autoComplete={autoComplete}
         autoFocus={autoFocus}
         className={field}
         id={id}
@@ -941,10 +1131,30 @@ export function ResetAccess({
   const [repeat, setRepeat] = useState('')
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
+  const [submitted, setSubmitted] = useState(false)
+
+  const missing = resetMissing(password, repeat)
+  const shownMissing = submitted ? missing : []
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (sending || !passwordOk(password) || repeat !== password) return
+    if (sending) return
+    setSubmitted(true)
+    if (missing.length > 0) {
+      const [first] = missing
+      document
+        .getElementById(first === 'password' ? 'password' : 'repeat')
+        ?.focus()
+      return
+    }
+    if (!passwordOk(password)) {
+      document.getElementById('password')?.focus()
+      return
+    }
+    if (repeat !== password) {
+      document.getElementById('repeat')?.focus()
+      return
+    }
 
     setSending(true)
     setError('')
@@ -973,15 +1183,59 @@ export function ResetAccess({
         <PasswordFields
           password={password}
           repeat={repeat}
+          passwordError={
+            submitted && !passwordOk(password)
+              ? t('panel.login.weakPassword')
+              : ''
+          }
+          repeatError={
+            submitted && repeat !== password
+              ? t('panel.security.password.mismatch')
+              : submitted && shownMissing.includes('repeat')
+                ? t('panel.login.fieldMissing')
+                : ''
+          }
           onPassword={setPassword}
           onRepeat={setRepeat}
         />
         {error ? (
           <p className="mt-3 text-xs leading-relaxed text-red-600">{error}</p>
         ) : null}
+        {shownMissing.length > 0 ? (
+          <div
+            aria-live="polite"
+            className="mt-3 flex gap-1.5 text-xs leading-relaxed text-red-600"
+          >
+            <TriangleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+            <p>
+              {t('panel.login.resetMissingSummary')}{' '}
+              {shownMissing.map((field, index) => (
+                <span key={field}>
+                  <button
+                    className="underline underline-offset-2 hover:text-ink"
+                    type="button"
+                    onClick={() =>
+                      document
+                        .getElementById(
+                          field === 'password' ? 'password' : 'repeat',
+                        )
+                        ?.focus()
+                    }
+                  >
+                    {field === 'password'
+                      ? t('panel.security.passwordLabel')
+                      : t('panel.security.password.repeat')}
+                  </button>
+                  {index < shownMissing.length - 1 ? ', ' : ''}
+                </span>
+              ))}
+              .
+            </p>
+          </div>
+        ) : null}
         <button
           className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-panel px-4 py-2.5 text-sm font-medium text-onpanel disabled:opacity-60"
-          disabled={sending || !passwordOk(password) || repeat !== password}
+          disabled={sending}
           type="submit"
         >
           {sending ? (
