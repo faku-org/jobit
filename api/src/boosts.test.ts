@@ -12,10 +12,10 @@ const { closeDb, db } = await import('./db.ts')
 const { resetLimits } = await import('./limit.ts')
 const { app } = await import('./index.ts')
 const boosts = await import('./boosts.ts')
+const { seedAdmin } = await import('./test/admin.ts')
 const services = await import('./services.ts')
 const users = await import('./users.ts')
 
-const HASH = await Bun.password.hash('abrite sesamo')
 const NOW = new Date('2026-11-05T12:00:00Z')
 
 let userId = ''
@@ -23,7 +23,6 @@ let userId = ''
 beforeEach(async () => {
   closeDb()
   resetLimits()
-  process.env.ADMIN_PASSWORD_HASH = HASH
 
   const created = await users.create({
     handle: 'juana',
@@ -319,14 +318,7 @@ describe('admin', () => {
     headers: { 'Content-Type': 'application/json', cookie },
   })
 
-  async function login(): Promise<string> {
-    const response = await call('/api/admin/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password: 'abrite sesamo' }),
-    })
-    return (response.headers.get('set-cookie') ?? '').split(';')[0] ?? ''
-  }
+  const login = async (): Promise<string> => seedAdmin().cookie
 
   test('sin sesión de admin no se otorga nada', async () => {
     const id = publish('A')

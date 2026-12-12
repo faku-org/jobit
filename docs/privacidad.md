@@ -1,4 +1,4 @@
-# Privacidad granular y modo ZDR
+# Privacidad granular y modo privado total
 
 Lo opcional que sale del navegador, interruptor por interruptor, y un modo que
 lo apaga todo de una. La decisión vive en `web/src/lib/privacy.ts` y **todo lo
@@ -7,7 +7,7 @@ componente.
 
 - [Qué sale hoy](#qué-sale-hoy)
 - [Los cinco interruptores](#los-cinco-interruptores)
-- [Modo ZDR](#modo-zdr)
+- [Modo privado total](#modo-privado-total)
 - [El módulo](#el-módulo)
 - [Dónde se consulta](#dónde-se-consulta)
 - [Lo que no pasa por acá](#lo-que-no-pasa-por-acá)
@@ -54,7 +54,7 @@ Ninguno se apaga solo: **la privacidad es opt-in**. El sync además necesita la
 cuenta y su propio interruptor en Cuenta y sincronización; el de privacidad es
 lo que este navegador permite, y gana el que dice que no.
 
-## Modo ZDR
+## Modo privado total
 
 Todo lo opcional apagado y bloqueado. Se ofrece en el onboarding (la tarjeta
 del primer paso) y se prende y se apaga en Privacidad.
@@ -89,8 +89,8 @@ interface Privacy extends PrivacySettings {
 }
 
 allows(privacy, category): boolean      // la única pregunta antes de mandar
-locked(privacy): boolean                // ZDR prendido
-withCategory(privacy, category, on)     // con ZDR no cambia nada
+locked(privacy): boolean                // modo privado total prendido
+withCategory(privacy, category, on)     // con el modo privado total no cambia nada
 withZdr(privacy, on)                    // no toca la elección guardada
 privacyOf(settings, profile)            // arma la decisión completa
 settingsOf(privacy) / readPrivacy(raw)  // lo que va y vuelve del almacenamiento
@@ -146,7 +146,7 @@ gana apagado". "Borrar todos mis datos" vuelve todo a los defaults.
 
 ## Cómo se prueba
 
-`bun test web/src/lib/privacy.test.ts` cubre las categorías, el modo ZDR
+`bun test web/src/lib/privacy.test.ts` cubre las categorías, el modo privado total
 bloqueando, la precedencia al apagarlo y que un envío desactivado **no llama a
 `fetch`** (mockeado, por transporte). Para `links`, `linkRead.test.ts` verifica lo
-mismo (sin marca, con la categoría apagada o con ZDR no hay `fetch`). El resto lo cuida `bun run check`.
+mismo (sin marca, con la categoría apagada o con el modo privado total no hay `fetch`). El resto lo cuida `bun run check`.

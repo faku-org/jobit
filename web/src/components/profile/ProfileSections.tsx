@@ -12,7 +12,7 @@ import type { Facet, Meta, Preferences } from '../../lib/types.ts'
 import { AccountSection } from '../account/AccountSection.tsx'
 import { DeviceSyncSection } from '../account/DeviceSyncSection.tsx'
 import { McpSection } from '../account/McpSection.tsx'
-import { type ProfileSectionId } from './profile-sections.ts'
+import { PROFILE_SECTIONS, type ProfileSectionId } from './profile-sections.ts'
 import { ConfigPanel } from '../settings/ConfigPanel.tsx'
 import { PreferencesPanel, SourcesPanel } from './Preferences.tsx'
 import {
@@ -70,49 +70,29 @@ export interface ProfileProps {
   onPrefetchTest: () => void
 }
 
+/** Qué parte del bloque de CV muestra cada tarjeta. */
 const CV_PARTS = {
-  cv: {
-    part: 'importar',
-    title: 'Tu CV',
-    hint: 'Importá un CV que ya tengas: se lee en tu navegador y vos elegís qué se usa.',
-  },
-  'cv-datos': {
-    part: 'datos',
-    title: 'CV: tus datos',
-    hint: 'Foto, dónde vivís e idiomas. Quedan en este navegador.',
-  },
-  'cv-redes': {
-    part: 'redes',
-    title: 'CV: tus redes',
-    hint: 'Links que se leen solo si los marcás, y solo cuando vos querés.',
-  },
-  'cv-puesto': {
-    part: 'puesto',
-    title: 'CV: el puesto que buscás',
-    hint: 'Con esto el tablero filtra y ordena las ofertas.',
-  },
-  'cv-extra': {
-    part: 'extra',
-    title: 'CV: referencias y más',
-    hint: 'Referencias y, si querés, discapacidad.',
-  },
+  cv: 'importar',
+  'cv-datos': 'datos',
+  'cv-redes': 'redes',
+  'cv-puesto': 'puesto',
+  'cv-extra': 'extra',
 } as const
 
-/** Una sub-sección de Perfil, en su panel de columnas. */
+/** Una tarjeta del perfil: el título y la ayuda salen del diccionario. */
 export function ProfileSection({
   section,
   ...props
 }: ProfileProps & { section: ProfileSectionId }) {
   const t = useT()
+  const entry = PROFILE_SECTIONS.find((candidate) => candidate.id === section)
+  const title = entry ? t(entry.title) : section
+  const hint = entry?.hint ? t(entry.hint) : undefined
 
   switch (section) {
     case 'perfil':
       return (
-        <ConfigPanel
-          hint="Tus estudios y tu experiencia: ordenan el listado y avisan cuando una oferta pide más."
-          id="perfil"
-          title="Perfil"
-        >
+        <ConfigPanel hint={hint} id="perfil" title={title}>
           <ProfileBasics
             profile={props.profile}
             resume={props.resume}
@@ -126,14 +106,10 @@ export function ProfileSection({
     case 'cv-puesto':
     case 'cv-extra':
       return (
-        <ConfigPanel
-          hint={CV_PARTS[section].hint}
-          id={section}
-          title={CV_PARTS[section].title}
-        >
+        <ConfigPanel hint={hint} id={section} title={title}>
           <CvBlock
             categories={props.categories}
-            part={CV_PARTS[section].part}
+            part={CV_PARTS[section]}
             preferences={props.preferences}
             profile={props.profile}
             privacy={props.privacy}
@@ -148,11 +124,7 @@ export function ProfileSection({
       )
     case 'busqueda':
       return (
-        <ConfigPanel
-          hint="Cómo se ordena el listado y qué rubros y zonas te interesan."
-          id="busqueda"
-          title="Preferencias de búsqueda"
-        >
+        <ConfigPanel hint={hint} id="busqueda" title={title}>
           <PreferencesPanel
             categories={props.categories}
             departments={props.departments}
@@ -166,11 +138,7 @@ export function ProfileSection({
       )
     case 'fuentes':
       return (
-        <ConfigPanel
-          hint="De dónde salen las ofertas, y fuentes propias si querés sumar una."
-          id="fuentes"
-          title="Fuentes"
-        >
+        <ConfigPanel hint={hint} id="fuentes" title={title}>
           <SourcesPanel
             apiLoading={props.apiLoading}
             apiResults={props.apiResults}
@@ -188,7 +156,7 @@ export function ProfileSection({
       )
     case 'autoconocimiento':
       return (
-        <ConfigPanel id="autoconocimiento" title="Autoconocimiento">
+        <ConfigPanel hint={hint} id="autoconocimiento" title={title}>
           <TestEntry
             onOpenTest={props.onOpenTest}
             onPrefetchTest={props.onPrefetchTest}
@@ -197,11 +165,7 @@ export function ProfileSection({
       )
     case 'cuenta':
       return (
-        <ConfigPanel
-          hint="Es lo único de la app que vive en el servidor, y es opcional."
-          id="cuenta"
-          title="Cuenta y sincronización"
-        >
+        <ConfigPanel hint={hint} id="cuenta" title={title}>
           <AccountSection
             ready={props.session.ready}
             sync={props.sync}
@@ -212,31 +176,19 @@ export function ProfileSection({
       )
     case 'dispositivos':
       return (
-        <ConfigPanel
-          hint={t('deviceSync.hint')}
-          id="dispositivos"
-          title={t('settings.profile.devices')}
-        >
+        <ConfigPanel hint={hint} id="dispositivos" title={title}>
           <DeviceSyncSection privacy={props.privacy} sync={props.deviceSync} />
         </ConfigPanel>
       )
     case 'agentes':
       return (
-        <ConfigPanel
-          hint="Conectá un agente (Claude, Cursor o cualquier cliente MCP) a la búsqueda."
-          id="agentes"
-          title="Agentes"
-        >
+        <ConfigPanel hint={hint} id="agentes" title={title}>
           <McpSection />
         </ConfigPanel>
       )
     case 'privacidad':
       return (
-        <ConfigPanel
-          hint="Qué se guarda, qué se comparte y cómo borrarlo todo."
-          id="privacidad"
-          title="Privacidad y borrado"
-        >
+        <ConfigPanel hint={hint} id="privacidad" title={title}>
           <PrivacyBlock
             counts={props.counts}
             privacy={props.privacy}

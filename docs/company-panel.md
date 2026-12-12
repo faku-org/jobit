@@ -14,6 +14,19 @@ pendiente**: el admin la aprueba desde `/admin` y recién ahí puede publicar.
 - Se entra con el correo o con el slug. El correo es obligatorio.
 - Todo lo de la API está acotado a la empresa de la sesión: una oferta ajena
   responde 404 igual que una que no existe.
+- La app principal enlaza a `/publicar` («¿Contratás? Publicá gratis») en la
+  isla, en `PageHeader` y en un pie discreto al final de la página (en
+  Configuración no va: esa pantalla tiene alto fijo y no scrollea). La entrada
+  de `/empresas` dice qué se hace desde el panel y enlaza a `/publicar` para
+  quien todavía no tiene cuenta.
+- Ningún botón de envío de la entrada se deshabilita por formulario incompleto
+  (DESIGN.md, Formularios): al enviar con algo vacío, un resumen en vivo dice
+  qué falta, marca esos campos (`aria-invalid`) y el foco va al primero. Qué
+  falta por paso es `loginMissing` en `web/src/empresas/loginMissing.ts`, con
+  su prueba. La recuperación es un paso propio de la tarjeta: título, una
+  línea de explicación, la cuenta y el código de respaldo como camino
+  principal, el enlace por correo como alternativa enmarcada y un «Volver»
+  secundario que regresa al ingreso.
 
 ## Segundo paso obligatorio
 
@@ -167,7 +180,7 @@ búsquedas anónimas que ya se reciben.
 ## Probar en local
 
 ```bash
-cp api/.env.example api/.env   # descomentá ADMIN_PASSWORD_HASH_FILE, ADMIN_INSECURE_COOKIES y JOBIT_SECRET_KEY_FILE
+cp api/.env.example api/.env   # descomentá ADMIN_INSECURE_COOKIES y JOBIT_SECRET_KEY_FILE
 bun -e 'await Bun.write("data/secret.key", Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64url"))'
 bun run dev
 ```

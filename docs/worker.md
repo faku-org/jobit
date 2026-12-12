@@ -32,7 +32,7 @@ corre el worker). `worker/.env.example` tiene todo.
 | Fuente            | Estado                                                          |
 | ----------------- | --------------------------------------------------------------- |
 | BuscoJobs Uruguay | Activa. Necesita salir por una IP limpia (ver abajo).           |
-| Uruguay Concursa  | Activa. Llamados del Estado, con fecha de cierre.               |
+| Uruguay Concursa  | Activa. Llamados del Estado, con fechas de apertura y cierre.   |
 | Empleo.com.uy     | Activa. API REST de WordPress: trae el aviso entero, sin clave. |
 | Gallito           | Pendiente (403 de Cloudflare; necesitaría navegador headless).  |
 
@@ -48,6 +48,18 @@ Quedan afuera los artículos, las noticias y los llamados públicos (esos entran
 por Uruguay Concursa, que es la fuente y publica la fecha de cierre) y los
 avisos que mandan a postular a BuscoJobs (esos ya entran por BuscoJobs, con
 empresa, sueldo y el chequeo de cierre).
+
+Las fuentes que publican cuándo abren las inscripciones dejan el dato en
+`opens_at` (ISO), junto al `closes_at` que ya existía: Uruguay Concursa lo
+trae en `LlaFchApeIns` (y en el texto de `PeriodoInscripciones` como respaldo)
+y Empleo.com.uy en el primer día de su ventana de postulación ("del 30/11 al
+14/12"); el resto de las fuentes deja `null`. Los llamados de Uruguay Concursa
+listados como "Próximo" llegan con la apertura en el futuro: la oferta igual
+entra (con esa fecha como `date_posted`, como hasta ahora), pero la UI muestra
+"Abre el …" sin botón de postulación hasta que abra, y tampoco sugiere
+postularse el día de la publicación. El campo viaja en `jobs.json` como el
+resto de la oferta scrapeada; las ofertas propias de la base de datos no
+tienen apertura futura y reciben `opens_at: null` al salir por la API.
 
 El worker pide de a una petición por vez, con pausa, y cachea las descripciones
 en `worker/cache/`. Si una fuente vuelve vacía, conserva lo que esa fuente había

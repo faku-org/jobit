@@ -14,6 +14,7 @@ export const es = {
   'island.filters': 'Filtros',
   'island.preferences': 'Preferencias',
   'island.beta': 'JobIt está en beta: lo que veas puede cambiar.',
+  'island.publish': '¿Contratás? Publicá gratis',
 
   'menu.theme': 'Tema',
   'menu.language': 'Idioma',
@@ -30,30 +31,57 @@ export const es = {
   'theme.system': 'Sistema',
 
   'settings.title': 'Configuración',
-  'settings.tab.profile': 'Perfil',
-  'settings.subsections': 'Secciones del perfil',
-  'settings.profile.basics': 'Perfil',
-  'settings.profile.cv': 'CV',
-  'settings.profile.cvData': 'Datos',
-  'settings.profile.cvLinks': 'Redes',
-  'settings.profile.cvRole': 'Puesto',
-  'settings.profile.cvExtra': 'Extras',
-  'settings.profile.search': 'Búsqueda',
-  'settings.profile.sources': 'Fuentes',
-  'settings.profile.test': 'Autoconocimiento',
-  'settings.profile.account': 'Cuenta',
-  'settings.profile.agents': 'Agentes',
-  'settings.profile.privacy': 'Privacidad',
-  'settings.profile.devices': 'Dispositivos',
+  'settings.nav': 'Grupos de Configuración',
+  'settings.navInPage': 'En este grupo',
+  'settings.group.about': 'Sobre vos',
+  'settings.group.looking': 'Qué buscás',
+  'settings.group.self': 'Autoconocimiento',
+  'settings.group.account': 'Cuenta y privacidad',
+  'settings.app.title': 'Esta app',
+  'settings.app.hint': 'Cómo se ve y cómo se mueve JobIt en este dispositivo.',
+  'settings.card.perfil': 'Datos básicos',
+  'settings.card.perfilHint':
+    'Tus estudios y tu experiencia: ordenan el listado y avisan cuando una oferta pide más.',
+  'settings.card.cv': 'Tu CV',
+  'settings.card.cvHint':
+    'Importá un CV que ya tengas: se lee en tu navegador y vos elegís qué se usa.',
+  'settings.card.cvData': 'Tus datos',
+  'settings.card.cvDataHint':
+    'Foto, dónde vivís e idiomas. Quedan en este navegador.',
+  'settings.card.cvLinks': 'Tus redes',
+  'settings.card.cvLinksHint':
+    'Links que se leen solo si los marcás, y solo cuando vos querés.',
+  'settings.card.cvExtra': 'Referencias y más',
+  'settings.card.cvExtraHint': 'Referencias y, si querés, discapacidad.',
+  'settings.card.cvRole': 'El puesto que buscás',
+  'settings.card.cvRoleHint':
+    'Con esto el tablero filtra y ordena las ofertas.',
+  'settings.card.search': 'Preferencias de búsqueda',
+  'settings.card.searchHint':
+    'Cómo se ordena el listado y qué rubros y zonas te interesan.',
+  'settings.card.sources': 'Fuentes',
+  'settings.card.sourcesHint':
+    'De dónde salen las ofertas, y fuentes propias si querés sumar una.',
+  'settings.card.test': 'Autoconocimiento',
+  'settings.card.account': 'Cuenta y sincronización',
+  'settings.card.accountHint':
+    'Es lo único de la app que vive en el servidor, y es opcional.',
+  'settings.card.devices': 'Dispositivos',
+  'settings.card.agents': 'Agentes',
+  'settings.card.agentsHint':
+    'Conectá un agente (Claude, Cursor o cualquier cliente MCP) a la búsqueda.',
+  'settings.card.privacy': 'Privacidad y borrado',
+  'settings.card.privacyHint':
+    'Qué se guarda, qué se comparte y cómo borrarlo todo.',
   'settings.privacyNote':
     'Nada de lo que escribís acá sale de tu navegador, salvo que prendas la sincronización de tu cuenta.',
 
   'settings.privacy.zdr.label':
-    'Modo ZDR: nada opcional sale de este navegador',
+    'Modo privado total: nada opcional sale de este navegador',
   'settings.privacy.zdr.hint':
     'Apaga y bloquea los interruptores de abajo. La búsqueda, el perfil y las ofertas siguen funcionando igual: lo único que deja de viajar es lo opcional. Al salir del modo vuelve lo que habías elegido.',
   'settings.privacy.zdr.locked':
-    'Los interruptores están bloqueados mientras el modo ZDR esté prendido.',
+    'Los interruptores están bloqueados mientras el modo privado total esté prendido.',
   'settings.privacy.stats.label': 'Estadísticas anónimas de uso',
   'settings.privacy.stats.hint':
     'Una vez por día, tu nivel educativo y cuántos títulos, cursos, guardadas y postulaciones tenés. Mientras navegás, el puesto que buscás, los filtros que usás y a qué avisos les diste a “Postularme”. Sin nombre, sin identificador y sin el texto que escribís.',
@@ -105,7 +133,6 @@ export const es = {
   'settings.privacy.policy': 'Política de privacidad',
   'settings.privacy.terms': 'Términos del servicio',
   'settings.lead': 'Tu perfil, cómo buscás y cómo se ve la app.',
-  'settings.sections': 'Secciones de Configuración',
   'settings.tab.appearance': 'Apariencia',
   'settings.tab.language': 'Idioma',
   'settings.tab.accessibility': 'Accesibilidad',
@@ -165,8 +192,10 @@ export const es = {
   'onboarding.welcome.privacyLead': 'Lo que hagas acá',
   'onboarding.welcome.privacyStrong': 'no sube a ninguna nube',
   'onboarding.welcome.privacyRest':
-    '. Buscar trabajo no pide cuenta ni contraseña: todo queda guardado en este navegador y las empresas no ven nada de esto. Cuenta pide una sola cosa, publicar un servicio, y es para poder volver a editarlo.',
-  'onboarding.welcome.zdr': 'Modo ZDR desde el arranque',
+    '. Buscar trabajo no pide cuenta ni contraseña: todo queda guardado en este navegador y las empresas no ven nada de esto.',
+  'onboarding.welcome.privacyService':
+    ' Cuenta pide una sola cosa, publicar un servicio, y es para poder volver a editarlo.',
+  'onboarding.welcome.zdr': 'Modo privado total desde el arranque',
   'onboarding.welcome.zdrHint':
     'Deja apagado y bloqueado todo lo opcional: nada de estadísticas, sincronización ni datos del perfil en la consulta. Se cambia cuando quieras en Configuración → Privacidad.',
   'onboarding.welcome.cta': 'Entendido, seguimos',
@@ -351,7 +380,7 @@ export const es = {
   'links.read.off':
     'La lectura de links está apagada en Configuración → Privacidad.',
   'links.read.zdr':
-    'El modo ZDR bloquea la lectura de links. Se apaga en Configuración → Privacidad.',
+    'El modo privado total bloquea la lectura de links. Se apaga en Configuración → Privacidad.',
   'links.read.toggle': 'Que JobIt lo lea',
   'links.read.now': 'Leer ahora',
   'links.read.reading': 'Leyendo…',
@@ -536,7 +565,7 @@ export const es = {
   'deviceSync.blockedOff':
     'La sincronización está apagada en Privacidad: este navegador no manda ni baja nada.',
   'deviceSync.blockedZdr':
-    'El modo ZDR tiene la sincronización apagada y bloqueada. Apagalo en Privacidad para vincular dispositivos.',
+    'El modo privado total tiene la sincronización apagada y bloqueada. Apagalo en Privacidad para vincular dispositivos.',
   'deviceSync.blocked':
     'La privacidad de este navegador no deja sincronizar ahora.',
   'deviceSync.linked.title': 'Este navegador está vinculado',
@@ -601,6 +630,7 @@ export const es = {
   'market.rubro.loading': 'Cargando el mercado de este rubro…',
   'market.rubro.error':
     'No se pudo cargar el mercado de este rubro. Probá de nuevo en un rato.',
+  'market.salary.median': 'Sueldo mediano',
   'market.heat.title': 'Dónde se concentra el trabajo',
   'market.heat.hint':
     'Cuántas ofertas se publican en cada departamento. Mapa esquemático, no oficial: sirve para ubicar, no para medir límites.',
@@ -640,6 +670,8 @@ export const es = {
 
   'filters.open': 'Abrir filtros',
   'filters.openActive': 'Abrir filtros ({n} activos)',
+  'filters.more': 'Más filtros',
+  'filters.moreActive': 'Más filtros ({n} activos)',
   'filters.category': 'Rubro',
 
   'filters.categoryAll': 'Todos los rubros',
@@ -771,6 +803,8 @@ export const es = {
 
   'board.more': 'Ver más ofertas',
 
+  'board.loadingMore': 'Cargando más ofertas…',
+
   'board.prep.title': 'Prepará tu entrevista de {label}',
 
   'board.prep.link': 'Ver la guía completa de {label}',
@@ -824,8 +858,6 @@ export const es = {
   'card.restore': 'Restaurar oferta',
 
   'card.describe': 'Ver descripción y tips',
-  'card.hideShort': 'Ocultar',
-  'card.restoreShort': 'Restaurar',
 
   'card.worked': 'Ya trabajaste acá',
 
@@ -1024,6 +1056,8 @@ export const es = {
   'dates.closesInDays': 'cierra en {n} días',
 
   'dates.closesOn': 'cierra {date}',
+
+  'dates.opensOn': 'Abre el {date}',
 
   'salary.range': '{symbol} {min} a {max}',
 
@@ -2446,6 +2480,8 @@ export const es = {
 
   'panel.login.create': 'Crear la cuenta',
 
+  'panel.login.fieldMissing': 'Falta completar este campo.',
+
   'panel.login.forgot': 'Olvidé la contraseña o perdí el segundo paso',
 
   'panel.login.generating': 'Generando tu clave…',
@@ -2475,16 +2511,37 @@ export const es = {
 
   'panel.login.identifier': 'Correo o nombre en la URL',
 
+  'panel.login.intro':
+    'En el panel de tu empresa publicás ofertas, ves las postulaciones que recibís y seguís cómo rinden, con sus métricas.',
+
   'panel.login.linkSent':
     'Si esa empresa tiene un correo de recuperación verificado, te va a llegar un enlace para elegir una contraseña nueva. Vence en 30 minutos.',
 
   'panel.login.minimum': 'Mínimo {n} caracteres.',
+
+  'panel.login.missingSummary': 'Falta:',
 
   'panel.login.next': 'Siguiente',
 
   'panel.login.noAccount': '¿Todavía no tenés cuenta? Registrate',
 
   'panel.login.phone': 'Teléfono (opcional)',
+
+  'panel.login.recoverByCode': 'Con un código de respaldo',
+
+  'panel.login.recoverByEmail': 'Sin código, por correo',
+
+  'panel.login.recoverEmailHint':
+    'Te mandamos un enlace a ese correo para elegir una contraseña nueva. Necesita que la cuenta tenga un correo de recuperación verificado.',
+
+  'panel.login.recoverLead':
+    'Con un código de respaldo entrás directo; sin código, te mandamos un enlace al correo de recuperación.',
+
+  'panel.login.recoverOr': 'o',
+
+  'panel.login.recoverTitle': 'Recuperar acceso',
+
+  'panel.login.resetMissingSummary': 'Falta completar:',
 
   'panel.login.recovery': 'Correo de recuperación (opcional)',
 
@@ -2901,6 +2958,25 @@ export const es = {
 
   'panel.verifyDomain.verified': 'Dominio verificado',
 
+  'admin.admins.cancel': 'Cancelar',
+  'admin.admins.copied': 'Copiado',
+  'admin.admins.copy': 'Copiar',
+  'admin.admins.created': 'Alta {date}',
+  'admin.admins.hint':
+    'Quién puede entrar al panel. Cada cuenta tiene su contraseña y su propio segundo paso. Un enlace de invitación sirve una sola vez y vence a las 48 horas.',
+  'admin.admins.invite': 'Crear enlace de invitación',
+  'admin.admins.inviteExpires': 'Vence el {date} (UTC) y sirve una sola vez.',
+  'admin.admins.inviteLink': 'Enlace de invitación',
+  'admin.admins.inviteReady':
+    'Enlace creado. Se muestra una sola vez: copialo ahora y mandáselo a quien invitás.',
+  'admin.admins.invitedBy': 'invitó {name}',
+  'admin.admins.revoke': 'Revocar',
+  'admin.admins.revokeConfirm':
+    'Revocar cierra todas sus sesiones y esa cuenta no vuelve a entrar. No se puede deshacer.',
+  'admin.admins.revokeYes': 'Sí, revocar',
+  'admin.admins.revoked': 'Revocado el {date}',
+  'admin.admins.title': 'Admins',
+  'admin.admins.you': 'vos',
   'admin.company.add': 'Agregar empresa',
 
   'admin.company.approve': 'Aprobar',
@@ -2931,6 +3007,12 @@ export const es = {
 
   'admin.emptyFilter': 'Nada que coincida con eso.',
 
+  'admin.form.invalidCode': 'El código tiene seis dígitos.',
+  'admin.form.invalidPassword':
+    'La contraseña necesita al menos 10 caracteres.',
+  'admin.form.missing': 'Falta completar este campo.',
+  'admin.form.summaryInvalid': 'No cierra:',
+  'admin.form.summaryMissing': 'Falta completar:',
   'admin.gsc.clicks': 'Clics',
 
   'admin.gsc.empty': 'Google todavía no devolvió consultas para {from} a {to}.',
@@ -2956,16 +3038,28 @@ export const es = {
   'admin.gsc.totals':
     '{from} a {to} · {clicks} clics y {impressions} impresiones en las {rows} consultas de arriba.',
 
+  'admin.invite.hint':
+    'Elegí tu usuario y tu contraseña y activá el segundo paso. El enlace sirve una sola vez.',
+  'admin.invite.invalid':
+    'Este enlace no vale o venció. Pedile uno nuevo a quien te invitó.',
+  'admin.invite.title': 'Te invitaron al panel',
+  'admin.invite.toLogin': 'Ir al ingreso',
+  'admin.login.back': 'Volver',
+  'admin.login.code': 'Código de seis dígitos',
+  'admin.login.codeHint':
+    'Abrí tu app de autenticación y escribí el código de ahora.',
   'admin.login.failed': 'no se pudo entrar',
 
   'admin.login.hint': 'Administración de empresas. Nada de acá es público.',
 
+  'admin.login.next': 'Continuar',
   'admin.login.password': 'Clave',
 
   'admin.login.submit': 'Entrar',
 
   'admin.login.title': 'Panel de JobIt',
 
+  'admin.login.username': 'Usuario',
   'admin.offer.stuck':
     'La empresa no está aprobada, así que esto no sale al tablero.',
 
@@ -3047,6 +3141,24 @@ export const es = {
 
   'admin.boosts.revokeAria': 'Quitar el destacado a {title}',
 
+  'admin.setup.finish': 'Crear la cuenta',
+  'admin.setup.hint':
+    'Todavía no hay administradores. Para reclamar el panel hay que demostrar que se tiene acceso al servidor.',
+  'admin.setup.manual': 'O cargá esta clave a mano en la app:',
+  'admin.setup.notReady':
+    'El panel está apagado: al servidor le falta JOBIT_SECRET_KEY_FILE. Sin la clave de cifrado no se puede entrar ni configurar.',
+  'admin.setup.password': 'Elegí una contraseña',
+  'admin.setup.passwordHint':
+    'Al menos 10 caracteres, con más de un tipo (mayúsculas, minúsculas, números o símbolos).',
+  'admin.setup.proof': 'Token del servidor o clave heredada',
+  'admin.setup.proofHint':
+    'El token está en el archivo admin-setup.token, junto a la base de datos. En un despliegue que ya tenía panel también vale la clave de ADMIN_PASSWORD_HASH.',
+  'admin.setup.qrHint':
+    'Escaneá el QR con tu app de autenticación y escribí el código. La cuenta se crea recién con el código.',
+  'admin.setup.start': 'Continuar',
+  'admin.setup.title': 'Primera configuración',
+  'admin.setup.username': 'Elegí un usuario',
+  'admin.tab.admins': 'Admins',
   'admin.tab.companies': 'Empresas',
 
   'admin.tab.featured': 'Destacados',

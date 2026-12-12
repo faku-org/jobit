@@ -30,6 +30,7 @@ const job = (over: Partial<Job> = {}): Job => ({
   schedule: null,
   vacancies: null,
   closes_at: null,
+  opens_at: null,
   description: '',
   requirements: null,
   apply_url: 'https://example.com/1',
