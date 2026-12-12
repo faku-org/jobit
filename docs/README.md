@@ -76,6 +76,12 @@ bun run dev           # API en :3000 y web en :5173
 
 Abrí `http://localhost:5173`. La web proxea `/api` hacia la API.
 
+`bun run dev` lo levanta todo con el runner `scripts/dev.ts` (la API y la
+web): un solo Ctrl+C detiene ambos procesos, sin huérfanos con el puerto
+tomado. Arranca en modo callado —solo las URLs y los errores—; con
+`LOG_LEVEL=info bun run dev` vuelve el detalle de siempre (en PowerShell:
+`$env:LOG_LEVEL="info"`). Otros puertos: `DEV_API_PORT` / `DEV_WEB_PORT`.
+
 | URL                              | Qué es                      |
 | -------------------------------- | --------------------------- |
 | `http://localhost:5173/`         | El tablero.                 |
