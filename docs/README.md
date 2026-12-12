@@ -45,6 +45,7 @@ una sección y arranca con los pasos para ejecutarla.
 | [`fixes-2026-12-04-v0.23.0/`](fixes-2026-12-04-v0.23.0/README.md) | Lugar de trabajo con mapa, duración del cargo en el modal y leyes enlazadas a IMPO.                                                                            |
 | [`fixes-2026-12-04-v0.22.0/`](fixes-2026-12-04-v0.22.0/README.md) | Ficha `/empleo/<id>` rediseñada, contraste AA de los tokens y ajustes de build de la portada.                                                                  |
 | [`fixes-2026-12-05-v0.49.0/`](fixes-2026-12-05-v0.49.0/README.md) | Lote del 5/12: esquinas de escritorio, pruebas locales de Maps y Exa, páginas de marca y pricing.                                                              |
+| [`fixes-2026-12-12-v0.65.0/`](fixes-2026-12-12-v0.65.0/README.md) | Lote del 12/12: sin blur, enlaces a empresas, filtros, llamados sin abrir, Configuración en 4 grupos, Mercado, login de empresa, `bun dev`.                    |
 
 Para el panorama general ver [`../Architecture.md`](../Architecture.md) y para
 las convenciones de interfaz [`../DESIGN.md`](../DESIGN.md).
