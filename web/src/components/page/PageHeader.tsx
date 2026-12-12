@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Briefcase } from 'lucide-react'
 import { type ReactNode, useEffect, useRef } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 
@@ -29,14 +29,23 @@ export function PageHeader({ title, lead, icon, onBack }: PageHeaderProps) {
 
   return (
     <div className="space-y-4">
-      <button
-        className="inline-flex items-center gap-1.5 rounded-lg text-xs font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-        type="button"
-        onClick={onBack}
-      >
-        <ArrowLeft aria-hidden className="size-3.5" />
-        {t('page.back')}
-      </button>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <button
+          className="inline-flex items-center gap-1.5 rounded-lg text-xs font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          type="button"
+          onClick={onBack}
+        >
+          <ArrowLeft aria-hidden className="size-3.5" />
+          {t('page.back')}
+        </button>
+        <a
+          className="inline-flex items-center gap-1.5 rounded-lg text-xs font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          href="/publicar"
+        >
+          <Briefcase aria-hidden className="size-3.5 shrink-0" />
+          {t('island.publish')}
+        </a>
+      </div>
 
       <div className="flex items-start gap-3">
         {icon ? (

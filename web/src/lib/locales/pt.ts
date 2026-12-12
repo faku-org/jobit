@@ -8,6 +8,7 @@ export const pt: Partial<Messages> = {
   'island.filters': 'Filtros',
   'island.preferences': 'Preferências',
   'island.beta': 'O JobIt está em beta: o que você vê pode mudar.',
+  'island.publish': 'Contratando? Publique grátis',
 
   'menu.theme': 'Tema',
   'menu.language': 'Idioma',
@@ -2438,6 +2439,8 @@ export const pt: Partial<Messages> = {
 
   'panel.login.create': 'Criar a conta',
 
+  'panel.login.fieldMissing': 'Falta preencher este campo.',
+
   'panel.login.forgot': 'Esqueci a senha ou perdi o segundo passo',
 
   'panel.login.generating': 'Gerando sua chave…',
@@ -2467,16 +2470,37 @@ export const pt: Partial<Messages> = {
 
   'panel.login.identifier': 'E-mail ou nome na URL',
 
+  'panel.login.intro':
+    'No painel da sua empresa você publica vagas, vê as candidaturas que recebe e acompanha como elas rendem, com suas métricas.',
+
   'panel.login.linkSent':
     'Se essa empresa tiver um e-mail de recuperação verificado, vai chegar um link para escolher uma senha nova. Expira em 30 minutos.',
 
   'panel.login.minimum': 'Mínimo de {n} caracteres.',
+
+  'panel.login.missingSummary': 'Falta:',
 
   'panel.login.next': 'Seguinte',
 
   'panel.login.noAccount': 'Ainda não tem conta? Cadastre-se',
 
   'panel.login.phone': 'Telefone (opcional)',
+
+  'panel.login.recoverByCode': 'Com um código de recuperação',
+
+  'panel.login.recoverByEmail': 'Sem código, por e-mail',
+
+  'panel.login.recoverEmailHint':
+    'Enviamos um link para esse e-mail para você escolher uma nova senha. A conta precisa de um e-mail de recuperação verificado.',
+
+  'panel.login.recoverLead':
+    'Com um código de recuperação você entra direto; sem código, enviamos um link para o e-mail de recuperação.',
+
+  'panel.login.recoverOr': 'ou',
+
+  'panel.login.recoverTitle': 'Recuperar acesso',
+
+  'panel.login.resetMissingSummary': 'Falta preencher:',
 
   'panel.login.recovery': 'E-mail de recuperação (opcional)',
 
