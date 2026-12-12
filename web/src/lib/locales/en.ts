@@ -43,11 +43,11 @@ export const en: Partial<Messages> = {
     'Nothing you write here leaves your browser unless you turn on account sync.',
 
   'settings.privacy.zdr.label':
-    'ZDR mode: nothing optional leaves this browser',
+    'Full private mode: nothing optional leaves this browser',
   'settings.privacy.zdr.hint':
     'Turns off and locks the switches below. Search, your profile and the offers keep working the same: only the optional part stops travelling. Leaving the mode brings back what you had chosen.',
   'settings.privacy.zdr.locked':
-    'The switches are locked while ZDR mode is on.',
+    'The switches are locked while full private mode is on.',
   'settings.privacy.stats.label': 'Anonymous usage statistics',
   'settings.privacy.stats.hint':
     'Once a day, your education level and how many degrees, courses, saved jobs and applications you have. While you browse, the role you are looking for, the filters you use and which offers got an “Apply” from you. No name, no identifier and none of the text you type.',
@@ -159,8 +159,10 @@ export const en: Partial<Messages> = {
   'onboarding.welcome.privacyLead': 'What you do here',
   'onboarding.welcome.privacyStrong': 'is not uploaded to any cloud',
   'onboarding.welcome.privacyRest':
-    '. Searching for jobs requires no account or password: everything stays saved in this browser and companies see none of it. Account asks for only one thing, publishing a service, and it is so you can edit it later.',
-  'onboarding.welcome.zdr': 'ZDR mode from the start',
+    '. Searching for jobs requires no account or password: everything stays saved in this browser and companies see none of it.',
+  'onboarding.welcome.privacyService':
+    ' Account asks for only one thing, publishing a service, and it is so you can edit it later.',
+  'onboarding.welcome.zdr': 'Full private mode from the start',
   'onboarding.welcome.zdrHint':
     'Leaves everything optional off and locked: no statistics, no sync and no profile data in the query. Change it anytime in Settings → Privacy.',
   'onboarding.welcome.cta': 'Got it, continue',
@@ -346,7 +348,7 @@ export const en: Partial<Messages> = {
     'Only the links you marked are read, and only when you tap “Read now”. What is read is suggested one item at a time: nothing in your profile changes until you accept it, and what was read is not stored.',
   'links.read.off': 'Link reading is turned off in Settings → Privacy.',
   'links.read.zdr':
-    'ZDR mode blocks link reading. Turn it off in Settings → Privacy.',
+    'Full private mode blocks link reading. Turn it off in Settings → Privacy.',
   'links.read.toggle': 'Let JobIt read it',
   'links.read.now': 'Read now',
   'links.read.reading': 'Reading…',
@@ -532,7 +534,7 @@ export const en: Partial<Messages> = {
   'deviceSync.blockedOff':
     'Sync is turned off in Privacy: this browser sends and fetches nothing.',
   'deviceSync.blockedZdr':
-    'ZDR mode keeps sync off and locked. Turn it off in Privacy to link devices.',
+    'Full private mode keeps sync off and locked. Turn it off in Privacy to link devices.',
   'deviceSync.blocked':
     "This browser's privacy settings don't allow syncing right now.",
   'deviceSync.linked.title': 'This browser is linked',

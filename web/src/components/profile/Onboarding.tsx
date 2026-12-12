@@ -47,6 +47,7 @@ import {
   type Profile,
   withDegrees,
 } from '../../lib/profile.ts'
+import { SERVICES_ENABLED } from '../../lib/features.ts'
 import { type Privacy, withZdr } from '../../lib/privacy.ts'
 import type { Resume } from '../../lib/resume.ts'
 import { testMinutes } from '../../lib/selfTestTime.ts'
@@ -813,15 +814,19 @@ export function Onboarding({
                   {t('onboarding.welcome.privacyStrong')}
                 </strong>
                 {t('onboarding.welcome.privacyRest')}
+                {SERVICES_ENABLED
+                  ? t('onboarding.welcome.privacyService')
+                  : null}
               </p>
             </div>
 
-            <div className="mt-3 rounded-2xl border border-onpanel-wash px-4 py-3">
+            <div className="mt-3 rounded-2xl border border-sky/60 bg-surface px-4 py-3">
               <Switch
                 checked={privacy.zdr}
                 hint={t('onboarding.welcome.zdrHint')}
                 label={t('onboarding.welcome.zdr')}
                 onChange={(on) => onChangePrivacy(withZdr(privacy, on))}
+                tone="surface"
               />
             </div>
 

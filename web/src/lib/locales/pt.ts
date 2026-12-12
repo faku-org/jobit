@@ -42,11 +42,12 @@ export const pt: Partial<Messages> = {
   'settings.privacyNote':
     'Nada do que você escreve aqui sai do seu navegador, a menos que ative a sincronização da conta.',
 
-  'settings.privacy.zdr.label': 'Modo ZDR: nada opcional sai deste navegador',
+  'settings.privacy.zdr.label':
+    'Modo privado total: nada opcional sai deste navegador',
   'settings.privacy.zdr.hint':
     'Desliga e bloqueia os interruptores de baixo. A busca, o perfil e as ofertas continuam funcionando igual: só o opcional deixa de viajar. Ao sair do modo volta o que você tinha escolhido.',
   'settings.privacy.zdr.locked':
-    'Os interruptores ficam bloqueados enquanto o modo ZDR estiver ativo.',
+    'Os interruptores ficam bloqueados enquanto o modo privado total estiver ativo.',
   'settings.privacy.stats.label': 'Estatísticas anônimas de uso',
   'settings.privacy.stats.hint':
     'Uma vez por dia, seu nível de escolaridade e quantos títulos, cursos, vagas salvas e candidaturas você tem. Enquanto navega, o cargo que procura, os filtros que usa e a quais anúncios deu “Candidatar-me”. Sem nome, sem identificador e sem o texto que você escreve.',
@@ -157,8 +158,10 @@ export const pt: Partial<Messages> = {
   'onboarding.welcome.privacyLead': 'O que você fizer aqui',
   'onboarding.welcome.privacyStrong': 'não é enviado para nenhuma nuvem',
   'onboarding.welcome.privacyRest':
-    '. Buscar emprego não pede conta nem senha: tudo fica salvo neste navegador e as empresas não veem nada disso. A conta pede uma única coisa, publicar um serviço, e serve para poder editá-lo depois.',
-  'onboarding.welcome.zdr': 'Modo ZDR desde o começo',
+    '. Buscar emprego não pede conta nem senha: tudo fica salvo neste navegador e as empresas não veem nada disso.',
+  'onboarding.welcome.privacyService':
+    ' A conta pede uma única coisa, publicar um serviço, e serve para poder editá-lo depois.',
+  'onboarding.welcome.zdr': 'Modo privado total desde o começo',
   'onboarding.welcome.zdrHint':
     'Deixa tudo o que é opcional desligado e bloqueado: sem estatísticas, sem sincronização e sem dados do perfil na consulta. Muda quando quiser em Configurações → Privacidade.',
   'onboarding.welcome.cta': 'Entendi, vamos lá',
@@ -343,7 +346,7 @@ export const pt: Partial<Messages> = {
   'links.read.off':
     'A leitura de links está desligada em Configurações → Privacidade.',
   'links.read.zdr':
-    'O modo ZDR bloqueia a leitura de links. Desligue em Configurações → Privacidade.',
+    'O modo privado total bloqueia a leitura de links. Desligue em Configurações → Privacidade.',
   'links.read.toggle': 'Que o JobIt leia',
   'links.read.now': 'Ler agora',
   'links.read.reading': 'Lendo…',
@@ -530,7 +533,7 @@ export const pt: Partial<Messages> = {
   'deviceSync.blockedOff':
     'A sincronização está desligada em Privacidade: este navegador não envia nem baixa nada.',
   'deviceSync.blockedZdr':
-    'O modo ZDR mantém a sincronização desligada e bloqueada. Desligue-o em Privacidade para vincular dispositivos.',
+    'O modo privado total mantém a sincronização desligada e bloqueada. Desligue-o em Privacidade para vincular dispositivos.',
   'deviceSync.blocked':
     'A privacidade deste navegador não permite sincronizar agora.',
   'deviceSync.linked.title': 'Este navegador está vinculado',
