@@ -8,6 +8,7 @@ export const en: Partial<Messages> = {
   'island.filters': 'Filters',
   'island.preferences': 'Preferences',
   'island.beta': 'JobIt is in beta: what you see may change.',
+  'island.publish': 'Hiring? Post for free',
 
   'menu.theme': 'Theme',
   'menu.language': 'Language',
@@ -17,36 +18,63 @@ export const en: Partial<Messages> = {
   'menu.install': 'Install JobIt',
   'menu.installHint': 'It stays as an app, with its own icon.',
   'menu.installDone': 'Done, JobIt is installed.',
+  'menu.soon': 'soon',
 
   'theme.light': 'Light',
   'theme.dark': 'Dark',
   'theme.system': 'System',
 
   'settings.title': 'Settings',
-  'settings.tab.profile': 'Profile',
-  'settings.subsections': 'Profile sections',
-  'settings.profile.basics': 'Profile',
-  'settings.profile.cv': 'CV',
-  'settings.profile.cvData': 'Details',
-  'settings.profile.cvLinks': 'Links',
-  'settings.profile.cvRole': 'Role',
-  'settings.profile.cvExtra': 'Extras',
-  'settings.profile.search': 'Search',
-  'settings.profile.sources': 'Sources',
-  'settings.profile.test': 'Self-assessment',
-  'settings.profile.account': 'Account',
-  'settings.profile.agents': 'Agents',
-  'settings.profile.privacy': 'Privacy',
-  'settings.profile.devices': 'Devices',
+  'settings.nav': 'Settings groups',
+  'settings.navInPage': 'In this group',
+  'settings.group.about': 'About you',
+  'settings.group.looking': 'What you look for',
+  'settings.group.self': 'Self-knowledge',
+  'settings.group.account': 'Account and privacy',
+  'settings.app.title': 'This app',
+  'settings.app.hint': 'How JobIt looks and moves on this device.',
+  'settings.card.perfil': 'Basics',
+  'settings.card.perfilHint':
+    'Your education and experience: they sort the list and warn you when an offer asks for more.',
+  'settings.card.cv': 'Your CV',
+  'settings.card.cvHint':
+    'Import a CV you already have: it is read in your browser and you choose what gets used.',
+  'settings.card.cvData': 'Your details',
+  'settings.card.cvDataHint':
+    'Photo, where you live and languages. They stay in this browser.',
+  'settings.card.cvLinks': 'Your links',
+  'settings.card.cvLinksHint':
+    'Links are read only if you tick them, and only when you want.',
+  'settings.card.cvExtra': 'References and more',
+  'settings.card.cvExtraHint': 'References and, if you want, disability.',
+  'settings.card.cvRole': 'The role you want',
+  'settings.card.cvRoleHint': 'The board uses this to filter and sort offers.',
+  'settings.card.search': 'Search preferences',
+  'settings.card.searchHint':
+    'How the list is sorted and which fields and areas interest you.',
+  'settings.card.sources': 'Sources',
+  'settings.card.sourcesHint':
+    'Where offers come from, and your own sources if you want to add one.',
+  'settings.card.test': 'Self-knowledge',
+  'settings.card.account': 'Account and sync',
+  'settings.card.accountHint':
+    'It is the only thing in the app that lives on the server, and it is optional.',
+  'settings.card.devices': 'Devices',
+  'settings.card.agents': 'Agents',
+  'settings.card.agentsHint':
+    'Connect an agent (Claude, Cursor or any MCP client) to the search.',
+  'settings.card.privacy': 'Privacy and deletion',
+  'settings.card.privacyHint':
+    'What is stored, what is shared and how to delete everything.',
   'settings.privacyNote':
     'Nothing you write here leaves your browser unless you turn on account sync.',
 
   'settings.privacy.zdr.label':
-    'ZDR mode: nothing optional leaves this browser',
+    'Full private mode: nothing optional leaves this browser',
   'settings.privacy.zdr.hint':
     'Turns off and locks the switches below. Search, your profile and the offers keep working the same: only the optional part stops travelling. Leaving the mode brings back what you had chosen.',
   'settings.privacy.zdr.locked':
-    'The switches are locked while ZDR mode is on.',
+    'The switches are locked while full private mode is on.',
   'settings.privacy.stats.label': 'Anonymous usage statistics',
   'settings.privacy.stats.hint':
     'Once a day, your education level and how many degrees, courses, saved jobs and applications you have. While you browse, the role you are looking for, the filters you use and which offers got an “Apply” from you. No name, no identifier and none of the text you type.',
@@ -63,9 +91,9 @@ export const en: Partial<Messages> = {
     'If you turn it off, this browser reads and writes nothing, neither to your account nor to linked devices, and no new devices can be linked. What is already stored there is deleted from Account and sync or from Devices.',
   'settings.privacy.feeds.label': 'Read your own feeds',
   'settings.privacy.feeds.hint':
-    'The feeds you added are requested by this browser straight from their server: that server sees someone from your connection asked for them.',
+    'The feeds you added are requested by this browser straight from their server: that server sees someone from your connection asked for them. API sources you declare in Sources (such as Treg) go through JobIt’s proxy, which forwards the query without storing your key.',
   'settings.privacy.feeds.sends':
-    'Requested when the board opens, never through the JobIt API.',
+    'Requested when the board opens. API sources go through JobIt’s proxy, without storing the key; your own feeds go straight to their server.',
   'settings.privacy.feeds.loses':
     'If you turn it off, the feeds stay saved but their offers stop showing up on the board.',
   'settings.privacy.ranking.label': 'Sort the list with your profile',
@@ -82,13 +110,22 @@ export const en: Partial<Messages> = {
     'Only the link you marked is read, and only when you tap “Read now”.',
   'settings.privacy.links.loses':
     'If you turn it off, links stay saved but none is read and no data is suggested.',
+  'settings.privacy.calendar.label': 'Connect your calendar',
+  'settings.privacy.calendar.hint':
+    'If you connect Google Calendar or Outlook from an interview, this browser talks straight to them to create the event: JobIt does not store the token or see the connection, and the token lives only in this browser’s session. Connecting is always your own action, interview by interview.',
+  'settings.privacy.calendar.sends':
+    'Only when you tap connect or create an event, and only with that interview.',
+  'settings.privacy.calendar.loses':
+    'If you turn it off, no calendar can be connected: the .ics file to download stays.',
+  'settings.privacy.search.label': 'What you type in the search box',
+  'settings.privacy.search.hint':
+    'The text you type travels as the search itself, without an account and without saving any history: there is no switch because it is the search. For semantic search, the server turns your text into a vector with a model on its own server and remembers it for an hour, indexed by a hash of the text, with nothing linking it to whoever asked. The same goes for “See offers with this” in your CV.',
   'settings.privacy.showPayload': 'See exactly what is sent',
   'settings.privacy.syncBlocked':
     'Privacy turns it off in this browser: turn it on in Settings → Privacy.',
   'settings.privacy.policy': 'Privacy policy',
   'settings.privacy.terms': 'Terms of service',
   'settings.lead': 'Your profile, how you search and how the app looks.',
-  'settings.sections': 'Settings sections',
   'settings.tab.appearance': 'Appearance',
   'settings.tab.language': 'Language',
   'settings.tab.accessibility': 'Accessibility',
@@ -148,8 +185,10 @@ export const en: Partial<Messages> = {
   'onboarding.welcome.privacyLead': 'What you do here',
   'onboarding.welcome.privacyStrong': 'is not uploaded to any cloud',
   'onboarding.welcome.privacyRest':
-    '. Searching for jobs requires no account or password: everything stays saved in this browser and companies see none of it. Account asks for only one thing, publishing a service, and it is so you can edit it later.',
-  'onboarding.welcome.zdr': 'ZDR mode from the start',
+    '. Searching for jobs requires no account or password: everything stays saved in this browser and companies see none of it.',
+  'onboarding.welcome.privacyService':
+    ' Account asks for only one thing, publishing a service, and it is so you can edit it later.',
+  'onboarding.welcome.zdr': 'Full private mode from the start',
   'onboarding.welcome.zdrHint':
     'Leaves everything optional off and locked: no statistics, no sync and no profile data in the query. Change it anytime in Settings → Privacy.',
   'onboarding.welcome.cta': 'Got it, continue',
@@ -284,6 +323,7 @@ export const en: Partial<Messages> = {
   'onboarding.perfil.roleHint': 'With this the board filters by title.',
   'onboarding.perfil.rolePlaceholder': 'Cashier, developer, driver…',
   'onboarding.perfil.languages': 'Languages',
+  'onboarding.perfil.links': 'Web and social links',
   'priority.up': 'Move {label} up',
   'priority.down': 'Move {label} down',
   'priority.remove': 'Remove {label}',
@@ -334,7 +374,7 @@ export const en: Partial<Messages> = {
     'Only the links you marked are read, and only when you tap “Read now”. What is read is suggested one item at a time: nothing in your profile changes until you accept it, and what was read is not stored.',
   'links.read.off': 'Link reading is turned off in Settings → Privacy.',
   'links.read.zdr':
-    'ZDR mode blocks link reading. Turn it off in Settings → Privacy.',
+    'Full private mode blocks link reading. Turn it off in Settings → Privacy.',
   'links.read.toggle': 'Let JobIt read it',
   'links.read.now': 'Read now',
   'links.read.reading': 'Reading…',
@@ -342,7 +382,7 @@ export const en: Partial<Messages> = {
   'links.read.via.github': 'GitHub’s public API, from your browser',
   'links.read.via.site': 'Through JobIt’s API, storing nothing',
   'links.read.linkedin':
-    'LinkedIn can’t be read: it has no open API and JobIt does not scrape. Open your profile, “More” → “Save to PDF”, and upload that file in Import CV.',
+    'LinkedIn can’t be read: it has no open API and JobIt does not scrape. Open your profile, “More” → “Save to PDF”, and upload that file in Import CV. An exported BuscoJobs PDF works there too.',
   'links.read.linkedinGo': 'Go to Import CV',
   'links.read.proposals': 'Suggestions',
   'links.read.proposalsHint':
@@ -407,7 +447,7 @@ export const en: Partial<Messages> = {
   'cv.explainBefore': 'I read the file',
   'cv.explainHere': 'in this browser',
   'cv.explainAfter':
-    ' and look for your degrees, courses and years of experience{extra}. It is not uploaded anywhere. Your LinkedIn profile works too: open it, “More” → “Save as PDF”, and upload that file.',
+    ' and look for your degrees, courses and years of experience{extra}. It is not uploaded anywhere. Your LinkedIn profile (open it, “More” → “Save as PDF”) and an exported BuscoJobs PDF work too.',
   'cv.extraLinks': ', languages and links',
   'cv.pick': 'Choose a file (PDF or text)',
   'cv.addToProfile': 'Add to my profile',
@@ -520,7 +560,7 @@ export const en: Partial<Messages> = {
   'deviceSync.blockedOff':
     'Sync is turned off in Privacy: this browser sends and fetches nothing.',
   'deviceSync.blockedZdr':
-    'ZDR mode keeps sync off and locked. Turn it off in Privacy to link devices.',
+    'Full private mode keeps sync off and locked. Turn it off in Privacy to link devices.',
   'deviceSync.blocked':
     "This browser's privacy settings don't allow syncing right now.",
   'deviceSync.linked.title': 'This browser is linked',
@@ -586,6 +626,7 @@ export const en: Partial<Messages> = {
   'market.rubro.loading': 'Loading the market for this sector…',
   'market.rubro.error':
     'Could not load the market for this sector. Try again in a while.',
+  'market.salary.median': 'Median salary',
   'market.heat.title': 'Where the work is',
   'market.heat.hint':
     'How many offers are published in each department. Schematic map, not official: good to locate, not to measure borders.',
@@ -626,6 +667,8 @@ export const en: Partial<Messages> = {
 
   'filters.open': 'Open filters',
   'filters.openActive': 'Open filters ({n} active)',
+  'filters.more': 'More filters',
+  'filters.moreActive': 'More filters ({n} active)',
   'filters.category': 'Industry',
 
   'filters.categoryAll': 'All industries',
@@ -757,6 +800,8 @@ export const en: Partial<Messages> = {
 
   'board.more': 'See more offers',
 
+  'board.loadingMore': 'Loading more offers…',
+
   'board.prep.title': 'Get ready for your {label} interview',
 
   'board.prep.link': 'See the full {label} guide',
@@ -810,8 +855,6 @@ export const en: Partial<Messages> = {
   'card.restore': 'Restore offer',
 
   'card.describe': 'See description and tips',
-  'card.hideShort': 'Hide',
-  'card.restoreShort': 'Restore',
 
   'card.worked': 'You worked here',
 
@@ -873,6 +916,91 @@ export const en: Partial<Messages> = {
 
   'tracking.confirm':
     'Removing the application deletes its {n} notes and interviews, with no copy. Remove it?',
+  'applications.title': 'My applications',
+  'applications.lead':
+    'The ones you sent from JobIt with questions. What you wrote is encrypted on the server and deletes itself.',
+  'applications.empty': 'You have not applied to any offer with questions yet.',
+  'applications.loading': 'Loading…',
+  'applications.error': 'Your applications could not be loaded.',
+  'applications.login': 'Sign in to see your applications.',
+  'applications.sentOn': 'Sent on {day}',
+  'applications.open':
+    'Kept while the offer is open and for 30 days after it closes.',
+  'applications.until': 'Deleted after {day}.',
+  'applications.kept': 'Conversation kept by both sides.',
+  'applications.withdraw': 'Withdraw',
+  'applications.withdrawSure': 'Confirm: deleted from the server',
+  'applications.notices': 'Notices',
+  'applications.discarded':
+    'The company discarded your application to "{title}". It was deleted from the server.',
+  'applications.dismiss': 'Got it',
+  'applications.link': 'My applications with questions',
+  'applications.exportMd': 'Download Markdown',
+  'applications.printPdf': 'Print / save as PDF',
+  'applications.exportError': 'The export could not be prepared.',
+  'applications.conversation': 'Conversation',
+  'applications.state': 'Status',
+  'applications.localTitle': 'Your copy on this device',
+  'applications.localHint':
+    'An encrypted copy of your answers, only in this browser. The passphrase you chose when saving opens it; JobIt does not store it.',
+  'applications.localPassphrase': 'Copy passphrase',
+  'applications.localOpen': 'Open the copy',
+  'applications.localEmpty': 'You have not saved any copy on this device yet.',
+  'applications.localWrong':
+    'That passphrase does not open the saved copy. Nothing was changed.',
+  'applications.localUnavailable':
+    'This browser has no encryption available (WebCrypto).',
+  'conversation.title': 'Conversation',
+  'conversation.loading': 'Loading the conversation…',
+  'conversation.error': 'The conversation could not be loaded.',
+  'conversation.empty': 'There are no messages in this conversation yet.',
+  'conversation.you': 'You',
+  'conversation.other': 'The other side',
+  'conversation.placeholder': 'Write a message…',
+  'conversation.send': 'Send',
+  'conversation.propose': 'Propose keeping the conversation',
+  'conversation.accept': 'Accept keeping the conversation',
+  'conversation.decline': 'Decline the proposal',
+  'conversation.retract': 'Withdraw my proposal',
+  'conversation.cut': 'Cut and delete the conversation',
+  'conversation.cutSure': 'Confirm: messages are deleted',
+  'conversation.waiting':
+    'You proposed keeping it and are waiting for the other side to accept.',
+  'conversation.proposed': 'The other side proposed keeping it.',
+  'conversation.keptNote':
+    'Both sides agreed to keep it: it survives the 30-day purge.',
+  'conversation.blocked': 'This conversation is blocked and takes no messages.',
+
+  'followup.calendar.connectGoogle': 'Connect Google',
+  'followup.calendar.connectOutlook': 'Connect Outlook',
+  'followup.calendar.disconnect': 'Disconnect',
+  'followup.calendar.connected': 'Connected with {provider}',
+  'followup.calendar.addDirect': 'Create in {provider}',
+  'followup.calendar.created': 'Created in your calendar.',
+  'followup.calendar.expired': 'The connection expired: connect again.',
+  'followup.calendar.forbidden':
+    'The calendar refused to create it, without permission for that event.',
+  'followup.calendar.network': 'Could not reach the calendar.',
+  'followup.calendar.error': 'The event could not be created.',
+
+  'followup.mail.tab': 'Replies',
+  'followup.mail.title': 'Paste a reply',
+  'followup.mail.hint':
+    'Paste the full text of the email. The analysis is local, in your browser, with no generative AI: review the summary before saving.',
+  'followup.mail.pasteLabel': 'Email text',
+  'followup.mail.analyze': 'Analyse',
+  'followup.mail.kind.rejection': 'Looks like a rejection',
+  'followup.mail.kind.interview': 'Looks like an interview invitation',
+  'followup.mail.kind.other': 'Unclassified',
+  'followup.mail.summaryLabel': 'Summary (you can edit it)',
+  'followup.mail.suggested': 'Suggested date: {when}',
+  'followup.mail.save': 'Save reply',
+  'followup.mail.createInterview': 'Create an interview with this date',
+  'followup.mail.noteOnApplication': 'Note it on the application',
+  'followup.mail.empty':
+    'You have not pasted any reply for this application yet.',
+  'followup.mail.delete': 'Delete this reply',
+  'followup.mail.deleteQuestion': 'Delete this reply? This cannot be undone.',
 
   'confirm.yes': 'Yes, delete',
 
@@ -921,6 +1049,8 @@ export const en: Partial<Messages> = {
   'dates.closesInDays': 'closes in {n} days',
 
   'dates.closesOn': 'closes {date}',
+
+  'dates.opensOn': 'Opens on {date}',
 
   'salary.range': '{symbol} {min} to {max}',
 
@@ -1023,6 +1153,45 @@ export const en: Partial<Messages> = {
   'offer.tips.openResource': 'Open the resource',
 
   'offer.tips.faq': 'Frequently asked questions',
+  'questions.title': "The company's questions",
+  'questions.lead':
+    'Read them before you apply. Searching offers and opening the original posting never ask for an account.',
+  'questions.required': 'Required',
+  'questions.yesNo': 'Yes or no',
+  'questions.choice': 'Pick one option',
+  'questions.text': 'Short answer',
+  'questions.needYes': 'They ask for the answer to be "Yes".',
+  'questions.needNo': 'They ask for the answer to be "No".',
+  'questions.needOne': 'They ask for one of these: {list}.',
+  'questions.account':
+    'You need an account to apply from here. Going to the original posting does not need one.',
+  'apply.title': 'Apply',
+  'apply.yes': 'Yes',
+  'apply.no': 'No',
+  'apply.message': 'Message to the company (optional)',
+  'apply.messageHint':
+    'Up to {max} characters. Stored encrypted and deleted 30 days after the offer closes, or sooner if the company discards you.',
+  'apply.send': 'Send application',
+  'apply.sending': 'Sending…',
+  'apply.unmet':
+    'With that answer the company may discard your application. You can still send it.',
+  'apply.missing': 'Answer the required questions to send.',
+  'apply.sent': 'Application sent.',
+  'apply.mine': 'See my applications',
+  'apply.login':
+    'Sign in or create your account from Settings to apply with these questions.',
+  'apply.settings': 'Go to Settings',
+  'apply.localTitle': 'Save a copy on this device',
+  'apply.localHint':
+    'It stays encrypted with a passphrase you choose, only in this browser. JobIt does not store that passphrase: if you forget it, the copy cannot be opened. It is not your account password (the app does not keep it after sign-in).',
+  'apply.localPassphrase': 'Passphrase for the copy',
+  'apply.localSave': 'Save encrypted copy',
+  'apply.localSaved': 'Copy saved on this device.',
+  'apply.localSkip': 'Not now',
+  'apply.localWrong':
+    'That passphrase does not open the copy already saved. Nothing was changed.',
+  'apply.localUnavailable':
+    'This browser has no encryption available (WebCrypto).',
 
   'fit.headline.short': "You're missing something it asks for",
 
@@ -1516,9 +1685,21 @@ export const en: Partial<Messages> = {
 
   'svc.mine.featuredUntil': '{label} until {date}',
 
+  'svc.mine.boost': 'Feature',
+
+  'svc.mine.boostAria': 'Feature {title}',
+
   'svc.mine.edit': 'Edit {title}',
 
   'svc.mine.delete': 'Delete {title}',
+
+  'svc.mine.metrics': 'Metrics',
+
+  'svc.mine.metricsEmpty': 'No views or contacts yet in this period.',
+
+  'svc.mine.metricsViews': '{n} views',
+
+  'svc.mine.metricsContacts': '{n} contacts',
 
   'svc.form.newTitle': 'Publish a service',
 
@@ -1644,6 +1825,56 @@ export const en: Partial<Messages> = {
   'ai.draft.sources': 'From: {sources}',
   'ai.draft.use': 'Use this text',
   'ai.draft.discard': 'Discard',
+  'ai.error.notConfigured': 'The AI tools are not configured yet.',
+  'ai.error.noPlan': 'Your company does not have an active AI plan.',
+  'ai.error.dailyLimit': 'Your company reached the daily limit of this tool.',
+  'ai.error.providerFailed':
+    'The AI provider failed or took too long. Try again in a while.',
+  'ai.error.keyNoEncryption':
+    'The key cannot be stored: the server encryption key is missing.',
+  'ai.error.keyInvalid': 'The key does not have a valid format.',
+  'ai.video.title': 'Job video',
+  'ai.video.intro':
+    'A short script of the posting, read aloud. You generate it, review it, listen to the voice and only then it gets published.',
+  'ai.video.noScript':
+    'There is no script yet. Generating one publishes nothing.',
+  'ai.video.generateScript': 'Generate script',
+  'ai.video.regenerateScript': 'Regenerate the script',
+  'ai.video.narration': 'What the voice says',
+  'ai.video.editHint':
+    'If you change a narration, the audio is deleted and the video is unpublished.',
+  'ai.video.invalidated':
+    'You saved script changes: the previous audio was deleted and must be generated again.',
+  'ai.video.saveScript': 'Save changes',
+  'ai.video.generateAudio': 'Generate the voice',
+  'ai.video.regenerateAudio': 'Regenerate the voice',
+  'ai.video.listen': 'Listen before publishing',
+  'ai.video.needAudio': 'Generate the audio and listen to it first.',
+  'ai.video.publish': 'Publish video',
+  'ai.video.unpublish': 'Unpublish',
+  'ai.video.published': 'Published',
+  'ai.video.remove': 'Delete video',
+  'ai.video.models': 'Script: {text} · Voice: {voice}',
+  'ai.video.voiceModel': 'Voice: {model}',
+  'ai.video.publicNote':
+    'Video put together by the company from what the posting says.',
+  'ai.key.title': 'Own AI keys',
+  'ai.key.description':
+    'Your company can use its own Anthropic key for text and ElevenLabs key for voice instead of JobIt’s. It is stored encrypted and never shown again.',
+  'ai.key.textLabel': 'Text key (Anthropic)',
+  'ai.key.voiceLabel': 'Voice key (ElevenLabs)',
+  'ai.key.placeholder': 'New key',
+  'ai.key.save': 'Save key',
+  'ai.key.remove': 'Remove key',
+  'ai.key.stored': 'An own key is stored.',
+  'ai.key.notStored': 'No own key is stored.',
+  'ai.key.usingOwn': 'In use: your own key ({model})',
+  'ai.key.usingPlatform': 'In use: JobIt’s key ({model})',
+  'ai.key.unavailable': 'No provider configured.',
+  'ai.key.planInactive':
+    'Using the tools requires an active AI plan, even with your own key.',
+  'ai.key.saved': 'Key saved.',
+  'ai.key.removed': 'Key removed.',
   'page.back': 'Back to the offers',
 
   'help.title': 'Help',
@@ -1790,7 +2021,7 @@ export const en: Partial<Messages> = {
   'account.codesLeft': '{n} unused',
 
   'account.privacyNote':
-    'No IP, user agent or sign-in history: rows are stamped with the day and never the hour. The email and the second-step key are encrypted.',
+    'The IP and the user agent are never stored. Of each session we only keep the browser, the system and the country, and it goes when the session closes. Dates carry the day and never the hour. The email and the second-step key are encrypted.',
 
   'account.security': 'Security and access',
 
@@ -1996,6 +2227,71 @@ export const en: Partial<Messages> = {
 
   'account.qr.collapse': 'Enlarged QR code',
 
+  'account.devices.title': 'Devices signed in',
+
+  'account.devices.hint':
+    'Every browser where you signed in to your account. We keep the browser, the system and the country, never the IP or the user agent, and it is deleted when the session closes.',
+
+  'account.devices.loading': 'Looking for your devices…',
+
+  'account.devices.sort': 'Sort by',
+
+  'account.devices.sort.lastSeen': 'Last used',
+
+  'account.devices.sort.created': 'Signed in',
+
+  'account.devices.sort.name': 'Name',
+
+  'account.devices.sort.browser': 'Browser',
+
+  'account.devices.sort.country': 'Country',
+
+  'account.devices.current': 'This device',
+
+  'account.devices.unknown': 'Unidentified device',
+
+  'account.devices.created': 'Signed in on {date}',
+
+  'account.devices.lastSeen': 'Last used: {date}',
+
+  'account.devices.rename': 'Give it a name',
+
+  'account.devices.renameField': 'Device name',
+
+  'account.devices.renameHint':
+    'Optional: something like "my phone" or "work PC".',
+
+  'account.devices.renameSave': 'Save name',
+
+  'account.devices.revoke': 'Sign out',
+
+  'account.devices.revokeOthers': 'Sign out all other sessions',
+
+  'account.devices.revokedOthers': 'Sessions closed: {n}',
+
+  'account.devices.alone': 'Only this device is signed in.',
+
+  'account.emailState.verified': 'Confirmed',
+
+  'account.emailState.pending': 'Needs confirming',
+
+  'account.confirmEmail': 'Confirm email',
+
+  'account.view.emailCode.title': 'Confirm your email',
+
+  'account.view.emailCode.hint':
+    'We sent a six-digit code to that address. It expires in 15 minutes.',
+
+  'account.field.emailCode': 'six-digit code',
+
+  'account.emailNotice':
+    'Until you confirm it, the email is not used for anything.',
+
+  'account.emailResend': 'Send the code again',
+
+  'account.emailResent': 'We sent you a new code.',
+  'panel.area.ai': 'AI',
+
   'panel.area.emails': 'Emails',
 
   'panel.area.identity': 'Identity',
@@ -2178,6 +2474,8 @@ export const en: Partial<Messages> = {
 
   'panel.login.create': 'Create the account',
 
+  'panel.login.fieldMissing': 'This field is still empty.',
+
   'panel.login.forgot': 'I forgot my password or lost my second step',
 
   'panel.login.generating': 'Generating your key…',
@@ -2207,16 +2505,37 @@ export const en: Partial<Messages> = {
 
   'panel.login.identifier': 'Email or name in the URL',
 
+  'panel.login.intro':
+    'In your company panel you publish offers, see the applications you receive, and track how they perform, with their metrics.',
+
   'panel.login.linkSent':
     'If that company has a verified recovery email, a link to choose a new password will arrive. It expires in 30 minutes.',
 
   'panel.login.minimum': 'At least {n} characters.',
+
+  'panel.login.missingSummary': 'Missing:',
 
   'panel.login.next': 'Next',
 
   'panel.login.noAccount': 'No account yet? Sign up',
 
   'panel.login.phone': 'Phone (optional)',
+
+  'panel.login.recoverByCode': 'With a backup code',
+
+  'panel.login.recoverByEmail': 'No code? By email',
+
+  'panel.login.recoverEmailHint':
+    'We send a link to that email so you can choose a new password. The account needs a verified recovery email.',
+
+  'panel.login.recoverLead':
+    'With a backup code you sign in directly; without one, we send a link to the recovery email.',
+
+  'panel.login.recoverOr': 'or',
+
+  'panel.login.recoverTitle': 'Recover access',
+
+  'panel.login.resetMissingSummary': 'Still needed:',
 
   'panel.login.recovery': 'Recovery email (optional)',
 
@@ -2369,6 +2688,39 @@ export const en: Partial<Messages> = {
   'panel.offers.notApproved': "Your company isn't approved yet",
 
   'panel.offers.publish': 'Publish',
+  'panel.offers.questions': 'Questions',
+  'panel.offers.applications': 'Applications',
+  'panel.apps.intro':
+    'Discarding deletes the application from the server and notifies the person. Answers are stored encrypted until 30 days after the offer closes.',
+  'panel.apps.any': 'Any',
+  'panel.apps.emptyFilter': 'Nobody answered that way.',
+  'panel.apps.empty': 'Nobody has applied from JobIt yet.',
+  'panel.apps.discardPicked': 'Discard selected ({n})',
+  'panel.apps.discardPickedSure': 'Confirm: discard {n}',
+  'panel.apps.discardUnmet': 'Discard those that do not meet ({n})',
+  'panel.apps.discardUnmetSure': 'Confirm: discard those that do not meet',
+  'panel.apps.unmetSuffix': ' · does not meet',
+  'panel.apps.loadError': 'Could not be loaded.',
+  'panel.apps.discardError': 'Could not be discarded.',
+  'panel.q.title': 'Questions and requirements',
+  'panel.q.intro':
+    'Job seekers see them before applying. An answer that discards is a requirement: it lets you filter without reading one by one.',
+  'panel.q.typeLabel': 'Question type',
+  'panel.q.typeYesNo': 'Yes / No',
+  'panel.q.typeChoice': 'Choice',
+  'panel.q.typeText': 'Short text',
+  'panel.q.removeQuestion': 'Remove question',
+  'panel.q.questionPlaceholder': 'The question',
+  'panel.q.optionPlaceholder': 'Option {n}',
+  'panel.q.discards': 'Discards',
+  'panel.q.removeOption': 'Remove option',
+  'panel.q.addOption': 'Option',
+  'panel.q.discardIf': 'Discards if answered',
+  'panel.q.nothing': 'Nothing',
+  'panel.q.addQuestion': 'Add question',
+  'panel.q.save': 'Save questions',
+  'panel.q.saved': 'Saved.',
+  'panel.q.failed': 'could not',
 
   'panel.offers.salaryFrom': 'from {value}',
 
@@ -2598,6 +2950,25 @@ export const en: Partial<Messages> = {
 
   'panel.verifyDomain.verified': 'Domain verified',
 
+  'admin.admins.cancel': 'Cancel',
+  'admin.admins.copied': 'Copied',
+  'admin.admins.copy': 'Copy',
+  'admin.admins.created': 'Created {date}',
+  'admin.admins.hint':
+    'Who can sign in to the panel. Each account has its own password and its own second step. An invitation link works once and expires after 48 hours.',
+  'admin.admins.invite': 'Create invitation link',
+  'admin.admins.inviteExpires': 'Expires on {date} (UTC) and works once.',
+  'admin.admins.inviteLink': 'Invitation link',
+  'admin.admins.inviteReady':
+    'Link created. It is shown only once: copy it now and send it to the person you are inviting.',
+  'admin.admins.invitedBy': 'invited by {name}',
+  'admin.admins.revoke': 'Revoke',
+  'admin.admins.revokeConfirm':
+    'Revoking closes all of their sessions and that account cannot sign in again. This cannot be undone.',
+  'admin.admins.revokeYes': 'Yes, revoke',
+  'admin.admins.revoked': 'Revoked on {date}',
+  'admin.admins.title': 'Admins',
+  'admin.admins.you': 'you',
   'admin.company.add': 'Add company',
 
   'admin.company.approve': 'Approve',
@@ -2628,6 +2999,11 @@ export const en: Partial<Messages> = {
 
   'admin.emptyFilter': 'Nothing matches that.',
 
+  'admin.form.invalidCode': 'The code has six digits.',
+  'admin.form.invalidPassword': 'The password needs at least 10 characters.',
+  'admin.form.missing': 'This field is required.',
+  'admin.form.summaryInvalid': 'Needs fixing:',
+  'admin.form.summaryMissing': 'Still to fill in:',
   'admin.gsc.clicks': 'Clicks',
 
   'admin.gsc.empty': 'Google has not returned queries for {from} to {to} yet.',
@@ -2653,16 +3029,28 @@ export const en: Partial<Messages> = {
   'admin.gsc.totals':
     '{from} to {to} · {clicks} clicks and {impressions} impressions across the {rows} queries above.',
 
+  'admin.invite.hint':
+    'Choose your username and password and set up the second step. The link works only once.',
+  'admin.invite.invalid':
+    'This link is not valid or has expired. Ask the person who invited you for a new one.',
+  'admin.invite.title': 'You have been invited to the panel',
+  'admin.invite.toLogin': 'Go to sign in',
+  'admin.login.back': 'Back',
+  'admin.login.code': 'Six-digit code',
+  'admin.login.codeHint':
+    'Open your authenticator app and type the current code.',
   'admin.login.failed': 'could not sign in',
 
   'admin.login.hint': 'Company administration. Nothing here is public.',
 
+  'admin.login.next': 'Continue',
   'admin.login.password': 'Password',
 
   'admin.login.submit': 'Sign in',
 
   'admin.login.title': 'JobIt panel',
 
+  'admin.login.username': 'Username',
   'admin.offer.stuck':
     "The company isn't approved, so this does not go to the board.",
 
@@ -2719,7 +3107,52 @@ export const en: Partial<Messages> = {
 
   'admin.services.waitingOne': '1 service waiting',
 
+  'admin.boosts.lead':
+    'Featured by hand, not charged yet: appearing earlier in the list, always labelled. A feature expires on its own on the day its row says.',
+
+  'admin.boosts.empty': 'There are no published services to feature.',
+
+  'admin.boosts.activeTitle': 'Featured now',
+
+  'admin.boosts.activeEmpty': 'None right now.',
+
+  'admin.boosts.allTitle': 'Published services',
+
+  'admin.boosts.until': 'until {date}',
+
+  'admin.boosts.days': 'Feature days',
+
+  'admin.boosts.daysOption': '{n} days',
+
+  'admin.boosts.grant': 'Feature',
+
+  'admin.boosts.extend': 'Extend',
+
+  'admin.boosts.revoke': 'Remove',
+
+  'admin.boosts.revokeAria': 'Remove the feature from {title}',
+
+  'admin.setup.finish': 'Create the account',
+  'admin.setup.hint':
+    'There are no administrators yet. To claim the panel you have to prove you have access to the server.',
+  'admin.setup.manual': 'Or enter this key by hand in the app:',
+  'admin.setup.notReady':
+    'The panel is off: the server is missing JOBIT_SECRET_KEY_FILE. Without the encryption key nobody can sign in or set it up.',
+  'admin.setup.password': 'Choose a password',
+  'admin.setup.passwordHint':
+    'At least 10 characters, with more than one kind (upper case, lower case, digits or symbols).',
+  'admin.setup.proof': 'Server token or legacy password',
+  'admin.setup.proofHint':
+    'The token is in the admin-setup.token file, next to the database. On a deployment that already had a panel, the ADMIN_PASSWORD_HASH password also works.',
+  'admin.setup.qrHint':
+    'Scan the QR with your authenticator app and type the code. The account is created only once the code is confirmed.',
+  'admin.setup.start': 'Continue',
+  'admin.setup.title': 'First setup',
+  'admin.setup.username': 'Choose a username',
+  'admin.tab.admins': 'Admins',
   'admin.tab.companies': 'Companies',
+
+  'admin.tab.featured': 'Featured',
 
   'admin.tab.offers': 'Offers',
 
@@ -3153,6 +3586,23 @@ export const en: Partial<Messages> = {
   'selftest.erase.confirm': 'Yes, delete',
 
   'selftest.erase.title': 'Delete your answers?',
+
+  'selftest.import.title': 'Import a result',
+
+  'selftest.import.hint':
+    'Paste the result of another test or upload a .txt, .md or .json file: it needs all five traits with their scores, for example “Openness: 72%”. It is read in this browser and is not uploaded anywhere.',
+
+  'selftest.import.label': 'Pasted result',
+
+  'selftest.import.placeholder':
+    'Extraversion: 70\nAgreeableness: 60\nConscientiousness: 80\nEmotional stability: 50\nOpenness: 90',
+
+  'selftest.import.file': 'Choose a file',
+
+  'selftest.import.button': 'Import result',
+
+  'selftest.import.error':
+    'I could not read that result: all five traits need their scores (for example “Openness: 72”). Nothing was changed.',
 
   'selftest.short.extroversion': 'Extraversion',
 

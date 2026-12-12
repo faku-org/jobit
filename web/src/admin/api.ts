@@ -61,8 +61,99 @@ async function send<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 export const checkSession = (): Promise<{ status: string }> => send('/session')
 
-export const login = (password: string): Promise<{ status: string }> =>
-  send('/login', { method: 'POST', body: JSON.stringify({ password }) })
+/**
+ * Lo que va antes de tener sesión (ingreso, primera configuración, invitación):
+ * un 401 acá es "usuario o código incorrecto", no una sesión vencida, así que
+ * nunca se convierte en `Unauthorized` y el mensaje de la API llega tal cual.
+ */
+async function open<T>(path: string, body: unknown): Promise<T> {
+  const response = await fetch(`/api/admin${path}`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  if (!response.ok) {
+    const failure = (await response.json().catch(() => null)) as {
+      error?: string
+    } | null
+    throw new Error(failure?.error ?? `La API respondió ${response.status}`)
+  }
+  return (await response.json()) as T
+}
+
+export interface PanelState {
+  /** Falso si el servidor no tiene la clave de cifrado: el panel no abre. */
+  ready: boolean
+  setup_required: boolean
+}
+
+export async function panelState(): Promise<PanelState> {
+  const response = await fetch('/api/admin/state', {
+    credentials: 'same-origin',
+  })
+  if (!response.ok) throw new Error(`La API respondió ${response.status}`)
+  return (await response.json()) as PanelState
+}
+
+export interface Enrolment {
+  username: string
+  secret: string
+  otpauth: string
+}
+
+export const login = (
+  username: string,
+  password: string,
+): Promise<{ status: 'totp_required' }> =>
+  open('/login', { username, password })
+
+export const loginCode = (code: string): Promise<{ username: string }> =>
+  open('/login/totp', { code })
+
+export const setupStart = (input: {
+  proof: string
+  username: string
+  password: string
+}): Promise<Enrolment> => open('/setup/start', input)
+
+export const setupConfirm = (code: string): Promise<{ username: string }> =>
+  open('/setup/confirm', { code })
+
+export const inviteCheck = (token: string): Promise<{ status: string }> =>
+  open('/invite/check', { token })
+
+export const inviteStart = (input: {
+  token: string
+  username: string
+  password: string
+}): Promise<Enrolment> => open('/invite/start', input)
+
+export const inviteConfirm = (code: string): Promise<{ username: string }> =>
+  open('/invite/confirm', { code })
+
+export interface AdminAccount {
+  id: string
+  username: string
+  created_at: string
+  invited_by: string | null
+  revoked_at: string | null
+  self: boolean
+}
+
+export interface AdminInvite {
+  token: string
+  expires_at: string
+}
+
+export const listAdmins = (): Promise<{ admins: AdminAccount[] }> =>
+  send('/admins')
+
+export const createInvite = (): Promise<AdminInvite> =>
+  send('/admins/invites', { method: 'POST', body: '{}' })
+
+export const revokeAdmin = (id: string): Promise<{ status: string }> =>
+  send(`/admins/${encodeURIComponent(id)}`, { method: 'DELETE' })
 
 export const logout = (): Promise<{ status: string }> =>
   send('/logout', { method: 'POST' })
@@ -393,6 +484,44 @@ export const decideService = (
     method: 'POST',
     body: JSON.stringify({ decision }),
   })
+
+/** Un destacado vigente: clase y hasta qué día (inclusive) aparece antes. */
+export interface Boost {
+  service_id: string
+  kind: 'featured'
+  until: string
+}
+
+/** Un servicio publicado al que se le puede otorgar un destacado. Es la fila
+ * del panel, recortada a lo que esta pantalla necesita. */
+export interface BoostableService {
+  id: string
+  title: string
+  category: string
+  status: ServiceStatus
+  boost_until: string
+  featured: boolean
+  owner_handle: string
+}
+
+export interface BoostsReport {
+  boosts: Boost[]
+  services: BoostableService[]
+}
+
+export const listBoosts = (): Promise<BoostsReport> => send('/services/boosts')
+
+export const grantBoost = (
+  id: string,
+  days: number,
+): Promise<{ service_id: string; kind: string; until: string }> =>
+  send(`/services/${id}/boost`, {
+    method: 'POST',
+    body: JSON.stringify({ kind: 'featured', days }),
+  })
+
+export const revokeBoost = (id: string): Promise<{ status: string }> =>
+  send(`/services/${id}/boost`, { method: 'DELETE' })
 
 /** Bajar la calificación o dejarla: en las dos la denuncia queda atendida. */
 export const decideReview = (

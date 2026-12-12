@@ -1,5 +1,11 @@
-import { decrypt, encrypt, encryptionEnabled } from './crypto.ts'
+import {
+  decrypt,
+  encrypt,
+  encryptionEnabled,
+  timingSafeEqual,
+} from './crypto.ts'
 import { db } from './db.ts'
+import { type ClientInfo, cleanLabel } from './device.ts'
 import { checkPassword } from './password.ts'
 import type { Result } from './types.ts'
 
@@ -8,8 +14,10 @@ import type { Result } from './types.ts'
  * edite lo suyo: handle, nombre visible y contraseña. El email es opcional y
  * solo sirve para recuperar la cuenta; el secreto TOTP también es opcional.
  *
- * Nada de IP, user agent, historial de inicios ni "último acceso desde". Lo que
- * no está acá es justamente lo que la Zero Data Policy promete que no está.
+ * Nada de IP, user agent ni historial de inicios. Lo único que se sabe de un
+ * dispositivo es lo que muestra la lista de la cuenta (navegador, sistema, país
+ * y el nombre que le puso la persona), y se va con la sesión: ver ADR "Lista de
+ * dispositivos" en Architecture.md.
  */
 export const SESSION_DAYS = 30
 const DAY_MS = 86_400_000
@@ -31,6 +39,12 @@ export interface User {
   status: UserStatus
   created_at: string
   updated_at: string
+  /** Vacío mientras el correo guardado no se confirmó. */
+  email_verified_at: string
+  email_pending_enc: string | null
+  email_code_hash: string
+  email_code_expires: string
+  email_code_tries: number
 }
 
 interface UserRow extends Omit<User, 'totp_enabled'> {
@@ -110,12 +124,16 @@ export const verifyPassword = async (
   }
 }
 
+/** Las del alta: las que se insertan. Las del correo nacen con su valor por defecto. */
 const ROW_COLUMNS =
   'id, handle, display_name, password_hash, email_enc, totp_secret_enc, totp_enabled, status, created_at, updated_at'
 
+/** Las que se leen: las del alta más el estado del correo. */
+const READ_COLUMNS = `${ROW_COLUMNS}, email_verified_at, email_pending_enc, email_code_hash, email_code_expires, email_code_tries`
+
 export function byId(id: string): User | null {
   const row = db()
-    .query<UserRow, [string]>(`SELECT ${ROW_COLUMNS} FROM users WHERE id = ?`)
+    .query<UserRow, [string]>(`SELECT ${READ_COLUMNS} FROM users WHERE id = ?`)
     .get(id)
   return row ? hydrate(row) : null
 }
@@ -124,7 +142,7 @@ export function byHandle(handle: string): User | null {
   const normalised = handle.trim().toLowerCase()
   const row = db()
     .query<UserRow, [string]>(
-      `SELECT ${ROW_COLUMNS} FROM users WHERE handle = ?`,
+      `SELECT ${READ_COLUMNS} FROM users WHERE handle = ?`,
     )
     .get(normalised)
   return row ? hydrate(row) : null
@@ -141,6 +159,8 @@ export interface Registered {
   user: User
   /** En claro y por única vez: en la base solo queda su sha256. */
   recoveryCodes: string[]
+  /** El correo del alta y su código, para mandarlo: todavía no está confirmado. */
+  pendingEmail: { email: string; code: string } | null
 }
 
 export async function create(
@@ -158,7 +178,8 @@ export async function create(
   const password = cleanPassword(input.password)
   if (!password.ok) return password
 
-  let emailEnc: string | null = null
+  /** El correo del alta no cuenta hasta que se confirma: queda pendiente. */
+  let pending: { email: string; enc: string } | null = null
   const rawEmail = (input.email ?? '').trim()
   if (rawEmail) {
     const email = cleanEmail(rawEmail)
@@ -171,7 +192,7 @@ export async function create(
     }
     const encrypted = await encrypt(email.value)
     if (!encrypted.ok) return encrypted
-    emailEnc = encrypted.value
+    pending = { email: email.value, enc: encrypted.value }
   }
 
   const stamp = now.toISOString()
@@ -185,7 +206,7 @@ export async function create(
       handle.value,
       displayName.value,
       await hashPassword(password.value),
-      emailEnc,
+      null,
       null,
       'active',
       stamp,
@@ -193,9 +214,19 @@ export async function create(
     ],
   )
 
+  const emailCode = pending ? armEmailCode(id, pending.enc, now) : null
+
   const user = byId(id)
   if (!user) return { ok: false, error: 'no se pudo crear la cuenta' }
-  return { ok: true, value: { user, recoveryCodes: generateRecoveryCodes(id) } }
+  return {
+    ok: true,
+    value: {
+      user,
+      recoveryCodes: generateRecoveryCodes(id),
+      pendingEmail:
+        pending && emailCode ? { email: pending.email, code: emailCode } : null,
+    },
+  }
 }
 
 const RECOVERY_COUNT = 8
@@ -255,36 +286,160 @@ export function recoveryCodesLeft(userId: string): number {
   return row?.n ?? 0
 }
 
-export async function setEmail(
+/** Quitar el correo: se borra el guardado y cualquier cambio a medias. */
+export function clearEmail(userId: string, now: Date = new Date()): void {
+  db().run(
+    `UPDATE users SET email_enc = NULL, email_verified_at = '', email_pending_enc = NULL,
+       email_code_hash = '', email_code_expires = '', email_code_tries = 0, updated_at = ?
+     WHERE id = ?`,
+    [now.toISOString(), userId],
+  )
+}
+
+export const EMAIL_CODE_MS = 15 * 60_000
+export const EMAIL_RESEND_MS = 60_000
+const EMAIL_CODE_TRIES = 5
+
+/** Seis cifras. Se guarda solo el sha256 y, mezclado con el id, el mismo código
+ * de dos cuentas no deja el mismo hash. */
+const codeHash = (userId: string, code: string): string =>
+  sha256(`${userId}:${code.trim()}`)
+
+/** Deja el correo pendiente con un código nuevo y lo devuelve en claro, una vez. */
+function armEmailCode(userId: string, pendingEnc: string, now: Date): string {
+  const code = String(
+    crypto.getRandomValues(new Uint32Array(1))[0]! % 1_000_000,
+  ).padStart(6, '0')
+  db().run(
+    `UPDATE users SET email_pending_enc = ?, email_code_hash = ?, email_code_expires = ?,
+       email_code_tries = 0, updated_at = ? WHERE id = ?`,
+    [
+      pendingEnc,
+      codeHash(userId, code),
+      new Date(now.getTime() + EMAIL_CODE_MS).toISOString(),
+      now.toISOString(),
+      userId,
+    ],
+  )
+  return code
+}
+
+export interface EmailChallenge {
+  email: string
+  code: string
+}
+
+/**
+ * Pide guardar un correo. No se guarda: queda pendiente hasta que quien lo
+ * escribió demuestre que llega, con el código que se manda a esa casilla.
+ */
+export async function startEmailChange(
   userId: string,
   raw: string,
   now: Date = new Date(),
-): Promise<Result<User>> {
-  const email = raw.trim()
-  let emailEnc: string | null = null
-
-  if (email) {
-    const cleaned = cleanEmail(email)
-    if (!cleaned.ok) return cleaned
-    if (!(await encryptionEnabled())) {
-      return {
-        ok: false,
-        error: 'la recuperación por correo no está disponible en este servidor',
-      }
+): Promise<Result<EmailChallenge>> {
+  const cleaned = cleanEmail(raw)
+  if (!cleaned.ok) return cleaned
+  if (!(await encryptionEnabled())) {
+    return {
+      ok: false,
+      error: 'la recuperación por correo no está disponible en este servidor',
     }
-    const encrypted = await encrypt(cleaned.value)
-    if (!encrypted.ok) return encrypted
-    emailEnc = encrypted.value
   }
 
-  db().run('UPDATE users SET email_enc = ?, updated_at = ? WHERE id = ?', [
-    emailEnc,
-    now.toISOString(),
-    userId,
-  ])
   const user = byId(userId)
-  return user
-    ? { ok: true, value: user }
+  if (!user) return { ok: false, error: 'esa cuenta no existe' }
+  const wait = resendWait(user, now)
+  if (wait > 0) return { ok: false, error: tooSoon(wait) }
+
+  const encrypted = await encrypt(cleaned.value)
+  if (!encrypted.ok) return encrypted
+  return {
+    ok: true,
+    value: {
+      email: cleaned.value,
+      code: armEmailCode(userId, encrypted.value, now),
+    },
+  }
+}
+
+/** Manda de nuevo el código del correo pendiente o, si el guardado nunca se
+ * confirmó, el de ese. */
+export async function resendEmailCode(
+  userId: string,
+  now: Date = new Date(),
+): Promise<Result<EmailChallenge>> {
+  const user = byId(userId)
+  if (!user) return { ok: false, error: 'esa cuenta no existe' }
+
+  const enc = user.email_pending_enc ?? user.email_enc
+  if (!enc) return { ok: false, error: 'no hay ningún correo para confirmar' }
+  if (!user.email_pending_enc && user.email_verified_at !== '')
+    return { ok: false, error: 'ese correo ya está confirmado' }
+
+  const wait = resendWait(user, now)
+  if (wait > 0) return { ok: false, error: tooSoon(wait) }
+
+  const plain = await decrypt(enc)
+  if (!plain.ok) return plain
+  return {
+    ok: true,
+    value: { email: plain.value, code: armEmailCode(userId, enc, now) },
+  }
+}
+
+/** Segundos que faltan para poder pedir otro código; 0 si ya se puede. */
+function resendWait(user: User, now: Date): number {
+  const expires = Date.parse(user.email_code_expires)
+  if (Number.isNaN(expires)) return 0
+  const issued = expires - EMAIL_CODE_MS
+  return Math.max(
+    0,
+    Math.ceil((issued + EMAIL_RESEND_MS - now.getTime()) / 1000),
+  )
+}
+
+const tooSoon = (seconds: number): string =>
+  `esperá ${seconds} segundos antes de pedir otro código`
+
+/** Confirma el correo con el código que llegó a la casilla. */
+export function confirmEmail(
+  userId: string,
+  code: string,
+  now: Date = new Date(),
+): Result<User> {
+  const user = byId(userId)
+  if (!user) return { ok: false, error: 'esa cuenta no existe' }
+
+  const target = user.email_pending_enc ?? user.email_enc
+  if (!target || user.email_code_hash === '')
+    return { ok: false, error: 'no hay ningún correo para confirmar' }
+
+  const expires = Date.parse(user.email_code_expires)
+  if (Number.isNaN(expires) || expires <= now.getTime()) {
+    return { ok: false, error: 'el código venció, pedí uno nuevo' }
+  }
+  if (user.email_code_tries >= EMAIL_CODE_TRIES) {
+    return { ok: false, error: 'demasiados intentos, pedí un código nuevo' }
+  }
+
+  if (!timingSafeEqual(user.email_code_hash, codeHash(userId, code))) {
+    db().run(
+      'UPDATE users SET email_code_tries = email_code_tries + 1 WHERE id = ?',
+      [userId],
+    )
+    return { ok: false, error: 'el código no es ese' }
+  }
+
+  db().run(
+    `UPDATE users SET email_enc = ?, email_verified_at = ?, email_pending_enc = NULL,
+       email_code_hash = '', email_code_expires = '', email_code_tries = 0, updated_at = ?
+     WHERE id = ?`,
+    [target, now.toISOString(), now.toISOString(), userId],
+  )
+  const updated = byId(userId)
+  return updated
+    ? { ok: true, value: updated }
     : { ok: false, error: 'esa cuenta no existe' }
 }
 
@@ -377,6 +532,7 @@ const sessionExpiry = (now: Date): { expiresAt: string; stamp: string } => ({
 export function createSession(
   userId: string,
   now: Date = new Date(),
+  client: Partial<ClientInfo> = {},
 ): UserSession {
   const token = Buffer.from(
     crypto.getRandomValues(new Uint8Array(32)),
@@ -384,9 +540,18 @@ export function createSession(
   const { expiresAt, stamp } = sessionExpiry(now)
 
   db().run(
-    `INSERT INTO user_sessions (token_hash, user_id, created_at, expires_at, last_seen)
-     VALUES (?, ?, ?, ?, ?)`,
-    [sha256(token), userId, stamp, expiresAt, stamp],
+    `INSERT INTO user_sessions (token_hash, user_id, created_at, expires_at, last_seen, browser, os, country)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      sha256(token),
+      userId,
+      stamp,
+      expiresAt,
+      stamp,
+      client.browser ?? '',
+      client.os ?? '',
+      client.country ?? '',
+    ],
   )
   return { token, expiresAt }
 }
@@ -406,7 +571,7 @@ export function sessionUser(
 
   const row = db()
     .query<UserRow & { last_seen: string }, [string, string]>(
-      `SELECT ${ROW_COLUMNS.split(', ')
+      `SELECT ${READ_COLUMNS.split(', ')
         .map((column) => `u.${column}`)
         .join(', ')}, s.last_seen
          FROM user_sessions s JOIN users u ON u.id = s.user_id
@@ -434,6 +599,98 @@ export function destroySession(token: string | undefined): void {
   db().run('DELETE FROM user_sessions WHERE token_hash = ?', [sha256(token)])
 }
 
+/* --- Dispositivos ----------------------------------------------------------- */
+
+/** El id público de una sesión: un prefijo del sha256 del token, que no sirve
+ * para entrar con él pero alcanza para señalar una fila sin ambigüedad. */
+const DEVICE_ID_LENGTH = 16
+
+export interface Device {
+  id: string
+  browser: string
+  os: string
+  country: string
+  /** El nombre que le puso la persona; vacío si no le puso. */
+  label: string
+  created_at: string
+  last_seen: string
+  /** La sesión desde la que se está mirando la lista. */
+  current: boolean
+}
+
+export function listDevices(
+  userId: string,
+  currentToken: string | undefined,
+  now: Date = new Date(),
+): Device[] {
+  db().run('DELETE FROM user_sessions WHERE expires_at <= ?', [
+    now.toISOString(),
+  ])
+  const own = currentToken ? sha256(currentToken) : ''
+
+  return db()
+    .query<
+      {
+        token_hash: string
+        browser: string
+        os: string
+        country: string
+        label: string
+        created_at: string
+        last_seen: string
+      },
+      [string]
+    >(
+      `SELECT token_hash, browser, os, country, label, created_at, last_seen
+         FROM user_sessions WHERE user_id = ? ORDER BY last_seen DESC`,
+    )
+    .all(userId)
+    .map((row) => ({
+      id: row.token_hash.slice(0, DEVICE_ID_LENGTH),
+      browser: row.browser,
+      os: row.os,
+      country: row.country,
+      label: row.label,
+      created_at: row.created_at,
+      last_seen: row.last_seen,
+      current: row.token_hash === own,
+    }))
+}
+
+export function labelDevice(
+  userId: string,
+  deviceId: string,
+  raw: string,
+): boolean {
+  return (
+    db().run(
+      'UPDATE user_sessions SET label = ? WHERE user_id = ? AND substr(token_hash, 1, ?) = ?',
+      [cleanLabel(raw), userId, DEVICE_ID_LENGTH, deviceId],
+    ).changes > 0
+  )
+}
+
+/** Cerrar la sesión de un dispositivo. Devuelve si había algo que cerrar. */
+export function revokeDevice(userId: string, deviceId: string): boolean {
+  return (
+    db().run(
+      'DELETE FROM user_sessions WHERE user_id = ? AND substr(token_hash, 1, ?) = ?',
+      [userId, DEVICE_ID_LENGTH, deviceId],
+    ).changes > 0
+  )
+}
+
+/** Cierra todas menos la que está mirando. Devuelve cuántas cerró. */
+export function revokeOtherDevices(
+  userId: string,
+  currentToken: string | undefined,
+): number {
+  return db().run(
+    'DELETE FROM user_sessions WHERE user_id = ? AND token_hash != ?',
+    [userId, currentToken ? sha256(currentToken) : ''],
+  ).changes
+}
+
 export function destroyAllSessions(userId: string): void {
   db().run('DELETE FROM user_sessions WHERE user_id = ?', [userId])
 }
@@ -449,6 +706,10 @@ export interface PublicUser {
   handle: string
   display_name: string
   has_email: boolean
+  /** El correo guardado ya se confirmó con un código. */
+  email_verified: boolean
+  /** Hay un correo esperando su código. */
+  email_pending: boolean
   totp_enabled: boolean
   recovery_codes_left: number
   created_at: string
@@ -459,6 +720,8 @@ export const publicUser = (user: User): PublicUser => ({
   handle: user.handle,
   display_name: user.display_name,
   has_email: user.email_enc !== null,
+  email_verified: user.email_enc !== null && user.email_verified_at !== '',
+  email_pending: user.email_pending_enc !== null,
   totp_enabled: user.totp_enabled,
   recovery_codes_left: recoveryCodesLeft(user.id),
   created_at: user.created_at,

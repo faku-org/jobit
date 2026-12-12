@@ -48,38 +48,87 @@ El workflow reinicia el servicio, así que el usuario del runner necesita esa
 
 ## El panel de admin
 
-Vive en `https://jobs.wefaber.net/admin` y la credencial es un hash argon2id en
-el entorno del servicio. No hay tabla de usuarios ni clave en texto plano en
-ningún lado.
+Vive en `https://jobs.wefaber.net/admin`. Las cuentas son filas de la tabla
+`admins`: usuario, contraseña argon2id y un código de seis dígitos obligatorio.
+No hay clave compartida en ningún lado.
+
+**Necesita `JOBIT_SECRET_KEY_FILE`** (ver "El panel de empresa" más abajo): cifra
+el secreto del segundo paso. Sin esa clave el alta y el ingreso contestan `503`
+con el motivo; el panel falla cerrado, no abierto.
+
+### La primera configuración
+
+Mientras no exista ningún admin, `/admin` muestra "Primera configuración". Para
+reclamarla hay que demostrar que se tiene el servidor, con una de dos pruebas:
+
+1. **El token que deja la API.** Al arrancar sin admins, la API escribe un token
+   de un solo uso en `admin-setup.token`, junto a la base
+   (`/srv/jobit/data/admin-setup.token`, permisos 0600). El log dice solo la
+   ruta (`journalctl -u jobit-api | grep admin:`), nunca el token:
+
+   ```bash
+   sudo cat /srv/jobit/data/admin-setup.token
+   ```
+
+2. **La clave de antes** (`ADMIN_PASSWORD_HASH_FILE`, ver abajo), para los
+   despliegues que ya tenían panel.
+
+Con cualquiera de las dos se elige usuario y contraseña, se escanea el QR y se
+confirma el código: la cuenta recién existe en ese momento. Entonces la
+configuración se cierra (`/api/admin/setup/*` pasa a dar 404), el archivo del
+token se borra y la clave de antes deja de iniciar sesión.
+
+### Migrar un despliegue que ya tenía panel
+
+Pasos al actualizar a v0.71.0, en orden:
+
+1. Confirmar que existe `JOBIT_SECRET_KEY_FILE` y apunta a un archivo legible.
+   Si el panel de empresa ya anda, está.
+2. Desplegar. Al migrar se descartan las sesiones abiertas del panel (no tienen
+   dueño) y `/admin` pasa a mostrar "Primera configuración". Hasta que alguien
+   la complete, **el panel no tiene a nadie adentro**.
+3. Entrar a `/admin`, pegar como prueba el token de `admin-setup.token` (o la
+   clave de siempre) y crear el primer admin con su 2FA.
+4. Sacar la clave heredada, que ya no hace nada y el log avisa que sobra:
+   quitar `Environment=ADMIN_PASSWORD_HASH_FILE=...` de la unidad
+   (`/etc/systemd/system/jobit-api.service`), `sudo systemctl daemon-reload`,
+   `sudo rm /srv/jobit/data/admin.hash` y reiniciar el servicio.
+5. Desde la pestaña Admins, invitar a quien más tenga que entrar.
+
+Si se pierde el acceso de todos los admins, no hay recuperación por la API a
+propósito: se borra la fila desde el servidor y la configuración se reabre.
+
+```bash
+sudo systemctl stop jobit-api
+sqlite3 /srv/jobit/data/jobit.db 'DELETE FROM admin_sessions; DELETE FROM admin_invites; DELETE FROM admins;'
+sudo systemctl start jobit-api   # deja un token nuevo en admin-setup.token
+```
+
+### La clave heredada
+
+`ADMIN_PASSWORD_HASH_FILE` (o `ADMIN_PASSWORD_HASH`) ya no inicia sesión: sirve
+únicamente de prueba de acceso para la primera configuración, y solo mientras no
+haya admins. En una instalación nueva no hace falta.
 
 El hash empieza con `$argon2id$` y **tiene varios `$` adentro**, que es
-justamente lo que casi todo interpola en el camino: el shell expande
-`$argon2id` y `$v` como variables vacías, y el parser de `.env` de Bun hace lo
-mismo, con comillas simples, dobles o sin ninguna. El valor queda en
-`=19=65536,t=2,p=1...` y la clave deja de coincidir sin dar un solo error que
-lo explique.
-
-Por eso va a un archivo, que nadie interpola:
+justamente lo que casi todo interpola en el camino (el shell, el parser de
+`.env` de Bun). Por eso va a un archivo y no a una variable:
 
 ```bash
 sudo -u jobit /opt/bun/bun -e 'await Bun.write("/srv/jobit/data/admin.hash", await Bun.password.hash(prompt("clave: ")))'
 sudo chmod 600 /srv/jobit/data/admin.hash
 ```
 
-La unidad ya trae `Environment=ADMIN_PASSWORD_HASH_FILE=/srv/jobit/data/admin.hash`.
-Sin ese archivo, o si no se puede leer, el panel queda apagado entero y
-`/api/admin` contesta 404: un despliegue mal configurado se queda sin admin en
-vez de con un admin abierto.
+### Sesiones
 
-Para cambiar la clave alcanza con reescribir el archivo y reiniciar el
-servicio. `ADMIN_PASSWORD_HASH` con el hash inline sigue funcionando para
-desarrollo, escapando cada `$` como `\$`.
-
-Para cerrar todas las sesiones abiertas, por ejemplo si se cambia la clave:
+Para cerrar todas las sesiones abiertas, por ejemplo si se sospecha una fuga:
 
 ```bash
 sqlite3 /srv/jobit/data/jobit.db 'DELETE FROM admin_sessions;'
 ```
+
+Para sacar a una sola persona, revocarla desde la pestaña Admins: eso cierra
+sus sesiones y no vuelve a entrar.
 
 ## El panel de empresa
 
@@ -99,17 +148,47 @@ Es la misma clave que cifra el email de las cuentas de usuario: **si se pierde,
 se pierden los secretos TOTP y los correos cifrados**, y esas cuentas no pueden
 entrar. Guardar copia.
 
-**El correo.** Los enlaces de verificación y de recuperación salen por Resend.
-Van en `/srv/jobit/api/.env`, que la unidad carga como `EnvironmentFile`:
+**El correo.** Los enlaces de verificación y de recuperación salen por
+Cloudflare Email Service o por Resend, a elección (`MAIL_PROVIDER=cloudflare|resend`;
+sin esa variable, Cloudflare si está configurado y, si no, Resend). La
+configuración va en `/srv/jobit/api/.env`, que la unidad carga como
+`EnvironmentFile`. El deploy lo excluye del `rsync --delete` (no está en el
+repo), así que sobrevive a cada despliegue. Dueño `jobit`, modo 600:
 
 ```
-RESEND_API_KEY=re_...
+# Cloudflare (hace falta el plan Workers Paid para mandar a cualquier
+# destinatario: 3.000 correos/mes incluidos, después USD 0,35 cada 1.000).
+# El token va a un archivo (en el VPS, /srv/jobit/data/cloudflare-email.token,
+# de jobit y 600, como el resto de los secretos) o inline:
+CLOUDFLARE_ACCOUNT_ID=<account_id>
+CLOUDFLARE_EMAIL_TOKEN_FILE=/srv/jobit/data/cloudflare-email.token
+# CLOUDFLARE_EMAIL_TOKEN=
+# Resend, como alternativa:
+# RESEND_API_KEY=re_...
 MAIL_FROM=JobIt <no-reply@tudominio.net>
 ```
 
-El dominio del remitente tiene que estar verificado en Resend (SPF/DKIM) o los
-correos caen en spam. Sin `RESEND_API_KEY` no se manda nada y los enlaces quedan
-en `journalctl -u jobit-api`, que alcanza para probar.
+El dominio del remitente tiene que estar dado de alta en el proveedor
+elegido (onboarded en Cloudflare Email Service, que suma los registros
+SPF/DKIM, o verificado en Resend) o los correos caen en spam. El token de
+Cloudflare es de API con permiso Email Sending. Un `MAIL_PROVIDER` explícito
+pero incompleto apaga el correo en vez de caer al otro proveedor.
+
+Sin proveedor configurado no se manda nada. Con el correo apagado, el log
+lleva el correo completo solo con `ADMIN_INSECURE_COOKIES=true`
+(desarrollo), que alcanza para probar; en cualquier otro caso, en el
+journal queda solo `correo apagado: no se mandó «<asunto limpio>»`, sin
+destinatario ni cuerpo: nada de direcciones, códigos ni enlaces de un solo
+uso en `journalctl -u jobit-api`.
+
+**Pagos (dLocal Go).** El cobro del destacado está apagado por defecto y solo se
+prende con las cuatro variables juntas en el mismo `/srv/jobit/api/.env`:
+`DLOCALGO_API_KEY`, `DLOCALGO_SECRET_KEY`, `PAYMENTS_PUBLIC_URL` y
+`BOOST_PRICE_PER_DAY_UYU` (entero, precio por día en UYU). Opcionales:
+`DLOCALGO_BASE_URL` (sin el valor, sandbox) y `DLOCALGO_SPLIT_CODE` (hoy sin
+uso). En vivo además faltan CFE, Formulario 5000, la decisión de precio y
+reescribir `terminos.html`; ver `docs/destacados-y-apoyo.md`, sección 5.1. Sin
+las cuatro, la API contesta que los pagos no están configurados.
 
 El logo y el banner se guardan en `/srv/jobit/data/uploads`, dentro de lo que la
 unidad ya deja escribir. En nginx, `/api/empresas/media/` tiene su propio
@@ -235,7 +314,9 @@ empresa a sus direcciones verificadas (menos la de recuperación) y anota qué
 mandó, así que correrlo dos veces el mismo día, o cada día con la misma
 situación, no repite nada (enfriamiento de siete días por oferta y clase). La
 empresa las apaga desde Métricas. Usa el mismo `/srv/jobit/api/.env` que la API
-para `RESEND_API_KEY` y `MAIL_FROM`; sin ellos el correo queda en el journal.
+para el proveedor de correo (Cloudflare o Resend) y `MAIL_FROM`; sin ellos no
+se manda nada y el journal solo registra que el correo quedó apagado, sin
+destinatario ni cuerpo.
 
 ```bash
 sudo cp deploy/jobit-alerts.service deploy/jobit-alerts.timer /etc/systemd/system/

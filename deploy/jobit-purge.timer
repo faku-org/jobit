@@ -1,0 +1,12 @@
+[Unit]
+Description=JobIt borrado de postulaciones, una vez por día
+Documentation=https://github.com/faku-org/jobit
+
+[Timer]
+OnCalendar=*-*-* 04:10:00
+Persistent=true
+RandomizedDelaySec=300
+Unit=jobit-purge.service
+
+[Install]
+WantedBy=timers.target

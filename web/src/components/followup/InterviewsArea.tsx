@@ -9,6 +9,18 @@ import {
   UserRound,
 } from 'lucide-react'
 import { useId, useState } from 'react'
+import { useT } from '../../hooks/useLocale.ts'
+import {
+  type CalendarErrorKind,
+  type CalendarProvider,
+  type CalendarResult,
+  configuredCalendarProviders,
+  createCalendarEvent,
+  disconnectCalendar,
+  isCalendarTokenValid,
+  loadCalendarToken,
+  startCalendarConnect,
+} from '../../lib/calendarConnect.ts'
 import {
   type Interview,
   type InterviewDraft,
@@ -19,6 +31,8 @@ import {
   MAX_PLACE,
 } from '../../lib/followup.ts'
 import { formatInterviewWhen } from '../../lib/format.ts'
+import type { MessageKey } from '../../lib/i18n.ts'
+import { allows, type Privacy } from '../../lib/privacy.ts'
 import { fieldClass } from '../../lib/styles.ts'
 import { ConfirmDelete } from './ConfirmDelete.tsx'
 
@@ -29,6 +43,28 @@ interface InterviewsAreaProps {
   onRemove: (id: string) => void
   /** Baja el .ics de esta entrevista. */
   onCalendar: (interview: Interview) => void
+  /** Qué puede salir del navegador; sin `calendar` no hay conexión, solo .ics. */
+  privacy?: Privacy
+  /** Título y empresa de la postulación, para el asunto del evento creado. */
+  title?: string
+  company?: string | null
+}
+
+const PROVIDER_LABEL: Record<CalendarProvider, string> = {
+  google: 'Google',
+  microsoft: 'Outlook',
+}
+
+const PROVIDER_CONNECT_KEY: Record<CalendarProvider, MessageKey> = {
+  google: 'followup.calendar.connectGoogle',
+  microsoft: 'followup.calendar.connectOutlook',
+}
+
+const ERROR_KEY: Record<CalendarErrorKind, MessageKey> = {
+  expired: 'followup.calendar.expired',
+  forbidden: 'followup.calendar.forbidden',
+  network: 'followup.calendar.network',
+  error: 'followup.calendar.error',
 }
 
 const primaryClass =
@@ -329,14 +365,22 @@ function InterviewRow({
   onEdit,
   onRemove,
   onCalendar,
+  directLabel,
+  onAddDirect,
 }: {
   interview: Interview
   onEdit: () => void
   onRemove: (id: string) => void
   onCalendar: (interview: Interview) => void
+  /** Etiqueta del botón de creación directa; sin token conectado no va. */
+  directLabel?: string
+  onAddDirect?: (interview: Interview) => Promise<CalendarResult>
 }) {
+  const t = useT()
   const [asking, setAsking] = useState(false)
   const [downloaded, setDownloaded] = useState(false)
+  const [calendarMsg, setCalendarMsg] = useState<MessageKey | null>(null)
+  const [creating, setCreating] = useState(false)
 
   return (
     <li className="py-3">
@@ -411,11 +455,37 @@ function InterviewRow({
           <CalendarPlus aria-hidden className="size-4" />
           Agregar al calendario
         </button>
+        {directLabel && onAddDirect ? (
+          <button
+            className={secondaryClass}
+            disabled={creating}
+            type="button"
+            onClick={async () => {
+              setCreating(true)
+              setCalendarMsg(null)
+              const result = await onAddDirect(interview)
+              setCreating(false)
+              setCalendarMsg(
+                result.ok
+                  ? 'followup.calendar.created'
+                  : ERROR_KEY[result.error],
+              )
+            }}
+          >
+            <CalendarPlus aria-hidden className="size-4" />
+            {directLabel}
+          </button>
+        ) : null}
         <p aria-live="polite" className="text-[0.6875rem] text-muted">
           {downloaded
             ? 'Se bajó el archivo. Abrilo y se suma a tu calendario.'
             : 'Baja un archivo .ics, con un aviso el día anterior.'}
         </p>
+        {calendarMsg ? (
+          <p aria-live="polite" className="text-[0.6875rem] text-muted">
+            {t(calendarMsg)}
+          </p>
+        ) : null}
       </div>
 
       {asking ? (
@@ -437,13 +507,39 @@ export function InterviewsArea({
   onSave,
   onRemove,
   onCalendar,
+  privacy,
+  title = '',
+  company = null,
 }: InterviewsAreaProps) {
+  const t = useT()
   /** `'new'`, el id de la que se edita o nada. */
   const [editing, setEditing] = useState<'new' | string | null>(null)
+  /** Sube al conectar/desconectar/vencer: el token se lee de la sesión. */
+  const [, setTokenTick] = useState(0)
+  const [connectError, setConnectError] = useState<MessageKey | null>(null)
   const current =
     editing && editing !== 'new'
       ? (interviews.find((item) => item.id === editing) ?? null)
       : null
+
+  const storedToken = loadCalendarToken()
+  const validToken = isCalendarTokenValid(storedToken) ? storedToken : null
+  const configured = configuredCalendarProviders()
+  const calendarAllowed =
+    privacy !== undefined &&
+    allows(privacy, 'calendar') &&
+    configured.length > 0
+
+  const addDirect = async (interview: Interview): Promise<CalendarResult> => {
+    if (!validToken) return { ok: false, error: 'expired' }
+    const result = await createCalendarEvent(validToken, {
+      interview,
+      title,
+      company,
+    })
+    if (!result.ok && result.error === 'expired') setTokenTick((n) => n + 1)
+    return result
+  }
 
   return (
     <div className="space-y-4">
@@ -466,6 +562,57 @@ export function InterviewsArea({
         </button>
       )}
 
+      {calendarAllowed ? (
+        <div className="space-y-2">
+          {validToken ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <p aria-live="polite" className="text-xs text-muted">
+                {t('followup.calendar.connected', {
+                  provider: PROVIDER_LABEL[validToken.provider],
+                })}
+              </p>
+              <button
+                className={quietClass}
+                type="button"
+                onClick={async () => {
+                  const logout = await disconnectCalendar()
+                  setTokenTick((n) => n + 1)
+                  if (logout) window.open(logout, '_blank', 'noopener')
+                }}
+              >
+                {t('followup.calendar.disconnect')}
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {configured.map((provider) => (
+                <button
+                  key={provider}
+                  className={secondaryClass}
+                  type="button"
+                  onClick={async () => {
+                    setConnectError(null)
+                    try {
+                      await startCalendarConnect(provider)
+                    } catch {
+                      setConnectError('followup.calendar.error')
+                    }
+                  }}
+                >
+                  <CalendarPlus aria-hidden className="size-4" />
+                  {t(PROVIDER_CONNECT_KEY[provider])}
+                </button>
+              ))}
+            </div>
+          )}
+          {connectError ? (
+            <p aria-live="polite" className="text-xs text-red-600">
+              {t(connectError)}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
       {interviews.length === 0 ? (
         <p className="rounded-xl border border-dashed border-sky px-4 py-5 text-center text-xs text-muted">
           Sin entrevistas todavía. Cuando te llamen, anotá el día y la hora acá
@@ -476,7 +623,17 @@ export function InterviewsArea({
           {interviews.map((interview) => (
             <InterviewRow
               key={interview.id}
+              directLabel={
+                validToken && calendarAllowed
+                  ? t('followup.calendar.addDirect', {
+                      provider: PROVIDER_LABEL[validToken.provider],
+                    })
+                  : undefined
+              }
               interview={interview}
+              onAddDirect={
+                validToken && calendarAllowed ? addDirect : undefined
+              }
               onCalendar={onCalendar}
               onEdit={() => setEditing(interview.id)}
               onRemove={onRemove}

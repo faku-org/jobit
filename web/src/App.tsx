@@ -1,4 +1,4 @@
-import { GitCompareArrows, Loader2 } from 'lucide-react'
+import { Briefcase, GitCompareArrows } from 'lucide-react'
 import { m } from 'motion/react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { CategoryChips } from './components/board/CategoryChips.tsx'
@@ -23,6 +23,8 @@ import { SavedTabs } from './components/board/SavedTabs.tsx'
 import { CompareBar } from './components/board/CompareBar.tsx'
 import { ViewTabs } from './components/board/ViewTabs.tsx'
 import { MobileTabBar } from './components/board/MobileTabBar.tsx'
+import { MyApplicationsLink } from './components/postulaciones/MyApplicationsLink.tsx'
+import { MarketSkeleton } from './components/market/MarketSkeleton.tsx'
 import { useAccountSync } from './hooks/useAccountSync.ts'
 import { useDeviceSync } from './hooks/useDeviceSync.ts'
 import {
@@ -31,6 +33,7 @@ import {
   entriesSince,
   latestVersion,
 } from './lib/changelog.ts'
+import { useCalendarConnect } from './hooks/useCalendarConnect.ts'
 import { useFollowUp } from './hooks/useFollowUp.ts'
 import { useDisplay } from './hooks/useDisplay.ts'
 import { useJobPrefs } from './hooks/useJobPrefs.ts'
@@ -48,7 +51,11 @@ import { useAnalyst } from './hooks/useAnalyst.ts'
 import { useNews } from './hooks/useNews.ts'
 import { onIdle, usePrefetchViews } from './hooks/usePrefetch.ts'
 import { useStats } from './hooks/useStats.ts'
-import { useSearchTracking, useTracking } from './hooks/useTracking.ts'
+import {
+  useSearchTracking,
+  useSectionTracking,
+  useTracking,
+} from './hooks/useTracking.ts'
 import { useTheme } from './hooks/useTheme.ts'
 import { type Translate, useLocale, useT } from './hooks/useLocale.ts'
 import { takePendingCode } from './lib/deviceSync.ts'
@@ -148,7 +155,13 @@ const loadChangelog = () =>
     default: module.ChangelogPage,
   }))
 
+const loadMyApplications = () =>
+  import('./components/postulaciones/MyApplicationsPage.tsx').then(
+    (module) => ({ default: module.MyApplicationsPage }),
+  )
+
 const Onboarding = lazy(loadOnboarding)
+const MyApplicationsPage = lazy(loadMyApplications)
 const Market = lazy(loadMarket)
 const JobModal = lazy(loadJobModal)
 const Tracking = lazy(loadTracking)
@@ -298,6 +311,16 @@ export default function App() {
     },
     !showIntro,
   )
+  /** Vuelta de Google/Outlook: el token queda en la sesión del navegador y
+   * la vista vuelve a la que originó la conexión. */
+  useCalendarConnect((returnTo) => {
+    const restored = readViewState(
+      new URL(returnTo, window.location.origin).search,
+    )
+    setView(restored.view)
+    setSavedTab(restored.tab)
+    setFilters(restored.filters)
+  })
 
   const savedIds = [...prefs.saved].sort()
   /** Lo marcado para comparar que sigue guardado, en el orden de Guardadas. */
@@ -319,13 +342,15 @@ export default function App() {
   const isSettingsView = view === 'settings'
   const isChangelogView = view === 'changelog'
   /** Páginas propias: sin pestañas, con su botón para volver al listado. */
+  const isApplicationsView = view === 'postulaciones'
   const isPageView =
     isNewsView ||
     isAnalystView ||
     isTestView ||
     isHelpView ||
     isSettingsView ||
-    isChangelogView
+    isChangelogView ||
+    isApplicationsView
   /** Las listas que muestran la barra de filtros (el control de la isla sigue
    * a esto). */
   const boardFilters =
@@ -567,6 +592,7 @@ export default function App() {
   )
   useTracking(prefs.privacy)
   useSearchTracking(effectiveFilters, total, status === 'ready')
+  useSectionTracking(view, !showIntro)
 
   /** Las empresas que la persona cargó como suyas: solo marcan la oferta. */
   const workedSlugs = new Set(prefs.companies)
@@ -715,9 +741,9 @@ export default function App() {
             arriba suma el safe area para no quedar bajo la isla; los costados
             respetan el notch en landscape. Sin inset es lo de siempre. */
         className={`mx-auto pt-[calc(6rem+env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] sm:pt-[calc(7rem+env(safe-area-inset-top))] ${
-          /* Configuración usa el ancho para repartir en columnas lo que en
-             una sola no entra, y el alto de la ventana: no scrollea. */
-          isSettingsView ? 'max-w-6xl pb-4' : 'max-w-3xl pb-16'
+          /* Configuración lleva un índice a la izquierda y una columna de
+             tarjetas de 45rem al lado: necesita más ancho que el resto. */
+          isSettingsView ? 'max-w-5xl pb-16' : 'max-w-3xl pb-16'
         } ${
           /* Debajo de md, la barra inferior va fija y su alto (4rem más el safe
               area) queda reservado siempre: esconderla no mueve el contenido. */
@@ -848,13 +874,19 @@ export default function App() {
           <Suspense fallback={<JobListSkeleton />}>
             <HelpPage onBack={() => changeView('all')} />
           </Suspense>
+        ) : isApplicationsView ? (
+          <Suspense fallback={<JobListSkeleton />}>
+            <MyApplicationsPage onBack={() => changeView('all')} />
+          </Suspense>
         ) : isTrackingView ? (
           <div className="mt-6">
+            <MyApplicationsLink onOpen={() => changeView('postulaciones')} />
             <FadeUp delay={0.05}>
               <Suspense fallback={<JobListSkeleton />}>
                 <Tracking
                   applications={prefs.applications}
                   followUp={followUp}
+                  privacy={prefs.privacy}
                   goneIds={goneIds}
                   openingId={openingId}
                   onOpen={openTracked}
@@ -892,7 +924,7 @@ export default function App() {
             {market.status === 'error' ? (
               <ErrorState message="No se pudieron cargar las estadísticas del mercado." />
             ) : market.report ? (
-              <Suspense fallback={<JobListSkeleton />}>
+              <Suspense fallback={<MarketSkeleton />}>
                 <Market
                   report={market.report}
                   onOpenAnalyst={() => changeView('analyst')}
@@ -907,7 +939,7 @@ export default function App() {
                 />
               </Suspense>
             ) : (
-              <JobListSkeleton />
+              <MarketSkeleton />
             )}
           </div>
         ) : isAnalystView ? (
@@ -1138,7 +1170,12 @@ export default function App() {
                   <JobList
                     key={listView}
                     byCategory={isSavedView && savedCategory === ''}
+                    hasMore={hasMore}
                     jobs={visible}
+                    loadingMore={status === 'loadingMore'}
+                    loadingMoreLabel={t('board.loadingMore')}
+                    moreLabel={t('board.more')}
+                    onLoadMore={loadMore}
                     renderJob={(job) => (
                       <JobCard
                         isApplied={prefs.appliedIds.has(job.id)}
@@ -1181,32 +1218,33 @@ export default function App() {
                       onCompare={openCompare}
                     />
                   ) : null}
-
-                  {hasMore ? (
-                    <div className="mt-6 flex justify-center">
-                      <m.button
-                        className="inline-flex items-center gap-2 rounded-xl border border-sky/70 bg-surface px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-brand hover:bg-mist disabled:opacity-60"
-                        disabled={status === 'loadingMore'}
-                        type="button"
-                        whileTap={{ scale: 0.97 }}
-                        onClick={loadMore}
-                      >
-                        {status === 'loadingMore' ? (
-                          <Loader2
-                            aria-hidden
-                            className="size-4 animate-spin"
-                          />
-                        ) : null}
-                        {t('board.more')}
-                      </m.button>
-                    </div>
-                  ) : null}
                 </>
               )
             ) : null}
           </>
         )}
       </main>
+
+      {/* Pie discreto de la app: en Configuración no va, porque esa página
+          tiene alto fijo y no scrollea (DESIGN.md). Abajo de `md` la barra
+          inferior va fija, así que el pie reserva su alto además del margen. */}
+      {isSettingsView ? null : (
+        <footer
+          className={`mx-auto w-full max-w-3xl px-4 text-center ${
+            isPageView
+              ? 'pb-10'
+              : 'pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-10'
+          }`}
+        >
+          <a
+            className="inline-flex items-center gap-1.5 rounded-lg text-xs font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            href="/publicar"
+          >
+            <Briefcase aria-hidden className="size-3.5 shrink-0" />
+            {t('island.publish')}
+          </a>
+        </footer>
+      )}
 
       {isPageView ? null : (
         <MobileTabBar

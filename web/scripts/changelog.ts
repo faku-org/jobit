@@ -62,4 +62,11 @@ export const latestVersion: string = LATEST.version
 `
 
 writeFileSync(INDEX, source, 'utf8')
-console.log(`changelog: ${versions.length} entradas, la última ${versions[0]}`)
+/** En dev el runner pide silencio (`LOG_LEVEL=warn`): esto es un aviso por
+ * arranque, no un error. Sin la variable queda el comportamiento de siempre. */
+const logLevel = (process.env.LOG_LEVEL ?? 'info').toLowerCase()
+if (logLevel === 'info' || logLevel === 'debug') {
+  console.log(
+    `changelog: ${versions.length} entradas, la última ${versions[0]}`,
+  )
+}

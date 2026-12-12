@@ -7,6 +7,7 @@ import {
   RotateCcw,
   Search,
   Trash2,
+  Upload,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
@@ -27,6 +28,7 @@ import {
   clearTest,
   firstOpenPage,
   pageItems,
+  parseImportedResult,
   phraseText,
   readTest,
   scoreTest,
@@ -106,8 +108,17 @@ export function SelfTest({
   const [stored] = useState(readTest)
   const [answers, setAnswers] = useState<Answers>(stored.answers)
   const [reported, setReported] = useState(stored.reported)
+  /** Resultado importado de otro test: reemplaza al puntaje propio hasta que
+   * se contesta a mano o se borra el test. */
+  const [imported, setImported] = useState<TraitScore[] | null>(
+    stored.scores ?? null,
+  )
+  const [importText, setImportText] = useState('')
+  const [importError, setImportError] = useState(false)
   const [phase, setPhase] = useState<Phase>(() =>
-    answeredCount(stored.answers) === ITEM_COUNT ? 'result' : 'intro',
+    answeredCount(stored.answers) === ITEM_COUNT || stored.scores
+      ? 'result'
+      : 'intro',
   )
   const [page, setPage] = useState(() => firstOpenPage(stored.answers))
   /** Recién después de apretar "Siguiente" con algo sin contestar se marcan
@@ -124,7 +135,10 @@ export function SelfTest({
   const items = pageItems(page)
   const missing = items.filter((entry) => answers[entry.id] === undefined)
   const answered = answeredCount(answers)
-  const scores = useMemo(() => scoreTest(answers), [answers])
+  const scores = useMemo(
+    () => imported ?? scoreTest(answers),
+    [answers, imported],
+  )
 
   /* El foco va al título de cada pantalla: quien usa teclado o lector no se
      queda parado en un botón que ya no está. */
@@ -140,7 +154,24 @@ export function SelfTest({
 
   const choose = (id: string, value: Answer) => {
     pace.current = tickPace(pace.current, Date.now())
+    /* Contestar a mano reemplaza lo importado: el resultado es el propio. */
+    setImported(null)
     save({ ...answers, [id]: value })
+  }
+
+  /** Importar es todo o nada: si el texto no se lee, no cambia ni el estado
+   * ni lo guardado, solo se muestra el error. */
+  const handleImport = (text: string) => {
+    const parsed = parseImportedResult(text)
+    if (parsed === null) {
+      setImportError(true)
+      return
+    }
+    setImportError(false)
+    setImported(parsed)
+    setReported(true)
+    writeTest({ answers, reported: true, scores: parsed })
+    setPhase('result')
   }
 
   const focusItem = (id: string) => {
@@ -186,6 +217,9 @@ export function SelfTest({
     setConfirmingErase(false)
     setAttempted(false)
     setReported(false)
+    setImported(null)
+    setImportText('')
+    setImportError(false)
     setAnswers({})
     pace.current = startPace(false)
     clearTest()
@@ -196,6 +230,7 @@ export function SelfTest({
   const eraseAndLeave = () => {
     clearTest()
     setAnswers({})
+    setImported(null)
     setReported(false)
     setConfirmingErase(false)
     onBack()
@@ -261,6 +296,69 @@ export function SelfTest({
                     {t('selftest.restart')}
                   </button>
                 </>
+              ) : null}
+            </div>
+
+            <div className="border-t border-sky/40 pt-4">
+              <h2 className="text-sm font-semibold tracking-tight text-ink">
+                {t('selftest.import.title')}
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-muted">
+                {t('selftest.import.hint')}
+              </p>
+              <label className="sr-only" htmlFor="selftest-import-text">
+                {t('selftest.import.label')}
+              </label>
+              <textarea
+                aria-describedby={
+                  importError ? 'selftest-import-error' : undefined
+                }
+                aria-invalid={importError || undefined}
+                className="mt-3 min-h-28 w-full rounded-xl border border-sky/60 bg-surface px-3 py-2 text-sm text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                id="selftest-import-text"
+                placeholder={t('selftest.import.placeholder')}
+                rows={5}
+                value={importText}
+                onChange={(event) => {
+                  setImportText(event.target.value)
+                  setImportError(false)
+                }}
+              />
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <button
+                  className={secondaryButton}
+                  type="button"
+                  onClick={() => handleImport(importText)}
+                >
+                  <Upload aria-hidden className="size-4" />
+                  {t('selftest.import.button')}
+                </button>
+                <label className={`${linkButton} min-h-10 cursor-pointer px-2`}>
+                  {t('selftest.import.file')}
+                  <input
+                    accept=".txt,.md,.json,text/plain,text/markdown,application/json"
+                    className="sr-only"
+                    type="file"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0]
+                      event.target.value = ''
+                      if (!file) return
+                      void file
+                        .text()
+                        .then(handleImport)
+                        .catch(() => setImportError(true))
+                    }}
+                  />
+                </label>
+              </div>
+              {importError ? (
+                <p
+                  className="mt-2 text-xs font-medium text-danger"
+                  id="selftest-import-error"
+                  role="alert"
+                >
+                  {t('selftest.import.error')}
+                </p>
               ) : null}
             </div>
           </div>

@@ -99,7 +99,9 @@ Estas son decisiones de Faku, no del código:
 2. **Bolsa y topes por función**: cuánto entra en el Pro y qué pasa al agotarla
    (comprar extra o esperar el mes).
 3. **Descuento anual**: dos meses, o el que convenga frente a la mora.
-4. **Procesador de pagos**: el que emita CFE sin desarrollo propio.
+4. **Procesador de pagos**: el que emita CFE sin desarrollo propio. Para el destacado ya hay un
+   primer proveedor implementado y apagado por defecto (dLocal Go, sandbox-ready); el vivo espera
+   esa misma decisión de CFE — ver `docs/destacados-y-apoyo.md`, sección 5.1.
 5. **Qué herramienta sale primero**: el orden natural es análisis de
    postulaciones, después FAQ, y el video último, que es el más caro.
 

@@ -62,12 +62,19 @@ function fake(
 }
 
 describe('el registro', () => {
-  test('hoy no hay ningún proveedor y se dice, no se inventa uno', async () => {
-    expect(payments.providerFor(URUGUAY)).toEqual({
+  test('sin configuración en el entorno no hay proveedor para una jurisdicción que nadie cubre', async () => {
+    // Sin las variables de dLocal Go en el entorno el registro queda vacío
+    // (payments-routes.test.ts sí lo registra en este mismo proceso cuando
+    // corre antes: por eso acá se pregunta por US/US, que ningún proveedor
+    // cubre haya o no registro, y no por el registro vacío).
+    const fuera = { ...URUGUAY, provider_country: 'US', customer_country: 'US' }
+    expect(payments.providerFor(fuera)).toEqual({
       ok: false,
       error: 'no hay un proveedor de pago para esa jurisdicción',
     })
-    expect((await payments.createCheckout(ORDER)).ok).toBe(false)
+    expect(
+      (await payments.createCheckout({ ...ORDER, jurisdiction: fuera })).ok,
+    ).toBe(false)
     expect(payments.byId('mercadopago')).toBeNull()
     expect(payments.byId('stripe')).toBeNull()
   })

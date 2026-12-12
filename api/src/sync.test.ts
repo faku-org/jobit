@@ -121,6 +121,37 @@ describe('sync', () => {
     expect((row?.payload_enc ?? '').length).toBeGreaterThan(0)
   })
 
+  test('un guardado de otra clave no bloquea: se lee vacío y se pisa', async () => {
+    const cookie = await register()
+    await call(
+      '/api/me/sync',
+      withCookie(json({ payload: { saved: ['a'] } }, 'PUT'), cookie),
+    )
+
+    process.env.JOBIT_SECRET_KEY = Buffer.from(
+      crypto.getRandomValues(new Uint8Array(32)),
+    ).toString('base64url')
+    resetSecretKey()
+
+    const got = await call('/api/me/sync', { headers: { cookie } })
+    expect(got.status).toBe(200)
+    expect(await got.json()).toEqual({
+      enabled: true,
+      payload: null,
+      updated_at: '',
+    })
+
+    const put = await call(
+      '/api/me/sync',
+      withCookie(json({ payload: { saved: ['b'] } }, 'PUT'), cookie),
+    )
+    expect(put.status).toBe(200)
+    const again = (await (
+      await call('/api/me/sync', { headers: { cookie } })
+    ).json()) as { payload: unknown }
+    expect(again.payload).toEqual({ saved: ['b'] })
+  })
+
   test('sin clave de cifrado el sync queda apagado', async () => {
     const cookie = await register()
     delete process.env.JOBIT_SECRET_KEY

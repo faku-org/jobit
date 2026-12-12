@@ -152,3 +152,37 @@ export const updateService = (
 
 export const deleteService = (id: string): Promise<{ status: string }> =>
   send(`/api/services/${id}`, { method: 'DELETE' })
+
+/** Lo que quien publica ve de lo suyo: contadores por día, nunca eventos ni
+ * personas. Es el corte de `service_daily` tal cual lo sirve la API. */
+export interface ServiceDayMetrics {
+  day: string
+  views: number
+  contacts: number
+}
+
+export interface ServiceMetrics {
+  id: string
+  title: string
+  views: number
+  contacts: number
+  daily: ServiceDayMetrics[]
+}
+
+export const fetchServiceMetrics = (
+  id: string,
+  days = 30,
+): Promise<ServiceMetrics> =>
+  send(`/api/services/mine/${id}/metrics?days=${days}`)
+
+/** Inicia el checkout del destacado: la API crea la orden y devuelve la
+ * URL de la pasarela, a donde se manda el navegador. Los datos de pago nunca
+ * tocan este servidor. */
+export const startBoostCheckout = (
+  serviceId: string,
+  days: number,
+): Promise<{ url: string; order_id: string }> =>
+  send(`/api/services/mine/${serviceId}/boost/checkout`, {
+    method: 'POST',
+    body: JSON.stringify({ days }),
+  })

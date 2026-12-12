@@ -3,6 +3,7 @@ import {
   Lock,
   LogOut,
   Mail,
+  MailCheck,
   ShieldCheck,
   ShieldOff,
   TriangleAlert,
@@ -12,8 +13,10 @@ import { useState } from 'react'
 import type { AccountSync } from '../../hooks/useAccountSync.ts'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { formatDay } from '../../lib/format.ts'
+import type { MessageKey } from '../../lib/i18n.ts'
 import { type SessionUser, currentUser, logout } from '../../lib/session.ts'
 import { AccountDialog, type AccountAction } from './AccountDialog.tsx'
+import { DevicesSection } from './DevicesSection.tsx'
 import {
   accountDangerClass,
   accountPrimaryClass,
@@ -70,6 +73,7 @@ export function AccountSection({
           user={user}
           sync={sync}
           onAction={setAction}
+          onSignedOut={() => onUser(null)}
           onLogout={() => void logout().then(() => onUser(null))}
         />
       ) : (
@@ -158,11 +162,13 @@ function SignedIn({
   user,
   sync,
   onAction,
+  onSignedOut,
   onLogout,
 }: {
   user: SessionUser
   sync: AccountSync
   onAction: (action: AccountAction) => void
+  onSignedOut: () => void
   onLogout: () => void
 }) {
   const locale = useLocale()
@@ -199,12 +205,7 @@ function SignedIn({
         <dl className="mt-2 divide-y divide-onpanel/10 overflow-hidden rounded-xl border border-onpanel/10">
           <Row label={t('account.row.handle')} value={`@${user.handle}`} />
           <Row label={t('account.row.name')} value={user.display_name} />
-          <Row
-            label={t('account.row.email')}
-            value={
-              user.has_email ? t('account.loaded') : t('account.notLoaded')
-            }
-          />
+          <Row label={t('account.row.email')} value={emailState(user, t)} />
           <Row
             label={t('account.row.totp')}
             value={
@@ -242,6 +243,13 @@ function SignedIn({
             }
             onClick={() => onAction('email')}
           />
+          {user.email_pending || (user.has_email && !user.email_verified) ? (
+            <ActionButton
+              icon={MailCheck}
+              label={t('account.confirmEmail')}
+              onClick={() => onAction('email-code')}
+            />
+          ) : null}
           {user.totp_enabled ? (
             <ActionButton
               icon={ShieldOff}
@@ -262,6 +270,8 @@ function SignedIn({
           />
         </div>
       </div>
+
+      <DevicesSection onSignedOut={onSignedOut} />
 
       <div>
         <p className="text-sm font-semibold text-onpanel">
@@ -328,6 +338,15 @@ function SignedIn({
       </p>
     </>
   )
+}
+
+/** "Confirmado", "Falta confirmar" o, sin correo, "Sin cargar". */
+function emailState(user: SessionUser, t: (key: MessageKey) => string): string {
+  if (user.email_verified && !user.email_pending)
+    return t('account.emailState.verified')
+  if (user.email_pending || user.has_email)
+    return t('account.emailState.pending')
+  return t('account.notLoaded')
 }
 
 function Row({ label, value }: { label: string; value: string }) {

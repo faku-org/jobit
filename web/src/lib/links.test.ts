@@ -26,14 +26,26 @@ describe('normalizeLinkUrl', () => {
   test('saca parámetros de seguimiento y conserva los demás', () => {
     expect(
       normalizeLinkUrl(
-        'https://www.linkedin.com/in/faku/?utm_source=share&utm_medium=x&trk=feed',
+        'https://www.linkedin.com/in/faku/?utm_source=share&utm_medium=x&trk=feed&trkCampaign=share&origReferrer=x',
       ),
-    ).toBe('https://www.linkedin.com/in/faku?trk=feed')
+    ).toBe('https://linkedin.com/in/faku?origReferrer=x')
     expect(normalizeLinkUrl('https://faku.dev/?utm_campaign=a&fbclid=b')).toBe(
       'https://faku.dev',
     )
     expect(normalizeLinkUrl('https://faku.dev/a/?utm_source=x')).toBe(
       'https://faku.dev/a',
+    )
+    expect(
+      normalizeLinkUrl('https://github.com/faku?_tse=1&gclid=x#seccion'),
+    ).toBe('https://github.com/faku')
+  })
+
+  test('saca el www. del host', () => {
+    expect(normalizeLinkUrl('https://www.faku.dev/portfolio')).toBe(
+      'https://faku.dev/portfolio',
+    )
+    expect(normalizeLinkUrl('www.github.com/faku')).toBe(
+      'https://github.com/faku',
     )
   })
 
@@ -88,26 +100,20 @@ describe('detectNetwork y linkKindOf', () => {
 describe('urlFromUsername', () => {
   test('arma la URL de cada red con usuario', () => {
     expect(urlFromUsername('linkedin', 'faku')).toBe(
-      'https://www.linkedin.com/in/faku',
+      'https://linkedin.com/in/faku',
     )
     expect(urlFromUsername('github', 'faku')).toBe('https://github.com/faku')
     expect(urlFromUsername('gitlab', 'faku')).toBe('https://gitlab.com/faku')
-    expect(urlFromUsername('behance', 'faku')).toBe(
-      'https://www.behance.net/faku',
-    )
+    expect(urlFromUsername('behance', 'faku')).toBe('https://behance.net/faku')
     expect(urlFromUsername('dribbble', 'faku')).toBe(
       'https://dribbble.com/faku',
     )
     expect(urlFromUsername('instagram', 'faku')).toBe(
-      'https://www.instagram.com/faku',
+      'https://instagram.com/faku',
     )
     expect(urlFromUsername('x', 'faku')).toBe('https://x.com/faku')
-    expect(urlFromUsername('youtube', 'faku')).toBe(
-      'https://www.youtube.com/@faku',
-    )
-    expect(urlFromUsername('tiktok', 'faku')).toBe(
-      'https://www.tiktok.com/@faku',
-    )
+    expect(urlFromUsername('youtube', 'faku')).toBe('https://youtube.com/@faku')
+    expect(urlFromUsername('tiktok', 'faku')).toBe('https://tiktok.com/@faku')
     expect(urlFromUsername('medium', 'faku')).toBe('https://medium.com/@faku')
   })
 

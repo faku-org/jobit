@@ -14,6 +14,7 @@ export const es = {
   'island.filters': 'Filtros',
   'island.preferences': 'Preferencias',
   'island.beta': 'JobIt está en beta: lo que veas puede cambiar.',
+  'island.publish': '¿Contratás? Publicá gratis',
 
   'menu.theme': 'Tema',
   'menu.language': 'Idioma',
@@ -23,36 +24,64 @@ export const es = {
   'menu.install': 'Instalar JobIt',
   'menu.installHint': 'Queda como una app, con su ícono.',
   'menu.installDone': 'Listo, JobIt quedó instalado.',
+  'menu.soon': 'pronto',
 
   'theme.light': 'Claro',
   'theme.dark': 'Oscuro',
   'theme.system': 'Sistema',
 
   'settings.title': 'Configuración',
-  'settings.tab.profile': 'Perfil',
-  'settings.subsections': 'Secciones del perfil',
-  'settings.profile.basics': 'Perfil',
-  'settings.profile.cv': 'CV',
-  'settings.profile.cvData': 'Datos',
-  'settings.profile.cvLinks': 'Redes',
-  'settings.profile.cvRole': 'Puesto',
-  'settings.profile.cvExtra': 'Extras',
-  'settings.profile.search': 'Búsqueda',
-  'settings.profile.sources': 'Fuentes',
-  'settings.profile.test': 'Autoconocimiento',
-  'settings.profile.account': 'Cuenta',
-  'settings.profile.agents': 'Agentes',
-  'settings.profile.privacy': 'Privacidad',
-  'settings.profile.devices': 'Dispositivos',
+  'settings.nav': 'Grupos de Configuración',
+  'settings.navInPage': 'En este grupo',
+  'settings.group.about': 'Sobre vos',
+  'settings.group.looking': 'Qué buscás',
+  'settings.group.self': 'Autoconocimiento',
+  'settings.group.account': 'Cuenta y privacidad',
+  'settings.app.title': 'Esta app',
+  'settings.app.hint': 'Cómo se ve y cómo se mueve JobIt en este dispositivo.',
+  'settings.card.perfil': 'Datos básicos',
+  'settings.card.perfilHint':
+    'Tus estudios y tu experiencia: ordenan el listado y avisan cuando una oferta pide más.',
+  'settings.card.cv': 'Tu CV',
+  'settings.card.cvHint':
+    'Importá un CV que ya tengas: se lee en tu navegador y vos elegís qué se usa.',
+  'settings.card.cvData': 'Tus datos',
+  'settings.card.cvDataHint':
+    'Foto, dónde vivís e idiomas. Quedan en este navegador.',
+  'settings.card.cvLinks': 'Tus redes',
+  'settings.card.cvLinksHint':
+    'Links que se leen solo si los marcás, y solo cuando vos querés.',
+  'settings.card.cvExtra': 'Referencias y más',
+  'settings.card.cvExtraHint': 'Referencias y, si querés, discapacidad.',
+  'settings.card.cvRole': 'El puesto que buscás',
+  'settings.card.cvRoleHint':
+    'Con esto el tablero filtra y ordena las ofertas.',
+  'settings.card.search': 'Preferencias de búsqueda',
+  'settings.card.searchHint':
+    'Cómo se ordena el listado y qué rubros y zonas te interesan.',
+  'settings.card.sources': 'Fuentes',
+  'settings.card.sourcesHint':
+    'De dónde salen las ofertas, y fuentes propias si querés sumar una.',
+  'settings.card.test': 'Autoconocimiento',
+  'settings.card.account': 'Cuenta y sincronización',
+  'settings.card.accountHint':
+    'Es lo único de la app que vive en el servidor, y es opcional.',
+  'settings.card.devices': 'Dispositivos',
+  'settings.card.agents': 'Agentes',
+  'settings.card.agentsHint':
+    'Conectá un agente (Claude, Cursor o cualquier cliente MCP) a la búsqueda.',
+  'settings.card.privacy': 'Privacidad y borrado',
+  'settings.card.privacyHint':
+    'Qué se guarda, qué se comparte y cómo borrarlo todo.',
   'settings.privacyNote':
     'Nada de lo que escribís acá sale de tu navegador, salvo que prendas la sincronización de tu cuenta.',
 
   'settings.privacy.zdr.label':
-    'Modo ZDR: nada opcional sale de este navegador',
+    'Modo privado total: nada opcional sale de este navegador',
   'settings.privacy.zdr.hint':
     'Apaga y bloquea los interruptores de abajo. La búsqueda, el perfil y las ofertas siguen funcionando igual: lo único que deja de viajar es lo opcional. Al salir del modo vuelve lo que habías elegido.',
   'settings.privacy.zdr.locked':
-    'Los interruptores están bloqueados mientras el modo ZDR esté prendido.',
+    'Los interruptores están bloqueados mientras el modo privado total esté prendido.',
   'settings.privacy.stats.label': 'Estadísticas anónimas de uso',
   'settings.privacy.stats.hint':
     'Una vez por día, tu nivel educativo y cuántos títulos, cursos, guardadas y postulaciones tenés. Mientras navegás, el puesto que buscás, los filtros que usás y a qué avisos les diste a “Postularme”. Sin nombre, sin identificador y sin el texto que escribís.',
@@ -69,9 +98,9 @@ export const es = {
     'Si lo apagás, este navegador no lee ni escribe nada, ni en tu cuenta ni en los dispositivos vinculados, y no se pueden vincular otros. Lo que ya está guardado allá se borra desde Cuenta y sincronización o desde Dispositivos.',
   'settings.privacy.feeds.label': 'Leer tus fuentes propias',
   'settings.privacy.feeds.hint':
-    'Las fuentes que agregaste se piden desde el navegador directo a su servidor: ese servidor ve que alguien desde tu conexión las pidió.',
+    'Las fuentes que agregaste se piden desde el navegador directo a su servidor: ese servidor ve que alguien desde tu conexión las pidió. Las fuentes por API que declares en Fuentes (como Treg) pasan por el proxy de JobIt, que reenvía la consulta sin guardar tu clave.',
   'settings.privacy.feeds.sends':
-    'Se piden al abrir el tablero, sin pasar por la API.',
+    'Se piden al abrir el tablero. Las de API pasan por el proxy de JobIt, sin guardar la clave; las propias van directo a su servidor.',
   'settings.privacy.feeds.loses':
     'Si lo apagás, las fuentes quedan guardadas pero sus ofertas no aparecen en el tablero.',
   'settings.privacy.ranking.label': 'Ordenar la lista con tu perfil',
@@ -88,13 +117,22 @@ export const es = {
     'Solo se lee el link que vos marcaste, y solo cuando tocás “Leer ahora”.',
   'settings.privacy.links.loses':
     'Si lo apagás, los links quedan guardados pero no se lee ninguno ni se proponen datos.',
+  'settings.privacy.calendar.label': 'Conectar tu calendario',
+  'settings.privacy.calendar.hint':
+    'Si conectás Google Calendar u Outlook desde una entrevista, este navegador habla directo con ellos para crear el evento: JobIt no guarda el token ni ve la conexión, y el token vive solo en la sesión de este navegador. Conectar es siempre una acción tuya, entrevista por entrevista.',
+  'settings.privacy.calendar.sends':
+    'Solo cuando tocás conectar o crear un evento, y solo con esa entrevista.',
+  'settings.privacy.calendar.loses':
+    'Si lo apagás, no se puede conectar ningún calendario: queda el archivo .ics para bajar.',
+  'settings.privacy.search.label': 'Lo que escribís en el buscador',
+  'settings.privacy.search.hint':
+    'El texto que escribís viaja como la búsqueda misma, sin cuenta y sin guardar historial: no hay interruptor porque es la búsqueda. Para la búsqueda por significado, el servidor convierte tu texto en un vector con un modelo propio y lo recuerda una hora, indexado por un hash del texto, sin nada que lo ligue a quien lo pidió. Lo mismo vale para “Ver ofertas con esto” en tu CV.',
   'settings.privacy.showPayload': 'Ver exactamente qué se envía',
   'settings.privacy.syncBlocked':
     'Privacidad lo apaga en este navegador: se prende en Configuración → Privacidad.',
   'settings.privacy.policy': 'Política de privacidad',
   'settings.privacy.terms': 'Términos del servicio',
   'settings.lead': 'Tu perfil, cómo buscás y cómo se ve la app.',
-  'settings.sections': 'Secciones de Configuración',
   'settings.tab.appearance': 'Apariencia',
   'settings.tab.language': 'Idioma',
   'settings.tab.accessibility': 'Accesibilidad',
@@ -154,8 +192,10 @@ export const es = {
   'onboarding.welcome.privacyLead': 'Lo que hagas acá',
   'onboarding.welcome.privacyStrong': 'no sube a ninguna nube',
   'onboarding.welcome.privacyRest':
-    '. Buscar trabajo no pide cuenta ni contraseña: todo queda guardado en este navegador y las empresas no ven nada de esto. Cuenta pide una sola cosa, publicar un servicio, y es para poder volver a editarlo.',
-  'onboarding.welcome.zdr': 'Modo ZDR desde el arranque',
+    '. Buscar trabajo no pide cuenta ni contraseña: todo queda guardado en este navegador y las empresas no ven nada de esto.',
+  'onboarding.welcome.privacyService':
+    ' Cuenta pide una sola cosa, publicar un servicio, y es para poder volver a editarlo.',
+  'onboarding.welcome.zdr': 'Modo privado total desde el arranque',
   'onboarding.welcome.zdrHint':
     'Deja apagado y bloqueado todo lo opcional: nada de estadísticas, sincronización ni datos del perfil en la consulta. Se cambia cuando quieras en Configuración → Privacidad.',
   'onboarding.welcome.cta': 'Entendido, seguimos',
@@ -287,6 +327,7 @@ export const es = {
   'onboarding.perfil.roleHint': 'Con esto el tablero filtra por título.',
   'onboarding.perfil.rolePlaceholder': 'Cajero, desarrolladora, chofer…',
   'onboarding.perfil.languages': 'Idiomas',
+  'onboarding.perfil.links': 'Web y redes',
   'priority.up': 'Subir {label}',
   'priority.down': 'Bajar {label}',
   'priority.remove': 'Quitar {label}',
@@ -339,7 +380,7 @@ export const es = {
   'links.read.off':
     'La lectura de links está apagada en Configuración → Privacidad.',
   'links.read.zdr':
-    'El modo ZDR bloquea la lectura de links. Se apaga en Configuración → Privacidad.',
+    'El modo privado total bloquea la lectura de links. Se apaga en Configuración → Privacidad.',
   'links.read.toggle': 'Que JobIt lo lea',
   'links.read.now': 'Leer ahora',
   'links.read.reading': 'Leyendo…',
@@ -347,7 +388,7 @@ export const es = {
   'links.read.via.github': 'API pública de GitHub, desde tu navegador',
   'links.read.via.site': 'A través de la API de JobIt, sin guardar nada',
   'links.read.linkedin':
-    'LinkedIn no se puede leer: no tiene una API abierta y JobIt no hace scraping. Entrá a tu perfil, “Más” → “Guardar como PDF”, y subí ese archivo en Importar CV.',
+    'LinkedIn no se puede leer: no tiene una API abierta y JobIt no hace scraping. Entrá a tu perfil, “Más” → “Guardar como PDF”, y subí ese archivo en Importar CV. El PDF exportado de BuscoJobs también sirve ahí.',
   'links.read.linkedinGo': 'Ir a Importar CV',
   'links.read.proposals': 'Propuestas',
   'links.read.proposalsHint':
@@ -412,7 +453,7 @@ export const es = {
   'cv.explainBefore': 'Leo el archivo',
   'cv.explainHere': 'en este navegador',
   'cv.explainAfter':
-    ' y busco tus títulos, cursos, años de experiencia{extra}. No se sube a ningún lado. También sirve tu perfil de LinkedIn: entrá a tu perfil, “Más” → “Guardar como PDF”, y subí ese archivo.',
+    ' y busco tus títulos, cursos, años de experiencia{extra}. No se sube a ningún lado. También sirven tu perfil de LinkedIn (entrá a tu perfil, “Más” → “Guardar como PDF”) y el PDF exportado de BuscoJobs.',
   'cv.extraLinks': ', idiomas y links',
   'cv.pick': 'Elegir archivo (PDF o texto)',
   'cv.addToProfile': 'Sumar a mi perfil',
@@ -524,7 +565,7 @@ export const es = {
   'deviceSync.blockedOff':
     'La sincronización está apagada en Privacidad: este navegador no manda ni baja nada.',
   'deviceSync.blockedZdr':
-    'El modo ZDR tiene la sincronización apagada y bloqueada. Apagalo en Privacidad para vincular dispositivos.',
+    'El modo privado total tiene la sincronización apagada y bloqueada. Apagalo en Privacidad para vincular dispositivos.',
   'deviceSync.blocked':
     'La privacidad de este navegador no deja sincronizar ahora.',
   'deviceSync.linked.title': 'Este navegador está vinculado',
@@ -589,6 +630,7 @@ export const es = {
   'market.rubro.loading': 'Cargando el mercado de este rubro…',
   'market.rubro.error':
     'No se pudo cargar el mercado de este rubro. Probá de nuevo en un rato.',
+  'market.salary.median': 'Sueldo mediano',
   'market.heat.title': 'Dónde se concentra el trabajo',
   'market.heat.hint':
     'Cuántas ofertas se publican en cada departamento. Mapa esquemático, no oficial: sirve para ubicar, no para medir límites.',
@@ -628,6 +670,8 @@ export const es = {
 
   'filters.open': 'Abrir filtros',
   'filters.openActive': 'Abrir filtros ({n} activos)',
+  'filters.more': 'Más filtros',
+  'filters.moreActive': 'Más filtros ({n} activos)',
   'filters.category': 'Rubro',
 
   'filters.categoryAll': 'Todos los rubros',
@@ -759,6 +803,8 @@ export const es = {
 
   'board.more': 'Ver más ofertas',
 
+  'board.loadingMore': 'Cargando más ofertas…',
+
   'board.prep.title': 'Prepará tu entrevista de {label}',
 
   'board.prep.link': 'Ver la guía completa de {label}',
@@ -812,8 +858,6 @@ export const es = {
   'card.restore': 'Restaurar oferta',
 
   'card.describe': 'Ver descripción y tips',
-  'card.hideShort': 'Ocultar',
-  'card.restoreShort': 'Restaurar',
 
   'card.worked': 'Ya trabajaste acá',
 
@@ -875,6 +919,95 @@ export const es = {
 
   'tracking.confirm':
     'Con la postulación se borran sus {n} notas y entrevistas, y no hay copia. ¿Quitarla?',
+  'applications.title': 'Mis postulaciones',
+  'applications.lead':
+    'Las que mandaste desde JobIt con preguntas. Lo que escribiste está cifrado en el servidor y se borra solo.',
+  'applications.empty':
+    'Todavía no te postulaste a ninguna oferta con preguntas.',
+  'applications.loading': 'Cargando…',
+  'applications.error': 'No se pudieron cargar tus postulaciones.',
+  'applications.login': 'Entrá a tu cuenta para ver tus postulaciones.',
+  'applications.sentOn': 'Enviada el {day}',
+  'applications.open':
+    'Se conserva mientras la oferta esté abierta y 30 días después de que cierre.',
+  'applications.until': 'Se borra después del {day}.',
+  'applications.kept': 'Conversación guardada por las dos partes.',
+  'applications.withdraw': 'Retirar',
+  'applications.withdrawSure': 'Confirmar: se borra del servidor',
+  'applications.notices': 'Avisos',
+  'applications.discarded':
+    'La empresa descartó tu postulación a "{title}". Se borró del servidor.',
+  'applications.dismiss': 'Entendido',
+  'applications.link': 'Mis postulaciones con preguntas',
+  'applications.exportMd': 'Descargar Markdown',
+  'applications.printPdf': 'Imprimir / guardar PDF',
+  'applications.exportError': 'No se pudo preparar la exportación.',
+  'applications.conversation': 'Conversación',
+  'applications.state': 'Estado',
+  'applications.localTitle': 'Tu copia en este dispositivo',
+  'applications.localHint':
+    'Una copia cifrada de tus respuestas, solo en este navegador. La abre la frase que elegiste al guardarla; JobIt no la guarda.',
+  'applications.localPassphrase': 'Frase de tu copia',
+  'applications.localOpen': 'Abrir la copia',
+  'applications.localEmpty':
+    'Todavía no guardaste ninguna copia en este dispositivo.',
+  'applications.localWrong':
+    'La frase no abre la copia guardada. No se tocó nada.',
+  'applications.localUnavailable':
+    'Este navegador no tiene cifrado disponible (WebCrypto).',
+  'conversation.title': 'Conversación',
+  'conversation.loading': 'Cargando la conversación…',
+  'conversation.error': 'No se pudo cargar la conversación.',
+  'conversation.empty': 'Todavía no hay mensajes en esta conversación.',
+  'conversation.you': 'Vos',
+  'conversation.other': 'La otra parte',
+  'conversation.placeholder': 'Escribí un mensaje…',
+  'conversation.send': 'Enviar',
+  'conversation.propose': 'Proponer conservar la conversación',
+  'conversation.accept': 'Aceptar conservar la conversación',
+  'conversation.decline': 'Rechazar la propuesta',
+  'conversation.retract': 'Retirar mi propuesta',
+  'conversation.cut': 'Cortar y borrar la conversación',
+  'conversation.cutSure': 'Confirmar: se borran los mensajes',
+  'conversation.waiting':
+    'Propusiste conservarla y estás esperando que la otra parte acepte.',
+  'conversation.proposed': 'La otra parte propuso conservarla.',
+  'conversation.keptNote':
+    'Las dos partes aceptaron conservarla: sobrevive a la purga de los 30 días.',
+  'conversation.blocked':
+    'Esta conversación está bloqueada y no recibe mensajes.',
+
+  'followup.calendar.connectGoogle': 'Conectar Google',
+  'followup.calendar.connectOutlook': 'Conectar Outlook',
+  'followup.calendar.disconnect': 'Desconectar',
+  'followup.calendar.connected': 'Conectado con {provider}',
+  'followup.calendar.addDirect': 'Crear en {provider}',
+  'followup.calendar.created': 'Se creó en tu calendario.',
+  'followup.calendar.expired': 'La conexión venció: conectá de nuevo.',
+  'followup.calendar.forbidden':
+    'El calendario rechazó la creación, sin permiso para ese evento.',
+  'followup.calendar.network': 'No se pudo hablar con el calendario.',
+  'followup.calendar.error': 'No se pudo crear el evento.',
+
+  'followup.mail.tab': 'Respuestas',
+  'followup.mail.title': 'Pegar una respuesta',
+  'followup.mail.hint':
+    'Pegá el texto completo del correo. El análisis es local, en tu navegador, sin IA generativa: revisá el resumen antes de guardar.',
+  'followup.mail.pasteLabel': 'Texto del correo',
+  'followup.mail.analyze': 'Analizar',
+  'followup.mail.kind.rejection': 'Parece un rechazo',
+  'followup.mail.kind.interview': 'Parece una invitación a una entrevista',
+  'followup.mail.kind.other': 'Sin clasificar',
+  'followup.mail.summaryLabel': 'Resumen (lo podés editar)',
+  'followup.mail.suggested': 'Fecha sugerida: {when}',
+  'followup.mail.save': 'Guardar respuesta',
+  'followup.mail.createInterview': 'Crear entrevista con esta fecha',
+  'followup.mail.noteOnApplication': 'Anotar como nota de la postulación',
+  'followup.mail.empty':
+    'Todavía no pegaste ninguna respuesta de esta postulación.',
+  'followup.mail.delete': 'Borrar esta respuesta',
+  'followup.mail.deleteQuestion':
+    '¿Borrar esta respuesta? No se puede deshacer.',
 
   'confirm.yes': 'Sí, borrar',
 
@@ -923,6 +1056,8 @@ export const es = {
   'dates.closesInDays': 'cierra en {n} días',
 
   'dates.closesOn': 'cierra {date}',
+
+  'dates.opensOn': 'Abre el {date}',
 
   'salary.range': '{symbol} {min} a {max}',
 
@@ -1024,6 +1159,45 @@ export const es = {
   'offer.tips.openResource': 'Abrir el recurso',
 
   'offer.tips.faq': 'Preguntas frecuentes del área',
+  'questions.title': 'Preguntas de la empresa',
+  'questions.lead':
+    'Mirálas antes de postularte. Buscar ofertas y abrir el aviso original no piden cuenta.',
+  'questions.required': 'Obligatoria',
+  'questions.yesNo': 'Sí o no',
+  'questions.choice': 'Elegir una opción',
+  'questions.text': 'Respuesta corta',
+  'questions.needYes': 'Piden que la respuesta sea "Sí".',
+  'questions.needNo': 'Piden que la respuesta sea "No".',
+  'questions.needOne': 'Piden una de estas: {list}.',
+  'questions.account':
+    'Para postularte desde acá necesitás una cuenta. Para ir al aviso original, no.',
+  'apply.title': 'Postularte',
+  'apply.yes': 'Sí',
+  'apply.no': 'No',
+  'apply.message': 'Mensaje para la empresa (opcional)',
+  'apply.messageHint':
+    'Hasta {max} caracteres. Se guarda cifrado y se borra 30 días después de que cierre la oferta, o antes si la empresa te descarta.',
+  'apply.send': 'Enviar postulación',
+  'apply.sending': 'Enviando…',
+  'apply.unmet':
+    'Con esa respuesta la empresa puede descartar tu postulación. Igual podés enviarla.',
+  'apply.missing': 'Respondé las obligatorias para poder enviar.',
+  'apply.sent': 'Postulación enviada.',
+  'apply.mine': 'Ver mis postulaciones',
+  'apply.login':
+    'Entrá o creá tu cuenta desde Configuración para postularte con estas preguntas.',
+  'apply.settings': 'Ir a Configuración',
+  'apply.localTitle': 'Guardar una copia en este dispositivo',
+  'apply.localHint':
+    'Queda cifrada con una frase que elegís vos, solo en este navegador. JobIt no guarda esa frase: si la olvidás, la copia no se puede abrir. No es la contraseña de tu cuenta (la app no la conserva después de entrar).',
+  'apply.localPassphrase': 'Frase para la copia',
+  'apply.localSave': 'Guardar copia cifrada',
+  'apply.localSaved': 'Copia guardada en este dispositivo.',
+  'apply.localSkip': 'Ahora no',
+  'apply.localWrong':
+    'La frase no abre la copia que ya estaba guardada. No se tocó nada.',
+  'apply.localUnavailable':
+    'Este navegador no tiene cifrado disponible (WebCrypto).',
 
   'fit.headline.short': 'Te falta algo de lo que pide',
 
@@ -1516,9 +1690,21 @@ export const es = {
 
   'svc.mine.featuredUntil': '{label} hasta el {date}',
 
+  'svc.mine.boost': 'Destacar',
+
+  'svc.mine.boostAria': 'Destacar {title}',
+
   'svc.mine.edit': 'Editar {title}',
 
   'svc.mine.delete': 'Borrar {title}',
+
+  'svc.mine.metrics': 'Métricas',
+
+  'svc.mine.metricsEmpty': 'Todavía sin vistas ni contactos en este período.',
+
+  'svc.mine.metricsViews': '{n} vistas',
+
+  'svc.mine.metricsContacts': '{n} contactos',
 
   'svc.form.newTitle': 'Publicar un servicio',
 
@@ -1643,6 +1829,56 @@ export const es = {
   'ai.draft.sources': 'Sale de: {sources}',
   'ai.draft.use': 'Usar este texto',
   'ai.draft.discard': 'Descartar',
+  'ai.error.notConfigured':
+    'Las herramientas de IA no están configuradas todavía.',
+  'ai.error.noPlan': 'Tu empresa no tiene un plan de IA vigente.',
+  'ai.error.dailyLimit': 'Tu empresa llegó al tope diario de esta herramienta.',
+  'ai.error.providerFailed':
+    'El proveedor de IA falló o tardó demasiado. Probá de nuevo en un rato.',
+  'ai.error.keyNoEncryption':
+    'No se puede guardar la clave: falta la clave de cifrado del servidor.',
+  'ai.error.keyInvalid': 'La clave no tiene un formato válido.',
+  'ai.video.title': 'Video del puesto',
+  'ai.video.intro':
+    'Un guion corto del aviso, leído en voz alta. Lo generás, lo revisás, escuchás la voz y recién ahí se publica.',
+  'ai.video.noScript': 'Todavía no hay guion. Generarlo no publica nada.',
+  'ai.video.generateScript': 'Generar guion',
+  'ai.video.regenerateScript': 'Volver a generar el guion',
+  'ai.video.narration': 'Lo que dice la voz',
+  'ai.video.editHint':
+    'Si cambiás una narración, se borra el audio y el video se despublica.',
+  'ai.video.invalidated':
+    'Guardaste cambios en el guion: el audio anterior se borró y hay que generarlo de nuevo.',
+  'ai.video.saveScript': 'Guardar cambios',
+  'ai.video.generateAudio': 'Generar la voz',
+  'ai.video.regenerateAudio': 'Volver a generar la voz',
+  'ai.video.listen': 'Escuchá antes de publicar',
+  'ai.video.needAudio': 'Primero generá el audio y escuchalo.',
+  'ai.video.publish': 'Publicar video',
+  'ai.video.unpublish': 'Despublicar',
+  'ai.video.published': 'Publicado',
+  'ai.video.remove': 'Borrar video',
+  'ai.video.models': 'Guion: {text} · Voz: {voice}',
+  'ai.video.voiceModel': 'Voz: {model}',
+  'ai.video.publicNote':
+    'Video armado por la empresa a partir de lo que dice el aviso.',
+  'ai.key.title': 'Claves propias de IA',
+  'ai.key.description':
+    'Tu empresa puede usar su propia clave de Anthropic para el texto y de ElevenLabs para la voz, en vez de la de JobIt. Se guarda cifrada y nunca se vuelve a mostrar.',
+  'ai.key.textLabel': 'Clave de texto (Anthropic)',
+  'ai.key.voiceLabel': 'Clave de voz (ElevenLabs)',
+  'ai.key.placeholder': 'Nueva clave',
+  'ai.key.save': 'Guardar clave',
+  'ai.key.remove': 'Quitar clave',
+  'ai.key.stored': 'Hay una clave propia guardada.',
+  'ai.key.notStored': 'No hay una clave propia guardada.',
+  'ai.key.usingOwn': 'En uso: tu clave propia ({model})',
+  'ai.key.usingPlatform': 'En uso: la clave de JobIt ({model})',
+  'ai.key.unavailable': 'Sin proveedor configurado.',
+  'ai.key.planInactive':
+    'Para usar las herramientas hace falta el plan de IA vigente, incluso con clave propia.',
+  'ai.key.saved': 'Clave guardada.',
+  'ai.key.removed': 'Clave quitada.',
   'page.back': 'Volver a las ofertas',
 
   'help.title': 'Ayuda',
@@ -1789,7 +2025,7 @@ export const es = {
   'account.codesLeft': '{n} sin usar',
 
   'account.privacyNote':
-    'Nada de IP, user agent ni historial de inicios: las filas se estampan con el día y nunca con la hora. El email y la clave del segundo paso van cifrados.',
+    'Nunca se guarda la IP ni el user agent. De cada sesión solo queda el navegador, el sistema y el país, y se va cuando se cierra. Las fechas llevan el día y nunca la hora. El email y la clave del segundo paso van cifrados.',
 
   'account.security': 'Seguridad y acceso',
 
@@ -1996,6 +2232,71 @@ export const es = {
 
   'account.qr.collapse': 'Código QR ampliado',
 
+  'account.devices.title': 'Dispositivos con la sesión abierta',
+
+  'account.devices.hint':
+    'Cada navegador donde entraste a tu cuenta. Se guarda el navegador, el sistema y el país, nunca la IP ni el user agent, y se borra cuando se cierra la sesión.',
+
+  'account.devices.loading': 'Buscando tus dispositivos…',
+
+  'account.devices.sort': 'Ordenar por',
+
+  'account.devices.sort.lastSeen': 'Último uso',
+
+  'account.devices.sort.created': 'Inicio de sesión',
+
+  'account.devices.sort.name': 'Nombre',
+
+  'account.devices.sort.browser': 'Navegador',
+
+  'account.devices.sort.country': 'País',
+
+  'account.devices.current': 'Este dispositivo',
+
+  'account.devices.unknown': 'Dispositivo sin identificar',
+
+  'account.devices.created': 'Entró el {date}',
+
+  'account.devices.lastSeen': 'Último uso: {date}',
+
+  'account.devices.rename': 'Ponerle nombre',
+
+  'account.devices.renameField': 'Nombre del dispositivo',
+
+  'account.devices.renameHint':
+    'Opcional: algo como "mi celu" o "la PC del trabajo".',
+
+  'account.devices.renameSave': 'Guardar nombre',
+
+  'account.devices.revoke': 'Cerrar sesión',
+
+  'account.devices.revokeOthers': 'Cerrar las demás sesiones',
+
+  'account.devices.revokedOthers': 'Sesiones cerradas: {n}',
+
+  'account.devices.alone': 'Solo este dispositivo tiene la sesión abierta.',
+
+  'account.emailState.verified': 'Confirmado',
+
+  'account.emailState.pending': 'Falta confirmar',
+
+  'account.confirmEmail': 'Confirmar correo',
+
+  'account.view.emailCode.title': 'Confirmá tu correo',
+
+  'account.view.emailCode.hint':
+    'Te mandamos un código de seis cifras a esa casilla. Vence en 15 minutos.',
+
+  'account.field.emailCode': 'código de seis cifras',
+
+  'account.emailNotice':
+    'Mientras no lo confirmes, el correo no se usa para nada.',
+
+  'account.emailResend': 'Reenviar el código',
+
+  'account.emailResent': 'Te mandamos un código nuevo.',
+  'panel.area.ai': 'IA',
+
   'panel.area.emails': 'Correos',
 
   'panel.area.identity': 'Identidad',
@@ -2179,6 +2480,8 @@ export const es = {
 
   'panel.login.create': 'Crear la cuenta',
 
+  'panel.login.fieldMissing': 'Falta completar este campo.',
+
   'panel.login.forgot': 'Olvidé la contraseña o perdí el segundo paso',
 
   'panel.login.generating': 'Generando tu clave…',
@@ -2208,16 +2511,37 @@ export const es = {
 
   'panel.login.identifier': 'Correo o nombre en la URL',
 
+  'panel.login.intro':
+    'En el panel de tu empresa publicás ofertas, ves las postulaciones que recibís y seguís cómo rinden, con sus métricas.',
+
   'panel.login.linkSent':
     'Si esa empresa tiene un correo de recuperación verificado, te va a llegar un enlace para elegir una contraseña nueva. Vence en 30 minutos.',
 
   'panel.login.minimum': 'Mínimo {n} caracteres.',
+
+  'panel.login.missingSummary': 'Falta:',
 
   'panel.login.next': 'Siguiente',
 
   'panel.login.noAccount': '¿Todavía no tenés cuenta? Registrate',
 
   'panel.login.phone': 'Teléfono (opcional)',
+
+  'panel.login.recoverByCode': 'Con un código de respaldo',
+
+  'panel.login.recoverByEmail': 'Sin código, por correo',
+
+  'panel.login.recoverEmailHint':
+    'Te mandamos un enlace a ese correo para elegir una contraseña nueva. Necesita que la cuenta tenga un correo de recuperación verificado.',
+
+  'panel.login.recoverLead':
+    'Con un código de respaldo entrás directo; sin código, te mandamos un enlace al correo de recuperación.',
+
+  'panel.login.recoverOr': 'o',
+
+  'panel.login.recoverTitle': 'Recuperar acceso',
+
+  'panel.login.resetMissingSummary': 'Falta completar:',
 
   'panel.login.recovery': 'Correo de recuperación (opcional)',
 
@@ -2371,6 +2695,39 @@ export const es = {
   'panel.offers.notApproved': 'Tu empresa todavía no está aprobada',
 
   'panel.offers.publish': 'Publicar',
+  'panel.offers.questions': 'Preguntas',
+  'panel.offers.applications': 'Postulaciones',
+  'panel.apps.intro':
+    'Descartar borra la postulación del servidor y le avisa a la persona. Las respuestas se guardan cifradas hasta 30 días después de cerrar la oferta.',
+  'panel.apps.any': 'Cualquiera',
+  'panel.apps.emptyFilter': 'Nadie respondió así.',
+  'panel.apps.empty': 'Todavía nadie se postuló desde JobIt.',
+  'panel.apps.discardPicked': 'Descartar marcadas ({n})',
+  'panel.apps.discardPickedSure': 'Confirmá: descartar {n}',
+  'panel.apps.discardUnmet': 'Descartar las que no cumplen ({n})',
+  'panel.apps.discardUnmetSure': 'Confirmá: descartar las que no cumplen',
+  'panel.apps.unmetSuffix': ' · no cumple',
+  'panel.apps.loadError': 'No se pudo cargar.',
+  'panel.apps.discardError': 'No se pudo descartar.',
+  'panel.q.title': 'Preguntas y requisitos',
+  'panel.q.intro':
+    'Quien busca las ve antes de postularse. Una respuesta que descarta es un requisito: te deja filtrar sin leer de a una.',
+  'panel.q.typeLabel': 'Tipo de pregunta',
+  'panel.q.typeYesNo': 'Sí / No',
+  'panel.q.typeChoice': 'Opción',
+  'panel.q.typeText': 'Texto corto',
+  'panel.q.removeQuestion': 'Quitar pregunta',
+  'panel.q.questionPlaceholder': 'La pregunta',
+  'panel.q.optionPlaceholder': 'Opción {n}',
+  'panel.q.discards': 'Descarta',
+  'panel.q.removeOption': 'Quitar opción',
+  'panel.q.addOption': 'Opción',
+  'panel.q.discardIf': 'Descarta si responde',
+  'panel.q.nothing': 'Nada',
+  'panel.q.addQuestion': 'Agregar pregunta',
+  'panel.q.save': 'Guardar preguntas',
+  'panel.q.saved': 'Guardadas.',
+  'panel.q.failed': 'no se pudo',
 
   'panel.offers.salaryFrom': 'desde {value}',
 
@@ -2601,6 +2958,25 @@ export const es = {
 
   'panel.verifyDomain.verified': 'Dominio verificado',
 
+  'admin.admins.cancel': 'Cancelar',
+  'admin.admins.copied': 'Copiado',
+  'admin.admins.copy': 'Copiar',
+  'admin.admins.created': 'Alta {date}',
+  'admin.admins.hint':
+    'Quién puede entrar al panel. Cada cuenta tiene su contraseña y su propio segundo paso. Un enlace de invitación sirve una sola vez y vence a las 48 horas.',
+  'admin.admins.invite': 'Crear enlace de invitación',
+  'admin.admins.inviteExpires': 'Vence el {date} (UTC) y sirve una sola vez.',
+  'admin.admins.inviteLink': 'Enlace de invitación',
+  'admin.admins.inviteReady':
+    'Enlace creado. Se muestra una sola vez: copialo ahora y mandáselo a quien invitás.',
+  'admin.admins.invitedBy': 'invitó {name}',
+  'admin.admins.revoke': 'Revocar',
+  'admin.admins.revokeConfirm':
+    'Revocar cierra todas sus sesiones y esa cuenta no vuelve a entrar. No se puede deshacer.',
+  'admin.admins.revokeYes': 'Sí, revocar',
+  'admin.admins.revoked': 'Revocado el {date}',
+  'admin.admins.title': 'Admins',
+  'admin.admins.you': 'vos',
   'admin.company.add': 'Agregar empresa',
 
   'admin.company.approve': 'Aprobar',
@@ -2631,6 +3007,12 @@ export const es = {
 
   'admin.emptyFilter': 'Nada que coincida con eso.',
 
+  'admin.form.invalidCode': 'El código tiene seis dígitos.',
+  'admin.form.invalidPassword':
+    'La contraseña necesita al menos 10 caracteres.',
+  'admin.form.missing': 'Falta completar este campo.',
+  'admin.form.summaryInvalid': 'No cierra:',
+  'admin.form.summaryMissing': 'Falta completar:',
   'admin.gsc.clicks': 'Clics',
 
   'admin.gsc.empty': 'Google todavía no devolvió consultas para {from} a {to}.',
@@ -2656,16 +3038,28 @@ export const es = {
   'admin.gsc.totals':
     '{from} a {to} · {clicks} clics y {impressions} impresiones en las {rows} consultas de arriba.',
 
+  'admin.invite.hint':
+    'Elegí tu usuario y tu contraseña y activá el segundo paso. El enlace sirve una sola vez.',
+  'admin.invite.invalid':
+    'Este enlace no vale o venció. Pedile uno nuevo a quien te invitó.',
+  'admin.invite.title': 'Te invitaron al panel',
+  'admin.invite.toLogin': 'Ir al ingreso',
+  'admin.login.back': 'Volver',
+  'admin.login.code': 'Código de seis dígitos',
+  'admin.login.codeHint':
+    'Abrí tu app de autenticación y escribí el código de ahora.',
   'admin.login.failed': 'no se pudo entrar',
 
   'admin.login.hint': 'Administración de empresas. Nada de acá es público.',
 
+  'admin.login.next': 'Continuar',
   'admin.login.password': 'Clave',
 
   'admin.login.submit': 'Entrar',
 
   'admin.login.title': 'Panel de JobIt',
 
+  'admin.login.username': 'Usuario',
   'admin.offer.stuck':
     'La empresa no está aprobada, así que esto no sale al tablero.',
 
@@ -2722,7 +3116,52 @@ export const es = {
 
   'admin.services.waitingOne': '1 servicio esperando',
 
+  'admin.boosts.lead':
+    'Destacados a mano, sin cobro todavía: aparecer antes en la lista, siempre marcado. Un destacado vence solo el día que dice su fila.',
+
+  'admin.boosts.empty': 'No hay servicios publicados para destacar.',
+
+  'admin.boosts.activeTitle': 'Destacados ahora',
+
+  'admin.boosts.activeEmpty': 'Ninguno ahora.',
+
+  'admin.boosts.allTitle': 'Servicios publicados',
+
+  'admin.boosts.until': 'hasta el {date}',
+
+  'admin.boosts.days': 'Días de destacado',
+
+  'admin.boosts.daysOption': '{n} días',
+
+  'admin.boosts.grant': 'Destacar',
+
+  'admin.boosts.extend': 'Extender',
+
+  'admin.boosts.revoke': 'Quitar',
+
+  'admin.boosts.revokeAria': 'Quitar el destacado a {title}',
+
+  'admin.setup.finish': 'Crear la cuenta',
+  'admin.setup.hint':
+    'Todavía no hay administradores. Para reclamar el panel hay que demostrar que se tiene acceso al servidor.',
+  'admin.setup.manual': 'O cargá esta clave a mano en la app:',
+  'admin.setup.notReady':
+    'El panel está apagado: al servidor le falta JOBIT_SECRET_KEY_FILE. Sin la clave de cifrado no se puede entrar ni configurar.',
+  'admin.setup.password': 'Elegí una contraseña',
+  'admin.setup.passwordHint':
+    'Al menos 10 caracteres, con más de un tipo (mayúsculas, minúsculas, números o símbolos).',
+  'admin.setup.proof': 'Token del servidor o clave heredada',
+  'admin.setup.proofHint':
+    'El token está en el archivo admin-setup.token, junto a la base de datos. En un despliegue que ya tenía panel también vale la clave de ADMIN_PASSWORD_HASH.',
+  'admin.setup.qrHint':
+    'Escaneá el QR con tu app de autenticación y escribí el código. La cuenta se crea recién con el código.',
+  'admin.setup.start': 'Continuar',
+  'admin.setup.title': 'Primera configuración',
+  'admin.setup.username': 'Elegí un usuario',
+  'admin.tab.admins': 'Admins',
   'admin.tab.companies': 'Empresas',
+
+  'admin.tab.featured': 'Destacados',
 
   'admin.tab.offers': 'Ofertas',
 
@@ -3156,6 +3595,23 @@ export const es = {
   'selftest.erase.confirm': 'Sí, borrar',
 
   'selftest.erase.title': '¿Borrar tus respuestas?',
+
+  'selftest.import.title': 'Importar un resultado',
+
+  'selftest.import.hint':
+    'Pegá el resultado de otro test o subí un archivo .txt, .md o .json: tiene que traer los cinco rasgos con su puntaje, por ejemplo “Apertura: 72%”. Se lee en este navegador y no se sube a ningún lado.',
+
+  'selftest.import.label': 'Resultado pegado',
+
+  'selftest.import.placeholder':
+    'Extroversión: 70\nAmabilidad: 60\nResponsabilidad: 80\nEstabilidad: 50\nApertura: 90',
+
+  'selftest.import.file': 'Elegir archivo',
+
+  'selftest.import.button': 'Importar resultado',
+
+  'selftest.import.error':
+    'No pude leer ese resultado: tienen que estar los cinco rasgos con su puntaje (por ejemplo “Apertura: 72”). No se cambió nada.',
 
   'selftest.short.extroversion': 'Extroversión',
 

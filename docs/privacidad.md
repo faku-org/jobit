@@ -1,4 +1,4 @@
-# Privacidad granular y modo ZDR
+# Privacidad granular y modo privado total
 
 Lo opcional que sale del navegador, interruptor por interruptor, y un modo que
 lo apaga todo de una. La decisión vive en `web/src/lib/privacy.ts` y **todo lo
@@ -7,7 +7,7 @@ componente.
 
 - [Qué sale hoy](#qué-sale-hoy)
 - [Los cinco interruptores](#los-cinco-interruptores)
-- [Modo ZDR](#modo-zdr)
+- [Modo privado total](#modo-privado-total)
 - [El módulo](#el-módulo)
 - [Dónde se consulta](#dónde-se-consulta)
 - [Lo que no pasa por acá](#lo-que-no-pasa-por-acá)
@@ -20,39 +20,41 @@ Inventario leído del código, no del producto que quisiéramos. Todo es
 `same-origin` contra la API salvo las fuentes propias, que van a un servidor de
 terceros.
 
-| Qué sale                                                                                                                                         | Categoría | Cuándo                                                     | Dónde                                                                             |
-| ------------------------------------------------------------------------------------------------------------------------------------------------ | --------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Resumen anónimo: nivel educativo, cuántos títulos, cursos, guardadas, postulaciones, entrevistas y cerradas, fuentes                             | `stats`   | Una vez por día                                            | `lib/api.ts` (`sendStats`)                                                        |
-| Eventos de uso: puesto buscado, filtros, avisos con "Postularme" o clic al aviso original, test terminado (sin respuestas)                       | `stats`   | Al salir de la pestaña, en lote                            | `lib/api.ts` (`sendEvents`)                                                       |
-| Estado de la cuenta: guardadas, descartadas, postulaciones, preferencias, fuentes, empresas y perfil                                             | `sync`    | Al cambiar algo, con pausa                                 | `lib/sync.ts` (`pullSync`/`pushSync`)                                             |
-| Estado cifrado en el navegador entre dispositivos vinculados (misma lista que la cuenta) y el código de emparejamiento                           | `sync`    | Al emparejar, al abrir la app y al cambiar algo, con pausa | `lib/deviceSync.ts` (`createPairing`, `claimPairing`, `pullLinked`, `pushLinked`) |
-| Pedido a la URL de cada fuente propia (el servidor de esa fuente ve la IP y el `User-Agent` del navegador)                                       | `feeds`   | Al abrir el tablero                                        | `lib/feed.ts` (`fetchFeed`)                                                       |
-| `sort=match` con `rank_*`: nivel educativo, años de experiencia, sueldo objetivo y las preferencias                                              | `ranking` | Al pedir cualquier lista con encaje                        | `lib/api.ts` (`buildQuery`)                                                       |
-| Lectura de un link del perfil que la persona marcó: el usuario de GitHub (directo a `api.github.com`) o la URL del sitio (`POST /api/link-read`) | `links`   | Solo al tocar "Leer ahora"                                 | `lib/linkRead.ts` (`readLink`)                                                    |
+| Qué sale                                                                                                                                                                     | Categoría  | Cuándo                                                     | Dónde                                                                             |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Resumen anónimo: nivel educativo, cuántos títulos, cursos, guardadas, postulaciones, entrevistas y cerradas, fuentes                                                         | `stats`    | Una vez por día                                            | `lib/api.ts` (`sendStats`)                                                        |
+| Eventos de uso: puesto buscado, filtros, avisos con "Postularme" o clic al aviso original, test terminado (sin respuestas)                                                   | `stats`    | Al salir de la pestaña, en lote                            | `lib/api.ts` (`sendEvents`)                                                       |
+| Estado de la cuenta: guardadas, descartadas, postulaciones, preferencias, fuentes, empresas y perfil                                                                         | `sync`     | Al cambiar algo, con pausa                                 | `lib/sync.ts` (`pullSync`/`pushSync`)                                             |
+| Estado cifrado en el navegador entre dispositivos vinculados (misma lista que la cuenta) y el código de emparejamiento                                                       | `sync`     | Al emparejar, al abrir la app y al cambiar algo, con pausa | `lib/deviceSync.ts` (`createPairing`, `claimPairing`, `pullLinked`, `pushLinked`) |
+| Pedido a la URL de cada fuente propia (el servidor de esa fuente ve la IP y el `User-Agent` del navegador)                                                                   | `feeds`    | Al abrir el tablero                                        | `lib/feed.ts` (`fetchFeed`)                                                       |
+| `sort=match` con `rank_*`: nivel educativo, años de experiencia, sueldo objetivo y las preferencias                                                                          | `ranking`  | Al pedir cualquier lista con encaje                        | `lib/api.ts` (`buildQuery`)                                                       |
+| Lectura de un link del perfil que la persona marcó: el usuario de GitHub (directo a `api.github.com`) o la URL del sitio (`POST /api/link-read`)                             | `links`    | Solo al tocar "Leer ahora"                                 | `lib/linkRead.ts` (`readLink`)                                                    |
+| Conexión OAuth y creación de una entrevista en Google Calendar u Outlook, directo del navegador al proveedor; el token vive solo en `sessionStorage` y nunca pasa por la API | `calendar` | Solo al tocar conectar o crear, entrevista por entrevista  | `lib/calendarConnect.ts`                                                          |
 
 Lo que **no** sale: el CV (`resume`), la foto, las habilidades, los links (salvo el
 que la persona marcó para leer, ver `links`), la discapacidad, el texto que se escribe en el buscador y el puntaje de cada
 oferta. Ver [`perfil.md`](perfil.md) y [`recomendador.md`](recomendador.md).
 
-## Los cinco interruptores
+## Los seis interruptores
 
 Configuración → Privacidad (`?view=settings#privacidad`), con el mismo
 interruptor que usa Accesibilidad (`components/ui/Switch.tsx`). Cada uno dice
 qué se manda y qué se pierde al apagarlo.
 
-| Categoría | Viene                           | Apagado                                                                   |
-| --------- | ------------------------------- | ------------------------------------------------------------------------- |
-| `stats`   | prendido (`profile.shareStats`) | no sale el resumen ni los eventos                                         |
-| `sync`    | prendido                        | este navegador no lee ni escribe la cuenta ni los dispositivos vinculados |
-| `feeds`   | prendido                        | las fuentes quedan guardadas, no se piden                                 |
-| `ranking` | prendido                        | la lista se ordena por fecha, no por encaje                               |
-| `links`   | prendido                        | los links quedan guardados, no se lee ninguno                             |
+| Categoría  | Viene                           | Apagado                                                                   |
+| ---------- | ------------------------------- | ------------------------------------------------------------------------- |
+| `stats`    | prendido (`profile.shareStats`) | no sale el resumen ni los eventos                                         |
+| `sync`     | prendido                        | este navegador no lee ni escribe la cuenta ni los dispositivos vinculados |
+| `feeds`    | prendido                        | las fuentes quedan guardadas, no se piden                                 |
+| `ranking`  | prendido                        | la lista se ordena por fecha, no por encaje                               |
+| `links`    | prendido                        | los links quedan guardados, no se lee ninguno                             |
+| `calendar` | prendido                        | no se conecta ningún calendario; queda el `.ics` para bajar               |
 
 Ninguno se apaga solo: **la privacidad es opt-in**. El sync además necesita la
 cuenta y su propio interruptor en Cuenta y sincronización; el de privacidad es
 lo que este navegador permite, y gana el que dice que no.
 
-## Modo ZDR
+## Modo privado total
 
 Todo lo opcional apagado y bloqueado. Se ofrece en el onboarding (la tarjeta
 del primer paso) y se prende y se apaga en Privacidad.
@@ -71,7 +73,7 @@ del primer paso) y se prende y se apaga en Privacidad.
 `web/src/lib/privacy.ts`, puro: sin React, sin `fetch`, sin almacenamiento.
 
 ```ts
-type PrivacyCategory = 'stats' | 'sync' | 'feeds' | 'ranking' | 'links'
+type PrivacyCategory = 'stats' | 'sync' | 'feeds' | 'ranking' | 'links' | 'calendar'
 
 interface PrivacySettings {
   zdr: boolean
@@ -79,6 +81,7 @@ interface PrivacySettings {
   feeds: boolean
   ranking: boolean
   links: boolean
+  calendar: boolean
 }
 
 interface Privacy extends PrivacySettings {
@@ -86,8 +89,8 @@ interface Privacy extends PrivacySettings {
 }
 
 allows(privacy, category): boolean      // la única pregunta antes de mandar
-locked(privacy): boolean                // ZDR prendido
-withCategory(privacy, category, on)     // con ZDR no cambia nada
+locked(privacy): boolean                // modo privado total prendido
+withCategory(privacy, category, on)     // con el modo privado total no cambia nada
 withZdr(privacy, on)                    // no toca la elección guardada
 privacyOf(settings, profile)            // arma la decisión completa
 settingsOf(privacy) / readPrivacy(raw)  // lo que va y vuelve del almacenamiento
@@ -143,7 +146,7 @@ gana apagado". "Borrar todos mis datos" vuelve todo a los defaults.
 
 ## Cómo se prueba
 
-`bun test web/src/lib/privacy.test.ts` cubre las categorías, el modo ZDR
+`bun test web/src/lib/privacy.test.ts` cubre las categorías, el modo privado total
 bloqueando, la precedencia al apagarlo y que un envío desactivado **no llama a
 `fetch`** (mockeado, por transporte). Para `links`, `linkRead.test.ts` verifica lo
-mismo (sin marca, con la categoría apagada o con ZDR no hay `fetch`). El resto lo cuida `bun run check`.
+mismo (sin marca, con la categoría apagada o con el modo privado total no hay `fetch`). El resto lo cuida `bun run check`.

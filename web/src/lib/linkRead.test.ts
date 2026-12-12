@@ -372,7 +372,7 @@ describe('proposalsFor', () => {
     )
     expect(links).toEqual([
       'https://github.com/anap',
-      'https://www.linkedin.com/in/anap',
+      'https://linkedin.com/in/anap',
     ])
   })
 
@@ -392,7 +392,7 @@ describe('proposalsFor', () => {
     const links = proposals.flatMap((proposal) =>
       proposal.kind === 'link' ? [proposal.link.url] : [],
     )
-    expect(links).toEqual(['https://www.linkedin.com/in/anap'])
+    expect(links).toEqual(['https://linkedin.com/in/anap'])
   })
 
   test('el sitio que GitHub declara se propone como portfolio', () => {

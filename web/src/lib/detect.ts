@@ -175,15 +175,39 @@ export function neighboursOf(name: string): string[] {
   return DEPARTMENT_NAMES.filter((other) => near.has(other))
 }
 
+type DepartmentSource = Pick<Resume, 'department'> &
+  Partial<Pick<Resume, 'city'>>
+
+/**
+ * El departamento que se puede sacar de la ciudad o barrio cargado, si un
+ * tramo separado por comas coincide con un nombre oficial ("Montevideo",
+ * "Las Piedras, Canelones"). Sin coincidencia exacta no se adivina nada: el
+ * campo es texto libre y "Salto" como barrio de otro lado no debe ordenar
+ * como el departamento Salto.
+ */
+function departmentFromCity(city: string | undefined): string | null {
+  if (!city) return null
+  for (const part of city.split(',')) {
+    const folded = fold(part.trim())
+    if (folded === '') continue
+    const found = DEPARTMENT_NAMES.find((name) => fold(name) === folded)
+    if (found) return found
+  }
+  return null
+}
+
 /**
  * El departamento de la persona primero y después sus vecinos. Vacío si no
- * cargó ninguno.
+ * cargó ninguno; si el departamento está vacío, una ciudad que nombra un
+ * departamento conocido siembra el mismo orden.
  */
-export function detectDepartments(
-  resume: Pick<Resume, 'department'>,
-): string[] {
-  const home = resume.department
-  if (home === '' || !NEIGHBOURS.has(home)) return []
+export function detectDepartments(resume: DepartmentSource): string[] {
+  const declared = resume.department
+  const home =
+    declared !== '' && NEIGHBOURS.has(declared)
+      ? declared
+      : departmentFromCity(resume.city)
+  if (home === null || !NEIGHBOURS.has(home)) return []
   return [home, ...neighboursOf(home)]
 }
 
@@ -200,7 +224,7 @@ export const departmentKey = (value: string): string =>
  */
 export function rankDepartments(
   facets: Facet[],
-  resume: Pick<Resume, 'department'>,
+  resume: DepartmentSource,
 ): Facet[] {
   const ranking = detectDepartments(resume).map((name) => fold(name))
   const position = (facet: Facet): number => {
@@ -237,7 +261,7 @@ export function splitRubros(
  */
 export function splitDepartments(
   facets: Facet[],
-  resume: Pick<Resume, 'department'>,
+  resume: DepartmentSource,
 ): { detected: Facet[]; rest: Facet[] } {
   const ranked = rankDepartments(facets, resume)
   const names = new Set(detectDepartments(resume).map((name) => fold(name)))

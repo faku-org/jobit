@@ -6,14 +6,17 @@ import { aiAdmin } from './ai/admin-routes.ts'
 import { aiFaq } from './ai/faq-routes.ts'
 import { aiCompany } from './ai/routes.ts'
 import { aiVideo } from './ai/video-routes.ts'
-import { adminEnabled } from './auth.ts'
+import { bootAdmins } from './admins.ts'
 import { catalog } from './catalog.ts'
 import { ingest, ingestEnabled } from './ingest.ts'
+import { mailEnabled, mailProvider } from './mail.ts'
 import { linkReader } from './link-reader.ts'
 import { publish } from './publish.ts'
+import { postulaciones } from './postulaciones.ts'
 import { ratings } from './ratings.ts'
 import { EmbedderError } from './embeddings.ts'
 import { empresas } from './empresas.ts'
+import { encryptionEnabled } from './crypto.ts'
 import {
   contentFilePath,
   isContentKind,
@@ -30,6 +33,7 @@ import {
   jobsOfCategory,
 } from './market.ts'
 import { marketHistory } from './market-history.ts'
+import { type ApiKeyPlan, presentedApiKey, resolveApiKey } from './api-keys.ts'
 import {
   boardView,
   formatMarket,
@@ -40,6 +44,7 @@ import { formatJob, formatJobs } from './raw.ts'
 import { XLSX_MIME, toXlsx } from './xlsx.ts'
 import { type Ranking, isEmptyRanking, isMix } from './rank.ts'
 import { appendEvents, eventsFilePath, eventsSchema } from './events.ts'
+import { pruneUsage } from './retention.ts'
 import { testDuration } from './selftest.ts'
 import { appendStats, statsFilePath, statsSchema } from './stats.ts'
 import { loadFeed, lookupJob } from './feed.ts'
@@ -48,6 +53,12 @@ import { employerFacets, employerProfile } from './employers.ts'
 import { site } from './site.ts'
 import { fuentes } from './fuentes.ts'
 import { support } from './support.ts'
+import {
+  boostCheckout,
+  dlocalWebhook,
+  paymentsRoutes,
+  registerEnvPayments,
+} from './payments-routes.ts'
 import { jobsFilePath } from './store.ts'
 import type {
   JobType,
@@ -127,6 +138,23 @@ const LINK_READ_LIMIT: Limit = { windowMs: HOUR, max: 30 }
  * de la persona ni el proxy sirva de puerta abierta hacia el gateway.
  */
 const FUENTES_LIMIT: Limit = { windowMs: MINUTE, max: 6 }
+/**
+ * Claves de API pública (#9, ver api-keys.ts): con una clave válida el
+ * presupuesto de lectura y de escritura es por clave y por plan, no por
+ * dirección. Son las mismas proporciones que el anónimo (lectura x5 / x50
+ * sobre 120; escritura x5 / x50 sobre 20). El resto de los baldes (eventos,
+ * auth, links, fuentes, rastreador) sigue por dirección: son defensas contra
+ * abuso y costo, no el presupuesto de lectura de quien consume la API.
+ */
+const FREE_KEY_READ_LIMIT: Limit = { windowMs: MINUTE, max: 600 }
+const PAID_KEY_READ_LIMIT: Limit = { windowMs: MINUTE, max: 6000 }
+const FREE_KEY_WRITE_LIMIT: Limit = { windowMs: HOUR, max: 100 }
+const PAID_KEY_WRITE_LIMIT: Limit = { windowMs: HOUR, max: 1000 }
+
+const keyReadLimit = (plan: ApiKeyPlan): Limit =>
+  plan === 'paid' ? PAID_KEY_READ_LIMIT : FREE_KEY_READ_LIMIT
+const keyWriteLimit = (plan: ApiKeyPlan): Limit =>
+  plan === 'paid' ? PAID_KEY_WRITE_LIMIT : FREE_KEY_WRITE_LIMIT
 
 /**
  * A failed read names a path on the box. That is nothing the browser can act
@@ -222,7 +250,12 @@ const jobsQuerySchema = t.Object({
   no_experience: t.Optional(t.BooleanString()),
   days: t.Optional(t.Numeric({ minimum: 1 })),
   sort: t.Optional(
-    t.Union([t.Literal('recent'), t.Literal('closing'), t.Literal('match')]),
+    t.Union([
+      t.Literal('recent'),
+      t.Literal('closing'),
+      t.Literal('match'),
+      t.Literal('first-job'),
+    ]),
   ),
   rank_category: t.Optional(t.String()),
   rank_department: t.Optional(t.String()),
@@ -357,6 +390,10 @@ function download(
   })
 }
 
+/** dLocal Go solo con credenciales, precio y URL pública en el entorno; sin
+ * eso el registro queda vacío y los pagos contestan "no configurado". */
+registerEnvPayments()
+
 export const app = new Elysia()
   .use(cors({ origin: CORS_ORIGINS }))
   /** Writing costs a line on disk, reading costs a scan of the board: the two
@@ -365,6 +402,26 @@ export const app = new Elysia()
    * sesión y con su propio límite en el login. */
   .onBeforeHandle(({ request, server, path, set, status }) => {
     const key = clientKey(request, server?.requestIP(request)?.address ?? null)
+    /**
+     * Clave de API (#9): si la petición presentó una, manda ella — válida,
+     * presupuesto por clave y plan; inválida o revocada, 401 sin caer en
+     * silencio al presupuesto por dirección. Sin clave, el comportamiento es
+     * el de siempre. La ingesta y el webhook de dLocal quedan afuera porque su
+     * `Authorization` es otro sistema (token de ingesta, firma del proveedor),
+     * no una clave de API.
+     */
+    const presented =
+      path.startsWith('/api/ingest/') || path === '/api/webhooks/dlocalgo'
+        ? undefined
+        : presentedApiKey(request)
+    let keyedPlan: ApiKeyPlan | undefined
+    let keyedId: string | undefined
+    if (presented !== undefined) {
+      const resolved = resolveApiKey(presented)
+      if (!resolved) return status(401, { error: 'clave de API inválida' })
+      keyedPlan = resolved.plan
+      keyedId = resolved.id
+    }
     const crawler =
       request.method === 'GET' &&
       CRAWLER_UA.test(request.headers.get('user-agent') ?? '')
@@ -393,7 +450,18 @@ export const app = new Elysia()
                         ? (['w', WRITE_LIMIT] as const)
                         : (['r', READ_LIMIT] as const)
 
-    const allowance = take(`${bucket}:${key}`, limit)
+    /**
+     * Con clave, solo lectura (`r`) y escritura (`w`) cambian de dueño y de
+     * techo: pasan a la clave y al plan. Los demás baldes quedan por dirección.
+     */
+    const [effectiveKey, effectiveLimit]: [string, Limit] =
+      keyedPlan && keyedId && bucket === 'r'
+        ? [`key:${keyedId}`, keyReadLimit(keyedPlan)]
+        : keyedPlan && keyedId && bucket === 'w'
+          ? [`key:${keyedId}`, keyWriteLimit(keyedPlan)]
+          : [key, limit]
+
+    const allowance = take(`${bucket}:${effectiveKey}`, effectiveLimit)
     if (allowance.ok) return
 
     set.headers['retry-after'] = String(allowance.retryAfter)
@@ -413,8 +481,12 @@ export const app = new Elysia()
   .use(catalog)
   .use(support)
   .use(linkReader)
+  .use(paymentsRoutes)
+  .use(boostCheckout)
+  .use(dlocalWebhook)
   .use(fuentes)
   .use(empresas)
+  .use(postulaciones)
   .use(ingest)
   .use(aiCompany)
   .use(aiAdmin)
@@ -741,21 +813,74 @@ export const app = new Elysia()
   .get('/api/selftest/duration', () => testDuration())
 
 if (import.meta.main) {
+  /** Retención del registro de uso (ver retention.ts): al arrancar y después
+   * una vez por día. Idempotente, así que un reinicio no borra de más. Solo
+   * acá, con el servidor levantado de verdad: importar la app en un test no
+   * agenda nada. */
+  const prune = () =>
+    void pruneUsage().catch((cause: unknown) =>
+      console.error(`[jobit] retención de uso: ${String(cause)}`),
+    )
+  prune()
+  const retentionTimer = setInterval(prune, 24 * 60 * 60_000)
+  retentionTimer.unref?.()
+
+  /** Ctrl+C / SIGTERM: parar el servidor y salir. Sin handler, el proceso
+   * queda vivo si quien lo spawneó (el runner de dev, systemd) solo le
+   * reenvía la señal al padre. El segundo aviso fuerza la salida. */
+  let stopping = false
+  const stop = (): void => {
+    if (stopping) process.exit(130)
+    stopping = true
+    clearInterval(retentionTimer)
+    try {
+      app.stop()
+    } catch {
+      /** Ya estaba parado. */
+    }
+    process.exit(0)
+  }
+  process.on('SIGINT', stop)
+  process.on('SIGTERM', stop)
+
   app.listen({ port: PORT, hostname: HOST })
   console.log(`jobit api on http://${HOST}:${PORT}`)
-  console.log(`reading ${jobsFilePath()}`)
-  console.log(`contenido -> ${contentFilePath()}`)
-  console.log(`stats -> ${statsFilePath()}`)
-  console.log(`eventos -> ${eventsFilePath()}`)
-  console.log(`cors origins: ${CORS_ORIGINS.join(', ')}`)
-  console.log(
-    adminEnabled()
-      ? 'admin: habilitado'
-      : 'admin: apagado (falta ADMIN_PASSWORD_HASH), /api/admin responde 404',
-  )
-  console.log(
-    ingestEnabled()
-      ? 'ingesta: habilitada'
-      : 'ingesta: apagada (falta INGEST_TOKEN), /api/ingest responde 404',
-  )
+  /** Las cuentas del panel se preparan siempre (deja el token de la primera
+   * configuración y avisa dónde quedó, o que sobra la clave heredada): eso no
+   * depende del nivel de log, porque sin la ruta del token nadie entra. */
+  bootAdmins((line) => console.log(line))
+  /** El detalle del arranque es para `LOG_LEVEL=info`; en `warn`/`error`
+   * queda la URL de arriba y los errores siguen saliendo siempre. */
+  const showInfo =
+    (process.env.LOG_LEVEL ?? 'info').toLowerCase() === 'info' ||
+    (process.env.LOG_LEVEL ?? '').toLowerCase() === 'debug'
+  if (showInfo) {
+    console.log(`reading ${jobsFilePath()}`)
+    console.log(`contenido -> ${contentFilePath()}`)
+    console.log(`stats -> ${statsFilePath()}`)
+    console.log(`eventos -> ${eventsFilePath()}`)
+    console.log(`cors origins: ${CORS_ORIGINS.join(', ')}`)
+    console.log(
+      ingestEnabled()
+        ? 'ingesta: habilitada'
+        : 'ingesta: apagada (falta INGEST_TOKEN), /api/ingest responde 404',
+    )
+    console.log(
+      mailEnabled()
+        ? `correo: habilitado (${mailProvider()})`
+        : 'correo: apagado (falta un proveedor configurado o MAIL_FROM)',
+    )
+  }
+  /** Sin `JOBIT_SECRET_KEY` no hay alta de empresas: es un aviso, no detalle,
+   * así que sale siempre, también en `warn`/`error`. El aviso positivo queda
+   * como detalle del arranque, igual que ingesta y correo. */
+  void encryptionEnabled().then((enabled) => {
+    if (!enabled) {
+      console.warn(
+        'empresas: sin alta (falta JOBIT_SECRET_KEY), el segundo paso responde 503',
+      )
+    } else if (showInfo) {
+      console.log('empresas: habilitadas')
+    }
+  })
 }

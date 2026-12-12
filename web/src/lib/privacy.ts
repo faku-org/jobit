@@ -13,8 +13,18 @@ import type { Profile } from './profile.ts'
  * - `ranking`: qué tanto pesa el perfil en el orden de la lista (`sort=match`).
  * - `links`: leer los sitios que la persona enlazó en su perfil (GitHub y su
  *   web). Aun con el interruptor prendido solo se lee el link que ella marcó.
+ * - `calendar`: conectar Google Calendar u Outlook desde el navegador para
+ *   crear una entrevista ahí. Con JobIt no pasa nada: el intercambio OAuth y
+ *   el token viven solo en la sesión de este navegador, y conectar es una
+ *   acción explícita de la persona, entrevista por entrevista.
  */
-export type PrivacyCategory = 'stats' | 'sync' | 'feeds' | 'ranking' | 'links'
+export type PrivacyCategory =
+  | 'stats'
+  | 'sync'
+  | 'feeds'
+  | 'ranking'
+  | 'links'
+  | 'calendar'
 
 /** En el orden en que se muestran. */
 export const PRIVACY_CATEGORIES: readonly PrivacyCategory[] = [
@@ -23,6 +33,7 @@ export const PRIVACY_CATEGORIES: readonly PrivacyCategory[] = [
   'feeds',
   'ranking',
   'links',
+  'calendar',
 ]
 
 /**
@@ -40,6 +51,7 @@ export interface PrivacySettings {
   feeds: boolean
   ranking: boolean
   links: boolean
+  calendar: boolean
 }
 
 /** Una elección nueva no apaga nada: la privacidad es opt-in. */
@@ -49,6 +61,7 @@ export const DEFAULT_PRIVACY: PrivacySettings = {
   feeds: true,
   ranking: true,
   links: true,
+  calendar: true,
 }
 
 /** La decisión completa para un navegador, con el interruptor del perfil. */
@@ -79,6 +92,8 @@ export function allows(privacy: Privacy, category: PrivacyCategory): boolean {
       return privacy.ranking
     case 'links':
       return privacy.links
+    case 'calendar':
+      return privacy.calendar
   }
 }
 
@@ -107,6 +122,8 @@ export function withCategory(
       return { ...privacy, ranking: on }
     case 'links':
       return { ...privacy, links: on }
+    case 'calendar':
+      return { ...privacy, calendar: on }
   }
 }
 
@@ -123,6 +140,7 @@ export const settingsOf = (privacy: Privacy): PrivacySettings => ({
   feeds: privacy.feeds,
   ranking: privacy.ranking,
   links: privacy.links,
+  calendar: privacy.calendar,
 })
 
 const read = (value: unknown, fallback: boolean): boolean =>
@@ -139,5 +157,6 @@ export function readPrivacy(value: unknown): PrivacySettings {
     feeds: read(raw.feeds, DEFAULT_PRIVACY.feeds),
     ranking: read(raw.ranking, DEFAULT_PRIVACY.ranking),
     links: read(raw.links, DEFAULT_PRIVACY.links),
+    calendar: read(raw.calendar, DEFAULT_PRIVACY.calendar),
   }
 }

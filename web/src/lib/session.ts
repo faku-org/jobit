@@ -10,10 +10,18 @@ export interface SessionUser {
   handle: string
   display_name: string
   has_email: boolean
+  /** El correo guardado ya se confirmó con un código. */
+  email_verified: boolean
+  /** Hay un correo esperando su código. */
+  email_pending: boolean
   totp_enabled: boolean
   recovery_codes_left: number
   created_at: string
 }
+
+/** Lo que contesta la API cuando la sesión ya no vale (se cerró desde otro
+ * dispositivo o venció): no es un error a mostrar, es volver a entrar. */
+export const SESSION_EXPIRED = 'sesión vencida'
 
 type Outcome<T> = { ok: true; value: T } | { ok: false; error: string }
 
@@ -132,3 +140,48 @@ export const confirmTotp = (
 
 export const disableTotp = (password: string): Promise<Outcome<unknown>> =>
   send('/api/me/totp', { method: 'DELETE', body: JSON.stringify({ password }) })
+
+export const confirmEmail = (
+  code: string,
+): Promise<Outcome<{ user: SessionUser }>> =>
+  send<{ user: SessionUser }>('/api/me/email/confirm', {
+    method: 'POST',
+    body: JSON.stringify({ code }),
+  })
+
+export const resendEmail = (): Promise<Outcome<unknown>> =>
+  send('/api/me/email/resend', { method: 'POST', body: '{}' })
+
+/** Una sesión abierta de la cuenta: navegador, sistema y país ya resumidos. */
+export interface Device {
+  id: string
+  browser: string
+  os: string
+  /** ISO 3166-1 alfa-2, o vacío si el edge no lo dijo. */
+  country: string
+  /** El nombre que le puso la persona. */
+  label: string
+  created_at: string
+  last_seen: string
+  current: boolean
+}
+
+export const listDevices = (): Promise<Outcome<{ devices: Device[] }>> =>
+  send<{ devices: Device[] }>('/api/me/devices')
+
+export const labelDevice = (
+  id: string,
+  label: string,
+): Promise<Outcome<unknown>> =>
+  send(`/api/me/devices/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ label }),
+  })
+
+export const revokeDevice = (
+  id: string,
+): Promise<Outcome<{ current: boolean }>> =>
+  send<{ current: boolean }>(`/api/me/devices/${id}`, { method: 'DELETE' })
+
+export const revokeOtherDevices = (): Promise<Outcome<{ closed: number }>> =>
+  send<{ closed: number }>('/api/me/devices', { method: 'DELETE' })

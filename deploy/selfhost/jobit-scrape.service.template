@@ -1,0 +1,45 @@
+[Unit]
+Description=JobIt scrape
+Documentation=https://github.com/faku-org/jobit
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=${JOBIT_USER}
+Group=${JOBIT_USER}
+# El cwd es worker/ a propósito: ahí Bun carga worker/.env, que es donde viven
+# JOBIT_SCRAPE_PROXY y JOBIT_HEARTBEAT_URL (ver deploy/README.md, "Las ofertas").
+WorkingDirectory=${JOBIT_HOME}/worker
+ExecStart=${BUN_BIN} run src/index.ts
+
+# La primera corrida baja ~2000 detalles y tarda; después solo los nuevos.
+TimeoutStartSec=40min
+
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+# El cache de detalles y el jobs.json son lo único que se escribe.
+ReadWritePaths=${JOBIT_HOME}/worker/output ${JOBIT_HOME}/worker/cache
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+RemoveIPC=true
+LockPersonality=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+
+# Bun compila en caliente y necesita páginas escribibles y ejecutables.
+MemoryDenyWriteExecute=false
+
+LimitNOFILE=8192
+MemoryMax=768M

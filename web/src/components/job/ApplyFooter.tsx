@@ -1,8 +1,14 @@
-import { ArrowUpRight, CheckCheck, MessageSquareText } from 'lucide-react'
+import {
+  ArrowUpRight,
+  CheckCheck,
+  Clock3,
+  MessageSquareText,
+} from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import type { ReactNode } from 'react'
 import type { ApplyFlow } from '../../hooks/useApplyFlow.ts'
-import { useT } from '../../hooks/useLocale.ts'
+import { useLocale, useT } from '../../hooks/useLocale.ts'
+import { opensOn } from '../../lib/format.ts'
 import { fadeUpTransition } from '../../lib/motion.ts'
 import { chipClass } from '../../lib/styles.ts'
 import type { Job } from '../../lib/types.ts'
@@ -41,11 +47,15 @@ export function ApplyFooter({
   inPill = false,
 }: ApplyFooterProps) {
   const t = useT()
+  const locale = useLocale()
   const radius = inPill ? 'float-pill-action' : 'rounded-xl'
+  /* La fuente dice que las inscripciones abren más adelante: no hay nada a
+     qué postularse hoy, así que ni el enlace ni el mensaje se ofrecen. */
+  const upcoming = opensOn(job.opens_at, locale)
   return (
     <div className="space-y-3">
       <AnimatePresence initial={false}>
-        {flow.asking ? (
+        {flow.asking && !upcoming ? (
           <m.div
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
@@ -88,28 +98,40 @@ export function ApplyFooter({
             </span>
           ) : null}
 
-          {isApplied ? null : (
-            <button
-              className={`inline-flex shrink-0 items-center justify-center gap-1.5 ${radius} border border-sky/70 bg-surface px-3.5 py-2.5 max-md:min-h-11 text-sm font-medium text-ink transition-colors hover:border-brand hover:bg-mist sm:py-2 focus:ring-4 focus:ring-brand/25 focus:outline-none`}
-              type="button"
-              onClick={onCompose}
+          {upcoming ? (
+            <span
+              aria-disabled="true"
+              className={`inline-flex flex-1 shrink-0 cursor-not-allowed items-center justify-center gap-1.5 ${radius} border border-sky/70 bg-surface px-3.5 py-2.5 text-sm font-medium text-muted sm:flex-none sm:py-2`}
             >
-              <MessageSquareText aria-hidden className="size-4" />
-              {t('card.compose')}
-            </button>
-          )}
+              <Clock3 aria-hidden className="size-4" />
+              {upcoming}
+            </span>
+          ) : (
+            <>
+              {isApplied ? null : (
+                <button
+                  className={`inline-flex shrink-0 items-center justify-center gap-1.5 ${radius} border border-sky/70 bg-surface px-3.5 py-2.5 max-md:min-h-11 text-sm font-medium text-ink transition-colors hover:border-brand hover:bg-mist sm:py-2 focus:ring-4 focus:ring-brand/25 focus:outline-none`}
+                  type="button"
+                  onClick={onCompose}
+                >
+                  <MessageSquareText aria-hidden className="size-4" />
+                  {t('card.compose')}
+                </button>
+              )}
 
-          <m.a
-            className={`inline-flex flex-1 shrink-0 items-center justify-center gap-1 ${radius} bg-panel px-3.5 py-2.5 max-md:min-h-11 text-sm font-medium text-onpanel transition-colors hover:bg-brand sm:flex-none sm:py-2 focus:ring-4 focus:ring-brand/25 focus:outline-none`}
-            href={job.apply_url}
-            rel="noreferrer noopener"
-            target="_blank"
-            whileTap={{ scale: 0.97 }}
-            onClick={flow.begin}
-          >
-            {isApplied ? t('card.viewPost') : t('card.apply')}
-            <ArrowUpRight aria-hidden className="size-4" />
-          </m.a>
+              <m.a
+                className={`inline-flex flex-1 shrink-0 items-center justify-center gap-1 ${radius} bg-panel px-3.5 py-2.5 max-md:min-h-11 text-sm font-medium text-onpanel transition-colors hover:bg-brand sm:flex-none sm:py-2 focus:ring-4 focus:ring-brand/25 focus:outline-none`}
+                href={job.apply_url}
+                rel="noreferrer noopener"
+                target="_blank"
+                whileTap={{ scale: 0.97 }}
+                onClick={flow.begin}
+              >
+                {isApplied ? t('card.viewPost') : t('card.apply')}
+                <ArrowUpRight aria-hidden className="size-4" />
+              </m.a>
+            </>
+          )}
         </div>
       </div>
     </div>

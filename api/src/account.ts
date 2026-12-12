@@ -1,5 +1,7 @@
 import { Elysia, t } from 'elysia'
 import { encryptionEnabled, sign, verifySignature } from './crypto.ts'
+import { describeClient } from './device.ts'
+import { mailEnabled, sendMail } from './mail.ts'
 import * as sync from './sync.ts'
 import { generateSecret, otpauthUrl, verifyTotp } from './totp.ts'
 import * as users from './users.ts'
@@ -72,6 +74,35 @@ async function readChallenge(token: string): Promise<string | null> {
 
 const publicUser = (user: users.User) => users.publicUser(user)
 
+/** Desde dónde se abre la sesión, ya resumido: ver `device.ts`. */
+const clientOf = (request: Request) => describeClient(request.headers)
+
+/**
+ * El código para confirmar un correo. Sin proveedor de correo no hay forma de
+ * que llegue, así que en producción se dice antes de guardar nada; en desarrollo
+ * (`ADMIN_INSECURE_COOKIES`) el código sale por el log, como el resto del correo. La variable se lee en cada pedido y no al cargar el módulo: así no depende de qué archivo lo importó primero.
+ */
+const mailUnavailable = (): boolean =>
+  process.env.ADMIN_INSECURE_COOKIES !== 'true' && !mailEnabled()
+
+async function mailCode(challenge: users.EmailChallenge): Promise<boolean> {
+  const minutes = users.EMAIL_CODE_MS / 60_000
+  const sent = await sendMail({
+    to: challenge.email,
+    subject: `Tu código de JobIt: ${challenge.code}`,
+    text: [
+      `Tu código para confirmar este correo en JobIt es ${challenge.code}.`,
+      '',
+      `Vence en ${minutes} minutos. Si no lo pediste, ignorá este mensaje: sin el código el correo no se guarda.`,
+    ].join('\n'),
+  })
+  return sent.ok
+}
+
+const noMail = {
+  error: 'el servidor no puede mandar correos en este momento',
+}
+
 const registerBody = t.Object({
   handle: t.String({ maxLength: 60 }),
   display_name: t.String({ maxLength: 120 }),
@@ -100,15 +131,26 @@ const patchMeBody = t.Object({
   new_password: t.Optional(t.String({ minLength: 10, maxLength: 200 })),
 })
 const syncBody = t.Object({ payload: t.Any() })
+const deviceLabelBody = t.Object({ label: t.String({ maxLength: 80 }) })
 
 export const account = new Elysia({ prefix: '/api' })
   .post(
     '/auth/register',
-    async ({ body, cookie, status }) => {
+    async ({ body, cookie, request, status }) => {
       const created = await users.create(body)
       if (!created.ok) return status(422, { error: created.error })
 
-      setSession(cookie, users.createSession(created.value.user.id))
+      setSession(
+        cookie,
+        users.createSession(
+          created.value.user.id,
+          new Date(),
+          clientOf(request),
+        ),
+      )
+      /** Si el correo no sale ahora, la cuenta igual queda: se reenvía desde
+       * la pestaña Cuenta. */
+      if (created.value.pendingEmail) void mailCode(created.value.pendingEmail)
       return status(201, {
         status: 'ok',
         /** Se muestran una sola vez: en la base queda el sha256. */
@@ -120,7 +162,7 @@ export const account = new Elysia({ prefix: '/api' })
   )
   .post(
     '/auth/login',
-    async ({ body, cookie, status }) => {
+    async ({ body, cookie, request, status }) => {
       const user = users.byHandle(body.handle)
       /** Una sola respuesta para el handle que no existe y la clave que no es. */
       if (!user || !(await users.verifyPassword(user, body.password))) {
@@ -144,14 +186,17 @@ export const account = new Elysia({ prefix: '/api' })
         return { status: 'totp_required' }
       }
 
-      setSession(cookie, users.createSession(user.id))
+      setSession(
+        cookie,
+        users.createSession(user.id, new Date(), clientOf(request)),
+      )
       return { status: 'ok', user: publicUser(user) }
     },
     { body: loginBody },
   )
   .post(
     '/auth/totp',
-    async ({ body, cookie, status }) => {
+    async ({ body, cookie, request, status }) => {
       const userId = await readChallenge(
         tokenOf(cookie[CHALLENGE_COOKIE]?.value) ?? '',
       )
@@ -169,7 +214,10 @@ export const account = new Elysia({ prefix: '/api' })
       const check = await verifyTotp(secret, body.code)
       if (!check.ok) return status(401, { error: 'código incorrecto' })
 
-      setSession(cookie, users.createSession(user.id))
+      setSession(
+        cookie,
+        users.createSession(user.id, new Date(), clientOf(request)),
+      )
       cookie[CHALLENGE_COOKIE]?.remove()
       return { status: 'ok', user: publicUser(user) }
     },
@@ -177,7 +225,7 @@ export const account = new Elysia({ prefix: '/api' })
   )
   .post(
     '/auth/recover',
-    ({ body, cookie, status }) => {
+    ({ body, cookie, request, status }) => {
       const user = users.byHandle(body.handle)
       if (!user || user.status !== 'active')
         return status(401, { error: 'handle o código incorrectos' })
@@ -185,7 +233,10 @@ export const account = new Elysia({ prefix: '/api' })
         return status(401, { error: 'handle o código incorrectos' })
       }
 
-      setSession(cookie, users.createSession(user.id))
+      setSession(
+        cookie,
+        users.createSession(user.id, new Date(), clientOf(request)),
+      )
       return { status: 'ok', user: publicUser(user) }
     },
     { body: recoverBody },
@@ -231,8 +282,15 @@ export const account = new Elysia({ prefix: '/api' })
       }
 
       if (body.email !== undefined) {
-        const changed = await users.setEmail(user.id, body.email)
-        if (!changed.ok) return status(422, { error: changed.error })
+        const raw = body.email.trim()
+        if (raw === '') {
+          users.clearEmail(user.id)
+        } else {
+          if (mailUnavailable()) return status(503, noMail)
+          const started = await users.startEmailChange(user.id, raw)
+          if (!started.ok) return status(422, { error: started.error })
+          if (!(await mailCode(started.value))) return status(503, noMail)
+        }
       }
 
       const updated = users.byId(user.id)
@@ -255,6 +313,72 @@ export const account = new Elysia({ prefix: '/api' })
     },
     { body: passwordBody },
   )
+  /** Confirmar el correo con el código que llegó a la casilla. */
+  .post(
+    '/me/email/confirm',
+    ({ body, cookie, status }) => {
+      const user = users.sessionUser(tokenOf(cookie[SESSION_COOKIE]?.value))
+      if (!user) return status(401, { error: 'sesión vencida' })
+
+      const confirmed = users.confirmEmail(user.id, body.code)
+      if (!confirmed.ok) return status(422, { error: confirmed.error })
+      return { user: publicUser(confirmed.value) }
+    },
+    { body: totpCodeBody },
+  )
+  .post('/me/email/resend', async ({ cookie, status }) => {
+    const user = users.sessionUser(tokenOf(cookie[SESSION_COOKIE]?.value))
+    if (!user) return status(401, { error: 'sesión vencida' })
+    if (mailUnavailable()) return status(503, noMail)
+
+    const again = await users.resendEmailCode(user.id)
+    if (!again.ok) return status(422, { error: again.error })
+    if (!(await mailCode(again.value))) return status(503, noMail)
+    return { status: 'ok' }
+  })
+  /**
+   * Los dispositivos con la sesión abierta. Cada uno es una fila de
+   * `user_sessions`: se cierra uno, o todos menos este, y se va con la sesión.
+   */
+  .get('/me/devices', ({ cookie, status }) => {
+    const token = tokenOf(cookie[SESSION_COOKIE]?.value)
+    const user = users.sessionUser(token)
+    if (!user) return status(401, { error: 'sesión vencida' })
+    return { devices: users.listDevices(user.id, token) }
+  })
+  .patch(
+    '/me/devices/:id',
+    ({ body, cookie, params, status }) => {
+      const user = users.sessionUser(tokenOf(cookie[SESSION_COOKIE]?.value))
+      if (!user) return status(401, { error: 'sesión vencida' })
+      if (!users.labelDevice(user.id, params.id, body.label)) {
+        return status(404, { error: 'ese dispositivo ya no está' })
+      }
+      return { status: 'ok' }
+    },
+    { body: deviceLabelBody },
+  )
+  .delete('/me/devices/:id', ({ cookie, params, status }) => {
+    const token = tokenOf(cookie[SESSION_COOKIE]?.value)
+    const user = users.sessionUser(token)
+    if (!user) return status(401, { error: 'sesión vencida' })
+
+    const own = users
+      .listDevices(user.id, token)
+      .find((device) => device.id === params.id)?.current
+    if (!users.revokeDevice(user.id, params.id)) {
+      return status(404, { error: 'ese dispositivo ya no está' })
+    }
+    /** Cerrar el propio es cerrar sesión: la cookie ya no vale de nada. */
+    if (own) cookie[SESSION_COOKIE]?.remove()
+    return { status: 'ok', current: own === true }
+  })
+  .delete('/me/devices', ({ cookie, status }) => {
+    const token = tokenOf(cookie[SESSION_COOKIE]?.value)
+    const user = users.sessionUser(token)
+    if (!user) return status(401, { error: 'sesión vencida' })
+    return { status: 'ok', closed: users.revokeOtherDevices(user.id, token) }
+  })
   /**
    * Sin `code` arranca la activación y devuelve el secreto (una vez, para
    * dibujar el QR). Con `code`, lo confirma y recién ahí queda activado.
@@ -319,7 +443,14 @@ export const account = new Elysia({ prefix: '/api' })
     if (!user) return status(401, { error: 'sesión vencida' })
 
     const found = await sync.pull(user.id)
-    if (!found.ok) return status(503, { error: found.error })
+    if (!found.ok) {
+      /** Sin clave el sync está apagado de verdad. Con clave, lo que no se
+       * descifra es un guardado de otra clave (se rotó): no bloquea la cuenta,
+       * igual que un JSON roto, y el próximo envío lo pisa. */
+      if (!(await encryptionEnabled()))
+        return status(503, { error: found.error })
+      return { enabled: true, payload: null, updated_at: '' }
+    }
     if (!found.value) return { enabled: false, payload: null, updated_at: '' }
 
     try {

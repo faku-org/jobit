@@ -1,4 +1,22 @@
-import { ExternalLink, Plus, X } from 'lucide-react'
+import {
+  AtSign,
+  BookOpen,
+  Briefcase,
+  Camera,
+  ExternalLink,
+  FolderGit2,
+  GitBranch,
+  Globe,
+  Link2,
+  MessageSquare,
+  Music,
+  Palette,
+  PenTool,
+  Plus,
+  Video,
+  X,
+  type LucideIcon,
+} from 'lucide-react'
 import { type ClipboardEvent, type FormEvent, useId, useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import {
@@ -47,6 +65,27 @@ const MORE_KINDS: LinkKind[] = [
   'stackoverflow',
   'other',
 ]
+
+/**
+ * Ícono por red. lucide-react ya no trae marcas, así que cada red lleva un
+ * genérico propio y reconocible (maletín para lo laboral, cámara para
+ * Instagram, video para YouTube…) en vez de un SVG de marca dibujado a mano.
+ */
+const KIND_ICON: Record<LinkKind, LucideIcon> = {
+  linkedin: Briefcase,
+  github: GitBranch,
+  gitlab: FolderGit2,
+  behance: PenTool,
+  dribbble: Palette,
+  instagram: Camera,
+  x: AtSign,
+  youtube: Video,
+  tiktok: Music,
+  medium: BookOpen,
+  stackoverflow: MessageSquare,
+  portfolio: Globe,
+  other: Link2,
+}
 
 /**
  * Redes y web del perfil. Se elige la red y se escribe sólo el usuario (el
@@ -157,11 +196,16 @@ export function LinksField({ value, onChange }: LinksFieldProps) {
         <ul className="space-y-1.5">
           {value.map((entry) => {
             const user = usernameFromUrl(entry.kind, entry.url)
+            const KindIcon = KIND_ICON[entry.kind]
             return (
               <li
                 key={entry.url}
                 className="flex items-center gap-2 rounded-xl bg-onpanel-wash px-3 py-1"
               >
+                <KindIcon
+                  aria-hidden
+                  className="size-4 shrink-0 text-onpanel-muted"
+                />
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-semibold text-onpanel">
                     {labelOf(entry.kind)}
@@ -208,15 +252,19 @@ export function LinksField({ value, onChange }: LinksFieldProps) {
             className="flex flex-wrap gap-1.5"
             role="group"
           >
-            {MAIN_KINDS.map((option) => (
-              <PanelChip
-                key={option}
-                active={kind === option}
-                onClick={() => choose(option)}
-              >
-                {labelOf(option)}
-              </PanelChip>
-            ))}
+            {MAIN_KINDS.map((option) => {
+              const KindIcon = KIND_ICON[option]
+              return (
+                <PanelChip
+                  key={option}
+                  active={kind === option}
+                  onClick={() => choose(option)}
+                >
+                  <KindIcon aria-hidden className="size-3.5 shrink-0" />
+                  {labelOf(option)}
+                </PanelChip>
+              )
+            })}
             <PanelChip active={moreOpen} onClick={() => setMore(!moreOpen)}>
               {t('links.more')}
             </PanelChip>
@@ -227,15 +275,19 @@ export function LinksField({ value, onChange }: LinksFieldProps) {
               className="flex flex-wrap gap-1.5"
               role="group"
             >
-              {MORE_KINDS.map((option) => (
-                <PanelChip
-                  key={option}
-                  active={kind === option}
-                  onClick={() => choose(option)}
-                >
-                  {labelOf(option)}
-                </PanelChip>
-              ))}
+              {MORE_KINDS.map((option) => {
+                const KindIcon = KIND_ICON[option]
+                return (
+                  <PanelChip
+                    key={option}
+                    active={kind === option}
+                    onClick={() => choose(option)}
+                  >
+                    <KindIcon aria-hidden className="size-3.5 shrink-0" />
+                    {labelOf(option)}
+                  </PanelChip>
+                )
+              })}
             </div>
           ) : null}
           <div className="flex gap-1.5">

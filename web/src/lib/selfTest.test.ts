@@ -15,6 +15,7 @@ import {
   isComplete,
   levelOf,
   pageItems,
+  parseImportedResult,
   parseStored,
   scoreOf,
   scoreTest,
@@ -298,5 +299,138 @@ describe('parseStored', () => {
     const back = parseStored(JSON.stringify({ answers, reported: false }))
 
     expect(back.answers).toEqual(answers)
+  })
+
+  test('los puntajes importados guardados vuelven validados', () => {
+    const scores = parseImportedResult(
+      'Extroversión: 70\nAmabilidad: 60\nResponsabilidad: 80\nEstabilidad: 50\nApertura: 90',
+    )
+    const back = parseStored(
+      JSON.stringify({ answers: {}, reported: true, scores }),
+    )
+
+    expect(back.scores).toEqual(scores ?? undefined)
+    expect(
+      parseStored(
+        JSON.stringify({
+          answers: {},
+          reported: true,
+          scores: [{ key: 'apertura', percent: 999 }],
+        }),
+      ).scores,
+    ).toBeUndefined()
+  })
+})
+
+describe('parseImportedResult', () => {
+  const byKey = (text: string) =>
+    Object.fromEntries(
+      (parseImportedResult(text) ?? []).map((score) => [
+        score.key,
+        score.percent,
+      ]),
+    )
+
+  test('lee líneas "Rasgo: NN" y "NN%" en español e inglés', () => {
+    expect(
+      byKey(
+        'Extroversión: 70\nAmabilidad: 60%\nResponsabilidad: 80\nEstabilidad emocional: 50\nApertura a lo nuevo: 90%',
+      ),
+    ).toEqual({
+      extroversion: 70,
+      amabilidad: 60,
+      responsabilidad: 80,
+      estabilidad: 50,
+      apertura: 90,
+    })
+    expect(
+      byKey(
+        'extraversion 70\nagreeableness: 60\nconscientiousness: 80\nemotional stability: 50\nopenness: 90',
+      ),
+    ).toEqual({
+      extroversion: 70,
+      amabilidad: 60,
+      responsabilidad: 80,
+      estabilidad: 50,
+      apertura: 90,
+    })
+  })
+
+  test('el neuroticismo se invierte: es el polo opuesto de la estabilidad', () => {
+    expect(
+      byKey(
+        'Extraversion: 70\nAgreeableness: 60\nConscientiousness: 80\nNeuroticism: 30\nOpenness: 90',
+      ).estabilidad,
+    ).toBe(70)
+  })
+
+  test('lee JSON: objeto rasgo→puntaje y lista de rasgos', () => {
+    expect(
+      byKey(
+        JSON.stringify({
+          extroversion: 70,
+          amabilidad: { percent: 60 },
+          responsabilidad: 80,
+          estabilidad: '50%',
+          openness: '90/100',
+        }),
+      ),
+    ).toEqual({
+      extroversion: 70,
+      amabilidad: 60,
+      responsabilidad: 80,
+      estabilidad: 50,
+      apertura: 90,
+    })
+    expect(
+      byKey(
+        JSON.stringify({
+          traits: [
+            { name: 'Extroversión', score: 70 },
+            { trait: 'Amabilidad', value: 60 },
+            { key: 'responsabilidad', percent: 80 },
+            { nombre: 'Estabilidad', puntaje: 50 },
+            { name: 'Apertura', resultado: 90 },
+          ],
+        }),
+      ).apertura,
+    ).toBe(90)
+  })
+
+  test('puntajes de 0 a 1 se leen como fracción', () => {
+    expect(
+      byKey(
+        'Apertura: 0.9\nExtroversión: 0.7\nAmabilidad: 0.6\nResponsabilidad: 0.8\nEstabilidad: 0.5',
+      ),
+    ).toEqual({
+      extroversion: 70,
+      amabilidad: 60,
+      responsabilidad: 80,
+      estabilidad: 50,
+      apertura: 90,
+    })
+  })
+
+  test('sin los cinco rasgos, o con valores imposibles, no hay resultado', () => {
+    expect(parseImportedResult('Apertura: 90\nExtroversión: 70')).toBeNull()
+    expect(parseImportedResult('no dice nada de esto')).toBeNull()
+    expect(parseImportedResult('')).toBeNull()
+    expect(
+      parseImportedResult(
+        'Apertura: 190\nExtroversión: 70\nAmabilidad: 60\nResponsabilidad: 80\nEstabilidad: 50',
+      ),
+    ).toBeNull()
+    expect(parseImportedResult('{esto no es json')).toBeNull()
+  })
+
+  test('lo importado alimenta las mismas sugerencias de rubros', () => {
+    const scores =
+      parseImportedResult(
+        'Apertura: 95\nExtroversión: 40\nAmabilidad: 45\nResponsabilidad: 85\nEstabilidad: 55',
+      ) ?? []
+    const slugs = suggestRubros(scores).map((entry) => entry.slug)
+
+    expect(scores).toHaveLength(5)
+    expect(slugs).toContain('tecnologia')
   })
 })

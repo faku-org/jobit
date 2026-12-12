@@ -183,7 +183,7 @@ export function PhoneField({
           aria-describedby={error && id ? `${id}-error` : undefined}
           aria-invalid={error ? true : undefined}
           autoComplete="tel-national"
-          className="w-full rounded-xl border border-sky/70 bg-mist px-3 py-2.5 text-sm text-ink outline-none focus:border-brand"
+          className="w-full rounded-xl border border-sky/70 bg-mist px-3 py-2.5 text-sm text-ink outline-none focus:border-brand aria-invalid:border-danger"
           id={id}
           inputMode="tel"
           placeholder="99 123 456"

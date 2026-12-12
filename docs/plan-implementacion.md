@@ -430,6 +430,13 @@ identificador, recortadas contra vocabularios del servidor) y el panel de
 4. **Rotación y retención**: los `.jsonl` crecen sin límite; resumir por día
    lo viejo y borrar el detalle pasado un plazo. **S**
 
+Estado: el esquema está en [`analytics.md`](analytics.md) (1); el uso por sección
+ya se mide con `section_view` y el panel/export traen búsquedas vacías de
+ofertas y de servicios (2); el export quedó como `GET
+/api/admin/analytics/export?days=N` en JSON con `schema_version`, en vez del
+`from/to&format=` del punto 3; y la retención borra el detalle pasado 395 días
+(4, `api/src/retention.ts`: los dos `.jsonl` y `offer_daily`/`service_daily`).
+
 Las reglas de `events.ts` no cambian: sin usuario, sin sesión, sin hora, y
 solo vocabularios conocidos.
 

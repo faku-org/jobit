@@ -63,7 +63,7 @@ describe('DeviceSyncSection', () => {
 
   test('con ZDR: bloqueado, sin acciones de red y diciéndolo', () => {
     const html = render({ ...base, blocked: true }, withZdr(open, true))
-    expect(html).toContain('modo ZDR')
+    expect(html).toContain('modo privado total')
     /* Mostrar, el campo y Vincular: nada se puede tocar. */
     expect(html.match(/disabled=""/g)).toHaveLength(3)
   })

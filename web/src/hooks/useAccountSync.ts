@@ -55,6 +55,12 @@ export function useAccountSync(
     setEnabled(true)
   })
 
+  /** `privacy` se recalcula cuando cambia el perfil, y bajar mezcla y reescribe
+   * el perfil: si el efecto dependiera del objeto, cada bajada pediría la
+   * siguiente sin parar hasta el 429. Alcanza con `allowed`, que es lo único que
+   * decide si se baja. */
+  const pull = useEffectEvent(() => pullSync(privacy))
+
   useEffect(() => {
     if (!ready) return
     if (!userId || !allowed) {
@@ -66,7 +72,7 @@ export function useAccountSync(
 
     let alive = true
     setKnown(false)
-    void pullSync(privacy).then((result) => {
+    void pull().then((result) => {
       if (!alive) return
       setKnown(true)
       if (!result.ok) {
@@ -80,7 +86,7 @@ export function useAccountSync(
     return () => {
       alive = false
     }
-  }, [ready, userId, allowed, privacy])
+  }, [ready, userId, allowed])
 
   /** Mientras está prendido, cada cambio se manda con una pausa. */
   useEffect(() => {
@@ -90,7 +96,16 @@ export function useAccountSync(
 
     const timer = setTimeout(() => {
       lastSent.current = payload
-      void pushSync(synced, privacy)
+      void pushSync(synced, privacy).then((sent) => {
+        if (sent.ok) {
+          setError('')
+          return
+        }
+        /** Que el cambio no haya viajado se dice: antes fallaba en silencio y
+         * el otro navegador nunca se enteraba. */
+        lastSent.current = ''
+        setError(sent.error)
+      })
     }, DEBOUNCE_MS)
     return () => clearTimeout(timer)
   }, [allowed, enabled, known, user, synced, privacy])

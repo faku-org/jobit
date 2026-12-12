@@ -2,10 +2,12 @@ import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import type { MessageKey } from '../lib/i18n.ts'
+import { type Question, cleaned } from '../lib/questions.ts'
 import { rubroLabel } from '../lib/rubros.ts'
 import { AiDraftPanel } from './AiDraftPanel.tsx'
 import { CATEGORIES, type Offer, type OfferInput } from './api.ts'
 import { DescriptionField } from './DescriptionField.tsx'
+import { OfferQuestions } from './OfferQuestions.tsx'
 
 const LEVELS: { value: string; label: MessageKey }[] = [
   { value: '', label: 'panel.level.none' },
@@ -71,7 +73,7 @@ const field =
   'w-full rounded-lg border border-sky/70 bg-mist px-2.5 py-2 text-sm text-ink outline-none focus:border-brand'
 
 interface Props {
-  onSubmit: (input: OfferInput) => Promise<void>
+  onSubmit: (input: OfferInput, questions: Question[]) => Promise<void>
   /** Con una oferta, el formulario la edita: arranca abierto y no toca su estado. */
   initial?: Offer
   onClose?: () => void
@@ -81,6 +83,7 @@ export function OfferForm({ onSubmit, initial, onClose }: Props) {
   const t = useT()
   const editing = initial !== undefined
   const [form, setForm] = useState(initial ? formOf(initial) : EMPTY)
+  const [questions, setQuestions] = useState<Question[]>([])
   const [open, setOpen] = useState(editing)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
@@ -111,29 +114,33 @@ export function OfferForm({ onSubmit, initial, onClose }: Props) {
 
     setSending(true)
     setError('')
-    onSubmit({
-      title: form.title.trim(),
-      category: form.category,
-      department: form.department.trim(),
-      city: form.city.trim(),
-      level: form.level,
-      remote: form.remote,
-      job_type: form.job_type,
-      salary_min: amount(form.salary_min),
-      salary_max: amount(form.salary_max),
-      no_experience: form.no_experience,
-      closes_at: form.closes_at,
-      apply_url: form.apply_url.trim(),
-      description: form.description.trim(),
-      requirements: form.requirements.trim(),
-      ...(editing ? {} : { status: 'draft' as const }),
-    })
+    onSubmit(
+      {
+        title: form.title.trim(),
+        category: form.category,
+        department: form.department.trim(),
+        city: form.city.trim(),
+        level: form.level,
+        remote: form.remote,
+        job_type: form.job_type,
+        salary_min: amount(form.salary_min),
+        salary_max: amount(form.salary_max),
+        no_experience: form.no_experience,
+        closes_at: form.closes_at,
+        apply_url: form.apply_url.trim(),
+        description: form.description.trim(),
+        requirements: form.requirements.trim(),
+        ...(editing ? {} : { status: 'draft' as const }),
+      },
+      cleaned(questions),
+    )
       .then(() => {
         if (editing) {
           onClose?.()
           return
         }
         setForm(EMPTY)
+        setQuestions([])
         setOpen(false)
       })
       .catch((cause: unknown) =>
@@ -273,6 +280,9 @@ export function OfferForm({ onSubmit, initial, onClose }: Props) {
           onDescription={(value) => set('description', value)}
           onRequirements={(value) => set('requirements', value)}
         />
+        {!editing ? (
+          <OfferQuestions value={questions} onChange={setQuestions} />
+        ) : null}
       </div>
 
       {error ? <p className="mt-2.5 text-xs text-red-600">{error}</p> : null}

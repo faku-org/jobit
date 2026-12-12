@@ -1,0 +1,89 @@
+[Unit]
+Description=JobIt API
+Documentation=https://github.com/faku-org/jobit
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=${JOBIT_USER}
+Group=${JOBIT_USER}
+WorkingDirectory=${JOBIT_HOME}
+ExecStart=${BUN_BIN} run api/src/index.ts
+Restart=on-failure
+RestartSec=5
+
+# Configuración extra que no vive en el repo: si existe ${JOBIT_HOME}/api/.env
+# lo carga. De ahí salen RESEND_API_KEY y MAIL_FROM, que son los que mandan los
+# correos de verificación y de recuperación. Las variables de abajo pisan a
+# las del archivo, así que las críticas siguen viviendo acá.
+EnvironmentFile=-${JOBIT_HOME}/api/.env
+
+# Solo escucha en loopback: el reverse proxy es el único que llega, y por eso
+# el x-forwarded-for que el limitador usa para contar es confiable.
+Environment=HOST=127.0.0.1
+Environment=PORT=${API_PORT}
+Environment=CORS_ORIGIN=${PUBLIC_ORIGIN}
+Environment=PUBLIC_ORIGIN=${PUBLIC_ORIGIN}
+Environment=JOBS_FILE=${JOBIT_HOME}/worker/output/jobs.json
+Environment=STATS_FILE=${DATA_DIR}/stats.jsonl
+Environment=EVENTS_FILE=${DATA_DIR}/events.jsonl
+Environment=DB_FILE=${DATA_DIR}/jobit.db
+
+# La clave del panel: un archivo con el hash argon2id y nada más. Se apunta a
+# un archivo y no a la variable directa porque el hash trae varios $ y casi
+# todo lo que lo transporta los interpola (el shell y el parser de .env de Bun
+# seguro, con comillas o sin ellas). Un archivo no lo toca nadie.
+# Sin esto el panel queda apagado y /api/admin da 404.
+#   bun -e 'await Bun.write("${DATA_DIR}/admin.hash", await Bun.password.hash(prompt("clave: ")))'
+#   chown ${JOBIT_USER}:${JOBIT_USER} ${DATA_DIR}/admin.hash && chmod 600 ${DATA_DIR}/admin.hash
+Environment=ADMIN_PASSWORD_HASH_FILE=${DATA_DIR}/admin.hash
+
+# El token con el que el worker sube jobs.json desde afuera. Va a un archivo
+# por la misma razón que el hash, y sin él /api/ingest contesta 404.
+#   bun -e 'await Bun.write("${DATA_DIR}/ingest.token", crypto.randomUUID() + crypto.randomUUID())'
+#   chown ${JOBIT_USER}:${JOBIT_USER} ${DATA_DIR}/ingest.token && chmod 600 ${DATA_DIR}/ingest.token
+Environment=INGEST_TOKEN_FILE=${DATA_DIR}/ingest.token
+
+# La clave de 32 bytes que cifra el email y el secreto TOTP, tanto de las
+# cuentas de usuario como de las empresas. Sin esto el alta de empresa falla
+# cerrado: el segundo paso es obligatorio y no tiene dónde guardarse cifrado.
+#   bun -e 'await Bun.write("${DATA_DIR}/secret.key", Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64url"))'
+#   chown ${JOBIT_USER}:${JOBIT_USER} ${DATA_DIR}/secret.key && chmod 600 ${DATA_DIR}/secret.key
+Environment=JOBIT_SECRET_KEY_FILE=${DATA_DIR}/secret.key
+
+# Aislamiento. ProtectSystem=strict deja todo el disco de solo lectura salvo
+# lo que se liste abajo: donde se escriben las estadísticas, y desde que la
+# ingesta existe, también donde vive jobs.json.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+ReadWritePaths=${DATA_DIR} ${JOBIT_HOME}/worker/output
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+RemoveIPC=true
+LockPersonality=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+
+# Bun compila en caliente y necesita páginas de memoria escribibles y
+# ejecutables: con esto en true el servicio no arranca.
+MemoryDenyWriteExecute=false
+
+LimitNOFILE=8192
+# La ingesta descomprime cinco megas de JSON, los parsea y los vuelve a
+# serializar, y ese pico entra acá adentro.
+MemoryMax=768M
+
+[Install]
+WantedBy=multi-user.target

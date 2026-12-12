@@ -1,4 +1,5 @@
 import type { MessageKey } from '../lib/i18n.ts'
+import type { Question } from '../lib/questions.ts'
 
 export const COMPANY_STATUSES = ['pending', 'approved', 'suspended'] as const
 export type CompanyStatus = (typeof COMPANY_STATUSES)[number]
@@ -230,6 +231,32 @@ export interface Metrics extends Counts {
  * entrada, así que se distingue del resto. */
 export class Unauthorized extends Error {}
 
+/** Lo que la API manda cuando la cookie de sesión falta o venció. */
+export const SESSION_EXPIRED = 'sesión vencida'
+
+export interface Failure {
+  message: string
+  /** Solo cuando hay que volver al login. */
+  expired: boolean
+}
+
+/**
+ * Un 401 no siempre es la sesión: la contraseña mal, el código del segundo
+ * paso mal o el paso vencido también vuelven 401, cada uno con su mensaje.
+ * Antes todos se convertían en "sesión vencida" y el mensaje real se perdía.
+ * Solo es la sesión cuando la API lo dice, o cuando el 401 llega sin cuerpo.
+ */
+export async function readFailure(response: Response): Promise<Failure> {
+  const body = (await response.json().catch(() => null)) as {
+    error?: unknown
+  } | null
+  const said = typeof body?.error === 'string' && body.error ? body.error : ''
+  return {
+    message: said || `La API respondió ${response.status}`,
+    expired: response.status === 401 && (!said || said === SESSION_EXPIRED),
+  }
+}
+
 async function send<T>(path: string, init: RequestInit = {}): Promise<T> {
   /** El multipart lo arma el navegador: si le ponemos el content-type, deja de
    * llevar el boundary y el archivo no llega. */
@@ -243,13 +270,10 @@ async function send<T>(path: string, init: RequestInit = {}): Promise<T> {
     },
   })
 
-  if (response.status === 401) throw new Unauthorized('sesión vencida')
-
   if (!response.ok) {
-    const body = (await response.json().catch(() => null)) as {
-      error?: string
-    } | null
-    throw new Error(body?.error ?? `La API respondió ${response.status}`)
+    const failure = await readFailure(response)
+    if (failure.expired) throw new Unauthorized(SESSION_EXPIRED)
+    throw new Error(failure.message)
   }
 
   return (await response.json()) as T
@@ -496,3 +520,83 @@ export const CATEGORIES: { slug: string; label: string }[] = [
   { slug: 'diseno', label: 'Diseño y creatividad' },
   { slug: 'otros', label: 'Otros' },
 ]
+
+/* --- Preguntas de la oferta ---------------------------------------------- */
+
+export const getQuestions = (
+  offerId: string,
+): Promise<{ questions: Question[] }> => send(`/offers/${offerId}/questions`)
+
+export const saveQuestions = (
+  offerId: string,
+  questions: Question[],
+): Promise<{ questions: Question[] }> =>
+  send(`/offers/${offerId}/questions`, {
+    method: 'PUT',
+    body: JSON.stringify({ questions }),
+  })
+
+/* --- Postulaciones de la oferta ------------------------------------------ */
+
+export interface OfferApplication {
+  id: string
+  applicant: { handle: string; display_name: string }
+  answers: Record<string, string>
+  message: string
+  created_on: string
+  unmet: string[]
+  kept: boolean
+}
+
+export const listApplications = (
+  offerId: string,
+  filter: Record<string, string> = {},
+): Promise<{ questions: Question[]; applications: OfferApplication[] }> =>
+  send(
+    `/offers/${offerId}/applications${
+      Object.keys(filter).length > 0
+        ? `?filter=${encodeURIComponent(JSON.stringify(filter))}`
+        : ''
+    }`,
+  )
+
+export const discardApplications = (
+  offerId: string,
+  input: { ids?: string[]; unmet?: boolean },
+): Promise<{ discarded: number }> =>
+  send(`/offers/${offerId}/applications/discard`, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  })
+
+/* --- Conversación con quien se postuló ------------------------------------- */
+
+export type { ChatMessage, ConversationThread } from '../lib/postulaciones.ts'
+import type {
+  ChatMessage,
+  ConversationAction,
+  ConversationThread,
+} from '../lib/postulaciones.ts'
+
+export const fetchApplicationConversation = (
+  applicationId: string,
+): Promise<ConversationThread> =>
+  send(`/applications/${applicationId}/conversation`)
+
+export const sendApplicationConversationMessage = (
+  applicationId: string,
+  body: string,
+): Promise<ChatMessage> =>
+  send(`/applications/${applicationId}/conversation/messages`, {
+    method: 'POST',
+    body: JSON.stringify({ body }),
+  })
+
+export const applicationConversationAction = (
+  applicationId: string,
+  action: ConversationAction,
+): Promise<ConversationThread> =>
+  send(`/applications/${applicationId}/conversation/${action}`, {
+    method: 'POST',
+    body: JSON.stringify({}),
+  })
