@@ -100,11 +100,11 @@ export function DynamicIsland({
           >
             <m.span
               layout
-              className="grid size-8 shrink-0 place-items-center rounded-full bg-brand text-white"
+              className="brand-mark grid size-8 shrink-0 place-items-center rounded-full bg-brand text-white"
             >
               <img
                 alt="JobIt"
-                className="size-full rounded-full"
+                className="brand-mark size-full rounded-full"
                 height={32}
                 src="/icon-64.png"
                 width={32}
