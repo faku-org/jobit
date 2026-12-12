@@ -818,21 +818,46 @@ if (import.meta.main) {
   const retentionTimer = setInterval(prune, 24 * 60 * 60_000)
   retentionTimer.unref?.()
 
+  /** Ctrl+C / SIGTERM: parar el servidor y salir. Sin handler, el proceso
+   * queda vivo si quien lo spawneó (el runner de dev, systemd) solo le
+   * reenvía la señal al padre. El segundo aviso fuerza la salida. */
+  let stopping = false
+  const stop = (): void => {
+    if (stopping) process.exit(130)
+    stopping = true
+    clearInterval(retentionTimer)
+    try {
+      app.stop()
+    } catch {
+      /** Ya estaba parado. */
+    }
+    process.exit(0)
+  }
+  process.on('SIGINT', stop)
+  process.on('SIGTERM', stop)
+
   app.listen({ port: PORT, hostname: HOST })
   console.log(`jobit api on http://${HOST}:${PORT}`)
-  console.log(`reading ${jobsFilePath()}`)
-  console.log(`contenido -> ${contentFilePath()}`)
-  console.log(`stats -> ${statsFilePath()}`)
-  console.log(`eventos -> ${eventsFilePath()}`)
-  console.log(`cors origins: ${CORS_ORIGINS.join(', ')}`)
-  console.log(
-    adminEnabled()
-      ? 'admin: habilitado'
-      : 'admin: apagado (falta ADMIN_PASSWORD_HASH), /api/admin responde 404',
-  )
-  console.log(
-    ingestEnabled()
-      ? 'ingesta: habilitada'
-      : 'ingesta: apagada (falta INGEST_TOKEN), /api/ingest responde 404',
-  )
+  /** El detalle del arranque es para `LOG_LEVEL=info`; en `warn`/`error`
+   * queda la URL de arriba y los errores siguen saliendo siempre. */
+  const showInfo =
+    (process.env.LOG_LEVEL ?? 'info').toLowerCase() === 'info' ||
+    (process.env.LOG_LEVEL ?? '').toLowerCase() === 'debug'
+  if (showInfo) {
+    console.log(`reading ${jobsFilePath()}`)
+    console.log(`contenido -> ${contentFilePath()}`)
+    console.log(`stats -> ${statsFilePath()}`)
+    console.log(`eventos -> ${eventsFilePath()}`)
+    console.log(`cors origins: ${CORS_ORIGINS.join(', ')}`)
+    console.log(
+      adminEnabled()
+        ? 'admin: habilitado'
+        : 'admin: apagado (falta ADMIN_PASSWORD_HASH), /api/admin responde 404',
+    )
+    console.log(
+      ingestEnabled()
+        ? 'ingesta: habilitada'
+        : 'ingesta: apagada (falta INGEST_TOKEN), /api/ingest responde 404',
+    )
+  }
 }
