@@ -74,6 +74,10 @@ export function secretKey(): Promise<CryptoKey | null> {
 export const encryptionEnabled = async (): Promise<boolean> =>
   (await secretKey()) !== null
 
+/** Lo mismo, sin esperar: hay una clave válida configurada. El panel de
+ * administración lo mira en cada petición para fallar cerrado. */
+export const keyConfigured = (): boolean => rawKey() !== null
+
 /** El dato sale como base64url del iv pegado adelante del criptograma. */
 export async function encrypt(plain: string): Promise<Result<string>> {
   const key = await secretKey()

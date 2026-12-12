@@ -13,11 +13,10 @@ const { resetSecretKey } = await import('../crypto.ts')
 const { resetLimits } = await import('../limit.ts')
 const { totp } = await import('../totp.ts')
 const { app } = await import('../index.ts')
+const { seedAdmin } = await import('../test/admin.ts')
 const { grantPlan } = await import('./plan.ts')
 const { resetCache } = await import('./cache.ts')
 const { resetProviders, useProviders } = await import('./providers.ts')
-
-const ADMIN_HASH = await Bun.password.hash('abrite sesamo')
 
 const ENV = [
   'ANTHROPIC_API_KEY',
@@ -34,8 +33,6 @@ beforeEach(() => {
   for (const name of ENV) delete process.env[name]
   process.env.JOBIT_SECRET_KEY = KEY
   delete process.env.JOBIT_SECRET_KEY_FILE
-  process.env.ADMIN_PASSWORD_HASH = ADMIN_HASH
-  delete process.env.ADMIN_PASSWORD_HASH_FILE
 })
 
 afterEach(() => resetProviders())
@@ -91,11 +88,7 @@ async function companySession(
   return { id: body.company.id, cookie: cookieNamed(done, 'jobit_company') }
 }
 
-const adminCookie = async (): Promise<string> =>
-  cookieNamed(
-    await call('/api/admin/login', json({ password: 'abrite sesamo' })),
-    'jobit_admin',
-  )
+const adminCookie = async (): Promise<string> => seedAdmin().cookie
 
 const DRAFT = { title: 'Atención al cliente', city: 'Rosario' }
 
@@ -314,11 +307,6 @@ describe('clave propia', () => {
 describe('plan desde el admin', () => {
   test('sin sesión de admin es 401', async () => {
     expect((await call('/api/admin/ai/plans')).status).toBe(401)
-  })
-
-  test('sin credencial de admin en el entorno no existe', async () => {
-    delete process.env.ADMIN_PASSWORD_HASH
-    expect((await call('/api/admin/ai/plans')).status).toBe(404)
   })
 
   test('otorga, lista, extiende y revoca', async () => {

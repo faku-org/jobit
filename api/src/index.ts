@@ -6,7 +6,7 @@ import { aiAdmin } from './ai/admin-routes.ts'
 import { aiFaq } from './ai/faq-routes.ts'
 import { aiCompany } from './ai/routes.ts'
 import { aiVideo } from './ai/video-routes.ts'
-import { adminEnabled } from './auth.ts'
+import { bootAdmins } from './admins.ts'
 import { catalog } from './catalog.ts'
 import { ingest, ingestEnabled } from './ingest.ts'
 import { linkReader } from './link-reader.ts'
@@ -843,6 +843,10 @@ if (import.meta.main) {
 
   app.listen({ port: PORT, hostname: HOST })
   console.log(`jobit api on http://${HOST}:${PORT}`)
+  /** Las cuentas del panel se preparan siempre (deja el token de la primera
+   * configuración y avisa dónde quedó, o que sobra la clave heredada): eso no
+   * depende del nivel de log, porque sin la ruta del token nadie entra. */
+  bootAdmins((line) => console.log(line))
   /** El detalle del arranque es para `LOG_LEVEL=info`; en `warn`/`error`
    * queda la URL de arriba y los errores siguen saliendo siempre. */
   const showInfo =
@@ -854,11 +858,6 @@ if (import.meta.main) {
     console.log(`stats -> ${statsFilePath()}`)
     console.log(`eventos -> ${eventsFilePath()}`)
     console.log(`cors origins: ${CORS_ORIGINS.join(', ')}`)
-    console.log(
-      adminEnabled()
-        ? 'admin: habilitado'
-        : 'admin: apagado (falta ADMIN_PASSWORD_HASH), /api/admin responde 404',
-    )
     console.log(
       ingestEnabled()
         ? 'ingesta: habilitada'

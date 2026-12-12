@@ -59,12 +59,11 @@ bun install
 # Configuración de la API (opcional para lo básico)
 cp api/.env.example api/.env
 
-# Panel de admin (si lo vas a usar)
-bun -e 'await Bun.write("data/admin.hash", await Bun.password.hash(prompt("clave: ")))'
-# y en api/.env descomentá ADMIN_PASSWORD_HASH_FILE=../data/admin.hash y
-# ADMIN_INSECURE_COOKIES=true para desarrollo sobre http://
+# Panel de admin: en api/.env descomentá ADMIN_INSECURE_COOKIES=true para
+# desarrollo sobre http://; la primera cuenta se reclama en /admin con el token
+# que la API deja en data/admin-setup.token
 
-# Clave de cifrado (obligatoria para cuentas de empresa)
+# Clave de cifrado (obligatoria para cuentas de empresa y para el panel de admin)
 bun -e 'await Bun.write("data/secret.key", Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64url"))'
 # y en api/.env descomentá JOBIT_SECRET_KEY_FILE=../data/secret.key
 

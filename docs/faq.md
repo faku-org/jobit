@@ -27,10 +27,13 @@ bun run scrape   # o poné un worker/output/jobs.json
 bun run dev      # API :3000 y web :5173
 ```
 
-**¿Por qué el panel de admin me da 404?**
-Sin `ADMIN_PASSWORD_HASH_FILE` (o `ADMIN_PASSWORD_HASH`) el panel queda apagado
-entero, a propósito. Generá el hash, apuntá la variable en `api/.env`, y en
-desarrollo agregá `ADMIN_INSECURE_COOKIES=true`.
+**¿Cómo entro al panel de admin?**
+Hace falta `JOBIT_SECRET_KEY_FILE` (sin ella el panel contesta 503). Con la base
+vacía, `/admin` muestra "Primera configuración": pegá el token que la API dejó
+en `data/admin-setup.token` (el log dice la ruta), elegí usuario y contraseña y
+confirmá el código de tu app de autenticación. En desarrollo agregá
+`ADMIN_INSECURE_COOKIES=true`. Los demás admins entran por invitación desde la
+pestaña Admins.
 
 **¿Cómo pruebo los correos sin mandarlos?**
 Sin `RESEND_API_KEY` no se manda nada: el contenido queda en la consola de la
