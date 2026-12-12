@@ -24,21 +24,48 @@ export const pt: Partial<Messages> = {
   'theme.system': 'Sistema',
 
   'settings.title': 'Configurações',
-  'settings.tab.profile': 'Perfil',
-  'settings.subsections': 'Seções do perfil',
-  'settings.profile.basics': 'Perfil',
-  'settings.profile.cv': 'Currículo',
-  'settings.profile.cvData': 'Dados',
-  'settings.profile.cvLinks': 'Redes',
-  'settings.profile.cvRole': 'Cargo',
-  'settings.profile.cvExtra': 'Extras',
-  'settings.profile.search': 'Busca',
-  'settings.profile.sources': 'Fontes',
-  'settings.profile.test': 'Autoconhecimento',
-  'settings.profile.account': 'Conta',
-  'settings.profile.agents': 'Agentes',
-  'settings.profile.privacy': 'Privacidade',
-  'settings.profile.devices': 'Dispositivos',
+  'settings.nav': 'Grupos de Configurações',
+  'settings.navInPage': 'Neste grupo',
+  'settings.group.about': 'Sobre você',
+  'settings.group.looking': 'O que você busca',
+  'settings.group.self': 'Autoconhecimento',
+  'settings.group.account': 'Conta e privacidade',
+  'settings.app.title': 'Este app',
+  'settings.app.hint': 'Como o JobIt aparece e se move neste dispositivo.',
+  'settings.card.perfil': 'Dados básicos',
+  'settings.card.perfilHint':
+    'Seus estudos e sua experiência: ordenam a lista e avisam quando uma vaga pede mais.',
+  'settings.card.cv': 'Seu currículo',
+  'settings.card.cvHint':
+    'Importe um currículo que você já tenha: ele é lido no seu navegador e você escolhe o que é usado.',
+  'settings.card.cvData': 'Seus dados',
+  'settings.card.cvDataHint':
+    'Foto, onde você mora e idiomas. Ficam neste navegador.',
+  'settings.card.cvLinks': 'Suas redes',
+  'settings.card.cvLinksHint':
+    'Os links só são lidos se você os marcar, e só quando você quiser.',
+  'settings.card.cvExtra': 'Referências e mais',
+  'settings.card.cvExtraHint': 'Referências e, se quiser, deficiência.',
+  'settings.card.cvRole': 'O cargo que você busca',
+  'settings.card.cvRoleHint':
+    'O painel usa isso para filtrar e ordenar as vagas.',
+  'settings.card.search': 'Preferências de busca',
+  'settings.card.searchHint':
+    'Como a lista é ordenada e quais áreas e regiões interessam a você.',
+  'settings.card.sources': 'Fontes',
+  'settings.card.sourcesHint':
+    'De onde vêm as vagas, e fontes próprias se você quiser somar uma.',
+  'settings.card.test': 'Autoconhecimento',
+  'settings.card.account': 'Conta e sincronização',
+  'settings.card.accountHint':
+    'É a única coisa do app que vive no servidor, e é opcional.',
+  'settings.card.devices': 'Dispositivos',
+  'settings.card.agents': 'Agentes',
+  'settings.card.agentsHint':
+    'Conecte um agente (Claude, Cursor ou qualquer cliente MCP) à busca.',
+  'settings.card.privacy': 'Privacidade e exclusão',
+  'settings.card.privacyHint':
+    'O que é guardado, o que é compartilhado e como apagar tudo.',
   'settings.privacyNote':
     'Nada do que você escreve aqui sai do seu navegador, a menos que ative a sincronização da conta.',
 
@@ -97,7 +124,6 @@ export const pt: Partial<Messages> = {
   'settings.privacy.policy': 'Política de privacidade',
   'settings.privacy.terms': 'Termos do serviço',
   'settings.lead': 'Seu perfil, como você busca e como o app aparece.',
-  'settings.sections': 'Seções de Configurações',
   'settings.tab.appearance': 'Aparência',
   'settings.tab.language': 'Idioma',
   'settings.tab.accessibility': 'Acessibilidade',

@@ -1,24 +1,26 @@
 import {
-  Accessibility,
   ArrowLeft,
-  Languages,
-  Palette,
+  Brain,
+  Compass,
+  Lock,
   ShieldCheck,
-  Sun,
   UserRound,
 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import type { LucideIcon } from 'lucide-react'
+import {
+  type MouseEvent,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import { takePendingCode } from '../../lib/deviceSync.ts'
 import { type Display, SCALES } from '../../lib/display.ts'
-import { LOCALES, type MessageKey, isSelectable } from '../../lib/i18n.ts'
+import { LOCALES, isSelectable } from '../../lib/i18n.ts'
 import { THEME_OPTIONS } from '../../lib/theme-options.ts'
 import type { Theme } from '../../lib/types.ts'
 import { PanelChip, PanelGroup } from '../profile/PanelControls.tsx'
-import {
-  PROFILE_SECTIONS,
-  type ProfileSectionId,
-} from '../profile/profile-sections.ts'
 import {
   type ProfileProps,
   ProfileSection,
@@ -26,6 +28,20 @@ import {
 import { Switch } from '../ui/Switch.tsx'
 import { Tabs } from '../ui/Tabs.tsx'
 import { ConfigPanel } from './ConfigPanel.tsx'
+import {
+  APP_SECTION_IDS,
+  DEFAULT_PLACE,
+  GROUPS,
+  type AppSectionId,
+  type GroupId,
+  type Place,
+  type SectionId,
+  SECTIONS,
+  groupOfSection,
+  hashOf,
+  placeFromHash,
+  sectionsOfGroup,
+} from './settings-groups.ts'
 
 type SettingsPageProps = ProfileProps & {
   theme: Theme
@@ -35,59 +51,27 @@ type SettingsPageProps = ProfileProps & {
   onBack: () => void
 }
 
-type TopTab = 'perfil' | 'apariencia' | 'idioma' | 'accesibilidad'
-
-const TABS: { value: TopTab; label: MessageKey; icon: typeof Sun }[] = [
-  { value: 'perfil', label: 'settings.tab.profile', icon: UserRound },
-  { value: 'apariencia', label: 'settings.tab.appearance', icon: Palette },
-  { value: 'idioma', label: 'settings.tab.language', icon: Languages },
-  {
-    value: 'accesibilidad',
-    label: 'settings.tab.accessibility',
-    icon: Accessibility,
-  },
-]
-
-interface Place {
-  tab: TopTab
-  section: ProfileSectionId
+const GROUP_ICONS: Record<GroupId, LucideIcon> = {
+  'sobre-vos': UserRound,
+  'que-buscas': Compass,
+  autoconocimiento: Brain,
+  'cuenta-y-privacidad': Lock,
 }
 
-const DEFAULT_PLACE: Place = { tab: 'perfil', section: 'perfil' }
-
-/** Las anclas de antes siguen abriendo donde quedó lo que nombran: `#tema` y
- * `#escala` son Apariencia, `#preferencias` (del perfil) es Búsqueda. */
-const ALIASES: Record<string, string> = {
-  tema: 'apariencia',
-  escala: 'apariencia',
-  preferencias: 'busqueda',
-}
-
-const isSection = (id: string): id is ProfileSectionId =>
-  PROFILE_SECTIONS.some((section) => section.id === id)
-
-const isTopTab = (id: string): id is TopTab =>
-  TABS.some((tab) => tab.value === id)
-
-/** El ancla nombra una pestaña o una sección del perfil; nada, el perfil. */
-function placeFromHash(previous: Place = DEFAULT_PLACE): Place {
-  const raw = window.location.hash.slice(1)
-  const anchor = Object.hasOwn(ALIASES, raw) ? (ALIASES[raw] ?? raw) : raw
-  if (isSection(anchor)) return { tab: 'perfil', section: anchor }
-  if (isTopTab(anchor) && anchor !== 'perfil')
-    return { tab: anchor, section: previous.section }
-  return previous
-}
-
-const hashOf = (place: Place): string =>
-  place.tab === 'perfil' ? place.section : place.tab
+const isAppSection = (id: SectionId): id is AppSectionId =>
+  APP_SECTION_IDS.includes(id)
 
 /**
- * Configuración: el perfil (con sus sub-secciones) y cómo se ve la app, en una
- * sola barra. La página tiene el alto de la ventana y ninguna sección scrollea:
- * lo que no entra en una columna sigue en la de al lado (`ConfigPanel`). Dónde
- * se está va en el ancla (`?view=settings#cv`, `#accesibilidad`), con
- * `replaceState` para que Atrás siga volviendo al listado.
+ * Configuración: cuatro grupos (Sobre vos, Qué buscás, Autoconocimiento,
+ * Cuenta y privacidad) en lugar de dos filas de pestañas. Cada grupo es una
+ * columna de tarjetas sobre fondo claro y la página scrollea normal. En
+ * escritorio, un índice fijo a la izquierda lista los grupos y, bajo el
+ * abierto, sus tarjetas; en el teléfono, una fila de cuatro pestañas.
+ *
+ * Dónde se está va en el ancla (`?view=settings#cv`, `#que-buscas`) con
+ * `replaceState`, para que Atrás siga volviendo al listado. Un ancla de tarjeta
+ * abre su grupo y la trae a la vista; el QR de otro dispositivo cae en
+ * Dispositivos.
  */
 export function SettingsPage({
   theme,
@@ -99,13 +83,16 @@ export function SettingsPage({
 }: SettingsPageProps) {
   const t = useT()
   const heading = useRef<HTMLHeadingElement>(null)
+  const tabs = useRef<HTMLDivElement>(null)
   /* El QR de otro dispositivo abre acá: el código llegó en el fragmento y ya se
      sacó de la barra, así que se pregunta por él y no por el ancla. */
   const [place, setPlace] = useState<Place>(() =>
     takePendingCode() !== null
-      ? { tab: 'perfil', section: 'dispositivos' }
-      : placeFromHash(),
+      ? { group: 'cuenta-y-privacidad', section: 'dispositivos' }
+      : (placeFromHash(window.location.hash) ?? DEFAULT_PLACE),
   )
+  const opened = useRef(place)
+  const handled = useRef<Place | null>(null)
   const set = <K extends keyof Display>(key: K, value: Display[K]) =>
     onChangeDisplay({ ...display, [key]: value })
 
@@ -119,14 +106,61 @@ export function SettingsPage({
     window.history.replaceState(window.history.state, '', url)
   }, [place])
 
+  /* Cada lugar nuevo se muestra una vez: una tarjeta se trae a la vista y un
+     grupo arranca desde arriba. Al abrir sin ancla no se mueve nada. */
+  useLayoutEffect(() => {
+    if (handled.current === place) return
+    handled.current = place
+    if (place.section) {
+      document.getElementById(place.section)?.scrollIntoView({ block: 'start' })
+    } else if (place !== opened.current) {
+      window.scrollTo({ top: 0 })
+    }
+    tabs.current
+      ?.querySelector('[aria-selected="true"]')
+      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [place])
+
   useEffect(() => {
-    const onHashChange = () => setPlace((current) => placeFromHash(current))
+    const onHashChange = () =>
+      setPlace((current) => placeFromHash(window.location.hash) ?? current)
     window.addEventListener('hashchange', onHashChange)
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
 
+  const go = (next: Place) => (event: MouseEvent) => {
+    /* Es un enlace con ancla (se puede copiar o abrir aparte), pero acá el
+       cambio lo hace el estado: la barra se reescribe con replaceState. */
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0)
+      return
+    event.preventDefault()
+    setPlace(next)
+  }
+
+  const renderSection = (id: SectionId) =>
+    isAppSection(id) ? (
+      <AppCard
+        key={id}
+        display={display}
+        id={id}
+        set={set}
+        theme={theme}
+        onChangeTheme={onChangeTheme}
+      />
+    ) : (
+      <ProfileSection key={id} section={id} {...profileProps} />
+    )
+
+  const sections = sectionsOfGroup(place.group)
+  const own = sections.filter((id) => !isAppSection(id))
+  const app = sections.filter(isAppSection)
+  const titleOf = (id: SectionId): string => {
+    const entry = SECTIONS.find((section) => section.id === id)
+    return entry ? t(entry.title) : id
+  }
+
   return (
-    <div className="mt-2 flex flex-col gap-3 md:h-[calc(100dvh-8.5rem)]">
+    <div className="mt-2 flex flex-col gap-4 md:gap-6">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <button
           aria-label="Volver a las ofertas"
@@ -149,37 +183,136 @@ export function SettingsPage({
         </p>
       </div>
 
-      <Tabs
-        label={t('settings.sections')}
-        layoutId="settings-tab"
-        options={TABS.map((entry) => ({
-          value: entry.value,
-          label: t(entry.label),
-          icon: entry.icon,
-        }))}
-        value={place.tab}
-        onChange={(tab) => setPlace((current) => ({ ...current, tab }))}
-      />
+      <div className="md:grid md:grid-cols-[14.5rem_minmax(0,1fr)] md:items-start md:gap-10">
+        <nav
+          aria-label={t('settings.nav')}
+          className="sticky top-28 hidden md:block"
+        >
+          <ul className="flex flex-col gap-1">
+            {GROUPS.map((group) => {
+              const active = group.id === place.group
+              const Icon = GROUP_ICONS[group.id]
+              return (
+                <li key={group.id}>
+                  <a
+                    aria-current={active ? 'true' : undefined}
+                    className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
+                      active
+                        ? 'bg-panel text-onpanel'
+                        : 'text-muted hover:bg-surface hover:text-ink'
+                    }`}
+                    href={`#${group.id}`}
+                    onClick={go({ group: group.id, section: null })}
+                  >
+                    <Icon aria-hidden className="size-4 shrink-0" />
+                    {t(group.label)}
+                  </a>
+                  {active ? (
+                    <ul
+                      aria-label={t('settings.navInPage')}
+                      className="mt-1 mb-2 ml-5 flex flex-col border-l border-sky/50 pl-3"
+                    >
+                      {group.sections.map((id) => (
+                        <li key={id}>
+                          {id === 'apariencia' ? (
+                            <p className="mt-2 mb-0.5 text-xs font-medium text-faint">
+                              {t('settings.app.title')}
+                            </p>
+                          ) : null}
+                          <a
+                            aria-current={
+                              place.section === id ? 'location' : undefined
+                            }
+                            className={`block rounded-lg py-1.5 text-xs transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
+                              place.section === id
+                                ? 'font-medium text-ink'
+                                : 'text-muted'
+                            }`}
+                            href={`#${id}`}
+                            onClick={go({
+                              group: groupOfSection(id),
+                              section: id,
+                            })}
+                          >
+                            {titleOf(id)}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </li>
+              )
+            })}
+          </ul>
+        </nav>
 
-      {place.tab === 'perfil' ? (
-        <>
-          <Tabs
-            label={t('settings.subsections')}
-            layoutId="settings-subtab"
-            options={PROFILE_SECTIONS.map((entry) => ({
-              value: entry.id,
-              label: t(entry.label),
-            }))}
-            value={place.section}
-            onChange={(section) =>
-              setPlace((current) => ({ ...current, section }))
-            }
-          />
-          <ProfileSection section={place.section} {...profileProps} />
-        </>
-      ) : null}
+        <div className="min-w-0 md:max-w-[45rem]">
+          <div
+            ref={tabs}
+            className="sticky top-[calc(4.25rem+env(safe-area-inset-top))] z-10 -mx-4 mb-4 bg-mist px-4 py-2 md:hidden"
+          >
+            <Tabs
+              label={t('settings.nav')}
+              layoutId="settings-group"
+              scroll
+              options={GROUPS.map((group) => ({
+                value: group.id,
+                label: t(group.label),
+                icon: GROUP_ICONS[group.id],
+              }))}
+              value={place.group}
+              onChange={(group) => setPlace({ group, section: null })}
+            />
+          </div>
 
-      {place.tab === 'apariencia' ? (
+          <div className="flex flex-col gap-5">
+            {own.map(renderSection)}
+            {app.length > 0 ? (
+              <div
+                aria-labelledby="settings-app-title"
+                className="mt-3 flex flex-col gap-5"
+                role="group"
+              >
+                <div>
+                  <p
+                    className="text-sm font-semibold tracking-tight text-ink"
+                    id="settings-app-title"
+                  >
+                    {t('settings.app.title')}
+                  </p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-muted">
+                    {t('settings.app.hint')}
+                  </p>
+                </div>
+                {app.map(renderSection)}
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** Una tarjeta de "Esta app": cómo se ve y cómo se mueve en este dispositivo. */
+function AppCard({
+  id,
+  theme,
+  display,
+  set,
+  onChangeTheme,
+}: {
+  id: AppSectionId
+  theme: Theme
+  display: Display
+  set: <K extends keyof Display>(key: K, value: Display[K]) => void
+  onChangeTheme: (theme: Theme) => void
+}) {
+  const t = useT()
+
+  switch (id) {
+    case 'apariencia':
+      return (
         <ConfigPanel
           hint={t('settings.theme.hint')}
           id="apariencia"
@@ -214,9 +347,9 @@ export function SettingsPage({
             </p>
           </div>
         </ConfigPanel>
-      ) : null}
-
-      {place.tab === 'idioma' ? (
+      )
+    case 'idioma':
+      return (
         <ConfigPanel
           hint={t('settings.language.hint')}
           id="idioma"
@@ -240,9 +373,9 @@ export function SettingsPage({
             ))}
           </PanelGroup>
         </ConfigPanel>
-      ) : null}
-
-      {place.tab === 'accesibilidad' ? (
+      )
+    case 'accesibilidad':
+      return (
         <ConfigPanel
           hint={t('settings.a11y.hint')}
           id="accesibilidad"
@@ -267,7 +400,6 @@ export function SettingsPage({
             onChange={(value) => set('underlineLinks', value)}
           />
         </ConfigPanel>
-      ) : null}
-    </div>
-  )
+      )
+  }
 }

@@ -30,21 +30,48 @@ export const es = {
   'theme.system': 'Sistema',
 
   'settings.title': 'Configuración',
-  'settings.tab.profile': 'Perfil',
-  'settings.subsections': 'Secciones del perfil',
-  'settings.profile.basics': 'Perfil',
-  'settings.profile.cv': 'CV',
-  'settings.profile.cvData': 'Datos',
-  'settings.profile.cvLinks': 'Redes',
-  'settings.profile.cvRole': 'Puesto',
-  'settings.profile.cvExtra': 'Extras',
-  'settings.profile.search': 'Búsqueda',
-  'settings.profile.sources': 'Fuentes',
-  'settings.profile.test': 'Autoconocimiento',
-  'settings.profile.account': 'Cuenta',
-  'settings.profile.agents': 'Agentes',
-  'settings.profile.privacy': 'Privacidad',
-  'settings.profile.devices': 'Dispositivos',
+  'settings.nav': 'Grupos de Configuración',
+  'settings.navInPage': 'En este grupo',
+  'settings.group.about': 'Sobre vos',
+  'settings.group.looking': 'Qué buscás',
+  'settings.group.self': 'Autoconocimiento',
+  'settings.group.account': 'Cuenta y privacidad',
+  'settings.app.title': 'Esta app',
+  'settings.app.hint': 'Cómo se ve y cómo se mueve JobIt en este dispositivo.',
+  'settings.card.perfil': 'Datos básicos',
+  'settings.card.perfilHint':
+    'Tus estudios y tu experiencia: ordenan el listado y avisan cuando una oferta pide más.',
+  'settings.card.cv': 'Tu CV',
+  'settings.card.cvHint':
+    'Importá un CV que ya tengas: se lee en tu navegador y vos elegís qué se usa.',
+  'settings.card.cvData': 'Tus datos',
+  'settings.card.cvDataHint':
+    'Foto, dónde vivís e idiomas. Quedan en este navegador.',
+  'settings.card.cvLinks': 'Tus redes',
+  'settings.card.cvLinksHint':
+    'Links que se leen solo si los marcás, y solo cuando vos querés.',
+  'settings.card.cvExtra': 'Referencias y más',
+  'settings.card.cvExtraHint': 'Referencias y, si querés, discapacidad.',
+  'settings.card.cvRole': 'El puesto que buscás',
+  'settings.card.cvRoleHint':
+    'Con esto el tablero filtra y ordena las ofertas.',
+  'settings.card.search': 'Preferencias de búsqueda',
+  'settings.card.searchHint':
+    'Cómo se ordena el listado y qué rubros y zonas te interesan.',
+  'settings.card.sources': 'Fuentes',
+  'settings.card.sourcesHint':
+    'De dónde salen las ofertas, y fuentes propias si querés sumar una.',
+  'settings.card.test': 'Autoconocimiento',
+  'settings.card.account': 'Cuenta y sincronización',
+  'settings.card.accountHint':
+    'Es lo único de la app que vive en el servidor, y es opcional.',
+  'settings.card.devices': 'Dispositivos',
+  'settings.card.agents': 'Agentes',
+  'settings.card.agentsHint':
+    'Conectá un agente (Claude, Cursor o cualquier cliente MCP) a la búsqueda.',
+  'settings.card.privacy': 'Privacidad y borrado',
+  'settings.card.privacyHint':
+    'Qué se guarda, qué se comparte y cómo borrarlo todo.',
   'settings.privacyNote':
     'Nada de lo que escribís acá sale de tu navegador, salvo que prendas la sincronización de tu cuenta.',
 
@@ -105,7 +132,6 @@ export const es = {
   'settings.privacy.policy': 'Política de privacidad',
   'settings.privacy.terms': 'Términos del servicio',
   'settings.lead': 'Tu perfil, cómo buscás y cómo se ve la app.',
-  'settings.sections': 'Secciones de Configuración',
   'settings.tab.appearance': 'Apariencia',
   'settings.tab.language': 'Idioma',
   'settings.tab.accessibility': 'Accesibilidad',
