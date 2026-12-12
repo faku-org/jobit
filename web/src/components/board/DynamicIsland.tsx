@@ -1,4 +1,4 @@
-import { Bell, HelpCircle, ListFilter } from 'lucide-react'
+import { Bell, Briefcase, HelpCircle, ListFilter } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { useState } from 'react'
 import { useDismissable } from '../../hooks/useDismissable.ts'
@@ -135,6 +135,20 @@ export function DynamicIsland({
                 )}
               </AnimatePresence>
             </m.div>
+
+            {compact ? null : (
+              <m.a
+                layout
+                className="hidden shrink-0 items-center gap-1.5 rounded-full bg-onpanel-wash px-3 py-1.5 text-xs font-medium text-onpanel transition-colors hover:bg-onpanel/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:inline-flex"
+                href="/publicar"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+              >
+                <Briefcase aria-hidden className="size-3.5 shrink-0" />
+                {t('island.publish')}
+              </m.a>
+            )}
 
             {filters ? (
               <m.button

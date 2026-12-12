@@ -1,4 +1,4 @@
-import { GitCompareArrows, Loader2 } from 'lucide-react'
+import { Briefcase, GitCompareArrows, Loader2 } from 'lucide-react'
 import { m } from 'motion/react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { CategoryChips } from './components/board/CategoryChips.tsx'
@@ -1238,6 +1238,27 @@ export default function App() {
           </>
         )}
       </main>
+
+      {/* Pie discreto de la app: en Configuración no va, porque esa página
+          tiene alto fijo y no scrollea (DESIGN.md). Abajo de `md` la barra
+          inferior va fija, así que el pie reserva su alto además del margen. */}
+      {isSettingsView ? null : (
+        <footer
+          className={`mx-auto w-full max-w-3xl px-4 text-center ${
+            isPageView
+              ? 'pb-10'
+              : 'pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-10'
+          }`}
+        >
+          <a
+            className="inline-flex items-center gap-1.5 rounded-lg text-xs font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            href="/publicar"
+          >
+            <Briefcase aria-hidden className="size-3.5 shrink-0" />
+            {t('island.publish')}
+          </a>
+        </footer>
+      )}
 
       {isPageView ? null : (
         <MobileTabBar
