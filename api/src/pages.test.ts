@@ -471,12 +471,14 @@ describe('jobPageHtml', () => {
     expect(html).toContain('Atención al cliente')
   })
 
-  test('el botón de postular va sobre un desenfoque escalonado de 5 capas', () => {
+  test('el botón de postular va sobre un fondo sólido, sin vidrio', () => {
     const html = jobPageHtml(job())
-    expect(html).toContain(
-      '<div class="apply-zone"><i></i><i></i><i></i><i></i><i></i>',
+    expect(html).toContain('<div class="apply-zone">')
+    expect(html).not.toContain('<div class="apply-zone"><i>')
+    expect(STYLESHEET).not.toMatch(/backdrop-filter/)
+    expect(STYLESHEET).toMatch(
+      /\.apply-zone \{[^}]*background: linear-gradient\(to bottom, transparent, var\(--surface\)\)/,
     )
-    expect(STYLESHEET).toMatch(/backdrop-filter:\s*blur\(16px\)/)
   })
 
   test('sin requisitos no hay sección', () => {
