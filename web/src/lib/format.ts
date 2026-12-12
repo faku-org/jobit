@@ -246,8 +246,19 @@ export function isNotYetOpen(
   now: number = Date.now(),
 ): boolean {
   if (!iso) return false
-  const opens = Date.parse(iso)
+  const opens = openingInstant(iso)
   return !Number.isNaN(opens) && opens > now
+}
+
+/**
+ * La fuente da el día de apertura como medianoche UTC (`2027-01-26T00:00Z`),
+ * pero el día es de Uruguay: abre a las 00:00 de acá, que son las 03:00 UTC.
+ * Leído tal cual, el llamado figuraba abierto desde las 21 h del día anterior.
+ * Uruguay no tiene horario de verano desde 2015, así que el desfase es fijo.
+ */
+export function openingInstant(iso: string): number {
+  const day = iso.match(/^(\d{4}-\d{2}-\d{2})(?:T00:00(?::00(?:\.000)?)?Z)?$/)
+  return day ? Date.parse(`${day[1]}T00:00:00-03:00`) : Date.parse(iso)
 }
 
 /**

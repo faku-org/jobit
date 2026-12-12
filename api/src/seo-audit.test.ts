@@ -1,0 +1,173 @@
+import { beforeEach, describe, expect, test } from 'bun:test'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+/**
+ * Auditoría SEO de punta a punta: recorre el sitemap como lo haría un buscador
+ * y mira en cada página lo que piden las guías (openaeo, marketingskills,
+ * open-seo): que responda 200 sin JavaScript, que se pueda indexar, que tenga
+ * título, descripción, canonical propio y un solo h1, y que el JSON-LD se lea.
+ */
+
+process.env.DB_FILE = ':memory:'
+process.env.PUBLIC_ORIGIN = 'https://jobs.test'
+
+const FIXTURES = join(import.meta.dir, '../../data/test-seo')
+mkdirSync(FIXTURES, { recursive: true })
+const JOBS_FILE = join(FIXTURES, 'jobs.json')
+process.env.JOBS_FILE = JOBS_FILE
+
+const job = (id: string, title: string) => ({
+  id,
+  source: 'buscojobs',
+  source_id: id,
+  title,
+  company: 'Super Uno',
+  department: 'Montevideo',
+  city: 'Montevideo',
+  category: 'ventas',
+  category_label: 'Ventas y comercial',
+  category_raw: 'ventas',
+  date_posted: '2026-09-01T00:00:00.000Z',
+  level: null,
+  remote: null,
+  job_type: null,
+  salary: null,
+  experience_years_min: null,
+  no_experience: true,
+  education_level: null,
+  schedule: null,
+  vacancies: null,
+  closes_at: null,
+  description: 'Atender la caja y reponer góndolas.',
+  requirements: null,
+  apply_url: `https://ejemplo.com/aviso/${id}`,
+  duplicates: [],
+})
+
+writeFileSync(
+  JOBS_FILE,
+  JSON.stringify({
+    scraped_at: '2026-09-01T00:00:00.000Z',
+    sources: ['buscojobs'],
+    count: 3,
+    jobs: [
+      job('seo1', 'Cajero para supermercado'),
+      job('seo2', 'Cajera de supermercado'),
+      job('seo3', 'Repositor de supermercado'),
+    ],
+  }),
+  'utf8',
+)
+
+const { closeDb } = await import('./db.ts')
+const { resetLimits } = await import('./limit.ts')
+const { clearFeedCache } = await import('./feed.ts')
+const { app } = await import('./index.ts')
+
+beforeEach(() => {
+  closeDb()
+  clearFeedCache()
+  resetLimits()
+})
+
+const ORIGIN = 'https://jobs.test'
+/** nginx sirve estas como HTML estático del front; no pasan por la API. */
+const STATIC = new Set(['/', '/terminos', '/privacidad'])
+
+const call = (path: string): Promise<Response> =>
+  app.handle(new Request(`http://localhost${path}`))
+
+const attr = (html: string, pattern: RegExp): string | undefined =>
+  html.match(pattern)?.[1]
+
+async function sitemapPaths(): Promise<string[]> {
+  const response = await call('/sitemap.xml')
+  expect(response.status).toBe(200)
+  const xml = await response.text()
+  return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+    (match) => new URL(match[1]!).pathname,
+  )
+}
+
+describe('auditoría SEO del sitemap', () => {
+  test('el sitemap trae las páginas fijas, los listados, las fichas y la empresa', async () => {
+    const paths = await sitemapPaths()
+    for (const path of [
+      '/',
+      '/mercado',
+      '/publicar',
+      '/departamento/Montevideo',
+      '/rubro/ventas',
+      '/empleo/seo1',
+    ])
+      expect(paths).toContain(path)
+    expect(paths.some((path) => path.startsWith('/empresa/'))).toBe(true)
+    expect(new Set(paths).size).toBe(paths.length)
+  })
+
+  test('cada página del sitemap se puede indexar y está completa', async () => {
+    const problems: string[] = []
+    for (const path of await sitemapPaths()) {
+      if (STATIC.has(path)) continue
+      const response = await call(path)
+      const where = `${path}:`
+      if (response.status !== 200) {
+        problems.push(`${where} responde ${response.status}`)
+        continue
+      }
+      if (!response.headers.get('content-type')?.includes('text/html'))
+        problems.push(`${where} no es HTML`)
+      const html = await response.text()
+
+      if (!/<html[^>]+lang="[a-z]{2}/.test(html))
+        problems.push(`${where} sin lang`)
+      const title = attr(html, /<title>([^<]*)<\/title>/)
+      if (!title?.trim()) problems.push(`${where} sin título`)
+      else if (title.length > 70)
+        problems.push(`${where} título de ${title.length} letras`)
+      const description = attr(
+        html,
+        /<meta name="description" content="([^"]*)"/,
+      )
+      if (!description?.trim()) problems.push(`${where} sin descripción`)
+      const canonical = attr(html, /<link rel="canonical" href="([^"]*)"/)
+      if (canonical === undefined) problems.push(`${where} sin canonical`)
+      else if (new URL(canonical).pathname !== new URL(path, ORIGIN).pathname)
+        problems.push(`${where} canonical apunta a ${canonical}`)
+      if (/<meta name="robots" content="[^"]*noindex/.test(html))
+        problems.push(`${where} dice noindex`)
+      const h1s = html.match(/<h1[\s>]/g)?.length ?? 0
+      if (h1s !== 1) problems.push(`${where} tiene ${h1s} h1`)
+      for (const match of html.matchAll(
+        /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,
+      )) {
+        try {
+          const data = JSON.parse(match[1]!) as Record<string, unknown>
+          if (data['@context'] !== 'https://schema.org')
+            problems.push(`${where} JSON-LD sin @context de schema.org`)
+        } catch {
+          problems.push(`${where} JSON-LD que no se lee`)
+        }
+      }
+    }
+    expect(problems).toEqual([])
+  })
+
+  test('robots deja pasar a los rastreadores de IA y apunta al sitemap', async () => {
+    const robots = await Bun.file(
+      join(import.meta.dir, '../../web/public/robots.txt'),
+    ).text()
+    expect(robots).toMatch(/User-agent: \*\s+Allow: \//)
+    expect(robots).toContain('Sitemap: https://jobs.wefaber.net/sitemap.xml')
+    for (const bot of [
+      'GPTBot',
+      'ClaudeBot',
+      'PerplexityBot',
+      'Google-Extended',
+    ])
+      expect(robots).not.toMatch(
+        new RegExp(`User-agent: ${bot}\\s+Disallow: /\\s`),
+      )
+  })
+})

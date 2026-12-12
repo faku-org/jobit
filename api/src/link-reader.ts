@@ -57,6 +57,10 @@ export interface Hop {
   /** Qué bytes de la respuesta se leen: se decide con los encabezados. */
   wantBody: (status: number, headers: Record<string, string>) => boolean
   signal: AbortSignal
+  /** Tope de bytes de este pedido; sin él, el de las páginas. */
+  maxBytes?: number
+  /** El encabezado `accept`; sin él, HTML. */
+  accept?: string
 }
 
 /** Lo que se inyecta en las pruebas: el DNS y la conexión. */
@@ -98,7 +102,7 @@ export function pinnedRequest(hop: Hop): Promise<RawResponse> {
         agent: false,
         signal: hop.signal,
         headers: {
-          accept: 'text/html,application/xhtml+xml',
+          accept: hop.accept ?? 'text/html,application/xhtml+xml',
           'accept-encoding': 'identity',
           'user-agent': 'JobItLinkReader/1 (+https://jobs.wefaber.net)',
         },
@@ -125,7 +129,7 @@ export function pinnedRequest(hop: Hop): Promise<RawResponse> {
         const finish = () =>
           resolve({ status, headers, body: join(chunks, size) })
         response.on('data', (chunk: Uint8Array) => {
-          const room = MAX_BYTES - size
+          const room = (hop.maxBytes ?? MAX_BYTES) - size
           if (chunk.length >= room) {
             chunks.push(chunk.subarray(0, room))
             size += room
@@ -187,16 +191,35 @@ export interface Page {
   url: string
 }
 
+/** Qué se pide en cada salto: el tipo que se acepta y cuánto se lee. */
+interface Wanted {
+  accept: string
+  matches: (headers: Record<string, string>) => boolean
+  maxBytes: number
+}
+
+const HTML: Wanted = {
+  accept: 'text/html,application/xhtml+xml',
+  matches: (headers) => isHtml(headers),
+  maxBytes: MAX_BYTES,
+}
+
+interface Fetched {
+  body: Uint8Array
+  url: string
+}
+
 /**
- * Lee una página pública. Lanza `Failed` o `BlockedError` con la razón; `readPage`
- * las junta en un resultado. Cada salto repite la revisión completa.
+ * Lee un recurso público. Lanza `Failed` o `BlockedError` con la razón; `readPage`
+ * y `readImage` las juntan en un resultado. Cada salto repite la revisión completa.
  */
-async function fetchPage(
+async function fetchResource(
   raw: string,
   deps: Deps,
   signal: AbortSignal,
   budget: number,
-): Promise<Page> {
+  wanted: Wanted,
+): Promise<Fetched> {
   let current = raw
 
   for (let hops = 0; hops <= MAX_REDIRECTS; hops++) {
@@ -216,7 +239,10 @@ async function fetchPage(
           url,
           address,
           signal,
-          wantBody: (status, headers) => status === 200 && isHtml(headers),
+          accept: wanted.accept,
+          maxBytes: wanted.maxBytes,
+          wantBody: (status, headers) =>
+            status === 200 && wanted.matches(headers),
         })
         break
       } catch (error) {
@@ -238,12 +264,9 @@ async function fetchPage(
     }
 
     if (response.status !== 200) throw new Failed('status')
-    if (!isHtml(response.headers)) throw new Failed('type')
+    if (!wanted.matches(response.headers)) throw new Failed('type')
 
-    return {
-      html: new TextDecoder('utf-8', { fatal: false }).decode(response.body),
-      url: url.toString(),
-    }
+    return { body: response.body, url: url.toString() }
   }
 
   throw new Failed('redirects')
@@ -262,15 +285,69 @@ export async function readPage(
   const timer = setTimeout(() => controller.abort(), budget)
 
   try {
-    const page = await Promise.race([
-      fetchPage(raw, deps, controller.signal, budget),
-      new Promise<never>((_, reject) =>
-        controller.signal.addEventListener('abort', () =>
-          reject(new Failed('timeout')),
-        ),
-      ),
-    ])
-    return { ok: true, page }
+    const fetched = await race(
+      fetchResource(raw, deps, controller.signal, budget, HTML),
+      controller.signal,
+    )
+    return {
+      ok: true,
+      page: {
+        html: new TextDecoder('utf-8', { fatal: false }).decode(fetched.body),
+        url: fetched.url,
+      },
+    }
+  } catch (error) {
+    if (error instanceof BlockedError)
+      return { ok: false, reason: error.reason }
+    if (error instanceof Failed) return { ok: false, reason: error.reason }
+    return { ok: false, reason: 'network' }
+  } finally {
+    clearTimeout(timer)
+    controller.abort()
+  }
+}
+
+/** Corta en cuanto vence el tiempo total, aunque el pedido no haya terminado. */
+function race<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<never>((_, reject) =>
+      signal.addEventListener('abort', () => reject(new Failed('timeout'))),
+    ),
+  ])
+}
+
+/** Un ícono o un logo: un megabyte alcanza y sobra, es el tope del logo. */
+export const MAX_IMAGE_BYTES = 1_000_000
+
+/** Solo los formatos que después acepta `media.ts`. SVG e ICO quedan afuera:
+ * uno puede llevar scripts y el otro no se valida por la cabecera. */
+const IMAGE: Wanted = {
+  accept: 'image/png,image/jpeg,image/webp,image/gif',
+  matches: (headers) =>
+    /^image\/(?:png|jpeg|webp|gif)\b/i.test(headers['content-type'] ?? ''),
+  maxBytes: MAX_IMAGE_BYTES,
+}
+
+export type ImageResult =
+  | { ok: true; bytes: Uint8Array; url: string }
+  | { ok: false; reason: Failure }
+
+/** Lo mismo que `readPage`, para una imagen: mismas defensas, otro tipo y otro tope. */
+export async function readImage(
+  raw: string,
+  deps: Deps = { lookup: systemLookup, request: pinnedRequest },
+  budget: number = TOTAL_TIMEOUT_MS,
+): Promise<ImageResult> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), budget)
+
+  try {
+    const fetched = await race(
+      fetchResource(raw, deps, controller.signal, budget, IMAGE),
+      controller.signal,
+    )
+    return { ok: true, bytes: fetched.body, url: fetched.url }
   } catch (error) {
     if (error instanceof BlockedError)
       return { ok: false, reason: error.reason }

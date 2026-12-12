@@ -7,7 +7,9 @@ import * as companies from './companies.ts'
 import type { Company } from './companies.ts'
 import { sign, verifySignature } from './crypto.ts'
 import { publicOrigin, sendMail } from './mail.ts'
+import { autoLogoEnabled, fillLogo } from './logo.ts'
 import * as media from './media.ts'
+import { type Limit, take } from './limit.ts'
 import * as metrics from './metrics.ts'
 import * as metricsExport from './metrics-export.ts'
 import { companyRegistered, offerPublished } from './notify.ts'
@@ -43,6 +45,52 @@ const COOKIE_PATH = '/api/empresas'
 const ISSUER = 'JobIt'
 
 /** Elysia entrega la cookie como unknown mientras no se le declare esquema. */
+/**
+ * Límite de cambios del panel, por empresa y no por dirección: una cuenta con
+ * sesión no puede escribir sin freno aunque cambie de red. Leer no cuenta. Los
+ * cambios que mandan un correo tienen además su propio balde, más chico,
+ * porque cada uno sale hacia una casilla ajena.
+ */
+export const PANEL_CHANGE_LIMIT: Limit = { windowMs: 10 * 60_000, max: 60 }
+export const PANEL_MAIL_LIMIT: Limit = { windowMs: 60 * 60_000, max: 10 }
+
+/** Las rutas del panel que mandan un correo al usarlas. */
+const SENDS_MAIL: readonly [string, RegExp][] = [
+  ['POST', /^\/api\/empresas\/me\/password\/email$/],
+  ['POST', /^\/api\/empresas\/me\/deactivate$/],
+  ['PUT', /^\/api\/empresas\/emails\/[^/]+$/],
+  ['POST', /^\/api\/empresas\/emails\/[^/]+\/resend$/],
+]
+
+export function changeAllowance(
+  companyId: string,
+  method: string,
+  path: string,
+): { error: string; retryAfter: number } | null {
+  if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return null
+
+  const change = take(`pc:${companyId}`, PANEL_CHANGE_LIMIT)
+  if (!change.ok) {
+    return {
+      error: 'demasiados cambios seguidos, probá de nuevo en unos minutos',
+      retryAfter: change.retryAfter,
+    }
+  }
+
+  const mails = SENDS_MAIL.some(
+    ([verb, pattern]) => verb === method && pattern.test(path),
+  )
+  if (!mails) return null
+  const mail = take(`pm:${companyId}`, PANEL_MAIL_LIMIT)
+  if (!mail.ok) {
+    return {
+      error: 'mandaste muchos correos seguidos, probá de nuevo en un rato',
+      retryAfter: mail.retryAfter,
+    }
+  }
+  return null
+}
+
 const tokenOf = (value: unknown): string | undefined =>
   typeof value === 'string' && value.length > 0 ? value : undefined
 
@@ -347,6 +395,10 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
         return status(422, { error: account.error })
       }
 
+      /** El logo sale solo del sitio, sin hacer esperar al alta. */
+      if (created.value.website && autoLogoEnabled())
+        void fillLogo(created.value.id)
+
       const recovery = body.recovery_email?.trim()
       if (recovery) {
         const saved = emails.set(created.value.id, 'recovery', recovery)
@@ -619,9 +671,16 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
   )
   /** De acá para abajo hay que estar adentro. */
   .guard({
-    beforeHandle({ cookie, status }) {
-      if (!accounts.sessionCompany(tokenOf(cookie[COMPANY_COOKIE]?.value))) {
-        return status(401, { error: 'sesión vencida' })
+    beforeHandle({ cookie, status, request, path, set }) {
+      const company = accounts.sessionCompany(
+        tokenOf(cookie[COMPANY_COOKIE]?.value),
+      )
+      if (!company) return status(401, { error: 'sesión vencida' })
+
+      const refused = changeAllowance(company.id, request.method, path)
+      if (refused) {
+        set.headers['retry-after'] = String(refused.retryAfter)
+        return status(429, { error: refused.error })
       }
     },
   })
@@ -693,6 +752,15 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
           privacy: body.privacy,
         })
         if (!updated.ok) return status(422, { error: updated.error })
+        /** Un sitio nuevo en una empresa sin logo también lo busca. */
+        if (
+          body.website !== undefined &&
+          updated.value.website &&
+          updated.value.website !== company.website &&
+          !updated.value.logo &&
+          autoLogoEnabled()
+        )
+          void fillLogo(company.id)
         return { company: companyView(updated.value) }
       }
 

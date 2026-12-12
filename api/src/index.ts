@@ -51,6 +51,7 @@ import { loadFeed, lookupJob } from './feed.ts'
 import { searchBoard, similarBoard } from './search.ts'
 import { employerFacets, employerProfile } from './employers.ts'
 import { site } from './site.ts'
+import { withEtag } from './http-cache.ts'
 import { fuentes } from './fuentes.ts'
 import { support } from './support.ts'
 import {
@@ -471,6 +472,12 @@ export const app = new Elysia()
     set.headers['x-content-type-options'] = 'nosniff'
     set.headers['referrer-policy'] = 'no-referrer'
   })
+  /** ETag y 304 en las lecturas públicas (ver http-cache.ts). Se desarma el
+   * contexto a propósito: pasarlo entero hace que Elysia lea el cuerpo de
+   * todos los pedidos, y las rutas que lo leen crudo (fuentes) fallan. */
+  .mapResponse(({ request, path, response, set }) =>
+    withEtag({ request, path, response, set }),
+  )
   .get('/health', () => ({ status: 'ok' }))
   .use(site)
   .use(admin)

@@ -9,6 +9,15 @@ import {
 const NOW = Date.parse('2026-12-12T12:00:00Z')
 
 describe('apertura futura', () => {
+  test('la apertura es a medianoche de Uruguay, no de UTC', () => {
+    // 25 de enero a las 22 h de Uruguay: todavía no abrió.
+    const evening = Date.parse('2027-01-25T22:00:00-03:00')
+    expect(isNotYetOpen('2027-01-26T00:00:00.000Z', evening)).toBe(true)
+    // 26 de enero a la 00:01 de Uruguay: ya abrió.
+    const justAfter = Date.parse('2027-01-26T00:01:00-03:00')
+    expect(isNotYetOpen('2027-01-26T00:00:00.000Z', justAfter)).toBe(false)
+  })
+
   test('isNotYetOpen solo cuando la apertura es posterior a ahora', () => {
     expect(isNotYetOpen('2027-01-26T00:00:00.000Z', NOW)).toBe(true)
     expect(isNotYetOpen('2026-12-01T00:00:00.000Z', NOW)).toBe(false)

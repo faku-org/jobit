@@ -20,6 +20,9 @@ interface JobListProps {
   loadingMoreLabel?: string
   /** Trae la página siguiente; lo dispara el centinela y el botón. */
   onLoadMore?: () => void
+  /** La última página falló: el centinela se apaga hasta que el botón
+   * reintente, para no pedirla sin parar con el final a la vista. */
+  autoLoad?: boolean
 }
 
 /** Las que alguien llega a ver entrar. Cambiar de pestaña con cincuenta
@@ -74,6 +77,7 @@ export function JobList({
   moreLabel,
   loadingMoreLabel,
   onLoadMore,
+  autoLoad = true,
 }: JobListProps) {
   const sentinel = useRef<HTMLDivElement>(null)
   const loadRef = useRef(onLoadMore)
@@ -88,7 +92,7 @@ export function JobList({
    * desconecta, y el efecto se rearma recién cuando el pedido termina; si
    * la lista nueva todavía no llena la pantalla, vuelve a disparar. */
   useEffect(() => {
-    if (!hasMore || loadingMore || !onLoadMore) return
+    if (!hasMore || loadingMore || !autoLoad || !onLoadMore) return
     const node = sentinel.current
     if (!node || typeof IntersectionObserver === 'undefined') return
 
@@ -102,7 +106,7 @@ export function JobList({
     )
     observer.observe(node)
     return () => observer.disconnect()
-  }, [hasMore, loadingMore, onLoadMore])
+  }, [hasMore, loadingMore, autoLoad, onLoadMore])
 
   const footer =
     hasMore && onLoadMore ? (

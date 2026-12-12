@@ -1,9 +1,10 @@
-import { describe, expect, test } from 'bun:test'
+import { beforeEach, describe, expect, test } from 'bun:test'
 import {
   base32Decode,
   base32Encode,
   generateSecret,
   otpauthUrl,
+  resetTotpReplay,
   totp,
   verifyTotp,
 } from './totp.ts'
@@ -41,7 +42,34 @@ describe('totp contra los vectores del RFC 6238', () => {
   }
 })
 
+beforeEach(() => resetTotpReplay())
+
 describe('verifyTotp', () => {
+  test('un código vale una sola vez, y uno anterior tampoco entra después', async () => {
+    const secret = generateSecret()
+    const at = Date.now()
+    const code = (await totp(secret, at)) ?? ''
+    const before = (await totp(secret, at - 30_000)) ?? ''
+    expect((await verifyTotp(secret, code, at)).ok).toBe(true)
+    expect((await verifyTotp(secret, code, at)).ok).toBe(false)
+    expect((await verifyTotp(secret, before, at)).ok).toBe(false)
+
+    const next = (await totp(secret, at + 30_000)) ?? ''
+    expect((await verifyTotp(secret, next, at + 30_000)).ok).toBe(true)
+  })
+
+  test('el uso de un secreto no gasta el código de otro', async () => {
+    const one = generateSecret()
+    const two = generateSecret()
+    const at = Date.now()
+    expect((await verifyTotp(one, (await totp(one, at)) ?? '', at)).ok).toBe(
+      true,
+    )
+    expect((await verifyTotp(two, (await totp(two, at)) ?? '', at)).ok).toBe(
+      true,
+    )
+  })
+
   test('acepta el código del momento', async () => {
     const secret = generateSecret()
     const code = await totp(secret)

@@ -137,7 +137,15 @@ export function opensLabel(
   now: number = Date.now(),
 ): string | null {
   if (!opensAt) return null
-  const opens = Date.parse(opensAt)
+  /* El día de la fuente es de Uruguay (medianoche de acá, 03:00 UTC), no
+   * medianoche UTC: si no, figuraba abierto desde las 21 h del día anterior.
+   * Mismo criterio que `openingInstant` en web/src/lib/format.ts. */
+  const calendar = opensAt.match(
+    /^(\d{4}-\d{2}-\d{2})(?:T00:00(?::00(?:\.000)?)?Z)?$/,
+  )
+  const opens = calendar
+    ? Date.parse(`${calendar[1]}T00:00:00-03:00`)
+    : Date.parse(opensAt)
   if (Number.isNaN(opens) || opens <= now) return null
   const match = opensAt.match(/^(\d{4})-(\d{2})-(\d{2})/)
   const year = match?.[1] ? Number(match[1]) : new Date(opens).getUTCFullYear()

@@ -90,7 +90,7 @@ ${groups}
 
   return layout(
     {
-      title: `Recursos para ${label} en Uruguay: práctica, cursos y documentación · JobIt`,
+      title: `Recursos para aprender ${label} · JobIt`,
       description: `Plataformas de práctica, documentación, cursos, videos y podcasts para ${label}, elegidos a mano. Los enlaces patrocinados están marcados.`,
       path: `/recursos/${encodeURIComponent(slug)}`,
     },

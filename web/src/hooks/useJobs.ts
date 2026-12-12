@@ -24,6 +24,10 @@ interface JobsState {
   status: Status
   error: string | null
   hasMore: boolean
+  /** La última página de más falló. El tablero deja de traerla sola al llegar
+   * al final (si no, con el final a la vista, la pediría sin parar) y queda el
+   * botón para reintentar a mano. */
+  moreFailed: boolean
   loadMore: () => void
 }
 
@@ -44,6 +48,7 @@ interface State {
   pending: Pending | null
   status: Status
   error: string | null
+  moreFailed: boolean
 }
 
 /**
@@ -65,6 +70,7 @@ function begin(key: string, options: JobsQueryOptions, version: string): State {
       pending: { offset: 0, limit: PAGE_SIZE, append: false },
       status: 'loading',
       error: null,
+      moreFailed: false,
     }
   }
 
@@ -79,6 +85,7 @@ function begin(key: string, options: JobsQueryOptions, version: string): State {
       : null,
     status: 'ready',
     error: null,
+    moreFailed: false,
   }
 }
 
@@ -131,6 +138,7 @@ export function useJobs(options: JobsQueryOptions, enabled = true): JobsState {
               pending: null,
               status: 'ready',
               error: null,
+              moreFailed: false,
             }
           })
         })
@@ -142,7 +150,12 @@ export function useJobs(options: JobsQueryOptions, enabled = true): JobsState {
           /** Una revalidación que falla no borra lo que se está mirando: la
            * lista guardada sigue siendo verdad hasta que se pruebe lo otro. */
           if (current.jobs.length > 0)
-            return { ...current, pending: null, status: 'ready' }
+            return {
+              ...current,
+              pending: null,
+              status: 'ready',
+              moreFailed: pending.append,
+            }
           return {
             ...current,
             pending: null,
@@ -161,6 +174,7 @@ export function useJobs(options: JobsQueryOptions, enabled = true): JobsState {
     status: state.status,
     error: state.error,
     hasMore: state.jobs.length < state.total,
+    moreFailed: state.moreFailed,
     loadMore: () =>
       setState((current) =>
         current.pending !== null
@@ -168,6 +182,7 @@ export function useJobs(options: JobsQueryOptions, enabled = true): JobsState {
           : {
               ...current,
               status: 'loadingMore',
+              moreFailed: false,
               pending: {
                 offset: current.jobs.length,
                 limit: PAGE_SIZE,

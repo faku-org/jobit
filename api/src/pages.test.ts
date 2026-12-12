@@ -740,6 +740,13 @@ describe('closingLabel', () => {
 })
 
 describe('opensLabel', () => {
+  test('a las 22 h de Uruguay del día anterior todavía no abrió', () => {
+    const evening = Date.parse('2027-01-25T22:00:00-03:00')
+    expect(opensLabel('2027-01-26T00:00:00.000Z', evening)).toBe(
+      'Abre el 26 de enero',
+    )
+  })
+
   const now = Date.parse('2026-12-12T12:00:00Z')
 
   test('un llamado que abre el año que viene lleva el año', () => {
