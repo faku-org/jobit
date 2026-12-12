@@ -1,4 +1,4 @@
-import { type Ranking, scoreJob } from './rank.ts'
+import { type Ranking, firstJobScore, scoreJob } from './rank.ts'
 import { employerSlug } from './employers.ts'
 import type {
   Facet,
@@ -132,10 +132,28 @@ function byScore(jobs: Job[], ranking: Ranking, now: number): Job[] {
   return scored.map((entry) => entry.job)
 }
 
+/**
+ * El orden sin perfil: primer empleo primero. El puntaje se calcula una vez
+ * por oferta y el desempate es estable (reciente primero, id después), así
+ * el mismo tablero siempre da la misma lista sin importar el orden de
+ * entrada.
+ */
+function byFirstJob(jobs: Job[]): Job[] {
+  const scored = jobs.map((job) => ({ job, score: firstJobScore(job) }))
+  scored.sort(
+    (a, b) =>
+      b.score - a.score ||
+      b.job.date_posted.localeCompare(a.job.date_posted) ||
+      a.job.id.localeCompare(b.job.id),
+  )
+  return scored.map((entry) => entry.job)
+}
+
 function sortJobs(jobs: Job[], query: JobsQuery, now: number): Job[] {
   if (query.sort === 'closing') return [...jobs].sort(byClosingDate)
   if (query.sort === 'match' && query.ranking)
     return byScore(jobs, query.ranking, now)
+  if (query.sort === 'first-job') return byFirstJob(jobs)
   return jobs
 }
 

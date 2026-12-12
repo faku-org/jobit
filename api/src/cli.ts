@@ -33,7 +33,10 @@ export function boardView(raw: string | undefined): BoardView {
 
 /** Estado ignora los portales elegidos y ordena por fecha de cierre. */
 export function withBoardView<
-  Q extends { source?: string; sort?: 'recent' | 'closing' | 'match' },
+  Q extends {
+    source?: string
+    sort?: 'recent' | 'closing' | 'match' | 'first-job'
+  },
 >(query: Q, view: BoardView): Q {
   if (view !== 'state') return query
   return { ...query, source: STATE_SOURCE, sort: query.sort ?? 'closing' }

@@ -10,7 +10,7 @@ una sección y arranca con los pasos para ejecutarla.
 | [`perfil.md`](perfil.md)                                          | El perfil completo: campos, dónde se guarda, import de CV y export JSON.                                                                                       |
 | [`recomendador.md`](recomendador.md)                              | Cómo puntúa el recomendador: pesos, razones, habilidades y qué nunca sale del navegador.                                                                       |
 | [`perfil-desde-sitios.md`](perfil-desde-sitios.md)                | Completar el perfil desde GitHub o una web enlazada: opt-in por link, proxy con defensa SSRF, propuestas una por una y nada guardado.                          |
-| [`privacidad.md`](privacidad.md)                                  | Qué sale del navegador y cómo se apaga: un interruptor por categoría, el modo ZDR y el módulo que decide.                                                      |
+| [`privacidad.md`](privacidad.md)                                  | Qué sale del navegador y cómo se apaga: un interruptor por categoría, el modo privado total y el módulo que decide.                                            |
 | [`analytics.md`](analytics.md)                                    | La analítica propia: qué se guarda (día, sin hora ni identidad), el recorte contra vocabularios, la retención de 395 días y el export del panel.               |
 | [`sync-dispositivos.md`](sync-dispositivos.md)                    | Sincronizar dispositivos sin cuenta con un QR o un código: el protocolo, la clave derivada en el navegador, qué ve el servidor y cómo vence.                   |
 | [`postulacion.md`](postulacion.md)                                | El mensaje de postulación (plantillas, `mailto`) y las postulaciones con preguntas a ofertas de JobIt: cifrado, retención, conversación, export y copia local. |
@@ -75,6 +75,12 @@ bun run dev           # API en :3000 y web en :5173
 ```
 
 Abrí `http://localhost:5173`. La web proxea `/api` hacia la API.
+
+`bun run dev` lo levanta todo con el runner `scripts/dev.ts` (la API y la
+web): un solo Ctrl+C detiene ambos procesos, sin huérfanos con el puerto
+tomado. Arranca en modo callado —solo las URLs y los errores—; con
+`LOG_LEVEL=info bun run dev` vuelve el detalle de siempre (en PowerShell:
+`$env:LOG_LEVEL="info"`). Otros puertos: `DEV_API_PORT` / `DEV_WEB_PORT`.
 
 | URL                              | Qué es                      |
 | -------------------------------- | --------------------------- |

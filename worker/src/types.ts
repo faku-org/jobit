@@ -58,6 +58,12 @@ export interface Job {
   vacancies: number | null
   /** Deadline to apply, only published by the public-sector source. */
   closes_at: string | null
+  /**
+   * When applications open, when the source publishes it (Uruguay Concursa
+   * `LlaFchApeIns`, or an explicit application window). `null` for sources
+   * that publish no opening date: the offer is assumed open.
+   */
+  opens_at: string | null
   description: string
   requirements: string | null
   apply_url: string
@@ -101,6 +107,8 @@ export interface JobDetail {
   schedule: string | null
   vacancies: number | null
   closes_at: string | null
+  /** See `Job.opens_at`. */
+  opens_at: string | null
   no_experience: boolean
   job_type: JobType | null
 }

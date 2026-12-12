@@ -104,18 +104,29 @@ export function parseSalary(text: string): Salary | null {
     : null
 }
 
+const WINDOW =
+  /Postulaci[oó]n(?:es)?[^\n]{0,40}?\bdel\s+(\d{1,2})\/(\d{1,2})\/(\d{4})\s+al\s+(\d{1,2})\/(\d{1,2})\/(\d{4})/i
+
+const windowDay = (
+  day: string | undefined,
+  month: string | undefined,
+  year: string | undefined,
+): string | null => {
+  if (!day || !month || !year) return null
+  const iso = `${year}-${pad(month)}-${pad(day)}`
+  return Number.isNaN(Date.parse(iso)) ? null : iso
+}
+
 /** "Postulación del 30/11/2026 al 14/12/2026": cierra el 14. */
 export function parseClosesAt(text: string): string | null {
-  const match = text.match(
-    /Postulaci[oó]n(?:es)?[^\n]{0,40}?\bdel\s+\d{1,2}\/\d{1,2}\/\d{4}\s+al\s+(\d{1,2})\/(\d{1,2})\/(\d{4})/i,
-  )
-  const day = match?.[1]
-  const month = match?.[2]
-  const year = match?.[3]
-  if (!day || !month || !year) return null
+  const match = text.match(WINDOW)
+  return windowDay(match?.[4], match?.[5], match?.[6])
+}
 
-  const closes = `${year}-${pad(month)}-${pad(day)}`
-  return Number.isNaN(Date.parse(closes)) ? null : closes
+/** "Postulación del 30/11/2026 al 14/12/2026": abre el 30. */
+export function parseOpensAt(text: string): string | null {
+  const match = text.match(WINDOW)
+  return windowDay(match?.[1], match?.[2], match?.[3])
 }
 
 export function isRepost(raw: unknown): boolean {
@@ -389,6 +400,7 @@ function parseDetail(raw: unknown): JobDetail | null {
     schedule: null,
     vacancies: parseVacancies(text),
     closes_at: parseClosesAt(text),
+    opens_at: parseOpensAt(text),
     no_experience: NO_EXPERIENCE.test(text),
     job_type: parseJobType(title, text),
   }

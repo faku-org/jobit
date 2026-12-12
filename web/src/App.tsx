@@ -1,4 +1,4 @@
-import { GitCompareArrows, Loader2 } from 'lucide-react'
+import { Briefcase, GitCompareArrows } from 'lucide-react'
 import { m } from 'motion/react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { CategoryChips } from './components/board/CategoryChips.tsx'
@@ -1170,7 +1170,12 @@ export default function App() {
                   <JobList
                     key={listView}
                     byCategory={isSavedView && savedCategory === ''}
+                    hasMore={hasMore}
                     jobs={visible}
+                    loadingMore={status === 'loadingMore'}
+                    loadingMoreLabel={t('board.loadingMore')}
+                    moreLabel={t('board.more')}
+                    onLoadMore={loadMore}
                     renderJob={(job) => (
                       <JobCard
                         isApplied={prefs.appliedIds.has(job.id)}
@@ -1213,32 +1218,33 @@ export default function App() {
                       onCompare={openCompare}
                     />
                   ) : null}
-
-                  {hasMore ? (
-                    <div className="mt-6 flex justify-center">
-                      <m.button
-                        className="inline-flex items-center gap-2 rounded-xl border border-sky/70 bg-surface px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-brand hover:bg-mist disabled:opacity-60"
-                        disabled={status === 'loadingMore'}
-                        type="button"
-                        whileTap={{ scale: 0.97 }}
-                        onClick={loadMore}
-                      >
-                        {status === 'loadingMore' ? (
-                          <Loader2
-                            aria-hidden
-                            className="size-4 animate-spin"
-                          />
-                        ) : null}
-                        {t('board.more')}
-                      </m.button>
-                    </div>
-                  ) : null}
                 </>
               )
             ) : null}
           </>
         )}
       </main>
+
+      {/* Pie discreto de la app: en Configuración no va, porque esa página
+          tiene alto fijo y no scrollea (DESIGN.md). Abajo de `md` la barra
+          inferior va fija, así que el pie reserva su alto además del margen. */}
+      {isSettingsView ? null : (
+        <footer
+          className={`mx-auto w-full max-w-3xl px-4 text-center ${
+            isPageView
+              ? 'pb-10'
+              : 'pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-10'
+          }`}
+        >
+          <a
+            className="inline-flex items-center gap-1.5 rounded-lg text-xs font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            href="/publicar"
+          >
+            <Briefcase aria-hidden className="size-3.5 shrink-0" />
+            {t('island.publish')}
+          </a>
+        </footer>
+      )}
 
       {isPageView ? null : (
         <MobileTabBar

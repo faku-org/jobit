@@ -14,6 +14,7 @@ export const es = {
   'island.filters': 'Filtros',
   'island.preferences': 'Preferencias',
   'island.beta': 'JobIt está en beta: lo que veas puede cambiar.',
+  'island.publish': '¿Contratás? Publicá gratis',
 
   'menu.theme': 'Tema',
   'menu.language': 'Idioma',
@@ -49,11 +50,11 @@ export const es = {
     'Nada de lo que escribís acá sale de tu navegador, salvo que prendas la sincronización de tu cuenta.',
 
   'settings.privacy.zdr.label':
-    'Modo ZDR: nada opcional sale de este navegador',
+    'Modo privado total: nada opcional sale de este navegador',
   'settings.privacy.zdr.hint':
     'Apaga y bloquea los interruptores de abajo. La búsqueda, el perfil y las ofertas siguen funcionando igual: lo único que deja de viajar es lo opcional. Al salir del modo vuelve lo que habías elegido.',
   'settings.privacy.zdr.locked':
-    'Los interruptores están bloqueados mientras el modo ZDR esté prendido.',
+    'Los interruptores están bloqueados mientras el modo privado total esté prendido.',
   'settings.privacy.stats.label': 'Estadísticas anónimas de uso',
   'settings.privacy.stats.hint':
     'Una vez por día, tu nivel educativo y cuántos títulos, cursos, guardadas y postulaciones tenés. Mientras navegás, el puesto que buscás, los filtros que usás y a qué avisos les diste a “Postularme”. Sin nombre, sin identificador y sin el texto que escribís.',
@@ -165,8 +166,10 @@ export const es = {
   'onboarding.welcome.privacyLead': 'Lo que hagas acá',
   'onboarding.welcome.privacyStrong': 'no sube a ninguna nube',
   'onboarding.welcome.privacyRest':
-    '. Buscar trabajo no pide cuenta ni contraseña: todo queda guardado en este navegador y las empresas no ven nada de esto. Cuenta pide una sola cosa, publicar un servicio, y es para poder volver a editarlo.',
-  'onboarding.welcome.zdr': 'Modo ZDR desde el arranque',
+    '. Buscar trabajo no pide cuenta ni contraseña: todo queda guardado en este navegador y las empresas no ven nada de esto.',
+  'onboarding.welcome.privacyService':
+    ' Cuenta pide una sola cosa, publicar un servicio, y es para poder volver a editarlo.',
+  'onboarding.welcome.zdr': 'Modo privado total desde el arranque',
   'onboarding.welcome.zdrHint':
     'Deja apagado y bloqueado todo lo opcional: nada de estadísticas, sincronización ni datos del perfil en la consulta. Se cambia cuando quieras en Configuración → Privacidad.',
   'onboarding.welcome.cta': 'Entendido, seguimos',
@@ -351,7 +354,7 @@ export const es = {
   'links.read.off':
     'La lectura de links está apagada en Configuración → Privacidad.',
   'links.read.zdr':
-    'El modo ZDR bloquea la lectura de links. Se apaga en Configuración → Privacidad.',
+    'El modo privado total bloquea la lectura de links. Se apaga en Configuración → Privacidad.',
   'links.read.toggle': 'Que JobIt lo lea',
   'links.read.now': 'Leer ahora',
   'links.read.reading': 'Leyendo…',
@@ -536,7 +539,7 @@ export const es = {
   'deviceSync.blockedOff':
     'La sincronización está apagada en Privacidad: este navegador no manda ni baja nada.',
   'deviceSync.blockedZdr':
-    'El modo ZDR tiene la sincronización apagada y bloqueada. Apagalo en Privacidad para vincular dispositivos.',
+    'El modo privado total tiene la sincronización apagada y bloqueada. Apagalo en Privacidad para vincular dispositivos.',
   'deviceSync.blocked':
     'La privacidad de este navegador no deja sincronizar ahora.',
   'deviceSync.linked.title': 'Este navegador está vinculado',
@@ -641,6 +644,8 @@ export const es = {
 
   'filters.open': 'Abrir filtros',
   'filters.openActive': 'Abrir filtros ({n} activos)',
+  'filters.more': 'Más filtros',
+  'filters.moreActive': 'Más filtros ({n} activos)',
   'filters.category': 'Rubro',
 
   'filters.categoryAll': 'Todos los rubros',
@@ -772,6 +777,8 @@ export const es = {
 
   'board.more': 'Ver más ofertas',
 
+  'board.loadingMore': 'Cargando más ofertas…',
+
   'board.prep.title': 'Prepará tu entrevista de {label}',
 
   'board.prep.link': 'Ver la guía completa de {label}',
@@ -825,8 +832,6 @@ export const es = {
   'card.restore': 'Restaurar oferta',
 
   'card.describe': 'Ver descripción y tips',
-  'card.hideShort': 'Ocultar',
-  'card.restoreShort': 'Restaurar',
 
   'card.worked': 'Ya trabajaste acá',
 
@@ -1025,6 +1030,8 @@ export const es = {
   'dates.closesInDays': 'cierra en {n} días',
 
   'dates.closesOn': 'cierra {date}',
+
+  'dates.opensOn': 'Abre el {date}',
 
   'salary.range': '{symbol} {min} a {max}',
 
@@ -2447,6 +2454,8 @@ export const es = {
 
   'panel.login.create': 'Crear la cuenta',
 
+  'panel.login.fieldMissing': 'Falta completar este campo.',
+
   'panel.login.forgot': 'Olvidé la contraseña o perdí el segundo paso',
 
   'panel.login.generating': 'Generando tu clave…',
@@ -2476,16 +2485,37 @@ export const es = {
 
   'panel.login.identifier': 'Correo o nombre en la URL',
 
+  'panel.login.intro':
+    'En el panel de tu empresa publicás ofertas, ves las postulaciones que recibís y seguís cómo rinden, con sus métricas.',
+
   'panel.login.linkSent':
     'Si esa empresa tiene un correo de recuperación verificado, te va a llegar un enlace para elegir una contraseña nueva. Vence en 30 minutos.',
 
   'panel.login.minimum': 'Mínimo {n} caracteres.',
+
+  'panel.login.missingSummary': 'Falta:',
 
   'panel.login.next': 'Siguiente',
 
   'panel.login.noAccount': '¿Todavía no tenés cuenta? Registrate',
 
   'panel.login.phone': 'Teléfono (opcional)',
+
+  'panel.login.recoverByCode': 'Con un código de respaldo',
+
+  'panel.login.recoverByEmail': 'Sin código, por correo',
+
+  'panel.login.recoverEmailHint':
+    'Te mandamos un enlace a ese correo para elegir una contraseña nueva. Necesita que la cuenta tenga un correo de recuperación verificado.',
+
+  'panel.login.recoverLead':
+    'Con un código de respaldo entrás directo; sin código, te mandamos un enlace al correo de recuperación.',
+
+  'panel.login.recoverOr': 'o',
+
+  'panel.login.recoverTitle': 'Recuperar acceso',
+
+  'panel.login.resetMissingSummary': 'Falta completar:',
 
   'panel.login.recovery': 'Correo de recuperación (opcional)',
 

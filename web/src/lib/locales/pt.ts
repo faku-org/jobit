@@ -8,6 +8,7 @@ export const pt: Partial<Messages> = {
   'island.filters': 'Filtros',
   'island.preferences': 'Preferências',
   'island.beta': 'O JobIt está em beta: o que você vê pode mudar.',
+  'island.publish': 'Contratando? Publique grátis',
 
   'menu.theme': 'Tema',
   'menu.language': 'Idioma',
@@ -42,11 +43,12 @@ export const pt: Partial<Messages> = {
   'settings.privacyNote':
     'Nada do que você escreve aqui sai do seu navegador, a menos que ative a sincronização da conta.',
 
-  'settings.privacy.zdr.label': 'Modo ZDR: nada opcional sai deste navegador',
+  'settings.privacy.zdr.label':
+    'Modo privado total: nada opcional sai deste navegador',
   'settings.privacy.zdr.hint':
     'Desliga e bloqueia os interruptores de baixo. A busca, o perfil e as ofertas continuam funcionando igual: só o opcional deixa de viajar. Ao sair do modo volta o que você tinha escolhido.',
   'settings.privacy.zdr.locked':
-    'Os interruptores ficam bloqueados enquanto o modo ZDR estiver ativo.',
+    'Os interruptores ficam bloqueados enquanto o modo privado total estiver ativo.',
   'settings.privacy.stats.label': 'Estatísticas anônimas de uso',
   'settings.privacy.stats.hint':
     'Uma vez por dia, seu nível de escolaridade e quantos títulos, cursos, vagas salvas e candidaturas você tem. Enquanto navega, o cargo que procura, os filtros que usa e a quais anúncios deu “Candidatar-me”. Sem nome, sem identificador e sem o texto que você escreve.',
@@ -157,8 +159,10 @@ export const pt: Partial<Messages> = {
   'onboarding.welcome.privacyLead': 'O que você fizer aqui',
   'onboarding.welcome.privacyStrong': 'não é enviado para nenhuma nuvem',
   'onboarding.welcome.privacyRest':
-    '. Buscar emprego não pede conta nem senha: tudo fica salvo neste navegador e as empresas não veem nada disso. A conta pede uma única coisa, publicar um serviço, e serve para poder editá-lo depois.',
-  'onboarding.welcome.zdr': 'Modo ZDR desde o começo',
+    '. Buscar emprego não pede conta nem senha: tudo fica salvo neste navegador e as empresas não veem nada disso.',
+  'onboarding.welcome.privacyService':
+    ' A conta pede uma única coisa, publicar um serviço, e serve para poder editá-lo depois.',
+  'onboarding.welcome.zdr': 'Modo privado total desde o começo',
   'onboarding.welcome.zdrHint':
     'Deixa tudo o que é opcional desligado e bloqueado: sem estatísticas, sem sincronização e sem dados do perfil na consulta. Muda quando quiser em Configurações → Privacidade.',
   'onboarding.welcome.cta': 'Entendi, vamos lá',
@@ -343,7 +347,7 @@ export const pt: Partial<Messages> = {
   'links.read.off':
     'A leitura de links está desligada em Configurações → Privacidade.',
   'links.read.zdr':
-    'O modo ZDR bloqueia a leitura de links. Desligue em Configurações → Privacidade.',
+    'O modo privado total bloqueia a leitura de links. Desligue em Configurações → Privacidade.',
   'links.read.toggle': 'Que o JobIt leia',
   'links.read.now': 'Ler agora',
   'links.read.reading': 'Lendo…',
@@ -530,7 +534,7 @@ export const pt: Partial<Messages> = {
   'deviceSync.blockedOff':
     'A sincronização está desligada em Privacidade: este navegador não envia nem baixa nada.',
   'deviceSync.blockedZdr':
-    'O modo ZDR mantém a sincronização desligada e bloqueada. Desligue-o em Privacidade para vincular dispositivos.',
+    'O modo privado total mantém a sincronização desligada e bloqueada. Desligue-o em Privacidade para vincular dispositivos.',
   'deviceSync.blocked':
     'A privacidade deste navegador não permite sincronizar agora.',
   'deviceSync.linked.title': 'Este navegador está vinculado',
@@ -635,6 +639,8 @@ export const pt: Partial<Messages> = {
 
   'filters.open': 'Abrir filtros',
   'filters.openActive': 'Abrir filtros ({n} ativos)',
+  'filters.more': 'Mais filtros',
+  'filters.moreActive': 'Mais filtros ({n} ativos)',
   'filters.category': 'Área',
 
   'filters.categoryAll': 'Todas as áreas',
@@ -766,6 +772,8 @@ export const pt: Partial<Messages> = {
 
   'board.more': 'Ver mais vagas',
 
+  'board.loadingMore': 'Carregando mais vagas…',
+
   'board.prep.title': 'Prepare sua entrevista de {label}',
 
   'board.prep.link': 'Ver o guia completo de {label}',
@@ -819,8 +827,6 @@ export const pt: Partial<Messages> = {
   'card.restore': 'Restaurar vaga',
 
   'card.describe': 'Ver descrição e dicas',
-  'card.hideShort': 'Ocultar',
-  'card.restoreShort': 'Restaurar',
 
   'card.worked': 'Você já trabalhou aqui',
 
@@ -1018,6 +1024,8 @@ export const pt: Partial<Messages> = {
   'dates.closesInDays': 'encerra em {n} dias',
 
   'dates.closesOn': 'encerra {date}',
+
+  'dates.opensOn': 'Abre em {date}',
 
   'salary.range': '{symbol} {min} a {max}',
 
@@ -2439,6 +2447,8 @@ export const pt: Partial<Messages> = {
 
   'panel.login.create': 'Criar a conta',
 
+  'panel.login.fieldMissing': 'Falta preencher este campo.',
+
   'panel.login.forgot': 'Esqueci a senha ou perdi o segundo passo',
 
   'panel.login.generating': 'Gerando sua chave…',
@@ -2468,16 +2478,37 @@ export const pt: Partial<Messages> = {
 
   'panel.login.identifier': 'E-mail ou nome na URL',
 
+  'panel.login.intro':
+    'No painel da sua empresa você publica vagas, vê as candidaturas que recebe e acompanha como elas rendem, com suas métricas.',
+
   'panel.login.linkSent':
     'Se essa empresa tiver um e-mail de recuperação verificado, vai chegar um link para escolher uma senha nova. Expira em 30 minutos.',
 
   'panel.login.minimum': 'Mínimo de {n} caracteres.',
+
+  'panel.login.missingSummary': 'Falta:',
 
   'panel.login.next': 'Seguinte',
 
   'panel.login.noAccount': 'Ainda não tem conta? Cadastre-se',
 
   'panel.login.phone': 'Telefone (opcional)',
+
+  'panel.login.recoverByCode': 'Com um código de recuperação',
+
+  'panel.login.recoverByEmail': 'Sem código, por e-mail',
+
+  'panel.login.recoverEmailHint':
+    'Enviamos um link para esse e-mail para você escolher uma nova senha. A conta precisa de um e-mail de recuperação verificado.',
+
+  'panel.login.recoverLead':
+    'Com um código de recuperação você entra direto; sem código, enviamos um link para o e-mail de recuperação.',
+
+  'panel.login.recoverOr': 'ou',
+
+  'panel.login.recoverTitle': 'Recuperar acesso',
+
+  'panel.login.resetMissingSummary': 'Falta preencher:',
 
   'panel.login.recovery': 'E-mail de recuperação (opcional)',
 

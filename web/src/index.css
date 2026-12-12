@@ -58,6 +58,13 @@
     [class*='rounded-full']::after {
       corner-shape: round;
     }
+
+    /* El logo es un ícono de app, no un círculo: en teléfono toma la misma
+       superelipse que el resto aunque en escritorio sea redondo. Va después de
+       la excepción de arriba para ganarle con la misma especificidad. */
+    .brand-mark {
+      corner-shape: squircle;
+    }
   }
 }
 
@@ -263,6 +270,18 @@ span {
    ~24px, que en un botón de 40px es una píldora. Sin inset, 0.75rem = rounded-xl. */
 @utility float-pill-action {
   border-radius: calc(0.75rem + env(safe-area-inset-bottom) * 0.35);
+}
+
+/* Área deslizable sin barra visible: la ficha de la oferta scrollea con
+   rueda, dedo y teclado, pero la barra de la derecha no se dibuja. Ocultarla
+   no quita el scroll (`overflow-y-auto` sigue), solo su riel. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /* Campos de texto en pantallas táctiles (#121). iOS hace zoom al enfocar un
