@@ -14,6 +14,13 @@ export const entry: ChangelogEntry = {
     en: 'On the phone the app’s corners are squircles, the iOS curve, but the logo in the island was still a circle. Now it is an app icon with the same curve. On a computer nothing changes.',
     pt: 'No celular os cantos do app são squircle, a curva do iOS, mas o logo da ilha continuava sendo um círculo. Agora é um ícone de app com a mesma curva. No computador nada muda.',
   },
+  notes: [
+    {
+      es: 'Círculos y píldoras siguen redondos en el teléfono; el logo es la única excepción, porque es un ícono de app.',
+      en: 'Circles and pills stay round on the phone; the logo is the only exception, because it is an app icon.',
+      pt: 'Círculos e pílulas continuam redondos no celular; o logo é a única exceção, porque é um ícone de app.',
+    },
+  ],
   issues: [186],
   where: {
     view: 'all',
