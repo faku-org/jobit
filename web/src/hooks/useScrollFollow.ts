@@ -48,16 +48,7 @@ export function settleTarget(
  */
 export function useScrollFollow(
   ref: RefObject<HTMLElement | null>,
-  {
-    reduced,
-    paused,
-    fadeRef,
-  }: {
-    reduced: boolean
-    paused: boolean
-    /** Un velo que acompaña a la barra: se desvanece cuando ella se oculta. */
-    fadeRef?: RefObject<HTMLElement | null>
-  },
+  { reduced, paused }: { reduced: boolean; paused: boolean },
 ) {
   useEffect(() => {
     const el = ref.current
@@ -75,11 +66,6 @@ export function useScrollFollow(
     const apply = (animate: boolean) => {
       const hiddenNow = offset >= full() - 0.5
       el.inert = hiddenNow
-      const fade = fadeRef?.current
-      if (fade) {
-        fade.style.transition = 'opacity 280ms ease'
-        fade.style.opacity = hiddenNow ? '0' : '1'
-      }
       if (reduced) {
         el.style.transform = ''
         el.style.opacity = hiddenNow ? '0' : '1'
@@ -130,5 +116,5 @@ export function useScrollFollow(
       window.removeEventListener('scroll', onScroll)
       window.clearTimeout(timer)
     }
-  }, [ref, fadeRef, reduced, paused])
+  }, [ref, reduced, paused])
 }

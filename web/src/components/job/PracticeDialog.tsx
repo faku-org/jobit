@@ -56,7 +56,7 @@ export function PracticeDialog({
       <m.div
         animate={{ opacity: closing ? 0 : 1 }}
         aria-hidden
-        className="absolute inset-0 bg-[var(--scrim)] backdrop-blur-[2px]"
+        className="absolute inset-0 bg-[var(--scrim)]"
         initial={{ opacity: 0 }}
         onClick={close}
       />

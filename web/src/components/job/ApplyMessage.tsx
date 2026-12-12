@@ -38,6 +38,15 @@ const PANELS: [Panel, MessageKey][] = [
 
 const COPIED: MessageKey = 'message.copied'
 
+/* Relleno que libera el final del contenido de la pastilla de enviar: suma su
+   alto (`--apply-pill`, medido por `usePillHeight`), el borde inferior que la
+   separa del fondo (0,75rem + safe-area abajo de `sm`, 1rem desde `sm`) y un
+   respiro. Va en el contenido interno y no en quien scrollea —abajo del `lg`
+   scrollea el contenedor y desde el `lg` cada sección— para que el último
+   renglón siempre pase por encima de la pastilla. */
+const pillPadding =
+  'pb-[calc(var(--apply-pill,5rem)+1.5rem+env(safe-area-inset-bottom))] sm:pb-[calc(var(--apply-pill,5rem)+1.75rem)]'
+
 /** Deja `kind` afuera de lo que se está escribiendo sin guardar. */
 const without = (
   edits: Partial<Record<MessageKind, string>>,
@@ -144,46 +153,50 @@ export function ApplyMessage({
         ))}
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain lg:grid lg:grid-cols-2 lg:overflow-hidden">
+      <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain lg:grid lg:grid-cols-2 lg:overflow-hidden">
         <section
           aria-label={t('message.section.edit')}
-          className={`${panel === 'edit' ? 'block' : 'hidden'} space-y-4 px-4 pt-4 pb-[calc(var(--apply-pill,5rem)+1.5rem+env(safe-area-inset-bottom))] lg:block lg:overflow-y-auto lg:overscroll-contain lg:px-5 lg:pt-5`}
+          className={`${panel === 'edit' ? 'block' : 'hidden'} no-scrollbar px-4 pt-4 lg:block lg:overflow-y-auto lg:overscroll-contain lg:px-5 lg:pt-5`}
         >
-          <ComposeForm
-            customized={resume.messages[kind] !== undefined}
-            dirty={template !== saved}
-            kind={kind}
-            missingName={nameTouched && !ready}
-            nameRef={nameRef}
-            resume={resume}
-            template={template}
-            onChangeResume={onChangeResume}
-            onKeep={keepEdit}
-            onKind={(next) => {
-              setKind(next)
-              setNote('')
-            }}
-            onNameTouched={() => setNameTouched(true)}
-            onRestore={restore}
-            onTemplate={(text) => {
-              setEdits((current) => ({ ...current, [kind]: text }))
-              setNote('')
-            }}
-          />
+          <div className={`space-y-4 ${pillPadding}`}>
+            <ComposeForm
+              customized={resume.messages[kind] !== undefined}
+              dirty={template !== saved}
+              kind={kind}
+              missingName={nameTouched && !ready}
+              nameRef={nameRef}
+              resume={resume}
+              template={template}
+              onChangeResume={onChangeResume}
+              onKeep={keepEdit}
+              onKind={(next) => {
+                setKind(next)
+                setNote('')
+              }}
+              onNameTouched={() => setNameTouched(true)}
+              onRestore={restore}
+              onTemplate={(text) => {
+                setEdits((current) => ({ ...current, [kind]: text }))
+                setNote('')
+              }}
+            />
+          </div>
         </section>
 
         <section
           aria-label={t('message.section.preview')}
-          className={`${panel === 'preview' ? 'block' : 'hidden'} bg-mist/50 px-4 pt-4 pb-[calc(var(--apply-pill,5rem)+1.5rem+env(safe-area-inset-bottom))] lg:block lg:overflow-y-auto lg:overscroll-contain lg:border-l lg:border-sky/40 lg:px-5 lg:pt-5`}
+          className={`${panel === 'preview' ? 'block' : 'hidden'} no-scrollbar bg-mist/50 px-4 pt-4 lg:block lg:overflow-y-auto lg:overscroll-contain lg:border-l lg:border-sky/40 lg:px-5 lg:pt-5`}
         >
-          <MessagePreview
-            attachments={attachmentList(resume.attachments)}
-            body={message}
-            subject={mailSubject(job, resume.name)}
-            to={email}
-          >
-            {sendHint(email, mailto, locale)}
-          </MessagePreview>
+          <div className={pillPadding}>
+            <MessagePreview
+              attachments={attachmentList(resume.attachments)}
+              body={message}
+              subject={mailSubject(job, resume.name)}
+              to={email}
+            >
+              {sendHint(email, mailto, locale)}
+            </MessagePreview>
+          </div>
         </section>
       </div>
 

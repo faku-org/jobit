@@ -59,6 +59,15 @@ _squircle_, la superelipse de iOS (`corner-shape` en `web/src/index.css`), salvo
 lo que es círculo o píldora. En **escritorio** queda el radio de Tailwind tal
 cual: no es una diferencia de tema, es del dispositivo.
 
+Sin vidrio esmerilado: ningún fondo translúcido lleva `backdrop-blur` (ni
+`backdrop-filter` en CSS). La barra inferior del teléfono, la isla y las
+pastillas flotantes de la ficha usan fondos sólidos de token (`surface`,
+`panel`); los scrims de los modales usan el token `--scrim` sin desenfoque
+detrás. La ficha de la oferta scrollea sin barra visible (`no-scrollbar` en
+`web/src/index.css`): rueda, dedo y teclado siguen scrolleando, y su contenido
+reserva abajo el alto de la pastilla flotante más el safe-area, para que el
+último renglón nunca quede tapado.
+
 ### Tipografía
 
 `--font-sans` es la pila del sistema. Los rangos de tamaño se usan en pasos

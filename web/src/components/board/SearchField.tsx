@@ -33,7 +33,7 @@ function ShortcutHelp({ onClose }: { onClose: () => void }) {
     <div className="fixed inset-0 z-70 flex items-end justify-center sm:items-center sm:p-6">
       <div
         aria-hidden
-        className="absolute inset-0 bg-[var(--scrim)] backdrop-blur-[2px]"
+        className="absolute inset-0 bg-[var(--scrim)]"
         onClick={onClose}
       />
       <m.div
