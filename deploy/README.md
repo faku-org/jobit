@@ -99,17 +99,37 @@ Es la misma clave que cifra el email de las cuentas de usuario: **si se pierde,
 se pierden los secretos TOTP y los correos cifrados**, y esas cuentas no pueden
 entrar. Guardar copia.
 
-**El correo.** Los enlaces de verificación y de recuperación salen por Resend.
-Van en `/srv/jobit/api/.env`, que la unidad carga como `EnvironmentFile`:
+**El correo.** Los enlaces de verificación y de recuperación salen por
+Cloudflare Email Service o por Resend, a elección (`MAIL_PROVIDER=cloudflare|resend`;
+sin esa variable, Cloudflare si está configurado y, si no, Resend). La
+configuración va en `/srv/jobit/api/.env`, que la unidad carga como
+`EnvironmentFile`, propiedad de `jobit` y modo `600`:
 
 ```
-RESEND_API_KEY=re_...
+# Cloudflare (hace falta el plan Workers Paid para mandar a cualquier
+# destinatario: 3.000 correos/mes incluidos, después USD 0,35 cada 1.000).
+# El token va a un archivo (en el VPS, /srv/jobit/data/cloudflare-email.token,
+# de jobit y 600, como el resto de los secretos) o inline:
+CLOUDFLARE_ACCOUNT_ID=<account_id>
+CLOUDFLARE_EMAIL_TOKEN_FILE=/srv/jobit/data/cloudflare-email.token
+# CLOUDFLARE_EMAIL_TOKEN=
+# Resend, como alternativa:
+# RESEND_API_KEY=re_...
 MAIL_FROM=JobIt <no-reply@tudominio.net>
 ```
 
-El dominio del remitente tiene que estar verificado en Resend (SPF/DKIM) o los
-correos caen en spam. Sin `RESEND_API_KEY` no se manda nada y los enlaces quedan
-en `journalctl -u jobit-api`, que alcanza para probar.
+El dominio del remitente tiene que estar dado de alta en el proveedor
+elegido (onboarded en Cloudflare Email Service, que suma los registros
+SPF/DKIM, o verificado en Resend) o los correos caen en spam. El token de
+Cloudflare es de API con permiso Email Sending. Un `MAIL_PROVIDER` explícito
+pero incompleto apaga el correo en vez de caer al otro proveedor.
+
+Sin proveedor configurado no se manda nada. Con el correo apagado, el log
+lleva el correo completo solo con `ADMIN_INSECURE_COOKIES=true`
+(desarrollo), que alcanza para probar; en cualquier otro caso, en el
+journal queda solo `correo apagado: no se mandó «<asunto limpio>»`, sin
+destinatario ni cuerpo: nada de direcciones, códigos ni enlaces de un solo
+uso en `journalctl -u jobit-api`.
 
 **Pagos (dLocal Go).** El cobro del destacado está apagado por defecto y solo se
 prende con las cuatro variables juntas en el mismo `/srv/jobit/api/.env`:
@@ -244,7 +264,9 @@ empresa a sus direcciones verificadas (menos la de recuperación) y anota qué
 mandó, así que correrlo dos veces el mismo día, o cada día con la misma
 situación, no repite nada (enfriamiento de siete días por oferta y clase). La
 empresa las apaga desde Métricas. Usa el mismo `/srv/jobit/api/.env` que la API
-para `RESEND_API_KEY` y `MAIL_FROM`; sin ellos el correo queda en el journal.
+para el proveedor de correo (Cloudflare o Resend) y `MAIL_FROM`; sin ellos no
+se manda nada y el journal solo registra que el correo quedó apagado, sin
+destinatario ni cuerpo.
 
 ```bash
 sudo cp deploy/jobit-alerts.service deploy/jobit-alerts.timer /etc/systemd/system/

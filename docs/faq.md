@@ -33,8 +33,10 @@ entero, a propósito. Generá el hash, apuntá la variable en `api/.env`, y en
 desarrollo agregá `ADMIN_INSECURE_COOKIES=true`.
 
 **¿Cómo pruebo los correos sin mandarlos?**
-Sin `RESEND_API_KEY` no se manda nada: el contenido queda en la consola de la
-API, con el enlace adentro.
+Sin proveedor de correo configurado (Cloudflare Email Service o Resend) no se
+manda nada. Con el correo apagado, el log lleva el correo completo solo con
+`ADMIN_INSECURE_COOKIES=true` (desarrollo), con el enlace adentro; en
+cualquier otro caso, una línea sin destinatario ni cuerpo.
 
 **¿Cómo empiezo de cero?**
 Borrá `data/jobit.db` (y `-wal`/`-shm`). Se recrea sola.
@@ -63,9 +65,12 @@ panel. Después tocá "Verificar ahora". Se re-chequea cada 24 h: si borrás el
 registro, la verificación se cae.
 
 **El correo de verificación no llega.**
-Sin `RESEND_API_KEY` queda en el log de la API. Con proveedor configurado,
-revisá el spam y que el dominio del remitente esté verificado en Resend
-(SPF/DKIM).
+Sin proveedor de correo configurado (Cloudflare Email Service o Resend) no
+llega: con el correo apagado, el log lleva el correo completo solo con
+`ADMIN_INSECURE_COOKIES=true` (desarrollo); en cualquier otro caso, una
+línea sin destinatario ni cuerpo. Con proveedor configurado, revisá el spam
+y que el dominio del remitente esté dado de alta en el proveedor
+(onboarded en Cloudflare Email Service o verificado en Resend, SPF/DKIM).
 
 **¿Cómo cambio la contraseña de la empresa?**
 En Seguridad: contraseña actual, código de la app (2FA) y un código de 6 dígitos

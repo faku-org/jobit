@@ -100,9 +100,15 @@ alta.
 ## Correo
 
 Los enlaces de verificación de correo, de recuperación y los códigos de cambio
-de contraseña salen por **Resend** (API HTTP con `fetch`, sin dependencia). Sin
-`RESEND_API_KEY` no se manda: el contenido queda en el log de la API, que
-alcanza para probar el recorrido en local.
+de contraseña salen por **Cloudflare Email Service** o por **Resend** (API HTTP
+con `fetch`, sin dependencia; se elige con `MAIL_PROVIDER`, y sin esa variable
+manda Cloudflare si está configurado y, si no, Resend). Sin proveedor
+configurado no se manda: con el correo apagado, el log lleva el correo
+completo solo con `ADMIN_INSECURE_COOKIES=true` (desarrollo), que alcanza
+para probar el recorrido en local; en cualquier otro caso, una línea sin
+destinatario ni cuerpo —direcciones, códigos y enlaces de un solo uso nunca
+van al journal—, solo con el asunto limpio de códigos y tokens. Ver
+«Correo» en [`docs/api.md`](docs/api.md).
 
 ## Verificación de dominio
 
