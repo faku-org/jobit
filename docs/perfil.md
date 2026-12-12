@@ -2,7 +2,7 @@
 
 Lo que la persona carga además de estudios y experiencia: foto, dónde vive,
 idiomas, qué busca, links, referencias y, si quiere, discapacidad. Vive en
-Configuración → Perfil → CV (`?view=settings#cv`, `ProfileSections` +
+Configuración → Sobre vos → Tu CV (`?view=settings#cv`, `ProfileSections` +
 `ResumeSections`); `?view=profile#cv` sigue abriendo ahí.
 
 ## Dónde se guarda
