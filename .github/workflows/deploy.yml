@@ -39,6 +39,9 @@ jobs:
       # Va el repo entero porque package.json declara workspaces y bun necesita
       # verlos para resolver. Lo que el worker scrapea y lo que la API escribe
       # quedan fuera del sync, para no borrar las ofertas ni las estadísticas.
+      # api/.env tampoco viaja: no está en el repo (secretos del servidor) y sin
+      # el exclude el --delete lo borraba en cada deploy, dejando la API sin
+      # correo ni pagos sin avisar.
       #
       # Sin -a a propósito: el runner no es root y los dirs preexistentes de
       # /srv/jobit son de jobit (con ACL). -a intentaría chgrp, chmod y utimes
@@ -55,6 +58,7 @@ jobs:
             --exclude 'worker/output' \
             --exclude 'worker/cache' \
             --exclude 'data' \
+            --exclude '/api/.env' \
             ./ /srv/jobit/
           cd /srv/jobit && bun install --frozen-lockfile --production
 
