@@ -25,29 +25,26 @@ export const en: Partial<Messages> = {
   'header.companies': 'Companies',
   'header.publish': 'Post a job',
   'header.home': 'JobIt — Search jobs',
+  'header.count': '{offers} today',
+  'header.viewPage': 'View my page',
 
   'footer.promise':
-    'The job board for Uruguay, for anyone looking for their first job. No account, no data left behind.',
+    "Uruguay's job board for people looking for their first job.",
   'footer.zeroData':
-    'Searching for a job leaves nothing on the server: no IP, no history, no account.',
-  'footer.zeroDataShort': 'Zero Data: what you search stays in your browser.',
-  'footer.credit': 'A WeFaber product · Uruguay',
-  'footer.col.search': 'Find a job',
+    'Searching for work leaves nothing on the server: no IP, no history, no account.',
+  'footer.credit': '© {year} JobIt · a WeFaber product',
+  'footer.col.search': 'Find work',
   'footer.search.offers': 'Search jobs',
   'footer.search.market': 'Market',
   'footer.search.news': 'News',
   'footer.col.companies': 'Companies',
-  'footer.companies.directory': 'Company directory',
+  'footer.companies.directory': 'Directory',
   'footer.companies.publish': 'Post a job',
-  'footer.companies.panel': 'Sign in to the panel',
-  'footer.col.services': 'Ventures and services',
-  'footer.services.list': 'Services and trades',
-  'footer.services.resources': 'Learning resources',
-  'footer.services.market': 'The job market',
+  'footer.companies.panel': 'Open the panel',
+  'footer.companies.services': 'Services and trades',
   'footer.col.jobit': 'JobIt',
   'footer.jobit.privacy': 'Privacy',
   'footer.jobit.terms': 'Terms',
-  'footer.jobit.changelog': "What's new in JobIt",
   'footer.jobit.contact': 'Contact',
   'footer.legalNav': 'WeFaber',
   'footer.legal.design': 'Design',
@@ -2568,6 +2565,22 @@ export const en: Partial<Messages> = {
   'panel.jobType.partTime': 'Part time',
 
   'panel.leave': 'Sign out',
+
+  'panel.vis.visible': 'Visible',
+  'panel.vis.visibleHint':
+    'Your page and your offers show in the directory and on the board.',
+  'panel.vis.domain': 'Hidden: domain not verified',
+  'panel.vis.domainHint':
+    'Publish your site’s TXT record (Company › Identity) and verify it to go public.',
+  'panel.vis.totp': 'Hidden: 2FA missing',
+  'panel.vis.totpHint':
+    'Turn on the second step in Company › Security to go public.',
+  'panel.vis.pending': 'Pending approval',
+  'panel.vis.pendingHint':
+    'We review each account by hand. Until then your offers stay as drafts.',
+  'panel.vis.suspended': 'Suspended',
+  'panel.vis.suspendedHint':
+    'The account is suspended and does not show publicly. Write to us to review it.',
 
   'panel.level.entry': 'Junior',
 

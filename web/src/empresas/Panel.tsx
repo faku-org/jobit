@@ -120,7 +120,7 @@ export function Panel() {
 
   if (reset) {
     return (
-      <div className="flex min-h-svh flex-col">
+      <div className="app-shell">
         <PanelHeader />
         <ResetAccess
           companyId={reset.companyId}
@@ -134,7 +134,7 @@ export function Panel() {
 
   /* Ni la entrada ni el panel hasta saber cuál de los dos va: pintar el login
      y sacarlo un instante después se lee como un parpadeo. */
-  if (company === undefined) return <div className="min-h-svh" />
+  if (company === undefined) return <div className="app-shell" />
 
   return company ? (
     <>
@@ -148,7 +148,7 @@ export function Panel() {
       <Dashboard company={company} onLeft={handleLeft} />
     </>
   ) : (
-    <div className="flex min-h-svh flex-col">
+    <div className="app-shell">
       <PanelHeader />
       <Login
         onEntered={handleEntered}

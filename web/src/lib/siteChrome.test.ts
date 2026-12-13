@@ -15,6 +15,8 @@ const read = (file: string): string => readFileSync(join(src, file), 'utf8')
 const CHROME = [
   'components/page/BrandLockup.tsx',
   'components/page/SiteFooter.tsx',
+  'components/page/FooterArt.tsx',
+  'components/page/island-chrome.ts',
   'empresas/PanelHeader.tsx',
 ]
 
@@ -31,7 +33,28 @@ describe('cabecera y pie compartidos', () => {
     expect(read('empresas/Dashboard.tsx')).toContain('<SiteFooter')
     expect(read('empresas/Dashboard.tsx')).toContain('<PanelHeader')
     expect(read('empresas/Panel.tsx')).toContain('<PanelHeader')
-    expect(read('empresas/PanelHeader.tsx')).toContain('surface-glass')
     expect(read('empresas/PanelHeader.tsx')).toContain('sticky')
+  })
+
+  test('la isla del tablero y el panel comparten un solo marco', () => {
+    expect(read('components/page/island-chrome.ts')).toContain('surface-glass')
+    for (const file of [
+      'components/board/DynamicIsland.tsx',
+      'empresas/PanelHeader.tsx',
+    ]) {
+      expect(read(file)).toContain('ISLAND_SHELL')
+    }
+  })
+
+  test('el pie usa el arte y todas las pantallas el mismo cascarón de alto mínimo', () => {
+    expect(read('components/page/SiteFooter.tsx')).toContain('<FooterArt')
+    for (const file of [
+      'App.tsx',
+      'empresas/Dashboard.tsx',
+      'empresas/Panel.tsx',
+    ]) {
+      expect(read(file)).toContain('app-shell')
+    }
+    expect(read('index.css')).toMatch(/\.app-shell \{[^}]*min-height: 100dvh/)
   })
 })

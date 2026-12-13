@@ -38,7 +38,7 @@ export function Dashboard({
   )
 
   return (
-    <div className="flex min-h-svh flex-col">
+    <div className="app-shell">
       <PanelHeader
         company={company}
         tab={tab}
