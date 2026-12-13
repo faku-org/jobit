@@ -27,8 +27,11 @@ imágenes y métricas sin tablas paralelas.
   agente de IA lee: versión `.md` automática y un grafo de conexiones
   construido solo desde lo publicado y declarado.
 
+- Que las personas se hablen sin ruido: mensajes con categorías que el
+  destinatario acepta o manda a una bandeja separada (ver «Mensajes»).
+
 Fuera de alcance en las primeras fases: algoritmo de ranking (el feed es
-cronológico), mensajes privados y notas de la comunidad (fase 5).
+cronológico) y notas de la comunidad (fase 5).
 
 ## Entidades y tablas propuestas
 
@@ -158,6 +161,10 @@ recorrido acotado alcanza para el volumen de JobIt.
 | `graph_edges`          | `from_node`, `to_node`, `type` (`endorses`, `works_at`, `authored`, `reposts`, `interested_in`, `contributes_to`), `weight`, `valid_from`, `valid_to` (nulo = activa), `source` (qué dato público la originó) | Solo aristas desde contenido público o intereses declarados; `source` nombra el posteo/perfil/interés exacto.       |
 | `graph_edge_proposals` | Igual que la arista + `status` (`pending`/`accepted`/`rejected`)                                                                                                                                              | Candidatas generadas desde datos públicos; entran solo si la persona (o empresa) dueña del nodo las acepta.         |
 
+Relación entre cuentas (**propuesta, a confirmar por el dueño**; no es
+decisión): seguir es unidireccional, conectar es mutuo. El requisito
+cerrado del dueño es otro: mensajes con categorías (ver «Mensajes»).
+
 Restricciones Zero Data del grafo (no negociables):
 
 - Solo se usan datos **publicados** por la persona (perfil público,
@@ -283,27 +290,29 @@ pone delante de la app ([`api.md`](api.md)); el JSON va por `/api`.
 
 ### API persona (`jobit_session`, alcance `/api`)
 
-| Ruta                                               | Qué hace                                                                  |
-| -------------------------------------------------- | ------------------------------------------------------------------------- |
-| `POST /api/publicaciones/:id/comentarios`          | Comentar (≤500, Markdown de comentario, 2 niveles). Pasa por los filtros. |
-| `POST /api/publicaciones/:id/repost` / `.../citar` | Repost puro / con comentario.                                             |
-| `PUT/DELETE /api/publicaciones/:id/me-sirvio`      | Poner/quitar «Me sirvió».                                                 |
-| `POST /api/me/guardados/compartir`                 | Publicar una carpeta de guardados (solo esa lista; revocable).            |
-| `POST /api/publicaciones/:id/denunciar`            | Denunciar con un motivo de la lista cerrada.                              |
-| `GET/PATCH /api/me/perfil-publico`                 | Activar el perfil, headline, bio, avatar, cambiar handle (301).           |
-| `GET/PATCH /api/me/intereses`, `/api/me/siguiendo` | Intereses declarados y a quién sigue: base del digest (fase 7).           |
+| Ruta                                                        | Qué hace                                                                  |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `POST /api/publicaciones/:id/comentarios`                   | Comentar (≤500, Markdown de comentario, 2 niveles). Pasa por los filtros. |
+| `POST /api/publicaciones/:id/repost` / `.../citar`          | Repost puro / con comentario.                                             |
+| `PUT/DELETE /api/publicaciones/:id/me-sirvio`               | Poner/quitar «Me sirvió».                                                 |
+| `POST /api/me/guardados/compartir`                          | Publicar una carpeta de guardados (solo esa lista; revocable).            |
+| `POST /api/publicaciones/:id/denunciar`                     | Denunciar con un motivo de la lista cerrada.                              |
+| `GET/PATCH /api/me/perfil-publico`                          | Activar el perfil, headline, bio, avatar, cambiar handle (301).           |
+| `GET/PATCH /api/me/intereses`, `/api/me/siguiendo`          | Intereses declarados y a quién sigue: base del digest (fase 7).           |
+| `GET/POST /api/me/mensajes`, `PATCH /api/me/mensajes/prefs` | Bandejas principal/separada y categorías aceptadas (fase 6).              |
 
 Los guardados y sus carpetas **no tienen endpoints**: viven en el
 navegador y en el sync cifrado existente; exportar es del cliente.
 
 ### API admin (`jobit_admin`, alcance `/api/admin`)
 
-| Ruta                                     | Qué hace                                                        |
-| ---------------------------------------- | --------------------------------------------------------------- |
-| `GET /api/admin/moderacion?estado=held`  | Cola: marcados, denunciados y reportes coordinados sospechosos. |
-| `POST /api/admin/moderacion/:id/aprobar` | Publica lo marcado.                                             |
-| `POST /api/admin/moderacion/:id/ocultar` | Pasa a `hidden_admin`.                                          |
-| `DELETE /api/admin/moderacion/:id`       | Pasa a `deleted` (purga a los 30 días).                         |
+| Ruta                                     | Qué hace                                                            |
+| ---------------------------------------- | ------------------------------------------------------------------- |
+| `GET /api/admin/moderacion?estado=held`  | Baja confianza, apelaciones, muestra aleatoria y posibles brigadas. |
+| `POST /api/admin/moderacion/:id/aprobar` | Publica lo retenido.                                                |
+| `POST /api/admin/moderacion/:id/ocultar` | Pasa a `hidden_admin`.                                              |
+| `DELETE /api/admin/moderacion/:id`       | Pasa a `deleted` (purga a los 30 días).                             |
+| `POST /api/admin/moderacion/pausa`       | Kill switch: pausa comentarios global o por empresa.                |
 
 En el panel de empresa, Publicaciones es un área más (áreas separadas,
 un guardado por área) en `/empresas/<slug>/admin`; no un scroll nuevo.
@@ -353,11 +362,20 @@ para publicar con imagen.
 
 Un posteo `topic = 'evento'` con fecha, lugar, costo y reglas se muestra:
 
-- **En un mapa** (marcador en `event_lat`/`event_lng`), con el
-  **tiempo de viaje aproximado calculado en el navegador** desde la
-  ubicación que la persona comparte ahí: la ubicación **nunca llega al
-  servidor**. Sin permiso de ubicación, el mapa se muestra sin el tiempo
-  de viaje.
+- **En un mapa** (marcador en `event_lat`/`event_lng`) con **mapcn**, la
+  librería de mapas estilo shadcn sobre MapLibre que ya usa el repo:
+  componente adaptado en `web/src/components/map/Map.tsx` (origen
+  [mapcn](https://github.com/AnmolSaini16/mapcn), MIT) con
+  `maplibre-gl` como dependencia de `web/`. Los **tiles son de CARTO**
+  (datos de OpenStreetMap), se piden desde el navegador solo cuando la
+  persona abre el mapa, y el proveedor de tiles ve esa consulta (IP y
+  zona pedida), igual que hoy en las fichas de ofertas.
+- El **tiempo de viaje aproximado se calcula en el navegador** desde la
+  ubicación que la persona comparte ahí: la ubicación **nunca llega a
+  nuestro servidor**. El navegador consulta al proveedor de rutas
+  elegido (pregunta abierta cuál), que por tanto ve el origen y el
+  destino de la consulta; eso se avisa en la interfaz. Sin permiso de
+  ubicación, el mapa se muestra sin el tiempo de viaje.
 - Costo y reglas visibles en la tarjeta y en el permalink.
 - **Invitación**: enlace `/empresas/<slug>/posts/<id>/invitacion` con
   código QR (logo de JobIt en el centro) para imprimir o compartir.
@@ -367,19 +385,49 @@ Un posteo `topic = 'evento'` con fecha, lugar, costo y reglas se muestra:
 
 ## Moderación
 
-El comentario sale al instante salvo que un filtro automático lo marque.
+Una cola revisada por una persona no escala: el grueso lo decide un
+**modelo de decisión**, y las personas revisan solo lo que el modelo no
+tiene claro.
+
 Al crear un comentario (y, para empresas, un posteo):
 
-1. Sesión válida y límites de velocidad (ver abajo).
-2. **Filtro de palabras**: lista de términos bloqueados, en el servidor.
-3. **Filtro de enlaces**: un enlace no permitido marca, no bloquea en
-   silencio. (La política para cuentas nuevas sigue abierta.)
-4. **Filtro por IA**: devuelve una señal; nunca publica ni borra solo.
+1. Sesión válida, límites de velocidad y kill switch apagado (ver abajo).
+2. **Reglas previas**: lista de términos bloqueados y política de enlaces
+   (un enlace no permitido baja la confianza; la política para cuentas
+   nuevas sigue abierta).
+3. **Modelo clasificador**: decide **publicar / retener / rechazar** con
+   un puntaje de confianza y motivos de una **lista cerrada** (p. ej.
+   `spam`, `acoso`, `odio`, `enlace_no_permitido`, `bajo_confianza`).
+   Las denuncias ponderadas entran al mismo modelo como una señal más
+   (ver abajo); ninguna denuncia sola decide nada.
 
-Marcado → `held`, invisible en público, cola en `/admin` (patrón
-`moderation_reviews` de servicios: señales en la fila de revisión).
-**El autor es notificado** cuando su comentario queda `held` u oculto;
-no hay apelación en la fase 2.
+Decisiones: confianza alta para publicar → `published` al instante.
+Confianza alta contra → rechazo directo (`hidden_admin`), con aviso al
+autor. Zona baja de confianza → `held`, invisible en público, hasta
+revisión humana. **El autor es notificado** cuando su comentario queda
+retenido u oculto y puede **apelar**; las apelaciones las revisa una
+persona. Los umbrales se ajustan con la precisión medida (ver abajo).
+
+**Qué ve el modelo**: solo el texto del comentario/posteo y contexto
+público (el hilo público, la antigüedad y el historial público de la
+cuenta). **Nunca** comportamiento de lectura, IP ni agente de usuario.
+
+**Registro de decisiones**: cada decisión se guarda en
+`moderation_decisions` (`post_id`, decisión, confianza, motivos,
+`model_version`, revisor si hubo humano, `created_at`) sin datos
+personales más allá del `id` de la cuenta autora — alcanza para auditar
+y medir, sin armar un historial de lectura.
+
+**Revisión humana** (en `/admin`, patrón `moderation_reviews` de
+servicios): solo tres cosas — casos de **baja confianza**, **apelaciones**
+y una **muestra aleatoria chica** de lo decidido, que sirve para medir la
+precisión del modelo y ajustar los umbrales. Sin muestra no hay ajuste:
+los umbrales salen de esos números, no de intuición.
+
+**Kill switch**: un interruptor pausa los comentarios en todo el sitio o
+solo en los posteos de una empresa (ajuste de la empresa, con override de
+administración). Pausado, crear un comentario responde «pausado» sin
+guardar nada; lo ya publicado no se toca.
 
 ### Denuncias ponderadas (anti-brigada)
 
@@ -393,15 +441,16 @@ no hay apelación en la fase 2.
   ventana corta, mayormente de cuentas nuevas ⇒ se marcan **las
   denuncias**, no el contenido: no suman, y la cola de `/admin` muestra
   el patrón como «posible brigada».
-- El **umbral de auto-ocultado usa el puntaje ponderado**, no el conteo
-  crudo: al cruzarlo, el ítem pasa a `hidden_admin` pendiente de revisión.
+- El puntaje ponderado alimenta el modelo de decisión: lo que cruza el
+  umbral con confianza baja va a revisión; con confianza alta contra, se
+  oculta directo. Nunca manda el conteo crudo.
 - Límite por cuenta de denuncias por día (ver «Límites»). Quién denunció
   nunca se muestra en público. Desestimadas: se borran a los 90 días.
 - La empresa oculta comentarios ajenos en sus posteos al instante
   (`hidden_company`, reversible por ella o por administración).
 
 Lo que no se guarda: IP, agente de usuario ni lectura de la cola. Las
-señales de moderación sí, en la fila de revisión.
+decisiones y sus motivos sí, en `moderation_decisions`.
 
 ## Reacciones y conteos
 
@@ -416,6 +465,31 @@ señales de moderación sí, en la fila de revisión.
 autora con `jobit_session` sobre su propio posteo. La respuesta pública
 no incluye conteos. `post_daily` (vistas y clics por día) sigue el modelo
 de `offer_daily` y es lo único agregado que ve la empresa.
+
+## Mensajes con categorías
+
+Personas (y empresas con su identidad) pueden enviarse mensajes, pero
+ningún mensaje llega a la bandeja principal sin pasar el filtro del
+destinatario. Categorías cerradas de la v1: `propuesta_de_proyecto`,
+`invitacion`, `oferta_laboral`, `mensaje_normal`.
+
+- **El destinatario elige**: por categoría acepta mensajes de cualquiera,
+  solo de quienes sigue/conoce, o de nadie (`message_prefs` por cuenta y
+  categoría). Cambiar la regla vale desde el próximo mensaje.
+- **Sin categoría o mal categorizado** (p. ej. un «mensaje normal» que el
+  modelo de decisión clasifica como comercial): el mismo modelo de
+  moderación lo detecta y lo manda a una **bandeja separada** («otros»),
+  sin aviso en la principal. De ahí sale solo si la persona lo acepta.
+- **Límites por remitente**: mensajes por minuto y conversaciones nuevas
+  por día (tabla de «Límites»), con el peso de la cuenta igual que en las
+  denuncias: cuenta nueva, poco crédito.
+- **Datos personales**: los mensajes se conservan solo para las dos
+  partes; cada persona puede **exportar** los suyos (JSON/Markdown) y
+  **borrarlos** en cualquier momento, y al borrar la cuenta se borran con
+  ella. El plazo de retención de lo no borrado queda como pregunta
+  abierta. Cifrado extremo a extremo: también pregunta abierta — con
+  E2EE el servidor no puede detectar la categoría ni moderada, y esa
+  detección tendría que vivir en el cliente de cada destinatario.
 
 ## Notificaciones: digest inteligente
 
@@ -439,6 +513,7 @@ deciden en la fase 7 (ver preguntas abiertas).
 | Guardados compartidos: solo la lista de una carpeta, publicada explícitamente       | El resto de los guardados de una persona (viven en su navegador, no en el servidor)                           |
 | Grafo: solo datos públicos e intereses declarados, opt-in y editable por la persona | Rasgos inferidos, comportamiento de lectura, ni aristas sin fuente pública visible                            |
 | Digest: candidatos desde declarados (siguendo, intereses)                           | Ranking desde lecturas, clics o tiempo de permanencia                                                         |
+| Mensajes: solo para remitente y destinatario; exportables y borrables por cada uno  | Mensajes fuera de las categorías aceptadas en la bandeja principal; contenido servido a terceros              |
 
 Leer no pide cuenta y no escribe nada por lector. El email de una persona
 no aparece en ningún perfil, posteo ni arista.
@@ -448,14 +523,15 @@ no aparece en ningún perfil, posteo ni arista.
 Propuesta sobre el bucket en memoria actual (`api/src/limit.ts`,
 [`api.md`](api.md)), afinable en implementación. Por cuenta, no por IP:
 
-| Acción                   | Límite propuesto                                   |
-| ------------------------ | -------------------------------------------------- |
-| Crear posteo (empresa)   | 10 por día y 3 por minuto                          |
-| Crear artículo (empresa) | 3 por día                                          |
-| Comentar (persona)       | 30 por hora y 5 por minuto                         |
-| Reaccionar / repostear   | 60 por minuto                                      |
-| Denunciar                | 20 por día (y peso decreciente)                    |
-| Subir imagen             | Tope por dirección actual + pipeline (40 MP, 20 s) |
+| Acción                   | Límite propuesto                                      |
+| ------------------------ | ----------------------------------------------------- |
+| Crear posteo (empresa)   | 10 por día y 3 por minuto                             |
+| Crear artículo (empresa) | 3 por día                                             |
+| Comentar (persona)       | 30 por hora y 5 por minuto                            |
+| Reaccionar / repostear   | 60 por minuto                                         |
+| Denunciar                | 20 por día (y peso decreciente)                       |
+| Mensajes (remitente)     | 10 por minuto; conversaciones nuevas según antigüedad |
+| Subir imagen             | Tope por dirección actual + pipeline (40 MP, 20 s)    |
 
 ## SEO y versiones para agentes
 
@@ -468,10 +544,29 @@ Propuesta sobre el bucket en memoria actual (`api/src/limit.ts`,
   Los parámetros del feed canonizan a `/publicaciones`.
 - Sitemap: artículos siempre; posteos solo raíz `published`.
 - **`.md` para agentes**: `/personas/<handle>.md` y
-  `/empresas/<slug>.md` sirven el perfil público en Markdown plano
-  (nombre, headline, bio, posteos públicos recientes, endorsements),
-  generados desde la misma fuente que el HTML. Es la misma idea que
-  `GET /api/jobs?format=txt` llevada a perfiles.
+  `/empresas/<slug>.md` sirven el perfil público en Markdown plano,
+  generado desde la misma fuente que el HTML, con estructura fija:
+  headline, about, proyectos, endorsements y posteos públicos —
+  escapado como Markdown y **sin nada que no sea público**. Misma idea
+  que `GET /api/jobs?format=txt` llevada a perfiles.
+
+### Detección de agentes de IA
+
+Cuando entra un agente, la página le ofrece la versión `.md`; el MCP la
+sirve directo. La detección robusta, en orden:
+
+1. **Negociación de contenido**: `Accept: text/markdown` en la misma URL
+   devuelve el `.md` (con `Content-Type: text/markdown`).
+2. **Descubrimiento**: `<link rel="alternate" type="text/markdown">` en
+   **toda** página de perfil, de empresa y de posteo, y un **`/llms.txt`**
+   raíz que lista perfiles, empresas y el feed.
+3. **User-Agent como respaldo, nomás**: las pistas por agente
+   (GPTBot/ClaudeBot/etc.) son poco confiables; sirven para ofrecer el
+   enlace al `.md`, nunca para negar el HTML ni para servir otra cosa.
+
+El **MCP server de JobIt** (`mcp/`) suma herramientas de solo lectura
+sobre estos datos públicos: perfil y empresa en `.md`, un posteo público
+y la consulta del grafo (fase 6).
 
 ## Accesibilidad
 
@@ -495,11 +590,12 @@ Propuesta sobre el bucket en memoria actual (`api/src/limit.ts`,
   ofertas; cada fase tardía compite por atención con el núcleo. Por eso
   el grafo y el digest van últimos y son prescindibles sin romper el
   feed.
-- **Moderación con una persona**: comentarios instantáneos + denuncias
-  ponderadas + cola en `/admin` cargan sobre una sola persona. Los
-  filtros y el umbral ponderado reducen, no eliminan: si el volumen
-  crece, la cola es el cuello de botella y el riesgo es respuestas
-  lentas o `held` eternos. Hace falta criterio de corte (ver preguntas).
+- **Moderación con una persona**: el modelo de decisión atiende el
+  volumen, pero una persona sola le pone el techo a la revisión de baja
+  confianza y apelaciones. El riesgo real pasa a ser otro: falsos
+  rechazos silenciosos y una muestra aleatoria demasiado chica para
+  medir la precisión de verdad. Por eso la muestra y el kill switch son
+  parte del diseño, no un accesorio.
 - **Ley 18.331 (datos personales, Uruguay)**: perfiles, grafo y
   endorsements son datos personales aunque sean públicos. La base legal
   es el consentimiento informado al activar el perfil (opt-in), con
@@ -513,15 +609,15 @@ Propuesta sobre el bucket en memoria actual (`api/src/limit.ts`,
 
 ## Plan por fases
 
-| Fase                                      | Qué entrega                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1 — Posteos, feed y página de empresa     | Tabla `posts` + imágenes (preset `post`) + `post_tags`, publicación de empresas aprobadas, feed cronológico filtrable por tipo, empresa y hashtag, permalink `/empresas/<slug>/posts/<id>`, edición 15 min con «editado», sección de posteos en `/empresas/<slug>` (reemplaza el lugar reservado de #205) y área «Publicaciones» en el panel. Sin comentarios todavía.                                                                                                                           |
-| 2 — Comentarios y moderación              | Comentarios de personas (≤500, Markdown de comentario con citas y `Fuente:`, 2 niveles), filtros automáticos con `held`, aviso al autor, cola en `/admin`, denuncias ponderadas con lista cerrada y detección de brigadas, y ocultar por la empresa. Sin apelaciones.                                                                                                                                                                                                                            |
-| 3 — Artículos y eventos                   | `format = 'article'` (título, slug cambiable con 301, `body_md`, índice `/empresas/<slug>/articulos`, portada e imágenes en línea), SSR con OG/JSON-LD y sitemap, y eventos completos: mapa + tiempo de viaje en el navegador, costo, reglas e invitación con QR. Wallet queda como futuro anoteado.                                                                                                                                                                                             |
-| 4 — Perfiles, reposts, guardados y avales | Perfil público de persona (headline, bio, avatar por pipeline, handle cambiable con 301, versiones `.md` de personas y empresas), repost puro y con comentario (incluido empresa → persona), «Me sirvió» (conteos solo para el autor), guardados en el navegador con carpetas manuales e inteligentes por hashtag, export Markdown/JSON y carpeta compartida de solo lectura, endorsements revocables, cargo visible del miembro y reconocimiento «empleado del mes» con tarjeta para compartir. |
-| 5 — Notas de la comunidad                 | Se decide el modelo recién acá (quién escribe, quién aprueba, qué se muestra si hay desacuerdo) y, si se aprueba, una tabla `post_notes` posterior sin tocar `posts`.                                                                                                                                                                                                                                                                                                                            |
-| 6 — Grafo de conexión                     | Nodos persona/empresa/proyecto público (buscables), aristas tipadas y ponderadas desde datos públicos e intereses declarados, propuestas que confirma cada dueño, edición/baja por la persona, y consulta de solo lectura para agentes (`/api/grafo`). Enfoque MindVault, con las restricciones Zero Data de arriba.                                                                                                                                                                             |
-| 7 — Digest inteligente                    | Notificaciones como digest rankeado en el cliente desde preferencias, siguiendo e intereses declarados (amigos e intereses antes que azar), sin tocar el comportamiento de lectura.                                                                                                                                                                                                                                                                                                              |
+| Fase                                      | Qué entrega                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 — Posteos, feed y página de empresa     | Tabla `posts` + imágenes (preset `post`) + `post_tags`, publicación de empresas aprobadas, feed cronológico filtrable por tipo, empresa y hashtag, permalink `/empresas/<slug>/posts/<id>`, edición 15 min con «editado», sección de posteos en `/empresas/<slug>` (reemplaza el lugar reservado de #205) y área «Publicaciones» en el panel. Sin comentarios todavía.                                                                                                                               |
+| 2 — Comentarios y moderación              | Comentarios de personas (≤500, Markdown de comentario con citas y `Fuente:`, 2 niveles), modelo de decisión (publicar/rechazar directo, `held` solo en baja confianza) con motivos cerrados, aviso y apelación del autor, revisión humana solo de baja confianza, apelaciones y muestra de precisión, denuncias ponderadas con lista cerrada y detección de brigadas, kill switch, y ocultar por la empresa.                                                                                         |
+| 3 — Artículos y eventos                   | `format = 'article'` (título, slug cambiable con 301, `body_md`, índice `/empresas/<slug>/articulos`, portada e imágenes en línea), SSR con OG/JSON-LD y sitemap, y eventos completos: mapa con mapcn (tiles CARTO) + tiempo de viaje en el navegador, costo, reglas e invitación con QR. Wallet queda como futuro anoteado.                                                                                                                                                                         |
+| 4 — Perfiles, reposts, guardados y avales | Perfil público de persona (headline, bio, avatar por pipeline, handle cambiable con 301, versiones `.md` de personas y empresas), repost puro y con comentario (incluido empresa → persona), «Me sirvió» (conteos solo para el autor), guardados en el navegador con carpetas manuales e inteligentes por hashtag, export Markdown/JSON y carpeta compartida de solo lectura, endorsements revocables, cargo visible del miembro y reconocimiento «empleado del mes» con tarjeta para compartir.     |
+| 5 — Notas de la comunidad                 | Se decide el modelo recién acá (quién escribe, quién aprueba, qué se muestra si hay desacuerdo) y, si se aprueba, una tabla `post_notes` posterior sin tocar `posts`.                                                                                                                                                                                                                                                                                                                                |
+| 6 — Grafo de conexión                     | Nodos persona/empresa/proyecto público (buscables), aristas tipadas y ponderadas desde datos públicos e intereses declarados, propuestas que confirma cada dueño, edición/baja por la persona, y consulta de solo lectura para agentes (`/api/grafo` y herramientas MCP). Enfoque MindVault, con las restricciones Zero Data de arriba. Suma mensajes con categorías: prefs del destinatario, bandeja separada para lo no categorizado o mal categorizado, límites por remitente, exportar y borrar. |
+| 7 — Digest inteligente                    | Notificaciones como digest rankeado en el cliente desde preferencias, siguiendo e intereses declarados (amigos e intereses antes que azar), sin tocar el comportamiento de lectura.                                                                                                                                                                                                                                                                                                                  |
 
 Cada fase es un PR contra `develop` con su entrada de changelog y los
 docs actualizados en el mismo PR, como el resto del repo.
@@ -532,8 +628,9 @@ docs actualizados en el mismo PR, como el resto del repo.
 - Endorsement: ¿lleva texto libre además del aval, o es un sello solo? ¿Uno por empresa y persona?
 - Miembro: ¿el cargo visible lo carga la empresa o lo confirma el miembro? ¿El reconocimiento lleva texto libre?
 - ¿Política de enlaces para cuentas nuevas que comentan (sin enlaces hasta cierta antigüedad)?
-- Eventos: ¿qué proveedor de mapa/rutas en el navegador? (La ubicación no sale del cliente; el proveedor sí ve la consulta.)
-- Volumen de moderación: ¿qué criterio de corte si la cola de `/admin` supera lo que una persona puede revisar (umbrales, más filtros, pausar comentarios)?
-- Grafo: ¿quién crea un proyecto público y con qué aprobación? ¿Conectar es mutuo (solicitud/aceptación) o alcanza con seguir? ¿Los agentes consultan el grafo por API nomás o también un MCP?
+- Eventos: ¿qué proveedor de rutas consulta el navegador para el tiempo de viaje? (Los tiles ya son CARTO vía mapcn; el proveedor de rutas ve origen y destino de la consulta.)
+- Moderación: ¿qué modelo/proveedor clasificador y qué umbrales iniciales? (Se ajustan con la muestra de precisión.)
+- Grafo: ¿quién crea un proyecto público y con qué aprobación? Confirmar la propuesta seguir (unidireccional) / conectar (mutuo).
+- Mensajes: ¿plazo de retención de lo no borrado? ¿Cifrado extremo a extremo (con E2EE no hay detección de categoría en el servidor)? ¿Qué categorías puede mandar una empresa?
 - Digest: ¿canal (in-app, correo, push), frecuencia (diario/semanal) y quién puede apagarlo por categoría?
 - Fase 5 (notas): ¿quién puede escribir una nota, quién la aprueba y qué se muestra si hay desacuerdo?
