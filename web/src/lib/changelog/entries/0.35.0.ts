@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.35.0 · El roadmap, con lo que viene */
 export const entry: ChangelogEntry = {
   version: '0.35.0',
+  audience: 'internal',
   date: '2026-12-04',
   title: {
     es: 'El roadmap, con lo que viene',

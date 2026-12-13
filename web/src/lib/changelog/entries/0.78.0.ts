@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.78.0 · Directorio de empresas con destacadas y tarjeta con marca */
 export const entry: ChangelogEntry = {
   version: '0.78.0',
+  audience: 'public',
   date: '2026-12-13',
   title: {
     es: 'El directorio de empresas muestra a las destacadas y la marca de cada una',

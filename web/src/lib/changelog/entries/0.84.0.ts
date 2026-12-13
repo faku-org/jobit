@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.84.0 · Clave generada sola y segura, .env.example ordenado, READMEs al día */
 export const entry: ChangelogEntry = {
   version: '0.84.0',
+  audience: 'internal',
   date: '2026-12-13',
   title: {
     es: 'La clave de cifrado se genera sola y segura al arrancar',

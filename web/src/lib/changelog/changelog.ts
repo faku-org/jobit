@@ -29,9 +29,18 @@ export interface ChangelogWhere {
   check: ChangelogText
 }
 
+/**
+ * A quién se muestra la entrada. `public` es lo que nota quien busca trabajo
+ * o una empresa; `internal` es solo ops, desarrollo, infraestructura,
+ * documentación o el panel de administración, sin efecto visible para ellos.
+ * Es obligatorio: la prueba del changelog no pasa sin elegir uno.
+ */
+export type ChangelogAudience = 'public' | 'internal'
+
 export interface ChangelogEntry {
   /** La misma del nombre del archivo, sin la `v`. */
   version: string
+  audience: ChangelogAudience
   /** El día del release, `AAAA-MM-DD`. */
   date: string
   title: ChangelogText
@@ -63,9 +72,41 @@ export function isNewer(a: string, b: string): boolean {
   return false
 }
 
+/** Las entradas públicas, que son las únicas que ve quien usa la app. */
+export function publicEntries(
+  entries: readonly ChangelogEntry[],
+): ChangelogEntry[] {
+  return entries.filter((entry) => entry.audience === 'public')
+}
+
+const INTERNAL_PREFIX = /^(Interno|Internal)[: ,]/
+
+/**
+ * Una nota interna dentro de una entrada pública: la que empieza con
+ * "Interno:" (es/pt) o "Internal:" (en). Esas no salen en ninguna superficie
+ * pública; en `/admin` sí, sin el prefijo.
+ */
+export function isInternalNote(note: ChangelogText): boolean {
+  return (
+    INTERNAL_PREFIX.test(note.es.trim()) || INTERNAL_PREFIX.test(note.en.trim())
+  )
+}
+
+/** Las notas de una entrada que sí se pueden mostrar en público. */
+export function publicNotes(entry: ChangelogEntry): ChangelogText[] {
+  return entry.notes.filter((note) => !isInternalNote(note))
+}
+
+/** El texto de una nota sin su prefijo "Interno:" / "Internal:", para /admin. */
+export function noteText(note: ChangelogText, locale: Locale): string {
+  const text = note[locale].trim().replace(INTERNAL_PREFIX, '').trim()
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
 /**
  * Lo que la persona no vio: lo publicado después de la versión que esta
- * persona ya tenía. Sin versión guardada no hay novedades que anunciar —la
+ * persona ya tenía, y solo lo público —una entrada interna nunca enciende el
+ * punto de novedades—. Sin versión guardada no hay novedades que anunciar —la
  * primera visita no tuvo "antes"—, así una instalación nueva no abre con siete
  * versiones viejas marcadas como nuevas.
  */
@@ -74,7 +115,9 @@ export function entriesSince(
   entries: readonly ChangelogEntry[],
 ): ChangelogEntry[] {
   if (!version) return []
-  return entries.filter((entry) => isNewer(entry.version, version))
+  return publicEntries(entries).filter((entry) =>
+    isNewer(entry.version, version),
+  )
 }
 
 /** "4 de diciembre de 2026", en el idioma que se está leyendo. */

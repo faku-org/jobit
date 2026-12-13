@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.50.0 · Comparar guardadas, barra móvil y mapa del mercado */
 export const entry: ChangelogEntry = {
   version: '0.50.0',
+  audience: 'public',
   date: '2026-12-05',
   title: {
     es: 'Comparar guardadas, barra móvil y mapa del mercado',

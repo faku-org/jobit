@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.74.0 · Los correos de JobIt salen con plantilla de marca */
 export const entry: ChangelogEntry = {
   version: '0.74.0',
+  audience: 'public',
   date: '2026-12-12',
   title: {
     es: 'Los correos de JobIt ahora salen con plantilla de marca',

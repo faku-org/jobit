@@ -2,6 +2,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.85.1 · La clave de cifrado se genera aunque la carpeta de datos ya exista */
 export const entry: ChangelogEntry = {
   version: '0.85.1',
+  audience: 'internal',
   date: '2026-12-13',
   title: {
     es: 'La clave de cifrado se genera aunque la carpeta de datos ya exista',

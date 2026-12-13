@@ -589,6 +589,7 @@ export const en: Partial<Messages> = {
   'changelog.title': 'JobIt news',
   'changelog.lead': 'What changed in each version and where to try it.',
   'changelog.new': 'New',
+  'changelog.internal': 'Internal',
   'deviceSync.hint':
     'Move your data from your computer to your phone with a QR code or a short code. No account, no email.',
   'deviceSync.blockedOff':
@@ -3310,6 +3311,9 @@ export const en: Partial<Messages> = {
   'admin.setup.title': 'First setup',
   'admin.setup.username': 'Choose a username',
   'admin.tab.admins': 'Admins',
+  'admin.changelog.lead':
+    'Every version, including the internal ones that never show in public.',
+  'admin.tab.changelog': 'Changelog',
   'admin.tab.companies': 'Companies',
 
   'admin.tab.featured': 'Featured',

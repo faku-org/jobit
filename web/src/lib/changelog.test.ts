@@ -2,13 +2,18 @@ import { describe, expect, test } from 'bun:test'
 import { readdirSync } from 'node:fs'
 import { PROFILE_SECTIONS } from '../components/profile/profile-sections.ts'
 import {
-  CHANGELOG,
-  LATEST,
+  LATEST_PUBLIC,
+  PUBLIC_CHANGELOG,
+  isInternalNote,
   isNewer,
   entriesSince,
+  noteText,
+  publicEntries,
+  publicNotes,
   releaseDay,
   whereHref,
 } from './changelog.ts'
+import { CHANGELOG, LATEST } from './changelog/index.ts'
 import { VIEWS } from './url.ts'
 
 /**
@@ -44,6 +49,65 @@ describe('changelog', () => {
     const versions = CHANGELOG.map((entry) => entry.version)
     expect(versions).toEqual(files)
     expect(new Set(versions).size).toBe(versions.length)
+  })
+
+  test('cada entrada elige audiencia pública o interna', () => {
+    for (const entry of CHANGELOG) {
+      expect(['public', 'internal']).toContain(entry.audience)
+    }
+  })
+
+  test('el índice público tiene solo las públicas, sin ninguna interna', () => {
+    expect(PUBLIC_CHANGELOG.map((entry) => entry.version)).toEqual(
+      publicEntries(CHANGELOG).map((entry) => entry.version),
+    )
+    for (const entry of PUBLIC_CHANGELOG) {
+      expect(entry.audience).toBe('public')
+    }
+    expect(LATEST_PUBLIC.audience).toBe('public')
+  })
+
+  test('las internas históricas siguen internas y fuera de lo público', () => {
+    const internal = [
+      '0.35.0',
+      '0.42.0',
+      '0.54.0',
+      '0.55.0',
+      '0.64.3',
+      '0.64.5',
+      '0.71.0',
+      '0.72.0',
+      '0.73.0',
+      '0.84.0',
+      '0.85.0',
+      '0.85.1',
+      '0.85.2',
+    ]
+    for (const version of internal) {
+      const found = CHANGELOG.find((entry) => entry.version === version)
+      expect(found?.audience).toBe('internal')
+      expect(PUBLIC_CHANGELOG.some((entry) => entry.version === version)).toBe(
+        false,
+      )
+    }
+    expect(
+      CHANGELOG.find((entry) => entry.version === '0.83.0')?.audience,
+    ).toBe('public')
+  })
+
+  test('las notas internas no salen en público y en admin van sin prefijo', () => {
+    for (const entry of PUBLIC_CHANGELOG) {
+      for (const note of publicNotes(entry)) {
+        expect(isInternalNote(note)).toBe(false)
+      }
+    }
+    const mixed = CHANGELOG.find((entry) => entry.version === '0.62.0')
+    expect(mixed).toBeDefined()
+    expect(publicNotes(mixed!).length).toBeLessThan(mixed!.notes.length)
+    const internal = mixed!.notes.find((note) => isInternalNote(note))
+    expect(internal).toBeDefined()
+    expect(noteText(internal!, 'es').startsWith('Interno')).toBe(false)
+    expect(noteText(internal!, 'en').startsWith('Internal')).toBe(false)
   })
 
   test('la versión del archivo es la de la entrada', () => {
@@ -121,10 +185,20 @@ describe('lo nuevo desde la última visita', () => {
     expect(entriesSince(LATEST.version, CHANGELOG)).toEqual([])
   })
 
-  test('una versión anterior trae lo que vino después', () => {
+  test('una versión anterior trae lo que vino después, solo lo público', () => {
     const unseen = entriesSince('0.0.1', CHANGELOG)
-    expect(unseen.length).toBe(CHANGELOG.length)
-    expect(unseen[0]).toBe(LATEST)
+    expect(unseen.length).toBe(PUBLIC_CHANGELOG.length)
+    expect(unseen[0]).toBe(LATEST_PUBLIC)
+    for (const entry of unseen) {
+      expect(entry.audience).toBe('public')
+    }
+  })
+
+  test('lo interno posterior a lo último público no se anuncia como nuevo', () => {
+    expect(entriesSince(LATEST_PUBLIC.version, CHANGELOG)).toEqual([])
+    expect(entriesSince('0.83.0', CHANGELOG)).toEqual(
+      PUBLIC_CHANGELOG.filter((entry) => isNewer(entry.version, '0.83.0')),
+    )
   })
 
   test('la versión se compara por número y no por texto', () => {

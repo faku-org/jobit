@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.42.0 · El changelog deja de chocar entre PRs */
 export const entry: ChangelogEntry = {
   version: '0.42.0',
+  audience: 'internal',
   date: '2026-12-05',
   title: {
     es: 'El changelog deja de chocar entre PRs',

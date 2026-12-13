@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.64.2 · Bienvenida legible y modo privado total con nombre claro */
 export const entry: ChangelogEntry = {
   version: '0.64.2',
+  audience: 'public',
   date: '2026-12-12',
   title: {
     es: 'Bienvenida legible y modo privado total, con su nombre claro',

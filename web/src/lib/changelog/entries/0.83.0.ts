@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.83.0 · Selector de color propio, destacados como pills y nav sin scrollbar */
 export const entry: ChangelogEntry = {
   version: '0.83.0',
+  audience: 'public',
   date: '2026-12-13',
   title: {
     es: 'El color de marca se elige en JobIt, con los colores de tu logo',

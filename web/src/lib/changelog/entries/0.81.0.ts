@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.81.0 · Cabecera y pie con vida en todo el sitio, y enlaces que no saltan a producción */
 export const entry: ChangelogEntry = {
   version: '0.81.0',
+  audience: 'public',
   date: '2026-12-13',
   title: {
     es: 'La cabecera y el pie ahora se parecen a JobIt, y los enlaces no saltan a producción',

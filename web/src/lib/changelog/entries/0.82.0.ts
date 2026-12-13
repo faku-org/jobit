@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.82.0 · Alta de empresa robusta: duplicados, dominio, contraseña, 2FA, borradores */
 export const entry: ChangelogEntry = {
   version: '0.82.0',
+  audience: 'public',
   date: '2026-12-13',
   title: {
     es: 'El alta de empresa avisa duplicados, pide el dominio verificado y guarda lo escrito',

@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.61.0 · Calendario conectado y respuestas de mail pegadas */
 export const entry: ChangelogEntry = {
   version: '0.61.0',
+  audience: 'public',
   date: '2026-12-09',
   title: {
     es: 'Tus entrevistas directo en tu calendario',

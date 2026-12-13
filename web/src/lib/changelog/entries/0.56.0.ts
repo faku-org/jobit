@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.56.0 · El aura de las tarjetas ya no se apaga con Dark Reader */
 export const entry: ChangelogEntry = {
   version: '0.56.0',
+  audience: 'public',
   date: '2026-12-07',
   title: {
     es: 'El aura de las tarjetas se ve igual con Dark Reader',

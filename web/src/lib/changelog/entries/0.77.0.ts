@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.77.0 · Logo de JobIt en SVG Tiny PS para BIMI */
 export const entry: ChangelogEntry = {
   version: '0.77.0',
+  audience: 'public',
   date: '2026-12-13',
   title: {
     es: 'Los correos de JobIt pueden mostrar el logo junto al remitente',

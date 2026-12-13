@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.23.0 · Dónde se trabaja, cuánto dura y qué leyes aplican */
 export const entry: ChangelogEntry = {
   version: '0.23.0',
+  audience: 'public',
   date: '2026-12-04',
   title: {
     es: 'Dónde se trabaja, cuánto dura y qué leyes aplican',

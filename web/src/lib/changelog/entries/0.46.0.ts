@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.46.0 · El panel de empresa y el de admin, en tres idiomas */
 export const entry: ChangelogEntry = {
   version: '0.46.0',
+  audience: 'public',
   date: '2026-12-04',
   title: {
     es: 'El panel de empresa y el de admin, en tres idiomas',

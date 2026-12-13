@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.62.0 · Servicios: métricas del dueño y administración de destacados */
 export const entry: ChangelogEntry = {
   version: '0.62.0',
+  audience: 'public',
   date: '2026-12-09',
   title: {
     es: 'Métricas de tus servicios, sin saber quién miró',

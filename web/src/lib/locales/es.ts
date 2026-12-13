@@ -594,6 +594,7 @@ export const es = {
   'changelog.title': 'Novedades de JobIt',
   'changelog.lead': 'Lo que cambió en cada versión y dónde probarlo.',
   'changelog.new': 'Nuevo',
+  'changelog.internal': 'Interno',
   'deviceSync.hint':
     'Llevá tus datos de la PC al celular con un QR o un código. Sin cuenta y sin correo.',
   'deviceSync.blockedOff':
@@ -3320,6 +3321,9 @@ export const es = {
   'admin.setup.title': 'Primera configuración',
   'admin.setup.username': 'Elegí un usuario',
   'admin.tab.admins': 'Admins',
+  'admin.changelog.lead':
+    'Todas las versiones, incluidas las internas que no se muestran en público.',
+  'admin.tab.changelog': 'Changelog',
   'admin.tab.companies': 'Empresas',
 
   'admin.tab.featured': 'Destacados',

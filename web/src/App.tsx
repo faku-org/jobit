@@ -29,10 +29,10 @@ import { MarketSkeleton } from './components/market/MarketSkeleton.tsx'
 import { useAccountSync } from './hooks/useAccountSync.ts'
 import { useDeviceSync } from './hooks/useDeviceSync.ts'
 import {
-  CHANGELOG,
+  PUBLIC_CHANGELOG,
   type ChangelogWhere,
   entriesSince,
-  latestVersion,
+  latestPublicVersion,
 } from './lib/changelog.ts'
 import { useCalendarConnect } from './hooks/useCalendarConnect.ts'
 import { useFollowUp } from './hooks/useFollowUp.ts'
@@ -622,7 +622,7 @@ export default function App() {
   /** Lo que llegó desde la última visita: el punto en Preferencias y el
    * "nuevo" de cada entrada. */
   const { changelogSeen, markChangelogSeen } = prefs
-  const unseen = entriesSince(changelogSeen || null, CHANGELOG)
+  const unseen = entriesSince(changelogSeen || null, PUBLIC_CHANGELOG)
   /** Lo que ya estaba visto cuando se abrió el changelog: sin esto, anotar la
    * versión al entrar apagaría el chip "Nuevo" antes de pintarlo. */
   const [changelogSeenAtOpen, setChangelogSeenAtOpen] = useState<string | null>(
@@ -632,7 +632,7 @@ export default function App() {
   /** La primera visita no tiene "antes": se anota la versión que ya está en la
    * calle para que lo que llegue después sí se anuncie. */
   useEffect(() => {
-    if (!changelogSeen) markChangelogSeen(latestVersion)
+    if (!changelogSeen) markChangelogSeen(latestPublicVersion)
   }, [changelogSeen, markChangelogSeen])
 
   /** Confirmar una postulación la suma al seguimiento y, si está pedido, abre
@@ -668,7 +668,7 @@ export default function App() {
   const changeView = (next: View) => {
     /* Se anota lo visto al salir del changelog, no al entrar. */
     if (view === 'changelog' && next !== 'changelog')
-      markChangelogSeen(latestVersion)
+      markChangelogSeen(latestPublicVersion)
     /* La selección para comparar vive en Guardadas: fuera de ahí (y de la
        comparación misma) se descarta. */
     if (next !== 'saved' && next !== 'salary') {
@@ -730,7 +730,7 @@ export default function App() {
         onOpenNews={() => changeView('news')}
         onOpenSettings={() => changeView('settings')}
         onOpenChangelog={() => {
-          setChangelogSeenAtOpen(changelogSeen || latestVersion)
+          setChangelogSeenAtOpen(changelogSeen || latestPublicVersion)
           changeView('changelog')
         }}
         onPrefetchHelp={() => void loadHelp()}
