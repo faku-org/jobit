@@ -119,6 +119,8 @@ export interface Company {
   created_at: string
   updated_at: string
   totp_enabled: boolean
+  totp_available?: boolean
+  public_visible?: boolean
   recovery_codes_left: number
   emails: CompanyEmail[]
   members: CompanyMember[]
@@ -242,6 +244,8 @@ export interface Failure {
   message: string
   /** Solo cuando hay que volver al login. */
   expired: boolean
+  /** Código estable del servidor (p. ej. `duplicate_email`), si lo mandó. */
+  code?: string
 }
 
 /**
@@ -253,11 +257,13 @@ export interface Failure {
 export async function readFailure(response: Response): Promise<Failure> {
   const body = (await response.json().catch(() => null)) as {
     error?: unknown
+    code?: unknown
   } | null
   const said = typeof body?.error === 'string' && body.error ? body.error : ''
   return {
     message: said || `La API respondió ${response.status}`,
     expired: response.status === 401 && (!said || said === SESSION_EXPIRED),
+    code: typeof body?.code === 'string' ? body.code : undefined,
   }
 }
 
@@ -277,7 +283,9 @@ async function send<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (!response.ok) {
     const failure = await readFailure(response)
     if (failure.expired) throw new Unauthorized(SESSION_EXPIRED)
-    throw new Error(failure.message)
+    const error = new Error(failure.message) as Error & { code?: string }
+    if (failure.code) error.code = failure.code
+    throw error
   }
 
   return (await response.json()) as T
@@ -290,7 +298,7 @@ export interface SessionInfo {
 
 /** El desafío del segundo paso: todavía no hay sesión, hay que poner el código. */
 export interface Challenge {
-  status: 'totp_required' | 'totp_setup_required'
+  status: 'totp_required' | 'totp_setup_required' | 'totp_unavailable'
   company: Company
 }
 
@@ -317,8 +325,21 @@ export const register = (input: {
   phone_country?: string
   password: string
   recovery_email?: string
+  idempotency_key?: string
 }): Promise<Challenge> =>
   send('/auth/register', { method: 'POST', body: JSON.stringify(input) })
+
+/** ¿El correo o el dominio ya son de otra empresa? Solo sí/no, para avisar
+ * mientras se escribe. El registro vuelve a mirar: esto no decide nada. */
+export const checkDuplicate = (input: {
+  email?: string
+  website?: string
+}): Promise<{ email_taken: boolean; website_taken: boolean }> => {
+  const params = new URLSearchParams()
+  if (input.email?.trim()) params.set('email', input.email.trim())
+  if (input.website?.trim()) params.set('website', input.website.trim())
+  return send(`/auth/check?${params.toString()}`, { method: 'GET' })
+}
 
 export const login = (
   identifier: string,

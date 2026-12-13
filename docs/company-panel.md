@@ -83,8 +83,16 @@ POST /api/empresas/auth/totp/setup  { code }  -> sesión + recovery_codes
 ```
 
 En el ingreso, si la cuenta ya tiene TOTP, el estado es `totp_required` y se
-cierra con `POST /api/empresas/auth/totp`. Sin `JOBIT_SECRET_KEY` no hay alta:
-el secreto no tiene dónde guardarse cifrado y falla cerrado.
+cierra con `POST /api/empresas/auth/totp`.
+
+**Sin `JOBIT_SECRET_KEY_FILE` el 2FA sigue siendo obligatorio pero el alta no
+falla**: no hay dónde guardar el secreto cifrado (y nunca se guarda en claro),
+así que la cuenta se crea con estado `totp_unavailable`, sesión abierta al
+panel y **sin publicar**: no se lista en el directorio, no tiene página pública
+y no puede publicar ofertas. El panel avisa («Falta activar la verificación en
+dos pasos») y el enrolamiento se ofrece en el próximo ingreso apenas el
+servidor tenga la clave. Con el 2FA ya activo, sin clave no se puede verificar
+ningún código: ahí sí se falla cerrado (503).
 
 Los códigos de respaldo se muestran una sola vez y en la base queda su sha256.
 Si se pierde el teléfono:
@@ -98,7 +106,42 @@ Si se pierde el teléfono:
 
 Mínimo de seguridad compartido con las cuentas de usuario: 10 caracteres y al
 menos dos tipos entre mayúsculas, minúsculas, números y símbolos. El alta pide
-repetirla.
+repetirla y muestra un medidor de fuerza (barra **y** texto, nunca solo color).
+
+Además —en el navegador y, autoritativo, en el servidor
+(`api/src/password.ts`, con el nombre y el correo del alta como contexto)— se
+rechaza lo que alguien mete cuando no se le ocurre otra cosa:
+
+- un **número de cédula uruguayo** válido (7–8 dígitos, con o sin puntos o
+  guion, verificador incluido);
+- una **fecha con formato de cumpleaños** (`dd/mm/aaaa`, `aaaa-mm-dd`,
+  `ddmmaaaa`, `ddmmaa`);
+- el **nombre de la empresa** (entero o una palabra significativa) y la
+  **parte local del correo** de contacto;
+- las **contraseñas más usadas**, solas o adentro de otra.
+
+## Alta: duplicados, borradores y sin conexión
+
+- **Duplicados.** Al escribir, `GET /api/empresas/auth/check?email=&website=`
+  (con límite por cliente) responde solo sí/no. El dominio se compara pelado
+  (minúsculas, sin esquema, sin `www.`, sin ruta): `acme.com.uy` y
+  `https://www.acme.com.uy/carreras` son el mismo. Al enviar,
+  `POST /auth/register` vuelve a mirar y rechaza con `422` y código
+  (`duplicate_email` / `duplicate_website`); la pantalla ofrece «¿Es tuya?
+  Recuperá el acceso». Cambiar correo o sitio en Identidad chequea lo mismo
+  contra las demás empresas.
+- **Borradores.** `useDraftForm` (`web/src/lib/useDraft.ts`) guarda en
+  `localStorage` lo escrito en el alta, en Identidad y en la oferta nueva, por
+  formulario; sobrevive a una recarga y se limpia al guardar. Nunca guarda
+  contraseñas, códigos TOTP, de respaldo ni tokens (la lista se aplica al
+  guardar y al restaurar).
+- **Sin conexión.** El envío espera y reintenta cuando la conexión vuelve
+  (`submitWithRetry`, con backoff), con aviso visible y el botón ocupado. El
+  alta manda `idempotency_key`: un reintento del mismo envío no crea otra
+  empresa.
+- **El sitio no pide esquema.** `empresa.com.uy`, `www.…`, `http://…` y
+  barra final se aceptan en el alta y en Identidad; se guarda la URL
+  normalizada (https salvo que venga http).
 
 **Cambiarla pide 2FA y un código por correo** (además de la actual):
 
@@ -178,7 +221,10 @@ Un esquema que no sea http(s) (`javascript:`, `mailto:`) se rechaza.
 
 Se elige el país de un menú con banderas; el prefijo lo pone el sistema y el
 teléfono se guarda completo (`+598 99 123 456`) con el país en
-`phone_country`.
+`phone_country`. Mientras se escribe, el número nacional se muestra separado
+para leerlo —móvil uruguayo `098 232 233`, fijo de capital `2400 1234`, de
+3-3-4 en EE. UU./Canadá, de a tres en el resto— sin que el cursor salte, y lo
+que se guarda son los dígitos pelados del nacional.
 
 ### Bajada, tamaño, color y destacados
 
@@ -209,6 +255,21 @@ El sitio queda verificado mientras exista un registro TXT:
 `POST /api/empresas/me/website/verify` consulta el DNS. Se re-verifica al
 guardar, a pedido y cada 24 horas; si el registro se borra, la verificación se
 cae. Cambiar el dominio pide un token nuevo.
+
+**Qué bloquea mientras tanto** (verificación viva, no una marca): la cuenta
+no aporta nada a lo público hasta estar lista —aprobada, con segundo paso y,
+si cargó sitio, con el dominio verificado (`public_visible` en `companyView`,
+y lo mismo en `buildEmployerDirectory`): sin logo, banner, bajada, tamaño,
+color ni destacados, y sin publicar ofertas del panel. Pero tampoco oculta a
+la empleadora: si tiene ofertas scrapeadas, sigue listada en el directorio y
+su página `/empresas/<slug>` sale como empresa scrapeada, sin datos de la
+cuenta (y sigue en el sitemap). Una cuenta sin ofertas scrapeadas no se lista
+sola. Al terminar el alta con segundo paso, la pantalla de códigos de respaldo
+recuerda el paso del TXT.
+
+Los **códigos de respaldo** se pueden descargar (`.txt`), copiar (con
+confirmación) e imprimir: la hoja lleva solo los códigos, la empresa y la
+fecha (hoja de estilos de impresión en `BackupCodes.tsx`).
 
 ### Correos
 

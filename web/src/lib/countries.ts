@@ -138,6 +138,67 @@ export function splitPhone(
   return { iso: country?.iso ?? DEFAULT_COUNTRY_ISO, national: withoutPlus }
 }
 
+/** Solo los dígitos de un teléfono escrito, para guardarlos así. */
+export const phoneDigits = (value: string): string => value.replace(/\D/g, '')
+
+/**
+ * El número nacional con espacios para leerlo, sin tocar lo que se guarda
+ * (que son los dígitos). Uruguay manda en los ejemplos: el móvil de 9
+ * dígitos va 3-3-3 (`098 232 233`) y el fijo de 8, 4-4 en capitales y 3-4
+ * en el interior. Estados Unidos y Canadá van 3-3-4; el resto, de a tres.
+ */
+export function formatNationalPhone(digits: string, iso: string): string {
+  const clean = phoneDigits(digits)
+  if (!clean) return ''
+  const code = iso.trim().toUpperCase()
+
+  const chunks = (value: string, sizes: number[]): string => {
+    const out: string[] = []
+    let rest = value
+    for (let i = 0; i < sizes.length - 1; i++) {
+      const size = sizes[i] ?? 0
+      if (rest.length <= size) break
+      out.push(rest.slice(0, size))
+      rest = rest.slice(size)
+    }
+    /** El último grupo se lleva todo lo que queda, nunca pedacitos. */
+    if (rest) out.push(rest)
+    return out.join(' ')
+  }
+
+  if (code === 'UY') {
+    if (clean.startsWith('09') && clean.length >= 9)
+      return chunks(clean, [3, 3, 3])
+    if (clean.length === 8) {
+      if (clean.startsWith('2')) return chunks(clean, [4, 4])
+      /** El móvil viejo sin el 0 delante: `99 123 456`. */
+      if (clean.startsWith('9')) return chunks(clean, [2, 3, 3])
+      return chunks(clean, [3, 4])
+    }
+    return chunks(clean, [3, 3, 3, 3])
+  }
+  if (code === 'US' || code === 'CA') return chunks(clean, [3, 3, 4])
+  if (code === 'AR') return chunks(clean, [2, 4, 4])
+  return chunks(clean, [3, 3, 3, 3, 3, 3])
+}
+
+/**
+ * Dónde queda el cursor en el número ya separado: justo después del
+ * enésimo dígito. Si hay más dígitos que texto, al final; con cero, al
+ * principio. Pura a propósito, para poder probarla sin DOM.
+ */
+export function caretAfterDigits(formatted: string, digits: number): number {
+  if (digits <= 0) return 0
+  let seen = 0
+  for (let i = 0; i < formatted.length; i++) {
+    if (/\d/.test(formatted[i] ?? '')) {
+      seen += 1
+      if (seen === digits) return i + 1
+    }
+  }
+  return formatted.length
+}
+
 export function composePhone(iso: string, national: string): string {
   const country = countryByIso(iso)
   const digits = national.trim()

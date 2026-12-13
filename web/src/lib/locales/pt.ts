@@ -2211,6 +2211,23 @@ export const pt: Partial<Messages> = {
   'account.rule.classes':
     'Maiúsculas, minúsculas, números ou símbolos (dois tipos)',
 
+  'account.rule.noCi': 'Sem número de cédula uruguaia',
+
+  'account.rule.noDate': 'Sem datas (nada de aniversários)',
+
+  'account.rule.noPersonal':
+    'Sem o nome da empresa nem a parte local do e-mail',
+
+  'account.rule.noCommon': 'Que não esteja entre as mais usadas',
+
+  'account.strength.weak': 'fraca',
+
+  'account.strength.fair': 'regular',
+
+  'account.strength.good': 'boa',
+
+  'account.strength.strong': 'forte',
+
   'account.panel.codesTitle': 'Guarde estes códigos',
 
   'account.panel.codesHint':
@@ -2533,6 +2550,16 @@ export const pt: Partial<Messages> = {
 
   'panel.loading': 'Carregando…',
 
+  'panel.codes.copied': 'Códigos copiados.',
+
+  'panel.codes.copy': 'Copiar',
+
+  'panel.codes.download': 'Baixar (.txt)',
+
+  'panel.codes.fileName': 'codigos-de-respaldo.txt',
+
+  'panel.codes.print': 'Imprimir',
+
   'panel.login.back': 'Voltar',
 
   'panel.login.badEmail': 'O e-mail não parece válido.',
@@ -2543,6 +2570,26 @@ export const pt: Partial<Messages> = {
     'Guarde estes códigos de recuperação: servem para entrar uma vez se você perder o telefone. Não aparecem de novo.',
 
   'panel.login.codesSaved': 'Já guardei, entrar',
+
+  'panel.login.dupEmail': 'Esse e-mail já tem uma empresa registrada.',
+
+  'panel.login.dupWebsite': 'Esse site já tem uma empresa registrada.',
+
+  'panel.login.dupRecover': 'É sua? Recupere o acesso',
+
+  'panel.login.enterPanel': 'Entrar no painel',
+
+  'panel.login.noTotpBody':
+    'Este servidor ainda não tem a verificação em duas etapas ativada, então sua empresa não é visível e não pode publicar vagas. Assim que estiver disponível, o painel oferece ativá-la.',
+
+  'panel.login.noTotpTitle': 'Sua empresa foi criada, sem publicar',
+
+  'panel.login.offline': 'Sem conexão: envia quando voltar.',
+
+  'panel.login.strength': 'Força da senha: {level}',
+
+  'panel.login.verifyDomainHint':
+    'Antes que sua empresa fique visível, verifique o domínio do seu site com o registro TXT mostrado no painel, em Identidade.',
 
   'panel.login.companyName': 'Nome da empresa',
 
@@ -2876,6 +2923,11 @@ export const pt: Partial<Messages> = {
 
   'panel.saved': 'Salvo.',
 
+  'panel.security.noTotpBody':
+    'O servidor ainda não tem a verificação em duas etapas ativada: sua empresa não é visível e não pode publicar vagas até ela entrar. Você poderá ativá-la assim que o servidor suportar.',
+
+  'panel.security.noTotpTitle': 'Falta ativar a verificação em duas etapas',
+
   'panel.security.appCode': 'Código do app (2FA)',
 
   'panel.security.codes':
@@ -3024,6 +3076,9 @@ export const pt: Partial<Messages> = {
   'panel.verifyDomain.notFound': 'Não encontramos o registro.',
 
   'panel.verifyDomain.ok': 'Pronto: o domínio ficou verificado.',
+
+  'panel.verifyDomain.notPublic':
+    'Até verificar, sua empresa não é pública: não aparece no diretório, não tem página pública e não publica vagas.',
 
   'panel.verifyDomain.value': 'Valor',
 

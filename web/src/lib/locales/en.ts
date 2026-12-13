@@ -2213,6 +2213,22 @@ export const en: Partial<Messages> = {
   'account.rule.classes':
     'Upper and lower case, numbers or symbols (two kinds)',
 
+  'account.rule.noCi': 'No Uruguayan ID number',
+
+  'account.rule.noDate': 'No dates (no birthdays)',
+
+  'account.rule.noPersonal': 'No company name or email local part',
+
+  'account.rule.noCommon': 'Not among the most used passwords',
+
+  'account.strength.weak': 'weak',
+
+  'account.strength.fair': 'fair',
+
+  'account.strength.good': 'good',
+
+  'account.strength.strong': 'strong',
+
   'account.panel.codesTitle': 'Save these codes',
 
   'account.panel.codesHint':
@@ -2534,6 +2550,16 @@ export const en: Partial<Messages> = {
 
   'panel.loading': 'Loading…',
 
+  'panel.codes.copied': 'Codes copied.',
+
+  'panel.codes.copy': 'Copy',
+
+  'panel.codes.download': 'Download (.txt)',
+
+  'panel.codes.fileName': 'backup-codes.txt',
+
+  'panel.codes.print': 'Print',
+
   'panel.login.back': 'Back',
 
   'panel.login.badEmail': "That email doesn't look valid.",
@@ -2544,6 +2570,26 @@ export const en: Partial<Messages> = {
     'Save these recovery codes: they let you sign in once if you lose your phone. They are not shown again.',
 
   'panel.login.codesSaved': "I've saved them, enter",
+
+  'panel.login.dupEmail': 'That email already has a registered company.',
+
+  'panel.login.dupWebsite': 'That website already has a registered company.',
+
+  'panel.login.dupRecover': 'Is it yours? Recover access',
+
+  'panel.login.enterPanel': 'Go to the panel',
+
+  'panel.login.noTotpBody':
+    'This server does not have two-step verification enabled yet, so your company is not visible and cannot publish offers. As soon as it is available, the panel will offer to enable it.',
+
+  'panel.login.noTotpTitle': 'Your company was created, unpublished',
+
+  'panel.login.offline': 'No connection: it will send when it returns.',
+
+  'panel.login.strength': 'Password strength: {level}',
+
+  'panel.login.verifyDomainHint':
+    'Before your company becomes visible, verify your site domain with the TXT record shown in the panel, under Identity.',
 
   'panel.login.companyName': 'Company name',
 
@@ -2877,6 +2923,11 @@ export const en: Partial<Messages> = {
 
   'panel.saved': 'Saved.',
 
+  'panel.security.noTotpBody':
+    'The server does not have two-step verification enabled yet: your company is not visible and cannot publish offers until it is active. You will be offered to enable it as soon as the server supports it.',
+
+  'panel.security.noTotpTitle': 'Two-step verification is not enabled',
+
   'panel.security.appCode': 'App code (2FA)',
 
   'panel.security.codes':
@@ -3023,6 +3074,9 @@ export const en: Partial<Messages> = {
   'panel.verifyDomain.notFound': "We didn't find the record.",
 
   'panel.verifyDomain.ok': 'Done: the domain is verified.',
+
+  'panel.verifyDomain.notPublic':
+    'Until it is verified, your company is not public: it does not appear in the directory, has no public page and cannot publish offers.',
 
   'panel.verifyDomain.value': 'Value',
 

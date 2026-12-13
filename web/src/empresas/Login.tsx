@@ -4,7 +4,9 @@ import {
   Building2,
   Check,
   Loader2,
+  ShieldAlert,
   TriangleAlert,
+  WifiOff,
 } from 'lucide-react'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
@@ -12,6 +14,7 @@ import type { MessageKey } from '../lib/i18n.ts'
 import {
   type Company,
   type Challenge,
+  checkDuplicate,
   type TotpSetup,
   confirmTotpSetup,
   login,
@@ -23,7 +26,15 @@ import {
   submitTotp,
 } from './api.ts'
 import { DEFAULT_COUNTRY_ISO, composePhone } from '../lib/countries.ts'
-import { MIN_PASSWORD, passwordOk, passwordRules } from '../lib/password.ts'
+import {
+  MIN_PASSWORD,
+  passwordOk,
+  passwordRules,
+  passwordStrength,
+} from '../lib/password.ts'
+import { isWebsiteInputOk, normalizeWebsiteInput } from '../lib/website.ts'
+import { useDraftForm } from '../lib/useDraft.ts'
+import { submitWithRetry } from '../lib/offlineSubmit.ts'
 import {
   LOGIN_FIELD_DOM_ID,
   loginMissing,
@@ -31,6 +42,7 @@ import {
   recoveryEmailMissing,
   resetMissing,
 } from './loginMissing.ts'
+import { BackupCodes } from './BackupCodes.tsx'
 import { PhoneField } from './PhoneField.tsx'
 import { TotpQr } from './TotpQr.tsx'
 
@@ -41,21 +53,13 @@ const field =
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-const isHttpUrl = (value: string): boolean => {
-  try {
-    const url = new URL(value)
-    return url.protocol === 'http:' || url.protocol === 'https:'
-  } catch {
-    return false
-  }
-}
-
 type Step =
   | 'login'
   | 'register'
   | 'totp'
   | 'setup'
   | 'codes'
+  | 'no-totp'
   | 'recover'
   | 'recover-sent'
 
@@ -155,6 +159,50 @@ export function Login({
   const lastRegisterIndex = useRef(-1)
 
   const [setup, setSetup] = useState<TotpSetup | null>(null)
+  /** Hay un envío esperando conexión: se muestra y el botón queda ocupado. */
+  const [offlinePending, setOfflinePending] = useState(false)
+  /** Duplicado en vivo del alta: solo sí/no mientras se escribe. */
+  const [duplicate, setDuplicate] = useState<{
+    email: boolean
+    website: boolean
+  } | null>(null)
+  /** Clave de idempotencia del alta en curso: el mismo envío reintentado
+   * (p. ej. tras un corte) no crea otra empresa. */
+  const idempotencyKey = useRef<string | null>(null)
+  const duplicateSeq = useRef(0)
+
+  /** Borrador del alta e identificador: sobreviven a una recarga, nunca la
+   * contraseña ni los códigos. Se limpia al entrar. */
+  const registerDraft = useDraftForm(
+    'empresa-alta',
+    {
+      name,
+      email,
+      website,
+      phoneIso,
+      phoneNational,
+      recoveryEmail,
+    },
+    (draft) => {
+      if (draft.name !== undefined) setName(draft.name)
+      if (draft.email !== undefined) setEmail(draft.email)
+      if (draft.website !== undefined) setWebsite(draft.website)
+      if (draft.phoneIso !== undefined) setPhoneIso(draft.phoneIso)
+      if (draft.phoneNational !== undefined)
+        setPhoneNational(draft.phoneNational)
+      if (draft.recoveryEmail !== undefined)
+        setRecoveryEmail(draft.recoveryEmail)
+    },
+    true,
+  )
+  const loginDraft = useDraftForm(
+    'empresa-login',
+    { identifier },
+    (draft) => {
+      if (draft.identifier !== undefined) setIdentifier(draft.identifier)
+    },
+    true,
+  )
   const [company, setCompany] = useState<Company | null>(null)
   const [codes, setCodes] = useState<string[]>([])
   const [recoverIdentifier, setRecoverIdentifier] = useState('')
@@ -164,6 +212,13 @@ export function Login({
   const challenge = (result: Challenge) => {
     setCompany(result.company)
     setCode('')
+    registerDraft.clear()
+    loginDraft.clear()
+    idempotencyKey.current = null
+    if (result.status === 'totp_unavailable') {
+      setStep('no-totp')
+      return
+    }
     if (result.status === 'totp_required') {
       setStep('totp')
       return
@@ -171,6 +226,36 @@ export function Login({
     setSetup(null)
     setStep('setup')
   }
+
+  /** Chequeo de duplicados mientras se escribe, con debounce: el servidor
+   * responde solo sí/no y el alta vuelve a verificar al enviar. */
+  useEffect(() => {
+    if (step !== 'register') return
+    const emailValue = EMAIL_RE.test(email.trim()) ? email.trim() : ''
+    const websiteValue = isWebsiteInputOk(website) ? website.trim() : ''
+    if (!emailValue && !websiteValue) {
+      setDuplicate(null)
+      return
+    }
+    const seq = (duplicateSeq.current += 1)
+    const timer = setTimeout(() => {
+      checkDuplicate({
+        email: emailValue || undefined,
+        website: websiteValue || undefined,
+      })
+        .then((result) => {
+          if (duplicateSeq.current === seq)
+            setDuplicate({
+              email: result.email_taken,
+              website: result.website_taken,
+            })
+        })
+        .catch(() => {
+          /** Sin servidor el aviso no aparece; el alta sí lo va a notar. */
+        })
+    }, 450)
+    return () => clearTimeout(timer)
+  }, [step, email, website])
 
   /** La clave del QR se pide al entrar al paso, una sola vez. */
   const started = useRef(false)
@@ -192,14 +277,19 @@ export function Login({
     setEmailAttempted(false)
   }, [step])
 
+  /** Envía esperando conexión si hace falta: sin red, el envío queda
+   * pendiente (con aviso y el botón ocupado) y sale cuando vuelve. */
   const run = (task: () => Promise<void>) => {
     setSending(true)
     setError('')
-    task()
+    submitWithRetry(task, { onPending: setOfflinePending })
       .catch((cause: unknown) =>
         setError(cause instanceof Error ? cause.message : t('panel.failed')),
       )
-      .finally(() => setSending(false))
+      .finally(() => {
+        setSending(false)
+        setOfflinePending(false)
+      })
   }
 
   /** Al cambiar de sección el foco va al campo con error o al título del paso. */
@@ -289,11 +379,17 @@ export function Login({
 
   const errors = {
     name: name.trim().length < 2 ? t('panel.identity.nameError') : '',
-    email: !EMAIL_RE.test(email.trim()) ? t('panel.login.badEmail') : '',
-    website:
-      website.trim() !== '' && !isHttpUrl(website.trim())
-        ? t('panel.identity.websiteError')
+    email: !EMAIL_RE.test(email.trim())
+      ? t('panel.login.badEmail')
+      : duplicate?.email
+        ? t('panel.login.dupEmail')
         : '',
+    website:
+      website.trim() !== '' && !isWebsiteInputOk(website.trim())
+        ? t('panel.identity.websiteError')
+        : duplicate?.website
+          ? t('panel.login.dupWebsite')
+          : '',
     recovery:
       recoveryEmail.trim() !== '' && !EMAIL_RE.test(recoveryEmail.trim())
         ? t('panel.login.badEmail')
@@ -302,7 +398,9 @@ export function Login({
       phoneNational.trim() !== '' && !/^[\d\s()+-]+$/.test(phoneNational)
         ? t('panel.identity.phoneError')
         : '',
-    password: passwordOk(password) ? '' : t('panel.login.weakPassword'),
+    password: passwordOk(password, { companyName: name, email })
+      ? ''
+      : t('panel.login.weakPassword'),
     repeat: repeat !== password ? t('panel.security.password.mismatch') : '',
   }
 
@@ -373,6 +471,10 @@ export function Login({
         return
       }
     }
+    idempotencyKey.current ??=
+      typeof crypto !== 'undefined' && 'randomUUID' in crypto
+        ? crypto.randomUUID()
+        : `alta-${Date.now()}`
     run(async () =>
       challenge(
         await register({
@@ -380,9 +482,10 @@ export function Login({
           email: email.trim(),
           phone: composePhone(phoneIso, phoneNational) || undefined,
           phone_country: phoneIso,
-          website: website.trim() || undefined,
+          website: normalizeWebsiteInput(website) || undefined,
           password,
           recovery_email: recoveryEmail.trim() || undefined,
+          idempotency_key: idempotencyKey.current ?? undefined,
         }),
       ),
     )
@@ -667,6 +770,7 @@ export function Login({
                   <PasswordFields
                     password={password}
                     repeat={repeat}
+                    context={{ companyName: name, email }}
                     passwordError={touched.password ? errors.password : ''}
                     repeatError={touched.repeat ? errors.repeat : ''}
                     onPassword={setPassword}
@@ -741,22 +845,40 @@ export function Login({
               <p className="mt-4 text-xs leading-relaxed text-muted">
                 {t('panel.login.codes')}
               </p>
-              <ul className="mt-3 grid grid-cols-2 gap-1.5">
-                {codes.map((value) => (
-                  <li
-                    key={value}
-                    className="rounded-lg bg-mist px-2 py-1 font-mono text-xs tracking-wide text-ink"
-                  >
-                    {value}
-                  </li>
-                ))}
-              </ul>
+              <BackupCodes codes={codes} companyName={company?.name ?? ''} />
+              <p className="mt-3 text-xs leading-relaxed text-muted">
+                {t('panel.login.verifyDomainHint')}
+              </p>
               <button
                 className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-panel px-4 py-2.5 text-sm font-medium text-onpanel disabled:opacity-60"
                 type="button"
                 onClick={() => company && onEntered(company)}
               >
                 {t('panel.login.codesSaved')}
+              </button>
+            </>
+          ) : null}
+
+          {step === 'no-totp' ? (
+            <>
+              <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3">
+                <p className="flex items-center gap-1.5 text-sm font-semibold text-amber-900">
+                  <ShieldAlert aria-hidden className="size-4 shrink-0" />
+                  {t('panel.login.noTotpTitle')}
+                </p>
+                <p className="mt-1.5 text-xs leading-relaxed text-amber-900">
+                  {t('panel.login.noTotpBody')}
+                </p>
+              </div>
+              <button
+                className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-panel px-4 py-2.5 text-sm font-medium text-onpanel disabled:opacity-60"
+                type="button"
+                disabled={!company}
+                onClick={() => {
+                  if (company) onEntered(company)
+                }}
+              >
+                {t('panel.login.enterPanel')}
               </button>
             </>
           ) : null}
@@ -862,6 +984,42 @@ export function Login({
             </>
           ) : null}
 
+          {offlinePending ? (
+            <p
+              aria-live="polite"
+              className="mt-3 flex items-center gap-1.5 text-xs leading-relaxed text-muted"
+            >
+              <WifiOff aria-hidden className="size-3.5 shrink-0" />
+              {t('panel.login.offline')}
+            </p>
+          ) : null}
+
+          {(duplicate?.email || duplicate?.website) && step === 'register' ? (
+            <div className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3">
+              <p className="flex items-center gap-1.5 text-xs leading-relaxed text-red-800">
+                <TriangleAlert
+                  aria-hidden
+                  className="mt-0.5 size-3.5 shrink-0"
+                />
+                {duplicate.email
+                  ? t('panel.login.dupEmail')
+                  : t('panel.login.dupWebsite')}
+              </p>
+              <button
+                className="mt-2 inline-flex items-center gap-1.5 rounded-lg text-xs font-medium text-red-800 underline underline-offset-2 hover:text-ink"
+                type="button"
+                onClick={() => {
+                  setRecoverIdentifier(email.trim())
+                  setError('')
+                  setStep('recover')
+                }}
+              >
+                {t('panel.login.dupRecover')}
+                <ArrowRight aria-hidden className="size-3.5 shrink-0" />
+              </button>
+            </div>
+          ) : null}
+
           {/* En recuperar el error va junto a su botón, dentro del paso. */}
           {error && step !== 'recover' ? (
             <p className="mt-3 text-xs leading-relaxed text-red-600">{error}</p>
@@ -903,6 +1061,7 @@ export function Login({
               )}
             </div>
           ) : step !== 'codes' &&
+            step !== 'no-totp' &&
             step !== 'recover-sent' &&
             step !== 'recover' ? (
             <>
@@ -959,6 +1118,7 @@ const HINT: Record<Step, MessageKey> = {
   totp: 'panel.login.hint.totp',
   setup: 'panel.login.hint.setup',
   codes: 'panel.login.hint.codes',
+  'no-totp': 'panel.login.noTotpTitle',
   recover: 'panel.login.hint.recover',
   'recover-sent': 'panel.login.hint.sent',
 }
@@ -969,6 +1129,7 @@ const SUBMIT: Record<Step, MessageKey> = {
   totp: 'panel.login.submit.totp',
   setup: 'panel.login.submit.setup',
   codes: 'panel.login.submit.codes',
+  'no-totp': 'panel.login.enterPanel',
   recover: 'panel.login.submit.recover',
   'recover-sent': 'panel.login.submit.close',
 }
@@ -1045,6 +1206,7 @@ function PasswordFields({
   onRepeat,
   passwordError,
   repeatError,
+  context,
 }: {
   password: string
   repeat: string
@@ -1052,9 +1214,11 @@ function PasswordFields({
   onRepeat: (value: string) => void
   passwordError?: string
   repeatError?: string
+  context?: { companyName?: string; email?: string }
 }) {
   const t = useT()
-  const rules = passwordRules(password)
+  const rules = passwordRules(password, context)
+  const strength = passwordStrength(password, context)
   /** Sin `repeatError` (reset), se avisa apenas las contraseñas ya no coinciden. */
   const shownRepeatError =
     repeatError ??
@@ -1079,6 +1243,33 @@ function PasswordFields({
         value={password}
         onChange={(event) => onPassword(event.target.value)}
       />
+      {password ? (
+        <div className="mt-2">
+          <div
+            aria-label={t('panel.login.strength', {
+              level: t(strength.levelKey),
+            })}
+            aria-valuemax={4}
+            aria-valuemin={0}
+            aria-valuenow={strength.score}
+            className="flex gap-1"
+            role="meter"
+          >
+            {[0, 1, 2, 3].map((index) => (
+              <span
+                aria-hidden
+                className={`h-1.5 flex-1 rounded-full ${
+                  index < strength.score ? 'bg-brand' : 'bg-sky/40'
+                }`}
+                key={index}
+              />
+            ))}
+          </div>
+          <p className="mt-1 text-[11px] text-faint" aria-live="polite">
+            {t('panel.login.strength', { level: t(strength.levelKey) })}
+          </p>
+        </div>
+      ) : null}
       <ul className="mt-2 space-y-1" id="password-rules">
         {rules.map((rule) => (
           <li
