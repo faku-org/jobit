@@ -2,8 +2,6 @@ import { beforeEach, describe, expect, test } from 'bun:test'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { DirectoryEntry } from './employer-directory.ts'
-import { compositeOver, contrastRatio, textOnColor } from './pages/contrast.ts'
-import { LIGHT } from './pages/tokens.ts'
 
 const FIXTURES = join(import.meta.dir, '../../data/test-employer-directory')
 mkdirSync(FIXTURES, { recursive: true })
@@ -20,8 +18,6 @@ const { clearFeedCache } = await import('./feed.ts')
 const { app } = await import('./index.ts')
 const companies = await import('./companies.ts')
 const {
-  DIR_BAND_ALPHA,
-  DIR_BAND_BANNER_ALPHA,
   buildEmployerDirectory,
   companiesDirectoryHtml,
   filterEmployerDirectory,
@@ -232,79 +228,6 @@ describe('buscar, ordenar y paginar', () => {
   })
 })
 
-describe('texto sobre el color de marca', () => {
-  test('sobre lima va oscuro: la crema del wireframe no se elige', () => {
-    expect(textOnColor('#a4dd00')).toBe('#000000')
-    expect(
-      contrastRatio('#a4dd00', textOnColor('#a4dd00')),
-    ).toBeGreaterThanOrEqual(4.5)
-    expect(contrastRatio('#a4dd00', '#fff8e1')).toBeLessThan(2)
-  })
-
-  test('sobre oscuro va blanco, sobre claro va negro', () => {
-    expect(textOnColor('#0d47a1')).toBe('#ffffff')
-    expect(textOnColor('#ffffff')).toBe('#000000')
-    expect(textOnColor('#000000')).toBe('#ffffff')
-    expect(textOnColor('no-es-hex')).toBe('#000000')
-  })
-
-  test('siempre hay un 4,5:1 entre negro y blanco', () => {
-    for (const hex of [
-      '#a4dd00',
-      '#2196f3',
-      '#777777',
-      '#808080',
-      '#f8bbd0',
-      '#123456',
-    ]) {
-      expect(contrastRatio(hex, textOnColor(hex))).toBeGreaterThanOrEqual(4.5)
-    }
-  })
-
-  test('la banda de vidrio sobre la marca pasa AA contra el color efectivo', () => {
-    // El CSS usa este mismo alfa: color-mix(in srgb, #fff 62%, transparent).
-    expect(DIR_BAND_ALPHA).toBe(0.62)
-    expect(compositeOver('#ffffff', 0.62, '#000000')).toBe('#9e9e9e')
-    expect(compositeOver('#ffffff', 1, '#a4dd00')).toBe('#ffffff')
-    expect(compositeOver('#ffffff', 0, '#a4dd00')).toBe('#a4dd00')
-    for (const brand of [
-      '#a4dd00',
-      '#0d47a1',
-      '#ffffff',
-      '#000000',
-      '#808080',
-      '#1565c0',
-    ]) {
-      const effective = compositeOver('#ffffff', DIR_BAND_ALPHA, brand)
-      expect(
-        contrastRatio(effective, textOnColor(effective)),
-      ).toBeGreaterThanOrEqual(4.5)
-    }
-    // Lima: el efectivo manda tinta oscura, nunca crema.
-    const lime = compositeOver('#ffffff', DIR_BAND_ALPHA, '#a4dd00')
-    expect(textOnColor(lime)).toBe('#000000')
-  })
-
-  test('con banner, el tinte al 85% pasa AA sobre cualquier fondo', () => {
-    expect(DIR_BAND_BANNER_ALPHA).toBe(0.85)
-    for (const backdrop of [
-      '#000000',
-      '#ffffff',
-      '#ff0000',
-      '#00ff00',
-      '#0000ff',
-      '#808080',
-    ]) {
-      const effective = compositeOver(
-        '#ffffff',
-        DIR_BAND_BANNER_ALPHA,
-        backdrop,
-      )
-      expect(contrastRatio(effective, LIGHT.ink)).toBeGreaterThanOrEqual(4.5)
-    }
-  })
-})
-
 describe('destacadas', () => {
   const entry = (overrides: Partial<DirectoryEntry>): DirectoryEntry => ({
     slug: 'x',
@@ -379,7 +302,7 @@ describe('companiesDirectoryHtml', () => {
   })
 
   test('tarjeta completa: link único, bajada, tamaño y chip de destacados', () => {
-    // Sin banner manda el color de marca: ahí se ve el texto calculado.
+    // Sin banner, el color de marca va solo como resplandor del recuadro.
     const entries = buildEmployerDirectory(JOBS as never, [
       fullAccount({ banner: '' }),
     ])
@@ -394,22 +317,26 @@ describe('companiesDirectoryHtml', () => {
     expect(html).toContain('JobIt, Cortex')
     // Con destacados en el chip, las ofertas igual se ven en la tarjeta.
     expect(html).toContain('dir-offers-line">2 ofertas abiertas')
-    expect(html).toContain('--dir-brand-on:#000000')
+    expect(html).toContain('dir-bannerslot--wash')
+    expect(html).toContain('--dir-brand:#a4dd00')
+    expect(html).not.toContain('dir-band--')
+    expect(html).toContain('dir-logotile')
     // Destacadas: panel con la misma tarjeta.
     expect(html).toContain('dir-featured-title')
     expect(html).toContain('>Destacadas</h2>')
     expect(html).toContain('dir-card--featured')
   })
 
-  test('con banner la banda usa el tinte fuerte y la tinta de token', () => {
+  test('con banner el recuadro muestra la imagen, sin banda de color', () => {
     const entries = buildEmployerDirectory(JOBS as never, [fullAccount()])
     const html = companiesDirectoryHtml(entries, {
       q: '',
       sort: 'ofertas',
       page: 1,
     })
-    expect(html).toContain('dir-band--banner-glass')
-    expect(html).toContain(`--dir-band-on:${LIGHT.ink}`)
+    expect(html).toContain('dir-bannerslot--img')
+    expect(html).toContain('dir-bannerimg')
+    expect(html).not.toContain('dir-band--')
     expect(html).toContain('class="dir-glow" aria-hidden="true"')
   })
 
@@ -435,7 +362,8 @@ describe('companiesDirectoryHtml', () => {
       sort: 'ofertas',
       page: 1,
     })
-    expect(html).toContain('class="dir-initial" aria-hidden="true">A</span>')
+    expect(html).toContain('dir-logotile--initial')
+    expect(html).toContain('aria-hidden="true">A</span>')
     expect(html).toContain(
       'href="https://jobs.test/empresas/acme-s-a" aria-label="ACME S.A."',
     )

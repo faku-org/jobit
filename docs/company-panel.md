@@ -177,9 +177,10 @@ empresa de siempre):
   la tarjeta muestra rubro · departamento de sus ofertas.
 - **Tamaño** (`size`): uno de `''`, `1`, `2-10`, `11-50`, `51-200`, `201-1000`,
   `1000+`; se muestra como «2 a 10 personas». Vacío no se muestra.
-- **Color de marca** (`brand_color`): `''` o un `#rrggbb`. Es el fondo del
-  área superior de la tarjeta cuando no hay banner; el texto sobre ese color
-  (la inicial) se elige negro o blanco por contraste, nunca a mano.
+- **Color de marca** (`brand_color`): `''` o un `#rrggbb`. Sin banner, tiñe
+  como resplandor suave el recuadro superior de la tarjeta en el directorio.
+  No tiñe la tarjeta entera y ningún texto va sobre ese color: la tarjeta es
+  de JobIt y la marca es invitada (regla en `DESIGN.md`).
 - **Destacados** (`highlights`): hasta 3 textos de 1 a 24 caracteres, uno por
   línea en el panel. Con destacados, el chip principal de la tarjeta los
   muestra («JobIt, Cortex») y las ofertas abiertas quedan en la línea
