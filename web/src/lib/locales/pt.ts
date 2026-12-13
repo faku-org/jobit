@@ -2412,7 +2412,15 @@ export const pt: Partial<Messages> = {
   'panel.identity.description':
     'O nome, o telefone com seu país e o site. O site é verificado por DNS para que seja mesmo seu.',
 
+  'panel.identity.brandColorCurrent': 'Cor atual {color}',
+
   'panel.identity.brandColor': 'Cor da marca',
+
+  'panel.identity.brandColorHex': 'Hexadecimal da cor da marca',
+
+  'panel.identity.brandColorHue': 'Tom',
+
+  'panel.identity.brandColorHueValue': 'Tom {hue}°',
 
   'panel.identity.brandColorError':
     'A cor vai como #rrggbb, por exemplo #2196f3, ou vazia.',
@@ -2420,12 +2428,30 @@ export const pt: Partial<Messages> = {
   'panel.identity.brandColorHelp':
     'O fundo do seu cartão no diretório quando você não tem banner. Sem cor, vai o fundo neutro.',
 
+  'panel.identity.brandColorSaturationValueLabel': 'Saturação e brilho',
+
+  'panel.identity.brandColorSaturationValue':
+    'Saturação {saturation}%, brilho {value}%',
+
+  'panel.identity.brandColorSuggested': 'As cores da sua marca',
+
+  'panel.identity.brandColorSwatch': 'Usar a cor {color}',
+
+  'panel.identity.brandColorNoneLabel': 'Sem cor da marca',
+
+  'panel.identity.brandColorOpen': 'Escolher uma cor de marca',
+
   'panel.identity.brandColorNone': 'Sem cor',
 
   'panel.identity.highlights': 'Projetos ou produtos em destaque',
 
   'panel.identity.highlightsError':
-    'Vão até 3 destaques, de 1 a 24 caracteres cada um, um por linha.',
+    'Vão até 3 destaques, de 1 a 24 caracteres cada um.',
+
+  'panel.identity.highlightsRemove': 'Remover {item}',
+
+  'panel.identity.highlightsPlaceholder':
+    'Escreva um destaque e corte com Enter ou uma vírgula',
 
   'panel.identity.highlightsHelp':
     'Se deixar vazio, seu cartão no diretório mostra suas vagas abertas no lugar.',

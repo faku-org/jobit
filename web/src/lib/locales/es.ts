@@ -2419,7 +2419,15 @@ export const es = {
   'panel.identity.description':
     'El nombre, el teléfono con su país y el sitio. El sitio se verifica por DNS para que sea de verdad tuyo.',
 
+  'panel.identity.brandColorCurrent': 'Color actual {color}',
+
   'panel.identity.brandColor': 'Color de marca',
+
+  'panel.identity.brandColorHex': 'Hexadecimal del color de marca',
+
+  'panel.identity.brandColorHue': 'Tono',
+
+  'panel.identity.brandColorHueValue': 'Tono {hue}°',
 
   'panel.identity.brandColorError':
     'El color va como #rrggbb, por ejemplo #2196f3, o vacío.',
@@ -2427,12 +2435,30 @@ export const es = {
   'panel.identity.brandColorHelp':
     'El fondo de tu tarjeta en el directorio cuando no tenés banner. Sin color va el fondo neutro.',
 
+  'panel.identity.brandColorSaturationValueLabel': 'Saturación y brillo',
+
+  'panel.identity.brandColorSaturationValue':
+    'Saturación {saturation}%, brillo {value}%',
+
+  'panel.identity.brandColorSuggested': 'Colores de tu marca',
+
+  'panel.identity.brandColorSwatch': 'Usar el color {color}',
+
+  'panel.identity.brandColorNoneLabel': 'Sin color de marca',
+
+  'panel.identity.brandColorOpen': 'Elegir un color de marca',
+
   'panel.identity.brandColorNone': 'Sin color',
 
   'panel.identity.highlights': 'Proyectos o productos destacados',
 
   'panel.identity.highlightsError':
-    'Van hasta 3 destacados, de 1 a 24 caracteres cada uno, uno por línea.',
+    'Van hasta 3 destacados, de 1 a 24 caracteres cada uno.',
+
+  'panel.identity.highlightsRemove': 'Quitar {item}',
+
+  'panel.identity.highlightsPlaceholder':
+    'Escribí un destacado y cortá con Enter o una coma',
 
   'panel.identity.highlightsHelp':
     'Si lo dejás vacío, tu tarjeta del directorio muestra tus ofertas abiertas en su lugar.',
