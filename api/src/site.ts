@@ -177,6 +177,12 @@ export const site = new Elysia()
       logo: company.logo,
       website: company.website,
       deactivated: companyAccounts.isDeactivated(company.id),
+      banner: company.banner,
+      tagline: company.tagline,
+      size: company.size,
+      brand_color: company.brand_color,
+      highlights: company.highlights,
+      website_verified: company.website_verified,
     }))
     const entries = buildEmployerDirectory(feed.value.jobs, accounts)
     const sort: DirectorySort =
@@ -214,7 +220,9 @@ export const site = new Elysia()
     const account = companies
       .list({ status: 'approved' })
       .find((company) => sameEmployerName(company.name, params.slug))
-    return htmlResponse(employerPageHtml(profile, jobs, account?.website))
+    return htmlResponse(
+      employerPageHtml(profile, jobs, account?.website, account),
+    )
   })
   /**
    * El sitemap se arma con lo que hay hoy: las direcciones fijas y una entrada

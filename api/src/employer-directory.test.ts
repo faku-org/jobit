@@ -22,6 +22,7 @@ const {
   companiesDirectoryHtml,
   filterEmployerDirectory,
   paginateEmployerDirectory,
+  selectFeaturedDirectory,
   sortEmployerDirectory,
 } = await import('./employer-directory.ts')
 
@@ -101,6 +102,12 @@ describe('buildEmployerDirectory', () => {
       sector: 'Ventas y comercial',
       department: 'Montevideo',
       logo: null,
+      banner: null,
+      tagline: '',
+      size: '',
+      brandColor: '',
+      highlights: [],
+      featured: false,
     })
   })
 
@@ -119,6 +126,41 @@ describe('buildEmployerDirectory', () => {
       account({ deactivated: true }),
     ])
     expect(deactivated.map((entry) => entry.slug)).not.toContain('acme-s-a')
+  })
+
+  test('la cuenta aprobada suma logo, banner y campos de perfil', () => {
+    const entries = buildEmployerDirectory(JOBS as never, [
+      account({
+        logo: '/api/empresas/media/c1/logo.png',
+        banner: '/api/empresas/media/c1/banner.png',
+        tagline: '  Bajada de Acme  ',
+        size: '2-10',
+        brand_color: '#A4DD00',
+        highlights: ['JobIt', 'Cortex'],
+        website_verified: true,
+      }),
+    ])
+    const acme = entries.find((entry) => entry.slug === 'acme-s-a')
+    expect(acme?.banner).toBe(
+      'https://jobs.test/api/empresas/media/c1/banner.png',
+    )
+    expect(acme?.tagline).toBe('  Bajada de Acme  ')
+    expect(acme?.size).toBe('2-10')
+    expect(acme?.brandColor).toBe('#a4dd00')
+    expect(acme?.highlights).toEqual(['JobIt', 'Cortex'])
+    expect(acme?.featured).toBe(true)
+    expect(companies.companySizeLabel('2-10')).toBe('2 a 10 personas')
+    expect(companies.companySizeLabel('1')).toBe('1 persona')
+    expect(companies.companySizeLabel('')).toBe('')
+  })
+
+  test('sin sitio verificado no es destacada, aunque esté aprobada', () => {
+    const entries = buildEmployerDirectory(JOBS as never, [
+      account({ website_verified: false }),
+    ])
+    expect(entries.find((entry) => entry.slug === 'acme-s-a')?.featured).toBe(
+      false,
+    )
   })
 
   test('la cuenta aprobada suma el logo', () => {
@@ -170,6 +212,12 @@ describe('buscar, ordenar y paginar', () => {
       sector: null,
       department: null,
       logo: null,
+      banner: null,
+      tagline: '',
+      size: '',
+      brandColor: '',
+      highlights: [],
+      featured: false,
     }))
     const first = paginateEmployerDirectory(many, 1)
     expect(first.entries).toHaveLength(50)
@@ -177,6 +225,43 @@ describe('buscar, ordenar y paginar', () => {
     const second = paginateEmployerDirectory(many, 2)
     expect(second.entries).toHaveLength(5)
     expect(paginateEmployerDirectory(many, 99).page).toBe(2)
+  })
+})
+
+describe('destacadas', () => {
+  const entry = (overrides: Partial<DirectoryEntry>): DirectoryEntry => ({
+    slug: 'x',
+    label: 'X',
+    count: 1,
+    sector: null,
+    department: null,
+    logo: null,
+    banner: null,
+    tagline: '',
+    size: '',
+    brandColor: '',
+    highlights: [],
+    featured: true,
+    ...overrides,
+  })
+
+  test('hasta 4, por ofertas, solo candidatas con ofertas', () => {
+    const entries = [
+      entry({ slug: 'a', label: 'A', count: 2 }),
+      entry({ slug: 'b', label: 'B', count: 9 }),
+      entry({ slug: 'c', label: 'C', count: 5, featured: false }),
+      entry({ slug: 'd', label: 'D', count: 0 }),
+      entry({ slug: 'e', label: 'E', count: 7 }),
+      entry({ slug: 'f', label: 'F', count: 3 }),
+      entry({ slug: 'g', label: 'G', count: 1 }),
+    ]
+    expect(selectFeaturedDirectory(entries).map((e) => e.slug)).toEqual([
+      'b',
+      'e',
+      'f',
+      'a',
+    ])
+    expect(selectFeaturedDirectory([])).toEqual([])
   })
 })
 
@@ -191,6 +276,97 @@ describe('companiesDirectoryHtml', () => {
     expect(html).not.toContain('</script><b>')
     expect(html).toContain('Mala &lt;/script&gt;')
     expect(html).toContain('href="https://jobs.test/empresas/acme-s-a"')
+  })
+
+  const fullAccount = (overrides: Record<string, unknown> = {}) =>
+    account({
+      logo: '/api/empresas/media/c1/logo.png',
+      banner: '/api/empresas/media/c1/banner.png',
+      tagline: 'Bajada propia',
+      size: '2-10',
+      brand_color: '#a4dd00',
+      highlights: ['JobIt', 'Cortex'],
+      website_verified: true,
+      ...overrides,
+    })
+
+  test('estructura: título, Uruguay y controles en píldora, sin JS', () => {
+    const html = companiesDirectoryHtml([], { q: '', sort: 'ofertas', page: 1 })
+    expect(html).toContain('<h1 class="dir-title">Empresas en JobIt</h1>')
+    expect(html).toContain('dir-section-title">Uruguay</h2>')
+    expect(html).toContain('<form class="dir-controls" method="get"')
+    expect(html).toContain('name="q"')
+    expect(html).toContain('name="orden"')
+    expect(html).toContain('type="submit"')
+    expect(html).not.toContain('dir-featured-grid')
+  })
+
+  test('tarjeta completa: link único, bajada, tamaño y chip de destacados', () => {
+    // Sin banner, el color de marca va solo como resplandor del recuadro.
+    const entries = buildEmployerDirectory(JOBS as never, [
+      fullAccount({ banner: '' }),
+    ])
+    const html = companiesDirectoryHtml(entries, {
+      q: '',
+      sort: 'ofertas',
+      page: 1,
+    })
+    expect(html).toContain('aria-label="ACME S.A."')
+    expect(html).toContain('Bajada propia')
+    expect(html).toContain('2 a 10 personas')
+    expect(html).toContain('JobIt, Cortex')
+    // Con destacados en el chip, las ofertas igual se ven en la tarjeta.
+    expect(html).toContain('dir-offers-line">2 ofertas abiertas')
+    expect(html).toContain('dir-bannerslot--wash')
+    expect(html).toContain('--dir-brand:#a4dd00')
+    expect(html).not.toContain('dir-band--')
+    expect(html).toContain('dir-logotile')
+    // Destacadas: panel con la misma tarjeta.
+    expect(html).toContain('dir-featured-title')
+    expect(html).toContain('>Destacadas</h2>')
+    expect(html).toContain('dir-card--featured')
+  })
+
+  test('con banner el recuadro muestra la imagen, sin banda de color', () => {
+    const entries = buildEmployerDirectory(JOBS as never, [fullAccount()])
+    const html = companiesDirectoryHtml(entries, {
+      q: '',
+      sort: 'ofertas',
+      page: 1,
+    })
+    expect(html).toContain('dir-bannerslot--img')
+    expect(html).toContain('dir-bannerimg')
+    expect(html).not.toContain('dir-band--')
+    expect(html).toContain('class="dir-glow" aria-hidden="true"')
+  })
+
+  test('sin destacados el chip muestra las ofertas; sin bajada, rubro y departamento', () => {
+    const entries = buildEmployerDirectory(JOBS as never, [
+      account({ size: '1' }),
+    ])
+    const html = companiesDirectoryHtml(entries, {
+      q: '',
+      sort: 'ofertas',
+      page: 1,
+    })
+    expect(html).toContain('dir-chip--main">2 ofertas abiertas')
+    expect(html).toContain('Ventas y comercial · Montevideo')
+    expect(html).toContain('1 persona')
+    expect(html).not.toContain('dir-featured-grid')
+  })
+
+  test('sin logo ni marca va la inicial; enlace nombrable por la empresa', () => {
+    const entries = buildEmployerDirectory(JOBS as never, [])
+    const html = companiesDirectoryHtml(entries, {
+      q: '',
+      sort: 'ofertas',
+      page: 1,
+    })
+    expect(html).toContain('dir-logotile--initial')
+    expect(html).toContain('aria-hidden="true">A</span>')
+    expect(html).toContain(
+      'href="https://jobs.test/empresas/acme-s-a" aria-label="ACME S.A."',
+    )
   })
 
   test('estado vacío cuando no hay empresas', () => {

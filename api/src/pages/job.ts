@@ -392,7 +392,7 @@ ${requirementsHtml(requirementsText)}
 </section>`
     : ''
 }
-<div class="apply-zone">
+<div class="apply-zone"><i></i><i></i><i></i><i></i><i></i>
 <div class="apply">
 ${
   upcoming

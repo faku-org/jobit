@@ -288,6 +288,59 @@ describe('perfil de la empresa', () => {
     expect(companies.byId(id)?.socials.linkedin).toContain('linkedin.com')
   })
 
+  test('guarda bajada, tamaño, color y destacados del directorio', async () => {
+    const { cookie, id } = await registerCompany('Acme', 'rrhh@acme.com')
+
+    const updated = await call(
+      '/api/empresas/me',
+      withCookie(
+        json(
+          {
+            tagline: '  Bajada de Acme ',
+            size: '2-10',
+            brand_color: '#A4DD00',
+            highlights: [' JobIt', 'Cortex '],
+          },
+          'PATCH',
+        ),
+        cookie,
+      ),
+    )
+    const body = (await updated.json()) as {
+      company: {
+        tagline: string
+        size: string
+        brand_color: string
+        highlights: string[]
+      }
+    }
+    expect(updated.status).toBe(200)
+    expect(body.company.tagline).toBe('Bajada de Acme')
+    expect(body.company.size).toBe('2-10')
+    expect(body.company.brand_color).toBe('#a4dd00')
+    expect(body.company.highlights).toEqual(['JobIt', 'Cortex'])
+    expect(companies.byId(id)?.brand_color).toBe('#a4dd00')
+  })
+
+  test('rechaza campos del directorio inválidos con 422', async () => {
+    const { cookie } = await registerCompany('Acme', 'rrhh@acme.com')
+    const invalid: Record<string, unknown>[] = [
+      { tagline: 'x'.repeat(61) },
+      { size: 'gigante' },
+      { brand_color: 'rojo' },
+      { brand_color: '#12345' },
+      { highlights: ['a', 'b', 'c', 'd'] },
+      { highlights: ['x'.repeat(25)] },
+    ]
+    for (const payload of invalid) {
+      const response = await call(
+        '/api/empresas/me',
+        withCookie(json(payload, 'PATCH'), cookie),
+      )
+      expect(response.status).toBe(422)
+    }
+  })
+
   test('rechaza una red que no sea http(s)', async () => {
     const { cookie } = await registerCompany('Acme', 'rrhh@acme.com')
     const updated = await call(

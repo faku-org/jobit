@@ -219,6 +219,24 @@ describe('piezas', () => {
     expect(html).toContain('Mala &lt;/script&gt;&lt;b&gt;x&lt;/b&gt;')
   })
 
+  test('employerPageHtml suma bajada, tamaño y destacados si vienen', () => {
+    const profile = employerProfile(JOBS as never, 'acme-s-a')
+    if (!profile) throw new Error('falta la empresa del fixture')
+    const html = employerPageHtml(
+      profile,
+      employerJobs(JOBS as never, profile.value),
+      null,
+      {
+        tagline: 'Bajada <b>de Super Uno</b>',
+        size: '2-10',
+        highlights: ['JobIt', 'Cortex'],
+      },
+    )
+    expect(html).toContain('Bajada &lt;b&gt;de Super Uno&lt;/b&gt;')
+    expect(html).toContain('<td>Tamaño</td><td>2 a 10 personas</td>')
+    expect(html).toContain('<td>Destacados</td><td>JobIt, Cortex</td>')
+  })
+
   test('layout escapa < en el JSON-LD', () => {
     const html = layout(
       {

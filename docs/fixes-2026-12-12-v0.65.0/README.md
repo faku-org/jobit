@@ -13,7 +13,8 @@ Seguimiento: #186. Verificado con `bun run check` y capturas de Playwright
 
 - [x] Sacar el vidrio esmerilado: barra inferior del celular, barra de postular,
       isla y fondo de los modales usan blur con fondo translúcido. Pasar a
-      fondos sólidos. #188
+      fondos sólidos. #188 Revertido en v0.79.0: no lo pidió Faku; el vidrio
+      vuelve con la receta de la casa (fallback sólido).
 - [x] La app no enlaza a `/publicar` ni a `/empresas`. Sumar "¿Contratás?
       Publicá gratis" en el encabezado y en el pie. #192
 

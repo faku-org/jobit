@@ -36,6 +36,12 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
   const [iso, setIso] = useState(seed.iso)
   const [national, setNational] = useState(seed.national)
   const [website, setWebsite] = useState(company.website)
+  const [tagline, setTagline] = useState(company.tagline ?? '')
+  const [size, setSize] = useState(company.size ?? '')
+  const [brandColor, setBrandColor] = useState(company.brand_color ?? '')
+  const [highlightsText, setHighlightsText] = useState(
+    (company.highlights ?? []).join('\n'),
+  )
   const [touched, setTouched] = useState<Record<string, boolean>>({})
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -49,12 +55,40 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
     national.trim() !== '' && !/^[\d\s()+-]+$/.test(national)
       ? t('panel.identity.phoneError')
       : ''
-  const ready = !nameError && !websiteError && !phoneError && !saving
+  const taglineError =
+    tagline.trim().length > 60 ? t('panel.identity.taglineError') : ''
+  const brandColorError =
+    brandColor.trim() !== '' && !/^#[0-9a-f]{6}$/i.test(brandColor.trim())
+      ? t('panel.identity.brandColorError')
+      : ''
+  const highlights = highlightsText
+    .split('\n')
+    .map((item) => item.trim())
+    .filter(Boolean)
+  const highlightsError =
+    highlights.length > 3 || highlights.some((item) => item.length > 24)
+      ? t('panel.identity.highlightsError')
+      : ''
+  const ready =
+    !nameError &&
+    !websiteError &&
+    !phoneError &&
+    !taglineError &&
+    !brandColorError &&
+    !highlightsError &&
+    !saving
 
   const save = (event: React.FormEvent) => {
     event.preventDefault()
     if (!ready) {
-      setTouched({ name: true, website: true, phone: true })
+      setTouched({
+        name: true,
+        website: true,
+        phone: true,
+        tagline: true,
+        brandColor: true,
+        highlights: true,
+      })
       return
     }
 
@@ -65,6 +99,10 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
       phone: composePhone(iso, national),
       phone_country: iso,
       website: website.trim(),
+      tagline: tagline.trim(),
+      size,
+      brand_color: brandColor.trim().toLowerCase(),
+      highlights,
     })
       .then((result) => {
         onUpdated(result.company)
@@ -130,6 +168,116 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
         />
         {touched.website && websiteError ? (
           <p className="mt-1 text-[11px] text-red-600">{websiteError}</p>
+        ) : null}
+
+        <label className={`${labelClass} mt-4`} htmlFor="tagline">
+          {t('panel.identity.tagline')}
+        </label>
+        <input
+          aria-invalid={touched.tagline && taglineError ? true : undefined}
+          className={inputClass}
+          id="tagline"
+          maxLength={60}
+          type="text"
+          value={tagline}
+          onBlur={() =>
+            setTouched((current) => ({ ...current, tagline: true }))
+          }
+          onChange={(event) => setTagline(event.target.value)}
+        />
+        <p className="mt-1 text-[11px] leading-relaxed text-soft">
+          {t('panel.identity.taglineHelp')}
+        </p>
+        {touched.tagline && taglineError ? (
+          <p className="mt-1 text-[11px] text-red-600">{taglineError}</p>
+        ) : null}
+
+        <label className={`${labelClass} mt-4`} htmlFor="companySize">
+          {t('panel.identity.size')}
+        </label>
+        <select
+          className={inputClass}
+          id="companySize"
+          value={size}
+          onChange={(event) => setSize(event.target.value)}
+        >
+          <option value="">{t('panel.identity.sizeNone')}</option>
+          <option value="1">{t('panel.identity.size1')}</option>
+          <option value="2-10">{t('panel.identity.size2')}</option>
+          <option value="11-50">{t('panel.identity.size11')}</option>
+          <option value="51-200">{t('panel.identity.size51')}</option>
+          <option value="201-1000">{t('panel.identity.size201')}</option>
+          <option value="1000+">{t('panel.identity.size1000')}</option>
+        </select>
+
+        <span className={`${labelClass} mt-4 block`}>
+          {t('panel.identity.brandColor')}
+        </span>
+        <div className="mt-1.5 flex items-center gap-2">
+          <input
+            aria-label={t('panel.identity.brandColor')}
+            className="h-10 w-12 shrink-0 cursor-pointer rounded-xl border border-sky/70 bg-mist p-1"
+            type="color"
+            value={
+              /^#[0-9a-f]{6}$/i.test(brandColor.trim())
+                ? brandColor.trim().toLowerCase()
+                : '#2196f3'
+            }
+            onChange={(event) => {
+              setBrandColor(event.target.value)
+              setTouched((current) => ({ ...current, brandColor: true }))
+            }}
+          />
+          <input
+            aria-invalid={
+              touched.brandColor && brandColorError ? true : undefined
+            }
+            aria-label={t('panel.identity.brandColor')}
+            className={`${inputClass} mt-0 flex-1`}
+            id="brandColor"
+            type="text"
+            value={brandColor}
+            onBlur={() =>
+              setTouched((current) => ({ ...current, brandColor: true }))
+            }
+            onChange={(event) => setBrandColor(event.target.value)}
+          />
+          <button
+            className={`${quietButton} shrink-0`}
+            type="button"
+            onClick={() => setBrandColor('')}
+          >
+            {t('panel.identity.brandColorNone')}
+          </button>
+        </div>
+        <p className="mt-1 text-[11px] leading-relaxed text-soft">
+          {t('panel.identity.brandColorHelp')}
+        </p>
+        {touched.brandColor && brandColorError ? (
+          <p className="mt-1 text-[11px] text-red-600">{brandColorError}</p>
+        ) : null}
+
+        <label className={`${labelClass} mt-4`} htmlFor="highlights">
+          {t('panel.identity.highlights')}
+        </label>
+        <textarea
+          aria-invalid={
+            touched.highlights && highlightsError ? true : undefined
+          }
+          className={inputClass}
+          id="highlights"
+          rows={3}
+          value={highlightsText}
+          onBlur={() =>
+            setTouched((current) => ({ ...current, highlights: true }))
+          }
+          onChange={(event) => setHighlightsText(event.target.value)}
+        />
+        <p className="mt-1 text-[11px] leading-relaxed text-soft">
+          {t('panel.identity.highlightsHelp')}
+        </p>
+        {touched.highlights && highlightsError ? (
+          <p className="mt-1 text-[11px] text-red-600">{highlightsError}</p>
         ) : null}
 
         <div className="mt-4 flex items-center gap-3">

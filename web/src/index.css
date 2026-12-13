@@ -296,6 +296,69 @@ span {
   }
 }
 
+/* Vidrio esmerilado, solo donde una superficie flotante lo pide a propósito
+   (receta de la casa): tinte de token al 80% + blur. El tinte nunca baja por
+   estética: con 80% el texto de arriba pasa AA sobre cualquier fondo difuso.
+   Sin soporte de `backdrop-filter`, con transparencia reducida o con colores
+   forzados, la misma clase vuelve al fondo sólido de token con el mismo
+   texto. `--glass-tint` cambia el token (p. ej. la isla, que va sobre
+   `panel`); sin él, el vidrio es sobre `surface`. */
+@utility surface-glass {
+  background: color-mix(
+    in srgb,
+    var(--glass-tint, var(--color-surface)) 80%,
+    transparent
+  );
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+}
+
+@supports not
+((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .surface-glass {
+    background: var(--glass-tint, var(--color-surface));
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .surface-glass {
+    background: var(--glass-tint, var(--color-surface));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .surface-glass {
+    background: Canvas;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Solo el desenfoque, para velos decorativos que ya traen su propio fondo
+   (el degradado bajo la barra del teléfono). Mismos fallbacks: sin soporte
+   no desenfoca y queda el degradado; con transparencia reducida o colores
+   forzados tampoco. */
+@utility backdrop-glass {
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .backdrop-glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .backdrop-glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 /* Campos de texto en pantallas táctiles (#121). iOS hace zoom al enfocar un
    campo con letra menor a 16 px, y el zoom no se deshace solo. Esta regla va
    sin capa (`@layer`) a propósito: las utilidades de Tailwind (text-xs,
