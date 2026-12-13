@@ -15,6 +15,11 @@ describe('cédula uruguaya', () => {
     expect(isUruguayanCi('12345670')).toBe(false)
     /** Siete dígitos: el cuerpo se completa con un cero a la izquierda. */
     expect(isUruguayanCi('2345674')).toBe(true)
+    /** Segundo vector, calculado a mano: 4·2+6·9+3·8+0·7+2·6+5·3+7·4 = 141,
+     * verificador 9. (4630257 es el cuerpo; la secuencia completa es 4.630.257-9.) */
+    expect(isUruguayanCi('46302579')).toBe(true)
+    expect(isUruguayanCi('46302575')).toBe(false)
+    expect(containsCi('clave-4.630.257-9-uy')).toBe(true)
   })
 
   test('se encuentra adentro de una contraseña, con o sin separadores', () => {

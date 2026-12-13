@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test'
-import { formatNationalPhone, phoneDigits } from './countries.ts'
+import {
+  caretAfterDigits,
+  formatNationalPhone,
+  phoneDigits,
+} from './countries.ts'
 
 describe('teléfono con separación para leer', () => {
   test('móvil uruguayo 3-3-3', () => {
@@ -25,5 +29,30 @@ describe('teléfono con separación para leer', () => {
   test('los dígitos son lo que se guarda', () => {
     expect(phoneDigits('098 232 233')).toBe('098232233')
     expect(phoneDigits('+598 99 123 456')).toBe('59899123456')
+  })
+})
+
+describe('cursor al reformatear mientras se escribe', () => {
+  const shown = '098 232 233'
+
+  test('queda después del mismo dígito, no al final', () => {
+    expect(caretAfterDigits(shown, 1)).toBe(1)
+    expect(caretAfterDigits(shown, 3)).toBe(3)
+    expect(caretAfterDigits(shown, 4)).toBe(5)
+    expect(caretAfterDigits(shown, 6)).toBe(7)
+    expect(caretAfterDigits(shown, 9)).toBe(11)
+  })
+
+  test('borrar en el medio lo deja donde estaba el dedo', () => {
+    // Escribiendo "098|2" el cursor va tras el 2, justo antes del próximo grupo.
+    expect(shown.slice(0, caretAfterDigits(shown, 4))).toBe('098 2')
+    // Borrando el espacio de separación no salta de grupo.
+    expect(caretAfterDigits(shown, 3)).toBe(3)
+  })
+
+  test('bordes: cero dígitos al principio, de más al final', () => {
+    expect(caretAfterDigits(shown, 0)).toBe(0)
+    expect(caretAfterDigits(shown, 99)).toBe(shown.length)
+    expect(caretAfterDigits('', 3)).toBe(0)
   })
 })

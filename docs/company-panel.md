@@ -243,14 +243,16 @@ El sitio queda verificado mientras exista un registro TXT:
 guardar, a pedido y cada 24 horas; si el registro se borra, la verificación se
 cae. Cambiar el dominio pide un token nuevo.
 
-**Qué bloquea mientras tanto** (verificación viva, no una marca): una empresa
-aprobada con sitio cargado y sin verificar **no es pública** —no se lista en
-el directorio, su página `/empresas/<slug>` responde 404 y no puede publicar
-ofertas— y sin el segundo paso activo tampoco, aunque el dominio verifique.
-Todo eso junto es `public_visible` en `companyView` (derivado: aprobada +
-2FA + sitio verificado si tiene sitio). Las empresas que solo aparecen en el
-tablero por ofertas de terceros, sin cuenta, no cambian. Al terminar el alta
-con segundo paso, la pantalla de códigos de respaldo recuerda el paso del TXT.
+**Qué bloquea mientras tanto** (verificación viva, no una marca): la cuenta
+no aporta nada a lo público hasta estar lista —aprobada, con segundo paso y,
+si cargó sitio, con el dominio verificado (`public_visible` en `companyView`,
+y lo mismo en `buildEmployerDirectory`): sin logo, banner, bajada, tamaño,
+color ni destacados, y sin publicar ofertas del panel. Pero tampoco oculta a
+la empleadora: si tiene ofertas scrapeadas, sigue listada en el directorio y
+su página `/empresas/<slug>` sale como empresa scrapeada, sin datos de la
+cuenta (y sigue en el sitemap). Una cuenta sin ofertas scrapeadas no se lista
+sola. Al terminar el alta con segundo paso, la pantalla de códigos de respaldo
+recuerda el paso del TXT.
 
 Los **códigos de respaldo** se pueden descargar (`.txt`), copiar (con
 confirmación) e imprimir: la hoja lleva solo los códigos, la empresa y la

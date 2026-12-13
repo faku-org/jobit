@@ -221,16 +221,22 @@ export const site = new Elysia()
     const account = companies
       .list({ status: 'approved' })
       .find((company) => sameEmployerName(company.name, params.slug))
-    /** Cuenta aprobada pero sin publicar: sitio sin verificar por TXT o
-     * sin segundo paso. Su página pública no existe hasta que se resuelva. */
-    if (
+    /** Cuenta lista para aportar datos (aprobada, con segundo paso y —si
+     * cargó sitio— dominio verificado). Si no está lista, la página sale
+     * igual pero como empresa scrapeada: sin sitio ni datos de la cuenta.
+     * El 404 ya salió arriba cuando no hay ofertas ni scrapeadas. */
+    const ready = Boolean(
       account &&
-      ((account.website && !account.website_verified) ||
-        !companyAccounts.totpEnabled(account.id))
+      (!account.website || account.website_verified) &&
+      companyAccounts.totpEnabled(account.id),
     )
-      return htmlResponse(notFoundPage(), 404)
     return htmlResponse(
-      employerPageHtml(profile, jobs, account?.website, account),
+      employerPageHtml(
+        profile,
+        jobs,
+        ready ? account?.website : null,
+        ready ? account : null,
+      ),
     )
   })
   /**

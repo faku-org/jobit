@@ -2,6 +2,7 @@ import { ChevronDown, Search } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import {
+  caretAfterDigits,
   COUNTRIES,
   countryByIso,
   flagOf,
@@ -83,18 +84,7 @@ export function PhoneField({
     const input = telInput.current
     if (!input) return
     const shown = formatNationalPhone(input.value, country.iso)
-    let seen = 0
-    let position = shown.length
-    for (let i = 0; i < shown.length; i++) {
-      if (/\d/.test(shown[i] ?? '')) {
-        seen += 1
-        if (seen === digits) {
-          position = i + 1
-          break
-        }
-      }
-    }
-    if (digits === 0) position = 0
+    const position = caretAfterDigits(shown, digits)
     requestAnimationFrame(() => {
       try {
         input.setSelectionRange(position, position)

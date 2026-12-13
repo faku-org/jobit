@@ -182,6 +182,23 @@ export function formatNationalPhone(digits: string, iso: string): string {
   return chunks(clean, [3, 3, 3, 3, 3, 3])
 }
 
+/**
+ * Dónde queda el cursor en el número ya separado: justo después del
+ * enésimo dígito. Si hay más dígitos que texto, al final; con cero, al
+ * principio. Pura a propósito, para poder probarla sin DOM.
+ */
+export function caretAfterDigits(formatted: string, digits: number): number {
+  if (digits <= 0) return 0
+  let seen = 0
+  for (let i = 0; i < formatted.length; i++) {
+    if (/\d/.test(formatted[i] ?? '')) {
+      seen += 1
+      if (seen === digits) return i + 1
+    }
+  }
+  return formatted.length
+}
+
 export function composePhone(iso: string, national: string): string {
   const country = countryByIso(iso)
   const digits = national.trim()
