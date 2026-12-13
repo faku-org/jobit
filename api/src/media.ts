@@ -7,7 +7,7 @@ import {
   unlinkSync,
   writeFileSync,
 } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import { IMAGE_PRESETS, detectFormat, optimizeImage } from './image.ts'
 import type { Result } from './types.ts'
 
@@ -130,6 +130,21 @@ function clearExisting(
   }
 }
 
+/** Crea la carpeta solo si falta; si otro proceso la creó en el medio
+ * (EEXIST) y ya existe, no es un error. En Windows/Bun el `mkdir` recursivo
+ * sobre una carpeta existente puede tirar EEXIST. */
+function ensureDir(dir: string): void {
+  if (existsSync(dir)) return
+  try {
+    mkdirSync(dir, { recursive: true })
+  } catch (cause) {
+    if ((cause as NodeJS.ErrnoException).code === 'EEXIST' && existsSync(dir)) {
+      return
+    }
+    throw cause
+  }
+}
+
 export async function save(
   companyId: string,
   kind: MediaKind,
@@ -140,8 +155,8 @@ export async function save(
   if (!optimized.ok) return optimized
 
   const hash = contentHash(optimized.bytes)
-  const dir = uploadsDir()
-  mkdirSync(dirname(join(dir, 'x')), { recursive: true })
+  const dir = resolve(uploadsDir())
+  ensureDir(dir)
   const name = storedFileName(companyId, kind, hash, optimized.ext)
   writeFileSync(join(dir, name), optimized.bytes)
   clearExisting(companyId, kind, name)

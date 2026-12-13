@@ -1,5 +1,5 @@
 import { Database } from 'bun:sqlite'
-import { mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { migrateMetrics } from './db-metrics.ts'
 
@@ -639,11 +639,26 @@ function migrate(database: Database): void {
   database.run('DELETE FROM admin_sessions WHERE admin_id IS NULL')
 }
 
+/** Crea la carpeta solo si falta; si otro proceso la creó en el medio
+ * (EEXIST) y ya existe, no es un error. En Windows/Bun el `mkdir` recursivo
+ * sobre una carpeta existente puede tirar EEXIST. */
+function ensureDir(dir: string): void {
+  if (existsSync(dir)) return
+  try {
+    mkdirSync(dir, { recursive: true })
+  } catch (cause) {
+    if ((cause as NodeJS.ErrnoException).code === 'EEXIST' && existsSync(dir)) {
+      return
+    }
+    throw cause
+  }
+}
+
 export function db(): Database {
   if (handle) return handle
 
   const path = dbFilePath()
-  if (path !== IN_MEMORY) mkdirSync(dirname(path), { recursive: true })
+  if (path !== IN_MEMORY) ensureDir(dirname(resolve(path)))
 
   const database = new Database(path, { create: true })
   /** WAL keeps a read from blocking the write that the admin panel is doing. */

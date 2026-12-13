@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import {
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
@@ -81,6 +82,30 @@ describe('ensureSecretKeyOnStart', () => {
     expect(second.generated).toBe(false)
     expect(readFileSync(keyFile, 'utf8')).toBe(text)
     expect(lines).toHaveLength(1)
+  })
+
+  test('genera la clave con una ruta relativa con .. y la carpeta ya existente', () => {
+    // Layout tipo repo: cwd en `api/`, la clave en `../data/secret.key` y
+    // `data/` ya creada. Antes esto moría con EEXIST en el mkdir recursivo
+    // sobre la ruta relativa en Windows/Bun.
+    const dataDir = join(dir, 'data')
+    const apiDir = join(dir, 'api')
+    mkdirSync(dataDir, { recursive: true })
+    mkdirSync(apiDir, { recursive: true })
+    process.env.JOBIT_SECRET_KEY_FILE = '../data/secret.key'
+
+    const cwd = process.cwd()
+    try {
+      process.chdir(apiDir)
+      const result = ensureSecretKeyOnStart(() => {})
+      expect(result.generated).toBe(true)
+      expect(result.path).toBe(join(dataDir, 'secret.key'))
+    } finally {
+      process.chdir(cwd)
+    }
+    const generated = join(dataDir, 'secret.key')
+    expect(existsSync(generated)).toBe(true)
+    expect(decodeSecretKey(readFileSync(generated, 'utf8'))?.length).toBe(32)
   })
 
   test('se niega a generar si ya hay ciphertext y la clave falta', async () => {

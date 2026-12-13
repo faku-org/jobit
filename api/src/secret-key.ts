@@ -8,7 +8,7 @@ import {
   unlinkSync,
   writeFileSync,
 } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { decodeSecretKey, resetSecretKey } from './crypto.ts'
 import { IN_MEMORY, db, dbFilePath } from './db.ts'
 
@@ -53,7 +53,10 @@ export type SecretKeyResolution =
 
 export const resolveSecretKey = (): SecretKeyResolution => {
   const file = (process.env.JOBIT_SECRET_KEY_FILE ?? '').trim()
-  if (file) return { mode: 'file', path: file, explicit: true }
+  // Absoluta siempre: una ruta relativa con `..` (p. ej. `../data/secret.key`
+  // con cwd en `api/`) hace que el `mkdir` recursivo tire EEXIST en Windows
+  // cuando la carpeta ya existe.
+  if (file) return { mode: 'file', path: resolve(file), explicit: true }
 
   const inline = (process.env.JOBIT_SECRET_KEY ?? '').trim()
   if (inline) return { mode: 'inline', value: inline }
@@ -62,7 +65,7 @@ export const resolveSecretKey = (): SecretKeyResolution => {
 
   return {
     mode: 'file',
-    path: join(dirname(dbFilePath()), 'secret.key'),
+    path: resolve(join(dirname(dbFilePath()), 'secret.key')),
     explicit: false,
   }
 }
@@ -214,13 +217,28 @@ export function verifySecretKey(
 export const secretKeyReady = (database = db()): boolean =>
   verifySecretKey(database).ok
 
+/** Crea la carpeta solo si falta; si otro proceso la creó en el medio
+ * (EEXIST) y ya existe, no es un error. */
+function ensureDir(dir: string): void {
+  if (existsSync(dir)) return
+  try {
+    mkdirSync(dir, { recursive: true })
+  } catch (cause) {
+    if ((cause as NodeJS.ErrnoException).code === 'EEXIST' && existsSync(dir)) {
+      return
+    }
+    throw cause
+  }
+}
+
 /**
  * Escritura atómica sin pisar a nadie: temporal en el mismo directorio con
  * 0600 y `link` al nombre final, que falla si el archivo ya existe (otro
  * proceso lo ganó o apareció entre el chequeo y la escritura).
  */
-function writeKeyAtomically(path: string, text: string): boolean {
-  mkdirSync(dirname(path), { recursive: true })
+function writeKeyAtomically(rawPath: string, text: string): boolean {
+  const path = resolve(rawPath)
+  ensureDir(dirname(path))
   const temp = `${path}.tmp-${process.pid}-${randomBytes(6).toString('hex')}`
   writeFileSync(temp, text, { mode: 0o600 })
   try {
