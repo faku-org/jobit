@@ -75,6 +75,29 @@ certificado de autoridad de marca (VMC) o de consenso (CMC) en la etiqueta
 `a=` del registro BIMI, y Apple Mail pide además el alta en Apple Business
 Connect («Branded Mail»). Son pasos manuales del dueño, fuera del deploy.
 
+## Migración de imágenes ya subidas
+
+El pipeline de [`imagenes.md`](imagenes.md) rige desde el código: todo lo que
+se sube después del deploy ya sale recodificado. Lo guardado antes (logo y
+banner tal cual subieron, con sus metadatos) se recodifica con una migración
+de una sola vez, idempotente: lo ya recodificado se saltea, así que correrla
+dos veces no cambia nada la segunda. Por archivo escribe primero el archivo
+nuevo, después actualiza la fila de la empresa y solo entonces borra el viejo.
+
+Después del deploy, como el usuario `jobit` (el script usa la base y los
+uploads de siempre, `/srv/jobit/data/`):
+
+```bash
+cd /srv/jobit/api
+sudo -u jobit /opt/bun/bun run scripts/optimize-uploads.ts          # dry-run: no escribe nada
+sudo -u jobit /opt/bun/bun run scripts/optimize-uploads.ts --apply  # aplica
+```
+
+El resumen impreso lleva solo conteos (procesados, salteados, errores) y bytes
+antes/después: nunca datos de empresas. Las URL viejas sin hash siguen
+resolviendo igual hasta que la migración actualiza la fila o se sube una
+imagen nueva, así que no hay ventana de URLs rotas.
+
 ## Respaldos
 
 La base (`/srv/jobit/data/jobit.db`) y **`secret.key`**. Perder la clave deja
