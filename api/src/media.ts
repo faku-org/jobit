@@ -112,12 +112,21 @@ export const matchesStored = (
   return name.startsWith(`${base}.`) || name.startsWith(`${base}-`)
 }
 
-/** Borra cualquier archivo previo de esa empresa y ese tipo, sea cual sea su extensión (y tenga hash o no). */
-function clearExisting(companyId: string, kind: MediaKind): void {
+/**
+ * Borra cualquier archivo de esa empresa y ese tipo, sea cual sea su extensión
+ * (y tenga hash o no), salvo `keep`: así `save` escribe primero el nuevo y
+ * recién después borra los viejos, y una escritura fallida no deja sin imagen.
+ */
+function clearExisting(
+  companyId: string,
+  kind: MediaKind,
+  keep?: string,
+): void {
   const dir = uploadsDir()
   if (!existsSync(dir)) return
   for (const name of readdirSync(dir)) {
-    if (matchesStored(name, companyId, kind)) unlinkSync(join(dir, name))
+    if (name !== keep && matchesStored(name, companyId, kind))
+      unlinkSync(join(dir, name))
   }
 }
 
@@ -133,11 +142,9 @@ export async function save(
   const hash = contentHash(optimized.bytes)
   const dir = uploadsDir()
   mkdirSync(dirname(join(dir, 'x')), { recursive: true })
-  clearExisting(companyId, kind)
-  writeFileSync(
-    join(dir, storedFileName(companyId, kind, hash, optimized.ext)),
-    optimized.bytes,
-  )
+  const name = storedFileName(companyId, kind, hash, optimized.ext)
+  writeFileSync(join(dir, name), optimized.bytes)
+  clearExisting(companyId, kind, name)
   return { ok: true, value: publicUrl(companyId, kind, hash) }
 }
 

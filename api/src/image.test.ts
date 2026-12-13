@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { mkdtempSync } from 'node:fs'
+import { mkdtempSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import sharp from 'sharp'
@@ -304,6 +304,37 @@ describe('media.save / read', () => {
     expect(media.read(id, 'logo', '000000000000')).toBeNull()
     expect(media.parseMediaFile('logo.png')).toEqual({ kind: 'logo' })
     expect(media.parseMediaFile('otra-cosa')).toBeNull()
+  })
+
+  test('reemplazar deja un solo archivo, y subir la misma imagen no la borra', async () => {
+    const id = crypto.randomUUID()
+    const stored = () =>
+      readdirSync(uploads).filter((name) => name.startsWith(`${id}-logo`))
+
+    const first = await media.save(
+      id,
+      'logo',
+      new Uint8Array(await png(300, 300)),
+    )
+    const second = await media.save(
+      id,
+      'logo',
+      new Uint8Array(await png(200, 200)),
+    )
+    expect(first.ok && second.ok).toBe(true)
+    expect(stored()).toHaveLength(1)
+    expect(stored()[0]).toBe(
+      `${id}-${second.ok ? second.value.split('/').pop() : ''}`,
+    )
+
+    // La misma imagen da el mismo nombre: escribir y limpiar no se la lleva.
+    const again = await media.save(
+      id,
+      'logo',
+      new Uint8Array(await png(200, 200)),
+    )
+    expect(again).toEqual(second)
+    expect(stored()).toHaveLength(1)
   })
 
   test('rechaza lo que no es imagen con el mismo mensaje de siempre', async () => {
