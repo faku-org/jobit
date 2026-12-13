@@ -108,6 +108,10 @@ export interface Company {
   phone_country: string
   logo: string
   banner: string
+  tagline: string
+  size: string
+  brand_color: string
+  highlights: string[]
   socials: Partial<Record<SocialNetwork, string>>
   privacy: Privacy
   website_verification: WebsiteVerification | null
@@ -407,6 +411,10 @@ export const updateCompany = (input: {
   website?: string
   phone?: string
   phone_country?: string
+  tagline?: string
+  size?: string
+  brand_color?: string
+  highlights?: string[]
   socials?: Partial<Record<SocialNetwork, string>>
   privacy?: Partial<Privacy>
   current_password?: string

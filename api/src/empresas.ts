@@ -176,6 +176,10 @@ function companyView(company: Company) {
     phone_country: company.phone_country,
     logo: company.logo,
     banner: company.banner,
+    tagline: company.tagline,
+    size: company.size,
+    brand_color: company.brand_color,
+    highlights: company.highlights,
     socials: company.socials,
     privacy: company.privacy,
     website_verification: websiteView(company),
@@ -334,6 +338,12 @@ const patchMeBody = t.Object({
   website: t.Optional(t.String({ maxLength: 300 })),
   phone: t.Optional(t.String({ maxLength: 40 })),
   phone_country: t.Optional(t.String({ maxLength: 2 })),
+  tagline: t.Optional(t.String({ maxLength: 500 })),
+  size: t.Optional(t.String({ maxLength: 20 })),
+  brand_color: t.Optional(t.String({ maxLength: 50 })),
+  highlights: t.Optional(
+    t.Array(t.String({ maxLength: 500 }), { maxItems: 20 }),
+  ),
   socials: t.Optional(t.Record(t.String(), t.String({ maxLength: 300 }))),
   privacy: t.Optional(privacyBody),
   current_password: t.Optional(t.String({ maxLength: 200 })),
@@ -744,6 +754,10 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
         body.website !== undefined ||
         body.phone !== undefined ||
         body.phone_country !== undefined ||
+        body.tagline !== undefined ||
+        body.size !== undefined ||
+        body.brand_color !== undefined ||
+        body.highlights !== undefined ||
         body.socials !== undefined ||
         body.privacy !== undefined
 
@@ -754,6 +768,10 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
           website: body.website,
           phone: body.phone,
           phone_country: body.phone_country,
+          tagline: body.tagline,
+          size: body.size,
+          brand_color: body.brand_color,
+          highlights: body.highlights,
           socials: body.socials,
           privacy: body.privacy,
         })

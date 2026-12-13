@@ -1,4 +1,8 @@
+import { Database } from 'bun:sqlite'
 import { beforeEach, describe, expect, test } from 'bun:test'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
 process.env.DB_FILE = ':memory:'
 
@@ -119,6 +123,81 @@ describe('update', () => {
 
   test('una empresa que no existe no se actualiza', () => {
     expect(update('no-existe', { name: 'Acme' }).ok).toBe(false)
+  })
+
+  test('guarda bajada, tamaño, color y destacados normalizados', () => {
+    const created = create({ name: 'Acme' })
+    if (!created.ok) throw new Error('no se creó')
+    expect(created.value.tagline).toBe('')
+    expect(created.value.size).toBe('')
+    expect(created.value.brand_color).toBe('')
+    expect(created.value.highlights).toEqual([])
+
+    const updated = update(created.value.id, {
+      tagline: '  Una línea de Acme  ',
+      size: '11-50',
+      brand_color: '#A4DD00',
+      highlights: ['  JobIt ', 'Cortex'],
+    })
+    expect(updated.ok && updated.value.tagline).toBe('Una línea de Acme')
+    expect(updated.ok && updated.value.size).toBe('11-50')
+    expect(updated.ok && updated.value.brand_color).toBe('#a4dd00')
+    expect(updated.ok && updated.value.highlights).toEqual(['JobIt', 'Cortex'])
+    expect(byId(created.value.id)?.highlights).toEqual(['JobIt', 'Cortex'])
+  })
+
+  test('rechaza bajada larga, tamaño raro y color que no es #rrggbb', () => {
+    const created = create({ name: 'Acme' })
+    if (!created.ok) throw new Error('no se creó')
+    expect(update(created.value.id, { tagline: 'x'.repeat(61) }).ok).toBe(false)
+    expect(update(created.value.id, { size: 'muchos' }).ok).toBe(false)
+    expect(update(created.value.id, { brand_color: 'red' }).ok).toBe(false)
+    expect(update(created.value.id, { brand_color: '#12345' }).ok).toBe(false)
+    expect(update(created.value.id, { brand_color: '#gggggg' }).ok).toBe(false)
+    expect(update(created.value.id, { brand_color: 'a4dd00' }).ok).toBe(false)
+  })
+
+  test('rechaza más de 3 destacados o alguno fuera de 1 a 24', () => {
+    const created = create({ name: 'Acme' })
+    if (!created.ok) throw new Error('no se creó')
+    expect(
+      update(created.value.id, { highlights: ['a', 'b', 'c', 'd'] }).ok,
+    ).toBe(false)
+    expect(update(created.value.id, { highlights: ['x'.repeat(25)] }).ok).toBe(
+      false,
+    )
+    expect(update(created.value.id, { highlights: ['  '] }).ok).toBe(false)
+    expect(update(created.value.id, { highlights: [] }).ok).toBe(true)
+  })
+
+  test('migrate() suma las columnas a una base vieja sin perder la fila', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'jobit-migrate-'))
+    const file = join(dir, 'old.db')
+    try {
+      const old = new Database(file, { create: true })
+      old.run(`CREATE TABLE companies (
+        id TEXT PRIMARY KEY, name TEXT NOT NULL, slug TEXT NOT NULL UNIQUE,
+        status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL)`)
+      old.run(
+        `INSERT INTO companies (id, name, slug, created_at, updated_at)
+         VALUES ('c1', 'Vieja', 'vieja', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')`,
+      )
+      old.close()
+
+      closeDb()
+      process.env.DB_FILE = file
+      const row = byId('c1')
+      expect(row?.name).toBe('Vieja')
+      expect(row?.tagline).toBe('')
+      expect(row?.size).toBe('')
+      expect(row?.brand_color).toBe('')
+      expect(row?.highlights).toEqual([])
+    } finally {
+      closeDb()
+      process.env.DB_FILE = ':memory:'
+      rmSync(dir, { recursive: true, force: true })
+    }
   })
 })
 
