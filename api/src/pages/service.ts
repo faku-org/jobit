@@ -115,7 +115,6 @@ export function serviceJsonLd(service: Service): Record<string, unknown>[] {
 }
 
 export function servicePageHtml(service: Service): string {
-  const origin = publicOrigin()
   const where = serviceLocation(service)
   const kind = serviceKind(service)
   const base = service.prices.filter((price) => price.kind === 'base')
@@ -170,7 +169,7 @@ export function servicePageHtml(service: Service): string {
     .map((label) => `<span class="chip">${escapeHtml(label)}</span>`)
     .join('')}</div>
 ${service.summary ? `<p>${escapeHtml(service.summary)}</p>` : ''}
-<a class="cta" href="${escapeHtml(origin)}/?service=${encodeURIComponent(service.slug)}">Ver en JobIt</a>
+<a class="cta" href="/?service=${encodeURIComponent(service.slug)}">Ver en JobIt</a>
 ${
   base.length > 0
     ? `<h2>Precios</h2><table><tbody>${priceRows(base)}</tbody></table>${

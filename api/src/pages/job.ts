@@ -232,15 +232,14 @@ const whereOf = (job: Job): string =>
 /** Para que la persona siga en JobIt: más de lo mismo, en la página del puesto,
  * el rubro y el departamento, y la búsqueda de la app con ese filtro. */
 function keepSearching(job: Job, similar: Job[]): string {
-  const origin = escapeHtml(publicOrigin())
   const role = roleOf(job.title)
   const links = [
     role
-      ? `<li><a href="${origin}/puesto/${encodeURIComponent(role.slug)}">${icon('next', 14)}${escapeHtml(role.label)}</a></li>`
+      ? `<li><a href="/puesto/${encodeURIComponent(role.slug)}">${icon('next', 14)}${escapeHtml(role.label)}</a></li>`
       : '',
-    `<li><a href="${origin}/rubro/${encodeURIComponent(job.category)}">${icon('next', 14)}${escapeHtml(job.category_label)}</a></li>`,
+    `<li><a href="/rubro/${encodeURIComponent(job.category)}">${icon('next', 14)}${escapeHtml(job.category_label)}</a></li>`,
     job.department
-      ? `<li><a href="${origin}/departamento/${encodeURIComponent(job.department)}">${icon('next', 14)}${escapeHtml(job.department)}</a></li>`
+      ? `<li><a href="/departamento/${encodeURIComponent(job.department)}">${icon('next', 14)}${escapeHtml(job.department)}</a></li>`
       : '',
   ].filter(Boolean)
 
@@ -252,7 +251,7 @@ function keepSearching(job: Job, similar: Job[]): string {
       ? `<section class="similar" aria-labelledby="similar-title"><h2 id="similar-title">Ofertas parecidas</h2><ul>${similar
           .map(
             (other) =>
-              `<li><a href="${origin}/empleo/${encodeURIComponent(other.id)}"><strong>${escapeHtml(other.title)}</strong><span>${escapeHtml(other.company ?? 'JobIt')} · ${escapeHtml(whereOf(other))}</span></a></li>`,
+              `<li><a href="/empleo/${encodeURIComponent(other.id)}"><strong>${escapeHtml(other.title)}</strong><span>${escapeHtml(other.company ?? 'JobIt')} · ${escapeHtml(whereOf(other))}</span></a></li>`,
           )
           .join('')}</ul></section>`
       : ''
@@ -260,8 +259,8 @@ function keepSearching(job: Job, similar: Job[]): string {
   return `<section class="keep" aria-labelledby="keep-title">
 <h2 id="keep-title">Seguí buscando en JobIt</h2>
 <p>Filtrá por rubro, departamento y jornada, guardá las que te interesan y seguí tus postulaciones. No pide cuenta.</p>
-<a class="btn" href="${origin}/?${escapeHtml(query.toString())}">${icon('search')}Buscar en JobIt</a>
-${job.apply_url ? `<a class="btn ghost" href="${origin}/?job=${encodeURIComponent(job.id)}">Abrir esta oferta en JobIt</a>` : ''}
+<a class="btn" href="/?${escapeHtml(query.toString())}">${icon('search')}Buscar en JobIt</a>
+${job.apply_url ? `<a class="btn ghost" href="/?job=${encodeURIComponent(job.id)}">Abrir esta oferta en JobIt</a>` : ''}
 <p>Ver más ofertas como esta:</p>
 <ul>${links.join('')}</ul>
 </section>${list}`
@@ -337,8 +336,7 @@ export function jobPageHtml(
   const where = whereOf(job)
   const pay = salaryLabel(job)
   const description = job.description.replace(/\s+/g, ' ').trim().slice(0, 155)
-  const origin = escapeHtml(publicOrigin())
-  const inApp = `${origin}/?job=${encodeURIComponent(job.id)}`
+  const inApp = `/?job=${encodeURIComponent(job.id)}`
   const meta: PageMeta = {
     title,
     description:
@@ -371,7 +369,7 @@ export function jobPageHtml(
   ].filter(Boolean)
 
   const body = `
-<a class="back" href="${origin}/">${icon('back')}Volver a las ofertas</a>
+<a class="back" href="/">${icon('back')}Volver a las ofertas</a>
 <article class="sheet">
 <header>
 <h1>${escapeHtml(job.title)}</h1>

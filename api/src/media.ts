@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import {
   existsSync,
   mkdirSync,
@@ -7,6 +8,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
+import { IMAGE_PRESETS, detectFormat, optimizeImage } from './image.ts'
 import type { Result } from './types.ts'
 
 /**
@@ -14,8 +16,16 @@ import type { Result } from './types.ts'
  *
  * Van a disco y no a la base: son binarios, se sirven tal cual y no hace falta
  * consultarlos por SQL. La ruta y el nombre los fija el servidor; lo único que
- * el cliente elige es el contenido del archivo, y hasta eso se valida por los
- * bytes de la cabecera y no por el `content-type`, que lo manda él.
+ * el cliente elige es el contenido del archivo, y ni eso llega tal cual: todo
+ * pasa por el pipeline de `image.ts`, que recodifica, achica y borra los
+ * metadatos. Lo que queda en disco es siempre un WebP nuevo.
+ *
+ * El nombre lleva un hash corto del contenido (`<id>-<kind>-<hash>.webp`) y la
+ * URL pública también, así que cuando la imagen cambia cambia la URL y lo viejo
+ * se puede cachear para siempre (`immutable`). La URL sin hash —la de antes de
+ * este esquema— sigue resolviendo al archivo que haya, para que ninguna URL ya
+ * guardada se rompa; el script de migración `scripts/optimize-uploads.ts`
+ * deja las filas de la base con la URL nueva.
  */
 export const MEDIA_KINDS = ['logo', 'banner'] as const
 export type MediaKind = (typeof MEDIA_KINDS)[number]
@@ -23,16 +33,19 @@ export type MediaKind = (typeof MEDIA_KINDS)[number]
 export const isKind = (value: unknown): value is MediaKind =>
   (MEDIA_KINDS as readonly unknown[]).includes(value)
 
-interface Format {
-  ext: string
-  type: string
+/**
+ * Ocho MB para el logo y quince para el banner: holgados para una foto de
+ * celular, porque todo se recodifica y la salida pesa una fracción. El
+ * guardia contra archivos abusivos es el tope de píxeles del pipeline.
+ */
+export const MAX_BYTES: Record<MediaKind, number> = {
+  logo: IMAGE_PRESETS.logo.maxBytes ?? 8_000_000,
+  banner: IMAGE_PRESETS.banner.maxBytes ?? 15_000_000,
 }
 
-/** Un megabyte para el logo y cuatro para el banner: es lo que distingue a los dos. */
-export const MAX_BYTES: Record<MediaKind, number> = {
-  logo: 1_000_000,
-  banner: 4_000_000,
-}
+/** El reconocimiento por cabecera vive en el pipeline; se reexporta porque el
+ * lector de logos lo consulta desde acá. */
+export { detectFormat }
 
 export function uploadsDir(): string {
   const configured = process.env.UPLOADS_DIR
@@ -41,75 +54,98 @@ export function uploadsDir(): string {
     : resolve(import.meta.dir, '../../data/uploads')
 }
 
-const startsWith = (bytes: Uint8Array, signature: number[]): boolean =>
-  signature.every((value, index) => bytes[index] === value)
-
-const asciiAt = (bytes: Uint8Array, offset: number, text: string): boolean => {
-  for (let index = 0; index < text.length; index++) {
-    if (bytes[offset + index] !== text.charCodeAt(index)) return false
-  }
-  return true
-}
-
-/** Reconoce el formato por la cabecera. Devuelve null si no es una imagen de
- * las que se aceptan, sin importar lo que diga el cliente. */
-export function detectFormat(bytes: Uint8Array): Format | null {
-  if (startsWith(bytes, [0x89, 0x50, 0x4e, 0x47]))
-    return { ext: 'png', type: 'image/png' }
-  if (startsWith(bytes, [0xff, 0xd8, 0xff]))
-    return { ext: 'jpg', type: 'image/jpeg' }
-  if (asciiAt(bytes, 0, 'RIFF') && asciiAt(bytes, 8, 'WEBP'))
-    return { ext: 'webp', type: 'image/webp' }
-  if (asciiAt(bytes, 0, 'GIF87a') || asciiAt(bytes, 0, 'GIF89a')) {
-    return { ext: 'gif', type: 'image/gif' }
-  }
-  return null
-}
-
 const fileBase = (companyId: string, kind: MediaKind): string =>
   `${companyId}-${kind}`
 
-/** La ruta pública que se guarda en la fila de la empresa. */
-export const publicUrl = (companyId: string, kind: MediaKind): string =>
-  `/api/empresas/media/${companyId}/${kind}`
+/** Hash corto del contenido: va en el nombre del archivo y en la URL. */
+export const contentHash = (bytes: Uint8Array): string =>
+  createHash('sha256').update(bytes).digest('hex').slice(0, 12)
+
+/** El nombre del archivo en disco para un contenido ya recodificado. */
+export const storedFileName = (
+  companyId: string,
+  kind: MediaKind,
+  hash: string,
+  ext: string,
+): string => `${fileBase(companyId, kind)}-${hash}.${ext}`
+
+/**
+ * La ruta pública que se guarda en la fila de la empresa. Con hash es la
+ * canónica (cambia cuando cambia la imagen); sin hash es el formato anterior,
+ * que se sigue aceptando al servir.
+ */
+export const publicUrl = (
+  companyId: string,
+  kind: MediaKind,
+  hash?: string,
+): string =>
+  hash
+    ? `/api/empresas/media/${companyId}/${kind}-${hash}.webp`
+    : `/api/empresas/media/${companyId}/${kind}`
 
 /** Los ids son UUID; cualquier otra cosa en la URL no puede llegar al disco. */
 export const isSafeId = (value: string): boolean =>
   /^[0-9a-fA-F-]{36}$/.test(value)
 
-/** Borra cualquier archivo previo de esa empresa y ese tipo, sea cual sea su extensión. */
-function clearExisting(companyId: string, kind: MediaKind): void {
+/**
+ * Un segmento de URL (`logo`, `logo-abc123def456.webp`, y por tolerancia
+ * `logo.png` de las URLs viejas con extensión) a kind y hash pedidos; null si
+ * no es ninguno de los dos kinds.
+ */
+export function parseMediaFile(
+  segment: string,
+): { kind: MediaKind; hash?: string } | null {
+  const bare = segment.replace(/\.(?:webp|png|jpe?g|gif)$/i, '')
+  const match = /^(logo|banner)(?:-([0-9a-f]{12}))?$/.exec(bare)
+  if (!match) return null
+  const kind = match[1] as MediaKind
+  return match[2] ? { kind, hash: match[2] } : { kind }
+}
+
+/** ¿Este nombre de archivo es el logo/banner de esta empresa, con o sin hash? */
+export const matchesStored = (
+  name: string,
+  companyId: string,
+  kind: MediaKind,
+): boolean => {
+  const base = fileBase(companyId, kind)
+  return name.startsWith(`${base}.`) || name.startsWith(`${base}-`)
+}
+
+/**
+ * Borra cualquier archivo de esa empresa y ese tipo, sea cual sea su extensión
+ * (y tenga hash o no), salvo `keep`: así `save` escribe primero el nuevo y
+ * recién después borra los viejos, y una escritura fallida no deja sin imagen.
+ */
+function clearExisting(
+  companyId: string,
+  kind: MediaKind,
+  keep?: string,
+): void {
   const dir = uploadsDir()
   if (!existsSync(dir)) return
-  const base = fileBase(companyId, kind)
   for (const name of readdirSync(dir)) {
-    if (name.startsWith(`${base}.`)) unlinkSync(join(dir, name))
+    if (name !== keep && matchesStored(name, companyId, kind))
+      unlinkSync(join(dir, name))
   }
 }
 
-export function save(
+export async function save(
   companyId: string,
   kind: MediaKind,
   bytes: Uint8Array,
-): Result<string> {
-  if (bytes.byteLength === 0)
-    return { ok: false, error: 'el archivo está vacío' }
-  if (bytes.byteLength > MAX_BYTES[kind]) {
-    return {
-      ok: false,
-      error: `la imagen supera el máximo de ${Math.round(MAX_BYTES[kind] / 1_000_000)} MB`,
-    }
-  }
+): Promise<Result<string>> {
+  // El preset se llama igual que el kind (`logo`, `banner`) a propósito.
+  const optimized = await optimizeImage(bytes, kind)
+  if (!optimized.ok) return optimized
 
-  const format = detectFormat(bytes)
-  if (!format)
-    return { ok: false, error: 'tiene que ser una imagen PNG, JPG, WEBP o GIF' }
-
+  const hash = contentHash(optimized.bytes)
   const dir = uploadsDir()
   mkdirSync(dirname(join(dir, 'x')), { recursive: true })
-  clearExisting(companyId, kind)
-  writeFileSync(join(dir, `${fileBase(companyId, kind)}.${format.ext}`), bytes)
-  return { ok: true, value: publicUrl(companyId, kind) }
+  const name = storedFileName(companyId, kind, hash, optimized.ext)
+  writeFileSync(join(dir, name), optimized.bytes)
+  clearExisting(companyId, kind, name)
+  return { ok: true, value: publicUrl(companyId, kind, hash) }
 }
 
 export function remove(companyId: string, kind?: MediaKind): void {
@@ -124,21 +160,38 @@ export function remove(companyId: string, kind?: MediaKind): void {
 export interface Stored {
   bytes: Uint8Array
   type: string
+  /** Hash del contenido, para el ETag de la respuesta. */
+  hash: string
 }
 
-/** El archivo en disco, o null si esa empresa no tiene imagen de ese tipo. */
-export function read(companyId: string, kind: MediaKind): Stored | null {
+/**
+ * El archivo en disco, o null si esa empresa no tiene imagen de ese tipo.
+ * Con `hash` se busca exactamente ese contenido (la URL canónica); sin hash
+ * se sirve lo que haya, que es como resolvían las URLs ya guardadas.
+ */
+export function read(
+  companyId: string,
+  kind: MediaKind,
+  hash?: string,
+): Stored | null {
   const dir = uploadsDir()
   if (!existsSync(dir) || !isSafeId(companyId)) return null
 
+  const names = readdirSync(dir).filter((entry) =>
+    hash
+      ? entry.startsWith(`${fileBase(companyId, kind)}-${hash}.`)
+      : matchesStored(entry, companyId, kind),
+  )
+  // Si quedó más de uno (una migración cortada a mitad), gana el que lleva
+  // hash en el nombre: es el recodificado por el pipeline.
   const base = fileBase(companyId, kind)
-  const name = readdirSync(dir).find((entry) => entry.startsWith(`${base}.`))
+  const name = names.find((entry) => entry.startsWith(`${base}-`)) ?? names[0]
   if (!name) return null
 
-  const bytes = readFileSync(join(dir, name))
+  const bytes = new Uint8Array(readFileSync(join(dir, name)))
   const format = detectFormat(bytes) ?? {
     ext: 'bin',
     type: 'application/octet-stream',
   }
-  return { bytes: new Uint8Array(bytes), type: format.type }
+  return { bytes, type: format.type, hash: contentHash(bytes) }
 }

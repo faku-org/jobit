@@ -108,8 +108,8 @@ describe('GET /empresas/:slug', () => {
     expect(html).toContain('Canelones (1)')
     expect(html).toContain('Híbrido (1)')
     expect(html).not.toContain('Sueldo mensual')
-    expect(html).toContain('href="https://jobs.test/empleo/a1"')
-    expect(html).toContain('href="https://jobs.test/?company=acme-s-a"')
+    expect(html).toContain('href="/empleo/a1"')
+    expect(html).toContain('href="/?company=acme-s-a"')
   })
 
   test('con sueldos suficientes muestra la mediana publicada', async () => {

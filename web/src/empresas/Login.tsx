@@ -548,7 +548,7 @@ export function Login({
     REGISTER_SECTIONS[registerIndex] ?? REGISTER_SECTIONS[0]!
 
   return (
-    <div className="grid min-h-svh place-items-center px-5 py-10">
+    <div className="grid flex-1 place-items-center px-5 py-10">
       <div
         className={`w-full ${step === 'register' ? 'max-w-sm sm:max-w-2xl' : 'max-w-sm'}`}
       >
@@ -1363,7 +1363,7 @@ export function ResetAccess({
   }
 
   return (
-    <div className="grid min-h-svh place-items-center px-5 py-10">
+    <div className="grid flex-1 place-items-center px-5 py-10">
       <form
         className="w-full max-w-sm rounded-2xl border border-sky/60 bg-surface p-6 shadow-[var(--shadow-card)]"
         onSubmit={submit}

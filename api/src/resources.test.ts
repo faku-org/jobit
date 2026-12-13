@@ -137,7 +137,7 @@ describe('resourceCategories y el índice', () => {
     expect(slugs).not.toContain('otros')
 
     const html = resourcesIndexHtml(RESOURCE_ITEMS)
-    expect(html).toContain('href="https://jobs.test/recursos/tecnologia"')
+    expect(html).toContain('href="/recursos/tecnologia"')
     expect(html).toContain('rel="canonical" href="https://jobs.test/recursos"')
   })
 })

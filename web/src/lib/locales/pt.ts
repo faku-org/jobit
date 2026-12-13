@@ -20,6 +20,40 @@ export const pt: Partial<Messages> = {
   'menu.installDone': 'Pronto, o JobIt ficou instalado.',
   'menu.soon': 'em breve',
 
+  'header.nav': 'Navegação principal',
+  'header.search': 'Buscar vagas',
+  'header.companies': 'Empresas',
+  'header.publish': 'Publicar vagas',
+  'header.home': 'JobIt — Buscar vagas',
+
+  'footer.promise':
+    'O buscador de vagas de emprego do Uruguai para quem busca o primeiro emprego. Sem conta e sem deixar dados.',
+  'footer.zeroData':
+    'Buscar emprego não deixa nada no servidor: sem IP, sem histórico, sem conta.',
+  'footer.zeroDataShort': 'Zero Data: o que você busca fica no seu navegador.',
+  'footer.credit': 'Um produto WeFaber · Uruguai',
+  'footer.col.search': 'Buscar trabalho',
+  'footer.search.offers': 'Buscar vagas',
+  'footer.search.market': 'Mercado',
+  'footer.search.news': 'Novidades',
+  'footer.col.companies': 'Empresas',
+  'footer.companies.directory': 'Diretório de empresas',
+  'footer.companies.publish': 'Publicar vagas',
+  'footer.companies.panel': 'Entrar no painel',
+  'footer.col.services': 'Empreendimentos e serviços',
+  'footer.services.list': 'Serviços e ofícios',
+  'footer.services.resources': 'Recursos para aprender',
+  'footer.services.market': 'O mercado de trabalho',
+  'footer.col.jobit': 'JobIt',
+  'footer.jobit.privacy': 'Privacidade',
+  'footer.jobit.terms': 'Termos',
+  'footer.jobit.changelog': 'Novidades do JobIt',
+  'footer.jobit.contact': 'Contato',
+  'footer.legalNav': 'WeFaber',
+  'footer.legal.design': 'Design',
+  'footer.legal.press': 'Imprensa',
+  'footer.legal.investors': 'Investidores',
+
   'theme.light': 'Claro',
   'theme.dark': 'Escuro',
   'theme.system': 'Sistema',
@@ -2484,7 +2518,7 @@ export const pt: Partial<Messages> = {
   'panel.image.change': 'Trocar',
 
   'panel.image.description':
-    'O logo e o banner da empresa. São salvos sozinhos ao enviar. PNG, JPG, WEBP ou GIF.',
+    'O logo e o banner da empresa. São salvos sozinhos ao enviar. PNG, JPG, WEBP ou GIF, até 8 MB o logo e 15 MB o banner. São reduzidos sozinhos e publicados sem dados de localização.',
 
   'panel.image.logo': 'Logo',
 

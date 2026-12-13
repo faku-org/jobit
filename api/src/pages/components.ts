@@ -10,9 +10,12 @@ export const CONTACT_EMAIL = 'hola@wefaber.net'
 export const mailto = (subject: string): string =>
   `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}`
 
-/** Una ruta interna pasa a URL absoluta; un mailto o una URL completa va tal cual. */
-export const absolute = (href: string): string =>
-  href.startsWith('/') ? `${publicOrigin()}${href}` : href
+/**
+ * Un enlace de navegación interno va relativo: en local tiene que quedarse en
+ * la instancia local, no saltar al dominio de producción. Lo absoluto queda
+ * solo para canonical, og:, sitemap, JSON-LD y correos (`publicOrigin()`).
+ */
+export const navHref = (href: string): string => href
 
 export const webPage = (
   title: string,
@@ -34,7 +37,7 @@ export const webPage = (
 
 /** Botón: `primary` sobre fondo claro; `ghost` para las acciones secundarias. */
 export const button = (href: string, label: string, variant = ''): string =>
-  `<a class="btn${variant ? ` ${variant}` : ''}" href="${absolute(href)}">${label}</a>`
+  `<a class="btn${variant ? ` ${variant}` : ''}" href="${navHref(href)}">${label}</a>`
 
 /** Cabecera de isla: eyebrow, h1, lede y hasta dos botones. */
 export const hero = (
@@ -68,6 +71,6 @@ export const card = (
 ): string =>
   `<article class="card"><div class="head">${icon(name, 20)}<h3>${title}</h3></div><p>${text}</p>${
     more
-      ? `<a class="more" href="${absolute(more.href)}">${more.label}${icon('next', 16)}</a>`
+      ? `<a class="more" href="${navHref(more.href)}">${more.label}${icon('next', 16)}</a>`
       : ''
   }</article>`

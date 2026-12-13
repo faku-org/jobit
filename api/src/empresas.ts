@@ -6,6 +6,7 @@ import * as members from './company-members.ts'
 import * as companies from './companies.ts'
 import type { Company } from './companies.ts'
 import { keyConfigured, sign, verifySignature } from './crypto.ts'
+import { matches } from './http-cache.ts'
 import { publicOrigin, sendMail } from './mail.ts'
 import { autoLogoEnabled, fillLogo } from './logo.ts'
 import { codeMail, linkMail } from './mail-layout.ts'
@@ -809,25 +810,38 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
     },
     { query: t.Object({ c: t.String(), k: t.String(), t: t.String() }) },
   )
-  /** Las imágenes son públicas: las ve cualquiera que mire la ficha. */
+  /**
+   * Las imágenes son públicas: las ve cualquiera que mire la ficha. La URL
+   * canónica lleva el hash del contenido (`logo-<hash>.webp`): como el hash
+   * cambia cuando cambia la imagen, esa respuesta es inmutable por un año.
+   * La URL sin hash (la que ya está guardada en filas viejas) sigue sirviendo
+   * el archivo que haya, pero con caché corta, porque mañana puede ser otro.
+   */
   .get(
-    '/media/:companyId/:kind',
-    ({ params, status }) => {
-      if (!media.isKind(params.kind) || !media.isSafeId(params.companyId)) {
+    '/media/:companyId/:file',
+    ({ params, request, status }) => {
+      const parsed = media.parseMediaFile(params.file)
+      if (!parsed || !media.isSafeId(params.companyId)) {
         return status(404, { error: 'no encontrado' })
       }
-      const file = media.read(params.companyId, params.kind)
-      if (!file) return status(404, { error: 'no encontrado' })
+      const found = media.read(params.companyId, parsed.kind, parsed.hash)
+      if (!found) return status(404, { error: 'no encontrado' })
 
-      return new Response(file.bytes, {
-        headers: {
-          'content-type': file.type,
-          'cache-control': 'public, max-age=3600',
-          'x-content-type-options': 'nosniff',
-        },
-      })
+      const etag = `W/"${found.hash}"`
+      const headers: Record<string, string> = {
+        'content-type': found.type,
+        'cache-control': parsed.hash
+          ? 'public, max-age=31536000, immutable'
+          : 'public, max-age=3600',
+        'x-content-type-options': 'nosniff',
+        etag,
+      }
+      if (matches(request.headers.get('if-none-match'), etag)) {
+        return new Response(null, { status: 304, headers })
+      }
+      return new Response(found.bytes, { headers })
     },
-    { params: t.Object({ companyId: t.String(), kind: t.String() }) },
+    { params: t.Object({ companyId: t.String(), file: t.String() }) },
   )
   /** De acá para abajo hay que estar adentro. */
   .guard({
@@ -1246,7 +1260,7 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
         return status(404, { error: 'ese archivo no existe' })
 
       const bytes = new Uint8Array(await body.file.arrayBuffer())
-      const saved = media.save(company.id, params.kind, bytes)
+      const saved = await media.save(company.id, params.kind, bytes)
       if (!saved.ok) return status(422, { error: saved.error })
 
       const updated = companies.setMedia(company.id, params.kind, saved.value)

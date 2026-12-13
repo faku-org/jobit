@@ -26,6 +26,40 @@ export const es = {
   'menu.installDone': 'Listo, JobIt quedó instalado.',
   'menu.soon': 'pronto',
 
+  'header.nav': 'Navegación principal',
+  'header.search': 'Buscar ofertas',
+  'header.companies': 'Empresas',
+  'header.publish': 'Publicar ofertas',
+  'header.home': 'JobIt — Buscar ofertas',
+
+  'footer.promise':
+    'El buscador de ofertas de trabajo de Uruguay para quien busca su primer empleo. Sin cuenta y sin dejar datos.',
+  'footer.zeroData':
+    'Buscar trabajo no deja nada en el servidor: sin IP, sin historial, sin cuenta.',
+  'footer.zeroDataShort': 'Zero Data: lo que buscás queda en tu navegador.',
+  'footer.credit': 'Un producto de WeFaber · Uruguay',
+  'footer.col.search': 'Buscar trabajo',
+  'footer.search.offers': 'Buscar ofertas',
+  'footer.search.market': 'Mercado',
+  'footer.search.news': 'Novedades',
+  'footer.col.companies': 'Empresas',
+  'footer.companies.directory': 'Directorio de empresas',
+  'footer.companies.publish': 'Publicar ofertas',
+  'footer.companies.panel': 'Entrar al panel',
+  'footer.col.services': 'Emprendimientos y servicios',
+  'footer.services.list': 'Servicios y oficios',
+  'footer.services.resources': 'Recursos para aprender',
+  'footer.services.market': 'El mercado laboral',
+  'footer.col.jobit': 'JobIt',
+  'footer.jobit.privacy': 'Privacidad',
+  'footer.jobit.terms': 'Términos',
+  'footer.jobit.changelog': 'Novedades de JobIt',
+  'footer.jobit.contact': 'Contacto',
+  'footer.legalNav': 'WeFaber',
+  'footer.legal.design': 'Diseño',
+  'footer.legal.press': 'Prensa',
+  'footer.legal.investors': 'Inversores',
+
   'theme.light': 'Claro',
   'theme.dark': 'Oscuro',
   'theme.system': 'Sistema',
@@ -2491,7 +2525,7 @@ export const es = {
   'panel.image.change': 'Cambiar',
 
   'panel.image.description':
-    'El logo y el banner de la empresa. Se guardan solos al subirlos. PNG, JPG, WEBP o GIF.',
+    'El logo y el banner de la empresa. Se guardan solos al subirlos. PNG, JPG, WEBP o GIF, hasta 8 MB el logo y 15 MB el banner. Se achican solos y se publican sin datos de ubicación.',
 
   'panel.image.logo': 'Logo',
 

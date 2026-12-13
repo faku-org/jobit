@@ -179,15 +179,28 @@ respaldo: la única salida es el enlace del correo de recuperación.
 El panel de la empresa se divide en áreas separadas, una por vez, cada una con
 su propio guardado. Nunca es un scroll largo.
 
-| Área       | Qué tiene                                                                   | Endpoint                                                               |
-| ---------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Imagen     | Logo y banner (se guardan al subir).                                        | `POST`/`DELETE /api/empresas/media/:kind`                              |
-| Identidad  | Nombre, teléfono, sitio + verificación, bajada, tamaño, color y destacados. | `PATCH /api/empresas/me`                                               |
-| Redes      | LinkedIn, Instagram, Facebook, X, YouTube, TikTok, WhatsApp.                | `PATCH /api/empresas/me`                                               |
-| Correos    | Facturación, contacto, soporte y recuperación, con verificación.            | `/api/empresas/emails/:kind`                                           |
-| Privacidad | Qué se muestra en la ficha pública.                                         | `PATCH /api/empresas/me`                                               |
-| Miembros   | Usuarios de JobIt designados.                                               | `/api/empresas/members`                                                |
-| Seguridad  | Cambiar 2FA, cambiar contraseña, lockdown y desactivar cuenta.              | `/api/empresas/me/totp/setup`, `/me/lockdown`, `/me/deactivate`, `/me` |
+| Área       | Qué tiene                                                                            | Endpoint                                                               |
+| ---------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| Imagen     | Logo y banner (se recodifican al subir: WebP sin metadatos, ver `docs/imagenes.md`). | `POST`/`DELETE /api/empresas/media/:kind`                              |
+| Identidad  | Nombre, teléfono, sitio + verificación, bajada, tamaño, color y destacados.          | `PATCH /api/empresas/me`                                               |
+| Redes      | LinkedIn, Instagram, Facebook, X, YouTube, TikTok, WhatsApp.                         | `PATCH /api/empresas/me`                                               |
+| Correos    | Facturación, contacto, soporte y recuperación, con verificación.                     | `/api/empresas/emails/:kind`                                           |
+| Privacidad | Qué se muestra en la ficha pública.                                                  | `PATCH /api/empresas/me`                                               |
+| Miembros   | Usuarios de JobIt designados.                                                        | `/api/empresas/members`                                                |
+| Seguridad  | Cambiar 2FA, cambiar contraseña, lockdown y desactivar cuenta.                       | `/api/empresas/me/totp/setup`, `/me/lockdown`, `/me/deactivate`, `/me` |
+
+### Imagen: logo y banner
+
+Lo que se sube no se guarda tal cual: pasa por el pipeline de
+[`docs/imagenes.md`](imagenes.md), que lo recodifica a WebP (logo hasta
+512×512, banner hasta 1600 px de ancho), le aplica la orientación de la foto y
+le borra todos los metadatos (EXIF/GPS, XMP, comentarios). De entrada se
+aceptan hasta 8 MB para el logo y 15 MB para el banner, así que una foto de
+celular sube tal cual y se achica al guardar. La URL guardada en
+la ficha lleva un hash del contenido, así que se sirve con caché inmutable;
+la URL anterior sin hash sigue funcionando hasta que se sube otra imagen. Lo
+mismo vale para el logo que el sistema baja solo del sitio de la empresa al
+darla de alta: nunca se publica el archivo del sitio tal cual.
 
 ### Redes: usuario o URL
 

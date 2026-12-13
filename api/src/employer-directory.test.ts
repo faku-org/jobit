@@ -173,9 +173,7 @@ describe('buildEmployerDirectory', () => {
       }),
     ])
     const acme = entries.find((entry) => entry.slug === 'acme-s-a')
-    expect(acme?.banner).toBe(
-      'https://jobs.test/api/empresas/media/c1/banner.png',
-    )
+    expect(acme?.banner).toBe('/api/empresas/media/c1/banner.png')
     expect(acme?.tagline).toBe('  Bajada de Acme  ')
     expect(acme?.size).toBe('2-10')
     expect(acme?.brandColor).toBe('#a4dd00')
@@ -200,7 +198,7 @@ describe('buildEmployerDirectory', () => {
       account({ logo: '/api/empresas/media/c1/logo.png' }),
     ])
     expect(entries.find((entry) => entry.slug === 'acme-s-a')?.logo).toBe(
-      'https://jobs.test/api/empresas/media/c1/logo.png',
+      '/api/empresas/media/c1/logo.png',
     )
   })
 
@@ -307,7 +305,7 @@ describe('companiesDirectoryHtml', () => {
     })
     expect(html).not.toContain('</script><b>')
     expect(html).toContain('Mala &lt;/script&gt;')
-    expect(html).toContain('href="https://jobs.test/empresas/acme-s-a"')
+    expect(html).toContain('href="/empresas/acme-s-a"')
   })
 
   const fullAccount = (overrides: Record<string, unknown> = {}) =>
@@ -396,9 +394,7 @@ describe('companiesDirectoryHtml', () => {
     })
     expect(html).toContain('dir-logotile--initial')
     expect(html).toContain('aria-hidden="true">A</span>')
-    expect(html).toContain(
-      'href="https://jobs.test/empresas/acme-s-a" aria-label="ACME S.A."',
-    )
+    expect(html).toContain('href="/empresas/acme-s-a" aria-label="ACME S.A."')
   })
 
   test('estado vacío cuando no hay empresas', () => {
@@ -420,7 +416,7 @@ describe('rutas', () => {
     const html = await response.text()
     expect(html).toContain('ACME S.A.')
     expect(html).toContain('2 ofertas abiertas')
-    expect(html).toContain('href="https://jobs.test/empresas/acme-s-a"')
+    expect(html).toContain('href="/empresas/acme-s-a"')
   })
 
   test('GET /empresas?q= filtra sin redirigir a la entrada', async () => {
@@ -469,7 +465,7 @@ describe('rutas', () => {
     })
     if (!created.ok) throw new Error(created.error)
     const html = await (await get('/empresas')).text()
-    expect(html).toContain('href="https://jobs.test/empresas/acme-s-a"')
+    expect(html).toContain('href="/empresas/acme-s-a"')
     expect(html).not.toContain('Bajada no pública')
     expect(html).not.toContain('Destacado secreto')
   })
