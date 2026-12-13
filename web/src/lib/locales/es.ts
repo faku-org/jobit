@@ -2419,11 +2419,52 @@ export const es = {
   'panel.identity.description':
     'El nombre, el teléfono con su país y el sitio. El sitio se verifica por DNS para que sea de verdad tuyo.',
 
+  'panel.identity.brandColor': 'Color de marca',
+
+  'panel.identity.brandColorError':
+    'El color va como #rrggbb, por ejemplo #2196f3, o vacío.',
+
+  'panel.identity.brandColorHelp':
+    'El fondo de tu tarjeta en el directorio cuando no tenés banner. Sin color va el fondo neutro.',
+
+  'panel.identity.brandColorNone': 'Sin color',
+
+  'panel.identity.highlights': 'Proyectos o productos destacados',
+
+  'panel.identity.highlightsError':
+    'Van hasta 3 destacados, de 1 a 24 caracteres cada uno, uno por línea.',
+
+  'panel.identity.highlightsHelp':
+    'Si lo dejás vacío, tu tarjeta del directorio muestra tus ofertas abiertas en su lugar.',
+
   'panel.identity.name': 'Nombre',
 
   'panel.identity.nameError': 'Poné el nombre de la empresa.',
 
   'panel.identity.phoneError': 'El número solo lleva dígitos y separadores.',
+
+  'panel.identity.size': 'Tamaño',
+
+  'panel.identity.size1': '1 persona',
+
+  'panel.identity.size1000': 'Más de 1000 personas',
+
+  'panel.identity.size2': '2 a 10 personas',
+
+  'panel.identity.size11': '11 a 50 personas',
+
+  'panel.identity.size51': '51 a 200 personas',
+
+  'panel.identity.size201': '201 a 1000 personas',
+
+  'panel.identity.sizeNone': 'No especificar',
+
+  'panel.identity.tagline': 'Bajada',
+
+  'panel.identity.taglineError': 'La bajada va hasta 60 caracteres.',
+
+  'panel.identity.taglineHelp':
+    'Una línea corta sobre la empresa, para tu tarjeta del directorio. Si queda vacía se muestra el rubro y el departamento.',
 
   'panel.identity.websiteError':
     'Tiene que ser una dirección completa, con https://.',

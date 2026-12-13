@@ -136,15 +136,15 @@ respaldo: la única salida es el enlace del correo de recuperación.
 El panel de la empresa se divide en áreas separadas, una por vez, cada una con
 su propio guardado. Nunca es un scroll largo.
 
-| Área       | Qué tiene                                                        | Endpoint                                                               |
-| ---------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Imagen     | Logo y banner (se guardan al subir).                             | `POST`/`DELETE /api/empresas/media/:kind`                              |
-| Identidad  | Nombre, teléfono con país y sitio + verificación.                | `PATCH /api/empresas/me`                                               |
-| Redes      | LinkedIn, Instagram, Facebook, X, YouTube, TikTok, WhatsApp.     | `PATCH /api/empresas/me`                                               |
-| Correos    | Facturación, contacto, soporte y recuperación, con verificación. | `/api/empresas/emails/:kind`                                           |
-| Privacidad | Qué se muestra en la ficha pública.                              | `PATCH /api/empresas/me`                                               |
-| Miembros   | Usuarios de JobIt designados.                                    | `/api/empresas/members`                                                |
-| Seguridad  | Cambiar 2FA, cambiar contraseña, lockdown y desactivar cuenta.   | `/api/empresas/me/totp/setup`, `/me/lockdown`, `/me/deactivate`, `/me` |
+| Área       | Qué tiene                                                                   | Endpoint                                                               |
+| ---------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Imagen     | Logo y banner (se guardan al subir).                                        | `POST`/`DELETE /api/empresas/media/:kind`                              |
+| Identidad  | Nombre, teléfono, sitio + verificación, bajada, tamaño, color y destacados. | `PATCH /api/empresas/me`                                               |
+| Redes      | LinkedIn, Instagram, Facebook, X, YouTube, TikTok, WhatsApp.                | `PATCH /api/empresas/me`                                               |
+| Correos    | Facturación, contacto, soporte y recuperación, con verificación.            | `/api/empresas/emails/:kind`                                           |
+| Privacidad | Qué se muestra en la ficha pública.                                         | `PATCH /api/empresas/me`                                               |
+| Miembros   | Usuarios de JobIt designados.                                               | `/api/empresas/members`                                                |
+| Seguridad  | Cambiar 2FA, cambiar contraseña, lockdown y desactivar cuenta.              | `/api/empresas/me/totp/setup`, `/me/lockdown`, `/me/deactivate`, `/me` |
 
 ### Redes: usuario o URL
 
@@ -166,6 +166,24 @@ Un esquema que no sea http(s) (`javascript:`, `mailto:`) se rechaza.
 Se elige el país de un menú con banderas; el prefijo lo pone el sistema y el
 teléfono se guarda completo (`+598 99 123 456`) con el país en
 `phone_country`.
+
+### Bajada, tamaño, color y destacados
+
+Cuatro campos de la tarjeta en el directorio público (`/empresas`), todos en
+Identidad y por el mismo `PATCH /api/empresas/me` (con el límite de cambios por
+empresa de siempre):
+
+- **Bajada** (`tagline`): texto plano, recortado, hasta 60 caracteres. Vacía,
+  la tarjeta muestra rubro · departamento de sus ofertas.
+- **Tamaño** (`size`): uno de `''`, `1`, `2-10`, `11-50`, `51-200`, `201-1000`,
+  `1000+`; se muestra como «2 a 10 personas». Vacío no se muestra.
+- **Color de marca** (`brand_color`): `''` o un `#rrggbb`. Es el fondo del
+  área superior de la tarjeta cuando no hay banner; el texto sobre ese color
+  (la inicial) se elige negro o blanco por contraste, nunca a mano.
+- **Destacados** (`highlights`): hasta 3 textos de 1 a 24 caracteres, uno por
+  línea en el panel. Con destacados, el chip principal de la tarjeta los
+  muestra («JobIt, Cortex») y las ofertas abiertas quedan en la línea
+  secundaria; sin destacados, el chip muestra las ofertas.
 
 ### Verificación del sitio (DNS TXT)
 

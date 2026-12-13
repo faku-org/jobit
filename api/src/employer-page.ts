@@ -1,3 +1,4 @@
+import { companySizeLabel } from './companies.ts'
 import {
   type EmployerProfile,
   employerFacets,
@@ -82,10 +83,17 @@ function offerItem(job: Job): string {
   return `<li><a href="${escapeHtml(publicOrigin())}/empleo/${encodeURIComponent(job.id)}">${escapeHtml(job.title)}</a><div class="where">${escapeHtml(where)}${day ? ` · ${escapeHtml(day)}` : ''}</div></li>`
 }
 
+export interface EmployerProfileExtras {
+  tagline?: string
+  size?: string
+  highlights?: string[]
+}
+
 export function employerPageHtml(
   profile: EmployerProfile,
   jobs: Job[],
   website: string | null | undefined = null,
+  extras?: EmployerProfileExtras | null,
 ): string {
   const { label, count } = profile
   const topRoles = profile.roles.slice(0, 5).map((role) => role.label)
@@ -107,12 +115,21 @@ export function employerPageHtml(
     jsonLd: employerLd(label, safeWebsite(website)),
   }
 
+  const tagline = extras?.tagline?.trim() ?? ''
+  const sizeLabel = extras?.size ? companySizeLabel(extras.size) : ''
+  const highlights = (extras?.highlights ?? []).filter(Boolean)
   const salary = profile.salary
   const modes = profile.modes
     .map((mode) => `${MODE_LABEL[mode.value] ?? mode.value} (${mode.count})`)
     .join(', ')
   const facts = [
     `<tr><td>Ofertas publicadas</td><td>${count}</td></tr>`,
+    sizeLabel
+      ? `<tr><td>Tamaño</td><td>${escapeHtml(sizeLabel)}</td></tr>`
+      : '',
+    highlights.length > 0
+      ? `<tr><td>Destacados</td><td>${escapeHtml(highlights.join(', '))}</td></tr>`
+      : '',
     place.length > 0
       ? `<tr><td>Departamentos</td><td>${escapeHtml(
           profile.departments
@@ -134,6 +151,7 @@ export function employerPageHtml(
 <article>
 <h1>Trabajar en ${escapeHtml(label)}</h1>
 <p>${escapeHtml(label)} tiene <strong>${count}</strong> ${plural(count, 'oferta publicada', 'ofertas publicadas')} en JobIt${profile.noExperience > 0 ? `, ${profile.noExperience} sin pedir experiencia` : ''}.</p>
+${tagline ? `<p>${escapeHtml(tagline)}</p>` : ''}
 ${profile.categories.length > 0 ? `<div class="chips">${profile.categories.map((entry) => chip(`${entry.label} · ${entry.count}`)).join('')}</div>` : ''}
 <a class="cta" href="${appLink}">Ver sus ofertas en JobIt</a>
 ${websiteLink ? `<a class="cta ghost" href="${escapeHtml(websiteLink)}" rel="noopener nofollow" target="_blank">Sitio de ${escapeHtml(label)}</a>` : ''}

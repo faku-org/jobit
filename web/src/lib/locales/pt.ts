@@ -2412,11 +2412,52 @@ export const pt: Partial<Messages> = {
   'panel.identity.description':
     'O nome, o telefone com seu país e o site. O site é verificado por DNS para que seja mesmo seu.',
 
+  'panel.identity.brandColor': 'Cor da marca',
+
+  'panel.identity.brandColorError':
+    'A cor vai como #rrggbb, por exemplo #2196f3, ou vazia.',
+
+  'panel.identity.brandColorHelp':
+    'O fundo do seu cartão no diretório quando você não tem banner. Sem cor, vai o fundo neutro.',
+
+  'panel.identity.brandColorNone': 'Sem cor',
+
+  'panel.identity.highlights': 'Projetos ou produtos em destaque',
+
+  'panel.identity.highlightsError':
+    'Vão até 3 destaques, de 1 a 24 caracteres cada um, um por linha.',
+
+  'panel.identity.highlightsHelp':
+    'Se deixar vazio, seu cartão no diretório mostra suas vagas abertas no lugar.',
+
   'panel.identity.name': 'Nome',
 
   'panel.identity.nameError': 'Coloque o nome da empresa.',
 
   'panel.identity.phoneError': 'O número só leva dígitos e separadores.',
+
+  'panel.identity.size': 'Tamanho',
+
+  'panel.identity.size1': '1 pessoa',
+
+  'panel.identity.size1000': 'Mais de 1000 pessoas',
+
+  'panel.identity.size2': '2 a 10 pessoas',
+
+  'panel.identity.size11': '11 a 50 pessoas',
+
+  'panel.identity.size51': '51 a 200 pessoas',
+
+  'panel.identity.size201': '201 a 1000 pessoas',
+
+  'panel.identity.sizeNone': 'Não especificar',
+
+  'panel.identity.tagline': 'Subtítulo',
+
+  'panel.identity.taglineError': 'O subtítulo vai até 60 caracteres.',
+
+  'panel.identity.taglineHelp':
+    'Uma linha curta sobre a empresa, para seu cartão no diretório. Se ficar vazia, mostra o setor e o departamento.',
 
   'panel.identity.websiteError':
     'Tem que ser um endereço completo, com https://.',
