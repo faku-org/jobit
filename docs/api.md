@@ -157,9 +157,43 @@ lleva el correo completo solo con `ADMIN_INSECURE_COOKIES=true`
 sin destinatario ni cuerpo:
 `correo apagado: no se mandó «<asunto limpio>»`. Ahí van direcciones,
 códigos y enlaces de un solo uso, y el journal no es un lugar para eso
-(Zero Data Policy). Los asuntos actuales no llevan datos personales salvo
-el código de seis cifras de la confirmación de correo, que esa línea
-limpia antes de escribirlo.
+(Zero Data Policy). Ningún asunto lleva códigos ni datos personales: el
+código de confirmación de correo viaja solo en el cuerpo, y la limpieza de
+esa línea queda como defensa ante cualquier asunto futuro.
+
+### Plantillas
+
+El HTML y el texto de cada correo se arman en `api/src/mail-layout.ts`, sin
+dependencias: `renderMail` recibe el asunto, bloques tipados (encabezado,
+párrafo, nota, código, botón, divisor, lista clave-valor) y el motivo del
+envío para el pie, y devuelve `{ subject, html, text }`;
+`codeMail` y `linkMail` son los atajos para los correos de código de un solo
+uso y de enlace. La estructura es la que toleran los clientes: tablas con
+`role="presentation"`, estilos en línea y un contenedor de 600px. Los
+colores son los tokens de `DESIGN.md` resueltos a hex literal (las variables
+CSS no existen en el correo), con el fondo `mist`, la tarjeta blanca, el
+texto y los botones en `ink`/`panel` y los enlaces en `link`. Cada correo
+lleva el logo (`<origen>/icon-192.png`), el pie con el porqué del envío,
+`JobIt · WeFaber` y el enlace a `/privacidad`; el botón repite su URL en
+texto debajo, para los clientes que bloquean botones.
+
+Todo valor dinámico (nombre de la empresa, título de la oferta, textos de
+los paneles) se escapa para HTML antes de entrar a la plantilla, y los
+botones solo aceptan URL `http(s)` armadas por la API. La versión de texto
+se genera bloque por bloque en paralelo y es la que leen los clientes sin
+HTML.
+
+Los llamadores son `account.ts` (código de confirmación de correo),
+`empresas.ts` (verificación de correos de empresa, recuperación de acceso,
+código de cambio de contraseña y cuenta desactivada), `alerts.ts` (alertas
+de métricas por oferta) y `notify.ts` (avisos de administración);
+`company-emails.ts` no manda: solo guarda los tokens.
+
+Para ver cada plantilla como HTML suelto, sin mandar nada:
+
+```bash
+bun run --cwd api mail:preview   # genera api/.mail-preview/*.html
+```
 
 ## Endpoints
 

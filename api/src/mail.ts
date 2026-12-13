@@ -25,8 +25,9 @@ import type { Result } from './types.ts'
  * `ADMIN_INSECURE_COOKIES=true` (desarrollo), para poder probar el recorrido
  * en local con el enlace o el código adentro; en cualquier otro caso, una
  * línea sin destinatario ni cuerpo, y con el asunto limpio de códigos y
- * tokens, porque algún asunto lo lleva (el código de seis cifras de
- * `account.ts`). La regla falla cerrada a propósito: el workflow de deploy
+ * tokens (hoy ningún asunto los lleva: el código de `account.ts` viaja solo
+ * en el cuerpo, en `mail-layout.ts`). La limpieza queda como defensa y la
+ * regla falla cerrada a propósito: el workflow de deploy
  * no instala las unidades systemd del repo, así que en el servidor real
  * ninguna variable de entorno los protege — sin el marcador explícito de
  * desarrollo, direcciones y códigos de un solo uso no van al journal
