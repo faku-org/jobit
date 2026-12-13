@@ -1,6 +1,13 @@
 import { Download, Printer, RefreshCw } from 'lucide-react'
-import { type ReactNode, useCallback, useEffect, useState } from 'react'
-import { type Translate, useT } from '../hooks/useLocale.ts'
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
+import { type Translate, useLocale, useT } from '../hooks/useLocale.ts'
+import { htmlLang } from '../lib/i18n.ts'
 import {
   type AdminGrowth,
   type AdminMetricCount,
@@ -17,7 +24,15 @@ import {
  */
 
 const RANGES = [7, 30, 90, 0] as const
-const counter = new Intl.NumberFormat('es-UY')
+
+/** Formato de números del idioma activo: miles, decimales y % localizados
+ * (es: 1.234 y 33,3 %; en: 1,234 and 33.3%). El CSV baja crudo, a propósito. */
+type Num = (value: number) => string
+type Pct = (points: number | null) => string
+
+/** En español el % va separado («33,3 %»); es-UY solo no lo trae. */
+const spacedPercent = (lang: string, text: string): string =>
+  lang.startsWith('es') ? text.replace(/\s?%$/, ' %') : text
 const dayLabel = (day: string): string => day.slice(8) + '/' + day.slice(5, 7)
 
 function Card({
@@ -60,18 +75,19 @@ function Stat({
   )
 }
 
-function num(value: number): string {
-  return counter.format(value)
-}
-
-function pctText(pct: number | null): string {
-  if (pct === null) return ''
-  return `${pct > 0 ? '+' : ''}${pct}%`
-}
-
-function GrowthLine({ t, growth }: { t: Translate; growth: AdminGrowth }) {
+function GrowthLine({
+  t,
+  growth,
+  num,
+  pctOf,
+}: {
+  t: Translate
+  growth: AdminGrowth
+  num: Num
+  pctOf: Pct
+}) {
   const part = (g: AdminGrowth['week'], label: string): string =>
-    `${label}: ${g.pct === null ? t('admin.metrics.noPrevious') : `${pctText(g.pct)} (${num(g.previous)} → ${num(g.previous + g.delta)})`}`
+    `${label}: ${g.pct === null ? t('admin.metrics.noPrevious') : `${pctOf(g.pct)} (${num(g.previous)} → ${num(g.previous + g.delta)})`}`
   return (
     <p className="text-[0.6875rem] text-muted tabular-nums">
       {part(growth.week, t('admin.metrics.growthWeek'))} ·{' '}
@@ -80,7 +96,7 @@ function GrowthLine({ t, growth }: { t: Translate; growth: AdminGrowth }) {
   )
 }
 
-function Bars({ rows }: { rows: AdminMetricCount[] }) {
+function Bars({ rows, num }: { rows: AdminMetricCount[]; num: Num }) {
   if (rows.length === 0)
     return <p className="py-2 text-[0.6875rem] text-muted">—</p>
   const max = Math.max(...rows.map((row) => row.count), 1)
@@ -111,12 +127,14 @@ function Bars({ rows }: { rows: AdminMetricCount[] }) {
 /** Una barra por día; el hueco en cero también se dibuja. */
 function DayBars({
   days,
+  className = 'h-24',
 }: {
   days: { day: string; count: number; title: string }[]
+  className?: string
 }) {
   const max = Math.max(...days.map((d) => d.count), 1)
   return (
-    <ol className="flex h-24 items-end gap-px">
+    <ol className={`flex items-end gap-px ${className}`}>
       {days.map((d) => (
         <li
           key={d.day}
@@ -137,6 +155,30 @@ function DayBars({
 
 export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
   const t = useT()
+  const locale = useLocale()
+  const lang = htmlLang(locale)
+  const num = useMemo<Num>(() => {
+    const format = new Intl.NumberFormat(lang)
+    return (value: number) => format.format(value)
+  }, [lang])
+  const pctOf = useMemo<Pct>(() => {
+    const format = new Intl.NumberFormat(lang, {
+      style: 'percent',
+      maximumFractionDigits: 1,
+    })
+    return (points: number | null) =>
+      points === null
+        ? ''
+        : `${points > 0 ? '+' : ''}${spacedPercent(lang, format.format(points / 100))}`
+  }, [lang])
+  /** Porcentajes de parte sobre total: sin signo, «33,3 %» a secas. */
+  const shareOf = useMemo<Num>(() => {
+    const format = new Intl.NumberFormat(lang, {
+      style: 'percent',
+      maximumFractionDigits: 1,
+    })
+    return (share: number) => spacedPercent(lang, format.format(share / 100))
+  }, [lang])
   const [days, setDays] = useState<number>(30)
   const [report, setReport] = useState<AdminMetricsReport | null>(null)
   const [loading, setLoading] = useState(true)
@@ -163,33 +205,108 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
     .map((m) => `${m.currency} ${m.median === null ? '—' : num(m.median)}`)
     .join(' · ')
 
-  const summaryRows: [string, string][] = [
-    [t('admin.metrics.offersActive'), num(report.offers.active)],
-    [t('admin.metrics.offersNew'), num(report.offers.newInWindow)],
-    [
-      t('admin.metrics.noExperience'),
-      `${num(report.offers.noExperience)} (${report.offers.noExperienceShare}%)`,
-    ],
-    [
-      t('admin.metrics.withSalary'),
-      `${num(report.offers.withSalary)} (${report.offers.withSalaryShare}%)`,
-    ],
-    [t('admin.metrics.salaryMedian'), salaryNote || '—'],
-    [t('admin.metrics.companiesTotal'), num(report.companies.total)],
-    [t('admin.metrics.withAccount'), num(report.companies.withAccount)],
-    [t('admin.metrics.verifiedDomain'), num(report.companies.verifiedDomain)],
-    [
-      t('admin.metrics.publishedByCompanies'),
-      num(report.companies.publishedOffers),
-    ],
-    [t('admin.metrics.offerViews'), num(report.demand.offerViews)],
-    [t('admin.metrics.offerClicks'), num(report.demand.offerClicks)],
-    [t('admin.metrics.confirmedApplies'), num(report.demand.confirmedApplies)],
-    [t('panel.service.published'), num(report.services.published)],
-    [
-      `${t('admin.metrics.services')}: ${t('panel.company.pendingShort')}`,
-      num(report.services.pending),
-    ],
+  const growthText = (g: AdminGrowth): string =>
+    `${t('admin.metrics.growthWeek')}: ${g.week.pct === null ? t('admin.metrics.noPrevious') : pctOf(g.week.pct)} · ${t('admin.metrics.growthMonth')}: ${g.month.pct === null ? t('admin.metrics.noPrevious') : pctOf(g.month.pct)}`
+
+  interface SummaryItem {
+    label: string
+    value: string
+    growth?: string
+  }
+  const summaryGroups: { title: string; items: SummaryItem[] }[] = [
+    {
+      title: t('admin.metrics.offers'),
+      items: [
+        {
+          label: t('admin.metrics.offersActive'),
+          value: num(report.offers.active),
+        },
+        {
+          label: t('admin.metrics.offersNew'),
+          value: num(report.offers.newInWindow),
+          growth: growthText(report.offers.growth),
+        },
+        {
+          label: t('admin.metrics.noExperience'),
+          value: `${num(report.offers.noExperience)} (${shareOf(report.offers.noExperienceShare)})`,
+        },
+        {
+          label: t('admin.metrics.withSalary'),
+          value: `${num(report.offers.withSalary)} (${shareOf(report.offers.withSalaryShare)})`,
+        },
+        { label: t('admin.metrics.salaryMedian'), value: salaryNote || '—' },
+      ],
+    },
+    {
+      title: t('admin.metrics.companies'),
+      items: [
+        {
+          label: t('admin.metrics.companiesTotal'),
+          value: num(report.companies.total),
+        },
+        {
+          label: t('admin.metrics.newCompanies'),
+          value: num(report.companies.newInWindow),
+          growth: growthText(report.companies.growth),
+        },
+        {
+          label: t('admin.metrics.withAccount'),
+          value: num(report.companies.withAccount),
+        },
+        {
+          label: t('admin.metrics.verifiedDomain'),
+          value: num(report.companies.verifiedDomain),
+        },
+        {
+          label: t('admin.metrics.publishedByCompanies'),
+          value: `${num(report.companies.publishedOffers)} · ${t('admin.count', { n: num(report.companies.publishedOffersByCompanies) })}`,
+        },
+      ],
+    },
+    {
+      title: t('admin.metrics.demand'),
+      items: [
+        {
+          label: t('admin.usage.searches'),
+          value: num(report.demand.searches),
+          growth: growthText(report.demand.growth),
+        },
+        {
+          label: t('admin.metrics.offerViews'),
+          value: num(report.demand.offerViews),
+          growth: growthText(report.demand.growth.views),
+        },
+        {
+          label: t('admin.metrics.offerClicks'),
+          value: num(report.demand.offerClicks),
+        },
+        {
+          label: t('admin.metrics.confirmedApplies'),
+          value: num(report.demand.confirmedApplies),
+        },
+      ],
+    },
+    {
+      title: t('admin.metrics.services'),
+      items: [
+        {
+          label: t('admin.metrics.servicesPublished'),
+          value: num(report.services.published),
+        },
+        {
+          label: t('admin.metrics.servicesPendingReview'),
+          value: num(report.services.pending),
+        },
+        {
+          label: t('admin.metrics.providers'),
+          value: num(report.services.providers),
+        },
+        {
+          label: t('admin.metrics.serviceViews'),
+          value: num(report.services.views),
+        },
+      ],
+    },
   ]
 
   return (
@@ -241,24 +358,69 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
       </p>
 
       {/* El resumen de una página: es lo único que sale al imprimir. */}
-      <section className="jobit-print-area mt-4 rounded-xl border border-sky/70 bg-surface p-4">
-        <h2 className="text-sm font-semibold tracking-tight text-ink">
-          JobIt · {t('admin.metrics.offers')}
+      <section className="jobit-print-area jobit-print-sheet mt-4 rounded-xl border border-sky/70 bg-surface p-4 print:mt-0 print:rounded-none print:p-0">
+        <h2 className="text-base font-semibold tracking-tight text-ink">
+          {t('admin.metrics.summaryTitle')}
         </h2>
-        <p className="mt-0.5 text-[0.6875rem] text-muted">
-          {t('admin.metrics.generatedAt')} {report.from} — {report.to}
+        <p className="mt-1 text-xs text-ink">{t('admin.metrics.whatIs')}</p>
+        <p className="mt-1 text-[0.6875rem] text-muted">
+          {t('admin.metrics.period')}: {report.from} — {report.to} ·{' '}
+          {t('admin.metrics.generatedOn')}: {report.generated_at.slice(0, 10)}
         </p>
-        <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
-          {summaryRows.map(([label, value]) => (
-            <div key={label}>
-              <dt className="text-[0.6875rem] text-muted">{label}</dt>
-              <dd className="text-sm font-semibold tabular-nums text-ink">
-                {value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-3 text-[0.6875rem] text-muted">
+        {summaryGroups.map((group) => (
+          <div className="mt-4" key={group.title}>
+            <h3 className="text-[0.6875rem] font-semibold tracking-wide text-muted uppercase">
+              {group.title}
+            </h3>
+            <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
+              {group.items.map((item) => (
+                <div key={item.label}>
+                  <dt className="text-[0.6875rem] text-muted">{item.label}</dt>
+                  <dd className="text-sm font-semibold tabular-nums text-ink">
+                    {item.value}
+                  </dd>
+                  {item.growth ? (
+                    <dd className="text-[0.6875rem] text-muted tabular-nums">
+                      {item.growth}
+                    </dd>
+                  ) : null}
+                </div>
+              ))}
+            </dl>
+          </div>
+        ))}
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <h3 className="mb-1 text-[0.6875rem] font-semibold tracking-wide text-muted uppercase">
+              {t('admin.metrics.newPerDay')}
+            </h3>
+            <DayBars
+              className="h-16"
+              days={report.offers.newPerDay.map((d) => ({
+                day: d.day,
+                count: d.count,
+                title: `${dayLabel(d.day)}: ${num(d.count)}`,
+              }))}
+            />
+          </div>
+          <div>
+            <h3 className="mb-1 text-[0.6875rem] font-semibold tracking-wide text-muted uppercase">
+              {t('admin.metrics.demandEventsPerDay')}
+            </h3>
+            <DayBars
+              className="h-16"
+              days={report.demand.daily.map((d) => {
+                const total = d.summaries + d.searches + d.applies
+                return {
+                  day: d.day,
+                  count: total,
+                  title: `${dayLabel(d.day)}: ${num(total)}`,
+                }
+              })}
+            />
+          </div>
+        </div>
+        <p className="mt-4 text-[0.6875rem] text-muted">
           {t('admin.metrics.printNote')}
         </p>
       </section>
@@ -276,15 +438,20 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
             />
             <Stat
               label={t('admin.metrics.noExperience')}
-              value={`${num(report.offers.noExperience)} (${report.offers.noExperienceShare}%)`}
+              value={`${num(report.offers.noExperience)} (${shareOf(report.offers.noExperienceShare)})`}
             />
             <Stat
               label={t('admin.metrics.withSalary')}
-              value={`${num(report.offers.withSalary)} (${report.offers.withSalaryShare}%)`}
+              value={`${num(report.offers.withSalary)} (${shareOf(report.offers.withSalaryShare)})`}
             />
           </div>
           <div className="mt-3">
-            <GrowthLine t={t} growth={report.offers.growth} />
+            <GrowthLine
+              growth={report.offers.growth}
+              num={num}
+              pctOf={pctOf}
+              t={t}
+            />
           </div>
           <div className="mt-3">
             <p className="mb-1 text-[0.6875rem] text-muted">
@@ -295,7 +462,7 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
               days={report.offers.newPerDay.map((d) => ({
                 day: d.day,
                 count: d.count,
-                title: `${dayLabel(d.day)}: ${d.count}`,
+                title: `${dayLabel(d.day)}: ${num(d.count)}`,
               }))}
             />
             <p className="mt-1 text-[0.6875rem] text-muted">
@@ -308,19 +475,19 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
               <h3 className="mb-2 text-[0.6875rem] font-medium text-soft">
                 {t('admin.metrics.bySource')}
               </h3>
-              <Bars rows={report.offers.bySource} />
+              <Bars num={num} rows={report.offers.bySource} />
             </div>
             <div>
               <h3 className="mb-2 text-[0.6875rem] font-medium text-soft">
                 {t('admin.metrics.byCategory')}
               </h3>
-              <Bars rows={report.offers.byCategory} />
+              <Bars num={num} rows={report.offers.byCategory} />
             </div>
             <div>
               <h3 className="mb-2 text-[0.6875rem] font-medium text-soft">
                 {t('admin.metrics.byDepartment')}
               </h3>
-              <Bars rows={report.offers.byDepartment} />
+              <Bars num={num} rows={report.offers.byDepartment} />
             </div>
           </div>
         </Card>
@@ -347,7 +514,7 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
               label={t('admin.metrics.publishedByCompanies')}
               value={num(report.companies.publishedOffers)}
               note={t('admin.count', {
-                n: report.companies.publishedOffersByCompanies,
+                n: num(report.companies.publishedOffersByCompanies),
               })}
             />
             <Stat
@@ -356,7 +523,12 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
             />
           </div>
           <div className="mt-3">
-            <GrowthLine t={t} growth={report.companies.growth} />
+            <GrowthLine
+              growth={report.companies.growth}
+              num={num}
+              pctOf={pctOf}
+              t={t}
+            />
           </div>
         </Card>
 
@@ -399,10 +571,15 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
             />
           </div>
           <div className="mt-3">
-            <GrowthLine t={t} growth={report.demand.growth} />
+            <GrowthLine
+              growth={report.demand.growth}
+              num={num}
+              pctOf={pctOf}
+              t={t}
+            />
             <p className="mt-1 text-[0.6875rem] text-muted tabular-nums">
               {t('admin.metrics.growthWeek')}:{' '}
-              {pctText(report.demand.growth.views.week.pct) ||
+              {pctOf(report.demand.growth.views.week.pct) ||
                 t('admin.metrics.noPrevious')}{' '}
               · {t('admin.metrics.offerViews')}
             </p>
@@ -412,13 +589,13 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
               <h3 className="mb-2 text-[0.6875rem] font-medium text-soft">
                 {t('admin.metrics.topRoles')}
               </h3>
-              <Bars rows={report.demand.topRoles} />
+              <Bars num={num} rows={report.demand.topRoles} />
             </div>
             <div>
               <h3 className="mb-2 text-[0.6875rem] font-medium text-soft">
                 {t('admin.metrics.topCategories')}
               </h3>
-              <Bars rows={report.demand.topCategories} />
+              <Bars num={num} rows={report.demand.topCategories} />
             </div>
           </div>
         </Card>
@@ -427,9 +604,12 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
           <Card title={t('admin.metrics.services')}>
             <div className="grid grid-cols-2 gap-3">
               <Stat
-                label={t('panel.service.published')}
+                label={t('admin.metrics.servicesPublished')}
                 value={num(report.services.published)}
-                note={`${t('panel.company.pendingShort')}: ${num(report.services.pending)}`}
+              />
+              <Stat
+                label={t('admin.metrics.servicesPendingReview')}
+                value={num(report.services.pending)}
               />
               <Stat
                 label={t('admin.metrics.providers')}
@@ -469,7 +649,7 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
               </div>
             </dl>
             <div className="mt-3">
-              <Bars rows={report.health.sources} />
+              <Bars num={num} rows={report.health.sources} />
             </div>
           </Card>
         </div>

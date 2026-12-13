@@ -3383,6 +3383,15 @@ export const es = {
   'admin.metrics.providers': 'Cuentas que publican',
   'admin.metrics.newServices': 'Nuevos en el rango',
   'admin.metrics.serviceViews': 'Vistas de servicios',
+
+  'admin.metrics.summaryTitle': 'JobIt · Resumen',
+  'admin.metrics.whatIs':
+    'JobIt reúne las ofertas de trabajo de Uruguay en un solo lugar y las ordena según lo que buscás.',
+  'admin.metrics.period': 'Período',
+  'admin.metrics.generatedOn': 'Generado el',
+  'admin.metrics.servicesPublished': 'Servicios publicados',
+  'admin.metrics.servicesPendingReview': 'Servicios pendientes de revisión',
+  'admin.metrics.demandEventsPerDay': 'Eventos de demanda por día',
   'admin.metrics.health': 'Salud',
   'admin.metrics.lastScrape': 'Último scrapeo',
   'admin.metrics.uptime': 'API encendida hace',

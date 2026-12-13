@@ -3374,6 +3374,15 @@ export const en: Partial<Messages> = {
   'admin.metrics.providers': 'Publishing accounts',
   'admin.metrics.newServices': 'New in range',
   'admin.metrics.serviceViews': 'Service views',
+
+  'admin.metrics.summaryTitle': 'JobIt · Summary',
+  'admin.metrics.whatIs':
+    'JobIt brings together job offers from across Uruguay in one place and ranks them around what you are looking for.',
+  'admin.metrics.period': 'Period',
+  'admin.metrics.generatedOn': 'Generated on',
+  'admin.metrics.servicesPublished': 'Published services',
+  'admin.metrics.servicesPendingReview': 'Services pending review',
+  'admin.metrics.demandEventsPerDay': 'Demand events per day',
   'admin.metrics.health': 'Health',
   'admin.metrics.lastScrape': 'Last scrape',
   'admin.metrics.uptime': 'API has been up for',

@@ -3375,6 +3375,15 @@ export const pt: Partial<Messages> = {
   'admin.metrics.providers': 'Contas que publicam',
   'admin.metrics.newServices': 'Novos no intervalo',
   'admin.metrics.serviceViews': 'Visualizações de serviços',
+
+  'admin.metrics.summaryTitle': 'JobIt · Resumo',
+  'admin.metrics.whatIs':
+    'O JobIt reúne as vagas de emprego do Uruguai em um só lugar e as ordena pelo que você procura.',
+  'admin.metrics.period': 'Período',
+  'admin.metrics.generatedOn': 'Gerado em',
+  'admin.metrics.servicesPublished': 'Serviços publicados',
+  'admin.metrics.servicesPendingReview': 'Serviços pendentes de revisão',
+  'admin.metrics.demandEventsPerDay': 'Eventos de demanda por dia',
   'admin.metrics.health': 'Saúde',
   'admin.metrics.lastScrape': 'Última coleta',
   'admin.metrics.uptime': 'API ligada há',

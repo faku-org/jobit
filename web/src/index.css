@@ -5,7 +5,17 @@
    de una postulación propia (`.jobit-print-area`): el resto de la pantalla
    se oculta sin quitarla del árbol, así el botón de imprimir solo tiene que
    montar esa sección y llamar a `window.print()`. */
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
 @media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+
   body * {
     visibility: hidden;
   }
@@ -19,6 +29,42 @@
     position: absolute;
     inset: 0 auto auto 0;
     width: 100%;
+    /* Papel blanco y tinta, también si la pantalla está en dark: lo impreso
+       no hereda el tema, y sin esto el texto claro quedaría sobre blanco. */
+    background: #fff !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #111 !important;
+  }
+
+  .jobit-print-area * {
+    box-shadow: none !important;
+    color: #111 !important;
+  }
+
+  .jobit-print-area .text-muted,
+  .jobit-print-area .text-soft,
+  .jobit-print-area .text-faint {
+    color: #555 !important;
+  }
+
+  .jobit-print-area [class*='bg-surface'],
+  .jobit-print-area [class*='bg-mist'],
+  .jobit-print-area [class*='bg-sky'] {
+    background-color: transparent !important;
+  }
+
+  .jobit-print-area [class*='border-sky'] {
+    border-color: #ccc !important;
+  }
+
+  /* La hoja de métricas entra en una página: sin esto, el contenido oculto
+     (visibility) sigue ocupando alto y salen páginas en blanco detrás. */
+  html:has(.jobit-print-sheet),
+  body:has(.jobit-print-sheet),
+  body:has(.jobit-print-sheet) > div {
+    height: 0 !important;
+    overflow: hidden !important;
   }
 }
 
