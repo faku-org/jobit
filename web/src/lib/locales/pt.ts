@@ -3316,6 +3316,8 @@ export const pt: Partial<Messages> = {
 
   'admin.tab.featured': 'Destaques',
 
+  'admin.tab.metrics': 'Métricas',
+
   'admin.tab.offers': 'Ofertas',
 
   'admin.tab.services': 'Serviços',
@@ -3458,6 +3460,60 @@ export const pt: Partial<Messages> = {
   'admin.usage.unmet': 'Áreas sem serviços',
 
   'admin.usage.unmetEmpty': 'Toda área buscada tem serviços.',
+
+  'admin.metrics.offers': 'Ofertas',
+  'admin.metrics.offersActive': 'Ofertas ativas hoje',
+  'admin.metrics.offersNew': 'Novas no intervalo',
+  'admin.metrics.newPerDay': 'Novas por dia',
+  'admin.metrics.bySource': 'Por fonte',
+  'admin.metrics.byCategory': 'Por área',
+  'admin.metrics.byDepartment': 'Por departamento',
+  'admin.metrics.noExperience': 'Sem experiência',
+  'admin.metrics.withSalary': 'Com salário publicado',
+  'admin.metrics.salaryMedian': 'Salário mediano (ponto médio da faixa)',
+  'admin.metrics.companies': 'Empresas',
+  'admin.metrics.companiesTotal': 'No diretório',
+  'admin.metrics.withAccount': 'Com conta no painel',
+  'admin.metrics.directoryOnly': 'Só no diretório',
+  'admin.metrics.verifiedDomain': 'Com domínio verificado',
+  'admin.metrics.publishedByCompanies': 'Vagas próprias publicadas',
+  'admin.metrics.newCompanies': 'Empresas novas no intervalo',
+  'admin.metrics.demand': 'Demanda',
+  'admin.metrics.method':
+    'Eventos por dia, sem usuários únicos: o JobIt não identifica pessoas, então ninguém pode contar quantas foram.',
+  'admin.metrics.offerViews': 'Visualizações de vagas',
+  'admin.metrics.offerClicks': 'Cliques no anúncio original',
+  'admin.metrics.confirmedApplies': 'Candidaturas confirmadas',
+  'admin.metrics.topRoles': 'Cargos mais buscados',
+  'admin.metrics.topCategories': 'Áreas mais candidatas',
+  'admin.metrics.funnelPerDay':
+    'Funil por dia (visualizações, cliques, confirmações)',
+  'admin.metrics.services': 'Serviços',
+  'admin.metrics.providers': 'Contas que publicam',
+  'admin.metrics.newServices': 'Novos no intervalo',
+  'admin.metrics.serviceViews': 'Visualizações de serviços',
+
+  'admin.metrics.summaryTitle': 'JobIt · Resumo',
+  'admin.metrics.whatIs':
+    'O JobIt reúne as vagas de emprego do Uruguai em um só lugar e as ordena pelo que você procura.',
+  'admin.metrics.period': 'Período',
+  'admin.metrics.generatedOn': 'Gerado em',
+  'admin.metrics.servicesPublished': 'Serviços publicados',
+  'admin.metrics.servicesPendingReview': 'Serviços pendentes de revisão',
+  'admin.metrics.demandEventsPerDay': 'Eventos de demanda por dia',
+  'admin.metrics.health': 'Saúde',
+  'admin.metrics.lastScrape': 'Última coleta',
+  'admin.metrics.uptime': 'API ligada há',
+  'admin.metrics.uptimeUnit': 'segundos',
+  'admin.metrics.growthWeek': 'vs. semana anterior',
+  'admin.metrics.growthMonth': 'vs. mês anterior',
+  'admin.metrics.noPrevious': 'sem período anterior',
+  'admin.metrics.rangeAll': 'Tudo',
+  'admin.metrics.downloadCsv': 'Baixar CSV',
+  'admin.metrics.printSummary': 'Resumo imprimível',
+  'admin.metrics.printNote':
+    'O JobIt não identifica pessoas: os números de uso são eventos por dia. Este resumo não inclui e-mails nem dados de empresas.',
+  'admin.metrics.generatedAt': 'Corte de',
 
   'admin.usage.unmetNote': 'Foram buscadas e não há nem um serviço publicado.',
 

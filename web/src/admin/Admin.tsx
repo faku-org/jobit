@@ -6,6 +6,7 @@ import { Unauthorized, logout } from './api.ts'
 import { Admins } from './Admins.tsx'
 import { Boosts } from './Boosts.tsx'
 import { Companies } from './Companies.tsx'
+import { Metrics } from './Metrics.tsx'
 import { Offers } from './Offers.tsx'
 import { Services } from './Services.tsx'
 import { Usage } from './Usage.tsx'
@@ -15,6 +16,7 @@ const TABS = [
   { id: 'offers', label: 'admin.tab.offers' },
   { id: 'services', label: 'admin.tab.services' },
   { id: 'featured', label: 'admin.tab.featured' },
+  { id: 'metrics', label: 'admin.tab.metrics' },
   { id: 'usage', label: 'admin.tab.usage' },
   { id: 'admins', label: 'admin.tab.admins' },
 ] as const satisfies readonly { id: string; label: MessageKey }[]
@@ -96,6 +98,8 @@ export function Admin({ onLeft }: { onLeft: () => void }) {
           <Services onFail={handle} />
         ) : tab === 'featured' ? (
           <Boosts onFail={handle} />
+        ) : tab === 'metrics' ? (
+          <Metrics onFail={handle} />
         ) : tab === 'usage' ? (
           <Usage onFail={handle} />
         ) : (

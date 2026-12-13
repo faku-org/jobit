@@ -3324,6 +3324,8 @@ export const es = {
 
   'admin.tab.featured': 'Destacados',
 
+  'admin.tab.metrics': 'Métricas',
+
   'admin.tab.offers': 'Ofertas',
 
   'admin.tab.services': 'Servicios',
@@ -3466,6 +3468,60 @@ export const es = {
   'admin.usage.unmet': 'Rubros sin servicios',
 
   'admin.usage.unmetEmpty': 'Todo rubro buscado tiene servicios.',
+
+  'admin.metrics.offers': 'Oferta',
+  'admin.metrics.offersActive': 'Ofertas activas hoy',
+  'admin.metrics.offersNew': 'Nuevas en el rango',
+  'admin.metrics.newPerDay': 'Nuevas por día',
+  'admin.metrics.bySource': 'Por fuente',
+  'admin.metrics.byCategory': 'Por rubro',
+  'admin.metrics.byDepartment': 'Por departamento',
+  'admin.metrics.noExperience': 'Sin experiencia',
+  'admin.metrics.withSalary': 'Con sueldo publicado',
+  'admin.metrics.salaryMedian': 'Sueldo mediano (punto medio del rango)',
+  'admin.metrics.companies': 'Empresas',
+  'admin.metrics.companiesTotal': 'En el directorio',
+  'admin.metrics.withAccount': 'Con cuenta del panel',
+  'admin.metrics.directoryOnly': 'Solo en el directorio',
+  'admin.metrics.verifiedDomain': 'Con dominio verificado',
+  'admin.metrics.publishedByCompanies': 'Ofertas propias publicadas',
+  'admin.metrics.newCompanies': 'Empresas nuevas en el rango',
+  'admin.metrics.demand': 'Demanda',
+  'admin.metrics.method':
+    'Eventos por día, sin usuarios únicos: JobIt no identifica personas, así que nadie puede contar cuántas fueron.',
+  'admin.metrics.offerViews': 'Vistas de ofertas',
+  'admin.metrics.offerClicks': 'Clics al aviso original',
+  'admin.metrics.confirmedApplies': 'Postulaciones confirmadas',
+  'admin.metrics.topRoles': 'Puestos más buscados',
+  'admin.metrics.topCategories': 'Rubros más postulados',
+  'admin.metrics.funnelPerDay':
+    'Embudo por día (vistas, clics, confirmaciones)',
+  'admin.metrics.services': 'Servicios',
+  'admin.metrics.providers': 'Cuentas que publican',
+  'admin.metrics.newServices': 'Nuevos en el rango',
+  'admin.metrics.serviceViews': 'Vistas de servicios',
+
+  'admin.metrics.summaryTitle': 'JobIt · Resumen',
+  'admin.metrics.whatIs':
+    'JobIt reúne las ofertas de trabajo de Uruguay en un solo lugar y las ordena según lo que buscás.',
+  'admin.metrics.period': 'Período',
+  'admin.metrics.generatedOn': 'Generado el',
+  'admin.metrics.servicesPublished': 'Servicios publicados',
+  'admin.metrics.servicesPendingReview': 'Servicios pendientes de revisión',
+  'admin.metrics.demandEventsPerDay': 'Eventos de demanda por día',
+  'admin.metrics.health': 'Salud',
+  'admin.metrics.lastScrape': 'Último scrapeo',
+  'admin.metrics.uptime': 'API encendida hace',
+  'admin.metrics.uptimeUnit': 'segundos',
+  'admin.metrics.growthWeek': 'vs. semana anterior',
+  'admin.metrics.growthMonth': 'vs. mes anterior',
+  'admin.metrics.noPrevious': 'sin período anterior',
+  'admin.metrics.rangeAll': 'Todo',
+  'admin.metrics.downloadCsv': 'Descargar CSV',
+  'admin.metrics.printSummary': 'Resumen imprimible',
+  'admin.metrics.printNote':
+    'JobIt no identifica personas: las cifras de uso son eventos por día. Este resumen no incluye correos ni datos de empresas.',
+  'admin.metrics.generatedAt': 'Corte del',
 
   'admin.usage.unmetNote': 'Se buscaron y no hay ni un servicio publicado.',
 
