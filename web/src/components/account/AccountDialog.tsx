@@ -403,7 +403,7 @@ export function AccountDialog({
         }
         aria-labelledby="account-dialog-title"
         aria-modal
-        className="relative flex h-[100svh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl border border-sky/50 bg-surface shadow-[var(--shadow-panel)] sm:h-auto sm:max-h-[85svh] sm:rounded-3xl"
+        className="on-card relative flex h-[100svh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl border border-sky/50 bg-surface shadow-[var(--shadow-panel)] sm:h-auto sm:max-h-[85svh] sm:rounded-3xl"
         initial={{ opacity: 0, y: 24, scale: 0.98 }}
         role="dialog"
         transition={islandTransition}
