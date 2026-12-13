@@ -2,9 +2,14 @@ import { BadgeCheck, Check, Copy, Loader2, ShieldAlert } from 'lucide-react'
 import { useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import { splitPhone, composePhone } from '../../lib/countries.ts'
+import { useDraftForm } from '../../lib/useDraft.ts'
+import { isWebsiteInputOk, normalizeWebsiteInput } from '../../lib/website.ts'
 import type { Company } from '../api.ts'
 import { updateCompany, verifyWebsite } from '../api.ts'
 import { PhoneField } from '../PhoneField.tsx'
+import { BrandColorPicker } from './BrandColorPicker.tsx'
+import { DirectoryCardPreview } from './DirectoryCardPreview.tsx'
+import { HighlightTags } from './HighlightTags.tsx'
 import {
   AreaCard,
   Saved,
@@ -20,15 +25,6 @@ interface AreaProps {
   onFail: (cause: unknown) => void
 }
 
-const isHttpUrl = (value: string): boolean => {
-  try {
-    const url = new URL(value)
-    return url.protocol === 'http:' || url.protocol === 'https:'
-  } catch {
-    return false
-  }
-}
-
 export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
   const t = useT()
   const seed = splitPhone(company.phone, company.phone_country)
@@ -39,16 +35,38 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
   const [tagline, setTagline] = useState(company.tagline ?? '')
   const [size, setSize] = useState(company.size ?? '')
   const [brandColor, setBrandColor] = useState(company.brand_color ?? '')
-  const [highlightsText, setHighlightsText] = useState(
-    (company.highlights ?? []).join('\n'),
+  const [highlightItems, setHighlightItems] = useState<string[]>(
+    company.highlights ?? [],
   )
   const [touched, setTouched] = useState<Record<string, boolean>>({})
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
 
+  /** Borrador de esta tarjeta: sobrevive a una recarga y se limpia al
+   * guardar. Color y destacados quedan fuera a propósito (su propio flujo). */
+  const identityDraft = useDraftForm(
+    'empresa-identidad',
+    {
+      name,
+      website,
+      iso,
+      national,
+      tagline,
+      size,
+    },
+    (draft) => {
+      if (draft.name !== undefined) setName(draft.name)
+      if (draft.website !== undefined) setWebsite(draft.website)
+      if (draft.iso !== undefined) setIso(draft.iso)
+      if (draft.national !== undefined) setNational(draft.national)
+      if (draft.tagline !== undefined) setTagline(draft.tagline)
+      if (draft.size !== undefined) setSize(draft.size)
+    },
+  )
+
   const nameError = name.trim().length < 2 ? t('panel.identity.nameError') : ''
   const websiteError =
-    website.trim() !== '' && !isHttpUrl(website.trim())
+    website.trim() !== '' && !isWebsiteInputOk(website.trim())
       ? t('panel.identity.websiteError')
       : ''
   const phoneError =
@@ -61,14 +79,31 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
     brandColor.trim() !== '' && !/^#[0-9a-f]{6}$/i.test(brandColor.trim())
       ? t('panel.identity.brandColorError')
       : ''
-  const highlights = highlightsText
-    .split('\n')
-    .map((item) => item.trim())
-    .filter(Boolean)
+  const highlights = highlightItems.map((item) => item.trim()).filter(Boolean)
   const highlightsError =
     highlights.length > 3 || highlights.some((item) => item.length > 24)
       ? t('panel.identity.highlightsError')
       : ''
+  const logoUrl = company.logo
+    ? `${company.logo}?v=${encodeURIComponent(company.updated_at)}`
+    : ''
+  const bannerUrl = company.banner
+    ? `${company.banner}?v=${encodeURIComponent(company.updated_at)}`
+    : ''
+  const sizeLabel =
+    size === '1'
+      ? t('panel.identity.size1')
+      : size === '2-10'
+        ? t('panel.identity.size2')
+        : size === '11-50'
+          ? t('panel.identity.size11')
+          : size === '51-200'
+            ? t('panel.identity.size51')
+            : size === '201-1000'
+              ? t('panel.identity.size201')
+              : size === '1000+'
+                ? t('panel.identity.size1000')
+                : ''
   const ready =
     !nameError &&
     !websiteError &&
@@ -98,13 +133,14 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
       name: name.trim(),
       phone: composePhone(iso, national),
       phone_country: iso,
-      website: website.trim(),
+      website: normalizeWebsiteInput(website) ?? website.trim(),
       tagline: tagline.trim(),
       size,
       brand_color: brandColor.trim().toLowerCase(),
       highlights,
     })
       .then((result) => {
+        identityDraft.clear()
         onUpdated(result.company)
         setSaved(true)
       })
@@ -155,8 +191,9 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
           aria-invalid={touched.website && websiteError ? true : undefined}
           className={inputClass}
           id="website"
+          inputMode="url"
           placeholder={t('panel.url')}
-          type="url"
+          type="text"
           value={website}
           onBlur={() =>
             setTouched((current) => ({ ...current, website: true }))
@@ -213,18 +250,13 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
         <span className={`${labelClass} mt-4 block`}>
           {t('panel.identity.brandColor')}
         </span>
-        <div className="mt-1.5 flex items-center gap-2">
-          <input
-            aria-label={t('panel.identity.brandColor')}
-            className="h-10 w-12 shrink-0 cursor-pointer rounded-xl border border-sky/70 bg-mist p-1"
-            type="color"
-            value={
-              /^#[0-9a-f]{6}$/i.test(brandColor.trim())
-                ? brandColor.trim().toLowerCase()
-                : '#2196f3'
-            }
-            onChange={(event) => {
-              setBrandColor(event.target.value)
+        <div className="mt-1.5 flex items-start gap-2">
+          <BrandColorPicker
+            bannerUrl={bannerUrl}
+            logoUrl={logoUrl}
+            value={brandColor}
+            onChange={(next) => {
+              setBrandColor(next)
               setTouched((current) => ({ ...current, brandColor: true }))
             }}
           />
@@ -233,7 +265,7 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
               touched.brandColor && brandColorError ? true : undefined
             }
             aria-label={t('panel.identity.brandColor')}
-            className={`${inputClass} mt-0 flex-1`}
+            className={`${inputClass.replace('mt-1.5 ', '')} h-10.5 flex-1`}
             id="brandColor"
             type="text"
             value={brandColor}
@@ -243,7 +275,7 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
             onChange={(event) => setBrandColor(event.target.value)}
           />
           <button
-            className={`${quietButton} shrink-0`}
+            className={`${quietButton} h-10.5 shrink-0`}
             type="button"
             onClick={() => setBrandColor('')}
           >
@@ -257,21 +289,38 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
           <p className="mt-1 text-[11px] text-red-600">{brandColorError}</p>
         ) : null}
 
+        <div
+          aria-label={t('panel.identity.brandColorPreview')}
+          className="mt-3"
+          role="img"
+        >
+          <div aria-hidden="true">
+            <DirectoryCardPreview
+              bannerUrl={bannerUrl}
+              brandColor={brandColor}
+              highlights={highlights}
+              logoUrl={logoUrl}
+              name={name}
+              sizeLabel={sizeLabel}
+              tagline={tagline}
+            />
+          </div>
+        </div>
+
         <label className={`${labelClass} mt-4`} htmlFor="highlights">
           {t('panel.identity.highlights')}
         </label>
-        <textarea
-          aria-invalid={
-            touched.highlights && highlightsError ? true : undefined
-          }
-          className={inputClass}
+        <HighlightTags
           id="highlights"
-          rows={3}
-          value={highlightsText}
+          invalid={touched.highlights && highlightsError ? true : undefined}
+          value={highlightItems}
           onBlur={() =>
             setTouched((current) => ({ ...current, highlights: true }))
           }
-          onChange={(event) => setHighlightsText(event.target.value)}
+          onChange={(next) => {
+            setHighlightItems(next)
+            setTouched((current) => ({ ...current, highlights: true }))
+          }}
         />
         <p className="mt-1 text-[11px] leading-relaxed text-soft">
           {t('panel.identity.highlightsHelp')}
@@ -349,6 +398,12 @@ function WebsiteVerification({ company, onUpdated, onFail }: AreaProps) {
           </span>
         )}
       </div>
+
+      {!verification.verified ? (
+        <p className="mt-2 text-[11px] leading-relaxed text-amber-900">
+          {t('panel.verifyDomain.notPublic')}
+        </p>
+      ) : null}
 
       <p className="mt-2 text-[11px] leading-relaxed text-soft">
         {t('panel.verifyDomain.before')}{' '}

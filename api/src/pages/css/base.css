@@ -89,22 +89,155 @@ button:focus-visible {
   margin: 0 auto;
   padding: 1.25rem 1rem 4rem;
 }
-header.brand {
+/* Cabecera compartida con la isla de la app y el panel de empresa: vidrio
+   `surface-glass` (tinte de token al 80% + blur) con su fallback sólido, en
+   los dos temas. Sin soporte de blur, con transparencia reducida o con
+   forced-colors vuelve al fondo sólido con el mismo texto. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border-bottom: 1px solid var(--line);
+}
+@supports not
+((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-header {
+    background: var(--surface);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .site-header {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (forced-colors: active) {
+  .site-header {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+.site-header-in {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.85rem 1rem;
-  background: var(--surface);
-  border-bottom: 1px solid var(--edge);
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 0.6rem 1rem;
 }
-header.brand a.logo {
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+/* La marca es un ícono de app: squircle (28%), no un círculo que recorta el J!. */
+.brand-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  overflow: hidden;
+  border-radius: 28%;
+  background: var(--brand);
+}
+.brand-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+.brand-text {
+  display: grid;
+  min-width: 0;
+}
+.brand-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   font-weight: 700;
   font-size: 1.05rem;
-  text-decoration: none;
+  line-height: 1.15;
   letter-spacing: -0.01em;
 }
-header.brand .muted {
+.brand-beta {
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--panel) 10%, transparent);
+  color: var(--muted);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.brand-tag {
+  font-size: 0.75rem;
+  line-height: 1.2;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.site-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
   margin-left: auto;
+}
+.site-nav a {
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--sky);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.site-nav a:hover {
+  background: var(--mist);
+  text-decoration: none;
+}
+.site-nav a[aria-current='page'] {
+  border-color: var(--brand);
+  background: var(--mist);
+  font-weight: 600;
+}
+.site-nav a.site-nav-cta {
+  border-color: var(--panel);
+  background: var(--panel);
+  color: var(--onpanel);
+  font-weight: 600;
+}
+.site-nav a.site-nav-cta:hover {
+  background: color-mix(in srgb, var(--panel) 85%, #000);
+  border-color: color-mix(in srgb, var(--panel) 85%, #000);
+  color: var(--onpanel);
+}
+@media (max-width: 36rem) {
+  .brand-tag {
+    display: none;
+  }
+  .site-nav {
+    gap: 0.35rem;
+  }
+  .site-nav a {
+    padding: 0.4rem 0.65rem;
+    font-size: 0.8125rem;
+  }
+  /* La marca ya lleva a las ofertas: en pantallas chicas esa pastilla sobra. */
+  .site-nav a:first-child {
+    display: none;
+  }
 }
 h1 {
   font-size: 1.5rem;

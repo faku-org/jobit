@@ -16,6 +16,7 @@ const { resetLimits } = await import('./limit.ts')
 const { clearFeedCache } = await import('./feed.ts')
 const { app } = await import('./index.ts')
 const companies = await import('./companies.ts')
+const companyAccounts = await import('./company-accounts.ts')
 const { employerLd, employerPageHtml, employerSitemapEntries, safeWebsite } =
   await import('./employer-page.ts')
 const { employerJobs, employerProfile } = await import('./employers.ts')
@@ -107,8 +108,8 @@ describe('GET /empresas/:slug', () => {
     expect(html).toContain('Canelones (1)')
     expect(html).toContain('Híbrido (1)')
     expect(html).not.toContain('Sueldo mensual')
-    expect(html).toContain('href="https://jobs.test/empleo/a1"')
-    expect(html).toContain('href="https://jobs.test/?company=acme-s-a"')
+    expect(html).toContain('href="/empleo/a1"')
+    expect(html).toContain('href="/?company=acme-s-a"')
   })
 
   test('con sueldos suficientes muestra la mediana publicada', async () => {
@@ -124,17 +125,61 @@ describe('GET /empresas/:slug', () => {
     expect(html).not.toContain('Sitio de ')
   })
 
-  test('con cuenta aprobada, el sitio entra al JSON-LD y como enlace', async () => {
+  test('con cuenta aprobada, verificada y con 2FA, el sitio entra al JSON-LD y como enlace', async () => {
     const created = companies.create({
       name: 'ACME S.A.',
       website: 'https://acme.example',
       status: 'approved',
     })
     if (!created.ok) throw new Error(created.error)
+    await companyAccounts.register(created.value.id, 'una-clave-larga')
+    companyAccounts.enableTotp(created.value.id)
+    companies.setWebsiteVerification(created.value.id, true)
 
     const html = await (await get('/empresas/acme-s-a')).text()
     expect(html).toContain('"url":"https://acme.example/"')
     expect(html).toContain('href="https://acme.example/"')
+  })
+
+  test('aprobada pero sin verificar: la página sale como scrapeada, sin datos de la cuenta', async () => {
+    const created = companies.create({
+      name: 'ACME S.A.',
+      website: 'https://acme.example',
+      status: 'approved',
+      tagline: 'Bajada no pública',
+      highlights: ['Destacado secreto'],
+    })
+    if (!created.ok) throw new Error(created.error)
+    await companyAccounts.register(created.value.id, 'una-clave-larga')
+    companyAccounts.enableTotp(created.value.id)
+
+    const response = await get('/empresas/acme-s-a')
+    expect(response.status).toBe(200)
+    const html = await response.text()
+    expect(html).toContain('Vendedor')
+    expect(html).not.toContain('acme.example')
+    expect(html).not.toContain('Bajada no pública')
+    expect(html).not.toContain('Destacado secreto')
+
+    /** Y sigue en el sitemap por sus ofertas scrapeadas. */
+    const xml = await (await get('/sitemap.xml')).text()
+    expect(xml).toContain('<loc>https://jobs.test/empresas/acme-s-a</loc>')
+  })
+
+  test('sin 2FA activo tampoco aporta datos, aunque el dominio verifique', async () => {
+    const created = companies.create({
+      name: 'ACME S.A.',
+      website: 'https://acme.example',
+      status: 'approved',
+      tagline: 'Bajada no pública',
+    })
+    if (!created.ok) throw new Error(created.error)
+    await companyAccounts.register(created.value.id, 'una-clave-larga')
+    companies.setWebsiteVerification(created.value.id, true)
+
+    const html = await (await get('/empresas/acme-s-a')).text()
+    expect(html).not.toContain('acme.example')
+    expect(html).not.toContain('Bajada no pública')
   })
 
   test('una cuenta sin aprobar no aporta su sitio', async () => {

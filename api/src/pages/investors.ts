@@ -7,7 +7,6 @@ import {
   section,
   webPage,
 } from './components.ts'
-import { publicOrigin } from './html.ts'
 import { ICON, icon } from './icons.ts'
 import { layout } from './layout.ts'
 import { subnav } from './nav.ts'
@@ -36,7 +35,6 @@ const PARTNERSHIPS: [string, string, keyof typeof ICON][] = [
 ]
 /** `/investors`: la tesis, lo construido, cómo gana dinero y qué alianzas busca. */
 export function investorsPageHtml(): string {
-  const origin = publicOrigin()
   const title = 'Inversores y alianzas · JobIt'
   const description =
     'Qué es JobIt, qué está construido hoy, cómo piensa ganar dinero y qué alianzas busca: portales, ATS, cámaras, formación y empleo joven en Uruguay.'
@@ -138,7 +136,7 @@ ${section(
 )}
 <section class="island" id="hablemos"><h2>Hablemos</h2><p class="lede">Si querés ver los números, entender el producto o proponer una alianza, escribinos. Contamos qué hay construido, qué falta y con qué criterio se decide.</p>
 <div class="ctas">${button(mailto('Inversores y alianzas: JobIt'), 'Escribir por alianzas')}${button('/design', 'Cómo está diseñado', 'ghost')}</div>
-<p class="muted" style="color:color-mix(in srgb,var(--onpanel) 78%,transparent)">La <a href="${origin}/privacidad">política de privacidad</a> dice qué se guarda.</p></section>`
+<p class="muted" style="color:color-mix(in srgb,var(--onpanel) 78%,transparent)">La <a href="/privacidad">política de privacidad</a> dice qué se guarda.</p></section>`
 
   return layout(webPage(title, description, '/investors'), body, { wide: true })
 }

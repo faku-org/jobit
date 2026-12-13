@@ -111,21 +111,53 @@ describe('buildEmployerDirectory', () => {
     })
   })
 
-  test('una cuenta pendiente, suspendida o desactivada no se lista', () => {
-    const pending = buildEmployerDirectory(JOBS as never, [
-      account({ status: 'pending' }),
-    ])
-    expect(pending.map((entry) => entry.slug)).not.toContain('acme-s-a')
+  test('una cuenta no lista no oculta a la empresa scrapeada: figura sin datos de la cuenta', () => {
+    const rich = {
+      logo: '/api/empresas/media/c1/logo.png',
+      banner: '/api/empresas/media/c1/banner.png',
+      tagline: 'Bajada no pública',
+      size: '2-10',
+      brand_color: '#A4DD00',
+      highlights: ['Secreto'],
+      website_verified: false,
+      website: 'https://acme.example',
+    }
+    for (const candidate of [
+      account({ ...rich, status: 'pending' }),
+      account({ ...rich, status: 'suspended' }),
+      account({ ...rich, status: 'approved', deactivated: true }),
+      account({ ...rich, status: 'approved' }),
+      account({
+        ...rich,
+        status: 'approved',
+        website_verified: true,
+        totp_enabled: false,
+      }),
+    ]) {
+      const entries = buildEmployerDirectory(JOBS as never, [candidate])
+      const acme = entries.find((entry) => entry.slug === 'acme-s-a')
+      expect(acme).toBeDefined()
+      expect(acme?.logo).toBeNull()
+      expect(acme?.banner).toBeNull()
+      expect(acme?.tagline).toBe('')
+      expect(acme?.size).toBe('')
+      expect(acme?.brandColor).toBe('')
+      expect(acme?.highlights).toEqual([])
+      expect(acme?.featured).toBe(false)
+      expect(acme?.count).toBe(2)
+    }
+  })
 
-    const suspended = buildEmployerDirectory(JOBS as never, [
-      account({ status: 'suspended' }),
+  test('una cuenta sola, sin ofertas scrapeadas, no se lista aunque esté verificada', () => {
+    const entries = buildEmployerDirectory(JOBS as never, [
+      account({
+        name: 'Solitaria SA',
+        logo: '/api/empresas/media/c9/logo.png',
+        website: 'https://solitaria.example',
+        website_verified: true,
+      }),
     ])
-    expect(suspended.map((entry) => entry.slug)).not.toContain('acme-s-a')
-
-    const deactivated = buildEmployerDirectory(JOBS as never, [
-      account({ deactivated: true }),
-    ])
-    expect(deactivated.map((entry) => entry.slug)).not.toContain('acme-s-a')
+    expect(entries.map((entry) => entry.slug)).not.toContain('solitaria-sa')
   })
 
   test('la cuenta aprobada suma logo, banner y campos de perfil', () => {
@@ -141,9 +173,7 @@ describe('buildEmployerDirectory', () => {
       }),
     ])
     const acme = entries.find((entry) => entry.slug === 'acme-s-a')
-    expect(acme?.banner).toBe(
-      'https://jobs.test/api/empresas/media/c1/banner.png',
-    )
+    expect(acme?.banner).toBe('/api/empresas/media/c1/banner.png')
     expect(acme?.tagline).toBe('  Bajada de Acme  ')
     expect(acme?.size).toBe('2-10')
     expect(acme?.brandColor).toBe('#a4dd00')
@@ -168,7 +198,7 @@ describe('buildEmployerDirectory', () => {
       account({ logo: '/api/empresas/media/c1/logo.png' }),
     ])
     expect(entries.find((entry) => entry.slug === 'acme-s-a')?.logo).toBe(
-      'https://jobs.test/api/empresas/media/c1/logo.png',
+      '/api/empresas/media/c1/logo.png',
     )
   })
 
@@ -275,7 +305,7 @@ describe('companiesDirectoryHtml', () => {
     })
     expect(html).not.toContain('</script><b>')
     expect(html).toContain('Mala &lt;/script&gt;')
-    expect(html).toContain('href="https://jobs.test/empresas/acme-s-a"')
+    expect(html).toContain('href="/empresas/acme-s-a"')
   })
 
   const fullAccount = (overrides: Record<string, unknown> = {}) =>
@@ -364,9 +394,7 @@ describe('companiesDirectoryHtml', () => {
     })
     expect(html).toContain('dir-logotile--initial')
     expect(html).toContain('aria-hidden="true">A</span>')
-    expect(html).toContain(
-      'href="https://jobs.test/empresas/acme-s-a" aria-label="ACME S.A."',
-    )
+    expect(html).toContain('href="/empresas/acme-s-a" aria-label="ACME S.A."')
   })
 
   test('estado vacío cuando no hay empresas', () => {
@@ -388,7 +416,7 @@ describe('rutas', () => {
     const html = await response.text()
     expect(html).toContain('ACME S.A.')
     expect(html).toContain('2 ofertas abiertas')
-    expect(html).toContain('href="https://jobs.test/empresas/acme-s-a"')
+    expect(html).toContain('href="/empresas/acme-s-a"')
   })
 
   test('GET /empresas?q= filtra sin redirigir a la entrada', async () => {
@@ -428,10 +456,17 @@ describe('rutas', () => {
     expect(response.status).toBe(404)
   })
 
-  test('una empresa pendiente con cuenta no aparece en el directorio', async () => {
-    const created = companies.create({ name: 'ACME S.A.', status: 'pending' })
+  test('una empresa pendiente con cuenta sigue en el directorio, sin datos de la cuenta', async () => {
+    const created = companies.create({
+      name: 'ACME S.A.',
+      status: 'pending',
+      tagline: 'Bajada no pública',
+      highlights: ['Destacado secreto'],
+    })
     if (!created.ok) throw new Error(created.error)
     const html = await (await get('/empresas')).text()
-    expect(html).not.toContain('acme-s-a')
+    expect(html).toContain('href="/empresas/acme-s-a"')
+    expect(html).not.toContain('Bajada no pública')
+    expect(html).not.toContain('Destacado secreto')
   })
 })

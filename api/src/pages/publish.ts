@@ -1,5 +1,4 @@
 import { button, card, grid, hero, section, webPage } from './components.ts'
-import { publicOrigin } from './html.ts'
 import { layout } from './layout.ts'
 
 /**
@@ -12,7 +11,6 @@ import { layout } from './layout.ts'
  * Solo promete lo que el panel hace hoy.
  */
 export function publishPageHtml(): string {
-  const origin = publicOrigin()
   const title = 'Publicá ofertas de trabajo en Uruguay · JobIt'
   const description =
     'Publicá las ofertas de tu empresa en JobIt, un buscador de trabajo de Uruguay pensado para quien busca su primer empleo. Sin costo y sin datos de quien mira.'
@@ -69,7 +67,7 @@ ${section(
     ),
   ]),
 )}
-<p class="muted">Más sobre qué se guarda y qué no en la <a href="${origin}/privacidad">política de privacidad</a>.</p>`
+<p class="muted">Más sobre qué se guarda y qué no en la <a href="/privacidad">política de privacidad</a>.</p>`
 
   return layout(webPage(title, description, '/publicar'), body, { wide: true })
 }

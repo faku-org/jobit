@@ -4,6 +4,7 @@ import { useT } from '../hooks/useLocale.ts'
 import type { MessageKey } from '../lib/i18n.ts'
 import { type Question, cleaned } from '../lib/questions.ts'
 import { rubroLabel } from '../lib/rubros.ts'
+import { useDraftForm } from '../lib/useDraft.ts'
 import { AiDraftPanel } from './AiDraftPanel.tsx'
 import { CATEGORIES, type Offer, type OfferInput } from './api.ts'
 import { DescriptionField } from './DescriptionField.tsx'
@@ -84,6 +85,60 @@ export function OfferForm({ onSubmit, initial, onClose }: Props) {
   const editing = initial !== undefined
   const [form, setForm] = useState(initial ? formOf(initial) : EMPTY)
   const [questions, setQuestions] = useState<Question[]>([])
+
+  /** Borrador solo al crear: editar una oferta existente no se pisa con lo
+   * que se escribió otra vez. Sin secretos en este formulario. */
+  const offerDraft = useDraftForm(
+    'empresa-oferta-nueva',
+    {
+      title: form.title,
+      category: form.category,
+      department: form.department,
+      city: form.city,
+      level: form.level,
+      remote: form.remote,
+      job_type: form.job_type,
+      salary_min: form.salary_min,
+      salary_max: form.salary_max,
+      closes_at: form.closes_at,
+      apply_url: form.apply_url,
+      description: form.description,
+      requirements: form.requirements,
+    },
+    (draft) => {
+      setForm((current) => ({
+        ...current,
+        ...(draft.title !== undefined ? { title: draft.title } : {}),
+        ...(draft.category !== undefined ? { category: draft.category } : {}),
+        ...(draft.department !== undefined
+          ? { department: draft.department }
+          : {}),
+        ...(draft.city !== undefined ? { city: draft.city } : {}),
+        ...(draft.level !== undefined ? { level: draft.level } : {}),
+        ...(draft.remote !== undefined ? { remote: draft.remote } : {}),
+        ...(draft.job_type !== undefined ? { job_type: draft.job_type } : {}),
+        ...(draft.salary_min !== undefined
+          ? { salary_min: draft.salary_min }
+          : {}),
+        ...(draft.salary_max !== undefined
+          ? { salary_max: draft.salary_max }
+          : {}),
+        ...(draft.closes_at !== undefined
+          ? { closes_at: draft.closes_at }
+          : {}),
+        ...(draft.apply_url !== undefined
+          ? { apply_url: draft.apply_url }
+          : {}),
+        ...(draft.description !== undefined
+          ? { description: draft.description }
+          : {}),
+        ...(draft.requirements !== undefined
+          ? { requirements: draft.requirements }
+          : {}),
+      }))
+    },
+    !editing,
+  )
   const [open, setOpen] = useState(editing)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
@@ -135,6 +190,7 @@ export function OfferForm({ onSubmit, initial, onClose }: Props) {
       cleaned(questions),
     )
       .then(() => {
+        offerDraft.clear()
         if (editing) {
           onClose?.()
           return

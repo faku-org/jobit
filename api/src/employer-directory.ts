@@ -13,11 +13,15 @@ import type { Job } from './types.ts'
  * el resto de las páginas indexables.
  *
  * Qué empresa es pública sigue la misma regla que su página (`/empresas/<slug>`):
- * estar en el tablero con ofertas. La cuenta de la empresa, si existe, suma el
- * logo y el sitio solo cuando está aprobada; una cuenta pendiente, suspendida
- * o desactivada no se lista, aunque el nombre aparezca en avisos de terceros.
- * Los slugs reservados (`entrar`, `admin`, …) tampoco se listan: su dirección
- * es otra pantalla.
+ * estar en el tablero con ofertas. La lista sale de las ofertas scrapeadas
+ * (las facetas), así que una empresa de terceros está igual tenga cuenta o no.
+ * La cuenta, si está lista para publicar (aprobada, con segundo paso y —si
+ * cargó sitio— con el dominio verificado por TXT), suma logo, banner y
+ * campos de perfil; una cuenta que no está lista **no aporta nada** —ni logo
+ * ni bajada ni ofertas del panel— pero tampoco oculta a la empleadora: sigue
+ * listada como empresa scrapeada, sin datos de la cuenta. Sin ofertas
+ * scrapeadas no hay faceta y la cuenta sola no se lista. Los slugs reservados
+ * (`entrar`, `admin`, …) tampoco se listan: su dirección es otra pantalla.
  */
 
 export interface DirectoryAccount {
@@ -32,6 +36,8 @@ export interface DirectoryAccount {
   brand_color?: string
   highlights?: string[]
   website_verified?: boolean
+  /** Ausente en otras fuentes; `false` explícito es una cuenta sin 2FA. */
+  totp_enabled?: boolean
 }
 
 export interface DirectoryEntry {
@@ -65,7 +71,7 @@ export const DIRECTORY_PER_PAGE = 50
 const logoUrl = (logo: string): string | null => {
   if (!logo) return null
   if (/^https?:\/\//i.test(logo)) return logo
-  return logo.startsWith('/') ? `${publicOrigin()}${logo}` : null
+  return logo.startsWith('/') ? logo : null
 }
 
 export function buildEmployerDirectory(
@@ -82,13 +88,24 @@ export function buildEmployerDirectory(
     const account = accounts.find((candidate) =>
       sameEmployerName(candidate.name, facet.value),
     )
-    if (account && (account.status !== 'approved' || account.deactivated))
-      continue
     const profile = employerProfile(jobs, facet.value)
-    const approved = account?.status === 'approved' && !account.deactivated
+    /** Lista para aportar datos públicos: aprobada, sin desactivar, con el
+     * segundo paso activo y —si cargó sitio— con el dominio verificado. Una
+     * cuenta que no está lista no oculta a la empleadora (que sigue como
+     * empresa scrapeada, sin sus datos); sus ofertas del panel nunca llegan
+     * acá porque publicar ya lo exige `canPublish` en el panel. */
+    /** Solo una cuenta lista aporta; el resto entra como `undefined`. */
+    const shown =
+      account &&
+      account.status === 'approved' &&
+      !account.deactivated &&
+      account.totp_enabled !== false &&
+      (!account.website || account.website_verified)
+        ? account
+        : undefined
     const brandColor =
-      approved && account.brand_color && isBrandColor(account.brand_color)
-        ? account.brand_color.toLowerCase()
+      shown?.brand_color && isBrandColor(shown.brand_color)
+        ? shown.brand_color.toLowerCase()
         : ''
     entries.push({
       slug: facet.value,
@@ -96,15 +113,13 @@ export function buildEmployerDirectory(
       count: facet.count,
       sector: profile?.categories[0]?.label ?? null,
       department: profile?.departments[0]?.value ?? null,
-      logo: approved ? logoUrl(account.logo) : null,
-      banner: approved && account.banner ? logoUrl(account.banner) : null,
-      tagline: approved ? (account.tagline ?? '') : '',
-      size: approved ? (account.size ?? '') : '',
+      logo: shown ? logoUrl(shown.logo) : null,
+      banner: shown?.banner ? logoUrl(shown.banner) : null,
+      tagline: shown?.tagline ?? '',
+      size: shown?.size ?? '',
       brandColor,
-      highlights: approved ? (account.highlights ?? []) : [],
-      featured: Boolean(
-        approved && account.website_verified && facet.count > 0,
-      ),
+      highlights: shown?.highlights ?? [],
+      featured: Boolean(shown?.website_verified && facet.count > 0),
     })
   }
   return entries
@@ -193,7 +208,7 @@ const entryCard = (
 ): string => {
   const meta = [entry.sector, entry.department].filter(Boolean).join(' · ')
   const subtitle = entry.tagline.trim() || meta
-  const href = `${escapeHtml(publicOrigin())}/empresas/${encodeURIComponent(entry.slug)}`
+  const href = `/empresas/${encodeURIComponent(entry.slug)}`
 
   const bannerSlot = entry.banner
     ? `<span class="dir-bannerslot dir-bannerslot--img"><img class="dir-bannerimg" src="${escapeHtml(entry.banner)}" alt="" loading="lazy"/></span>`
@@ -226,7 +241,7 @@ const pageHref = (q: string, sort: DirectorySort, page: number): string => {
   if (sort === 'nombre') params.set('orden', 'nombre')
   if (page > 1) params.set('pagina', String(page))
   const query = params.toString()
-  return `${escapeHtml(publicOrigin())}/empresas${query ? `?${query}` : ''}`
+  return `/empresas${query ? `?${query}` : ''}`
 }
 
 export function companiesDirectoryHtml(
@@ -243,7 +258,7 @@ export function companiesDirectoryHtml(
 
   const featured = selectFeaturedDirectory(filtered)
 
-  const form = `<form class="dir-controls" method="get" action="${escapeHtml(publicOrigin())}/empresas">
+  const form = `<form class="dir-controls" method="get" action="/empresas">
 <label class="visually-hidden" for="dir-q">Buscar por nombre</label>
 <input class="dir-search" id="dir-q" type="search" name="q" value="${escapeHtml(q)}" placeholder="Nombre de la empresa"/>
 <label class="visually-hidden" for="dir-orden">Orden</label>

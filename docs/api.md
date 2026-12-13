@@ -79,8 +79,8 @@ La configuración va en **`api/.env`** (no en la raíz): la API arranca con
 | `CF_ACCESS_AUD` | — | Audience tag de la aplicación de Access (acepta lista por comas). Nunca va al log. |
 | `INGEST_TOKEN_FILE` | — | Token de ingesta. Sin él, `/api/ingest` da 404. |
 | `INGEST_TOKEN` | — | El token inline. |
-| `JOBIT_SECRET_KEY_FILE` | — | Clave de 32 bytes que cifra email, TOTP y sync. |
-| `JOBIT_SECRET_KEY` | — | La clave inline (base64, base64url o hex). |
+| `JOBIT_SECRET_KEY_FILE` | Junto a la base (`secret.key`) | Clave de 32 bytes que cifra email, TOTP, sync, BYOK y postulaciones. Si falta y la base no tiene datos cifrados, el arranque la genera sola; con datos cifrados y clave ausente/errónea, la API no arranca (ver [`database.md`](database.md#respaldo)). |
+| `JOBIT_SECRET_KEY` | — | La clave inline (base64, base64url o hex), solo desarrollo. |
 | `MAIL_PROVIDER` | — | `cloudflare` o `resend`. Sin ella, Cloudflare si está configurado; si no, Resend. |
 | `CLOUDFLARE_ACCOUNT_ID` | — | Cuenta de Cloudflare Email Service (`<account_id>`). Junto con el token habilita el proveedor Cloudflare. |
 | `CLOUDFLARE_EMAIL_TOKEN` | — | Token inline de Cloudflare, con permiso Email Sending. Para desarrollo; en producción va el archivo. |
@@ -199,17 +199,18 @@ bun run --cwd api mail:preview   # genera api/.mail-preview/*.html
 
 ### Públicos del tablero
 
-| Ruta                            | Descripción                                                      |
-| ------------------------------- | ---------------------------------------------------------------- |
-| `GET /health`                   | Estado.                                                          |
-| `GET /api/jobs`                 | Ofertas filtradas y paginadas (`format=txt` para texto).         |
-| `GET /api/jobs.txt`             | El mismo listado en texto.                                       |
-| `GET /api/jobs/:id`             | Una oferta completa.                                             |
-| `GET /api/meta`                 | Conteo, fecha de scrape, fuentes y facetas.                      |
-| `GET /api/market`               | El informe del mercado; con `?category=<slug>`, el de ese rubro. |
-| `GET /api/market.csv` / `.xlsx` | Ese informe para bajar (también acepta `?category=`).            |
-| `GET /api/market/history`       | La serie diaria del tablero (agregados), hasta 180 días.         |
-| `GET /api/cli`                  | La URL del tablero, en texto, para `curl`.                       |
+| Ruta                            | Descripción                                                                |
+| ------------------------------- | -------------------------------------------------------------------------- |
+| `GET /health`                   | Proceso vivo.                                                              |
+| `GET /ready`                    | Base y clave de cifrado listas (503 con `checks` si no); lo usa el deploy. |
+| `GET /api/jobs`                 | Ofertas filtradas y paginadas (`format=txt` para texto).                   |
+| `GET /api/jobs.txt`             | El mismo listado en texto.                                                 |
+| `GET /api/jobs/:id`             | Una oferta completa.                                                       |
+| `GET /api/meta`                 | Conteo, fecha de scrape, fuentes y facetas.                                |
+| `GET /api/market`               | El informe del mercado; con `?category=<slug>`, el de ese rubro.           |
+| `GET /api/market.csv` / `.xlsx` | Ese informe para bajar (también acepta `?category=`).                      |
+| `GET /api/market/history`       | La serie diaria del tablero (agregados), hasta 180 días.                   |
+| `GET /api/cli`                  | La URL del tablero, en texto, para `curl`.                                 |
 
 Parámetros de `/api/jobs`: `q`, `category`, `department`, `level`, `remote`,
 `job_type`, `no_experience`, `days`, `source`, `sort`, `ids`, `limit`, `offset`,

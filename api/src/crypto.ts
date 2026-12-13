@@ -10,7 +10,9 @@ import type { Result } from './types.ts'
  * desarrollo.
  *
  * Sin clave configurada el email y el 2FA quedan apagados y el alta sin email
- * sigue andando. Falla cerrado, no abierto.
+ * sigue andando. Falla cerrado, no abierto. Al arrancar de verdad,
+ * `secret-key.ts` genera el archivo si falta y la base no tiene ciphertext
+ * todavía; con datos cifrados, una clave ausente o errónea impide arrancar.
  */
 const KEY_BYTES = 32
 const IV_BYTES = 12
@@ -35,7 +37,7 @@ function keyText(): string {
 /** Acepta base64 o base64url, que es como la deja cualquiera de las dos formas
  * de generarla, y también hex: 64 caracteres hexadecimales son los mismos 32
  * bytes de AES-256 y es como la escribe media docena de generadores. */
-function decodeKey(text: string): Uint8Array | null {
+export function decodeSecretKey(text: string): Uint8Array | null {
   if (!text) return null
   if (/^[0-9a-fA-F]{64}$/.test(text))
     return new Uint8Array(Buffer.from(text, 'hex'))
@@ -46,7 +48,7 @@ function decodeKey(text: string): Uint8Array | null {
 }
 
 function rawKey(): Uint8Array | null {
-  if (rawKeyCache === undefined) rawKeyCache = decodeKey(keyText())
+  if (rawKeyCache === undefined) rawKeyCache = decodeSecretKey(keyText())
   return rawKeyCache
 }
 

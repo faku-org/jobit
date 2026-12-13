@@ -51,9 +51,11 @@ Environment=ADMIN_PASSWORD_HASH_FILE=/srv/jobit/data/admin.hash
 Environment=INGEST_TOKEN_FILE=/srv/jobit/data/ingest.token
 
 # La clave de 32 bytes que cifra el email y el secreto TOTP, tanto de las
-# cuentas de usuario como de las empresas. Sin esto el alta de empresa falla
-# cerrado: el segundo paso es obligatorio y no tiene dónde guardarse cifrado.
-#   bun -e 'await Bun.write("/srv/jobit/data/secret.key", Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64url"))'
+# cuentas de usuario como de las empresas. Al arrancar, la API la genera sola
+# en este archivo (0600) solo si falta y la base no tiene datos cifrados
+# todavía; con datos cifrados y clave ausente o errónea, no arranca. El deploy
+# excluye data/ del rsync: este archivo nunca se toca al desplegar. Para
+# restaurar desde un respaldo, copiarla a mano con dueño jobit y modo 600:
 #   chown jobit:jobit /srv/jobit/data/secret.key && chmod 600 /srv/jobit/data/secret.key
 Environment=JOBIT_SECRET_KEY_FILE=/srv/jobit/data/secret.key
 

@@ -25,6 +25,24 @@ export interface LayoutOptions {
  */
 const THEME_SCRIPT = `<script>try{var s=JSON.parse(localStorage.getItem('jobit.prefs.v1')||'{}'),d=s.display||{},r=document.documentElement,t=s.theme==='light'||s.theme==='dark'?s.theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';r.dataset.theme=t;if([90,115,130].includes(d.scale))r.dataset.scale=String(d.scale);if(d.reduceMotion===true)r.dataset.motion='reduce';if(d.highContrast===true||matchMedia('(prefers-contrast: more)').matches)r.dataset.contrast='more';}catch(e){}</script>`
 
+/**
+ * La cabecera de todas las páginas del servidor: la misma marca y las mismas
+ * pastillas que la isla de la app (marca en squircle, "JobIt" + beta, vidrio
+ * `surface-glass` con fallback sólido en `css/base.css`) y el panel de empresa
+ * (`web/src/empresas/PanelHeader.tsx`). Los enlaces van relativos: navegar
+ * nunca salta al dominio de producción, ni en local.
+ */
+const siteHeader = (path: string): string => {
+  const current = (href: string) =>
+    path === href || (href === '/empresas' && path.startsWith('/empresas/'))
+      ? ' aria-current="page"'
+      : ''
+  return `<header class="site-header"><div class="site-header-in">
+<a class="brand-lockup" href="/" aria-label="JobIt — Buscar ofertas"><span class="brand-mark" aria-hidden="true"><img src="/icon-64.png" alt="" width="32" height="32"></span><span class="brand-text"><span class="brand-name">JobIt<span class="brand-beta">beta</span></span><span class="brand-tag">Ofertas de trabajo en Uruguay</span></span></a>
+<nav class="site-nav" aria-label="Navegación principal"><a href="/"${current('/')}>Buscar ofertas</a><a href="/empresas"${current('/empresas')}>Empresas</a><a class="site-nav-cta" href="/publicar"${current('/publicar')}>Publicar ofertas</a></nav>
+</div></header>`
+}
+
 export function layout(
   meta: PageMeta,
   body: string,
@@ -71,11 +89,11 @@ ${jsonLd}
 </head>
 <body>
 <a class="skip" href="#main">Ir al contenido</a>
-<header class="brand"><a class="logo" href="${escapeHtml(origin)}/">JobIt</a><span class="muted">Ofertas de trabajo en Uruguay</span></header>
+${siteHeader(meta.path)}
 <main class="wrap${options.wide ? ' wide' : ''}${options.xwide ? ' xwide' : ''}" id="main">
 ${body}
 </main>
-${footer(origin)}
+${footer()}
 </body>
 </html>`
 }
