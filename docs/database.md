@@ -62,8 +62,27 @@ de SQLite y no copiar el archivo a mano:
 sqlite3 data/jobit.db ".backup 'respaldo.db'"
 ```
 
-Guardá también `data/secret.key`: sin esa clave no se pueden descifrar los
-secretos TOTP ni los emails.
+Guardá también `data/secret.key`, junto con la base: sin esa clave no se
+pueden descifrar los secretos TOTP ni los emails (ni las claves BYOK, las
+postulaciones o el sync, que van cifrados con la misma clave).
+
+La clave mide 32 bytes, en base64, base64url o hex de 64 caracteres. Al
+arrancar, la API la genera sola en `JOBIT_SECRET_KEY_FILE` (por defecto,
+`secret.key` junto a la base) solo si falta **y** ninguna columna cifrada
+tiene datos todavía; la escritura es atómica (temporal + link, modo 600) y
+una clave existente nunca se sobrescribe. Si ya hay datos cifrados y la
+clave falta, es inválida o no descifra una muestra de cada columna poblada
+(`admins.totp_secret_enc`, `users.email_enc`/`totp_secret_enc`/
+`email_pending_enc`, `user_sync.payload_enc`,
+`company_accounts.totp_secret_enc`/`totp_pending_enc`,
+`company_ai.byok_*_enc`, `applications.answers`/`message`,
+`application_messages.body`), la API se niega a arrancar y apunta a este
+respaldo. Para verificar la clave contra la base sin arrancar (y sin generar
+nada):
+
+```bash
+bun run --cwd api key:check
+```
 
 ## Empezar de cero (desarrollo)
 

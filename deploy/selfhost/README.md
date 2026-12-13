@@ -84,11 +84,12 @@ plantillas parametrizadas de las mismas units y el mismo vhost, con
 4. **Crear los secretos** (mismos comandos que documenta `deploy/README.md`)
 
    ```bash
-   # La clave que cifra el 2FA y los correos de las cuentas. Sin esto el
-   # alta de empresa falla cerrado. Guardá una copia: si se pierde, se
-   # pierden los secretos TOTP y los correos cifrados.
-   bun -e 'await Bun.write("data/secret.key", Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64url"))'
-   chmod 600 data/secret.key
+   # La clave que cifra el 2FA y los correos de las cuentas NO se crea a
+   # mano: la genera el primer arranque de la API en data/secret.key (600),
+   # solo si la base no tiene datos cifrados todavía. Guardá una copia de
+   # ese archivo junto con la base: si se pierde, se pierden los secretos
+   # TOTP y los correos cifrados, y con datos cifrados la API no arranca
+   # sin ella. Verificar: bun run --cwd api key:check
 
    # El hash del panel de admin. Sin esto /api/admin contesta 404.
    bun -e 'await Bun.write("data/admin.hash", await Bun.password.hash(prompt("clave: ")))'
@@ -179,9 +180,10 @@ carpeta que `git pull` no pisa: no están versionados.
 - **Sin scrapeo ni ingesta, el contenido no se refresca solo.** El tablero
   muestra lo último que haya traído el worker; si nadie trae nada, las
   ofertas envejecen y el panel de empresa no tiene nada nuevo que contar.
-- **Alta de empresa sin `secret.key` no existe.** El 2FA es obligatorio
-  para empresas y su secreto se guarda cifrado con esa clave: sin el
-  archivo, el alta falla cerrado. Buscar trabajo no se afecta.
+- **`secret.key` se respalda con la base.** El 2FA de empresas es
+  obligatorio y su secreto va cifrado con esa clave: el primer arranque la
+  genera sola, pero si se pierde con datos ya cifrados, la API no arranca
+  hasta restaurarla del respaldo. Buscar trabajo no se afecta.
 - **Sin proveedor de correo configurado no sale correo** (Cloudflare Email
   Service o Resend). Con el correo apagado, el log lleva el correo completo
   solo con `ADMIN_INSECURE_COOKIES=true` (desarrollo): ahí los enlaces de

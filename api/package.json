@@ -13,6 +13,7 @@
     "alerts": "bun run src/alerts-run.ts",
     "purge": "bun run src/purge-applications.ts",
     "mail:preview": "bun run scripts/mail-preview.ts",
+    "key:check": "bun run src/secret-key-check.ts",
     "optimize-uploads": "bun run scripts/optimize-uploads.ts"
   },
   "dependencies": {

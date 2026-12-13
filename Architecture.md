@@ -74,8 +74,11 @@ Reglas comunes:
 
 El segundo paso es TOTP (RFC 6238) con HMAC-SHA1, armado sobre `crypto.subtle`.
 El secreto se cifra en reposo con AES-256-GCM y una clave que vive en
-`JOBIT_SECRET_KEY_FILE`. Sin esa clave, el 2FA de empresa falla cerrado: no hay
-alta, y el panel de administración tampoco abre (503).
+`JOBIT_SECRET_KEY_FILE` (por defecto, junto a la base). El arranque la genera
+sola solo si falta y la base no tiene datos cifrados todavía; con ciphertext
+existente y clave ausente o errónea, la API no arranca. Sin clave válida, el
+2FA de empresa falla cerrado: no hay alta, y el panel de administración
+tampoco abre (503).
 
 ## Privacidad (Zero Data Policy)
 

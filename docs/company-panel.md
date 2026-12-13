@@ -318,9 +318,8 @@ búsquedas anónimas que ya se reciben.
 ## Probar en local
 
 ```bash
-cp api/.env.example api/.env   # descomentá ADMIN_INSECURE_COOKIES y JOBIT_SECRET_KEY_FILE
-bun -e 'await Bun.write("data/secret.key", Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64url"))'
-bun run dev
+cp api/.env.example api/.env   # descomentá ADMIN_INSECURE_COOKIES
+bun run dev                    # la clave de cifrado se genera sola en data/secret.key
 ```
 
 Creá la empresa en `/empresas` (con su segundo paso), aprobala en `/admin` y

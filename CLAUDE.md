@@ -38,14 +38,14 @@ La API corre con `bun run --cwd api start`.
 - **Zero Data Policy.** Buscar trabajo no pide cuenta ni deja nada en el servidor. Nada de IP, user agent ni historial de inicios. El uso va sin identificador, con el día y nunca la hora, recortado contra vocabularios. Ver "Privacidad" en `Architecture.md`.
 - **Tres identidades que no se cruzan** (`jobit_admin`, `jobit_session`, `jobit_company`), cada una con su cookie y su tabla. No mezclar rutas ni sesiones.
 - **Tokens de sesión**: solo se guarda el sha256. Cookies `HttpOnly`; `Secure` salvo en desarrollo.
-- **2FA obligatorio para empresas**; sin `JOBIT_SECRET_KEY_FILE` falla cerrado.
+- **2FA obligatorio para empresas**. La clave de cifrado vive en `JOBIT_SECRET_KEY_FILE` (default: `secret.key` junto a la base): al arrancar se genera sola solo si falta y la base no tiene datos cifrados; con ciphertext existente y clave ausente o errónea, la API no arranca. Verificar con `bun run --cwd api key:check` y `/ready` (`api/src/secret-key.ts`).
 - **Decisiones cerradas** (no revertir sin una ADR): Better Auth descartado, email opcional en cuentas de usuario, verificación de dominio por DNS TXT, panel de empresa como bundle propio. Ver "Decisiones que conviene no revertir" en `Architecture.md`.
 - **Lo que edita la app va a SQLite**, no a `worker/output/jobs.json` (se reescribe entero y no tiene transacciones).
 - **Migraciones**: tabla nueva en el esquema; columna agregada a una tabla existente también en `migrate()` (ver `docs/database.md`). Nunca editar una migración ya aplicada.
 - **UI**: tokens de `DESIGN.md`, sin colores ad hoc. Solo lucide-react. Todo texto nuevo pasa por el diccionario (`useT`, `docs/i18n.md`), no literales en componentes. Pasar el "Checklist antes de dar una pantalla por terminada" de `DESIGN.md`.
 - **Docs al día**: si el comportamiento cambia, se actualiza el doc en el mismo PR.
 - **Secretos**: nunca en el repo ni en logs. Los del servidor viven en `/srv/jobit/data/` y `/srv/jobit/api/.env`.
-- **Nombre**: la marca es WeFaber. No agregar referencias nuevas a Itica.
+- **Nombre**: la marca es WeFaber. No agregar referencias a la marca anterior.
 
 ## Entrega
 

@@ -1,7 +1,12 @@
 # Documentación
 
 Todo lo que hace falta para levantar, usar y mantener JobIt. Cada documento es
-una sección y arranca con los pasos para ejecutarla.
+una sección y arranca con los pasos para ejecutarla. El resumen de cada
+workspace vive en su propio README: [`api/`](../api/README.md),
+[`web/`](../web/README.md), [`worker/`](../worker/README.md),
+[`mcp/`](../mcp/README.md) y el runbook de producción en
+[`deploy/`](../deploy/README.md); las variables de entorno de cada uno están
+en su `.env.example`.
 
 | Documento                                                         | Qué cubre                                                                                                                                                      |
 | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -65,9 +70,9 @@ cp api/.env.example api/.env
 # desarrollo sobre http://; la primera cuenta se reclama en /admin con el token
 # que la API deja en data/admin-setup.token
 
-# Clave de cifrado (obligatoria para cuentas de empresa y para el panel de admin)
-bun -e 'await Bun.write("data/secret.key", Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64url"))'
-# y en api/.env descomentá JOBIT_SECRET_KEY_FILE=../data/secret.key
+# Clave de cifrado: la API la genera sola al arrancar si falta y la base no
+# tiene datos cifrados (data/secret.key, gitignoreado). Si ya hay datos
+# cifrados y la clave falta o no descifra, no arranca: ver database.md.
 
 # Ofertas de ejemplo
 bun run scrape        # o poné un jobs.json en worker/output/
@@ -97,9 +102,10 @@ bun run dev          # API + web
 bun run dev:api      # solo la API
 bun run dev:web      # solo la web
 bun run build        # build de la web
-bun run typecheck    # tipos de api, web y worker
+bun run typecheck    # tipos de api, web, worker y mcp
 bun run lint         # oxlint
-bun run fmt          # oxfmt
+bun run check        # typecheck + lint + format:check + tests (gate de commit)
+bun run format       # oxfmt
 bun run scrape       # trae ofertas
 bun run scrape:push  # trae y sube a una API remota
 bun run egress       # proxy de salida para el scraper
