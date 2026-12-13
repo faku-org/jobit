@@ -2464,7 +2464,15 @@ export const en: Partial<Messages> = {
   'panel.identity.description':
     'The name, the phone with its country and the site. The site is verified by DNS so it is really yours.',
 
+  'panel.identity.brandColorCurrent': 'Current color {color}',
+
   'panel.identity.brandColor': 'Brand color',
+
+  'panel.identity.brandColorHex': 'Brand color hexadecimal',
+
+  'panel.identity.brandColorHue': 'Hue',
+
+  'panel.identity.brandColorHueValue': 'Hue {hue}°',
 
   'panel.identity.brandColorError':
     'The color goes as #rrggbb, for example #2196f3, or empty.',
@@ -2472,12 +2480,32 @@ export const en: Partial<Messages> = {
   'panel.identity.brandColorHelp':
     'The background of your directory card when you have no banner. With no color it uses the neutral background.',
 
+  'panel.identity.brandColorPreview': 'Preview of your card',
+
+  'panel.identity.brandColorSaturationValueLabel': 'Saturation and brightness',
+
+  'panel.identity.brandColorSaturationValue':
+    'Saturation {saturation}%, brightness {value}%',
+
+  'panel.identity.brandColorSuggested': 'Your brand colors',
+
+  'panel.identity.brandColorSwatch': 'Use color {color}',
+
+  'panel.identity.brandColorNoneLabel': 'No brand color',
+
+  'panel.identity.brandColorOpen': 'Choose a brand color',
+
   'panel.identity.brandColorNone': 'No color',
 
   'panel.identity.highlights': 'Featured projects or products',
 
   'panel.identity.highlightsError':
-    'Up to 3 highlights, 1 to 24 characters each, one per line.',
+    'Up to 3 highlights, 1 to 24 characters each.',
+
+  'panel.identity.highlightsRemove': 'Remove {item}',
+
+  'panel.identity.highlightsPlaceholder':
+    'Type a highlight and press Enter or a comma',
 
   'panel.identity.highlightsHelp':
     'If you leave it empty, your directory card shows your open offers instead.',

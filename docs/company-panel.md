@@ -239,9 +239,11 @@ empresa de siempre):
 - **Color de marca** (`brand_color`): `''` o un `#rrggbb`. Sin banner, tiñe
   como resplandor suave el recuadro superior de la tarjeta en el directorio.
   No tiñe la tarjeta entera y ningún texto va sobre ese color: la tarjeta es
-  de JobIt y la marca es invitada (regla en `DESIGN.md`).
-- **Destacados** (`highlights`): hasta 3 textos de 1 a 24 caracteres, uno por
-  línea en el panel. Con destacados, el chip principal de la tarjeta los
+  de JobIt y la marca es invitada (regla en `DESIGN.md`). En el panel se elige
+  con un selector propio (saturación/brillo, tono, hex y sugerencias tomadas
+  del logo y el banner en el navegador; nunca el selector del sistema).
+- **Destacados** (`highlights`): hasta 3 textos de 1 a 24 caracteres, como
+  pills separadas con Enter o comas en el panel. Con destacados, el chip principal de la tarjeta los
   muestra («JobIt, Cortex») y las ofertas abiertas quedan en la línea
   secundaria; sin destacados, el chip muestra las ofertas.
 
