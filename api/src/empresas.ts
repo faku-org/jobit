@@ -7,6 +7,7 @@ import * as companies from './companies.ts'
 import type { Company } from './companies.ts'
 import { sign, verifySignature } from './crypto.ts'
 import { publicOrigin, sendMail } from './mail.ts'
+import { codeMail, linkMail } from './mail-layout.ts'
 import * as media from './media.ts'
 import * as metrics from './metrics.ts'
 import * as metricsExport from './metrics-export.ts'
@@ -206,14 +207,17 @@ async function sendVerification(
   const link = `${publicOrigin()}/api/empresas/verify?c=${encodeURIComponent(company.id)}&k=${kind}&t=${encodeURIComponent(token)}`
   await sendMail({
     to,
-    subject: VERIFY_SUBJECT[kind],
-    text: [
-      `${company.name}: confirmá este correo para tu cuenta de JobIt.`,
-      '',
-      link,
-      '',
-      'El enlace vence en 24 horas. Si no fuiste vos, ignorá este mensaje.',
-    ].join('\n'),
+    ...linkMail({
+      subject: VERIFY_SUBJECT[kind],
+      heading: 'Confirmá el correo de tu empresa',
+      preheader: 'Confirmá este correo para tu cuenta de JobIt',
+      intro: `${company.name}: cargaste esta dirección en JobIt y falta confirmarla.`,
+      buttonLabel: 'Confirmar correo',
+      url: link,
+      note: 'El enlace vence en 24 horas. Si no fuiste vos, ignorá este mensaje.',
+      footerNote:
+        'Recibiste este correo porque cargaste esta dirección en una cuenta de empresa de JobIt.',
+    }),
   })
 }
 
@@ -536,15 +540,17 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
           const link = `${publicOrigin()}/empresas/entrar?recuperar=${encodeURIComponent(company.id)}.${encodeURIComponent(token)}`
           await sendMail({
             to: recovery.email,
-            subject: 'Recuperar el acceso a tu empresa en JobIt',
-            text: [
-              `${company.name}: pediste recuperar el acceso.`,
-              '',
-              link,
-              '',
-              'El enlace vence en 30 minutos y sirve una sola vez. Si no fuiste vos,',
-              'ignorá este mensaje: tu contraseña no cambia.',
-            ].join('\n'),
+            ...linkMail({
+              subject: 'Recuperar el acceso a tu empresa en JobIt',
+              heading: 'Recuperá el acceso',
+              preheader: 'Pediste recuperar el acceso a tu empresa en JobIt',
+              intro: `${company.name}: pediste un enlace para volver a entrar.`,
+              buttonLabel: 'Recuperar acceso',
+              url: link,
+              note: 'El enlace vence en 30 minutos y sirve una sola vez. Si no fuiste vos, ignorá este mensaje: tu contraseña no cambia.',
+              footerNote:
+                'Recibiste este correo porque pediste recuperar el acceso a una cuenta de empresa de JobIt.',
+            }),
           })
         }
       }
@@ -715,14 +721,16 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
     const code = accounts.startPasswordCode(company.id)
     const sent = await sendMail({
       to: contact.email,
-      subject: 'Código para cambiar la contraseña',
-      text: [
-        `${company.name}: para cambiar la contraseña, poné este código.`,
-        '',
+      ...codeMail({
+        subject: 'Código para cambiar la contraseña',
+        heading: 'Código para cambiar la contraseña',
+        preheader: 'Tu código para cambiar la contraseña de tu empresa',
+        intro: `${company.name}: poné este código para seguir.`,
         code,
-        '',
-        'Vence en 15 minutos. Si no fuiste vos, ignorá este mensaje: tu contraseña no cambia.',
-      ].join('\n'),
+        note: 'Vence en 15 minutos. Si no fuiste vos, ignorá este mensaje: tu contraseña no cambia.',
+        footerNote:
+          'Recibiste este correo porque pediste un código para cambiar la contraseña de tu empresa en JobIt.',
+      }),
     })
     if (!sent.ok) return status(503, { error: sent.error })
 
@@ -865,16 +873,17 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
       const link = `${publicOrigin()}/empresas/entrar?recuperar=${encodeURIComponent(company.id)}.${encodeURIComponent(reset)}`
       await sendMail({
         to: recovery.email,
-        subject: 'Tu cuenta de empresa en JobIt quedó desactivada',
-        text: [
-          `${company.name}: desactivaste la cuenta.`,
-          '',
-          'Para volver a entrar, elegí una contraseña nueva acá:',
-          link,
-          '',
-          'El enlace vence en 30 minutos y sirve una sola vez. Si no fuiste vos,',
-          'escribinos: no hagas nada con este enlace.',
-        ].join('\n'),
+        ...linkMail({
+          subject: 'Tu cuenta de empresa en JobIt quedó desactivada',
+          heading: 'Tu cuenta de empresa quedó desactivada',
+          preheader: 'Desactivaste la cuenta: así volvés a entrar',
+          intro: `${company.name}: para volver a entrar, elegí una contraseña nueva:`,
+          buttonLabel: 'Elegir una contraseña nueva',
+          url: link,
+          note: 'El enlace vence en 30 minutos y sirve una sola vez. Si no fuiste vos, escribinos: no hagas nada con este enlace.',
+          footerNote:
+            'Recibiste este correo porque desactivaste la cuenta de empresa en JobIt.',
+        }),
       })
 
       cookie[COMPANY_COOKIE]?.remove()
