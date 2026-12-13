@@ -44,8 +44,9 @@ vhost escucha también en loopback, y desde el host la IP pública ya no está
 permitida. Si Cloudflare publica rangos nuevos hay que correr el script y
 recargar nginx, o el edge nuevo recibe 403.
 
-`/api/empresas/media/` tiene su propio `location` con `client_max_body_size 5m`:
-el bloque general de `/api/` corta en 16k y no dejaría subir el banner.
+`/api/empresas/media/` tiene su propio `location` con `client_max_body_size 16m`
+(margen sobre los 15 MB de entrada que acepta el banner): el bloque general de
+`/api/` corta en 16k y no dejaría subir el banner.
 
 `/empresas` se sirve desde `empresas.html` con su propio `location =`, igual que
 `/admin` y las legales: el catch-all devolvería la app del tablero.

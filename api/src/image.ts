@@ -1,6 +1,18 @@
 import sharp from 'sharp'
 
 /**
+ * libvips en un VPS chico: sin caché de operaciones (la caché retiene buffers
+ * entre pedidos y en una máquina con poca memoria eso compite con la API; las
+ * subidas son pocas y baratas de repetir) y con 2 hilos como máximo. El
+ * default de libvips es un hilo por núcleo hasta 8, que en un VPS de 2 CPU
+ * compartido con la API y el worker dejaría todo el proceso saturado en cada
+ * encode; 2 alcanza para procesar de a una estos archivos sin pelear por CPU.
+ */
+export const SHARP_CONCURRENCY = 2
+sharp.cache(false)
+sharp.concurrency(SHARP_CONCURRENCY)
+
+/**
  * El pipeline único de imágenes subidas (y, más adelante, de las de los posts).
  *
  * Toda imagen que entra —logo y banner de empresa hoy, el logo que se baja solo
@@ -93,20 +105,29 @@ export const DEFAULT_TIMEOUT_MS = 20_000
  * no obliga a tocar el pipeline, solo a nombrarlo acá.
  */
 export const IMAGE_PRESETS = {
-  /** Logo: entra en 512×512, nunca se agranda, conserva la transparencia. */
+  /**
+   * Logo: entra en 512×512, nunca se agranda, conserva la transparencia. El
+   * tope de entrada es generoso a propósito (8 MB): el archivo se recodifica
+   * entero y lo que sale es un WebP de decenas de KB; el guardia de verdad
+   * contra abusos es el tope de píxeles, no los bytes.
+   */
   logo: {
     maxWidth: 512,
     maxHeight: 512,
     minSide: 48,
-    maxBytes: 1_000_000,
+    maxBytes: 8_000_000,
     quality: 82,
     tryLossless: true,
   },
-  /** Banner: hasta 1600 px de ancho, conserva la proporción, nunca agranda. */
+  /**
+   * Banner: hasta 1600 px de ancho, conserva la proporción, nunca agranda.
+   * 15 MB de entrada para que una foto de celular normal (7–8 MB) entre sin
+   * pedirle al usuario que la achique a mano: sale recodificada a ~1600 px.
+   */
   banner: {
     maxWidth: 1600,
     minSide: 64,
-    maxBytes: 4_000_000,
+    maxBytes: 15_000_000,
     quality: 82,
   },
 } satisfies Record<string, ImagePreset>
@@ -166,7 +187,13 @@ export async function optimizeImage(
     return { ok: false, error: 'tiene que ser una imagen PNG, JPG, WEBP o GIF' }
 
   const timeoutMs = config.timeoutMs ?? DEFAULT_TIMEOUT_MS
+  // sharp exige segundos enteros para su timeout nativo.
+  const timeoutSeconds = Math.max(1, Math.round(timeoutMs / 1000))
   try {
+    // El timeout que aborta de verdad es el nativo de libvips (`.timeout()`
+    // en cada pipeline). El `Promise.race` de afuera queda solo de red de
+    // seguridad, con 5 s de gracia sobre el presupuesto, por si una instancia
+    // no respondiera: así el error que llega es el nativo y el trabajo se corta.
     const out = await withTimeout(
       (async () => {
         const pixels = config.maxPixels ?? MAX_INPUT_PIXELS
@@ -174,7 +201,9 @@ export async function optimizeImage(
         // cuadro. `limitInputPixels`: la cabecera no puede anunciar una
         // imagen gigante que explote la memoria al decodificar.
         const fresh = () =>
-          sharp(bytes, { animated: false, limitInputPixels: pixels })
+          sharp(bytes, { animated: false, limitInputPixels: pixels }).timeout({
+            seconds: timeoutSeconds,
+          })
 
         const meta = await fresh().metadata()
         const width = meta.width ?? 0
@@ -226,12 +255,14 @@ export async function optimizeImage(
           height: best.info.height ?? height,
         }
       })(),
-      timeoutMs,
+      timeoutMs + 5_000,
     )
     return out
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
-    if (message === 'image-timeout')
+    // Cubre el timeout nativo de libvips (`timeout: 100% complete…`) y el
+    // sentinel de la red de seguridad (`image-timeout`).
+    if (/timeout/i.test(message))
       return { ok: false, error: 'la imagen tardó demasiado en procesarse' }
     if (/pixel limit/i.test(message))
       return { ok: false, error: 'la imagen es demasiado grande' }

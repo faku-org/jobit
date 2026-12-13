@@ -192,14 +192,49 @@ describe('optimizeImage', () => {
   })
 
   test('supera el tope de bytes y se rechaza sin decodificar', async () => {
-    const out = await optimizeImage(
-      new Uint8Array(1_000_001).fill(0x89),
+    const logo = await optimizeImage(
+      new Uint8Array(8_000_001).fill(0x89),
       'logo',
     )
-    expect(out.ok).toBe(false)
-    if (out.ok) return
-    expect(out.error).toContain('supera el máximo')
+    expect(logo).toEqual({
+      ok: false,
+      error: 'la imagen supera el máximo de 8 MB',
+    })
+    const banner = await optimizeImage(
+      new Uint8Array(15_000_001).fill(0x89),
+      'banner',
+    )
+    expect(banner).toEqual({
+      ok: false,
+      error: 'la imagen supera el máximo de 15 MB',
+    })
   })
+
+  test('el timeout nativo aborta el trabajo y devuelve el error en español', async () => {
+    // Ruido gaussiano de 24 MP: el encode WebP sin achicar lleva varios
+    // segundos (medido: ~7 s), así que un presupuesto de 1 s lo corta el
+    // timeout nativo de libvips, no la red de seguridad.
+    const jpg = await sharp({
+      create: {
+        width: 6000,
+        height: 4000,
+        channels: 3,
+        background: { r: 128, g: 128, b: 128 },
+        noise: { type: 'gaussian', mean: 128, sigma: 50 },
+      },
+    })
+      .jpeg({ quality: 95 })
+      .toBuffer()
+    const out = await optimizeImage(new Uint8Array(jpg), {
+      quality: 82,
+      timeoutMs: 1_000,
+      tryLossless: true,
+    })
+    expect(out).toEqual({
+      ok: false,
+      error: 'la imagen tardó demasiado en procesarse',
+    })
+  }, 30_000)
 
   test('la bomba de píxeles se rechaza por el límite', async () => {
     const out = await optimizeImage(new Uint8Array(await png(100, 100)), {

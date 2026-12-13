@@ -38,8 +38,16 @@ Los presets (`IMAGE_PRESETS` en `image.ts`):
 
 | Preset   | Achica a              | Lado menor mínimo | Bytes de entrada | Calidad |
 | -------- | --------------------- | ----------------- | ---------------- | ------- |
-| `logo`   | 512×512 como máximo   | 48 px             | 1 MB             | 82      |
-| `banner` | 1600 px de ancho máx. | 64 px             | 4 MB             | 82      |
+| `logo`   | 512×512 como máximo   | 48 px             | 8 MB             | 82      |
+| `banner` | 1600 px de ancho máx. | 64 px             | 15 MB            | 82      |
+
+Los topes de entrada son holgados a propósito: el archivo se recodifica entero
+y lo que sale pesa una fracción, así que una foto de celular normal (7–8 MB)
+entra tal cual y se achica al guardar. El guardia contra archivos abusivos es
+el tope de píxeles (40 megapíxeles) y el tiempo, no los bytes. En el servidor,
+`libvips` corre sin caché de operaciones y con 2 hilos como máximo (un VPS
+chico compartido con la API no da para saturar la CPU en cada encode), y el
+timeout es el nativo de libvips, que aborta el trabajo de verdad.
 
 El logo conserva la transparencia y además mide el WebP sin pérdida contra el
 con pérdida: se queda con el sin pérdida solo si es al menos un 20 % más chico

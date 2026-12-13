@@ -33,10 +33,14 @@ export type MediaKind = (typeof MEDIA_KINDS)[number]
 export const isKind = (value: unknown): value is MediaKind =>
   (MEDIA_KINDS as readonly unknown[]).includes(value)
 
-/** Un megabyte para el logo y cuatro para el banner: es lo que distingue a los dos. */
+/**
+ * Ocho MB para el logo y quince para el banner: holgados para una foto de
+ * celular, porque todo se recodifica y la salida pesa una fracción. El
+ * guardia contra archivos abusivos es el tope de píxeles del pipeline.
+ */
 export const MAX_BYTES: Record<MediaKind, number> = {
-  logo: IMAGE_PRESETS.logo.maxBytes ?? 1_000_000,
-  banner: IMAGE_PRESETS.banner.maxBytes ?? 4_000_000,
+  logo: IMAGE_PRESETS.logo.maxBytes ?? 8_000_000,
+  banner: IMAGE_PRESETS.banner.maxBytes ?? 15_000_000,
 }
 
 /** El reconocimiento por cabecera vive en el pipeline; se reexporta porque el
