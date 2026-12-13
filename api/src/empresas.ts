@@ -537,7 +537,7 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
         const recovery = emails.get(company.id, 'recovery')
         if (recovery?.verified && recovery.email) {
           const token = accounts.startReset(company.id)
-          const link = `${publicOrigin()}/empresas?recuperar=${encodeURIComponent(company.id)}.${encodeURIComponent(token)}`
+          const link = `${publicOrigin()}/empresas/entrar?recuperar=${encodeURIComponent(company.id)}.${encodeURIComponent(token)}`
           await sendMail({
             to: recovery.email,
             ...linkMail({
@@ -597,8 +597,8 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
       /** Relativo, para que valga igual en local y en producción: el enlace
        * llega al mismo host por el que se pidió. */
       const target = ok
-        ? `/empresas?verificado=${query.k ?? ''}`
-        : '/empresas?verificado=error'
+        ? `/empresas/entrar?verificado=${query.k ?? ''}`
+        : '/empresas/entrar?verificado=error'
       return new Response(null, { status: 302, headers: { location: target } })
     },
     { query: t.Object({ c: t.String(), k: t.String(), t: t.String() }) },
@@ -870,7 +870,7 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
       accounts.destroyAllSessions(company.id)
 
       const reset = accounts.startReset(company.id)
-      const link = `${publicOrigin()}/empresas?recuperar=${encodeURIComponent(company.id)}.${encodeURIComponent(reset)}`
+      const link = `${publicOrigin()}/empresas/entrar?recuperar=${encodeURIComponent(company.id)}.${encodeURIComponent(reset)}`
       await sendMail({
         to: recovery.email,
         ...linkMail({

@@ -31,7 +31,7 @@ navegador ──▶ nginx ──▶ API (127.0.0.1:3200)
                 │            ├─ data/uploads/   (logo y banner de empresas)
                 │            └─ stats/events    (.jsonl anónimos)
                 │
-                └──▶ estático (index.html, /empresas, /admin, legales)
+                └──▶ estático (index.html, /empresas/entrar y /empresas/<slug>/admin, /admin, legales)
 ```
 
 nginx es el único que ve internet. La API escucha en loopback y por eso el

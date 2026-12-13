@@ -109,6 +109,28 @@ export function slugify(name: string): string {
 }
 
 /**
+ * Segmentos de `/empresas/...` que no son el slug de una empresa: la entrada
+ * (`entrar`), el panel (`<slug>/admin` no puede ser de una empresa llamada
+ * "admin"), el API y los que este nivel de rutas usa. Una empresa no puede
+ * llamarse así, o su dirección quedaría bajo otra pantalla.
+ */
+export const RESERVED_COMPANY_SLUGS = [
+  'entrar',
+  'admin',
+  'api',
+  'nueva',
+  'buscar',
+] as const
+
+export const isReservedCompanySlug = (slug: string): boolean =>
+  (RESERVED_COMPANY_SLUGS as readonly string[]).includes(
+    slug.trim().toLowerCase(),
+  )
+
+const RESERVED_SLUG_ERROR =
+  'ese nombre está reservado para otra pantalla; elegí otro nombre para la empresa'
+
+/**
  * El slug entra en una URL pública, así que dos empresas con el mismo nombre no
  * pueden pisarse: la segunda queda como "acme-2".
  */
@@ -126,7 +148,7 @@ function uniqueSlug(base: string, excludeId?: string): string {
   }
 
   const root = base || 'empresa'
-  if (!taken.has(root)) return root
+  if (!taken.has(root) && !isReservedCompanySlug(root)) return root
 
   for (let suffix = 2; suffix < 1000; suffix++) {
     const candidate = `${root}-${suffix}`
@@ -375,6 +397,8 @@ export function create(
 ): Result<Company> {
   const name = trim(input.name, MAX_NAME)
   if (!name) return { ok: false, error: 'la empresa necesita un nombre' }
+  if (isReservedCompanySlug(slugify(name)))
+    return { ok: false, error: RESERVED_SLUG_ERROR }
 
   const email = cleanEmail(input.email)
   if (!email.ok) return email
@@ -457,6 +481,8 @@ export function update(
   const name =
     input.name === undefined ? current.name : trim(input.name, MAX_NAME)
   if (!name) return { ok: false, error: 'la empresa necesita un nombre' }
+  if (name !== current.name && isReservedCompanySlug(slugify(name)))
+    return { ok: false, error: RESERVED_SLUG_ERROR }
 
   const email =
     input.email === undefined
