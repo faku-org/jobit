@@ -122,6 +122,9 @@ const scrub = (secret: string, text: string): string =>
   secret === '' ? text : text.split(secret).join('•••')
 
 const CONTACT_ERROR = 'no se pudo contactar al servicio de correo'
+
+/** Un proveedor colgado no deja colgado el pedido de quien espera el código. */
+const SEND_TIMEOUT_MS = 10_000
 const REJECTED_ERROR = 'el servicio de correo rechazó el envío'
 
 async function sendViaResend(mail: Mail): Promise<Result<void>> {
@@ -129,6 +132,7 @@ async function sendViaResend(mail: Mail): Promise<Result<void>> {
   try {
     response = await fetch(RESEND_ENDPOINT, {
       method: 'POST',
+      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
       headers: {
         authorization: `Bearer ${resendApiKey()}`,
         'content-type': 'application/json',
@@ -166,14 +170,23 @@ interface CloudflareSendResponse {
   }
 }
 
+/** Las direcciones se comparan sin mayúsculas: el proveedor puede devolver
+ * `Persona@` cuando se mandó a `persona@`, y un rebote no puede pasar por
+ * entregado por eso. */
+const sameAddress = (value: unknown, to: string): boolean =>
+  typeof value === 'string' &&
+  value.trim().toLowerCase() === to.trim().toLowerCase()
+
 const includesRecipient = (value: unknown, to: string): boolean => {
   if (!Array.isArray(value)) return false
   return value.some((item) => {
-    if (typeof item === 'string') return item === to
+    if (typeof item === 'string') return sameAddress(item, to)
     if (item === null || typeof item !== 'object') return false
     const record = item as Record<string, unknown>
     return (
-      record.email === to || record.recipient === to || record.address === to
+      sameAddress(record.email, to) ||
+      sameAddress(record.recipient, to) ||
+      sameAddress(record.address, to)
     )
   })
 }
@@ -186,6 +199,7 @@ async function sendViaCloudflare(mail: Mail): Promise<Result<void>> {
   try {
     response = await fetch(endpoint, {
       method: 'POST',
+      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
       headers: {
         authorization: `Bearer ${token}`,
         'content-type': 'application/json',

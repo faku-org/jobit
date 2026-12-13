@@ -100,7 +100,25 @@ export interface TotpCheck {
   ok: boolean
 }
 
-/** Acepta el paso actual y los `window` de cada lado. */
+/**
+ * El último paso aceptado de cada secreto. Un código vale una sola vez
+ * (RFC 6238, 5.2): sin esto, quien mira un código por encima del hombro lo
+ * puede volver a usar durante el minuto y medio que dura la ventana. Vive en
+ * memoria a propósito: un reinicio lo borra, pero la ventana es de 90 segundos
+ * y no hace falta una columna para eso. La clave es un hash del secreto, no
+ * el secreto.
+ */
+const usedSteps = new Map<string, number>()
+
+/** Solo para los tests: cada uno arranca sin códigos usados. */
+export function resetTotpReplay(): void {
+  usedSteps.clear()
+}
+
+/**
+ * Acepta el paso actual y los `window` de cada lado, una sola vez: un código
+ * de un paso igual o anterior al último aceptado para ese secreto no entra.
+ */
 export async function verifyTotp(
   secret: string,
   code: string,
@@ -110,9 +128,16 @@ export async function verifyTotp(
   const candidate = code.replace(/\s/g, '')
   if (!/^\d{6}$/.test(candidate)) return { ok: false }
 
+  const key = Bun.hash(secret).toString(36)
+  const current = Math.floor(at / 1000 / STEP_SECONDS)
   for (let step = -window; step <= window; step++) {
     const expected = await totp(secret, at + step * STEP_SECONDS * 1000)
-    if (expected && timingSafeEqual(expected, candidate)) return { ok: true }
+    if (expected && timingSafeEqual(expected, candidate)) {
+      const counter = current + step
+      if ((usedSteps.get(key) ?? -Infinity) >= counter) return { ok: false }
+      usedSteps.set(key, counter)
+      return { ok: true }
+    }
   }
   return { ok: false }
 }

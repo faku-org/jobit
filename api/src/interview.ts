@@ -112,9 +112,15 @@ ${
     ],
   }
 
+  // Un buscador corta el título cerca de los 60 a 70 caracteres: si con el
+  // país no entra, el país queda en la descripción y en la página.
+  const title = `Preguntas de entrevista de ${name} en Uruguay · JobIt`
   return layout(
     {
-      title: `Preguntas de entrevista de ${name} en Uruguay · JobIt`,
+      title:
+        title.length <= 70
+          ? title
+          : `Preguntas de entrevista de ${name} · JobIt`,
       description: `Preguntas de entrevista para ${name} en Uruguay, con respuestas sugeridas, las habilidades que importan y las ofertas del puesto.`,
       path,
       jsonLd: [faqPageLd(items), breadcrumbs].filter(

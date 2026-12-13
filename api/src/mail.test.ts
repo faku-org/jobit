@@ -258,6 +258,19 @@ describe('Cloudflare', () => {
     }
   })
 
+  test('un rebote con la dirección en otras mayúsculas sigue siendo un rebote', async () => {
+    configureCloudflare()
+    respond = () => cloudflareOk({ permanent_bounces: [TO.toUpperCase()] })
+    expect((await sendMail(MAIL)).ok).toBe(false)
+  })
+
+  test('el pedido lleva un tiempo máximo, para no colgar a quien espera', async () => {
+    configureCloudflare()
+    respond = () => cloudflareOk({ delivered: [TO] })
+    await sendMail(MAIL)
+    expect(calls[0]?.init.signal).toBeInstanceOf(AbortSignal)
+  })
+
   test('suppressed_recipients: falla con mensaje claro', async () => {
     configureCloudflare()
     respond = () => cloudflareOk({ suppressed_recipients: [TO] })

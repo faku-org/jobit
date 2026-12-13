@@ -76,12 +76,23 @@ export function resetLimits(): void {
 
 /**
  * Who is asking. Behind nginx the socket address is always the proxy, so the
- * forwarded header is the only thing separating one visitor from another. That
- * header is trusted precisely because the service binds to localhost in
- * production: nobody reaches it without going through the proxy that sets it.
+ * forwarded headers are the only thing separating one visitor from another.
+ * The service binds to localhost in production, so nobody reaches it without
+ * going through nginx, but the client can still write its own
+ * `X-Forwarded-For`: nginx and Cloudflare append to it, they don't replace it.
+ * So the first entry is whatever the client wanted, and a limit keyed on it
+ * resets with every request.
+ *
+ * What can be trusted, in order:
+ * 1. `CF-Connecting-IP`, which Cloudflare writes itself and overwrites.
+ * 2. The last `X-Forwarded-For` entry, the one our own nginx appended
+ *    (`$proxy_add_x_forwarded_for` adds `$remote_addr` at the end).
+ * 3. The socket address.
  */
 export function clientKey(request: Request, address: string | null): string {
+  const cloudflare = request.headers.get('cf-connecting-ip')?.trim()
+  if (cloudflare) return cloudflare
   const forwarded = request.headers.get('x-forwarded-for')
-  const first = forwarded?.split(',')[0]?.trim()
-  return first || address || 'unknown'
+  const last = forwarded?.split(',').at(-1)?.trim()
+  return last || address || 'unknown'
 }
