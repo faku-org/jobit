@@ -75,6 +75,8 @@ La configuración va en **`api/.env`** (no en la raíz): la API arranca con
 
 ). |
 | `ADMIN_INSECURE_COOKIES` | — | `true` saca `Secure` de las cookies. Solo desarrollo. |
+| `CF_ACCESS_TEAM_DOMAIN` | — | Dominio del equipo de Zero Trust (`<team>.cloudflareaccess.com`, con o sin `https://`). Junto con `CF_ACCESS_AUD` enciende la verificación del JWT de Access en `/api/admin`; sin ninguna, no se verifica (local). Con una sola, el panel queda cerrado. |
+| `CF_ACCESS_AUD` | — | Audience tag de la aplicación de Access (acepta lista por comas). Nunca va al log. |
 | `INGEST_TOKEN_FILE` | — | Token de ingesta. Sin él, `/api/ingest` da 404. |
 | `INGEST_TOKEN` | — | El token inline. |
 | `JOBIT_SECRET_KEY_FILE` | — | Clave de 32 bytes que cifra email, TOTP y sync. |
@@ -90,6 +92,42 @@ La configuración va en **`api/.env`** (no en la raíz): la API arranca con
 | `REDIS_URL` | — | Redis para la caché de consultas. Sin él, memoria. |
 | `GSC_SITE_URL` | — | Propiedad de Search Console (ver `search-console.md`). |
 | `GSC_SERVICE_ACCOUNT_FILE` | — | JSON de la cuenta de servicio de solo lectura. |
+
+## Cloudflare Access
+
+Delante del panel de admin puede ir una aplicación de **Cloudflare Access**
+(Zero Trust): el edge autentica a la persona y, si pasa, agrega la cabecera
+`Cf-Access-Jwt-Assertion` (JWT RS256). La API la vuelve a verificar en el
+origen (`api/src/cf-access.ts`), antes de cualquier ruta de `/api/admin`
+—incluidas las que no piden sesión (`state`, primera configuración,
+invitaciones, ingreso) y las de `/api/admin/ai`—: sin JWT válido contesta
+`403 { "error": "acceso restringido" }`. Es defensa en profundidad sobre las
+cuentas del panel (usuario + contraseña + TOTP), que no cambian; y sobre el
+gate de nginx, que ya corta todo lo que no viene del edge. Ninguna otra ruta
+(`/api/empresas`, `/api/me`, …) pasa por esta verificación.
+
+- **Configuración** (`CF_ACCESS_TEAM_DOMAIN` + `CF_ACCESS_AUD`): las dos
+  encienden la verificación; las dos vacías la apagan (desarrollo local); una
+  sola es mala configuración y **cierra `/api/admin` entero** (403 siempre).
+  El arranque lo anuncia siempre, también en `LOG_LEVEL=warn`: `admin:
+Cloudflare Access verificado (<team>)`, `admin: sin Cloudflare Access
+(CF_ACCESS_* vacías)` o `admin: Cloudflare Access mal configurado,
+/api/admin cerrado`. El dominio del equipo sale en el log; la audiencia,
+  nunca.
+- **Qué se verifica**: firma RS256 contra el JWKS público del equipo
+  (`https://<team>/cdn-cgi/access/certs`, cacheado una hora en memoria, con
+  refetch ante un `kid` desconocido —rotación— de como mucho uno por
+  minuto), `aud` contra la configurada, `iss` contra el equipo, `exp`
+  vigente y `nbf`/`iat` no futuros (60 s de tolerancia). Si el JWKS no se
+  puede traer, rechaza: falla cerrado.
+- **De dónde sale el token**: de la cabecera `cf-access-jwt-assertion` o, si
+  falta, de la cookie `CF_Authorization`.
+- **Datos**: el token y cualquier identidad del JWT (email, sub) no se
+  guardan ni se loguean; los rechazos son un 403 genérico.
+
+El paso a paso para darla de alta en Zero Trust y apagarla/encenderla en
+producción va en [`deploy/README.md`](../deploy/README.md), sección
+«Cloudflare Access» del panel de admin.
 
 ## Correo
 

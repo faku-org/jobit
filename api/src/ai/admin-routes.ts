@@ -1,5 +1,6 @@
 import { Elysia, t } from 'elysia'
 import { SESSION_COOKIE, sessionValid } from '../auth.ts'
+import { verifyCfAccess } from '../cf-access.ts'
 import { MAX_GRANT_DAYS, grantPlan, listPlans, revokePlan } from './plan.ts'
 
 /**
@@ -11,6 +12,12 @@ const tokenOf = (value: unknown): string | undefined =>
   typeof value === 'string' && value.length > 0 ? value : undefined
 
 export const aiAdmin = new Elysia({ prefix: '/api/admin/ai' })
+  /** Access va antes de la sesión, igual que en `admin.ts`: sin JWT válido
+   * de la aplicación, 403 genérico aunque la sesión sea buena. */
+  .onBeforeHandle(async ({ request, status }) => {
+    const access = await verifyCfAccess(request)
+    if (!access.ok) return status(403, { error: 'acceso restringido' })
+  })
   .guard({
     beforeHandle({ cookie, status }) {
       if (!sessionValid(tokenOf(cookie[SESSION_COOKIE]?.value))) {
