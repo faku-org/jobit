@@ -1,4 +1,4 @@
-# Empresas: "Ya trabajaste acá" y `/empresa/<slug>` (#45)
+# Empresas: "Ya trabajaste acá" y `/empresas/<slug>` (#45)
 
 Cierra los dos criterios que quedaban abiertos de la issue #45 (el filtro por
 experiencia, el filtro por rubro y el stand ya estaban en `develop`, #46).
@@ -19,7 +19,7 @@ filtra**: el filtro "De mi experiencia" sigue siendo el que filtra.
 - Zero Data: `prefs.companies` vive en el navegador y la marca se calcula ahí. La
   API no recibe ni devuelve nada nuevo; no se sabe qué empresas cargó nadie.
 
-## `/empresa/<slug>`
+## `/empresas/<slug>`
 
 Página HTML servida por la API (`api/src/employer-page.ts`, ruta en `site.ts`),
 igual que `/puesto/` o `/servicios/`.
@@ -38,8 +38,26 @@ igual que `/puesto/` o `/servicios/`.
 - Sitemap: se agregan las empresas con **2 o más ofertas** (`MIN_SITEMAP_OFFERS`).
   Con una sola, la página repite la ficha de esa oferta; la dirección sigue
   respondiendo pero no se anuncia.
-- Infra: `location ^~ /empresa/` en `deploy/nginx.conf` (singular; `= /empresas` es
-  el panel de empresa) y `"/empresa/"` en la lista `PROXY` de `web/vite.config.ts`.
+- Infra: en `deploy/nginx.conf`, `= /empresas` y el prefijo `/empresas/`
+  van a la API (singular `/empresa/` también, para el 301 de abajo) y
+  `"/empresa/"` + `"/empresas"` en la lista `PROXY` de `web/vite.config.ts`.
+- La dirección vieja en singular, `/empresa/<slug>`, redirige **301** a
+  `/empresas/<slug>` conservando la query (la contesta la API en `site.ts`).
+  El canonical, el sitemap y los enlaces de la app usan la plural.
+- El directorio de empresas vive en `/empresas` (v0.75.0, #186), servido por
+  la API: misma regla de publicidad que esta página (estar en el tablero con
+  ofertas), sin cuentas pendientes/suspendidas/desactivadas; la aprobada
+  suma su logo. Busca con `?q=`, ordena con `?orden=nombre|ofertas` y pagina
+  de a 50 (`?pagina=`). `api/src/employer-directory.ts`.
+- El panel con sesión de esa empresa vive en `/empresas/<slug>/admin`
+  (v0.75.0, #186), el mismo bundle que el ingreso en `/empresas/entrar`: en
+  nginx lo sirven `= /empresas/entrar` y un regex
+  `~ ^/empresas/[^/]+/admin/?$` (sin `^~` en el prefijo `/empresas/`, o el
+  regex nunca se evaluaría), y en desarrollo el plugin de rutas de Vite.
+  Detalle de direcciones y redirecciones en `docs/company-panel.md`.
+- En la página pública queda marcado, después de las ofertas, el lugar de
+  una futura sección «Publicaciones» de la empresa (un comentario en el
+  HTML de `employerPageHtml`, sin texto visible).
 - Desde la app: el stand (`EmployerModal`) enlaza a la página pública.
 
 ### Arreglo de paso
@@ -60,4 +78,7 @@ empresa scrapeados, un `</script>` en el nombre cerraba el bloque. Ahora se esca
 - `api/src/employer-page.test.ts`: la página (canonical, Organization, resumen,
   sueldo con/sin datos), sitio solo con cuenta aprobada, 404, sitemap y mínimo,
   escape de `</script>`.
+- `api/src/employer-directory.test.ts`: el directorio (filtro por estado de la
+  cuenta, búsqueda, orden, paginación, escape), el 301 singular→plural y el
+  302 de los enlaces viejos de ingreso a `/empresas/entrar`.
 - `web/src/lib/employers.test.ts`: matching por slug normalizado y casos borde.

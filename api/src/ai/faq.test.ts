@@ -193,7 +193,7 @@ describe('quién ofrece el asistente', () => {
   test('oferta en borrador o de empresa sin aprobar: 404', async () => {
     useProviders({ text: fakeText() })
     const approved = company('Acme')
-    const pending = company('Nueva', 'pending')
+    const pending = company('Pendiente', 'pending')
     grantPlan(approved, 30)
     grantPlan(pending, 30)
     const draft = offer(approved, 'Borrador', { status: 'draft' })

@@ -92,6 +92,6 @@ export function isWorkedAt(
   return slug !== '' && slugs.has(slug)
 }
 
-/** La página indexable de la empresa, servida por la API (`/empresa/<slug>`). */
+/** La página indexable de la empresa, servida por la API (`/empresas/<slug>`). */
 export const employerPagePath = (slug: string): string =>
-  `/empresa/${encodeURIComponent(slug)}`
+  `/empresas/${encodeURIComponent(slug)}`

@@ -439,11 +439,17 @@ describe('detección de alertas', () => {
 
 describe('el disparador', () => {
   function ok() {
-    const sent: { to: string; subject: string; text: string }[] = []
+    const sent: {
+      to: string
+      subject: string
+      text: string
+      html?: string
+    }[] = []
     const send = async (mail: {
       to: string
       subject: string
       text: string
+      html?: string
     }) => {
       sent.push(mail)
       return { ok: true as const, value: undefined }
@@ -467,6 +473,8 @@ describe('el disparador', () => {
     expect(sent).toHaveLength(1)
     expect(sent[0]!.to).toBe('rrhh@acme.com')
     expect(sent[0]!.text).toContain('Oferta o1')
+    expect(sent[0]!.html).toContain('Oferta o1')
+    expect(sent[0]!.html).toContain('/empresas')
 
     const second = await alerts.runAlerts(NOW, send)
     expect(second).toMatchObject({ detected: 1, mails: 0, skipped: 1 })
@@ -564,7 +572,7 @@ describe('el disparador', () => {
 
   test('el correo dice cómo apagar los avisos y no guarda quién miró', () => {
     const mail = alerts.alertMail(
-      { name: 'Acme' },
+      { name: 'Acme', slug: 'acme' },
       [
         {
           offer_id: 'o1',
@@ -576,7 +584,14 @@ describe('el disparador', () => {
       'rrhh@acme.com',
     )
     expect(mail.subject).toContain('Acme')
+    expect(mail.text).toContain('/empresas/acme/admin')
     expect(mail.text).toContain('apagar')
     expect(mail.text).toContain('Backend')
+    expect(mail.html).toContain('Backend')
+    expect(mail.html).toContain('apagar')
+    expect(mail.text.startsWith('Tus ofertas necesitan atención\n\n')).toBe(
+      true,
+    )
+    expect(mail.html).toContain('Tus ofertas necesitan atención')
   })
 })

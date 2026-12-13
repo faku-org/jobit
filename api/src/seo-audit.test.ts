@@ -102,7 +102,7 @@ describe('auditoría SEO del sitemap', () => {
       '/empleo/seo1',
     ])
       expect(paths).toContain(path)
-    expect(paths.some((path) => path.startsWith('/empresa/'))).toBe(true)
+    expect(paths.some((path) => path.startsWith('/empresas/'))).toBe(true)
     expect(new Set(paths).size).toBe(paths.length)
   })
 
