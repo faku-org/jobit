@@ -157,18 +157,29 @@ listado. Reglas:
   no hay una copia clara de cada componente: un control nuevo para Configuración usa
   los mismos tokens y se ve bien en los dos fondos.
 
-### Áreas, no scroll infinito
+### Secciones con menú a la izquierda, nunca scroll largo
 
-Todo panel con varias cosas se divide en **áreas separadas** (por ejemplo,
-Imagen, Identidad, Redes, Correos, Privacidad, Miembros, Seguridad). Se muestra
-una por vez con una navegación de pastillas; cada área es una tarjeta y **tiene
-su propio guardado**. Reglas:
+Regla de Faku, sin excepciones: ninguna pantalla se navega scrolleando un
+montón de datos. Toda pantalla o panel con más de un tema se divide en
+**secciones con un menú a la izquierda**, como Configuración
+(`web/src/components/settings/SettingsPage.tsx`):
 
-- Un área nunca mezcla temas distintos.
-- Cambiar de área no pierde lo guardado ni arrastra lo a medio editar.
-- Las áreas existen siempre, aunque estén vacías.
+- Escritorio: índice fijo a la izquierda con los grupos y sus secciones; se
+  muestra una sección por vez.
+- Teléfono: pestañas o una lista que abre la sección.
+- Si una sección se alarga (por ejemplo, Seguridad), se vuelve a dividir.
+- Un área nunca mezcla temas distintos. Cambiar de sección no pierde nada.
+- Vale para pantallas nuevas y para cualquier pantalla que se toque: el panel
+  de empresa (`web/src/empresas/settings/Settings.tsx`) y `/admin` incluidos.
 
-Ver `web/src/empresas/settings/Settings.tsx`.
+### Guardado automático en todo
+
+Todo o nada, y es todo: no hay botones "Guardar". Cada campo se guarda solo
+(con espera corta tras escribir), con estado visible (Guardando… / Guardado /
+error con reintento) y cola sin conexión que envía cuando vuelve
+(`useDraftForm` y `submitWithRetry`). Botones explícitos solo para lo que no es
+guardar: seguridad (contraseña, 2FA), lo destructivo (borrar, desactivar),
+publicar y enviar.
 
 ### Formularios
 
@@ -260,8 +271,8 @@ una plantilla.
 
 ## Checklist antes de dar una pantalla por terminada
 
-- [ ] ¿Está dividida en áreas si tiene más de una cosa?
-- [ ] ¿Cada área guarda lo suyo?
+- [ ] ¿Tiene más de un tema? Entonces secciones con menú a la izquierda, ningún scroll largo.
+- [ ] ¿Se guarda sola, sin botón "Guardar", con estado visible y cola sin conexión?
 - [ ] ¿Valida al escribir y no al enviar?
 - [ ] ¿Usa los tokens y no colores sueltos?
 - [ ] ¿Funciona en tema claro y oscuro?
