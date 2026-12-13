@@ -224,6 +224,16 @@ es solo un barril. Los estilos no van en cadenas: están en `pages/css/`
 (nginx lo manda a la API). oxfmt formatea `.ts` y `.css`, no el CSS dentro de
 una plantilla.
 
+- Cabecera y pie compartidos con la app y el panel de empresa: marca en
+  squircle con "JobIt" + beta, pastillas de navegación, cabecera pegajosa de
+  vidrio (`surface-glass` con su fallback sólido) y pie con bloque de marca,
+  promesa Zero Data y cuatro columnas (Buscar trabajo, Empresas,
+  Emprendimientos y servicios, JobIt). En React: `BrandLockup`,
+  `SiteFooter` (`web/src/components/page/`) y `PanelHeader`
+  (`web/src/empresas/`); en el servidor: `layout.ts` y `footer.ts`. Los
+  enlaces de navegación van **relativos** siempre: en local no se salta
+  nunca a producción. Absolutos solo canonical, og:, sitemap, JSON-LD y
+  correos.
 - Isla de cabecera en `panel` con eyebrow, h1, bajada y hasta dos acciones;
   barra de pastillas entre las cuatro con `aria-current="page"`; contenido en
   grillas de tarjetas; pie agrupado (JobIt · WeFaber · Legal).

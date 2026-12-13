@@ -1,6 +1,6 @@
 import { type MarketReport } from '../market.ts'
 import { type Job, type JobsFile } from '../types.ts'
-import { escapeHtml, publicOrigin } from './html.ts'
+import { escapeHtml } from './html.ts'
 import { dateLabel } from './job.ts'
 import { layout } from './layout.ts'
 import { CATEGORIES, categoryLabel } from '@jobit/worker/categories'
@@ -12,7 +12,7 @@ export const jobListHtml = (jobs: Job[]): string =>
     .map((job) => {
       const where =
         [job.city, job.department].filter(Boolean).join(', ') || 'Uruguay'
-      return `<li><a href="${escapeHtml(publicOrigin())}/empleo/${encodeURIComponent(job.id)}">${escapeHtml(job.title)}</a><div class="where">${escapeHtml(job.company ?? 'JobIt')} · ${escapeHtml(where)}</div></li>`
+      return `<li><a href="/empleo/${encodeURIComponent(job.id)}">${escapeHtml(job.title)}</a><div class="where">${escapeHtml(job.company ?? 'JobIt')} · ${escapeHtml(where)}</div></li>`
     })
     .join('')
 
@@ -30,7 +30,7 @@ export function listPageHtml(options: {
   const body = `
 <h1>${escapeHtml(options.title)}</h1>
 <p>${escapeHtml(options.intro)}</p>
-<a class="cta" href="${escapeHtml(publicOrigin())}/${options.appQuery}">Ver y filtrar en JobIt</a>
+<a class="cta" href="/${options.appQuery}">Ver y filtrar en JobIt</a>
 <ul class="jobs">${items}</ul>
 <p class="muted">${jobs.length} ofertas${jobs.length > 100 ? ' (mostrando las primeras 100)' : ''}.</p>`
 
@@ -84,7 +84,7 @@ export const notFoundPage = (): string =>
       description: 'La página o la oferta no existe o ya no está publicada.',
       path: '/',
     },
-    `<h1>No encontramos eso</h1><p>La página o la oferta no existe, o ya no está publicada.</p><a class="cta" href="${escapeHtml(publicOrigin())}/">Volver a las ofertas</a>`,
+    `<h1>No encontramos eso</h1><p>La página o la oferta no existe, o ya no está publicada.</p><a class="cta" href="/">Volver a las ofertas</a>`,
   )
 
 const feedJobs = (feed: JobsFile, predicate: (job: Job) => boolean): Job[] =>

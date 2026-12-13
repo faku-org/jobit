@@ -1,8 +1,9 @@
-import { Briefcase, GitCompareArrows } from 'lucide-react'
+import { GitCompareArrows } from 'lucide-react'
 import { m } from 'motion/react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { CategoryChips } from './components/board/CategoryChips.tsx'
 import { DynamicIsland } from './components/board/DynamicIsland.tsx'
+import { SiteFooter } from './components/page/SiteFooter.tsx'
 import { FadeUp } from './components/ui/FadeUp.tsx'
 import { FilterBar } from './components/board/FilterBar.tsx'
 import { RubroPrep } from './components/board/RubroPrep.tsx'
@@ -1229,25 +1230,18 @@ export default function App() {
         )}
       </main>
 
-      {/* Pie discreto de la app: en Configuración no va, porque esa página
-          tiene alto fijo y no scrollea (DESIGN.md). Abajo de `md` la barra
-          inferior va fija, así que el pie reserva su alto además del margen. */}
+      {/* Pie de la app, el mismo que el del panel y el de las páginas del
+          servidor: en Configuración no va, porque esa página tiene alto
+          fijo y no scrollea (DESIGN.md). Abajo de `md` la barra inferior va
+          fija, así que el pie reserva su alto además del margen. */}
       {isSettingsView ? null : (
-        <footer
-          className={`mx-auto w-full max-w-3xl px-4 text-center ${
+        <SiteFooter
+          className={
             isPageView
-              ? 'pb-10'
-              : 'pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-10'
-          }`}
-        >
-          <a
-            className="inline-flex items-center gap-1.5 rounded-lg text-xs font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-            href="/publicar"
-          >
-            <Briefcase aria-hidden className="size-3.5 shrink-0" />
-            {t('island.publish')}
-          </a>
-        </footer>
+              ? ''
+              : 'pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0'
+          }
+        />
       )}
 
       {isPageView ? null : (
