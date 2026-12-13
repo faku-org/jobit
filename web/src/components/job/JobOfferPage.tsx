@@ -405,7 +405,7 @@ export function JobOfferPage({
           su alto (--apply-pill) para que nada quede tapado. */}
       <div
         ref={pillRef}
-        className="absolute bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] z-10 float-pill border border-sky/50 bg-surface px-3 py-2.5 shadow-[var(--shadow-panel)] sm:bottom-4 sm:left-[max(1rem,env(safe-area-inset-left))] sm:right-[max(1rem,env(safe-area-inset-right))] sm:px-4"
+        className="absolute bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] z-10 float-pill surface-glass border border-sky/50 px-3 py-2.5 shadow-[var(--shadow-panel)] sm:bottom-4 sm:left-[max(1rem,env(safe-area-inset-left))] sm:right-[max(1rem,env(safe-area-inset-right))] sm:px-4"
       >
         <ApplyFooter
           flow={flow}

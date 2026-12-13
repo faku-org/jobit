@@ -474,16 +474,17 @@ describe('jobPageHtml', () => {
     expect(html).toContain('Atención al cliente')
   })
 
-  test('el botón de postular va sobre un fondo sólido, sin vidrio', () => {
+  test('el botón de postular va sobre un desenfoque escalonado de 5 capas', () => {
     const html = jobPageHtml(job())
-    expect(html).toContain('<div class="apply-zone">')
-    expect(html).not.toContain('<div class="apply-zone"><i>')
-    // El vidrio existe en el directorio (opt-in); esta zona sigue sólida.
-    const applyZone = STYLESHEET.match(/\.apply-zone \{[^}]*\}/)?.[0] ?? ''
-    expect(applyZone).not.toMatch(/backdrop-filter/)
-    expect(STYLESHEET).toMatch(
-      /\.apply-zone \{[^}]*background: linear-gradient\(to bottom, transparent, var\(--surface\)\)/,
+    expect(html).toContain(
+      '<div class="apply-zone"><i></i><i></i><i></i><i></i><i></i>',
     )
+    expect(STYLESHEET).toMatch(/backdrop-filter:\s*blur\(16px\)/)
+    // Con fallbacks: sin soporte, transparencia reducida o colores forzados
+    // las capas se apagan y queda el fondo sólido.
+    expect(STYLESHEET).toContain('@supports not')
+    expect(STYLESHEET).toContain('prefers-reduced-transparency')
+    expect(STYLESHEET).toContain('forced-colors')
   })
 
   test('sin requisitos no hay sección', () => {
