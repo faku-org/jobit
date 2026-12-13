@@ -2,10 +2,11 @@ import { ArrowUpRight, Play, Sparkles } from 'lucide-react'
 import { useMemo } from 'react'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
 import {
-  CHANGELOG,
+  PUBLIC_CHANGELOG,
   type ChangelogEntry,
   type ChangelogWhere,
   entriesSince,
+  publicNotes,
   releaseDay,
   whereHref,
 } from '../../lib/changelog.ts'
@@ -69,7 +70,7 @@ function Entry({
       </p>
 
       <ul className="mt-2.5 space-y-1.5">
-        {entry.notes.map((note) => (
+        {publicNotes(entry).map((note) => (
           <li
             className="flex gap-2 text-xs leading-relaxed text-muted"
             key={note.es}
@@ -143,7 +144,7 @@ export function ChangelogPage({
   const t = useT()
   const origin = window.location.origin
   const unseen = useMemo(
-    () => entriesSince(seenVersion, CHANGELOG),
+    () => entriesSince(seenVersion, PUBLIC_CHANGELOG),
     [seenVersion],
   )
   const fresh = new Set(unseen.map((entry) => entry.version))
@@ -158,7 +159,7 @@ export function ChangelogPage({
       />
 
       <div className="mt-4 space-y-3">
-        {CHANGELOG.map((entry) => (
+        {PUBLIC_CHANGELOG.map((entry) => (
           <Entry
             entry={entry}
             fresh={fresh.has(entry.version)}

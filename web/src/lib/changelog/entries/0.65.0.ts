@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.65.0 · Sin vidrio esmerilado: fondos sólidos y ficha sin barra de scroll */
 export const entry: ChangelogEntry = {
   version: '0.65.0',
+  audience: 'public',
   date: '2026-12-12',
   title: {
     es: 'Sin vidrio esmerilado: todo fondo sólido, y la ficha sin barra de scroll',

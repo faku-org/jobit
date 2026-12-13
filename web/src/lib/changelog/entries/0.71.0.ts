@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.71.0 · Panel de administración con cuentas, 2FA e invitaciones */
 export const entry: ChangelogEntry = {
   version: '0.71.0',
+  audience: 'internal',
   date: '2026-12-12',
   title: {
     es: 'El panel de administración pasa a tener cuentas, con segundo paso e invitaciones',

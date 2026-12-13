@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.85.0 · Panel de métricas en /admin y resumen para inversores */
 export const entry: ChangelogEntry = {
   version: '0.85.0',
+  audience: 'internal',
   date: '2026-12-13',
   title: {
     es: 'Panel de métricas en /admin: oferta, empresas, demanda y salud en un solo corte',

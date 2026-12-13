@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.64.4 · El logo de la isla también va en squircle en el teléfono */
 export const entry: ChangelogEntry = {
   version: '0.64.4',
+  audience: 'public',
   date: '2026-12-12',
   title: {
     es: 'El logo de JobIt toma la misma curva que el resto en el teléfono',

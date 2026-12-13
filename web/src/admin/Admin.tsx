@@ -5,6 +5,7 @@ import type { MessageKey } from '../lib/i18n.ts'
 import { Unauthorized, logout } from './api.ts'
 import { Admins } from './Admins.tsx'
 import { Boosts } from './Boosts.tsx'
+import { Changelog } from './Changelog.tsx'
 import { Companies } from './Companies.tsx'
 import { Metrics } from './Metrics.tsx'
 import { Offers } from './Offers.tsx'
@@ -19,6 +20,7 @@ const TABS = [
   { id: 'metrics', label: 'admin.tab.metrics' },
   { id: 'usage', label: 'admin.tab.usage' },
   { id: 'admins', label: 'admin.tab.admins' },
+  { id: 'changelog', label: 'admin.tab.changelog' },
 ] as const satisfies readonly { id: string; label: MessageKey }[]
 
 type Tab = (typeof TABS)[number]['id']
@@ -102,6 +104,8 @@ export function Admin({ onLeft }: { onLeft: () => void }) {
           <Metrics onFail={handle} />
         ) : tab === 'usage' ? (
           <Usage onFail={handle} />
+        ) : tab === 'changelog' ? (
+          <Changelog />
         ) : (
           <Admins onFail={handle} />
         )}

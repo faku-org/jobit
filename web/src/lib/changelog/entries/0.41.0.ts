@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.41.0 · Términos y privacidad al día */
 export const entry: ChangelogEntry = {
   version: '0.41.0',
+  audience: 'public',
   date: '2026-12-04',
   title: {
     es: 'Términos y privacidad al día',

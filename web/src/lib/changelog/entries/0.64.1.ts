@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.64.1 · Panel de empresas: errores con su mensaje real */
 export const entry: ChangelogEntry = {
   version: '0.64.1',
+  audience: 'public',
   date: '2026-12-12',
   title: {
     es: 'El panel de empresas dice qué salió mal',

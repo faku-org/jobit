@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.55.0 · Seguridad: el servidor solo contesta a Cloudflare */
 export const entry: ChangelogEntry = {
   version: '0.55.0',
+  audience: 'internal',
   date: '2026-12-06',
   title: {
     es: 'El servidor solo contesta a Cloudflare',

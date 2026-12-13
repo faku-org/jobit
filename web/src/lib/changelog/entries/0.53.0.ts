@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.53.0 · Móvil: el encabezado reúne los filtros y la barra inferior se ve y se oculta bien */
 export const entry: ChangelogEntry = {
   version: '0.53.0',
+  audience: 'public',
   date: '2026-12-05',
   title: {
     es: 'Todo arriba, filtros en una hoja y la barra inferior se oculta de verdad',

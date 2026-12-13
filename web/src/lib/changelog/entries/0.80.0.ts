@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.80.0 · Las imágenes subidas se achican y pierden sus metadatos */
 export const entry: ChangelogEntry = {
   version: '0.80.0',
+  audience: 'public',
   date: '2026-12-13',
   title: {
     es: 'Las imágenes de las empresas se achican y pierden sus metadatos',

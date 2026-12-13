@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.29.1 · La pestaña dice JobIt */
 export const entry: ChangelogEntry = {
   version: '0.29.1',
+  audience: 'public',
   date: '2026-12-04',
   title: {
     es: 'La pestaña dice JobIt',

@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.52.0 · Agentes: todo entra en el panel y apunta al MCP público */
 export const entry: ChangelogEntry = {
   version: '0.52.0',
+  audience: 'public',
   date: '2026-12-05',
   title: {
     es: 'Conectar un agente, sin salirse del panel',

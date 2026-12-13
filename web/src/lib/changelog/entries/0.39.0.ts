@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.39.0 · Vinculá tu celular con un QR */
 export const entry: ChangelogEntry = {
   version: '0.39.0',
+  audience: 'public',
   date: '2026-12-05',
   title: {
     es: 'Vinculá tu celular con un QR',

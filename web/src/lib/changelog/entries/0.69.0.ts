@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.69.0 · Mercado: rubro en un desplegable, sueldo mediano rotulado y carga con forma de gráfico */
 export const entry: ChangelogEntry = {
   version: '0.69.0',
+  audience: 'public',
   date: '2026-12-12',
   title: {
     es: 'Mercado: el rubro se elige en un desplegable',

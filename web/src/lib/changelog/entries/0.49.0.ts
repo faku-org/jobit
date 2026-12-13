@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.49.0 · Las esquinas de escritorio, el contacto en la ayuda y las páginas de marca */
 export const entry: ChangelogEntry = {
   version: '0.49.0',
+  audience: 'public',
   date: '2026-12-05',
   title: {
     es: 'Las esquinas de escritorio y un correo para escribirnos',

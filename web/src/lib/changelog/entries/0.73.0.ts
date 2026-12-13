@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.73.0 · Cloudflare Access delante del panel, verificado también en el origen */
 export const entry: ChangelogEntry = {
   version: '0.73.0',
+  audience: 'internal',
   date: '2026-12-12',
   title: {
     es: 'El panel de administración suma Cloudflare Access, verificado también en el servidor',

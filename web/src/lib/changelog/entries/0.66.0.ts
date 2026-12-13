@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.66.0 · Enlaces a publicar en la app y entrada al panel de empresa más clara */
 export const entry: ChangelogEntry = {
   version: '0.66.0',
+  audience: 'public',
   date: '2026-12-12',
   title: {
     es: 'Publicar una oferta ahora se encuentra desde la app',

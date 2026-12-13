@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.24.0 · Descripción legible y encaje a la vista */
 export const entry: ChangelogEntry = {
   version: '0.24.0',
+  audience: 'public',
   date: '2026-12-04',
   title: {
     es: 'Descripción legible y encaje a la vista',

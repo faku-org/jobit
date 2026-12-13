@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.64.0 · Prensa: banners y variantes descargables */
 export const entry: ChangelogEntry = {
   version: '0.64.0',
+  audience: 'public',
   date: '2026-12-09',
   title: {
     es: 'Todo el material de marca, descargable desde Prensa',

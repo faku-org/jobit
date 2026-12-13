@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.68.0 · Llamados que todavía no abrieron: avisar en vez de postular */
 export const entry: ChangelogEntry = {
   version: '0.68.0',
+  audience: 'public',
   date: '2026-12-12',
   title: {
     es: 'Los llamados que aún no abrieron ya no invitan a postularse',

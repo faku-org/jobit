@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.64.3 · Dev: un Ctrl+C detiene todo y la consola no grita */
 export const entry: ChangelogEntry = {
   version: '0.64.3',
+  audience: 'internal',
   date: '2026-12-12',
   title: {
     es: 'En desarrollo, un Ctrl+C detiene todo',

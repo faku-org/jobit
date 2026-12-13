@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.60.0 · Preguntas por oferta, descarte en bloque y conversación */
 export const entry: ChangelogEntry = {
   version: '0.60.0',
+  audience: 'public',
   date: '2026-12-09',
   title: {
     es: 'Postulate desde JobIt, con las preguntas de la empresa a la vista',

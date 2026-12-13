@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.51.0 · Los idiomas del onboarding llegan a tu perfil, y JobIt se instala */
 export const entry: ChangelogEntry = {
   version: '0.51.0',
+  audience: 'public',
   date: '2026-12-05',
   title: {
     es: 'Tus idiomas llegan al perfil, y JobIt se instala como app',

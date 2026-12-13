@@ -50,6 +50,7 @@ web/tmp-verify.mjs
 
 # Generado por `bun run changelog`; no se versiona para que dos PR no chocen.
 web/src/lib/changelog/index.ts
+web/src/lib/changelog/public.ts
 
 # muestras locales de las plantillas de correo (`bun run --cwd api mail:preview`)
 api/.mail-preview/

@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.79.0 · Vuelve el vidrio esmerilado, con fallback sólido */
 export const entry: ChangelogEntry = {
   version: '0.79.0',
+  audience: 'public',
   date: '2026-12-13',
   title: {
     es: 'Vuelve el vidrio esmerilado a la barra, la isla y las pastillas',

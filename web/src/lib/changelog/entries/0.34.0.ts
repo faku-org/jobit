@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.34.0 · La ficha de la oferta y el mensaje, también */
 export const entry: ChangelogEntry = {
   version: '0.34.0',
+  audience: 'public',
   date: '2026-12-04',
   title: {
     es: 'La ficha de la oferta y el mensaje, también',

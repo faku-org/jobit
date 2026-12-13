@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.54.0 · SEO: las rutas que no existen dan 404 y la home declara su par en inglés */
 export const entry: ChangelogEntry = {
   version: '0.54.0',
+  audience: 'internal',
   date: '2026-12-06',
   title: {
     es: 'Las direcciones que no existen ahora dan 404',

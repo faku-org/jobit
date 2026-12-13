@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.32.0 · Fuentes por API con tu clave */
 export const entry: ChangelogEntry = {
   version: '0.32.0',
+  audience: 'public',
   date: '2026-12-04',
   title: {
     es: 'Fuentes por API con tu clave',

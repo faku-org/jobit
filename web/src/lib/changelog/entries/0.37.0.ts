@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.37.0 · Borradores y FAQ con IA, detrás del plan de pago */
 export const entry: ChangelogEntry = {
   version: '0.37.0',
+  audience: 'public',
   date: '2026-12-05',
   title: {
     es: 'Borradores y FAQ con IA',
