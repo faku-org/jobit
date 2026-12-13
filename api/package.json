@@ -12,7 +12,8 @@
     "embed": "bun run src/embed-backfill.ts",
     "alerts": "bun run src/alerts-run.ts",
     "purge": "bun run src/purge-applications.ts",
-    "mail:preview": "bun run scripts/mail-preview.ts"
+    "mail:preview": "bun run scripts/mail-preview.ts",
+    "key:check": "bun run src/secret-key-check.ts"
   },
   "dependencies": {
     "@elysiajs/cors": "^1.4.0",

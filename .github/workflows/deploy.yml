@@ -39,6 +39,9 @@ jobs:
       # Va el repo entero porque package.json declara workspaces y bun necesita
       # verlos para resolver. Lo que el worker scrapea y lo que la API escribe
       # quedan fuera del sync, para no borrar las ofertas ni las estadísticas.
+      # `data` también queda fuera a propósito: ahí viven la base y
+      # secret.key, que el deploy nunca toca (la clave la genera el primer
+      # arranque con la base vacía y se respalda junto con la base).
       # api/.env tampoco viaja: no está en el repo (secretos del servidor) y sin
       # el exclude el --delete lo borraba en cada deploy, dejando la API sin
       # correo ni pagos sin avisar.
@@ -67,16 +70,19 @@ jobs:
       - name: Restart API
         run: sudo systemctl restart jobit-api
 
+      # /ready, no /health: exige base + clave de cifrado, que es lo que el
+      # arranque puede negarse a dar si la clave no descifra lo existente.
       - name: Check it came back
         run: |
           for attempt in $(seq 1 10); do
-            if curl -fsS http://127.0.0.1:3200/health > /dev/null; then
-              echo "API arriba"
+            if curl -fsS http://127.0.0.1:3200/ready > /dev/null; then
+              echo "API arriba y lista"
               exit 0
             fi
             sleep 2
           done
-          echo "La API no respondió en /health"
+          echo "La API no respondió en /ready"
+          curl -sS http://127.0.0.1:3200/ready || true
           sudo systemctl status jobit-api --no-pager || true
           exit 1
 
@@ -122,7 +128,7 @@ jobs:
             curl -fsS --resolve jobs.wefaber.net:443:127.0.0.1 \
               -o /dev/null -w '%{http_code} %{content_type}' "https://jobs.wefaber.net$1"
           }
-          for path in / /sitemap.xml /llms.txt /mercado /publicar /health; do
+          for path in / /sitemap.xml /llms.txt /mercado /publicar /health /ready; do
             got=$(check "$path") || rollback "$path no respondió"
             echo "$path -> $got"
           done
