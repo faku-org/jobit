@@ -2793,6 +2793,9 @@ export const en: Partial<Messages> = {
 
   'panel.reset.title': 'Choose a new password',
 
+  'panel.route.otherCompany':
+    'This address belongs to another company: we brought you to yours.',
+
   'panel.url': 'https://…',
 
   'panel.save': 'Save',

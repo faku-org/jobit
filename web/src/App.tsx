@@ -407,7 +407,10 @@ export default function App() {
   const query = jobsQuery(listView, board)
   const sort = query.sort
 
-  const { jobs, total, status, error, hasMore, loadMore } = useJobs(query, true)
+  const { jobs, total, status, error, hasMore, moreFailed, loadMore } = useJobs(
+    query,
+    true,
+  )
 
   /** Una lista de guardadas vacía no tiene nada que adelantar: sabemos sin
    * preguntar que vuelve vacía. */
@@ -1170,6 +1173,7 @@ export default function App() {
                   <JobList
                     key={listView}
                     byCategory={isSavedView && savedCategory === ''}
+                    autoLoad={!moreFailed}
                     hasMore={hasMore}
                     jobs={visible}
                     loadingMore={status === 'loadingMore'}

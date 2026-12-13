@@ -62,9 +62,22 @@ describe('clientKey', () => {
     ).toBe('203.0.113.7')
   })
 
-  test('reads the original client out of a chain of proxies', () => {
+  test('ignores what the client wrote at the front of the chain', () => {
+    // A client can send its own X-Forwarded-For; nginx appends the real peer
+    // at the end. Keying on the first entry would let it reset every limit.
+    const forged = (fake: string) =>
+      clientKey(
+        asRequest({ 'x-forwarded-for': `${fake}, 198.51.100.4` }),
+        '127.0.0.1',
+      )
+    expect(forged('1.1.1.1')).toBe('198.51.100.4')
+    expect(forged('2.2.2.2')).toBe('198.51.100.4')
+  })
+
+  test('behind Cloudflare, the address it writes wins', () => {
     const request = asRequest({
-      'x-forwarded-for': '203.0.113.7, 70.41.3.18, 150.172.238.178',
+      'cf-connecting-ip': '203.0.113.7',
+      'x-forwarded-for': '9.9.9.9, 203.0.113.7, 172.70.1.1',
     })
     expect(clientKey(request, '127.0.0.1')).toBe('203.0.113.7')
   })

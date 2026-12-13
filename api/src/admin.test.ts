@@ -21,7 +21,13 @@ process.env.ADMIN_SETUP_TOKEN_FILE = TOKEN_FILE
 const { closeDb, db } = await import('./db.ts')
 const { resetLimits } = await import('./limit.ts')
 const { resetSecretKey, sign } = await import('./crypto.ts')
-const { totp } = await import('./totp.ts')
+const { totp: codeAt, resetTotpReplay } = await import('./totp.ts')
+/** Un código nuevo, como si la persona esperara al siguiente: cada código vale
+ * una sola vez, y un test hace en segundos lo que lleva minutos. */
+const totp = (...args: Parameters<typeof codeAt>) => {
+  resetTotpReplay()
+  return codeAt(...args)
+}
 const admins = await import('./admins.ts')
 const { createSession } = await import('./auth.ts')
 const { app } = await import('./index.ts')
@@ -821,7 +827,13 @@ describe('invitaciones', () => {
     expect((await post('/api/admin/invite/confirm', code, enrol)).status).toBe(
       201,
     )
+    // El mismo código ya no entra (vale una vez); con uno nuevo, lo que frena
+    // es la invitación gastada.
     expect((await post('/api/admin/invite/confirm', code, enrol)).status).toBe(
+      401,
+    )
+    const fresh = { code: await totp(body.secret) }
+    expect((await post('/api/admin/invite/confirm', fresh, enrol)).status).toBe(
       404,
     )
     expect(admins.adminCount()).toBe(2)

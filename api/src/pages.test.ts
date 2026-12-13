@@ -154,7 +154,7 @@ describe('publishPageHtml', () => {
     const html = publishPageHtml()
     expect(html).toContain('<h1>Publicá tus ofertas de trabajo en Uruguay</h1>')
     expect(html).toContain('rel="canonical" href="https://jobs.test/publicar"')
-    expect(html).toContain('href="https://jobs.test/empresas"')
+    expect(html).toContain('href="https://jobs.test/empresas/entrar"')
     expect(html).toContain('nunca por persona')
   })
 
@@ -295,7 +295,9 @@ describe('páginas de marca', () => {
   test('/publicar tiene la isla, el CTA a empresas y las tarjetas, y sigue sin JobPosting', () => {
     const html = publishPageHtml()
     expect(html).toContain('<section class="island">')
-    expect(html).toContain('class="btn" href="https://jobs.test/empresas"')
+    expect(html).toContain(
+      'class="btn" href="https://jobs.test/empresas/entrar"',
+    )
     expect(html).toContain('class="grid"')
     expect(html).not.toContain('JobPosting')
   })
@@ -740,6 +742,13 @@ describe('closingLabel', () => {
 })
 
 describe('opensLabel', () => {
+  test('a las 22 h de Uruguay del día anterior todavía no abrió', () => {
+    const evening = Date.parse('2027-01-25T22:00:00-03:00')
+    expect(opensLabel('2027-01-26T00:00:00.000Z', evening)).toBe(
+      'Abre el 26 de enero',
+    )
+  })
+
   const now = Date.parse('2026-12-12T12:00:00Z')
 
   test('un llamado que abre el año que viene lleva el año', () => {

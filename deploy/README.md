@@ -130,10 +130,86 @@ sqlite3 /srv/jobit/data/jobit.db 'DELETE FROM admin_sessions;'
 Para sacar a una sola persona, revocarla desde la pestaña Admins: eso cierra
 sus sesiones y no vuelve a entrar.
 
+### Cloudflare Access (Zero Trust)
+
+Delante del panel, además del gate de nginx (que ya corta lo que no viene del
+edge de Cloudflare), va una aplicación de **Cloudflare Access**: nadie llega
+a `/admin` ni a `/api/admin` sin autenticarse primero en Cloudflare. La API
+vuelve a verificar el JWT que el edge agrega, así que ni siquiera pegándole
+directo al origen se entra sin pasar por Access. Las cuentas del panel
+(usuario + contraseña + TOTP) no cambian: son la segunda puerta.
+
+El plan gratuito de Zero Trust cubre hasta **50 usuarios**, así que para el
+panel no hace falta pagar nada.
+
+Pasos, una sola vez, en el dashboard de Cloudflare:
+
+1. **Zero Trust → Access → Applications → Add an application → Self-hosted.**
+   Nombre: algo como «JobIt admin».
+2. **Dominio y rutas.** En la misma pantalla (public hostname / paths), cargar
+   el dominio `jobs.wefaber.net` con **dos rutas**: `admin` y `api/admin`.
+   Las dos hacen falta: con solo `admin` el panel carga pero sus llamados a
+   `/api/admin/*` no pasan por Access (y la API los rechaza); con solo
+   `api/admin`, el navegador ni siquiera llega a la pantalla del panel.
+   (La segunda ruta cubre todo `/api/admin/...`, también `/api/admin/ai`.)
+3. **Política.** Agregar una política **Allow** con el selector **Emails** y
+   las direcciones del dueño (una por línea): al entrar, Cloudflare manda un
+   código de un solo uso (PIN) a esa casilla. Si preferís un proveedor de
+   identidad (Google, GitHub, …), se configura en Zero Trust → Settings →
+   Authentication y la política usa ese selector en vez de Emails.
+4. **Duración de la sesión.** En la configuración de la aplicación, puesta en
+   el tiempo de trabajo (`Session Duration`, por ejemplo 24 horas): vencida,
+   Access vuelve a pedir el código aunque la sesión del panel siga abierta.
+5. Guardar. En la pantalla de la aplicación (Overview) copiar el **Application
+   Audience (AUD) tag** y, de la configuración de Zero Trust, el **team
+   domain** (`<team>.cloudflareaccess.com`). El AUD no se comparte ni se
+   loguea; el dominio sí puede salir en el log.
+
+En el servidor, en `/srv/jobit/api/.env` (el mismo archivo de correo; sobrevive
+a los despliegues):
+
+```
+CF_ACCESS_TEAM_DOMAIN=<team>.cloudflareaccess.com
+CF_ACCESS_AUD=<application-audience-tag>
+```
+
+Y reiniciar: `sudo systemctl restart jobit-api`. Al arrancar, el log dice
+siempre (también con `LOG_LEVEL=warn`) de qué lado quedó:
+
+```bash
+journalctl -u jobit-api | grep -i 'cloudflare access'
+# admin: Cloudflare Access verificado (<team>.cloudflareaccess.com)
+```
+
+Si dice `admin: Cloudflare Access mal configurado, /api/admin cerrado`, falta
+una de las dos variables (o quedó vacía): el panel contesta 403 a todo hasta
+completarla. Con las dos vacías, el log dice `admin: sin Cloudflare Access
+(CF_ACCESS_* vacías)` y no se verifica nada (así corre en local).
+
+Verificación, sin haber entrado por el navegador:
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' https://jobs.wefaber.net/api/admin/state
+```
+
+**No tiene que dar 200**: sin pasar por Access, Cloudflare redirige a su
+pantalla de ingreso o corta con 403. Después, entrar desde el navegador a
+`https://jobs.wefaber.net/admin`, autenticarse en Cloudflare (pin por correo
+o el proveedor elegido) y seguir con usuario + contraseña + TOTP como siempre.
+
+Para apagarla: vaciar las dos variables en `/srv/jobit/api/.env` y reiniciar
+`jobit-api` (y, si se quiere, borrar la aplicación en Zero Trust).
+
 ## El panel de empresa
 
-Vive en `https://jobs.wefaber.net/empresas` y es autoservicio. Necesita dos cosas
-más que el resto:
+Vive en `https://jobs.wefaber.net/empresas/entrar` (entrada) y, con sesión,
+en `https://jobs.wefaber.net/empresas/<slug>/admin` — el mismo bundle
+`empresas.html`, servido por `= /empresas/entrar` y por el regex
+`~ ^/empresas/[^/]+/admin/?$` de `deploy/nginx.conf` (sin `^~` en el prefijo
+`/empresas/` de la API, o nginx nunca evaluaría el regex) — y es
+autoservicio. El directorio público (`/empresas`) y la página de cada
+empresa (`/empresas/<slug>`) los sirve la API; la dirección vieja
+`/empresa/<slug>` contesta 301 ahí. Necesita dos cosas más que el resto:
 
 **La clave de cifrado.** El segundo paso de las empresas es obligatorio, así que
 sin `JOBIT_SECRET_KEY_FILE` el alta falla cerrado. La unidad ya la apunta a

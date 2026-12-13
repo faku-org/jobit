@@ -16,7 +16,13 @@ const accounts = await import('./company-accounts.ts')
 const emails = await import('./company-emails.ts')
 const members = await import('./company-members.ts')
 const users = await import('./users.ts')
-const { totp } = await import('./totp.ts')
+const { totp: codeAt, resetTotpReplay } = await import('./totp.ts')
+/** Un código nuevo, como si la persona esperara al siguiente: cada código vale
+ * una sola vez, y un test hace en segundos lo que lleva minutos. */
+const totp = (...args: Parameters<typeof codeAt>) => {
+  resetTotpReplay()
+  return codeAt(...args)
+}
 const { appendEvents } = await import('./events.ts')
 const { app } = await import('./index.ts')
 
@@ -407,7 +413,8 @@ describe('cambio de contraseña', () => {
           {
             current_password: 'una-clave-larga',
             new_password: 'otra-clave-larga',
-            totp_code: totpCode,
+            // El intento sin correo ya usó el código de antes: vale una vez.
+            totp_code: secret ? await totp(secret) : '',
             email_code: emailCode,
           },
           'PATCH',
@@ -990,5 +997,76 @@ describe('desactivar la cuenta', () => {
 
     const again = await loginCompany('rrhh@acme.com', 'otra-clave-larga')
     expect(again.response.status).toBe(200)
+  })
+})
+
+describe('límite de cambios', () => {
+  test('frena los cambios seguidos de una empresa, pero no la lectura ni a otra', async () => {
+    const { PANEL_CHANGE_LIMIT } = await import('./empresas.ts')
+    const acme = await registerCompany('Acme', 'rrhh@acme.com')
+    const beta = await registerCompany('Beta', 'rrhh@beta.com')
+    resetLimits()
+
+    for (let index = 0; index < PANEL_CHANGE_LIMIT.max; index++) {
+      const ok = await call(
+        '/api/empresas/me',
+        withCookie(
+          json({ phone: `09${index}000000`.slice(0, 9) }, 'PATCH'),
+          acme.cookie,
+        ),
+      )
+      expect(ok.status).toBe(200)
+    }
+
+    const refused = await call(
+      '/api/empresas/me',
+      withCookie(json({ name: 'Acme SA' }, 'PATCH'), acme.cookie),
+    )
+    expect(refused.status).toBe(429)
+    expect(Number(refused.headers.get('retry-after'))).toBeGreaterThan(0)
+    expect(((await refused.json()) as { error: string }).error).toContain(
+      'demasiados cambios',
+    )
+
+    const read = await call(
+      '/api/empresas/session',
+      withCookie({}, acme.cookie),
+    )
+    expect(read.status).toBe(200)
+
+    const other = await call(
+      '/api/empresas/me',
+      withCookie(json({ name: 'Beta SA' }, 'PATCH'), beta.cookie),
+    )
+    expect(other.status).toBe(200)
+  })
+
+  test('los cambios que mandan correo tienen su propio tope, más chico', async () => {
+    const { PANEL_MAIL_LIMIT } = await import('./empresas.ts')
+    const { cookie } = await registerCompany('Acme', 'rrhh@acme.com')
+    resetLimits()
+
+    for (let index = 0; index < PANEL_MAIL_LIMIT.max; index++) {
+      const ok = await call(
+        '/api/empresas/emails/contact',
+        withCookie(json({ email: `hola${index}@acme.com` }, 'PUT'), cookie),
+      )
+      expect(ok.status).toBe(200)
+    }
+
+    const refused = await call(
+      '/api/empresas/emails/contact',
+      withCookie(json({ email: 'otra@acme.com' }, 'PUT'), cookie),
+    )
+    expect(refused.status).toBe(429)
+    expect(((await refused.json()) as { error: string }).error).toContain(
+      'correos',
+    )
+
+    const unrelated = await call(
+      '/api/empresas/me',
+      withCookie(json({ name: 'Acme SA' }, 'PATCH'), cookie),
+    )
+    expect(unrelated.status).toBe(200)
   })
 })

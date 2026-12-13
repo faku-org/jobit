@@ -7,6 +7,7 @@ import { aiFaq } from './ai/faq-routes.ts'
 import { aiCompany } from './ai/routes.ts'
 import { aiVideo } from './ai/video-routes.ts'
 import { bootAdmins } from './admins.ts'
+import { cfAccessStartupLine } from './cf-access.ts'
 import { catalog } from './catalog.ts'
 import { ingest, ingestEnabled } from './ingest.ts'
 import { mailEnabled, mailProvider } from './mail.ts'
@@ -51,6 +52,7 @@ import { loadFeed, lookupJob } from './feed.ts'
 import { searchBoard, similarBoard } from './search.ts'
 import { employerFacets, employerProfile } from './employers.ts'
 import { site } from './site.ts'
+import { withEtag } from './http-cache.ts'
 import { fuentes } from './fuentes.ts'
 import { support } from './support.ts'
 import {
@@ -471,6 +473,12 @@ export const app = new Elysia()
     set.headers['x-content-type-options'] = 'nosniff'
     set.headers['referrer-policy'] = 'no-referrer'
   })
+  /** ETag y 304 en las lecturas públicas (ver http-cache.ts). Se desarma el
+   * contexto a propósito: pasarlo entero hace que Elysia lea el cuerpo de
+   * todos los pedidos, y las rutas que lo leen crudo (fuentes) fallan. */
+  .mapResponse(({ request, path, response, set }) =>
+    withEtag({ request, path, response, set }),
+  )
   .get('/health', () => ({ status: 'ok' }))
   .use(site)
   .use(admin)
@@ -849,6 +857,10 @@ if (import.meta.main) {
    * configuración y avisa dónde quedó, o que sobra la clave heredada): eso no
    * depende del nivel de log, porque sin la ruta del token nadie entra. */
   bootAdmins((line) => console.log(line))
+  /** Access se anuncia siempre, también en `warn`/`error`: si quedó mal
+   * configurado, `/api/admin` está cerrado y eso se tiene que ver. Nunca
+   * lleva la audiencia, solo el dominio del equipo cuando verifica. */
+  console.log(cfAccessStartupLine())
   /** El detalle del arranque es para `LOG_LEVEL=info`; en `warn`/`error`
    * queda la URL de arriba y los errores siguen saliendo siempre. */
   const showInfo =

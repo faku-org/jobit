@@ -114,9 +114,12 @@ const FIELD_DOM_ID: Record<RegisterField, string> = {
 export function Login({
   onEntered,
   notice,
+  initialIdentifier = '',
 }: {
   onEntered: (company: Company) => void
   notice?: string
+  /** El slug de `/empresa/<slug>/admin`: precarga el identificador, editable. */
+  initialIdentifier?: string
 }) {
   const t = useT()
   const [step, setStep] = useState<Step>('login')
@@ -127,7 +130,7 @@ export function Login({
   /** Se intentó mandar el enlace por correo sin identificar la cuenta. */
   const [emailAttempted, setEmailAttempted] = useState(false)
 
-  const [identifier, setIdentifier] = useState('')
+  const [identifier, setIdentifier] = useState(initialIdentifier)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [phoneIso, setPhoneIso] = useState(DEFAULT_COUNTRY_ISO)

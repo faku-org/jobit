@@ -31,7 +31,7 @@ describe('isWorkedAt', () => {
 
 describe('employerPagePath', () => {
   test('escapa el slug', () => {
-    expect(employerPagePath('acme-s-a')).toBe('/empresa/acme-s-a')
-    expect(employerPagePath('a/b')).toBe('/empresa/a%2Fb')
+    expect(employerPagePath('acme-s-a')).toBe('/empresas/acme-s-a')
+    expect(employerPagePath('a/b')).toBe('/empresas/a%2Fb')
   })
 })

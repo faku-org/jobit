@@ -25,8 +25,9 @@ import type { Result } from './types.ts'
  * `ADMIN_INSECURE_COOKIES=true` (desarrollo), para poder probar el recorrido
  * en local con el enlace o el código adentro; en cualquier otro caso, una
  * línea sin destinatario ni cuerpo, y con el asunto limpio de códigos y
- * tokens, porque algún asunto lo lleva (el código de seis cifras de
- * `account.ts`). La regla falla cerrada a propósito: el workflow de deploy
+ * tokens (hoy ningún asunto los lleva: el código de `account.ts` viaja solo
+ * en el cuerpo, en `mail-layout.ts`). La limpieza queda como defensa y la
+ * regla falla cerrada a propósito: el workflow de deploy
  * no instala las unidades systemd del repo, así que en el servidor real
  * ninguna variable de entorno los protege — sin el marcador explícito de
  * desarrollo, direcciones y códigos de un solo uso no van al journal
@@ -121,6 +122,9 @@ const scrub = (secret: string, text: string): string =>
   secret === '' ? text : text.split(secret).join('•••')
 
 const CONTACT_ERROR = 'no se pudo contactar al servicio de correo'
+
+/** Un proveedor colgado no deja colgado el pedido de quien espera el código. */
+const SEND_TIMEOUT_MS = 10_000
 const REJECTED_ERROR = 'el servicio de correo rechazó el envío'
 
 async function sendViaResend(mail: Mail): Promise<Result<void>> {
@@ -128,6 +132,7 @@ async function sendViaResend(mail: Mail): Promise<Result<void>> {
   try {
     response = await fetch(RESEND_ENDPOINT, {
       method: 'POST',
+      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
       headers: {
         authorization: `Bearer ${resendApiKey()}`,
         'content-type': 'application/json',
@@ -165,14 +170,23 @@ interface CloudflareSendResponse {
   }
 }
 
+/** Las direcciones se comparan sin mayúsculas: el proveedor puede devolver
+ * `Persona@` cuando se mandó a `persona@`, y un rebote no puede pasar por
+ * entregado por eso. */
+const sameAddress = (value: unknown, to: string): boolean =>
+  typeof value === 'string' &&
+  value.trim().toLowerCase() === to.trim().toLowerCase()
+
 const includesRecipient = (value: unknown, to: string): boolean => {
   if (!Array.isArray(value)) return false
   return value.some((item) => {
-    if (typeof item === 'string') return item === to
+    if (typeof item === 'string') return sameAddress(item, to)
     if (item === null || typeof item !== 'object') return false
     const record = item as Record<string, unknown>
     return (
-      record.email === to || record.recipient === to || record.address === to
+      sameAddress(record.email, to) ||
+      sameAddress(record.recipient, to) ||
+      sameAddress(record.address, to)
     )
   })
 }
@@ -185,6 +199,7 @@ async function sendViaCloudflare(mail: Mail): Promise<Result<void>> {
   try {
     response = await fetch(endpoint, {
       method: 'POST',
+      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
       headers: {
         authorization: `Bearer ${token}`,
         'content-type': 'application/json',

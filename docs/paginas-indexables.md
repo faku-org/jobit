@@ -25,7 +25,7 @@ desarrollo).
 
 Quien busca trabajo y quien contrata buscan cosas distintas. `/publicar` es la
 puerta indexable de empresas y emprendimientos: dice qué hace el panel y manda a
-`/empresas`, que es una app sin texto que leer. Solo promete lo que el panel
+`/empresas/entrar`, que es una app sin texto que leer. Solo promete lo que el panel
 hace hoy; si el panel cambia, cambia esta página.
 
 Todas las páginas llevan en el pie un enlace a `/publicar`.

@@ -523,3 +523,42 @@ ul.grid {
     font-size: 2.5rem;
   }
 }
+.dir-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+  margin: 1rem 0;
+}
+.dir-form label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.dir-form input,
+.dir-form select {
+  font: inherit;
+  font-weight: 400;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 0.6rem;
+  padding: 0.55rem 0.7rem;
+}
+.dir-form .btn {
+  margin: 0;
+}
+.dir-card .dir-logo {
+  width: 2.5rem;
+  height: 2.5rem;
+  object-fit: contain;
+  margin-bottom: 0.5rem;
+}
+.dir-pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin: 1.25rem 0 0;
+}

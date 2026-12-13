@@ -16,6 +16,7 @@ import {
   revokeApiKey,
 } from './api-keys.ts'
 import * as boosts from './boosts.ts'
+import { verifyCfAccess } from './cf-access.ts'
 import * as companies from './companies.ts'
 import { COMPANY_STATUSES } from './companies.ts'
 import { keyConfigured, sign, verifySignature } from './crypto.ts'
@@ -253,7 +254,7 @@ const inviteStartBody = t.Composite([enrolBody, inviteTokenBody])
  * cifrado: contesta 503 y dice por qué, porque sin ella no hay cómo guardar ni
  * comprobar el segundo paso. Lo demás pide una sesión de una cuenta activa.
  */
-export const admin = new Elysia({ prefix: '/api/admin' })
+const adminRoutes = new Elysia({ prefix: '/api/admin' })
   /** Lo único que la pantalla necesita saber antes de pintar nada. */
   .get('/state', () => ({
     ready: keyConfigured(),
@@ -670,3 +671,24 @@ export const admin = new Elysia({ prefix: '/api/admin' })
         : status(404, { error: 'esa clave no existe' }),
     { params: t.Object({ id: t.String({ maxLength: 64 }) }) },
   )
+
+/**
+ * Cloudflare Access va por fuera de `adminRoutes`, como un `.guard` con
+ * callback que envuelve todo el panel: corre antes que cualquier ruta (las
+ * que no piden sesión y las que sí) y antes que el chequeo de sesión de
+ * adentro. Un `onBeforeHandle` suelto al principio de la cadena de
+ * `adminRoutes` rompería el alcance del `.guard` de sesión que esa cadena
+ * ya usa más abajo (todas las rutas quedarían pidiendo sesión). Con la
+ * verificación apagada (sin `CF_ACCESS_*`) no hace nada; encendida, sin JWT
+ * válido de la aplicación contesta 403 genérico. No toca ninguna otra ruta:
+ * el guard envuelve solo a este plugin.
+ */
+export const admin = new Elysia().guard(
+  {
+    async beforeHandle({ request, status }) {
+      const access = await verifyCfAccess(request)
+      if (!access.ok) return status(403, { error: 'acceso restringido' })
+    },
+  },
+  (app) => app.use(adminRoutes),
+)

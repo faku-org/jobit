@@ -1,9 +1,52 @@
 # Panel de empresa
 
-En `/empresas`, con su propio bundle: quien busca trabajo no se baja el código
-de administrar una empresa. La empresa entra con su cuenta, ve cómo rinden sus
-publicaciones y administra su perfil. El alta es autogestionada y **nace
-pendiente**: el admin la aprueba desde `/admin` y recién ahí puede publicar.
+Con su propio bundle (`empresas.html`): quien busca trabajo no se baja el
+código de administrar una empresa. La empresa entra con su cuenta, ve cómo
+rinden sus publicaciones y administra su perfil. El alta es autogestionada y
+**nace pendiente**: el admin la aprueba desde `/admin` y recién ahí puede
+publicar.
+
+## Dirección del panel
+
+- Con sesión, el panel vive en `/empresas/<slug>/admin` (v0.75.0, #186): el
+  mismo slug que el de la página pública de la empresa, `/empresas/<slug>`.
+  Entrar —y terminar el alta o la configuración del segundo paso— navega ahí.
+- `/empresas` es el directorio público de empresas, servido por la API
+  (`api/src/employer-directory.ts`): lista las empresas con ofertas abiertas
+  (la misma regla que hace pública su página), con búsqueda (`?q=`), orden
+  (`?orden=nombre|ofertas`) y paginación de a 50 (`?pagina=`). Una cuenta
+  pendiente, suspendida o desactivada no se lista; la aprobada suma su logo.
+- `/empresas/entrar` es la entrada genérica: crear la cuenta, recuperar el
+  acceso y los enlaces de correo para quien no tiene sesión
+  (`/empresas/entrar?recuperar=…`, `/empresas/entrar?verificado=…`). Con
+  sesión abierta, esa dirección redirige al panel de la propia empresa.
+- Los enlaces viejos sobre `/empresas` con query que no es del directorio
+  (`/empresas?recuperar=…` de un correo ya enviado) redirigen 302 a
+  `/empresas/entrar` con la misma query, en la ruta del directorio.
+- En `/empresas/<slug>/admin` sin sesión se muestra el ingreso con el
+  identificador precargado con el slug (editable), exista o no la empresa:
+  la dirección no revela si hay una cuenta con ese slug.
+- Con sesión de otra empresa, esa dirección no muestra datos ajenos (la API
+  ya acota todo a la sesión: es UX, no autorización): redirige al panel
+  propio con `?aviso=otra-empresa`.
+- Salir desde el panel vuelve a `/empresas/entrar`. Los correos de alertas
+  enlazan directo a `/empresas/<slug>/admin`; los de verificación y
+  recuperación van a `/empresas/entrar` porque son para quien no tiene sesión.
+- `/admin` es solo el panel del equipo de JobIt (detrás de Cloudflare
+  Access); ninguna dirección de empresa cae bajo `/admin`.
+- Los slugs `entrar`, `admin`, `api`, `nueva` y `buscar` están reservados:
+  el alta y el renombre los rechazan (`RESERVED_COMPANY_SLUGS` en
+  `api/src/companies.ts`), porque son otra pantalla bajo `/empresas/…`.
+- Infra: en producción, `= /empresas/entrar` y un regex
+  `~ ^/empresas/[^/]+/admin/?$` en `deploy/nginx.conf` sirven
+  `empresas.html`; el directorio y la pública van a la API por `= /empresas`
+  y el prefijo `/empresas/` (común, sin `^~`: con `^~` el regex nunca se
+  evaluaría), y `/empresa/` (singular) sigue a la API, que contesta el 301
+  a la plural. En desarrollo, el plugin `pageRoutes` de `web/vite.config.ts`
+  reescribe las rutas del panel a `/empresas.html` antes del proxy y la
+  entrada `/empresas` lleva un `bypass` con la misma lista. La decisión de
+  navegación es `decidePanelRoute` en `web/src/empresas/route.ts`, con su
+  prueba.
 
 ## Cuenta y sesión
 

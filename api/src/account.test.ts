@@ -11,7 +11,13 @@ process.env.JOBIT_SECRET_KEY = KEY
 const { closeDb } = await import('./db.ts')
 const { resetSecretKey } = await import('./crypto.ts')
 const { resetLimits } = await import('./limit.ts')
-const { totp } = await import('./totp.ts')
+const { totp: codeAt, resetTotpReplay } = await import('./totp.ts')
+/** Un código nuevo, como si la persona esperara al siguiente: cada código vale
+ * una sola vez, y un test hace en segundos lo que lleva minutos. */
+const totp = (...args: Parameters<typeof codeAt>) => {
+  resetTotpReplay()
+  return codeAt(...args)
+}
 const { app } = await import('./index.ts')
 const { seedAdmin } = await import('./test/admin.ts')
 
