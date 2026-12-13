@@ -6,6 +6,7 @@ import type { Company } from '../api.ts'
 import { updateCompany, verifyWebsite } from '../api.ts'
 import { PhoneField } from '../PhoneField.tsx'
 import { BrandColorPicker } from './BrandColorPicker.tsx'
+import { DirectoryCardPreview } from './DirectoryCardPreview.tsx'
 import { HighlightTags } from './HighlightTags.tsx'
 import {
   AreaCard,
@@ -68,6 +69,26 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
     highlights.length > 3 || highlights.some((item) => item.length > 24)
       ? t('panel.identity.highlightsError')
       : ''
+  const logoUrl = company.logo
+    ? `${company.logo}?v=${encodeURIComponent(company.updated_at)}`
+    : ''
+  const bannerUrl = company.banner
+    ? `${company.banner}?v=${encodeURIComponent(company.updated_at)}`
+    : ''
+  const sizeLabel =
+    size === '1'
+      ? t('panel.identity.size1')
+      : size === '2-10'
+        ? t('panel.identity.size2')
+        : size === '11-50'
+          ? t('panel.identity.size11')
+          : size === '51-200'
+            ? t('panel.identity.size51')
+            : size === '201-1000'
+              ? t('panel.identity.size201')
+              : size === '1000+'
+                ? t('panel.identity.size1000')
+                : ''
   const ready =
     !nameError &&
     !websiteError &&
@@ -212,18 +233,10 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
         <span className={`${labelClass} mt-4 block`}>
           {t('panel.identity.brandColor')}
         </span>
-        <div className="mt-1.5 flex items-stretch gap-2">
+        <div className="mt-1.5 flex items-start gap-2">
           <BrandColorPicker
-            bannerUrl={
-              company.banner
-                ? `${company.banner}?v=${encodeURIComponent(company.updated_at)}`
-                : ''
-            }
-            logoUrl={
-              company.logo
-                ? `${company.logo}?v=${encodeURIComponent(company.updated_at)}`
-                : ''
-            }
+            bannerUrl={bannerUrl}
+            logoUrl={logoUrl}
             value={brandColor}
             onChange={(next) => {
               setBrandColor(next)
@@ -235,7 +248,7 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
               touched.brandColor && brandColorError ? true : undefined
             }
             aria-label={t('panel.identity.brandColor')}
-            className={`${inputClass} mt-0 h-10.5 flex-1`}
+            className={`${inputClass.replace('mt-1.5 ', '')} h-10.5 flex-1`}
             id="brandColor"
             type="text"
             value={brandColor}
@@ -258,6 +271,24 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
         {touched.brandColor && brandColorError ? (
           <p className="mt-1 text-[11px] text-red-600">{brandColorError}</p>
         ) : null}
+
+        <div
+          aria-label={t('panel.identity.brandColorPreview')}
+          className="mt-3"
+          role="img"
+        >
+          <div aria-hidden="true">
+            <DirectoryCardPreview
+              bannerUrl={bannerUrl}
+              brandColor={brandColor}
+              highlights={highlights}
+              logoUrl={logoUrl}
+              name={name}
+              sizeLabel={sizeLabel}
+              tagline={tagline}
+            />
+          </div>
+        </div>
 
         <label className={`${labelClass} mt-4`} htmlFor="highlights">
           {t('panel.identity.highlights')}

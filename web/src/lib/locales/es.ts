@@ -2435,6 +2435,8 @@ export const es = {
   'panel.identity.brandColorHelp':
     'El fondo de tu tarjeta en el directorio cuando no tenés banner. Sin color va el fondo neutro.',
 
+  'panel.identity.brandColorPreview': 'Vista previa de tu tarjeta',
+
   'panel.identity.brandColorSaturationValueLabel': 'Saturación y brillo',
 
   'panel.identity.brandColorSaturationValue':

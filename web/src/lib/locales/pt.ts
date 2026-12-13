@@ -2428,6 +2428,8 @@ export const pt: Partial<Messages> = {
   'panel.identity.brandColorHelp':
     'O fundo do seu cartão no diretório quando você não tem banner. Sem cor, vai o fundo neutro.',
 
+  'panel.identity.brandColorPreview': 'Prévia do seu cartão',
+
   'panel.identity.brandColorSaturationValueLabel': 'Saturação e brilho',
 
   'panel.identity.brandColorSaturationValue':

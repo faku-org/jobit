@@ -137,12 +137,12 @@ export function BrandColorPicker({
   })
 
   return (
-    <div className="relative inline-flex shrink-0">
+    <div className="relative inline-block shrink-0">
       <button
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-label={t('panel.identity.brandColorOpen')}
-        className="h-10.5 w-12 shrink-0 cursor-pointer rounded-xl border border-sky/70 p-1 outline-none focus:border-brand"
+        className="block h-10.5 w-12 shrink-0 cursor-pointer rounded-xl border border-sky/70 p-1 outline-none focus:border-brand"
         style={
           valid
             ? { backgroundColor: hex }
@@ -241,7 +241,7 @@ export function BrandColorPicker({
               {t('panel.identity.brandColorHex')}
             </label>
             <input
-              className={`${inputClass} mt-0 h-10.5`}
+              className={`${inputClass.replace('mt-1.5 ', '')} h-10.5`}
               id="brandColorHex"
               type="text"
               value={value}

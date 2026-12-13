@@ -2430,6 +2430,8 @@ export const en: Partial<Messages> = {
   'panel.identity.brandColorHelp':
     'The background of your directory card when you have no banner. With no color it uses the neutral background.',
 
+  'panel.identity.brandColorPreview': 'Preview of your card',
+
   'panel.identity.brandColorSaturationValueLabel': 'Saturation and brightness',
 
   'panel.identity.brandColorSaturationValue':
