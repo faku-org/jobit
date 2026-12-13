@@ -5,6 +5,15 @@ import {
   employerSitemapEntries,
   sameEmployerName,
 } from './employer-page.ts'
+import * as companyAccounts from './company-accounts.ts'
+import { isReservedCompanySlug } from './companies.ts'
+import {
+  buildEmployerDirectory,
+  companiesDirectoryHtml,
+  filterEmployerDirectory,
+  sortEmployerDirectory,
+  type DirectorySort,
+} from './employer-directory.ts'
 import { employerJobs, employerProfile } from './employers.ts'
 import { loadFeed, lookupJob } from './feed.ts'
 import { islandSrc } from './island.ts'
@@ -79,7 +88,7 @@ export const site = new Elysia()
       marketPageHtml(buildMarketReport(feed.value.jobs, feed.value.scraped_at)),
     )
   })
-  /** La puerta indexable para quien publica; el panel vive en /empresas. */
+  /** La puerta indexable para quien publica; el ingreso al panel vive en /empresas/entrar. */
   .get('/publicar', () => htmlResponse(publishPageHtml()))
   /** Las páginas de marca: diseño, prensa, inversores y contacto. */
   .get('/design', () => htmlResponse(designPageHtml()))
@@ -128,10 +137,72 @@ export const site = new Elysia()
       : htmlResponse(notFoundPage(), 404)
   })
   /**
-   * El stand de una empresa como página: sale de las mismas ofertas que el
-   * de la app. Una empresa que no existe, o sin ofertas, es un 404.
+   * La dirección vieja en singular quedó fija: redirige para siempre a la
+   * plural, con la misma query. La API la contesta porque nginx y el proxy
+   * de desarrollo mandan `/empresa/` acá.
    */
-  .get('/empresa/:slug', async ({ params, status }) => {
+  .get('/empresa/:slug', ({ params, request }) => {
+    const url = new URL(request.url)
+    return new Response(null, {
+      status: 301,
+      headers: {
+        location: `/empresas/${encodeURIComponent(params.slug)}${url.search}`,
+      },
+    })
+  })
+  /**
+   * El directorio de empresas. Los enlaces viejos de ingreso que traían
+   * query (`/empresas?recuperar=…`, `?verificado=…`, cualquiera que no sea
+   * del directorio) se redirigen a la entrada, que ahora vive en
+   * `/empresas/entrar`, con la misma query: un correo ya enviado sigue
+   * sirviendo.
+   */
+  .get('/empresas', async ({ request, status }) => {
+    const url = new URL(request.url)
+    const directoryKeys = new Set(['q', 'orden', 'pagina'])
+    if ([...url.searchParams.keys()].some((key) => !directoryKeys.has(key))) {
+      return new Response(null, {
+        status: 302,
+        headers: { location: `/empresas/entrar${url.search}` },
+      })
+    }
+
+    const feed = await loadFeed()
+    if (!feed.ok)
+      return status(503, { error: 'las ofertas no están disponibles' })
+
+    const accounts = companies.list().map((company) => ({
+      name: company.name,
+      status: company.status,
+      logo: company.logo,
+      website: company.website,
+      deactivated: companyAccounts.isDeactivated(company.id),
+    }))
+    const entries = buildEmployerDirectory(feed.value.jobs, accounts)
+    const sort: DirectorySort =
+      url.searchParams.get('orden') === 'nombre' ? 'nombre' : 'ofertas'
+    const q = url.searchParams.get('q') ?? ''
+    const page = Number.parseInt(url.searchParams.get('pagina') ?? '', 10)
+    const filtered = sortEmployerDirectory(
+      filterEmployerDirectory(entries, q),
+      sort,
+    )
+    return htmlResponse(
+      companiesDirectoryHtml(filtered, {
+        q,
+        sort,
+        page: Number.isFinite(page) ? page : 1,
+      }),
+    )
+  })
+  /**
+   * El stand de una empresa como página: sale de las mismas ofertas que el
+   * de la app. Una empresa que no existe, o sin ofertas, es un 404. Los
+   * slugs reservados (`entrar` es la entrada al panel) no son empresas.
+   */
+  .get('/empresas/:slug', async ({ params, status }) => {
+    if (isReservedCompanySlug(params.slug))
+      return htmlResponse(notFoundPage(), 404)
     const feed = await loadFeed()
     if (!feed.ok)
       return status(503, { error: 'las ofertas no están disponibles' })
@@ -156,6 +227,7 @@ export const site = new Elysia()
       { path: '/', changefreq: 'daily', priority: 1 },
       { path: '/mercado', changefreq: 'daily', priority: 0.8 },
       { path: '/publicar', changefreq: 'monthly', priority: 0.6 },
+      { path: '/empresas', changefreq: 'daily', priority: 0.7 },
       { path: '/design', changefreq: 'monthly', priority: 0.5 },
       { path: '/press', changefreq: 'monthly', priority: 0.5 },
       { path: '/investors', changefreq: 'monthly', priority: 0.6 },

@@ -13,7 +13,7 @@ import {
 import type { Job } from './types.ts'
 
 /**
- * `/empresa/<slug>`: el stand de una empresa como página que un buscador lee.
+ * `/empresas/<slug>`: el stand de una empresa como página que un buscador lee.
  * Sale de las mismas ofertas que el stand de la app (`employerProfile`), sin
  * tabla ni dato nuevo; lo único que se suma es el sitio web cuando la empresa
  * tiene cuenta aprobada, y nada más se inventa.
@@ -33,7 +33,7 @@ const LISTED = 50
 export const MIN_SITEMAP_OFFERS = 2
 
 export const employerPath = (slug: string): string =>
-  `/empresa/${encodeURIComponent(slug)}`
+  `/empresas/${encodeURIComponent(slug)}`
 
 const pesos = (value: number): string =>
   `$ ${new Intl.NumberFormat('es-UY').format(value)}`
@@ -152,6 +152,7 @@ ${
 <h2>Ofertas de ${escapeHtml(label)}</h2>
 <ul class="jobs">${listed.map(offerItem).join('')}</ul>
 <p class="muted">${jobs.length} ${plural(jobs.length, 'oferta', 'ofertas')}${jobs.length > LISTED ? ` (mostrando las ${LISTED} más recientes)` : ''}.</p>
+<!-- Publicaciones: sección futura de la empresa (todavía sin contenido). Va acá, después de las ofertas, cuando exista. -->
 </article>
 <p class="muted">Es lo que JobIt ve en sus ofertas: no hay datos de empleados ni de la empresa por fuera de los avisos publicados.</p>`
 

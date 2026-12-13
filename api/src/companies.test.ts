@@ -3,8 +3,16 @@ import { beforeEach, describe, expect, test } from 'bun:test'
 process.env.DB_FILE = ':memory:'
 
 const { closeDb } = await import('./db.ts')
-const { byId, counts, create, list, remove, slugify, update } =
-  await import('./companies.ts')
+const {
+  byId,
+  counts,
+  create,
+  isReservedCompanySlug,
+  list,
+  remove,
+  slugify,
+  update,
+} = await import('./companies.ts')
 
 beforeEach(closeDb)
 
@@ -31,6 +39,22 @@ describe('create', () => {
   test('exige un nombre', () => {
     const result = create({ name: '   ' })
     expect(result.ok).toBe(false)
+  })
+
+  test('los slugs reservados no son de una empresa', () => {
+    for (const reserved of ['entrar', 'admin', 'api', 'nueva', 'buscar']) {
+      expect(isReservedCompanySlug(reserved)).toBe(true)
+      expect(create({ name: reserved }).ok).toBe(false)
+    }
+    expect(isReservedCompanySlug(' ENTRAR ')).toBe(true)
+    expect(isReservedCompanySlug('acme')).toBe(false)
+  })
+
+  test('renombrar a un nombre reservado tampoco se acepta', () => {
+    const created = create({ name: 'Acme' })
+    if (!created.ok) throw new Error(created.error)
+    expect(update(created.value.id, { name: 'Entrar' }).ok).toBe(false)
+    expect(byId(created.value.id)?.slug).toBe('acme')
   })
 
   test('dos empresas homónimas no se pisan el slug', () => {

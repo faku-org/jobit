@@ -75,6 +75,8 @@ La configuración va en **`api/.env`** (no en la raíz): la API arranca con
 
 ). |
 | `ADMIN_INSECURE_COOKIES` | — | `true` saca `Secure` de las cookies. Solo desarrollo. |
+| `CF_ACCESS_TEAM_DOMAIN` | — | Dominio del equipo de Zero Trust (`<team>.cloudflareaccess.com`, con o sin `https://`). Junto con `CF_ACCESS_AUD` enciende la verificación del JWT de Access en `/api/admin`; sin ninguna, no se verifica (local). Con una sola, el panel queda cerrado. |
+| `CF_ACCESS_AUD` | — | Audience tag de la aplicación de Access (acepta lista por comas). Nunca va al log. |
 | `INGEST_TOKEN_FILE` | — | Token de ingesta. Sin él, `/api/ingest` da 404. |
 | `INGEST_TOKEN` | — | El token inline. |
 | `JOBIT_SECRET_KEY_FILE` | — | Clave de 32 bytes que cifra email, TOTP y sync. |
@@ -90,6 +92,42 @@ La configuración va en **`api/.env`** (no en la raíz): la API arranca con
 | `REDIS_URL` | — | Redis para la caché de consultas. Sin él, memoria. |
 | `GSC_SITE_URL` | — | Propiedad de Search Console (ver `search-console.md`). |
 | `GSC_SERVICE_ACCOUNT_FILE` | — | JSON de la cuenta de servicio de solo lectura. |
+
+## Cloudflare Access
+
+Delante del panel de admin puede ir una aplicación de **Cloudflare Access**
+(Zero Trust): el edge autentica a la persona y, si pasa, agrega la cabecera
+`Cf-Access-Jwt-Assertion` (JWT RS256). La API la vuelve a verificar en el
+origen (`api/src/cf-access.ts`), antes de cualquier ruta de `/api/admin`
+—incluidas las que no piden sesión (`state`, primera configuración,
+invitaciones, ingreso) y las de `/api/admin/ai`—: sin JWT válido contesta
+`403 { "error": "acceso restringido" }`. Es defensa en profundidad sobre las
+cuentas del panel (usuario + contraseña + TOTP), que no cambian; y sobre el
+gate de nginx, que ya corta todo lo que no viene del edge. Ninguna otra ruta
+(`/api/empresas`, `/api/me`, …) pasa por esta verificación.
+
+- **Configuración** (`CF_ACCESS_TEAM_DOMAIN` + `CF_ACCESS_AUD`): las dos
+  encienden la verificación; las dos vacías la apagan (desarrollo local); una
+  sola es mala configuración y **cierra `/api/admin` entero** (403 siempre).
+  El arranque lo anuncia siempre, también en `LOG_LEVEL=warn`: `admin:
+Cloudflare Access verificado (<team>)`, `admin: sin Cloudflare Access
+(CF_ACCESS_* vacías)` o `admin: Cloudflare Access mal configurado,
+/api/admin cerrado`. El dominio del equipo sale en el log; la audiencia,
+  nunca.
+- **Qué se verifica**: firma RS256 contra el JWKS público del equipo
+  (`https://<team>/cdn-cgi/access/certs`, cacheado una hora en memoria, con
+  refetch ante un `kid` desconocido —rotación— de como mucho uno por
+  minuto), `aud` contra la configurada, `iss` contra el equipo, `exp`
+  vigente y `nbf`/`iat` no futuros (60 s de tolerancia). Si el JWKS no se
+  puede traer, rechaza: falla cerrado.
+- **De dónde sale el token**: de la cabecera `cf-access-jwt-assertion` o, si
+  falta, de la cookie `CF_Authorization`.
+- **Datos**: el token y cualquier identidad del JWT (email, sub) no se
+  guardan ni se loguean; los rechazos son un 403 genérico.
+
+El paso a paso para darla de alta en Zero Trust y apagarla/encenderla en
+producción va en [`deploy/README.md`](../deploy/README.md), sección
+«Cloudflare Access» del panel de admin.
 
 ## Correo
 
@@ -119,9 +157,43 @@ lleva el correo completo solo con `ADMIN_INSECURE_COOKIES=true`
 sin destinatario ni cuerpo:
 `correo apagado: no se mandó «<asunto limpio>»`. Ahí van direcciones,
 códigos y enlaces de un solo uso, y el journal no es un lugar para eso
-(Zero Data Policy). Los asuntos actuales no llevan datos personales salvo
-el código de seis cifras de la confirmación de correo, que esa línea
-limpia antes de escribirlo.
+(Zero Data Policy). Ningún asunto lleva códigos ni datos personales: el
+código de confirmación de correo viaja solo en el cuerpo, y la limpieza de
+esa línea queda como defensa ante cualquier asunto futuro.
+
+### Plantillas
+
+El HTML y el texto de cada correo se arman en `api/src/mail-layout.ts`, sin
+dependencias: `renderMail` recibe el asunto, bloques tipados (encabezado,
+párrafo, nota, código, botón, divisor, lista clave-valor) y el motivo del
+envío para el pie, y devuelve `{ subject, html, text }`;
+`codeMail` y `linkMail` son los atajos para los correos de código de un solo
+uso y de enlace. La estructura es la que toleran los clientes: tablas con
+`role="presentation"`, estilos en línea y un contenedor de 600px. Los
+colores son los tokens de `DESIGN.md` resueltos a hex literal (las variables
+CSS no existen en el correo), con el fondo `mist`, la tarjeta blanca, el
+texto y los botones en `ink`/`panel` y los enlaces en `link`. Cada correo
+lleva el logo (`<origen>/icon-192.png`), el pie con el porqué del envío,
+`JobIt · WeFaber` y el enlace a `/privacidad`; el botón repite su URL en
+texto debajo, para los clientes que bloquean botones.
+
+Todo valor dinámico (nombre de la empresa, título de la oferta, textos de
+los paneles) se escapa para HTML antes de entrar a la plantilla, y los
+botones solo aceptan URL `http(s)` armadas por la API. La versión de texto
+se genera bloque por bloque en paralelo y es la que leen los clientes sin
+HTML.
+
+Los llamadores son `account.ts` (código de confirmación de correo),
+`empresas.ts` (verificación de correos de empresa, recuperación de acceso,
+código de cambio de contraseña y cuenta desactivada), `alerts.ts` (alertas
+de métricas por oferta) y `notify.ts` (avisos de administración);
+`company-emails.ts` no manda: solo guarda los tokens.
+
+Para ver cada plantilla como HTML suelto, sin mandar nada:
+
+```bash
+bun run --cwd api mail:preview   # genera api/.mail-preview/*.html
+```
 
 ## Endpoints
 

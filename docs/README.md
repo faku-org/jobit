@@ -82,11 +82,12 @@ tomado. Arranca en modo callado —solo las URLs y los errores—; con
 `LOG_LEVEL=info bun run dev` vuelve el detalle de siempre (en PowerShell:
 `$env:LOG_LEVEL="info"`). Otros puertos: `DEV_API_PORT` / `DEV_WEB_PORT`.
 
-| URL                              | Qué es                      |
-| -------------------------------- | --------------------------- |
-| `http://localhost:5173/`         | El tablero.                 |
-| `http://localhost:5173/empresas` | El panel de empresa.        |
-| `http://localhost:5173/admin`    | El panel de administración. |
+| URL                                     | Qué es                           |
+| --------------------------------------- | -------------------------------- |
+| `http://localhost:5173/`                | El tablero.                      |
+| `http://localhost:5173/empresas`        | El directorio de empresas (API). |
+| `http://localhost:5173/empresas/entrar` | El ingreso al panel de empresa.  |
+| `http://localhost:5173/admin`           | El panel de administración.      |
 
 ## Comandos de la raíz
 
