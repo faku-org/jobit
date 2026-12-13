@@ -5,12 +5,13 @@ import * as emails from './company-emails.ts'
 import * as members from './company-members.ts'
 import * as companies from './companies.ts'
 import type { Company } from './companies.ts'
-import { sign, verifySignature } from './crypto.ts'
+import { keyConfigured, sign, verifySignature } from './crypto.ts'
+import { matches } from './http-cache.ts'
 import { publicOrigin, sendMail } from './mail.ts'
 import { autoLogoEnabled, fillLogo } from './logo.ts'
 import { codeMail, linkMail } from './mail-layout.ts'
 import * as media from './media.ts'
-import { type Limit, take } from './limit.ts'
+import { clientKey, type Limit, take } from './limit.ts'
 import * as metrics from './metrics.ts'
 import * as metricsExport from './metrics-export.ts'
 import { companyRegistered, offerPublished } from './notify.ts'
@@ -24,6 +25,7 @@ import {
   challengeValue,
   hasRecord,
   hostnameOf,
+  websiteDomain,
 } from './website.ts'
 
 /**
@@ -36,6 +38,13 @@ import {
  *
  * El segundo paso es obligatorio: sin TOTP no hay sesión. El alta y el ingreso
  * devuelven el desafío, no la cookie; recién el código de seis dígitos la abre.
+ *
+ * La excepción es un servidor sin `JOBIT_SECRET_KEY_FILE`: no se puede
+ * enrolar el segundo paso (el secreto jamás se guarda sin cifrar), así que
+ * el alta crea la cuenta, la deja sin publicar —no se lista, no tiene
+ * página pública y no publica ofertas— y abre una sesión al panel, que
+ * avisa que falta activar el 2FA. En cuanto el servidor tenga la clave, el
+ * panel ofrece enrolarlo y recién ahí la cuenta puede volverse visible.
  */
 const SECURE_COOKIES = process.env.ADMIN_INSECURE_COOKIES !== 'true'
 export const COMPANY_COOKIE = 'jobit_company'
@@ -187,6 +196,15 @@ function companyView(company: Company) {
     created_at: company.created_at,
     updated_at: company.updated_at,
     totp_enabled: accounts.totpEnabled(company.id),
+    /** Sin clave de cifrado en el servidor no hay TOTP posible: la cuenta
+     * existe, pero queda guardada sin publicar y el panel avisa. */
+    totp_available: keyConfigured(),
+    /** Visible en público = aprobada, con segundo paso y —si cargó sitio—
+     * con el dominio verificado por TXT. Derivado, no una marca más. */
+    public_visible:
+      company.status === 'approved' &&
+      accounts.totpEnabled(company.id) &&
+      (!company.website || company.website_verified),
     recovery_codes_left: accounts.recoveryCodesLeft(company.id),
     emails: emails.list(company.id).map((entry) => ({
       kind: entry.kind,
@@ -303,6 +321,9 @@ const registerBody = t.Object({
   phone_country: t.Optional(t.String({ maxLength: 2 })),
   password: t.String({ minLength: 10, maxLength: 200 }),
   recovery_email: t.Optional(t.String({ maxLength: 300 })),
+  /** Reintento del mismo envío (se cortó la conexión y volvió): la segunda
+   * vez con la misma clave no crea otra empresa. */
+  idempotency_key: t.Optional(t.String({ maxLength: 100 })),
 })
 
 const loginBody = t.Object({
@@ -373,24 +394,106 @@ function canPublish(
   company: Company,
   status: offers.OfferStatus | undefined,
 ): boolean {
-  return status !== 'published' || company.status === 'approved'
+  if (status !== 'published') return true
+  return (
+    company.status === 'approved' &&
+    accounts.totpEnabled(company.id) &&
+    (!company.website || company.website_verified)
+  )
+}
+
+/** Claves de idempotencia de un alta ya creada: un reintento tras un corte
+ * de conexión no duplica la empresa. En memoria, como los límites: si el
+ * proceso reinicia, un reintento nuevo choca con el duplicado y eso es todo. */
+const registerKeys = new Map<string, { companyId: string; at: number }>()
+
+function pruneRegisterKeys(): void {
+  const cutoff = Date.now() - 60 * 60_000
+  for (const [key, entry] of registerKeys) {
+    if (entry.at < cutoff) registerKeys.delete(key)
+  }
 }
 
 export const empresas = new Elysia({ prefix: '/api/empresas' })
+  /**
+   * ¿El correo o el dominio ya son de una empresa? Solo sí/no, con límite
+   * por cliente: sirve para avisar mientras se escribe, sin entregar nada
+   * más. Lo autoritativo es el registro, que vuelve a mirar.
+   */
+  .get(
+    '/auth/check',
+    ({ query, request, set, status }) => {
+      const check = take(`alta-check:${clientKey(request, null)}`, {
+        windowMs: 60_000,
+        max: 30,
+      })
+      if (!check.ok) {
+        set.headers['retry-after'] = String(check.retryAfter)
+        return status(429, {
+          error: 'demasiadas consultas, probá de nuevo en un rato',
+        })
+      }
+      set.headers['cache-control'] = 'no-store'
+      return {
+        email_taken: Boolean(
+          query.email && companies.byEmail(query.email.trim()),
+        ),
+        website_taken: Boolean(
+          query.website &&
+          companies.byWebsiteDomain(websiteDomain(query.website)),
+        ),
+      }
+    },
+    {
+      query: t.Object({
+        email: t.Optional(t.String({ maxLength: 300 })),
+        website: t.Optional(t.String({ maxLength: 300 })),
+      }),
+    },
+  )
   .post(
     '/auth/register',
     async ({ body, cookie, status }) => {
-      if (!(await accounts.encryptionReady())) {
-        return status(503, {
-          error: 'el segundo paso no está disponible en este servidor',
-        })
+      pruneRegisterKeys()
+      const idem = body.idempotency_key?.trim()
+      if (idem) {
+        const seen = registerKeys.get(idem)
+        const existing = seen ? companies.byId(seen.companyId) : null
+        if (existing) {
+          /** Reintento del mismo envío: no se crea otra empresa. */
+          const challenge = accounts.totpEnabled(existing.id)
+            ? null
+            : await signChallenge(existing.id)
+          if (challenge) setChallenge(cookie, challenge)
+          else if (!accounts.totpEnabled(existing.id))
+            setSession(cookie, accounts.createSession(existing.id))
+          return status(201, {
+            status: 'totp_setup_required',
+            company: companyView(existing),
+          })
+        }
       }
 
       const email = body.email.trim()
       if (!email)
         return status(422, { error: 'hace falta un correo de contacto' })
-      if (companies.byEmail(email)) {
-        return status(422, { error: 'ese correo ya está registrado' })
+
+      const context = { companyName: body.name, email }
+      const duplicate = companies.findDuplicate({
+        email,
+        website: body.website,
+      })
+      if (duplicate === 'email') {
+        return status(422, {
+          error: 'ese correo ya está registrado en otra empresa',
+          code: 'duplicate_email',
+        })
+      }
+      if (duplicate === 'website') {
+        return status(422, {
+          error: 'ese sitio ya está registrado en otra empresa',
+          code: 'duplicate_website',
+        })
       }
 
       const created = await companies.create({
@@ -402,12 +505,19 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
       })
       if (!created.ok) return status(422, { error: created.error })
 
-      const account = await accounts.register(created.value.id, body.password)
+      const account = await accounts.register(
+        created.value.id,
+        body.password,
+        new Date(),
+        context,
+      )
       if (!account.ok) {
         /** Sin cuenta no queda media empresa colgando. */
         companies.remove(created.value.id)
         return status(422, { error: account.error })
       }
+      if (idem)
+        registerKeys.set(idem, { companyId: created.value.id, at: Date.now() })
 
       /** El logo sale solo del sitio, sin hacer esperar al alta. */
       if (created.value.website && autoLogoEnabled())
@@ -426,12 +536,29 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
         }
       }
 
+      companyRegistered(created.value.name)
+
+      /** Sin clave de cifrado no hay TOTP posible y el secreto nunca va en
+       * claro: la cuenta queda creada y sin publicar, con sesión al panel
+       * para que vea el aviso, y el enrolamiento se ofrece apenas el
+       * servidor lo soporte. */
+      if (!(await accounts.encryptionReady())) {
+        setSession(cookie, accounts.createSession(created.value.id))
+        return status(201, {
+          status: 'totp_unavailable',
+          company: companyView(created.value),
+        })
+      }
+
       const challenge = await signChallenge(created.value.id)
       if (!challenge) {
-        return status(503, { error: 'el segundo paso no está disponible' })
+        setSession(cookie, accounts.createSession(created.value.id))
+        return status(201, {
+          status: 'totp_unavailable',
+          company: companyView(created.value),
+        })
       }
       setChallenge(cookie, challenge)
-      companyRegistered(created.value.name)
       return status(201, {
         status: 'totp_setup_required',
         company: companyView(created.value),
@@ -460,17 +587,30 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
         return status(403, { error: 'esa empresa está suspendida' })
       }
 
-      const challenge = await signChallenge(company.id)
-      if (!challenge)
-        return status(503, { error: 'el segundo paso no está disponible' })
-      setChallenge(cookie, challenge)
-
-      return {
-        status: accounts.totpEnabled(company.id)
-          ? 'totp_required'
-          : 'totp_setup_required',
-        company: companyView(company),
+      if (accounts.totpEnabled(company.id)) {
+        /** Con el segundo paso activo no hay atajo: sin clave no se verifica
+         * el código y se falla cerrado. */
+        const challenge = await signChallenge(company.id)
+        if (!challenge)
+          return status(503, { error: 'el segundo paso no está disponible' })
+        setChallenge(cookie, challenge)
+        return { status: 'totp_required', company: companyView(company) }
       }
+
+      /** Todavía sin segundo paso: si el servidor puede enrolarlo, al
+       * enrolamiento; si no, sesión al panel con el aviso —la cuenta no es
+       * pública hasta que el 2FA esté activo. */
+      if (!(await accounts.encryptionReady())) {
+        setSession(cookie, accounts.createSession(company.id))
+        return { status: 'totp_unavailable', company: companyView(company) }
+      }
+      const challenge = await signChallenge(company.id)
+      if (!challenge) {
+        setSession(cookie, accounts.createSession(company.id))
+        return { status: 'totp_unavailable', company: companyView(company) }
+      }
+      setChallenge(cookie, challenge)
+      return { status: 'totp_setup_required', company: companyView(company) }
     },
     { body: loginBody },
   )
@@ -629,7 +769,12 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
         return status(400, { error: 'el enlace no vale o venció' })
       }
 
-      const changed = await accounts.setPassword(company.id, body.new_password)
+      const changed = await accounts.setPassword(
+        company.id,
+        body.new_password,
+        new Date(),
+        { companyName: company.name, email: company.email },
+      )
       if (!changed.ok) return status(422, { error: changed.error })
       /** Con la contraseña nueva se vuelve a pedir el segundo paso: es la
        * salida para quien perdió el teléfono y no tiene códigos. Y si la cuenta
@@ -665,25 +810,38 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
     },
     { query: t.Object({ c: t.String(), k: t.String(), t: t.String() }) },
   )
-  /** Las imágenes son públicas: las ve cualquiera que mire la ficha. */
+  /**
+   * Las imágenes son públicas: las ve cualquiera que mire la ficha. La URL
+   * canónica lleva el hash del contenido (`logo-<hash>.webp`): como el hash
+   * cambia cuando cambia la imagen, esa respuesta es inmutable por un año.
+   * La URL sin hash (la que ya está guardada en filas viejas) sigue sirviendo
+   * el archivo que haya, pero con caché corta, porque mañana puede ser otro.
+   */
   .get(
-    '/media/:companyId/:kind',
-    ({ params, status }) => {
-      if (!media.isKind(params.kind) || !media.isSafeId(params.companyId)) {
+    '/media/:companyId/:file',
+    ({ params, request, status }) => {
+      const parsed = media.parseMediaFile(params.file)
+      if (!parsed || !media.isSafeId(params.companyId)) {
         return status(404, { error: 'no encontrado' })
       }
-      const file = media.read(params.companyId, params.kind)
-      if (!file) return status(404, { error: 'no encontrado' })
+      const found = media.read(params.companyId, parsed.kind, parsed.hash)
+      if (!found) return status(404, { error: 'no encontrado' })
 
-      return new Response(file.bytes, {
-        headers: {
-          'content-type': file.type,
-          'cache-control': 'public, max-age=3600',
-          'x-content-type-options': 'nosniff',
-        },
-      })
+      const etag = `W/"${found.hash}"`
+      const headers: Record<string, string> = {
+        'content-type': found.type,
+        'cache-control': parsed.hash
+          ? 'public, max-age=31536000, immutable'
+          : 'public, max-age=3600',
+        'x-content-type-options': 'nosniff',
+        etag,
+      }
+      if (matches(request.headers.get('if-none-match'), etag)) {
+        return new Response(null, { status: 304, headers })
+      }
+      return new Response(found.bytes, { headers })
     },
-    { params: t.Object({ companyId: t.String(), kind: t.String() }) },
+    { params: t.Object({ companyId: t.String(), file: t.String() }) },
   )
   /** De acá para abajo hay que estar adentro. */
   .guard({
@@ -744,6 +902,8 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
         const changed = await accounts.setPassword(
           company.id,
           body.new_password,
+          new Date(),
+          { companyName: company.name, email: company.email },
         )
         if (!changed.ok) return status(422, { error: changed.error })
       }
@@ -762,6 +922,23 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
         body.privacy !== undefined
 
       if (touchesProfile) {
+        const duplicate = companies.findDuplicate({
+          email: body.email,
+          website: body.website,
+          excludeId: company.id,
+        })
+        if (duplicate === 'email') {
+          return status(422, {
+            error: 'ese correo ya está registrado en otra empresa',
+            code: 'duplicate_email',
+          })
+        }
+        if (duplicate === 'website') {
+          return status(422, {
+            error: 'ese sitio ya está registrado en otra empresa',
+            code: 'duplicate_website',
+          })
+        }
         const updated = companies.update(company.id, {
           name: body.name,
           email: body.email,
@@ -1083,7 +1260,7 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
         return status(404, { error: 'ese archivo no existe' })
 
       const bytes = new Uint8Array(await body.file.arrayBuffer())
-      const saved = media.save(company.id, params.kind, bytes)
+      const saved = await media.save(company.id, params.kind, bytes)
       if (!saved.ok) return status(422, { error: saved.error })
 
       const updated = companies.setMedia(company.id, params.kind, saved.value)
@@ -1254,7 +1431,8 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
       if (!company) return status(401, { error: 'sesión vencida' })
       if (!canPublish(company, body.status)) {
         return status(422, {
-          error: 'tu empresa todavía no está aprobada para publicar',
+          error:
+            'todavía no podés publicar: falta la aprobación, el segundo paso o verificar el dominio',
         })
       }
 
@@ -1283,7 +1461,8 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
       }
       if (!canPublish(company, body.status)) {
         return status(422, {
-          error: 'tu empresa todavía no está aprobada para publicar',
+          error:
+            'todavía no podés publicar: falta la aprobación, el segundo paso o verificar el dominio',
         })
       }
 

@@ -26,6 +26,40 @@ export const es = {
   'menu.installDone': 'Listo, JobIt quedó instalado.',
   'menu.soon': 'pronto',
 
+  'header.nav': 'Navegación principal',
+  'header.search': 'Buscar ofertas',
+  'header.companies': 'Empresas',
+  'header.publish': 'Publicar ofertas',
+  'header.home': 'JobIt — Buscar ofertas',
+
+  'footer.promise':
+    'El buscador de ofertas de trabajo de Uruguay para quien busca su primer empleo. Sin cuenta y sin dejar datos.',
+  'footer.zeroData':
+    'Buscar trabajo no deja nada en el servidor: sin IP, sin historial, sin cuenta.',
+  'footer.zeroDataShort': 'Zero Data: lo que buscás queda en tu navegador.',
+  'footer.credit': 'Un producto de WeFaber · Uruguay',
+  'footer.col.search': 'Buscar trabajo',
+  'footer.search.offers': 'Buscar ofertas',
+  'footer.search.market': 'Mercado',
+  'footer.search.news': 'Novedades',
+  'footer.col.companies': 'Empresas',
+  'footer.companies.directory': 'Directorio de empresas',
+  'footer.companies.publish': 'Publicar ofertas',
+  'footer.companies.panel': 'Entrar al panel',
+  'footer.col.services': 'Emprendimientos y servicios',
+  'footer.services.list': 'Servicios y oficios',
+  'footer.services.resources': 'Recursos para aprender',
+  'footer.services.market': 'El mercado laboral',
+  'footer.col.jobit': 'JobIt',
+  'footer.jobit.privacy': 'Privacidad',
+  'footer.jobit.terms': 'Términos',
+  'footer.jobit.changelog': 'Novedades de JobIt',
+  'footer.jobit.contact': 'Contacto',
+  'footer.legalNav': 'WeFaber',
+  'footer.legal.design': 'Diseño',
+  'footer.legal.press': 'Prensa',
+  'footer.legal.investors': 'Inversores',
+
   'theme.light': 'Claro',
   'theme.dark': 'Oscuro',
   'theme.system': 'Sistema',
@@ -2184,6 +2218,23 @@ export const es = {
   'account.rule.classes':
     'Mayúsculas, minúsculas, números o símbolos (dos tipos)',
 
+  'account.rule.noCi': 'Sin número de cédula uruguayo',
+
+  'account.rule.noDate': 'Sin fechas (nada de cumpleaños)',
+
+  'account.rule.noPersonal':
+    'Sin el nombre de la empresa ni la parte local de tu correo',
+
+  'account.rule.noCommon': 'Que no esté entre las más usadas',
+
+  'account.strength.weak': 'débil',
+
+  'account.strength.fair': 'regular',
+
+  'account.strength.good': 'buena',
+
+  'account.strength.strong': 'fuerte',
+
   'account.panel.codesTitle': 'Guardá estos códigos',
 
   'account.panel.codesHint':
@@ -2502,7 +2553,7 @@ export const es = {
   'panel.image.change': 'Cambiar',
 
   'panel.image.description':
-    'El logo y el banner de la empresa. Se guardan solos al subirlos. PNG, JPG, WEBP o GIF.',
+    'El logo y el banner de la empresa. Se guardan solos al subirlos. PNG, JPG, WEBP o GIF, hasta 8 MB el logo y 15 MB el banner. Se achican solos y se publican sin datos de ubicación.',
 
   'panel.image.logo': 'Logo',
 
@@ -2534,6 +2585,16 @@ export const es = {
 
   'panel.loading': 'Cargando…',
 
+  'panel.codes.copied': 'Códigos copiados.',
+
+  'panel.codes.copy': 'Copiar',
+
+  'panel.codes.download': 'Descargar (.txt)',
+
+  'panel.codes.fileName': 'codigos-de-respaldo.txt',
+
+  'panel.codes.print': 'Imprimir',
+
   'panel.login.back': 'Atrás',
 
   'panel.login.badEmail': 'El correo no parece válido.',
@@ -2544,6 +2605,26 @@ export const es = {
     'Guardá estos códigos de respaldo: sirven para entrar una vez si perdés el teléfono. No se vuelven a mostrar.',
 
   'panel.login.codesSaved': 'Ya los guardé, entrar',
+
+  'panel.login.dupEmail': 'Ese correo ya tiene una empresa registrada.',
+
+  'panel.login.dupWebsite': 'Ese sitio ya tiene una empresa registrada.',
+
+  'panel.login.dupRecover': '¿Es tuya? Recuperá el acceso',
+
+  'panel.login.enterPanel': 'Entrar al panel',
+
+  'panel.login.noTotpBody':
+    'Este servidor todavía no tiene activada la verificación en dos pasos, así que tu empresa no es visible y no puede publicar ofertas. En cuanto esté disponible, el panel te ofrece activarla.',
+
+  'panel.login.noTotpTitle': 'Tu empresa quedó creada, sin publicar',
+
+  'panel.login.offline': 'Sin conexión: se envía cuando vuelva.',
+
+  'panel.login.strength': 'Fuerza de la contraseña: {level}',
+
+  'panel.login.verifyDomainHint':
+    'Antes de que tu empresa sea visible, verificá el dominio de tu sitio con el registro TXT que muestra el panel, en Identidad.',
 
   'panel.login.companyName': 'Nombre de la empresa',
 
@@ -2878,6 +2959,11 @@ export const es = {
 
   'panel.saved': 'Guardado.',
 
+  'panel.security.noTotpBody':
+    'El servidor todavía no tiene activada la verificación en dos pasos: tu empresa no es visible y no puede publicar ofertas hasta que esté activa. Se te va a ofrecer activarla en cuanto el servidor lo soporte.',
+
+  'panel.security.noTotpTitle': 'Falta activar la verificación en dos pasos',
+
   'panel.security.appCode': 'Código de la app (2FA)',
 
   'panel.security.codes':
@@ -3025,6 +3111,9 @@ export const es = {
   'panel.verifyDomain.notFound': 'No encontramos el registro.',
 
   'panel.verifyDomain.ok': 'Listo: el dominio quedó verificado.',
+
+  'panel.verifyDomain.notPublic':
+    'Hasta verificarlo, tu empresa no es pública: no aparece en el directorio, no tiene página pública y no publica ofertas.',
 
   'panel.verifyDomain.value': 'Valor',
 

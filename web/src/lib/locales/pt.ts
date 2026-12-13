@@ -20,6 +20,40 @@ export const pt: Partial<Messages> = {
   'menu.installDone': 'Pronto, o JobIt ficou instalado.',
   'menu.soon': 'em breve',
 
+  'header.nav': 'Navegação principal',
+  'header.search': 'Buscar vagas',
+  'header.companies': 'Empresas',
+  'header.publish': 'Publicar vagas',
+  'header.home': 'JobIt — Buscar vagas',
+
+  'footer.promise':
+    'O buscador de vagas de emprego do Uruguai para quem busca o primeiro emprego. Sem conta e sem deixar dados.',
+  'footer.zeroData':
+    'Buscar emprego não deixa nada no servidor: sem IP, sem histórico, sem conta.',
+  'footer.zeroDataShort': 'Zero Data: o que você busca fica no seu navegador.',
+  'footer.credit': 'Um produto WeFaber · Uruguai',
+  'footer.col.search': 'Buscar trabalho',
+  'footer.search.offers': 'Buscar vagas',
+  'footer.search.market': 'Mercado',
+  'footer.search.news': 'Novidades',
+  'footer.col.companies': 'Empresas',
+  'footer.companies.directory': 'Diretório de empresas',
+  'footer.companies.publish': 'Publicar vagas',
+  'footer.companies.panel': 'Entrar no painel',
+  'footer.col.services': 'Empreendimentos e serviços',
+  'footer.services.list': 'Serviços e ofícios',
+  'footer.services.resources': 'Recursos para aprender',
+  'footer.services.market': 'O mercado de trabalho',
+  'footer.col.jobit': 'JobIt',
+  'footer.jobit.privacy': 'Privacidade',
+  'footer.jobit.terms': 'Termos',
+  'footer.jobit.changelog': 'Novidades do JobIt',
+  'footer.jobit.contact': 'Contato',
+  'footer.legalNav': 'WeFaber',
+  'footer.legal.design': 'Design',
+  'footer.legal.press': 'Imprensa',
+  'footer.legal.investors': 'Investidores',
+
   'theme.light': 'Claro',
   'theme.dark': 'Escuro',
   'theme.system': 'Sistema',
@@ -2177,6 +2211,23 @@ export const pt: Partial<Messages> = {
   'account.rule.classes':
     'Maiúsculas, minúsculas, números ou símbolos (dois tipos)',
 
+  'account.rule.noCi': 'Sem número de cédula uruguaia',
+
+  'account.rule.noDate': 'Sem datas (nada de aniversários)',
+
+  'account.rule.noPersonal':
+    'Sem o nome da empresa nem a parte local do e-mail',
+
+  'account.rule.noCommon': 'Que não esteja entre as mais usadas',
+
+  'account.strength.weak': 'fraca',
+
+  'account.strength.fair': 'regular',
+
+  'account.strength.good': 'boa',
+
+  'account.strength.strong': 'forte',
+
   'account.panel.codesTitle': 'Guarde estes códigos',
 
   'account.panel.codesHint':
@@ -2495,7 +2546,7 @@ export const pt: Partial<Messages> = {
   'panel.image.change': 'Trocar',
 
   'panel.image.description':
-    'O logo e o banner da empresa. São salvos sozinhos ao enviar. PNG, JPG, WEBP ou GIF.',
+    'O logo e o banner da empresa. São salvos sozinhos ao enviar. PNG, JPG, WEBP ou GIF, até 8 MB o logo e 15 MB o banner. São reduzidos sozinhos e publicados sem dados de localização.',
 
   'panel.image.logo': 'Logo',
 
@@ -2527,6 +2578,16 @@ export const pt: Partial<Messages> = {
 
   'panel.loading': 'Carregando…',
 
+  'panel.codes.copied': 'Códigos copiados.',
+
+  'panel.codes.copy': 'Copiar',
+
+  'panel.codes.download': 'Baixar (.txt)',
+
+  'panel.codes.fileName': 'codigos-de-respaldo.txt',
+
+  'panel.codes.print': 'Imprimir',
+
   'panel.login.back': 'Voltar',
 
   'panel.login.badEmail': 'O e-mail não parece válido.',
@@ -2537,6 +2598,26 @@ export const pt: Partial<Messages> = {
     'Guarde estes códigos de recuperação: servem para entrar uma vez se você perder o telefone. Não aparecem de novo.',
 
   'panel.login.codesSaved': 'Já guardei, entrar',
+
+  'panel.login.dupEmail': 'Esse e-mail já tem uma empresa registrada.',
+
+  'panel.login.dupWebsite': 'Esse site já tem uma empresa registrada.',
+
+  'panel.login.dupRecover': 'É sua? Recupere o acesso',
+
+  'panel.login.enterPanel': 'Entrar no painel',
+
+  'panel.login.noTotpBody':
+    'Este servidor ainda não tem a verificação em duas etapas ativada, então sua empresa não é visível e não pode publicar vagas. Assim que estiver disponível, o painel oferece ativá-la.',
+
+  'panel.login.noTotpTitle': 'Sua empresa foi criada, sem publicar',
+
+  'panel.login.offline': 'Sem conexão: envia quando voltar.',
+
+  'panel.login.strength': 'Força da senha: {level}',
+
+  'panel.login.verifyDomainHint':
+    'Antes que sua empresa fique visível, verifique o domínio do seu site com o registro TXT mostrado no painel, em Identidade.',
 
   'panel.login.companyName': 'Nome da empresa',
 
@@ -2870,6 +2951,11 @@ export const pt: Partial<Messages> = {
 
   'panel.saved': 'Salvo.',
 
+  'panel.security.noTotpBody':
+    'O servidor ainda não tem a verificação em duas etapas ativada: sua empresa não é visível e não pode publicar vagas até ela entrar. Você poderá ativá-la assim que o servidor suportar.',
+
+  'panel.security.noTotpTitle': 'Falta ativar a verificação em duas etapas',
+
   'panel.security.appCode': 'Código do app (2FA)',
 
   'panel.security.codes':
@@ -3018,6 +3104,9 @@ export const pt: Partial<Messages> = {
   'panel.verifyDomain.notFound': 'Não encontramos o registro.',
 
   'panel.verifyDomain.ok': 'Pronto: o domínio ficou verificado.',
+
+  'panel.verifyDomain.notPublic':
+    'Até verificar, sua empresa não é pública: não aparece no diretório, não tem página pública e não publica vagas.',
 
   'panel.verifyDomain.value': 'Valor',
 

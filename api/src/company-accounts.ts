@@ -2,7 +2,7 @@ import * as companies from './companies.ts'
 import type { Company } from './companies.ts'
 import { decrypt, encrypt, encryptionEnabled } from './crypto.ts'
 import { db } from './db.ts'
-import { checkPassword } from './password.ts'
+import { checkPassword, type PasswordContext } from './password.ts'
 import type { Result } from './types.ts'
 
 /**
@@ -27,7 +27,10 @@ const sha256 = (value: string): string =>
 export const hashPassword = (plain: string): Promise<string> =>
   Bun.password.hash(plain)
 
-const cleanPassword = (raw: string): Result<string> => checkPassword(raw)
+const cleanPassword = (
+  raw: string,
+  context?: PasswordContext,
+): Result<string> => checkPassword(raw, context)
 
 export function hasAccount(companyId: string): boolean {
   const row = db()
@@ -42,8 +45,9 @@ export async function register(
   companyId: string,
   password: string,
   now: Date = new Date(),
+  context?: PasswordContext,
 ): Promise<Result<void>> {
-  const clean = cleanPassword(password)
+  const clean = cleanPassword(password, context)
   if (!clean.ok) return clean
   if (hasAccount(companyId))
     return { ok: false, error: 'esa empresa ya tiene una cuenta' }
@@ -79,8 +83,11 @@ export async function setPassword(
   companyId: string,
   password: string,
   now: Date = new Date(),
+  context?: PasswordContext,
 ): Promise<Result<void>> {
-  const clean = cleanPassword(password)
+  const clean = cleanPassword(password, context)
+
+  void 0
   if (!clean.ok) return clean
 
   db().run(

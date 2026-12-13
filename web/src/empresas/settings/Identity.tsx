@@ -2,6 +2,8 @@ import { BadgeCheck, Check, Copy, Loader2, ShieldAlert } from 'lucide-react'
 import { useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import { splitPhone, composePhone } from '../../lib/countries.ts'
+import { useDraftForm } from '../../lib/useDraft.ts'
+import { isWebsiteInputOk, normalizeWebsiteInput } from '../../lib/website.ts'
 import type { Company } from '../api.ts'
 import { updateCompany, verifyWebsite } from '../api.ts'
 import { PhoneField } from '../PhoneField.tsx'
@@ -23,15 +25,6 @@ interface AreaProps {
   onFail: (cause: unknown) => void
 }
 
-const isHttpUrl = (value: string): boolean => {
-  try {
-    const url = new URL(value)
-    return url.protocol === 'http:' || url.protocol === 'https:'
-  } catch {
-    return false
-  }
-}
-
 export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
   const t = useT()
   const seed = splitPhone(company.phone, company.phone_country)
@@ -49,9 +42,31 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
 
+  /** Borrador de esta tarjeta: sobrevive a una recarga y se limpia al
+   * guardar. Color y destacados quedan fuera a propósito (su propio flujo). */
+  const identityDraft = useDraftForm(
+    'empresa-identidad',
+    {
+      name,
+      website,
+      iso,
+      national,
+      tagline,
+      size,
+    },
+    (draft) => {
+      if (draft.name !== undefined) setName(draft.name)
+      if (draft.website !== undefined) setWebsite(draft.website)
+      if (draft.iso !== undefined) setIso(draft.iso)
+      if (draft.national !== undefined) setNational(draft.national)
+      if (draft.tagline !== undefined) setTagline(draft.tagline)
+      if (draft.size !== undefined) setSize(draft.size)
+    },
+  )
+
   const nameError = name.trim().length < 2 ? t('panel.identity.nameError') : ''
   const websiteError =
-    website.trim() !== '' && !isHttpUrl(website.trim())
+    website.trim() !== '' && !isWebsiteInputOk(website.trim())
       ? t('panel.identity.websiteError')
       : ''
   const phoneError =
@@ -118,13 +133,14 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
       name: name.trim(),
       phone: composePhone(iso, national),
       phone_country: iso,
-      website: website.trim(),
+      website: normalizeWebsiteInput(website) ?? website.trim(),
       tagline: tagline.trim(),
       size,
       brand_color: brandColor.trim().toLowerCase(),
       highlights,
     })
       .then((result) => {
+        identityDraft.clear()
         onUpdated(result.company)
         setSaved(true)
       })
@@ -175,8 +191,9 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
           aria-invalid={touched.website && websiteError ? true : undefined}
           className={inputClass}
           id="website"
+          inputMode="url"
           placeholder={t('panel.url')}
-          type="url"
+          type="text"
           value={website}
           onBlur={() =>
             setTouched((current) => ({ ...current, website: true }))
@@ -381,6 +398,12 @@ function WebsiteVerification({ company, onUpdated, onFail }: AreaProps) {
           </span>
         )}
       </div>
+
+      {!verification.verified ? (
+        <p className="mt-2 text-[11px] leading-relaxed text-amber-900">
+          {t('panel.verifyDomain.notPublic')}
+        </p>
+      ) : null}
 
       <p className="mt-2 text-[11px] leading-relaxed text-soft">
         {t('panel.verifyDomain.before')}{' '}

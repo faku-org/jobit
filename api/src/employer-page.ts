@@ -9,7 +9,6 @@ import {
   type SitemapEntry,
   escapeHtml,
   layout,
-  publicOrigin,
 } from './pages.ts'
 import type { Job } from './types.ts'
 
@@ -80,7 +79,7 @@ function offerItem(job: Job): string {
   const where =
     [job.city, job.department].filter(Boolean).join(', ') || 'Uruguay'
   const day = job.date_posted.slice(0, 10)
-  return `<li><a href="${escapeHtml(publicOrigin())}/empleo/${encodeURIComponent(job.id)}">${escapeHtml(job.title)}</a><div class="where">${escapeHtml(where)}${day ? ` · ${escapeHtml(day)}` : ''}</div></li>`
+  return `<li><a href="/empleo/${encodeURIComponent(job.id)}">${escapeHtml(job.title)}</a><div class="where">${escapeHtml(where)}${day ? ` · ${escapeHtml(day)}` : ''}</div></li>`
 }
 
 export interface EmployerProfileExtras {
@@ -145,7 +144,7 @@ export function employerPageHtml(
 
   const websiteLink = safeWebsite(website)
   const listed = jobs.slice(0, LISTED)
-  const appLink = `${escapeHtml(publicOrigin())}/?company=${encodeURIComponent(profile.value)}`
+  const appLink = `/?company=${encodeURIComponent(profile.value)}`
 
   const body = `
 <article>
