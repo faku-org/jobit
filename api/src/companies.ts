@@ -1,6 +1,10 @@
 import { db } from './db.ts'
 import type { Result } from './types.ts'
-import { mintToken as mintWebsiteToken } from './website.ts'
+import {
+  mintToken as mintWebsiteToken,
+  normalizeWebsite,
+  websiteDomain,
+} from './website.ts'
 
 export const COMPANY_STATUSES = ['pending', 'approved', 'suspended'] as const
 export type CompanyStatus = (typeof COMPANY_STATUSES)[number]
@@ -218,20 +222,17 @@ function cleanUrl(value: string | undefined): Result<string> {
   const raw = trim(value, MAX_URL)
   if (!raw) return { ok: true, value: '' }
 
-  let url: URL
-  try {
-    url = new URL(raw)
-  } catch {
-    return { ok: false, error: 'el sitio tiene que ser una dirección completa' }
-  }
-
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+  /** Nadie debería tener que escribir el esquema: `empresa.com.uy` alcanza
+   * y se guarda como URL https completa. */
+  const normalised = normalizeWebsite(raw)
+  if (!normalised) {
     return {
       ok: false,
-      error: 'el sitio tiene que empezar con http:// o https://',
+      error:
+        'el sitio tiene que ser un dominio válido, por ejemplo empresa.com.uy',
     }
   }
-  return { ok: true, value: url.toString() }
+  return { ok: true, value: normalised }
 }
 
 function cleanEmail(value: string | undefined): Result<string> {
@@ -492,6 +493,50 @@ export function byEmail(email: string): Company | null {
  * Cómo entra una empresa: con el correo o con el slug de su URL. Los dos son
  * únicos; el correo se guarda en minúsculas y el slug ya lo está.
  */
+export type DuplicateKind = 'email' | 'website'
+
+/**
+ * ¿Ese correo o ese dominio ya son de otra empresa? El dominio se compara
+ * pelado (minúsculas, sin esquema, sin `www.`, sin ruta): dos fichas con
+ * `https://www.acme.com` y `acme.com/contacto` son la misma empresa a
+ * efectos de duplicado. `excludeId` es la empresa que está editando lo suyo.
+ */
+export function findDuplicate(input: {
+  email?: string
+  website?: string
+  excludeId?: string
+}): DuplicateKind | null {
+  const email = (input.email ?? '').trim().toLowerCase()
+  if (email) {
+    const holder = byEmail(email)
+    if (holder && holder.id !== input.excludeId) return 'email'
+  }
+
+  const domain = websiteDomain(input.website)
+  if (domain) {
+    const holder = byWebsiteDomain(domain, input.excludeId)
+    if (holder) return 'website'
+  }
+  return null
+}
+
+export function byWebsiteDomain(
+  domain: string,
+  excludeId?: string,
+): Company | null {
+  const wanted = websiteDomain(domain)
+  if (!wanted) return null
+  const rows = db()
+    .query<CompanyRow, []>("SELECT * FROM companies WHERE website <> ''")
+    .all()
+  for (const row of rows) {
+    const company = hydrate(row)
+    if (company.id === excludeId) continue
+    if (websiteDomain(company.website) === wanted) return company
+  }
+  return null
+}
+
 export function byEmailOrSlug(identifier: string): Company | null {
   const value = identifier.trim().toLowerCase()
   if (!value) return null

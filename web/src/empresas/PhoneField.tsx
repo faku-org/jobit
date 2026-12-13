@@ -2,9 +2,12 @@ import { ChevronDown, Search } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import {
+  caretAfterDigits,
   COUNTRIES,
   countryByIso,
   flagOf,
+  formatNationalPhone,
+  phoneDigits,
   type Country,
 } from '../lib/countries.ts'
 
@@ -68,6 +71,37 @@ export function PhoneField({
     document.addEventListener('mousedown', onPointerDown)
     return () => document.removeEventListener('mousedown', onPointerDown)
   }, [open])
+
+  const telInput = useRef<HTMLInputElement>(null)
+  /** Dígitos antes del cursor en el último cambio: tras reformatear, el
+   * cursor vuelve a quedar después del mismo dígito, no al final. */
+  const caretDigits = useRef<number | null>(null)
+
+  useEffect(() => {
+    if (caretDigits.current === null) return
+    const digits = caretDigits.current
+    caretDigits.current = null
+    const input = telInput.current
+    if (!input) return
+    const shown = formatNationalPhone(input.value, country.iso)
+    const position = caretAfterDigits(shown, digits)
+    requestAnimationFrame(() => {
+      try {
+        input.setSelectionRange(position, position)
+      } catch {
+        /** Hay navegadores que no dejan tocar la selección acá. */
+      }
+    })
+  })
+
+  /** Lo que se guarda son dígitos: si viene el prefijo internacional pegado,
+   * se lo saca porque el selector ya lo pone. */
+  const takeNationalDigits = (raw: string): string => {
+    let digits = phoneDigits(raw)
+    if (raw.trim().startsWith('+') && digits.startsWith(country.dial))
+      digits = digits.slice(country.dial.length)
+    return digits
+  }
 
   const choose = (option: Country) => {
     onIso(option.iso)
@@ -187,8 +221,14 @@ export function PhoneField({
           id={id}
           inputMode="tel"
           placeholder="99 123 456"
-          value={national}
-          onChange={(event) => onNational(event.target.value)}
+          ref={telInput}
+          value={formatNationalPhone(national, country.iso)}
+          onChange={(event) => {
+            const raw = event.target.value
+            const caret = event.target.selectionStart ?? raw.length
+            caretDigits.current = phoneDigits(raw.slice(0, caret)).length
+            onNational(takeNationalDigits(raw))
+          }}
         />
       </div>
       {error ? (

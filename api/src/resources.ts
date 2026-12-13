@@ -6,7 +6,7 @@ import {
   resourceType,
 } from '@jobit/worker/content/resources'
 import type { ContentItem } from '@jobit/worker/content/types'
-import { escapeHtml, layout, publicOrigin } from './pages.ts'
+import { escapeHtml, layout } from './pages.ts'
 
 /**
  * Las páginas de recursos por rubro (`/recursos` y `/recursos/<rubro>`).
@@ -68,7 +68,6 @@ export function resourcesPageHtml(
   hasInterview: boolean,
 ): string {
   const label = categoryLabel(slug)
-  const origin = publicOrigin()
   const ordered = orderResources(items)
 
   const groups = RESOURCE_TYPES.map((type) => {
@@ -83,8 +82,8 @@ export function resourcesPageHtml(
   const body = `
 <h1>Recursos para aprender y practicar en ${escapeHtml(label)}</h1>
 <p>Plataformas de práctica, documentación, cursos, videos y podcasts para ${escapeHtml(label)}, elegidos a mano. Son sitios de terceros: JobIt no es el autor ni garantiza su contenido.</p>
-<a class="cta" href="${escapeHtml(origin)}/?category=${encodeURIComponent(slug)}">Ver las ofertas de ${escapeHtml(label)} en JobIt</a>
-${hasInterview ? `<a class="cta ghost" href="${escapeHtml(origin)}/entrevista/${encodeURIComponent(slug)}">Preguntas de entrevista de ${escapeHtml(label)}</a>` : ''}
+<a class="cta" href="/?category=${encodeURIComponent(slug)}">Ver las ofertas de ${escapeHtml(label)} en JobIt</a>
+${hasInterview ? `<a class="cta ghost" href="/entrevista/${encodeURIComponent(slug)}">Preguntas de entrevista de ${escapeHtml(label)}</a>` : ''}
 ${groups}
 <p class="muted">Los recursos van ordenados por tipo y por nombre. ${hasSponsored ? 'Los marcados como Patrocinado tienen un acuerdo comercial con JobIt, y eso no cambia su lugar en la lista.' : 'Hoy ninguno tiene acuerdo comercial con JobIt; si alguno lo tuviera, se marcaría como Patrocinado y su enlace llevaría rel=&quot;sponsored&quot;, sin cambiar su lugar en la lista.'}</p>`
 
@@ -100,11 +99,10 @@ ${groups}
 
 /** El índice: un enlace por rubro con recursos, con la cantidad. */
 export function resourcesIndexHtml(items: ContentItem[]): string {
-  const origin = publicOrigin()
   const rows = resourceCategories(items)
     .map((slug) => {
       const count = resourcesOf(items, slug).length
-      return `<li><a href="${escapeHtml(origin)}/recursos/${encodeURIComponent(slug)}">${escapeHtml(categoryLabel(slug))}</a><div class="where">${count} ${count === 1 ? 'recurso' : 'recursos'}</div></li>`
+      return `<li><a href="/recursos/${encodeURIComponent(slug)}">${escapeHtml(categoryLabel(slug))}</a><div class="where">${count} ${count === 1 ? 'recurso' : 'recursos'}</div></li>`
     })
     .join('')
 

@@ -20,6 +20,40 @@ export const en: Partial<Messages> = {
   'menu.installDone': 'Done, JobIt is installed.',
   'menu.soon': 'soon',
 
+  'header.nav': 'Main navigation',
+  'header.search': 'Search jobs',
+  'header.companies': 'Companies',
+  'header.publish': 'Post a job',
+  'header.home': 'JobIt — Search jobs',
+
+  'footer.promise':
+    'The job board for Uruguay, for anyone looking for their first job. No account, no data left behind.',
+  'footer.zeroData':
+    'Searching for a job leaves nothing on the server: no IP, no history, no account.',
+  'footer.zeroDataShort': 'Zero Data: what you search stays in your browser.',
+  'footer.credit': 'A WeFaber product · Uruguay',
+  'footer.col.search': 'Find a job',
+  'footer.search.offers': 'Search jobs',
+  'footer.search.market': 'Market',
+  'footer.search.news': 'News',
+  'footer.col.companies': 'Companies',
+  'footer.companies.directory': 'Company directory',
+  'footer.companies.publish': 'Post a job',
+  'footer.companies.panel': 'Sign in to the panel',
+  'footer.col.services': 'Ventures and services',
+  'footer.services.list': 'Services and trades',
+  'footer.services.resources': 'Learning resources',
+  'footer.services.market': 'The job market',
+  'footer.col.jobit': 'JobIt',
+  'footer.jobit.privacy': 'Privacy',
+  'footer.jobit.terms': 'Terms',
+  'footer.jobit.changelog': "What's new in JobIt",
+  'footer.jobit.contact': 'Contact',
+  'footer.legalNav': 'WeFaber',
+  'footer.legal.design': 'Design',
+  'footer.legal.press': 'Press',
+  'footer.legal.investors': 'Investors',
+
   'theme.light': 'Light',
   'theme.dark': 'Dark',
   'theme.system': 'System',
@@ -2179,6 +2213,22 @@ export const en: Partial<Messages> = {
   'account.rule.classes':
     'Upper and lower case, numbers or symbols (two kinds)',
 
+  'account.rule.noCi': 'No Uruguayan ID number',
+
+  'account.rule.noDate': 'No dates (no birthdays)',
+
+  'account.rule.noPersonal': 'No company name or email local part',
+
+  'account.rule.noCommon': 'Not among the most used passwords',
+
+  'account.strength.weak': 'weak',
+
+  'account.strength.fair': 'fair',
+
+  'account.strength.good': 'good',
+
+  'account.strength.strong': 'strong',
+
   'account.panel.codesTitle': 'Save these codes',
 
   'account.panel.codesHint':
@@ -2414,7 +2464,15 @@ export const en: Partial<Messages> = {
   'panel.identity.description':
     'The name, the phone with its country and the site. The site is verified by DNS so it is really yours.',
 
+  'panel.identity.brandColorCurrent': 'Current color {color}',
+
   'panel.identity.brandColor': 'Brand color',
+
+  'panel.identity.brandColorHex': 'Brand color hexadecimal',
+
+  'panel.identity.brandColorHue': 'Hue',
+
+  'panel.identity.brandColorHueValue': 'Hue {hue}°',
 
   'panel.identity.brandColorError':
     'The color goes as #rrggbb, for example #2196f3, or empty.',
@@ -2422,12 +2480,32 @@ export const en: Partial<Messages> = {
   'panel.identity.brandColorHelp':
     'The background of your directory card when you have no banner. With no color it uses the neutral background.',
 
+  'panel.identity.brandColorPreview': 'Preview of your card',
+
+  'panel.identity.brandColorSaturationValueLabel': 'Saturation and brightness',
+
+  'panel.identity.brandColorSaturationValue':
+    'Saturation {saturation}%, brightness {value}%',
+
+  'panel.identity.brandColorSuggested': 'Your brand colors',
+
+  'panel.identity.brandColorSwatch': 'Use color {color}',
+
+  'panel.identity.brandColorNoneLabel': 'No brand color',
+
+  'panel.identity.brandColorOpen': 'Choose a brand color',
+
   'panel.identity.brandColorNone': 'No color',
 
   'panel.identity.highlights': 'Featured projects or products',
 
   'panel.identity.highlightsError':
-    'Up to 3 highlights, 1 to 24 characters each, one per line.',
+    'Up to 3 highlights, 1 to 24 characters each.',
+
+  'panel.identity.highlightsRemove': 'Remove {item}',
+
+  'panel.identity.highlightsPlaceholder':
+    'Type a highlight and press Enter or a comma',
 
   'panel.identity.highlightsHelp':
     'If you leave it empty, your directory card shows your open offers instead.',
@@ -2468,7 +2546,7 @@ export const en: Partial<Messages> = {
   'panel.image.change': 'Change',
 
   'panel.image.description':
-    "The company's logo and banner. They are saved on upload. PNG, JPG, WEBP or GIF.",
+    "The company's logo and banner. They are saved on upload. PNG, JPG, WEBP or GIF, up to 8 MB for the logo and 15 MB for the banner. They are resized automatically and published without location data.",
 
   'panel.image.logo': 'Logo',
 
@@ -2500,6 +2578,16 @@ export const en: Partial<Messages> = {
 
   'panel.loading': 'Loading…',
 
+  'panel.codes.copied': 'Codes copied.',
+
+  'panel.codes.copy': 'Copy',
+
+  'panel.codes.download': 'Download (.txt)',
+
+  'panel.codes.fileName': 'backup-codes.txt',
+
+  'panel.codes.print': 'Print',
+
   'panel.login.back': 'Back',
 
   'panel.login.badEmail': "That email doesn't look valid.",
@@ -2510,6 +2598,26 @@ export const en: Partial<Messages> = {
     'Save these recovery codes: they let you sign in once if you lose your phone. They are not shown again.',
 
   'panel.login.codesSaved': "I've saved them, enter",
+
+  'panel.login.dupEmail': 'That email already has a registered company.',
+
+  'panel.login.dupWebsite': 'That website already has a registered company.',
+
+  'panel.login.dupRecover': 'Is it yours? Recover access',
+
+  'panel.login.enterPanel': 'Go to the panel',
+
+  'panel.login.noTotpBody':
+    'This server does not have two-step verification enabled yet, so your company is not visible and cannot publish offers. As soon as it is available, the panel will offer to enable it.',
+
+  'panel.login.noTotpTitle': 'Your company was created, unpublished',
+
+  'panel.login.offline': 'No connection: it will send when it returns.',
+
+  'panel.login.strength': 'Password strength: {level}',
+
+  'panel.login.verifyDomainHint':
+    'Before your company becomes visible, verify your site domain with the TXT record shown in the panel, under Identity.',
 
   'panel.login.companyName': 'Company name',
 
@@ -2843,6 +2951,11 @@ export const en: Partial<Messages> = {
 
   'panel.saved': 'Saved.',
 
+  'panel.security.noTotpBody':
+    'The server does not have two-step verification enabled yet: your company is not visible and cannot publish offers until it is active. You will be offered to enable it as soon as the server supports it.',
+
+  'panel.security.noTotpTitle': 'Two-step verification is not enabled',
+
   'panel.security.appCode': 'App code (2FA)',
 
   'panel.security.codes':
@@ -2989,6 +3102,9 @@ export const en: Partial<Messages> = {
   'panel.verifyDomain.notFound': "We didn't find the record.",
 
   'panel.verifyDomain.ok': 'Done: the domain is verified.',
+
+  'panel.verifyDomain.notPublic':
+    'Until it is verified, your company is not public: it does not appear in the directory, has no public page and cannot publish offers.',
 
   'panel.verifyDomain.value': 'Value',
 

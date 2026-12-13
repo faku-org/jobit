@@ -136,8 +136,8 @@ describe('roleInterviewPageHtml', () => {
     )
     expect(html).toContain('"@type":"FAQPage"')
     expect(html).toContain('"@type":"BreadcrumbList"')
-    expect(html).toContain('href="https://jobs.test/entrevista/ventas"')
-    expect(html).toContain('https://jobs.test/?q=cajero')
+    expect(html).toContain('href="/entrevista/ventas"')
+    expect(html).toContain('href="/?q=cajero"')
     expect(html).toContain('¿Cómo cerrás la caja?')
     expect(html).toContain('Precisión')
   })
@@ -208,10 +208,8 @@ describe('GET /entrevista/:rubro/:puesto', () => {
 
   test('la guía del rubro enlaza a sus puestos y no mezcla sus preguntas', async () => {
     const html = await (await call('/entrevista/ventas')).text()
-    expect(html).toContain('href="https://jobs.test/entrevista/ventas/cajero"')
-    expect(html).toContain(
-      'href="https://jobs.test/entrevista/ventas/vendedor"',
-    )
+    expect(html).toContain('href="/entrevista/ventas/cajero"')
+    expect(html).toContain('href="/entrevista/ventas/vendedor"')
     expect(html).not.toContain(
       '¿Qué hacés si al cerrar la caja te falta o te sobra dinero?',
     )

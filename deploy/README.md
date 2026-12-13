@@ -278,8 +278,9 @@ las cuatro, la API contesta que los pagos no están configurados.
 
 El logo y el banner se guardan en `/srv/jobit/data/uploads`, dentro de lo que la
 unidad ya deja escribir. En nginx, `/api/empresas/media/` tiene su propio
-`location` con `client_max_body_size 5m`: el bloque general de `/api/` corta en
-16k.
+`location` con `client_max_body_size 16m` (el banner acepta hasta 15 MB de
+entrada: una foto de celular se recodifica a 1600 px al guardar): el bloque
+general de `/api/` corta en 16k.
 
 ## nginx
 
