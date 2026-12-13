@@ -2184,6 +2184,23 @@ export const es = {
   'account.rule.classes':
     'Mayúsculas, minúsculas, números o símbolos (dos tipos)',
 
+  'account.rule.noCi': 'Sin número de cédula uruguayo',
+
+  'account.rule.noDate': 'Sin fechas (nada de cumpleaños)',
+
+  'account.rule.noPersonal':
+    'Sin el nombre de la empresa ni la parte local de tu correo',
+
+  'account.rule.noCommon': 'Que no esté entre las más usadas',
+
+  'account.strength.weak': 'débil',
+
+  'account.strength.fair': 'regular',
+
+  'account.strength.good': 'buena',
+
+  'account.strength.strong': 'fuerte',
+
   'account.panel.codesTitle': 'Guardá estos códigos',
 
   'account.panel.codesHint':
@@ -2506,6 +2523,16 @@ export const es = {
 
   'panel.loading': 'Cargando…',
 
+  'panel.codes.copied': 'Códigos copiados.',
+
+  'panel.codes.copy': 'Copiar',
+
+  'panel.codes.download': 'Descargar (.txt)',
+
+  'panel.codes.fileName': 'codigos-de-respaldo.txt',
+
+  'panel.codes.print': 'Imprimir',
+
   'panel.login.back': 'Atrás',
 
   'panel.login.badEmail': 'El correo no parece válido.',
@@ -2516,6 +2543,26 @@ export const es = {
     'Guardá estos códigos de respaldo: sirven para entrar una vez si perdés el teléfono. No se vuelven a mostrar.',
 
   'panel.login.codesSaved': 'Ya los guardé, entrar',
+
+  'panel.login.dupEmail': 'Ese correo ya tiene una empresa registrada.',
+
+  'panel.login.dupWebsite': 'Ese sitio ya tiene una empresa registrada.',
+
+  'panel.login.dupRecover': '¿Es tuya? Recuperá el acceso',
+
+  'panel.login.enterPanel': 'Entrar al panel',
+
+  'panel.login.noTotpBody':
+    'Este servidor todavía no tiene activada la verificación en dos pasos, así que tu empresa no es visible y no puede publicar ofertas. En cuanto esté disponible, el panel te ofrece activarla.',
+
+  'panel.login.noTotpTitle': 'Tu empresa quedó creada, sin publicar',
+
+  'panel.login.offline': 'Sin conexión: se envía cuando vuelva.',
+
+  'panel.login.strength': 'Fuerza de la contraseña: {level}',
+
+  'panel.login.verifyDomainHint':
+    'Antes de que tu empresa sea visible, verificá el dominio de tu sitio con el registro TXT que muestra el panel, en Identidad.',
 
   'panel.login.companyName': 'Nombre de la empresa',
 
@@ -2850,6 +2897,11 @@ export const es = {
 
   'panel.saved': 'Guardado.',
 
+  'panel.security.noTotpBody':
+    'El servidor todavía no tiene activada la verificación en dos pasos: tu empresa no es visible y no puede publicar ofertas hasta que esté activa. Se te va a ofrecer activarla en cuanto el servidor lo soporte.',
+
+  'panel.security.noTotpTitle': 'Falta activar la verificación en dos pasos',
+
   'panel.security.appCode': 'Código de la app (2FA)',
 
   'panel.security.codes':
@@ -2997,6 +3049,9 @@ export const es = {
   'panel.verifyDomain.notFound': 'No encontramos el registro.',
 
   'panel.verifyDomain.ok': 'Listo: el dominio quedó verificado.',
+
+  'panel.verifyDomain.notPublic':
+    'Hasta verificarlo, tu empresa no es pública: no aparece en el directorio, no tiene página pública y no publica ofertas.',
 
   'panel.verifyDomain.value': 'Valor',
 

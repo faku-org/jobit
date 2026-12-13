@@ -16,6 +16,7 @@ const { resetLimits } = await import('./limit.ts')
 const { clearFeedCache } = await import('./feed.ts')
 const { app } = await import('./index.ts')
 const companies = await import('./companies.ts')
+const companyAccounts = await import('./company-accounts.ts')
 const { employerLd, employerPageHtml, employerSitemapEntries, safeWebsite } =
   await import('./employer-page.ts')
 const { employerJobs, employerProfile } = await import('./employers.ts')
@@ -124,17 +125,34 @@ describe('GET /empresas/:slug', () => {
     expect(html).not.toContain('Sitio de ')
   })
 
-  test('con cuenta aprobada, el sitio entra al JSON-LD y como enlace', async () => {
+  test('con cuenta aprobada, verificada y con 2FA, el sitio entra al JSON-LD y como enlace', async () => {
     const created = companies.create({
       name: 'ACME S.A.',
       website: 'https://acme.example',
       status: 'approved',
     })
     if (!created.ok) throw new Error(created.error)
+    await companyAccounts.register(created.value.id, 'una-clave-larga')
+    companyAccounts.enableTotp(created.value.id)
+    companies.setWebsiteVerification(created.value.id, true)
 
     const html = await (await get('/empresas/acme-s-a')).text()
     expect(html).toContain('"url":"https://acme.example/"')
     expect(html).toContain('href="https://acme.example/"')
+  })
+
+  test('aprobada pero sin verificar el dominio, la página no existe', async () => {
+    const created = companies.create({
+      name: 'ACME S.A.',
+      website: 'https://acme.example',
+      status: 'approved',
+    })
+    if (!created.ok) throw new Error(created.error)
+    await companyAccounts.register(created.value.id, 'una-clave-larga')
+    companyAccounts.enableTotp(created.value.id)
+
+    const response = await get('/empresas/acme-s-a')
+    expect(response.status).toBe(404)
   })
 
   test('una cuenta sin aprobar no aporta su sitio', async () => {

@@ -183,6 +183,7 @@ export const site = new Elysia()
       brand_color: company.brand_color,
       highlights: company.highlights,
       website_verified: company.website_verified,
+      totp_enabled: companyAccounts.totpEnabled(company.id),
     }))
     const entries = buildEmployerDirectory(feed.value.jobs, accounts)
     const sort: DirectorySort =
@@ -220,6 +221,14 @@ export const site = new Elysia()
     const account = companies
       .list({ status: 'approved' })
       .find((company) => sameEmployerName(company.name, params.slug))
+    /** Cuenta aprobada pero sin publicar: sitio sin verificar por TXT o
+     * sin segundo paso. Su página pública no existe hasta que se resuelva. */
+    if (
+      account &&
+      ((account.website && !account.website_verified) ||
+        !companyAccounts.totpEnabled(account.id))
+    )
+      return htmlResponse(notFoundPage(), 404)
     return htmlResponse(
       employerPageHtml(profile, jobs, account?.website, account),
     )

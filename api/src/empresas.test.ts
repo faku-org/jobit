@@ -153,7 +153,7 @@ describe('alta de empresa', () => {
     expect(cookie).toContain('jobit_company=')
   })
 
-  test('sin clave de cifrado no se puede crear cuenta: el 2FA es obligatorio', async () => {
+  test('sin clave de cifrado la cuenta se crea sin publicar y sin guardar secreto en claro', async () => {
     resetSecretKey()
     delete process.env.JOBIT_SECRET_KEY
     const response = await call(
@@ -164,7 +164,27 @@ describe('alta de empresa', () => {
         password: 'una-clave-larga',
       }),
     )
-    expect(response.status).toBe(503)
+    expect(response.status).toBe(201)
+    const body = (await response.json()) as {
+      status: string
+      company: {
+        totp_enabled: boolean
+        totp_available: boolean
+        public_visible: boolean
+      }
+    }
+    expect(body.status).toBe('totp_unavailable')
+    expect(body.company.totp_enabled).toBe(false)
+    expect(body.company.totp_available).toBe(false)
+    expect(body.company.public_visible).toBe(false)
+    /** La sesión del panel abre (con el aviso); el enrolamiento no: sin clave
+     * el secreto jamás se guarda sin cifrar. */
+    expect(cookieNamed(response, 'jobit_company')).toContain('jobit_company=')
+    const setup = await call(
+      '/api/empresas/auth/totp/setup',
+      withCookie(json({}), cookieNamed(response, 'jobit_company_2fa')),
+    )
+    expect(setup.status).toBe(401)
   })
 
   test('no deja dos empresas con el mismo correo', async () => {

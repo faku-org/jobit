@@ -13,7 +13,9 @@ import type { Job } from './types.ts'
  * el resto de las páginas indexables.
  *
  * Qué empresa es pública sigue la misma regla que su página (`/empresas/<slug>`):
- * estar en el tablero con ofertas. La cuenta de la empresa, si existe, suma el
+ * estar en el tablero con ofertas. Una cuenta aprobada cuyo dominio no está
+ * verificado por TXT —o sin segundo paso activo— no se lista en absoluto.
+ * La cuenta de la empresa, si existe, suma el
  * logo y el sitio solo cuando está aprobada; una cuenta pendiente, suspendida
  * o desactivada no se lista, aunque el nombre aparezca en avisos de terceros.
  * Los slugs reservados (`entrar`, `admin`, …) tampoco se listan: su dirección
@@ -32,6 +34,8 @@ export interface DirectoryAccount {
   brand_color?: string
   highlights?: string[]
   website_verified?: boolean
+  /** Ausente en otras fuentes; `false` explícito es una cuenta sin 2FA. */
+  totp_enabled?: boolean
 }
 
 export interface DirectoryEntry {
@@ -86,6 +90,16 @@ export function buildEmployerDirectory(
       continue
     const profile = employerProfile(jobs, facet.value)
     const approved = account?.status === 'approved' && !account.deactivated
+    /** Una cuenta aprobada pero todavía sin publicar no se lista: con sitio
+     * cargado y sin verificar por TXT, o sin el segundo paso activo, la
+     * empresa no es pública (tampoco su página ni sus ofertas del panel). */
+    if (
+      account &&
+      approved &&
+      ((account.website && !account.website_verified) ||
+        account.totp_enabled === false)
+    )
+      continue
     const brandColor =
       approved && account.brand_color && isBrandColor(account.brand_color)
         ? account.brand_color.toLowerCase()
