@@ -1,4 +1,3 @@
-import { publicOrigin } from './html.ts'
 import { icon } from './icons.ts'
 
 const ASSETS: { file: string; title: string; use: string; alt: string }[] = [
@@ -78,9 +77,8 @@ const ASSETS: { file: string; title: string; use: string; alt: string }[] = [
 
 /** Tarjetas de archivos de marca: vista previa, nombre, uso y descarga. */
 export const assetTiles = (): string => {
-  const origin = publicOrigin()
   return `<div class="assets">${ASSETS.map(
     (asset) =>
-      `<figure class="asset"><div class="frame"><img src="${origin}/${asset.file}" alt="${asset.alt}" loading="lazy"></div><figcaption><b>${asset.title}</b><span>${asset.use}</span><a href="${origin}/${asset.file}" download>${icon('download', 16)}Descargar ${asset.file}</a></figcaption></figure>`,
+      `<figure class="asset"><div class="frame"><img src="/${asset.file}" alt="${asset.alt}" loading="lazy"></div><figcaption><b>${asset.title}</b><span>${asset.use}</span><a href="/${asset.file}" download>${icon('download', 16)}Descargar ${asset.file}</a></figcaption></figure>`,
   ).join('')}</div>`
 }

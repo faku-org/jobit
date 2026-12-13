@@ -85,10 +85,10 @@ export function roleInterviewPageHtml(
     `<h3>${escapeHtml(item.title)}</h3>${paragraphs(item.body)}`
 
   const body = `
-<p class="muted"><a href="${escapeHtml(origin)}/entrevista/${encodeURIComponent(category)}">Guía de entrevista de ${escapeHtml(rubro)}</a></p>
+<p class="muted"><a href="/entrevista/${encodeURIComponent(category)}">Guía de entrevista de ${escapeHtml(rubro)}</a></p>
 <h1>Preguntas de entrevista de ${escapeHtml(name)} en Uruguay</h1>
 <p>Las preguntas que suelen hacerse en una entrevista de ${escapeHtml(name)}, con una forma de responderlas, y las habilidades que conviene tener a mano.</p>
-<a class="cta" href="${escapeHtml(origin)}/?q=${encodeURIComponent(query)}">Ver las ofertas de ${escapeHtml(name)} en JobIt</a>
+<a class="cta" href="/?q=${encodeURIComponent(query)}">Ver las ofertas de ${escapeHtml(name)} en JobIt</a>
 ${questions.length > 0 ? `<h2>Preguntas frecuentes</h2>${questions.map(block).join('')}` : ''}
 ${topics.length > 0 ? `<h2>Habilidades y temas</h2>${topics.map(block).join('')}` : ''}
 ${

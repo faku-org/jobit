@@ -65,7 +65,7 @@ export const DIRECTORY_PER_PAGE = 50
 const logoUrl = (logo: string): string | null => {
   if (!logo) return null
   if (/^https?:\/\//i.test(logo)) return logo
-  return logo.startsWith('/') ? `${publicOrigin()}${logo}` : null
+  return logo.startsWith('/') ? logo : null
 }
 
 export function buildEmployerDirectory(
@@ -193,7 +193,7 @@ const entryCard = (
 ): string => {
   const meta = [entry.sector, entry.department].filter(Boolean).join(' · ')
   const subtitle = entry.tagline.trim() || meta
-  const href = `${escapeHtml(publicOrigin())}/empresas/${encodeURIComponent(entry.slug)}`
+  const href = `/empresas/${encodeURIComponent(entry.slug)}`
 
   const bannerSlot = entry.banner
     ? `<span class="dir-bannerslot dir-bannerslot--img"><img class="dir-bannerimg" src="${escapeHtml(entry.banner)}" alt="" loading="lazy"/></span>`
@@ -226,7 +226,7 @@ const pageHref = (q: string, sort: DirectorySort, page: number): string => {
   if (sort === 'nombre') params.set('orden', 'nombre')
   if (page > 1) params.set('pagina', String(page))
   const query = params.toString()
-  return `${escapeHtml(publicOrigin())}/empresas${query ? `?${query}` : ''}`
+  return `/empresas${query ? `?${query}` : ''}`
 }
 
 export function companiesDirectoryHtml(
@@ -243,7 +243,7 @@ export function companiesDirectoryHtml(
 
   const featured = selectFeaturedDirectory(filtered)
 
-  const form = `<form class="dir-controls" method="get" action="${escapeHtml(publicOrigin())}/empresas">
+  const form = `<form class="dir-controls" method="get" action="/empresas">
 <label class="visually-hidden" for="dir-q">Buscar por nombre</label>
 <input class="dir-search" id="dir-q" type="search" name="q" value="${escapeHtml(q)}" placeholder="Nombre de la empresa"/>
 <label class="visually-hidden" for="dir-orden">Orden</label>

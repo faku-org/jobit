@@ -8,7 +8,6 @@ import {
   section,
   webPage,
 } from './components.ts'
-import { publicOrigin } from './html.ts'
 import { icon } from './icons.ts'
 import { layout } from './layout.ts'
 import { subnav } from './nav.ts'
@@ -42,7 +41,6 @@ const PRESS_FACTS: [string, string][] = [
 ]
 /** `/press`: quién es JobIt, qué hace y de dónde salen los archivos de marca. */
 export function pressPageHtml(): string {
-  const origin = publicOrigin()
   const title = 'Prensa · JobIt'
   const description =
     'Qué es JobIt, en una línea y en un párrafo, los datos del producto y los archivos de marca para quien escriba sobre el buscador de trabajo de Uruguay.'
@@ -68,7 +66,7 @@ ${section(
 ${section(
   'material',
   'Marca y material',
-  `<p class="prose">El logo, los íconos y la imagen para compartir están en <a href="${origin}/design#marca">la página de diseño</a>, con las reglas de uso. Estos son los mismos archivos:</p>${assetTiles()}`,
+  `<p class="prose">El logo, los íconos y la imagen para compartir están en <a href="/design#marca">la página de diseño</a>, con las reglas de uso. Estos son los mismos archivos:</p>${assetTiles()}`,
 )}
 ${section(
   'contacto',
@@ -78,7 +76,7 @@ ${section(
     card(
       'shieldCheck',
       'Qué se guarda',
-      `Sobre qué se guarda y qué no, la referencia es la <a href="${origin}/privacidad">política de privacidad</a>.`,
+      `Sobre qué se guarda y qué no, la referencia es la <a href="/privacidad">política de privacidad</a>.`,
     ),
   ]),
 )}`
