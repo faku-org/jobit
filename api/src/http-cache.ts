@@ -13,8 +13,13 @@ import { ElysiaCustomStatusResponse } from 'elysia'
  * señales del perfil (`rank_*`): ningún caché compartido las tiene que guardar.
  */
 
-/** Las rutas del panel que cuelgan de `/api/empresas/` y no son fichas públicas. */
-const PANEL = new Set([
+/**
+ * Los primeros tramos de las rutas del panel que cuelgan de `/api/empresas/`
+ * y no son fichas públicas. Un test recorre las rutas de la app y falla si
+ * aparece uno nuevo que no esté acá, así ninguna ruta privada queda en caché
+ * sin que nadie lo decida.
+ */
+export const PANEL = new Set([
   'session',
   'verify',
   'emails',
@@ -28,6 +33,7 @@ const PANEL = new Set([
   'media',
   'ai',
   'auth',
+  'applications',
 ])
 
 const PUBLIC = [

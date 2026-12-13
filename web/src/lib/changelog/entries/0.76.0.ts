@@ -1,8 +1,8 @@
 import type { ChangelogEntry } from '../changelog.ts'
 
-/** v0.73.0 · Logo solo, límite de cambios, caché y auditoría SEO */
+/** v0.76.0 · Logo solo, límite de cambios, caché y auditoría SEO */
 export const entry: ChangelogEntry = {
-  version: '0.73.0',
+  version: '0.76.0',
   date: '2026-12-12',
   title: {
     es: 'El logo de la empresa sale solo de su sitio, y el panel pone un tope a los cambios',

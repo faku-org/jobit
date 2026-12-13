@@ -43,7 +43,7 @@ writeFileSync(
 )
 
 const { app } = await import('./index.ts')
-const { isCacheable, matches } = await import('./http-cache.ts')
+const { isCacheable, matches, PANEL } = await import('./http-cache.ts')
 
 const call = (path: string, init: RequestInit = {}) =>
   app.handle(new Request(`http://localhost${path}`, init))
@@ -73,6 +73,17 @@ describe('isCacheable', () => {
       '/api/admin/companies',
     ])
       expect(isCacheable(path)).toBe(false)
+  })
+
+  test('toda ruta de /api/empresas/ está clasificada', () => {
+    const unclassified = new Set<string>()
+    for (const route of app.routes) {
+      const segment = /^\/api\/empresas\/([^/]+)/.exec(route.path)?.[1]
+      if (segment === undefined) continue
+      if (segment === ':slug' && route.method === 'GET') continue
+      if (!PANEL.has(segment)) unclassified.add(`${route.method} ${route.path}`)
+    }
+    expect([...unclassified]).toEqual([])
   })
 })
 
