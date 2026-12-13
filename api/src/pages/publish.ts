@@ -6,8 +6,8 @@ import { layout } from './layout.ts'
  * `/publicar`: la puerta indexable para quien quiere publicar. Quien busca trabajo
  * y quien contrata buscan cosas distintas ("ofertas de cajero" contra "dónde publicar
  * una oferta de trabajo en Uruguay"), y hasta acá había una sola dirección para
- * los dos. El panel (`/empresas`) es una app: no tiene texto que un buscador
- * pueda leer, así que esta página dice qué es y manda al panel.
+ * los dos. El panel (el ingreso vive en `/empresas/entrar`) es una app: no tiene
+ * texto que un buscador pueda leer, así que esta página dice qué es y manda al panel.
  *
  * Solo promete lo que el panel hace hoy.
  */
@@ -23,7 +23,7 @@ ${hero(
   'Publicá tus ofertas de trabajo en Uruguay',
   'JobIt es un buscador de ofertas pensado para quien busca su primer empleo o un puesto que no pide experiencia previa. Si tu empresa contrata, podés publicar acá tus ofertas, sin costo, y llegar a esas personas.',
   [
-    button('/empresas', 'Crear la cuenta de empresa'),
+    button('/empresas/entrar', 'Crear la cuenta de empresa'),
     button('/', 'Ver cómo se ve el tablero', 'ghost'),
   ],
 )}

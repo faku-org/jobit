@@ -2800,6 +2800,9 @@ export const es = {
 
   'panel.reset.title': 'Elegí una contraseña nueva',
 
+  'panel.route.otherCompany':
+    'Esta dirección es de otra empresa: te trajimos a la tuya.',
+
   'panel.url': 'https://…',
 
   'panel.save': 'Guardar',

@@ -132,8 +132,14 @@ sus sesiones y no vuelve a entrar.
 
 ## El panel de empresa
 
-Vive en `https://jobs.wefaber.net/empresas` y es autoservicio. Necesita dos cosas
-más que el resto:
+Vive en `https://jobs.wefaber.net/empresas/entrar` (entrada) y, con sesión,
+en `https://jobs.wefaber.net/empresas/<slug>/admin` — el mismo bundle
+`empresas.html`, servido por `= /empresas/entrar` y por el regex
+`~ ^/empresas/[^/]+/admin/?$` de `deploy/nginx.conf` (sin `^~` en el prefijo
+`/empresas/` de la API, o nginx nunca evaluaría el regex) — y es
+autoservicio. El directorio público (`/empresas`) y la página de cada
+empresa (`/empresas/<slug>`) los sirve la API; la dirección vieja
+`/empresa/<slug>` contesta 301 ahí. Necesita dos cosas más que el resto:
 
 **La clave de cifrado.** El segundo paso de las empresas es obligatorio, así que
 sin `JOBIT_SECRET_KEY_FILE` el alta falla cerrado. La unidad ya la apunta a

@@ -10,33 +10,58 @@ import { type Plugin, defineConfig } from 'vite'
  * terminaba en cualquier otro proceso que tuviera el puerto en IPv6. */
 const API_TARGET = process.env.API_URL ?? 'http://127.0.0.1:3000'
 
-/** Las rutas con contenido indexable las sirve la API (ver api/src/site.ts),
- * así que en desarrollo también van para allá. En producción las pone nginx. */
-const PROXY = Object.fromEntries(
-  [
-    '/api',
-    '/empleo',
-    '/mercado',
-    '/publicar',
-    '/rubro',
-    '/departamento',
-    '/puesto',
-    '/servicios',
-    '/sitemap.xml',
-    '/entrevista',
-    '/empresa/',
-    '/recursos',
-    '/design',
-    '/press',
-    '/investors',
-    '/contacto',
-    '/pages.css',
-  ].map((route) => [route, { target: API_TARGET, changeOrigin: true }]),
-)
+/**
+ * Las rutas con contenido indexable las sirve la API (ver api/src/site.ts),
+ * así que en desarrollo también van para allá. En producción las pone nginx.
+ *
+ * `/empresas` (el directorio) y `/empresas/<slug>` (la pública) van a la API,
+ * igual que `/empresa/` (la vieja en singular: la API contesta el 301). Las
+ * dos rutas del panel (`/empresas/entrar` y `/empresas/<slug>/admin`) son
+ * `empresas.html` local: el plugin de abajo las reescribe antes del proxy y
+ * el `bypass` de esta entrada es la segunda barrera, porque el contexto
+ * `/empresas` también matchea el `/empresas.html` ya reescrito.
+ */
+const isPanelBundlePath = (path: string): boolean =>
+  path === '/empresas.html' ||
+  path === '/empresas/entrar' ||
+  /^\/empresas\/[^/]+\/admin\/?$/.test(path)
+
+const PROXY = {
+  ...Object.fromEntries(
+    [
+      '/api',
+      '/empleo',
+      '/mercado',
+      '/publicar',
+      '/rubro',
+      '/departamento',
+      '/puesto',
+      '/servicios',
+      '/sitemap.xml',
+      '/entrevista',
+      '/empresa/',
+      '/recursos',
+      '/design',
+      '/press',
+      '/investors',
+      '/contacto',
+      '/pages.css',
+    ].map((route) => [route, { target: API_TARGET, changeOrigin: true }]),
+  ),
+  '/empresas': {
+    target: API_TARGET,
+    changeOrigin: true,
+    bypass: (req: IncomingMessage) => {
+      const path = (req.url ?? '').split('?')[0] ?? ''
+      return isPanelBundlePath(path) ? req.url : undefined
+    },
+  },
+}
 
 /** Rutas que en producción nginx sirve desde su propio `<archivo>.html` en vez
- * de dejar que el catch-all devuelva la app. */
-const PAGES = new Set(['/terminos', '/privacidad', '/empresas', '/admin'])
+ * de dejar que el catch-all devuelva la app. `/empresas` ya no: es el
+ * directorio de la API; `entrar` y `<slug>/admin` van por `isPanelBundlePath`. */
+const PAGES = new Set(['/terminos', '/privacidad', '/admin'])
 
 /** Misma lista que deploy/nginx.conf location = /. curl manda Accept
  * estrella, no text/plain, así que el User-Agent es lo que decide. */
@@ -51,11 +76,17 @@ function wantsCli(req: IncomingMessage): boolean {
 }
 
 /**
- * En producción nginx sirve `/terminos` desde `terminos.html`, `/empresas`
- * desde `empresas.html` y `/admin` desde `admin.html`. Sin esto, el dev server
- * y `vite preview` no saben de esa regla y la ruta cae en el catch-all, que
- * devuelve la app entera en vez de la página: se nota como una espera larga y
- * es la diferencia entre local y el servidor, no la página.
+ * En producción nginx sirve `/terminos` desde `terminos.html`, las rutas del
+ * panel de empresa desde `empresas.html` y `/admin` desde `admin.html`. Sin
+ * esto, el dev server y `vite preview` no saben de esa regla y la ruta cae en
+ * el catch-all, que devuelve la app entera en vez de la página: se nota como
+ * una espera larga y es la diferencia entre local y el servidor, no la página.
+ *
+ * El panel de una empresa vive en `/empresas/<slug>/admin` y el ingreso en
+ * `/empresas/entrar`; los dos son el bundle `empresas.html`. Hay que
+ * reescribirlos antes de que el proxy mande `/empresas` a la API (este
+ * middleware corre antes que el proxy interno de Vite): el directorio
+ * `/empresas` y la pública `/empresas/<slug>` siguen yendo a la API.
  */
 function pageRoutes(): Plugin {
   const rewrite = (
@@ -65,7 +96,9 @@ function pageRoutes(): Plugin {
   ): void => {
     const url = req.url ?? ''
     const path = url.split('?')[0] ?? ''
-    if (PAGES.has(path)) req.url = `${path}.html${url.slice(path.length)}`
+    if (isPanelBundlePath(path) && path !== '/empresas.html')
+      req.url = `/empresas.html${url.slice(path.length)}`
+    else if (PAGES.has(path)) req.url = `${path}.html${url.slice(path.length)}`
     next()
   }
 

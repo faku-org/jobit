@@ -88,16 +88,16 @@ beforeEach(() => {
 const get = (path: string): Promise<Response> =>
   app.handle(new Request(`http://localhost${path}`))
 
-describe('GET /empresa/:slug', () => {
+describe('GET /empresas/:slug', () => {
   test('sale en HTML con canonical, Organization y el resumen del stand', async () => {
-    const response = await get('/empresa/acme-s-a')
+    const response = await get('/empresas/acme-s-a')
     expect(response.status).toBe(200)
     expect(response.headers.get('content-type')).toContain('text/html')
 
     const html = await response.text()
     expect(html).toContain('<h1>Trabajar en ACME S.A.</h1>')
     expect(html).toContain(
-      'rel="canonical" href="https://jobs.test/empresa/acme-s-a"',
+      'rel="canonical" href="https://jobs.test/empresas/acme-s-a"',
     )
     expect(html).toContain('"@type":"Organization"')
     expect(html).toContain('"name":"ACME S.A."')
@@ -112,14 +112,14 @@ describe('GET /empresa/:slug', () => {
   })
 
   test('con sueldos suficientes muestra la mediana publicada', async () => {
-    const html = await (await get('/empresa/pagadora')).text()
+    const html = await (await get('/empresas/pagadora')).text()
     expect(html).toContain('Sueldo mensual publicado (mediana)')
     expect(html).toContain('$ 40.000')
     expect(html).toContain('según 5 avisos')
   })
 
   test('sin cuenta de empresa no inventa un sitio', async () => {
-    const html = await (await get('/empresa/acme-s-a')).text()
+    const html = await (await get('/empresas/acme-s-a')).text()
     expect(html).not.toContain('"url":"http')
     expect(html).not.toContain('Sitio de ')
   })
@@ -132,7 +132,7 @@ describe('GET /empresa/:slug', () => {
     })
     if (!created.ok) throw new Error(created.error)
 
-    const html = await (await get('/empresa/acme-s-a')).text()
+    const html = await (await get('/empresas/acme-s-a')).text()
     expect(html).toContain('"url":"https://acme.example/"')
     expect(html).toContain('href="https://acme.example/"')
   })
@@ -145,19 +145,19 @@ describe('GET /empresa/:slug', () => {
     })
     if (!created.ok) throw new Error(created.error)
 
-    const html = await (await get('/empresa/acme-s-a')).text()
+    const html = await (await get('/empresas/acme-s-a')).text()
     expect(html).not.toContain('acme.example')
   })
 
   test('una empresa que no existe da 404 en HTML', async () => {
-    const response = await get('/empresa/no-existe')
+    const response = await get('/empresas/no-existe')
     expect(response.status).toBe(404)
     expect(await response.text()).toContain('No encontramos eso')
   })
 
   test('un nombre con </script> no rompe el bloque JSON-LD', async () => {
     const html = await (
-      await get(`/empresa/${encodeURIComponent('mala-script-b-x-b')}`)
+      await get(`/empresas/${encodeURIComponent('mala-script-b-x-b')}`)
     ).text()
     expect(html).toContain('"@type":"Organization"')
     expect(html).not.toContain('</script><b>')
@@ -168,16 +168,16 @@ describe('GET /empresa/:slug', () => {
 describe('sitemap', () => {
   test('lista las empresas con varias ofertas y deja afuera las de una sola', async () => {
     const xml = await (await get('/sitemap.xml')).text()
-    expect(xml).toContain('<loc>https://jobs.test/empresa/acme-s-a</loc>')
-    expect(xml).toContain('<loc>https://jobs.test/empresa/pagadora</loc>')
-    expect(xml).not.toContain('/empresa/solita')
+    expect(xml).toContain('<loc>https://jobs.test/empresas/acme-s-a</loc>')
+    expect(xml).toContain('<loc>https://jobs.test/empresas/pagadora</loc>')
+    expect(xml).not.toContain('/empresas/solita')
   })
 
   test('employerSitemapEntries respeta el mínimo', () => {
     const entries = employerSitemapEntries(JOBS as never)
     expect(entries.map((entry) => entry.path)).toEqual([
-      '/empresa/pagadora',
-      '/empresa/acme-s-a',
+      '/empresas/pagadora',
+      '/empresas/acme-s-a',
     ])
   })
 })

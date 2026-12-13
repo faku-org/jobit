@@ -564,7 +564,7 @@ describe('el disparador', () => {
 
   test('el correo dice cómo apagar los avisos y no guarda quién miró', () => {
     const mail = alerts.alertMail(
-      { name: 'Acme' },
+      { name: 'Acme', slug: 'acme' },
       [
         {
           offer_id: 'o1',
@@ -576,6 +576,7 @@ describe('el disparador', () => {
       'rrhh@acme.com',
     )
     expect(mail.subject).toContain('Acme')
+    expect(mail.text).toContain('/empresas/acme/admin')
     expect(mail.text).toContain('apagar')
     expect(mail.text).toContain('Backend')
   })

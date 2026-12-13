@@ -2792,6 +2792,9 @@ export const pt: Partial<Messages> = {
 
   'panel.reset.title': 'Escolha uma senha nova',
 
+  'panel.route.otherCompany':
+    'Este endereço é de outra empresa: trouxemos você para o seu.',
+
   'panel.url': 'https://…',
 
   'panel.save': 'Salvar',

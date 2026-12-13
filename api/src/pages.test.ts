@@ -154,7 +154,7 @@ describe('publishPageHtml', () => {
     const html = publishPageHtml()
     expect(html).toContain('<h1>Publicá tus ofertas de trabajo en Uruguay</h1>')
     expect(html).toContain('rel="canonical" href="https://jobs.test/publicar"')
-    expect(html).toContain('href="https://jobs.test/empresas"')
+    expect(html).toContain('href="https://jobs.test/empresas/entrar"')
     expect(html).toContain('nunca por persona')
   })
 
@@ -295,7 +295,9 @@ describe('páginas de marca', () => {
   test('/publicar tiene la isla, el CTA a empresas y las tarjetas, y sigue sin JobPosting', () => {
     const html = publishPageHtml()
     expect(html).toContain('<section class="island">')
-    expect(html).toContain('class="btn" href="https://jobs.test/empresas"')
+    expect(html).toContain(
+      'class="btn" href="https://jobs.test/empresas/entrar"',
+    )
     expect(html).toContain('class="grid"')
     expect(html).not.toContain('JobPosting')
   })

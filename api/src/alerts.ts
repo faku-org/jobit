@@ -213,11 +213,11 @@ const KIND_TITLE: Record<AlertKind, string> = {
 }
 
 export function alertMail(
-  company: { name: string },
+  company: { name: string; slug: string },
   alerts: readonly Alert[],
   to: string,
 ): Mail {
-  const link = `${publicOrigin()}/empresas`
+  const link = `${publicOrigin()}/empresas/${encodeURIComponent(company.slug)}/admin`
   const lines = alerts.map(
     (alert) => `- ${alert.title}: ${KIND_TITLE[alert.kind]}. ${alert.detail}`,
   )
@@ -315,8 +315,8 @@ export async function runAlerts(
   prune(today)
 
   const companies = db()
-    .query<{ id: string; name: string }, []>(
-      `SELECT DISTINCT c.id, c.name FROM companies c
+    .query<{ id: string; name: string; slug: string }, []>(
+      `SELECT DISTINCT c.id, c.name, c.slug FROM companies c
          JOIN offers o ON o.company_id = c.id AND o.status = 'published'`,
     )
     .all()
