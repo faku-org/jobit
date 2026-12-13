@@ -330,6 +330,106 @@ export interface UsageReport {
 export const getUsage = (days: number): Promise<UsageReport> =>
   send(`/usage?days=${days}`)
 
+/** El corte de inversores: agregados de las fuentes que ya existen, sin
+ * datos personales. Ver `docs/metricas-admin.md`. */
+export interface AdminMetricCount {
+  value: string
+  label: string
+  count: number
+}
+
+export interface AdminDayCount {
+  day: string
+  count: number
+}
+
+export interface AdminGrowth {
+  week: { previous: number; delta: number; pct: number | null }
+  month: { previous: number; delta: number; pct: number | null }
+}
+
+export interface AdminMetricsReport {
+  days: number
+  from: string
+  to: string
+  generated_at: string
+  offers: {
+    active: number
+    newInWindow: number
+    newPerDay: AdminDayCount[]
+    bySource: AdminMetricCount[]
+    byCategory: AdminMetricCount[]
+    byDepartment: AdminMetricCount[]
+    noExperience: number
+    noExperienceShare: number
+    withSalary: number
+    withSalaryShare: number
+    salaryMedians: { currency: string; count: number; median: number | null }[]
+    growth: AdminGrowth
+  }
+  companies: {
+    total: number
+    withAccount: number
+    withoutAccount: number
+    verifiedDomain: number
+    byStatus: AdminMetricCount[]
+    publishedOffers: number
+    publishedOffersByCompanies: number
+    newInWindow: number
+    growth: AdminGrowth
+  }
+  demand: {
+    label: string
+    summaries: number
+    searches: number
+    emptySearches: number
+    applies: number
+    saved: number
+    applications: number
+    interviews: number
+    closed: number
+    offerViews: number
+    offerClicks: number
+    confirmedApplies: number
+    daily: UsageDay[]
+    offerDaily: {
+      day: string
+      views: number
+      clicks: number
+      applies: number
+    }[]
+    topRoles: AdminMetricCount[]
+    topCategories: AdminMetricCount[]
+    growth: AdminGrowth & { views: AdminGrowth }
+  }
+  services: {
+    total: number
+    byStatus: AdminMetricCount[]
+    published: number
+    pending: number
+    providers: number
+    newInWindow: number
+    viewed: number
+    contacted: number
+    views: number
+    contacts: number
+    searches: number
+  }
+  health: {
+    scrapedAt: string
+    sources: AdminMetricCount[]
+    feedCount: number
+    apiUptimeSeconds: number
+  }
+}
+
+export const getAdminMetrics = (days: number): Promise<AdminMetricsReport> =>
+  send(`/metrics?days=${days}`)
+
+/** La URL del CSV del mismo corte; el navegador descarga con la cookie. */
+export const adminMetricsCsvUrl = (days: number): string =>
+  `/api/admin/metrics.csv?days=${days}`
+
 export interface SearchConsoleRow {
   query: string
   clicks: number
