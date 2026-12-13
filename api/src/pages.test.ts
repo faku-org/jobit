@@ -28,6 +28,8 @@ import {
   servicePageHtml,
   similarJobs,
 } from './pages.ts'
+import { countLabel } from './pages/header.ts'
+import { resetFeedSnapshot, setFeedSnapshot } from './pages/snapshot.ts'
 import { STYLESHEET } from './pages/stylesheet.ts'
 import type { JobsFile } from './types.ts'
 import type { Service } from './services.ts'
@@ -268,15 +270,40 @@ describe('páginas de marca', () => {
     expect(contactPageHtml()).toContain('href="/publicar"')
   })
 
-  test('el pie agrupa Buscar trabajo, Empresas, servicios y JobIt', () => {
+  test('el pie agrupa Buscar trabajo, Empresas y JobIt, con el arte arriba', () => {
     const html = notFoundPage()
     expect(html).toContain('<footer class="site-footer">')
+    expect(html).toContain('<div class="foot-art" aria-hidden="true"><svg')
     expect(html).toContain('aria-label="Buscar trabajo"')
     expect(html).toContain('aria-label="Empresas"')
-    expect(html).toContain('aria-label="Emprendimientos y servicios"')
     expect(html).toContain('aria-label="JobIt"')
     expect(html).toContain('aria-label="WeFaber"')
     expect(html).toContain('Buscar trabajo no deja nada en el servidor')
+    expect(html).toContain('un producto de WeFaber')
+  })
+
+  test('la cabecera busca con un GET a /?q= y funciona sin JS', () => {
+    const html = notFoundPage()
+    expect(html).toContain('role="search" action="/" method="get"')
+    expect(html).toMatch(/<input id="isl-q" type="search" name="q"/)
+    expect(html).toContain('placeholder="Buscá un puesto o empresa"')
+    expect(html).toContain('aria-label="Navegación principal"')
+  })
+
+  test('la cabecera lleva el conteo de ofertas con puntos de miles y marca la página actual', () => {
+    setFeedSnapshot(
+      Array.from({ length: 2412 }, (_, index) => ({
+        title: `Puesto ${index % 40}`,
+        category_label: 'Ventas y comercial',
+      })),
+    )
+    const html = publishPageHtml()
+    expect(html).toContain('<strong>2.412</strong> ofertas hoy')
+    expect(html).toContain('href="/publicar" aria-current="page"')
+    expect(html).not.toContain('href="/empresas" aria-current')
+    expect(countLabel(1)).toBe('1 oferta hoy')
+    resetFeedSnapshot()
+    expect(publishPageHtml()).not.toContain('class="isl-count"')
   })
 
   test('todas las páginas traen el script que pinta el tema guardado antes del primer render', () => {

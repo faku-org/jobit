@@ -1,3 +1,4 @@
+import { FOOTER_ART_STYLES } from './snapshot.ts'
 import { tokensCss } from './tokens.ts'
 
 /**
@@ -6,13 +7,15 @@ import { tokensCss } from './tokens.ts'
  * al arrancar y se sirve en `/pages.css` con la huella en la URL, así que el
  * navegador la guarda para siempre y la cambia solo cuando cambia el contenido.
  */
-const FILES = ['base', 'footer', 'brand', 'job'] as const
+const FILES = ['base', 'header', 'footer', 'brand', 'job'] as const
 
 const read = (name: string): Promise<string> =>
   Bun.file(new URL(`./css/${name}.css`, import.meta.url)).text()
 
 export const STYLESHEET: string =
-  tokensCss() + (await Promise.all(FILES.map(read))).join('\n')
+  tokensCss() +
+  (await Promise.all(FILES.map(read))).join('\n') +
+  FOOTER_ART_STYLES
 
 const fingerprint = new Bun.CryptoHasher('sha256')
   .update(STYLESHEET)

@@ -60,6 +60,11 @@ import { roleGuides, roleInterviewPageHtml } from './interview.ts'
  * entra a una los lee, y desde ahí salta a la app para la experiencia completa.
  */
 export const site = new Elysia()
+  // La cabecera (conteo) y el pie (arte) salen de las ofertas de hoy: el
+  // tablero se carga antes de cada página, también las que no lo usan.
+  .onBeforeHandle(async () => {
+    await loadFeed()
+  })
   // La hoja de estilos de todas las páginas de abajo; la URL lleva la huella.
   .get('/pages.css', () => stylesheetResponse())
   .get('/empleo/:id', async ({ params, status }) => {

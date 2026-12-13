@@ -1,6 +1,6 @@
 import { GitCompareArrows } from 'lucide-react'
 import { m } from 'motion/react'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { CategoryChips } from './components/board/CategoryChips.tsx'
 import { DynamicIsland } from './components/board/DynamicIsland.tsx'
 import { SiteFooter } from './components/page/SiteFooter.tsx'
@@ -687,6 +687,15 @@ export default function App() {
       toggleCompareSelection(current, id, MAX_COLUMNS),
     )
 
+  /* El texto del arte del pie: títulos de lo cargado y los rubros del tablero. */
+  const footerTexts = useMemo(
+    () => [
+      ...jobs.map((job) => job.title),
+      ...(meta?.categories.map((facet) => facet.label) ?? []),
+    ],
+    [jobs, meta],
+  )
+
   /** Comparar: no abre un modal. Lleva a la calculadora en su área de comparar
    * con solo lo elegido; volver deja otra vez en Guardadas con la selección. */
   const openCompare = () => {
@@ -711,9 +720,10 @@ export default function App() {
      intro fades itself out onto this same background, and each section below
      brings its own entrance. */
   return (
-    <div className="min-h-svh">
+    <div className="app-shell">
       <DynamicIsland
         display={prefs.display}
+        offerCount={meta?.count}
         theme={prefs.theme}
         filters={
           boardFilters && !openJob
@@ -744,7 +754,7 @@ export default function App() {
         /* Con viewport-fit=cover el contenido llega al borde: el padding de
             arriba suma el safe area para no quedar bajo la isla; los costados
             respetan el notch en landscape. Sin inset es lo de siempre. */
-        className={`mx-auto pt-[calc(6rem+env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] sm:pt-[calc(7rem+env(safe-area-inset-top))] ${
+        className={`mx-auto w-full flex-1 pt-[calc(6rem+env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] sm:pt-[calc(7rem+env(safe-area-inset-top))] ${
           /* Configuración lleva un índice a la izquierda y una columna de
              tarjetas de 45rem al lado: necesita más ancho que el resto. */
           isSettingsView ? 'max-w-5xl pb-16' : 'max-w-3xl pb-16'
@@ -1236,6 +1246,8 @@ export default function App() {
           fija, así que el pie reserva su alto además del margen. */}
       {isSettingsView ? null : (
         <SiteFooter
+          count={meta?.count}
+          texts={footerTexts}
           className={
             isPageView
               ? ''

@@ -21,6 +21,7 @@
   "exports": {
     "./categories": "./src/categories.ts",
     "./departments": "./src/departments.ts",
+    "./footer-art": "./src/footer-art.ts",
     "./content/types": "./src/content/types.ts",
     "./content/seed": "./src/content/seed.ts",
     "./content/resources": "./src/content/resources.ts",

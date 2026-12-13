@@ -25,29 +25,26 @@ export const pt: Partial<Messages> = {
   'header.companies': 'Empresas',
   'header.publish': 'Publicar vagas',
   'header.home': 'JobIt — Buscar vagas',
+  'header.count': '{offers} hoje',
+  'header.viewPage': 'Ver minha página',
 
   'footer.promise':
-    'O buscador de vagas de emprego do Uruguai para quem busca o primeiro emprego. Sem conta e sem deixar dados.',
+    'O buscador de vagas do Uruguai para quem procura o primeiro emprego.',
   'footer.zeroData':
-    'Buscar emprego não deixa nada no servidor: sem IP, sem histórico, sem conta.',
-  'footer.zeroDataShort': 'Zero Data: o que você busca fica no seu navegador.',
-  'footer.credit': 'Um produto WeFaber · Uruguai',
+    'Buscar trabalho não deixa nada no servidor: sem IP, sem histórico, sem conta.',
+  'footer.credit': '© {year} JobIt · um produto da WeFaber',
   'footer.col.search': 'Buscar trabalho',
   'footer.search.offers': 'Buscar vagas',
   'footer.search.market': 'Mercado',
   'footer.search.news': 'Novidades',
   'footer.col.companies': 'Empresas',
-  'footer.companies.directory': 'Diretório de empresas',
+  'footer.companies.directory': 'Diretório',
   'footer.companies.publish': 'Publicar vagas',
   'footer.companies.panel': 'Entrar no painel',
-  'footer.col.services': 'Empreendimentos e serviços',
-  'footer.services.list': 'Serviços e ofícios',
-  'footer.services.resources': 'Recursos para aprender',
-  'footer.services.market': 'O mercado de trabalho',
+  'footer.companies.services': 'Serviços e ofícios',
   'footer.col.jobit': 'JobIt',
   'footer.jobit.privacy': 'Privacidade',
   'footer.jobit.terms': 'Termos',
-  'footer.jobit.changelog': 'Novidades do JobIt',
   'footer.jobit.contact': 'Contato',
   'footer.legalNav': 'WeFaber',
   'footer.legal.design': 'Design',
@@ -2568,6 +2565,22 @@ export const pt: Partial<Messages> = {
   'panel.jobType.partTime': 'Meio período',
 
   'panel.leave': 'Sair',
+
+  'panel.vis.visible': 'Visível',
+  'panel.vis.visibleHint':
+    'Sua página e suas vagas aparecem no diretório e no quadro.',
+  'panel.vis.domain': 'Oculta: falta verificar o domínio',
+  'panel.vis.domainHint':
+    'Publique o registro TXT do seu site (Empresa › Identidade) e verifique para ficar público.',
+  'panel.vis.totp': 'Oculta: falta o 2FA',
+  'panel.vis.totpHint':
+    'Ative o segundo passo em Empresa › Segurança para ficar público.',
+  'panel.vis.pending': 'Pendente de aprovação',
+  'panel.vis.pendingHint':
+    'Revisamos cada conta à mão. Até lá suas vagas ficam como rascunho.',
+  'panel.vis.suspended': 'Suspensa',
+  'panel.vis.suspendedHint':
+    'A conta está suspensa e não aparece em público. Escreva-nos para revisar.',
 
   'panel.level.entry': 'Júnior',
 

@@ -420,3 +420,41 @@ span {
     font-size: max(16px, 1rem);
   }
 }
+
+/* La franja de arte del pie (`components/page/FooterArt.tsx`): el dibujo es del
+   módulo compartido `@jobit/worker/footer-art`; acá solo sus colores (tinta en
+   claro, `sky` y `brand` en oscuro), el alto y el desvanecido hacia abajo. */
+.foot-art {
+  --art-fg: var(--color-ink);
+  --art-sun: var(--color-brand);
+  --art-tile: var(--color-ink);
+  --art-tile-ink: var(--color-mist);
+  height: clamp(150px, 16.67vw, 300px);
+  color: var(--art-fg);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0,
+    #000 58%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(to bottom, #000 0, #000 58%, transparent 100%);
+}
+[data-theme='dark'] .foot-art {
+  --art-fg: var(--color-sky);
+  --art-tile: var(--color-brand);
+}
+@media (forced-colors: active) {
+  .foot-art {
+    display: none;
+  }
+}
+
+/* El cascarón de cada pantalla: alto de la ventana como mínimo y en columna, con
+   el contenido creciendo (`flex-1`) y el pie último, así nunca sube cuando hay
+   poco contenido. `100vh` de respaldo para quien no conoce `dvh`. */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}

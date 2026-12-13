@@ -227,22 +227,71 @@ implementación de referencia: HTML del servidor sin JavaScript para leerse.
 Una página, un archivo, en `api/src/pages/`: `design.ts`, `press.ts`,
 `investors.ts`, `contact.ts`, `publish.ts` (y `job.ts`, `service.ts`,
 `listing.ts`, `interview.ts`, `sitemap.ts` para las de ofertas). Lo compartido
-vive aparte: `layout.ts`, `footer.ts` (el pie, un componente para todas),
+vive aparte: `layout.ts`, `header.ts` (la cabecera), `footer.ts` (el pie), `snapshot.ts`
+(conteo y texto del arte, lo deja el feed),
 `nav.ts`, `components.ts`, `icons.ts`, `tokens.ts`, `contrast.ts`. `api/src/pages.ts`
 es solo un barril. Los estilos no van en cadenas: están en `pages/css/`
-(`base`, `footer`, `brand`, `job`), se arman con los tokens en
+(`base`, `header`, `footer`, `brand`, `job`), se arman con los tokens en
 `pages/stylesheet.ts` y se sirven en `/pages.css?v=<huella>` con caché larga
 (nginx lo manda a la API). oxfmt formatea `.ts` y `.css`, no el CSS dentro de
 una plantilla.
 
-- Cabecera y pie compartidos con la app y el panel de empresa: marca en
-  squircle con "JobIt" + beta, pastillas de navegación, cabecera pegajosa de
-  vidrio (`surface-glass` con su fallback sólido) y pie con bloque de marca,
-  promesa Zero Data y cuatro columnas (Buscar trabajo, Empresas,
-  Emprendimientos y servicios, JobIt). En React: `BrandLockup`,
-  `SiteFooter` (`web/src/components/page/`) y `PanelHeader`
-  (`web/src/empresas/`); en el servidor: `layout.ts` y `footer.ts`. Los
-  enlaces de navegación van **relativos** siempre: en local no se salta
+- **Cabecera: la isla del tablero, en todos lados.** Las páginas del servidor y el
+  panel de empresa llevan el mismo marco que la isla de la app
+  (`board/DynamicIsland.tsx`): vidrio de `--panel` al 80% (`surface-glass`, con
+  fallback sólido sin blur, con transparencia reducida y en forced-colors),
+  radio 26px, logo circular de 2rem, "JobIt" + beta, botones redondos de 2rem y
+  pastillas `text-xs` sobre el lavado de `--onpanel`; la pastilla que invita
+  (Publicar) va invertida. El marco vive en un solo lugar:
+  `web/src/components/page/island-chrome.ts` (isla y panel) y
+  `api/src/pages/css/header.css` (páginas del servidor, espejo con los mismos
+  números). Si cambia uno, cambia el otro en el mismo PR. No se inventa un
+  tercer look de cabecera.
+  - Páginas del servidor (`api/src/pages/header.ts`): marca, búsqueda al
+    centro (`<form action="/" method="get">` con `q`: el tablero lee `?q=` y
+    anda sin JS), conteo de ofertas de hoy con un punto quieto (el número sale
+    del feed, `pages/snapshot.ts`; sin feed no hay chip) y las pastillas
+    Empresas y Publicar, con `aria-current="page"`. Debajo de `md`: marca, botón
+    de búsqueda (abre el campo en una fila dentro de la isla) y botón de menú
+    (hoja de superficie sólida con la navegación y el conteo; Esc cierra, el
+    foco queda atrapado y vuelve al botón). Sin JS la isla muestra todo en dos
+    filas.
+  - App: la isla suma el conteo (`meta.count`) donde estaba el lema.
+  - Panel de empresa (`empresas/PanelHeader.tsx`): marca, separador, logo +
+    nombre de la empresa y debajo, como línea quieta (punto lleno si la página
+    es pública, hueco si no), su estado real: Visible / Oculta: falta verificar
+    el dominio / Oculta: falta el 2FA / Pendiente de aprobación / Suspendida,
+    con la explicación al pasar el mouse o enfocar (`empresas/visibility.ts`).
+    A la derecha, dos botones redondos: Ver mi página (solo si es pública) y
+    Salir. Las secciones van en **una** fila de pastillas debajo de la isla;
+    las áreas de Empresa son navegación interna de esa sección, nunca de la
+    cabecera.
+- **Pie: una franja de arte y un cuerpo callado.** Arriba, medio Sol de Mayo
+  que sale del borde con rayos hechos del texto real de las ofertas de hoy
+  (puestos y rubros en mayúsculas, `ui-monospace`), rectos y ondulados; hacia
+  abajo se rompen en caracteres sueltos y fichas invertidas y se apagan contra
+  el fondo. La vida del pie está toda ahí; lo de abajo es aire: la marca, una
+  promesa de una línea, la línea Zero Data en texto chico (sin tarjeta) y tres
+  columnas (Buscar trabajo, Empresas, JobIt); una barra con
+  `© año JobIt · un producto de WeFaber` y Diseño · Prensa · Inversores.
+  - El dibujo es una función pura y determinista, `buildFooterArt` en
+    `worker/src/footer-art.ts` (`@jobit/worker/footer-art`): la semilla es el
+    día más el conteo y las palabras, así el servidor y la app pintan lo mismo.
+    Tope de 900 glifos (se cuentan; hoy ~600), ~1 ms en armarse, un `<svg>`
+    `aria-hidden` sin selección. Los colores salen de `--art-*` que fija cada
+    contenedor con tokens: tinta sobre el fondo de la página en claro, `sky` y
+    `brand` en oscuro. En `forced-colors` no se muestra.
+  - Movimiento: quieto por defecto. Una sola entrada, con la línea de tiempo
+    del scroll (`animation-timeline: view()`, opacidad y escala desde el sol);
+    sin soporte queda quieto, con movimiento reducido (sistema o Preferencias)
+    no hay entrada, y nada se repite.
+  - En React: `SiteFooter` y `FooterArt` (`web/src/components/page/`); en el
+    servidor: `footer.ts`. Mismo cuerpo, texto del diccionario en la app.
+- **El cascarón no se mueve**: la página es una columna de alto mínimo `100dvh`
+  (`100vh` de respaldo) con el contenido creciendo y el pie último; con poco
+  contenido el pie queda abajo, nunca arriba. En el servidor es el `body`
+  (`css/base.css`); en la app y el panel, `.app-shell` (`index.css`).
+- Los enlaces de navegación van **relativos** siempre: en local no se salta
   nunca a producción. Absolutos solo canonical, og:, sitemap, JSON-LD y
   correos.
 - Isla de cabecera en `panel` con eyebrow, h1, bajada y hasta dos acciones;
