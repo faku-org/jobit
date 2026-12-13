@@ -116,11 +116,14 @@ Seguimiento: #186. Verificado con `bun run check` y capturas de Playwright
       en la VPS.
 - [x] Proveedor de correo: Cloudflare Email Service o Resend (#198); con el
       correo apagado el log ya no lleva destinatario ni códigos. Se usa Resend.
-- [ ] Correo en producción (pendiente que viene del lote del 8/12): crear la
+- [x] Correo en producción (pendiente que viene del lote del 8/12): crear la
       cuenta de Resend y el dominio `jobs.wefaber.net`, y crear
       `/srv/jobit/api/.env` con `RESEND_API_KEY` y
       `MAIL_FROM=JobIt <no-reply@jobs.wefaber.net>` después de que #199 llegue
-      a `main`.
+      a `main`. Hecho el 12/12: dominio verificado en Resend, `.env` con
+      `RESEND_API_KEY` y `MAIL_FROM` en la VPS, log
+      `correo: habilitado (resend)` y un correo de prueba con la plantilla
+      nueva aceptado en v0.76.0.
 - [ ] Panel de admin en producción: `/srv/jobit/data/admin.hash` no existe, así
       que hoy `/api/admin` da 404. Con #196 se reclama con
       `admin-setup.token`.
