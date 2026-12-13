@@ -105,7 +105,11 @@ export function imageSide(bytes: Uint8Array): number | null {
   return null
 }
 
-/** Una imagen sirve si `media.ts` la acepta, llegó entera y no es diminuta. */
+/**
+ * Una imagen sirve si `media.ts` la acepta, llegó entera y no es diminuta.
+ * El lado mínimo se vuelve a exigir en el pipeline de imágenes (ahí también
+ * para JPEG/WebP, cuyo tamaño este chequeo de cabecera no lee).
+ */
 export function acceptable(bytes: Uint8Array): boolean {
   if (bytes.length === 0 || bytes.length >= MAX_IMAGE_BYTES) return false
   if (!media.detectFormat(bytes)) return false
@@ -147,7 +151,9 @@ export async function fillLogo(
     const now = companies.byId(companyId)
     if (!now || now.logo) return false
 
-    const saved = media.save(companyId, 'logo', bytes)
+    // `save` recodifica por el pipeline (achica, saca metadatos, WebP): lo
+    // que el sitio de la empresa mandó nunca se publica tal cual.
+    const saved = await media.save(companyId, 'logo', bytes)
     if (!saved.ok) return false
     return companies.setMedia(companyId, 'logo', saved.value).ok
   } catch (error) {

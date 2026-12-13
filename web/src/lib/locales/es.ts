@@ -2474,7 +2474,7 @@ export const es = {
   'panel.image.change': 'Cambiar',
 
   'panel.image.description':
-    'El logo y el banner de la empresa. Se guardan solos al subirlos. PNG, JPG, WEBP o GIF.',
+    'El logo y el banner de la empresa. Se guardan solos al subirlos. PNG, JPG, WEBP o GIF, hasta 8 MB el logo y 15 MB el banner. Se achican solos y se publican sin datos de ubicación.',
 
   'panel.image.logo': 'Logo',
 

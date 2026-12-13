@@ -2468,7 +2468,7 @@ export const en: Partial<Messages> = {
   'panel.image.change': 'Change',
 
   'panel.image.description':
-    "The company's logo and banner. They are saved on upload. PNG, JPG, WEBP or GIF.",
+    "The company's logo and banner. They are saved on upload. PNG, JPG, WEBP or GIF, up to 8 MB for the logo and 15 MB for the banner. They are resized automatically and published without location data.",
 
   'panel.image.logo': 'Logo',
 

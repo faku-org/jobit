@@ -96,6 +96,9 @@ alta, y el panel de administración tampoco abre (503).
 - Leer un sitio enlazado del perfil es opt-in por link y pasa por un proxy de la
   API con defensa SSRF que no guarda nada (`POST /api/link-read`); ver
   [`docs/perfil-desde-sitios.md`](docs/perfil-desde-sitios.md).
+- Las imágenes subidas (logo y banner de empresa, y el logo que se baja solo de
+  su sitio) pierden todos los metadatos al recodificarse: nada de EXIF, GPS ni
+  datos de cámara sale publicado; ver [`docs/imagenes.md`](docs/imagenes.md).
 
 ## Correo
 

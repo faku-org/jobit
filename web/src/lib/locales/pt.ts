@@ -2467,7 +2467,7 @@ export const pt: Partial<Messages> = {
   'panel.image.change': 'Trocar',
 
   'panel.image.description':
-    'O logo e o banner da empresa. São salvos sozinhos ao enviar. PNG, JPG, WEBP ou GIF.',
+    'O logo e o banner da empresa. São salvos sozinhos ao enviar. PNG, JPG, WEBP ou GIF, até 8 MB o logo e 15 MB o banner. São reduzidos sozinhos e publicados sem dados de localização.',
 
   'panel.image.logo': 'Logo',
 
