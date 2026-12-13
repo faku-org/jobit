@@ -102,6 +102,7 @@ function decryptsWith(raw: Uint8Array, payload: string): boolean {
       'aes-256-gcm',
       Buffer.from(raw),
       bytes.subarray(0, 12),
+      { authTagLength: 16 },
     )
     decipher.setAuthTag(bytes.subarray(bytes.length - 16))
     decipher.update(bytes.subarray(12, bytes.length - 16))
