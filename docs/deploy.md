@@ -56,6 +56,25 @@ cuerpo (`error_page 404 /index.html`). Con 200 era un soft 404: Google lo
 contaba como página y no podía descartarla. La home (`location = /`) y las
 rutas de la API no pasan por acá.
 
+## Logo del remitente (BIMI)
+
+El logo que los clientes de correo que admiten BIMI muestran junto al
+remitente es un SVG en el perfil SVG Tiny PS (el que exige BIMI):
+`web/public/brand/jobit-bimi.svg`, servido como archivo estático del build.
+Su URL pública es `https://jobs.wefaber.net/brand/jobit-bimi.svg`.
+
+Registros DNS del dominio `jobs.wefaber.net`:
+
+- `_dmarc.jobs.wefaber.net` (ya publicado el 13/12):
+  `v=DMARC1; p=quarantine; pct=100; adkim=r; aspf=r; rua=…`
+- `default._bimi.jobs.wefaber.net` (a publicar después del deploy que lleva
+  el SVG): `v=BIMI1; l=https://jobs.wefaber.net/brand/jobit-bimi.svg;`
+
+Gmail y Apple Mail no muestran el logo solo con el `l=`: exigen además un
+certificado de autoridad de marca (VMC) o de consenso (CMC) en la etiqueta
+`a=` del registro BIMI, y Apple Mail pide además el alta en Apple Business
+Connect («Branded Mail»). Son pasos manuales del dueño, fuera del deploy.
+
 ## Respaldos
 
 La base (`/srv/jobit/data/jobit.db`) y **`secret.key`**. Perder la clave deja
