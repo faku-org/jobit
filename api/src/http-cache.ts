@@ -14,12 +14,35 @@ import { ElysiaCustomStatusResponse } from 'elysia'
  */
 
 /**
- * Los primeros tramos de las rutas del panel que cuelgan de `/api/empresas/`
- * y no son fichas públicas. Un test recorre las rutas de la app y falla si
- * aparece uno nuevo que no esté acá, así ninguna ruta privada queda en caché
- * sin que nadie lo decida.
+ * Las únicas rutas públicas de un solo tramo bajo `/api/empresas/`, tal como
+ * están registradas en la app: la ficha de una empresa. Solo lo que está en
+ * esta lista recibe ETag ahí abajo; del resto se parte de la base de que es
+ * privado. El test de `http-cache.test.ts` recorre las rutas GET de la app y
+ * falla si aparece una que no esté ni acá ni en el conjunto privado, así una
+ * ruta nueva nunca queda en caché sin que nadie lo decida.
  */
-export const PANEL = new Set([
+export const PUBLIC_EMPRESAS_ROUTES: readonly string[] = [
+  'GET /api/empresas/:slug',
+]
+
+/** De una ruta registrada (`GET /api/empresas/:slug`) a su patrón de path. */
+const routePattern = (route: string): RegExp => {
+  const path = route.slice(route.indexOf(' ') + 1)
+  const escaped = path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`^${escaped.replace(/:[^/]+/g, '[^/]+')}$`)
+}
+
+const PUBLIC_EMPRESAS = PUBLIC_EMPRESAS_ROUTES.filter((route) =>
+  route.startsWith('GET '),
+).map(routePattern)
+
+/**
+ * Los primeros tramos privados conocidos bajo `/api/empresas/`: el panel, la
+ * cuenta y todo lo que escribe. Una ficha pública (`:slug`) solo se cachea si
+ * su tramo no está acá, porque las rutas estáticas del panel le ganan al
+ * parámetro `:slug` en el router.
+ */
+export const PRIVATE_EMPRESAS_SEGMENTS = new Set([
   'session',
   'verify',
   'emails',
@@ -36,6 +59,9 @@ export const PANEL = new Set([
   'applications',
 ])
 
+/** Nombre histórico del conjunto privado; se conserva para quien ya lo importa. */
+export const PANEL = PRIVATE_EMPRESAS_SEGMENTS
+
 const PUBLIC = [
   /^\/api\/jobs$/,
   /^\/api\/jobs\/[^/]+$/,
@@ -50,8 +76,10 @@ const PUBLIC = [
 
 export function isCacheable(path: string): boolean {
   if (PUBLIC.some((pattern) => pattern.test(path))) return true
-  const slug = /^\/api\/empresas\/([^/]+)$/.exec(path)?.[1]
-  return slug !== undefined && !PANEL.has(slug)
+  const segment = /^\/api\/empresas\/([^/]+)$/.exec(path)?.[1]
+  if (segment === undefined || PRIVATE_EMPRESAS_SEGMENTS.has(segment))
+    return false
+  return PUBLIC_EMPRESAS.some((pattern) => pattern.test(path))
 }
 
 export const etagOf = (body: string): string =>

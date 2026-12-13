@@ -76,7 +76,8 @@ Seguimiento: #186. Verificado con `bun run check` y capturas de Playwright
 - [x] Las secciones de recuperar contraseña se ven como un link suelto. #192
 - [x] Al crear la empresa, el logo se extrae solo de la URL. #204: en el alta
       y al cargar el sitio por primera vez, con el lector seguro de enlaces;
-      solo PNG, JPG, WEBP o GIF de 48 px o más, y uno subido a mano gana.
+      solo PNG, JPG, WEBP o GIF de 48 px o más, y uno subido a mano gana
+      (verificado con tests de API; falta mirarlo en el navegador).
 
 ### Panel de admin
 
@@ -100,8 +101,10 @@ Seguimiento: #186. Verificado con `bun run check` y capturas de Playwright
   resume lo que falta en el login. Falta destacar los errores de la API en
   el resto del panel.
 - [x] Rate limit de cambios. #204: 60 cambios cada 10 minutos y 10 correos por
-      hora, por empresa, con `retry-after`.
-- [x] Caching. #204: ETag y 304 en las lecturas públicas; el panel queda afuera.
+      hora, por empresa, con `retry-after` (verificado con tests de API; falta
+      mirarlo en el navegador).
+- [x] Caching. #204: ETag y 304 en las lecturas públicas; el panel queda afuera
+      (verificado con tests de API; falta mirarlo en el navegador).
 - [x] Alta de empresa en producción: depende de `secret.key` para el 2FA y nadie
       confirmó que esté en el servidor. Confirmado en el VPS el 12/12:
       `/srv/jobit/data/secret.key` existe desde el 8/12 (`jobit:jobit`, 600,
@@ -133,7 +136,8 @@ Seguimiento: #186. Verificado con `bun run check` y capturas de Playwright
       [open-seo](https://github.com/every-app/open-seo). #204: auditoría que
       recorre el sitemap (`api/src/seo-audit.test.ts`): 200 sin JavaScript,
       indexable, título, descripción, canonical propio, un h1 y JSON-LD válido,
-      y robots abierto a los rastreadores de IA. Acortó 16 títulos largos. Las
+      y robots abierto a los rastreadores de IA. Acortó 16 títulos largos
+      (verificado con tests de API; falta mirarlo en el navegador). Las
       partes de esas guías que miden menciones en respuestas de IA o rankings
       necesitan sus propias cuentas y quedan para hacerlas a mano.
 - [~] Probar E2E. #204: el recorrido entero de una empresa por la API, del

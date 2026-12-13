@@ -43,7 +43,12 @@ writeFileSync(
 )
 
 const { app } = await import('./index.ts')
-const { isCacheable, matches, PANEL } = await import('./http-cache.ts')
+const {
+  isCacheable,
+  matches,
+  PUBLIC_EMPRESAS_ROUTES,
+  PRIVATE_EMPRESAS_SEGMENTS,
+} = await import('./http-cache.ts')
 
 const call = (path: string, init: RequestInit = {}) =>
   app.handle(new Request(`http://localhost${path}`, init))
@@ -75,15 +80,40 @@ describe('isCacheable', () => {
       expect(isCacheable(path)).toBe(false)
   })
 
-  test('toda ruta de /api/empresas/ está clasificada', () => {
+  test('toda ruta GET de /api/empresas/ está en la allow-list o es privada conocida', () => {
     const unclassified = new Set<string>()
     for (const route of app.routes) {
+      if (route.method !== 'GET') continue
+      if (!route.path.startsWith('/api/empresas/')) continue
+      if (PUBLIC_EMPRESAS_ROUTES.includes(`${route.method} ${route.path}`))
+        continue
       const segment = /^\/api\/empresas\/([^/]+)/.exec(route.path)?.[1]
-      if (segment === undefined) continue
-      if (segment === ':slug' && route.method === 'GET') continue
-      if (!PANEL.has(segment)) unclassified.add(`${route.method} ${route.path}`)
+      if (segment !== undefined && PRIVATE_EMPRESAS_SEGMENTS.has(segment))
+        continue
+      unclassified.add(`${route.method} ${route.path}`)
     }
-    expect([...unclassified]).toEqual([])
+    expect([...unclassified].sort()).toEqual([])
+  })
+
+  test('la allow-list de empresas no declara rutas que la app no registra', () => {
+    for (const allowed of PUBLIC_EMPRESAS_ROUTES) {
+      const [method, path] = allowed.split(' ')
+      expect(method).toBe('GET')
+      expect(
+        app.routes.some(
+          (route) => route.method === method && route.path === path,
+        ),
+      ).toBe(true)
+    }
+  })
+
+  test('la ficha pública se cachea y los tramos del panel no', () => {
+    // El único tramo de un solo segmento con ETag es el de la ficha pública
+    // (`:slug`); los tramos del panel quedan afuera, y el test de enumeración
+    // obliga a clasificar cualquier ruta nueva antes de que exista.
+    expect(isCacheable('/api/empresas/acme')).toBe(true)
+    expect(isCacheable('/api/empresas/session')).toBe(false)
+    expect(isCacheable('/api/empresas/offers')).toBe(false)
   })
 })
 
