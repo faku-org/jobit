@@ -625,14 +625,19 @@ ul.grid {
 .dir-brandlayer--brand {
   background: var(--dir-brand);
 }
+/* Alto fijo por variante: la banda arranca siempre a la misma Y en la fila. */
+.dir-card {
+  --dir-top-h: 5.75rem;
+}
+.dir-card--featured {
+  --dir-top-h: 6.5rem;
+}
 .dir-topzone {
   position: relative;
   display: grid;
   place-items: center;
-  height: 5.75rem;
-}
-.dir-card--featured .dir-topzone {
-  height: 6.5rem;
+  flex: none;
+  height: var(--dir-top-h);
 }
 .dir-banner {
   position: absolute;
@@ -640,6 +645,17 @@ ul.grid {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+/* El banner se muestra limpio solo en la zona superior; detrás de la banda va
+   una segunda copia ya difuminada (y la banda suma su propio blur fuerte),
+   para que ningún texto del banner se lea recortado en el borde de la banda. */
+.dir-banner--top {
+  bottom: auto;
+  height: var(--dir-top-h);
+}
+.dir-banner--band {
+  filter: blur(18px) saturate(1.3);
+  transform: scale(1.25);
 }
 .dir-topzone .dir-logo {
   position: relative;
@@ -686,7 +702,9 @@ ul.grid {
   flex-direction: column;
   align-items: flex-start;
   position: relative;
-  margin-top: auto;
+  /* Crece hasta el alto de la tarjeta (el de la fila): todas las bandas de una
+     fila arrancan a la misma Y, tengan el contenido que tengan. */
+  flex: 1 1 auto;
   padding: 0.8rem 1rem 0.95rem;
   min-width: 0;
   background: var(--surface);
@@ -851,9 +869,10 @@ ul.grid {
     backdrop-filter: blur(14px) saturate(1.35);
   }
   .dir-band--banner-glass {
+    /* Blur fuerte sobre la copia ya difuminada: mancha ilegible, sin texto. */
     background: color-mix(in srgb, #fff 85%, transparent);
-    -webkit-backdrop-filter: blur(14px) saturate(1.2);
-    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(32px) saturate(1.2);
+    backdrop-filter: blur(32px) saturate(1.2);
   }
   .dir-band--neutral {
     background: color-mix(in srgb, var(--surface) 72%, transparent);

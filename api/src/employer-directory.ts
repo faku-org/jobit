@@ -204,7 +204,7 @@ const entryCard = (
   const href = `${escapeHtml(publicOrigin())}/empresas/${encodeURIComponent(entry.slug)}`
 
   const banner = entry.banner
-    ? `<img class="dir-banner" src="${escapeHtml(entry.banner)}" alt="" loading="lazy"/>`
+    ? `<img class="dir-banner dir-banner--band" src="${escapeHtml(entry.banner)}" alt="" loading="lazy"/><img class="dir-banner dir-banner--top" src="${escapeHtml(entry.banner)}" alt="" loading="lazy"/>`
     : ''
   const brandStyle = entry.brandColor
     ? ` style="--dir-brand:${escapeHtml(entry.brandColor)};--dir-brand-on:${textOnColor(entry.brandColor)}"`
