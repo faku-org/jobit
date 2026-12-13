@@ -31,6 +31,45 @@ const SOCIAL_BASE: Record<SocialNetwork, string> = {
   whatsapp: 'https://wa.me',
 }
 
+/** Tamaños de empresa que el panel ofrece: '' es "sin cargar". */
+export const COMPANY_SIZES = [
+  '',
+  '1',
+  '2-10',
+  '11-50',
+  '51-200',
+  '201-1000',
+  '1000+',
+] as const
+export type CompanySize = (typeof COMPANY_SIZES)[number]
+
+export const MAX_TAGLINE = 60
+export const MAX_HIGHLIGHTS = 3
+export const MAX_HIGHLIGHT = 24
+
+/** La etiqueta del tamaño en la ficha y el directorio, en español. */
+export const companySizeLabel = (size: string): string => {
+  switch (size) {
+    case '1':
+      return '1 persona'
+    case '2-10':
+      return '2 a 10 personas'
+    case '11-50':
+      return '11 a 50 personas'
+    case '51-200':
+      return '51 a 200 personas'
+    case '201-1000':
+      return '201 a 1000 personas'
+    case '1000+':
+      return 'Más de 1000 personas'
+    default:
+      return ''
+  }
+}
+
+export const isBrandColor = (value: string): boolean =>
+  /^#[0-9a-f]{6}$/i.test(value)
+
 export interface Privacy {
   phone: boolean
   email: boolean
@@ -57,6 +96,14 @@ export interface Company {
   /** URL pública del archivo, no la ruta en disco. Vacío es que no hay. */
   logo: string
   banner: string
+  /** Bajada de una línea para el directorio. Vacío es sin bajada. */
+  tagline: string
+  /** Uno de `COMPANY_SIZES`; '' es sin cargar. */
+  size: string
+  /** '' o un `#rrggbb`: el fondo de la tarjeta cuando no hay banner. */
+  brand_color: string
+  /** Hasta 3 proyectos o productos destacados, texto plano. */
+  highlights: string[]
   socials: Socials
   privacy: Privacy
   /** El token del TXT que confirma el dominio; no es secreto. */
@@ -73,11 +120,12 @@ export interface Company {
  * simples; en el dominio, objetos y booleanos. */
 interface CompanyRow extends Omit<
   Company,
-  'socials' | 'privacy' | 'website_verified'
+  'socials' | 'privacy' | 'website_verified' | 'highlights'
 > {
   socials: string
   privacy: string
   website_verified: number
+  highlights: string
 }
 
 export interface CompanyInput {
@@ -86,6 +134,10 @@ export interface CompanyInput {
   website?: string
   phone?: string
   phone_country?: string
+  tagline?: string
+  size?: string
+  brand_color?: string
+  highlights?: string[]
   socials?: Socials
   privacy?: Partial<Privacy>
   status?: CompanyStatus
@@ -213,6 +265,73 @@ function cleanCountry(value: string | undefined): Result<string> {
   return { ok: true, value: raw }
 }
 
+/** Bajada: texto plano, recortada, de hasta `MAX_TAGLINE` caracteres. */
+function cleanTagline(value: string | undefined): Result<string> {
+  const raw = (value ?? '').trim()
+  if (raw.length > MAX_TAGLINE) {
+    return {
+      ok: false,
+      error: `la bajada va hasta ${MAX_TAGLINE} caracteres`,
+    }
+  }
+  return { ok: true, value: raw }
+}
+
+function cleanSize(value: string | undefined): Result<string> {
+  const raw = (value ?? '').trim()
+  if (!(COMPANY_SIZES as readonly string[]).includes(raw)) {
+    return { ok: false, error: 'ese tamaño de empresa no existe' }
+  }
+  return { ok: true, value: raw }
+}
+
+/** '' o un `#rrggbb` en minúsculas; cualquier otra cosa se rechaza. */
+function cleanBrandColor(value: string | undefined): Result<string> {
+  const raw = (value ?? '').trim().toLowerCase()
+  if (raw === '') return { ok: true, value: '' }
+  if (!isBrandColor(raw)) {
+    return { ok: false, error: 'el color va como #rrggbb, por ejemplo #2196f3' }
+  }
+  return { ok: true, value: raw }
+}
+
+/** Hasta 3 destacados, texto plano, cada uno de 1 a `MAX_HIGHLIGHT` caracteres. */
+function cleanHighlights(value: string[] | undefined): Result<string> {
+  if (value === undefined) return { ok: true, value: '[]' }
+  if (!Array.isArray(value) || value.length > MAX_HIGHLIGHTS) {
+    return { ok: false, error: `van hasta ${MAX_HIGHLIGHTS} destacados` }
+  }
+  const out: string[] = []
+  for (const item of value) {
+    if (typeof item !== 'string') {
+      return { ok: false, error: 'cada destacado es un texto' }
+    }
+    const clean = item.trim()
+    if (clean.length < 1 || clean.length > MAX_HIGHLIGHT) {
+      return {
+        ok: false,
+        error: `cada destacado va de 1 a ${MAX_HIGHLIGHT} caracteres`,
+      }
+    }
+    out.push(clean)
+  }
+  return { ok: true, value: JSON.stringify(out) }
+}
+
+function parseHighlights(raw: string): string[] {
+  try {
+    const parsed = JSON.parse(raw) as unknown
+    if (!Array.isArray(parsed)) return []
+    return parsed
+      .filter((item): item is string => typeof item === 'string')
+      .map((item) => item.trim())
+      .filter((item) => item.length >= 1 && item.length <= MAX_HIGHLIGHT)
+      .slice(0, MAX_HIGHLIGHTS)
+  } catch {
+    return []
+  }
+}
+
 /**
  * Una red se carga como usuario o como URL, y da igual cuál: si parece una
  * dirección se guarda tal cual y si parece un usuario se arma con la base de
@@ -307,6 +426,7 @@ const hydrate = (row: CompanyRow): Company => ({
   socials: parseSocials(row.socials),
   privacy: parsePrivacy(row.privacy),
   website_verified: row.website_verified === 1,
+  highlights: parseHighlights(row.highlights ?? '[]'),
 })
 
 const isStatus = (value: unknown): value is CompanyStatus =>
@@ -412,6 +532,14 @@ export function create(
   if (!socials.ok) return socials
   const privacy = cleanPrivacy(input.privacy)
   if (!privacy.ok) return privacy
+  const tagline = cleanTagline(input.tagline)
+  if (!tagline.ok) return tagline
+  const size = cleanSize(input.size)
+  if (!size.ok) return size
+  const brandColor = cleanBrandColor(input.brand_color)
+  if (!brandColor.ok) return brandColor
+  const highlights = cleanHighlights(input.highlights)
+  if (!highlights.ok) return highlights
 
   const stamp = now.toISOString()
   const token = website.value ? mintWebsiteToken() : ''
@@ -425,6 +553,10 @@ export function create(
     phone_country: country.value,
     logo: '',
     banner: '',
+    tagline: tagline.value,
+    size: size.value,
+    brand_color: brandColor.value,
+    highlights: parseHighlights(highlights.value),
     socials: input.socials ?? {},
     privacy: parsePrivacy(privacy.value),
     website_token: token,
@@ -441,13 +573,14 @@ export function create(
     socials: socials.value,
     privacy: privacy.value,
     website_verified: 0,
+    highlights: highlights.value,
   }
 
   db().run(
     `INSERT INTO companies
-       (id, name, slug, email, website, phone, phone_country, logo, banner, socials, privacy,
+       (id, name, slug, email, website, phone, phone_country, logo, banner, tagline, size, brand_color, highlights, socials, privacy,
         website_token, website_verified, website_checked_at, status, notes, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, '', '', ?, ?, ?, ?, '', ?, ?, ?, ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, '', '', ?, ?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?, ?)`,
     [
       row.id,
       row.name,
@@ -456,6 +589,10 @@ export function create(
       row.website,
       row.phone,
       row.phone_country,
+      row.tagline,
+      row.size,
+      row.brand_color,
+      row.highlights,
       row.socials,
       row.privacy,
       row.website_token,
@@ -514,6 +651,26 @@ export function update(
       ? { ok: true as const, value: JSON.stringify(current.privacy) }
       : cleanPrivacy(input.privacy)
   if (!privacy.ok) return privacy
+  const tagline =
+    input.tagline === undefined
+      ? { ok: true as const, value: current.tagline }
+      : cleanTagline(input.tagline)
+  if (!tagline.ok) return tagline
+  const size =
+    input.size === undefined
+      ? { ok: true as const, value: current.size }
+      : cleanSize(input.size)
+  if (!size.ok) return size
+  const brandColor =
+    input.brand_color === undefined
+      ? { ok: true as const, value: current.brand_color }
+      : cleanBrandColor(input.brand_color)
+  if (!brandColor.ok) return brandColor
+  const highlights =
+    input.highlights === undefined
+      ? { ok: true as const, value: JSON.stringify(current.highlights) }
+      : cleanHighlights(input.highlights)
+  if (!highlights.ok) return highlights
 
   if (input.status !== undefined && !isStatus(input.status)) {
     return { ok: false, error: 'ese estado no existe' }
@@ -531,6 +688,10 @@ export function update(
     website: website.value,
     phone: phone.value,
     phone_country: country.value,
+    tagline: tagline.value,
+    size: size.value,
+    brand_color: brandColor.value,
+    highlights: parseHighlights(highlights.value),
     socials:
       input.socials === undefined
         ? current.socials
@@ -555,6 +716,7 @@ export function update(
   db().run(
     `UPDATE companies
         SET name = ?, slug = ?, email = ?, website = ?, phone = ?, phone_country = ?,
+            tagline = ?, size = ?, brand_color = ?, highlights = ?,
             socials = ?, privacy = ?, website_token = ?, website_verified = ?,
             website_checked_at = ?, status = ?, notes = ?, updated_at = ?
       WHERE id = ?`,
@@ -565,6 +727,10 @@ export function update(
       next.website,
       next.phone,
       next.phone_country,
+      next.tagline,
+      next.size,
+      next.brand_color,
+      highlights.value,
       socials.value,
       privacy.value,
       next.website_token,

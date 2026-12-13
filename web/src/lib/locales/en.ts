@@ -2414,11 +2414,52 @@ export const en: Partial<Messages> = {
   'panel.identity.description':
     'The name, the phone with its country and the site. The site is verified by DNS so it is really yours.',
 
+  'panel.identity.brandColor': 'Brand color',
+
+  'panel.identity.brandColorError':
+    'The color goes as #rrggbb, for example #2196f3, or empty.',
+
+  'panel.identity.brandColorHelp':
+    'The background of your directory card when you have no banner. With no color it uses the neutral background.',
+
+  'panel.identity.brandColorNone': 'No color',
+
+  'panel.identity.highlights': 'Featured projects or products',
+
+  'panel.identity.highlightsError':
+    'Up to 3 highlights, 1 to 24 characters each, one per line.',
+
+  'panel.identity.highlightsHelp':
+    'If you leave it empty, your directory card shows your open offers instead.',
+
   'panel.identity.name': 'Name',
 
   'panel.identity.nameError': "Enter the company's name.",
 
   'panel.identity.phoneError': 'The number only takes digits and separators.',
+
+  'panel.identity.size': 'Size',
+
+  'panel.identity.size1': '1 person',
+
+  'panel.identity.size1000': 'Over 1000 people',
+
+  'panel.identity.size2': '2 to 10 people',
+
+  'panel.identity.size11': '11 to 50 people',
+
+  'panel.identity.size51': '51 to 200 people',
+
+  'panel.identity.size201': '201 to 1000 people',
+
+  'panel.identity.sizeNone': 'Not specified',
+
+  'panel.identity.tagline': 'Tagline',
+
+  'panel.identity.taglineError': 'The tagline goes up to 60 characters.',
+
+  'panel.identity.taglineHelp':
+    'A short line about the company, for your directory card. If it stays empty, the industry and department are shown.',
 
   'panel.identity.websiteError': 'It has to be a full address, with https://.',
 

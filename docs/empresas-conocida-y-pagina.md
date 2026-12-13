@@ -49,6 +49,22 @@ igual que `/puesto/` o `/servicios/`.
   ofertas), sin cuentas pendientes/suspendidas/desactivadas; la aprobada
   suma su logo. Busca con `?q=`, ordena con `?orden=nombre|ofertas` y pagina
   de a 50 (`?pagina=`). `api/src/employer-directory.ts`.
+- La tarjeta del directorio (v0.78.0) es un solo enlace a la ficha, sobre
+  superficie de token con vidrio: la marca entra solo en dos lugares — el
+  recuadro inserto de arriba (imagen del banner, o lavado decorativo del
+  `brand_color`, o el azul de JobIt) y el cuadrado del logo solapado abajo a
+  la izquierda (sin logo, la inicial en tinta JobIt) — y abajo nombre, bajada
+  o rubro · departamento, chip de tamaño y chip principal. Ese chip muestra los
+  destacados (`highlights`, hasta 3) si la empresa los cargó, o las ofertas
+  abiertas; con destacados, las ofertas igual se ven en una línea secundaria.
+  Las empresas sin cuenta (la mayoría, del scraper) usan la inicial sobre el
+  cuadrado y el recuadro en azul JobIt. Ningún texto va sobre colores de
+  marca (regla «marca invitada» en `DESIGN.md`). Arriba de la grilla, el panel «Destacadas» muestra hasta 4 con
+  cuenta aprobada, sitio verificado y ofertas abiertas, por cantidad de
+  ofertas; sin candidatas el panel no aparece (siguen en la grilla). La
+  bajada, el tamaño y los destacados también salen en el resumen de esta
+  página cuando la cuenta los cargó. Campos y validación en
+  `docs/company-panel.md` («Bajada, tamaño, color y destacados»).
 - El panel con sesión de esa empresa vive en `/empresas/<slug>/admin`
   (v0.75.0, #186), el mismo bundle que el ingreso en `/empresas/entrar`: en
   nginx lo sirven `= /empresas/entrar` y un regex

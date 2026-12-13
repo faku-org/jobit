@@ -478,7 +478,9 @@ describe('jobPageHtml', () => {
     const html = jobPageHtml(job())
     expect(html).toContain('<div class="apply-zone">')
     expect(html).not.toContain('<div class="apply-zone"><i>')
-    expect(STYLESHEET).not.toMatch(/backdrop-filter/)
+    // El vidrio existe en el directorio (opt-in); esta zona sigue sólida.
+    const applyZone = STYLESHEET.match(/\.apply-zone \{[^}]*\}/)?.[0] ?? ''
+    expect(applyZone).not.toMatch(/backdrop-filter/)
     expect(STYLESHEET).toMatch(
       /\.apply-zone \{[^}]*background: linear-gradient\(to bottom, transparent, var\(--surface\)\)/,
     )

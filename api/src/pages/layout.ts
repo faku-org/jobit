@@ -14,6 +14,8 @@ export interface PageMeta {
 export interface LayoutOptions {
   /** Páginas de marca: contenedor de 64rem en vez de la columna de lectura. */
   wide?: boolean
+  /** Directorio de empresas: contenedor más ancho, para tarjetas de 4 por fila. */
+  xwide?: boolean
 }
 
 /**
@@ -70,7 +72,7 @@ ${jsonLd}
 <body>
 <a class="skip" href="#main">Ir al contenido</a>
 <header class="brand"><a class="logo" href="${escapeHtml(origin)}/">JobIt</a><span class="muted">Ofertas de trabajo en Uruguay</span></header>
-<main class="wrap${options.wide ? ' wide' : ''}" id="main">
+<main class="wrap${options.wide ? ' wide' : ''}${options.xwide ? ' xwide' : ''}" id="main">
 ${body}
 </main>
 ${footer(origin)}
