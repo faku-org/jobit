@@ -6,7 +6,8 @@ import {
 import { employerFacets, employerKey, employerProfile } from './employers.ts'
 import { sameEmployerName } from './employer-page.ts'
 import { escapeHtml, layout, publicOrigin } from './pages.ts'
-import { textOnColor } from './pages/contrast.ts'
+import { compositeOver, textOnColor } from './pages/contrast.ts'
+import { LIGHT } from './pages/tokens.ts'
 import type { Job } from './types.ts'
 
 /**
@@ -176,6 +177,18 @@ export function paginateEmployerDirectory(
 const plural = (count: number, one: string, many: string): string =>
   count === 1 ? one : many
 
+/**
+ * La banda inferior es vidrio: un tinte claro translúcido sobre la marca, con
+ * blur. El texto se elige contra el color EFECTIVO (tinte compuesto sobre la
+ * marca), así que pasa AA en los dos temas con cualquier marca. Con banner los
+ * colores de atrás se desconocen: ahí el tinte sube a 85% blanco, que sobre el
+ * peor fondo posible (negro) deja canales >= 217 y la tinta oscura queda
+ * holgadamente sobre 4,5:1; el sólido de respaldo es esa misma cuenta sobre un
+ * gris medio.
+ */
+export const DIR_BAND_ALPHA = 0.62
+export const DIR_BAND_BANNER_ALPHA = 0.85
+
 const entryInitial = (label: string): string =>
   ([...label.trim()][0] ?? '?').toUpperCase()
 
@@ -196,11 +209,11 @@ const entryCard = (
   const brandStyle = entry.brandColor
     ? ` style="--dir-brand:${escapeHtml(entry.brandColor)};--dir-brand-on:${textOnColor(entry.brandColor)}"`
     : ''
-  const topClass = entry.banner
-    ? 'dir-top dir-top--banner'
+  const layerClass = entry.banner
+    ? 'dir-brandlayer dir-brandlayer--banner'
     : entry.brandColor
-      ? 'dir-top dir-top--brand'
-      : 'dir-top dir-top--neutral'
+      ? 'dir-brandlayer dir-brandlayer--brand'
+      : 'dir-brandlayer dir-brandlayer--neutral'
   let topInner = ''
   if (entry.logo) {
     topInner = `<img class="dir-logo" src="${escapeHtml(entry.logo)}" alt="" loading="lazy"/>`
@@ -209,7 +222,21 @@ const entryCard = (
   } else {
     topInner = `<span class="dir-initial" aria-hidden="true">${escapeHtml(entryInitial(entry.label))}</span>`
   }
-  const top = `<span class="${topClass}"${entry.banner ? '' : brandStyle}>${banner}${topInner}</span>`
+  const brandlayer = `<span class="${layerClass}" aria-hidden="true">${banner}</span>`
+  const topzone = `<span class="dir-topzone">${topInner}</span>`
+
+  // Banda: sólido efectivo como respaldo; el vidrio translúcido va por CSS.
+  let bandClass = 'dir-band dir-band--neutral'
+  let bandStyle = ''
+  if (entry.banner) {
+    const solid = compositeOver('#ffffff', DIR_BAND_BANNER_ALPHA, '#808080')
+    bandClass = 'dir-band dir-band--brand dir-band--banner-glass'
+    bandStyle = ` style="--dir-band-bg:${solid};--dir-band-on:${LIGHT.ink}"`
+  } else if (entry.brandColor) {
+    const effective = compositeOver('#ffffff', DIR_BAND_ALPHA, entry.brandColor)
+    bandClass = 'dir-band dir-band--brand'
+    bandStyle = ` style="--dir-band-bg:${effective};--dir-band-on:${textOnColor(effective)}"`
+  }
 
   const sizeLabel = companySizeLabel(entry.size)
   const sizeChip = sizeLabel
@@ -226,7 +253,7 @@ const entryCard = (
     mainChip = `<span class="dir-chip dir-chip--main">${escapeHtml(offersText(entry))}</span>`
   }
 
-  return `<article class="dir-card dir-card--${variant}"><a class="dir-card-link" href="${href}" aria-label="${escapeHtml(entry.label)}">${top}<span class="dir-body"><span class="dir-name">${escapeHtml(entry.label)}</span>${subtitle ? `<span class="dir-subtitle">${escapeHtml(subtitle)}</span>` : ''}<span class="dir-chips">${sizeChip}${mainChip}</span>${offersLine}</span></a></article>`
+  return `<article class="dir-card dir-card--${variant}"><a class="dir-card-link" href="${href}" aria-label="${escapeHtml(entry.label)}"${entry.banner ? '' : brandStyle}>${brandlayer}${topzone}<span class="${bandClass}"${bandStyle}><span class="dir-name">${escapeHtml(entry.label)}</span>${subtitle ? `<span class="dir-subtitle">${escapeHtml(subtitle)}</span>` : ''}<span class="dir-chips">${sizeChip}${mainChip}</span>${offersLine}</span></a></article>`
 }
 
 const pageHref = (q: string, sort: DirectorySort, page: number): string => {
@@ -262,7 +289,7 @@ export function companiesDirectoryHtml(
 
   const featuredPanel =
     featured.length > 0
-      ? `<section class="dir-featured" aria-labelledby="dir-featured-title"><h2 class="dir-featured-title" id="dir-featured-title">Destacadas</h2><div class="dir-featured-grid">${featured.map((entry) => entryCard(entry, 'featured')).join('')}</div></section>`
+      ? `<section class="dir-featured" aria-labelledby="dir-featured-title"><span class="dir-glow" aria-hidden="true"></span><h2 class="dir-featured-title" id="dir-featured-title">Destacadas</h2><div class="dir-featured-grid">${featured.map((entry) => entryCard(entry, 'featured')).join('')}</div></section>`
       : ''
 
   const body =

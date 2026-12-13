@@ -61,11 +61,19 @@ lo que es círculo o píldora. El logo es la excepción a la excepción: es un
 aunque en escritorio sea redondo. En **escritorio** queda el radio de Tailwind
 tal cual: no es una diferencia de tema, es del dispositivo.
 
-Sin vidrio esmerilado: ningún fondo translúcido lleva `backdrop-blur` (ni
-`backdrop-filter` en CSS). La barra inferior del teléfono, la isla y las
-pastillas flotantes de la ficha usan fondos sólidos de token (`surface`,
-`panel`); los scrims de los modales usan el token `--scrim` sin desenfoque
-detrás. La ficha de la oferta scrollea sin barra visible (`no-scrollbar` en
+Vidrio esmerilado solo a propósito (receta de la casa): una superficie flotante
+puede llevar la clase `surface-glass` — tinte translúcido de token (~80% en la
+app; en el directorio la banda de la tarjeta usa su propia cuenta, ver abajo) +
+`backdrop-filter: blur(...)` — y nada más lleva blur. El texto sobre un vidrio
+pasa AA porque el tinte es alto: nunca se baja el tinte por estética. Sin
+soporte de `backdrop-filter`, con `prefers-reduced-transparency: reduce` o con
+`forced-colors: active`, la misma superficie vuelve a su fondo sólido de token
+con el mismo texto. En el directorio (`/empresas`) la banda inferior de cada
+tarjeta es vidrio sobre la marca/banner de la empresa: el color efectivo (el
+tinte compuesto sobre ese fondo) se calcula en el servidor y el texto se elige
+negro o blanco contra ese efectivo (con banner, de colores desconocidos, el
+tinte sube a 85% para pasar AA sobre cualquier fondo). Los scrims de los
+modales siguen sólidos con el token `--scrim`, sin desenfoque detrás. La ficha de la oferta scrollea sin barra visible (`no-scrollbar` en
 `web/src/index.css`): rueda, dedo y teclado siguen scrolleando, y su contenido
 reserva abajo el alto de la pastilla flotante más el safe-area, para que el
 último renglón nunca quede tapado.

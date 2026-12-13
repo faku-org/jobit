@@ -35,6 +35,27 @@ export const textOnColor = (hex: string): '#000000' | '#ffffff' => {
     : '#ffffff'
 }
 
+/**
+ * `fg` con alfa `alpha` (0..1) compuesto sobre `bg`, en sRGB: el color efectivo
+ * de una banda translúcida (`color-mix(in srgb, fg alpha%, transparent)`) sobre
+ * un fondo opaco. Es la misma cuenta que hace el navegador al pintar el vidrio.
+ */
+export const compositeOver = (
+  fg: string,
+  alpha: number,
+  bg: string,
+): string => {
+  if (!/^#[0-9a-f]{6}$/i.test(fg) || !/^#[0-9a-f]{6}$/i.test(bg))
+    return '#000000'
+  const a = Math.min(1, Math.max(0, alpha))
+  const over = channels(fg)
+  const under = channels(bg)
+  return `#${under
+    .map((c, i) => Math.round(a * (over[i] ?? 0) + (1 - a) * c))
+    .map((c) => c.toString(16).padStart(2, '0'))
+    .join('')}`
+}
+
 /** Con coma decimal, como se escribe en español: `7,56:1`. */
 export const ratioText = (ratio: number): string =>
   `${ratio.toFixed(2).replace('.', ',')}:1`
