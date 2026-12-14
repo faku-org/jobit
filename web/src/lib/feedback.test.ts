@@ -26,7 +26,7 @@ describe('sendFeedback', () => {
       return new Response(JSON.stringify({ ok: true, id: 'abc' }), {
         status: 201,
       })
-    }) as typeof fetch
+    }) as unknown as typeof fetch
 
     await sendFeedback(payload)
     expect(captured?.url).toBe('/api/feedback')
@@ -41,7 +41,7 @@ describe('sendFeedback', () => {
         {
           status: 422,
         },
-      )) as typeof fetch
+      )) as unknown as typeof fetch
 
     await expect(sendFeedback(payload)).rejects.toThrow(
       'el comentario no puede estar vacío',
