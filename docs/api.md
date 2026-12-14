@@ -199,18 +199,18 @@ bun run --cwd api mail:preview   # genera api/.mail-preview/*.html
 
 ### Públicos del tablero
 
-| Ruta                            | Descripción                                                                |
-| ------------------------------- | -------------------------------------------------------------------------- |
-| `GET /health`                   | Proceso vivo.                                                              |
-| `GET /ready`                    | Base y clave de cifrado listas (503 con `checks` si no); lo usa el deploy. |
-| `GET /api/jobs`                 | Ofertas filtradas y paginadas (`format=txt` para texto).                   |
-| `GET /api/jobs.txt`             | El mismo listado en texto.                                                 |
-| `GET /api/jobs/:id`             | Una oferta completa.                                                       |
-| `GET /api/meta`                 | Conteo, fecha de scrape, fuentes y facetas.                                |
-| `GET /api/market`               | El informe del mercado; con `?category=<slug>`, el de ese rubro.           |
-| `GET /api/market.csv` / `.xlsx` | Ese informe para bajar (también acepta `?category=`).                      |
-| `GET /api/market/history`       | La serie diaria del tablero (agregados), hasta 180 días.                   |
-| `GET /api/cli`                  | La URL del tablero, en texto, para `curl`.                                 |
+| Ruta                            | Descripción                                                                                                                                    |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /health`                   | Proceso vivo.                                                                                                                                  |
+| `GET /ready`                    | Base y clave de cifrado listas (503 con `checks` si no); lo usa el deploy.                                                                     |
+| `GET /api/jobs`                 | Ofertas filtradas y paginadas (`format=txt` para texto).                                                                                       |
+| `GET /api/jobs.txt`             | El mismo listado en texto.                                                                                                                     |
+| `GET /api/jobs/:id`             | Una oferta completa.                                                                                                                           |
+| `GET /api/meta`                 | Conteo, fecha de scrape, fuentes y facetas.                                                                                                    |
+| `GET /api/market`               | El informe del mercado; con `?category=<slug>`, el de ese rubro.                                                                               |
+| `GET /api/market.csv` / `.xlsx` | Ese informe para bajar (también acepta `?category=`).                                                                                          |
+| `GET /api/market/history`       | La serie diaria del tablero (agregados), hasta 180 días.                                                                                       |
+| `GET /api/cli`                  | La URL del tablero, en texto, para `curl`.                                                                                                     |
 | `POST /api/feedback`            | Feedback de quien usa la app (`kind`: `bug`/`idea`/`other`/`report`, `message`, contacto y elemento opcionales). Lo lee `/api/admin/feedback`. |
 
 Parámetros de `/api/jobs`: `q`, `category`, `department`, `level`, `remote`,
