@@ -1,6 +1,6 @@
 {
   "name": "jobit",
-  "version": "0.79.0",
+  "version": "0.87.2",
   "private": true,
   "license": "Apache-2.0",
   "workspaces": [
