@@ -14,7 +14,7 @@ export const en: Partial<Messages> = {
   'menu.language': 'Language',
   'menu.settings': 'Settings',
   'menu.settingsHint': 'Scale, accessibility and more',
-  'menu.beta': 'beta',
+  'menu.beta': 'Beta',
   'menu.install': 'Install JobIt',
   'menu.installHint': 'It stays as an app, with its own icon.',
   'menu.installDone': 'Done, JobIt is installed.',
@@ -521,7 +521,7 @@ export const en: Partial<Messages> = {
   'net.lead':
     'From the salary an offer publishes to what you keep each month, with contributions and the commute taken off.',
   'net.privacy':
-    'What you type here is not stored and never leaves your browser: the maths runs as you type and goes away when you close the page.',
+    'The maths runs in your browser and never leaves it. Your family situation and commute are remembered in this browser for next time; the pay you type is not stored.',
   'net.areas': 'Take-home pay sections',
   'net.area.calc': 'Calculator',
   'net.area.compare': 'Comparison',
@@ -582,6 +582,7 @@ export const en: Partial<Messages> = {
   'net.compare.offer': 'Offer',
   'net.compare.skipped': 'Left out of the table: {n} saved offers.',
   'net.openFromJob': 'See what you keep',
+  'net.fromJob.left': 'You keep about {amount} a month',
 
   'changelog.title': 'JobIt news',
   'changelog.lead': 'What changed in each version and where to try it.',
@@ -638,9 +639,57 @@ export const en: Partial<Messages> = {
   'changelog.unseen': 'Something new',
   'changelog.where': 'Where to try it',
   'changelog.try': 'Try it',
+  'changelog.search': 'Search the news',
+  'changelog.type.label': 'Type',
+  'changelog.type.all': 'All types',
+  'changelog.type.news': 'News',
+  'changelog.type.test': 'Test',
+  'changelog.type.applications': 'Applications',
+  'changelog.type.analyst': 'Analyst',
+  'changelog.date.label': 'Date',
+  'changelog.date.all': 'All dates',
+  'changelog.date.month': 'This month',
+  'changelog.date.last30': 'Last 30 days',
+  'changelog.sort.label': 'Order',
+  'changelog.sort.newest': 'Newest first',
+  'changelog.sort.oldest': 'Oldest first',
+  'changelog.onlyNew': 'Only new',
+  'changelog.count': '{n} news items',
+  'changelog.empty': 'No news items with those filters.',
+  'changelog.clear': 'Clear filters',
   'changelog.agent.title': 'Take it to your agent',
   'changelog.agent.lead':
     'The same JobIt search inside Claude, Cursor or VS Code: over MCP and without an account.',
+
+  'feedback.open': 'Feedback',
+  'feedback.title': 'Tell us what happened',
+  'feedback.lead': 'Your comment reaches the people who make JobIt.',
+  'feedback.kind.label': 'Type',
+  'feedback.kind.bug': 'Problem',
+  'feedback.kind.idea': 'Idea',
+  'feedback.kind.other': 'Other',
+  'feedback.kind.report': 'Content',
+  'feedback.element.attach': 'Mark an element',
+  'feedback.element.attached': 'Marked element',
+  'feedback.element.remove': 'Remove the element',
+  'feedback.element.hint': 'Tap the element on the page you want to point at.',
+  'feedback.element.cancel': 'Cancel',
+  'feedback.message.label': 'Comment',
+  'feedback.messagePlaceholder':
+    'Tell us what happened or what you would change…',
+  'feedback.contact.label': 'Contact (optional)',
+  'feedback.contactPlaceholder': 'Your email or username, if you want a reply',
+  'feedback.send': 'Send',
+  'feedback.sending': 'Sending…',
+  'feedback.cancel': 'Cancel',
+  'feedback.close': 'Close',
+  'feedback.sent': 'Thanks! We got it.',
+  'feedback.sentLead':
+    'We will take a look. If you left a contact and we need to, we will reply.',
+  'feedback.error': 'Could not send. Try again in a while.',
+  'feedback.export': 'Export JSON',
+  'feedback.note':
+    'Your comment and the page you were on are sent. No account or tracking.',
 
   'tabs.label': 'Board lists',
 
@@ -3330,6 +3379,7 @@ export const en: Partial<Messages> = {
   'admin.tab.companies': 'Companies',
 
   'admin.tab.featured': 'Featured',
+  'admin.tab.feedback': 'Feedback',
 
   'admin.tab.metrics': 'Metrics',
 
@@ -3338,6 +3388,23 @@ export const en: Partial<Messages> = {
   'admin.tab.services': 'Services',
 
   'admin.tab.usage': 'Usage',
+  'admin.feedback.lead':
+    'What people using the app report: bugs, ideas or anything else.',
+  'admin.feedback.empty': 'No feedback yet.',
+  'admin.feedback.loading': 'Loading feedback…',
+  'admin.feedback.refresh': 'Refresh',
+  'admin.feedback.failed': 'Could not load feedback.',
+  'admin.feedback.open': 'Open',
+  'admin.feedback.resolved': 'Resolved',
+  'admin.feedback.resolve': 'Mark resolved',
+  'admin.feedback.reopen': 'Reopen',
+  'admin.feedback.kind.bug': 'Problem',
+  'admin.feedback.kind.idea': 'Idea',
+  'admin.feedback.kind.other': 'Other',
+  'admin.feedback.kind.report': 'Content',
+  'admin.feedback.contact': 'Contact',
+  'admin.feedback.url': 'Page',
+  'admin.feedback.element': 'Marked element',
 
   'admin.title': 'JobIt · Panel',
 

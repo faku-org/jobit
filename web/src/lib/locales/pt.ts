@@ -14,7 +14,7 @@ export const pt: Partial<Messages> = {
   'menu.language': 'Idioma',
   'menu.settings': 'Configurações',
   'menu.settingsHint': 'Escala, acessibilidade e mais',
-  'menu.beta': 'beta',
+  'menu.beta': 'Beta',
   'menu.install': 'Instalar o JobIt',
   'menu.installHint': 'Fica como um app, com seu ícone.',
   'menu.installDone': 'Pronto, o JobIt ficou instalado.',
@@ -522,7 +522,7 @@ export const pt: Partial<Messages> = {
   'net.lead':
     'Do salário que a oferta publica ao que sobra cada mês, com os descontos e o deslocamento já tirados.',
   'net.privacy':
-    'O que você escreve aqui não é guardado e não sai do seu navegador: a conta é feita enquanto você digita e vai embora ao fechar a página.',
+    'A conta é feita no seu navegador e não sai de lá. Sua situação familiar e seu trajeto ficam lembrados neste navegador para a próxima; o salário que você digita não é guardado.',
   'net.areas': 'Seções do salário líquido',
   'net.area.calc': 'Calculadora',
   'net.area.compare': 'Comparador',
@@ -582,6 +582,7 @@ export const pt: Partial<Messages> = {
   'net.compare.offer': 'Oferta',
   'net.compare.skipped': 'Ficaram fora da tabela {n} ofertas guardadas.',
   'net.openFromJob': 'Ver quanto sobra',
+  'net.fromJob.left': 'Sobram ≈ {amount} por mês',
 
   'changelog.title': 'Novidades do JobIt',
   'changelog.lead': 'O que mudou em cada versão e onde testar.',
@@ -637,9 +638,58 @@ export const pt: Partial<Messages> = {
   'changelog.unseen': 'Tem novidades',
   'changelog.where': 'Onde testar',
   'changelog.try': 'Testar',
+  'changelog.search': 'Buscar nas novidades',
+  'changelog.type.label': 'Tipo',
+  'changelog.type.all': 'Todos os tipos',
+  'changelog.type.news': 'Novidades',
+  'changelog.type.test': 'Teste',
+  'changelog.type.applications': 'Candidaturas',
+  'changelog.type.analyst': 'Analista',
+  'changelog.date.label': 'Data',
+  'changelog.date.all': 'Todas as datas',
+  'changelog.date.month': 'Este mês',
+  'changelog.date.last30': 'Últimos 30 dias',
+  'changelog.sort.label': 'Ordem',
+  'changelog.sort.newest': 'Mais novas primeiro',
+  'changelog.sort.oldest': 'Mais antigas primeiro',
+  'changelog.onlyNew': 'Só as novas',
+  'changelog.count': '{n} novidades',
+  'changelog.empty': 'Nenhuma novidade com esses filtros.',
+  'changelog.clear': 'Limpar filtros',
   'changelog.agent.title': 'Leve para o seu agente',
   'changelog.agent.lead':
     'A mesma busca do JobIt dentro do Claude, Cursor ou VS Code: por MCP e sem conta.',
+
+  'feedback.open': 'Feedback',
+  'feedback.title': 'Conte o que aconteceu',
+  'feedback.lead': 'Seu comentário chega a quem faz o JobIt.',
+  'feedback.kind.label': 'Tipo',
+  'feedback.kind.bug': 'Problema',
+  'feedback.kind.idea': 'Ideia',
+  'feedback.kind.other': 'Outro',
+  'feedback.kind.report': 'Conteúdo',
+  'feedback.element.attach': 'Marcar um elemento',
+  'feedback.element.attached': 'Elemento marcado',
+  'feedback.element.remove': 'Remover o elemento',
+  'feedback.element.hint': 'Toque no elemento da página que quer apontar.',
+  'feedback.element.cancel': 'Cancelar',
+  'feedback.message.label': 'Comentário',
+  'feedback.messagePlaceholder':
+    'Conte o que aconteceu ou o que gostaria de mudar…',
+  'feedback.contact.label': 'Contato (opcional)',
+  'feedback.contactPlaceholder':
+    'Seu e-mail ou usuário, se quiser uma resposta',
+  'feedback.send': 'Enviar',
+  'feedback.sending': 'Enviando…',
+  'feedback.cancel': 'Cancelar',
+  'feedback.close': 'Fechar',
+  'feedback.sent': 'Obrigado! Recebemos.',
+  'feedback.sentLead':
+    'Vamos olhar. Se nos deixou um contato e for preciso, respondemos.',
+  'feedback.error': 'Não foi possível enviar. Tente de novo em um tempo.',
+  'feedback.export': 'Exportar JSON',
+  'feedback.note':
+    'Enviamos seu comentário e a página em que você estava. Sem conta nem rastreamento.',
 
   'tabs.label': 'Listas do mural',
 
@@ -3332,6 +3382,7 @@ export const pt: Partial<Messages> = {
   'admin.tab.companies': 'Empresas',
 
   'admin.tab.featured': 'Destaques',
+  'admin.tab.feedback': 'Feedback',
 
   'admin.tab.metrics': 'Métricas',
 
@@ -3340,6 +3391,23 @@ export const pt: Partial<Messages> = {
   'admin.tab.services': 'Serviços',
 
   'admin.tab.usage': 'Uso',
+  'admin.feedback.lead':
+    'O que reporta quem usa o app: bugs, ideias ou outra coisa.',
+  'admin.feedback.empty': 'Ainda não chegou feedback.',
+  'admin.feedback.loading': 'Carregando feedback…',
+  'admin.feedback.refresh': 'Atualizar',
+  'admin.feedback.failed': 'Não foi possível carregar o feedback.',
+  'admin.feedback.open': 'Aberto',
+  'admin.feedback.resolved': 'Resolvido',
+  'admin.feedback.resolve': 'Marcar resolvido',
+  'admin.feedback.reopen': 'Reabrir',
+  'admin.feedback.kind.bug': 'Problema',
+  'admin.feedback.kind.idea': 'Ideia',
+  'admin.feedback.kind.other': 'Outro',
+  'admin.feedback.kind.report': 'Conteúdo',
+  'admin.feedback.contact': 'Contato',
+  'admin.feedback.url': 'Página',
+  'admin.feedback.element': 'Elemento marcado',
 
   'admin.title': 'JobIt · Painel',
 

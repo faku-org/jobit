@@ -330,6 +330,34 @@ export interface UsageReport {
 export const getUsage = (days: number): Promise<UsageReport> =>
   send(`/usage?days=${days}`)
 
+export interface AdminFeedback {
+  id: string
+  kind: 'bug' | 'idea' | 'other' | 'report'
+  message: string
+  contact: string
+  url: string
+  selector: string
+  element: string
+  role: string
+  tag: string
+  text: string
+  rect: string
+  status: 'open' | 'resolved'
+  created_at: string
+}
+
+export const getFeedback = (): Promise<{ feedback: AdminFeedback[] }> =>
+  send('/feedback')
+
+export const setFeedbackStatus = (
+  id: string,
+  status: AdminFeedback['status'],
+): Promise<{ status: string }> =>
+  send(`/feedback/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
+  })
+
 /** El corte de inversores: agregados de las fuentes que ya existen, sin
  * datos personales. Ver `docs/metricas-admin.md`. */
 export interface AdminMetricCount {

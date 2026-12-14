@@ -211,6 +211,7 @@ bun run --cwd api mail:preview   # genera api/.mail-preview/*.html
 | `GET /api/market.csv` / `.xlsx` | Ese informe para bajar (también acepta `?category=`).                      |
 | `GET /api/market/history`       | La serie diaria del tablero (agregados), hasta 180 días.                   |
 | `GET /api/cli`                  | La URL del tablero, en texto, para `curl`.                                 |
+| `POST /api/feedback`            | Feedback de quien usa la app (`kind`: `bug`/`idea`/`other`/`report`, `message`, contacto y elemento opcionales). Lo lee `/api/admin/feedback`. |
 
 Parámetros de `/api/jobs`: `q`, `category`, `department`, `level`, `remote`,
 `job_type`, `no_experience`, `days`, `source`, `sort`, `ids`, `limit`, `offset`,
@@ -262,8 +263,10 @@ contraseña argon2id y un segundo paso TOTP obligatorio. Sin
 invitaciones y el ingreso contestan `503` con el motivo. Detrás de la sesión
 está el listado y edición de empresas y ofertas, `/api/admin/usage` con el uso agregado,
 `/api/admin/search-console` con las consultas de Google (opcional, ver
-[`search-console.md`](search-console.md)) y las claves de API pública
-(`/api/admin/api-keys`, ver la sección siguiente).
+[`search-console.md`](search-console.md)), las claves de API pública
+(`/api/admin/api-keys`, ver la sección siguiente) y el feedback de quien usa la
+app (`GET /api/admin/feedback`, `PATCH /api/admin/feedback/:id` con
+`{ status: 'open' | 'resolved' }`).
 
 Lo que no pide sesión (todo con límite de intentos por dirección y respuesta
 `429` al pasarse):

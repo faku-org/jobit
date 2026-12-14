@@ -20,7 +20,7 @@ export const es = {
   'menu.language': 'Idioma',
   'menu.settings': 'Configuración',
   'menu.settingsHint': 'Escala, accesibilidad y más',
-  'menu.beta': 'beta',
+  'menu.beta': 'Beta',
   'menu.install': 'Instalar JobIt',
   'menu.installHint': 'Queda como una app, con su ícono.',
   'menu.installDone': 'Listo, JobIt quedó instalado.',
@@ -527,7 +527,7 @@ export const es = {
   'net.lead':
     'Del sueldo que publica la oferta a lo que te queda cada mes, con los aportes y el viaje al trabajo descontados.',
   'net.privacy':
-    'Lo que escribís acá no se guarda ni sale de tu navegador: la cuenta se hace mientras escribís y se va al cerrar la página.',
+    'La cuenta se hace en tu navegador y no sale de ahí. Tu situación familiar y tu viaje se recuerdan en este navegador para la próxima; el sueldo que escribís no se guarda.',
   'net.areas': 'Secciones del sueldo líquido',
   'net.area.calc': 'Calculadora',
   'net.area.compare': 'Comparador',
@@ -587,6 +587,7 @@ export const es = {
   'net.compare.offer': 'Oferta',
   'net.compare.skipped': 'Quedaron afuera de la tabla {n} guardadas.',
   'net.openFromJob': 'Ver cuánto te queda',
+  'net.fromJob.left': 'Te quedan ≈ {amount} al mes',
 
   'changelog.title': 'Novedades de JobIt',
   'changelog.lead': 'Lo que cambió en cada versión y dónde probarlo.',
@@ -642,9 +643,57 @@ export const es = {
   'changelog.unseen': 'Hay novedades',
   'changelog.where': 'Dónde probarlo',
   'changelog.try': 'Probar',
+  'changelog.search': 'Buscar en las novedades',
+  'changelog.type.label': 'Tipo',
+  'changelog.type.all': 'Todos los tipos',
+  'changelog.type.news': 'Novedades',
+  'changelog.type.test': 'Test',
+  'changelog.type.applications': 'Postulaciones',
+  'changelog.type.analyst': 'Analista',
+  'changelog.date.label': 'Fecha',
+  'changelog.date.all': 'Todas las fechas',
+  'changelog.date.month': 'Este mes',
+  'changelog.date.last30': 'Últimos 30 días',
+  'changelog.sort.label': 'Orden',
+  'changelog.sort.newest': 'Más nuevas primero',
+  'changelog.sort.oldest': 'Más viejas primero',
+  'changelog.onlyNew': 'Solo nuevas',
+  'changelog.count': '{n} novedades',
+  'changelog.empty': 'Ninguna novedad con esos filtros.',
+  'changelog.clear': 'Limpiar filtros',
   'changelog.agent.title': 'Llevalo a tu agente',
   'changelog.agent.lead':
     'La misma búsqueda de JobIt, adentro de Claude, Cursor o VS Code: por MCP y sin cuenta.',
+
+  'feedback.open': 'Feedback',
+  'feedback.title': 'Contanos qué pasa',
+  'feedback.lead': 'Tu comentario llega a quien hace JobIt.',
+  'feedback.kind.label': 'Tipo',
+  'feedback.kind.bug': 'Problema',
+  'feedback.kind.idea': 'Idea',
+  'feedback.kind.other': 'Otro',
+  'feedback.kind.report': 'Contenido',
+  'feedback.element.attach': 'Marcar un elemento',
+  'feedback.element.attached': 'Elemento marcado',
+  'feedback.element.remove': 'Quitar el elemento',
+  'feedback.element.hint': 'Tocá el elemento de la página que quieras señalar.',
+  'feedback.element.cancel': 'Cancelar',
+  'feedback.message.label': 'Comentario',
+  'feedback.messagePlaceholder': 'Describí qué pasó o qué te gustaría cambiar…',
+  'feedback.contact.label': 'Contacto (opcional)',
+  'feedback.contactPlaceholder':
+    'Tu correo o usuario, si querés que te respondamos',
+  'feedback.send': 'Enviar',
+  'feedback.sending': 'Enviando…',
+  'feedback.cancel': 'Cancelar',
+  'feedback.close': 'Cerrar',
+  'feedback.sent': '¡Gracias! Lo recibimos.',
+  'feedback.sentLead':
+    'Lo vamos a mirar. Si nos dejaste un contacto y hace falta, te respondemos.',
+  'feedback.error': 'No se pudo enviar. Probá de nuevo en un rato.',
+  'feedback.export': 'Exportar JSON',
+  'feedback.note':
+    'Se envía tu comentario y la página donde estabas. Sin cuenta ni seguimiento.',
 
   'tabs.label': 'Listas del tablero',
 
@@ -3340,6 +3389,7 @@ export const es = {
   'admin.tab.companies': 'Empresas',
 
   'admin.tab.featured': 'Destacados',
+  'admin.tab.feedback': 'Feedback',
 
   'admin.tab.metrics': 'Métricas',
 
@@ -3348,6 +3398,23 @@ export const es = {
   'admin.tab.services': 'Servicios',
 
   'admin.tab.usage': 'Uso',
+  'admin.feedback.lead':
+    'Lo que reporta quien usa la app: bugs, ideas u otra cosa.',
+  'admin.feedback.empty': 'Todavía no llegó feedback.',
+  'admin.feedback.loading': 'Cargando feedback…',
+  'admin.feedback.refresh': 'Actualizar',
+  'admin.feedback.failed': 'No se pudo cargar el feedback.',
+  'admin.feedback.open': 'Abierto',
+  'admin.feedback.resolved': 'Resuelto',
+  'admin.feedback.resolve': 'Marcar resuelto',
+  'admin.feedback.reopen': 'Reabrir',
+  'admin.feedback.kind.bug': 'Problema',
+  'admin.feedback.kind.idea': 'Idea',
+  'admin.feedback.kind.other': 'Otro',
+  'admin.feedback.kind.report': 'Contenido',
+  'admin.feedback.contact': 'Contacto',
+  'admin.feedback.url': 'Página',
+  'admin.feedback.element': 'Elemento marcado',
 
   'admin.title': 'JobIt · Panel',
 

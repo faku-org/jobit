@@ -58,9 +58,9 @@ export function JobComposePage({
       inert={!composing}
       transition={islandTransition}
     >
-      <header className="flex items-start gap-2 border-b border-sky/40 px-4 py-3 sm:gap-3 sm:px-5 sm:py-4">
+      <header className="flex items-center gap-2 border-b border-sky/40 px-4 py-3 sm:gap-3 sm:px-5 sm:py-4">
         <button
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-sky/60 px-3 py-2 text-xs font-medium text-soft transition-colors hover:border-brand hover:text-ink"
+          className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl border border-sky/60 px-3 py-2 text-xs font-medium text-soft transition-colors hover:border-brand hover:text-ink"
           type="button"
           onClick={onBack}
         >
