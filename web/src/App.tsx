@@ -155,6 +155,10 @@ const loadChangelog = () =>
   import('./components/changelog/ChangelogPage.tsx').then((module) => ({
     default: module.ChangelogPage,
   }))
+const loadFeedbackTool = () =>
+  import('./components/feedback/FeedbackTool.tsx').then((module) => ({
+    default: module.FeedbackTool,
+  }))
 
 const loadMyApplications = () =>
   import('./components/postulaciones/MyApplicationsPage.tsx').then(
@@ -173,6 +177,7 @@ const HelpPage = lazy(loadHelp)
 const SettingsPage = lazy(loadSettings)
 const SalaryPage = lazy(loadSalary)
 const ChangelogPage = lazy(loadChangelog)
+const FeedbackTool = lazy(loadFeedbackTool)
 
 /**
  * One line under the tabs saying what each list is for. The shortlist and the
@@ -1356,6 +1361,12 @@ export default function App() {
           onClose={() => setOpenService(null)}
         />
       ) : null}
+
+      {/* Feedback de quien usa la app: bug, idea u otra cosa, con el elemento
+          señalado si lo marca. Viaja a la API y se lee en /admin. */}
+      <Suspense fallback={null}>
+        <FeedbackTool />
+      </Suspense>
     </div>
   )
 }

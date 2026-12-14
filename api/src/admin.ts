@@ -18,6 +18,7 @@ import {
 import * as boosts from './boosts.ts'
 import { verifyCfAccess } from './cf-access.ts'
 import * as companies from './companies.ts'
+import * as feedback from './feedback.ts'
 import { COMPANY_STATUSES } from './companies.ts'
 import { keyConfigured, sign, verifySignature } from './crypto.ts'
 import { type Limit, clientKey, take } from './limit.ts'
@@ -436,6 +437,23 @@ const adminRoutes = new Elysia({ prefix: '/api/admin' })
     const account = adminId ? admins.byId(adminId) : null
     return { status: 'ok', username: account?.username ?? '' }
   })
+  /* --- Feedback de quien usa la app --------------------------------------- */
+  .get('/feedback', () => ({ feedback: feedback.list() }))
+  .patch(
+    '/feedback/:id',
+    ({ params, body, status }) =>
+      feedback.setStatus(params.id, body.status)
+        ? { status: 'ok' }
+        : status(404, { error: 'ese feedback no existe' }),
+    {
+      params: t.Object({ id: t.String({ maxLength: 64 }) }),
+      body: t.Object({
+        status: t.Union(
+          feedback.FEEDBACK_STATUSES.map((value) => t.Literal(value)),
+        ),
+      }),
+    },
+  )
   /* --- Admins: la lista, las invitaciones y la revocación ---------------- */
   .get('/admins', ({ adminId }) => ({
     admins: admins.list().map((entry) => ({

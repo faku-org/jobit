@@ -147,7 +147,8 @@ export function DynamicIsland({
               </AnimatePresence>
             </m.div>
 
-            {compact ? null : (
+            {/* En Novedades el acceso a publicar no viene al caso. */}
+            {compact || view === 'changelog' ? null : (
               <m.a
                 layout
                 className={`${ISLAND_PILL} hidden sm:inline-flex`}

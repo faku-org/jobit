@@ -79,6 +79,20 @@
     @apply bg-mist text-ink antialiased;
   }
 
+  /* Sin rieles en ningún lado: la casa scrollea sin barra visible (rueda, dedo
+     y teclado siguen scrolleando). La utilidad `no-scrollbar` queda para los
+     lugares que la piden a propósito; esto cubre el resto. */
+  *,
+  *::before,
+  *::after {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  *::-webkit-scrollbar {
+    display: none;
+  }
+
   ::selection {
     @apply bg-sky/50 text-ink;
   }

@@ -2,8 +2,10 @@
 
 Del sueldo nominal que publica una oferta a lo que queda cada mes, y de ahí al
 comparador de guardadas: cuánto rinde cada oferta después de aportes, IRPF y el
-viaje al trabajo. Todo se calcula en el navegador, no se guarda y no viaja a
-ningún lado.
+viaje al trabajo. Todo se calcula en el navegador y no viaja a ningún lado. La
+situación familiar y el viaje se recuerdan en este navegador
+(`jobit.salary.v1`), para la próxima visita y para mostrar el líquido directo
+en la ficha; el sueldo nominal no se guarda.
 
 - [Cómo se llega](#cómo-se-llega)
 - [La fórmula](#la-fórmula)
@@ -16,8 +18,10 @@ ningún lado.
 
 Una página propia, `?view=salary` (vista `salary` en `lib/url.ts`), que se abre
 desde la ficha de una oferta con el botón **Ver cuánto te queda**: si la oferta
-publica sueldo en pesos, el nominal llega ya escrito. Tiene dos áreas, como pide
-`DESIGN.md`:
+publica sueldo en pesos, el nominal llega ya escrito. Ese botón va debajo de los
+chips, alineado a la izquierda, y al lado muestra lo que queda al mes calculado
+con la última configuración guardada (sin abrir la calculadora). Tiene dos áreas,
+como pide `DESIGN.md`:
 
 | Área            | Qué hace                                                                                           |
 | --------------- | -------------------------------------------------------------------------------------------------- |

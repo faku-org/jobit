@@ -18,6 +18,7 @@ import {
   type Profile,
 } from '../lib/profile.ts'
 import { EMPTY_RESUME, type Resume, sanitizeResume } from '../lib/resume.ts'
+import { clearSalarySettings } from '../lib/salary/settings.ts'
 import { clearTest } from '../lib/selfTest.ts'
 import { MAX_SKILLS, isSkillSlug } from '../lib/skills.ts'
 import {
@@ -574,6 +575,7 @@ export function useJobPrefs(): JobPrefs {
 
   const eraseEverything = useCallback(() => {
     clearTest()
+    clearSalarySettings()
     try {
       localStorage.removeItem(STORAGE_KEY)
     } catch {

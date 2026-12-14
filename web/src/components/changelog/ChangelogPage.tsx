@@ -1,6 +1,7 @@
-import { ArrowUpRight, Play, Sparkles } from 'lucide-react'
-import { useMemo } from 'react'
+import { ArrowUpRight, Play, Search, Sparkles } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
+import type { MessageKey } from '../../lib/i18n.ts'
 import {
   PUBLIC_CHANGELOG,
   type ChangelogEntry,
@@ -33,6 +34,50 @@ const issueHref = (issue: number): string =>
 const isDev = import.meta.env?.DEV === true
 
 const ISSUE_LIST = 'flex flex-wrap items-center gap-1.5'
+
+const selectClass =
+  'rounded-xl border border-sky/60 bg-surface px-2.5 py-1.5 text-xs font-medium text-ink focus:border-brand focus:ring-4 focus:ring-brand/25 focus:outline-none'
+
+/** El tipo de una entrada es dónde se prueba: la vista de su `where`. */
+const VIEW_LABEL: Record<ChangelogWhere['view'], MessageKey> = {
+  all: 'tabs.all',
+  saved: 'tabs.saved',
+  services: 'tabs.services',
+  market: 'tabs.market',
+  news: 'changelog.type.news',
+  analyst: 'changelog.type.analyst',
+  test: 'changelog.type.test',
+  settings: 'menu.settings',
+  help: 'help.title',
+  changelog: 'changelog.title',
+  salary: 'salary.title',
+  postulaciones: 'changelog.type.applications',
+}
+
+const YEARS = [
+  ...new Set(PUBLIC_CHANGELOG.map((entry) => entry.date.slice(0, 4))),
+]
+
+const TODAY = new Date()
+
+/** Sin mayúsculas ni tildes: «novedades» encuentra «Novedades». */
+const fold = (text: string): string =>
+  text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+
+/** `''` es todas; `month` y `last30` cortan contra hoy; el resto es un año. */
+function inPeriod(date: string, period: string, now: Date): boolean {
+  if (period === '') return true
+  if (period === 'month') {
+    const month = String(now.getMonth() + 1).padStart(2, '0')
+    return date.startsWith(`${now.getFullYear()}-${month}`)
+  }
+  if (period === 'last30') {
+    const start = new Date(now)
+    start.setDate(start.getDate() - 30)
+    return Date.parse(`${date}T00:00:00`) >= start.getTime()
+  }
+  return date.startsWith(period)
+}
 
 function Entry({
   entry,
@@ -147,27 +192,184 @@ export function ChangelogPage({
     () => entriesSince(seenVersion, PUBLIC_CHANGELOG),
     [seenVersion],
   )
-  const fresh = new Set(unseen.map((entry) => entry.version))
+  const fresh = useMemo(
+    () => new Set(unseen.map((entry) => entry.version)),
+    [unseen],
+  )
+  const locale = useLocale()
+  const [query, setQuery] = useState('')
+  const [type, setType] = useState('')
+  const [period, setPeriod] = useState('')
+  const [sort, setSort] = useState<'newest' | 'oldest'>('newest')
+  const [onlyNew, setOnlyNew] = useState(false)
+
+  /* Los tipos que existen, con su cuenta: un destino sin entradas no se ofrece. */
+  const types = useMemo(() => {
+    const counts = new Map<ChangelogWhere['view'], number>()
+    for (const entry of PUBLIC_CHANGELOG)
+      counts.set(entry.where.view, (counts.get(entry.where.view) ?? 0) + 1)
+    return [...counts.entries()]
+  }, [])
+
+  const visible = useMemo(() => {
+    const needle = fold(query.trim())
+    const found = PUBLIC_CHANGELOG.filter((entry) => {
+      if (type !== '' && entry.where.view !== type) return false
+      if (!inPeriod(entry.date, period, TODAY)) return false
+      if (onlyNew && !fresh.has(entry.version)) return false
+      if (needle === '') return true
+      const haystack = fold(
+        [
+          entry.version,
+          entry.date,
+          entry.title[locale],
+          entry.summary[locale],
+          entry.where.check[locale],
+          ...publicNotes(entry).map((note) => note[locale]),
+        ].join(' '),
+      )
+      return haystack.includes(needle)
+    })
+    /* El índice ya viene de la más nueva a la más vieja. */
+    return sort === 'newest' ? found : [...found].reverse()
+  }, [query, type, period, onlyNew, sort, fresh, locale])
+
+  const filtered =
+    query.trim() !== '' || type !== '' || period !== '' || onlyNew
+  const clear = () => {
+    setQuery('')
+    setType('')
+    setPeriod('')
+    setOnlyNew(false)
+  }
 
   return (
     <div className="mt-6">
       <PageHeader
         icon={<Sparkles aria-hidden className="size-4 text-brand" />}
         lead={t('changelog.lead')}
+        publish={false}
         title={t('changelog.title')}
         onBack={onBack}
       />
 
-      <div className="mt-4 space-y-3">
-        {PUBLIC_CHANGELOG.map((entry) => (
-          <Entry
-            entry={entry}
-            fresh={fresh.has(entry.version)}
-            key={entry.version}
-            onTry={onTry}
+      <div className="mt-4 space-y-3 rounded-2xl border border-sky/60 bg-surface p-4">
+        <div className="relative">
+          <Search
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted"
           />
-        ))}
+          <input
+            aria-label={t('changelog.search')}
+            className="w-full rounded-xl border border-sky/60 bg-surface py-2 pr-3 pl-9 text-sm text-ink placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/25 focus:outline-none"
+            placeholder={t('changelog.search')}
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="inline-flex items-center gap-1.5 text-xs font-medium text-soft">
+            {t('changelog.type.label')}
+            <select
+              className={selectClass}
+              value={type}
+              onChange={(event) => setType(event.target.value)}
+            >
+              <option value="">{t('changelog.type.all')}</option>
+              {types.map(([view, count]) => (
+                <option key={view} value={view}>
+                  {t(VIEW_LABEL[view])} ({count})
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="inline-flex items-center gap-1.5 text-xs font-medium text-soft">
+            {t('changelog.date.label')}
+            <select
+              className={selectClass}
+              value={period}
+              onChange={(event) => setPeriod(event.target.value)}
+            >
+              <option value="">{t('changelog.date.all')}</option>
+              <option value="month">{t('changelog.date.month')}</option>
+              <option value="last30">{t('changelog.date.last30')}</option>
+              {YEARS.map((year) => (
+                <option key={year} value={year}>
+                  {year}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="inline-flex items-center gap-1.5 text-xs font-medium text-soft">
+            {t('changelog.sort.label')}
+            <select
+              className={selectClass}
+              value={sort}
+              onChange={(event) =>
+                setSort(event.target.value === 'oldest' ? 'oldest' : 'newest')
+              }
+            >
+              <option value="newest">{t('changelog.sort.newest')}</option>
+              <option value="oldest">{t('changelog.sort.oldest')}</option>
+            </select>
+          </label>
+
+          <button
+            aria-pressed={onlyNew}
+            className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+              onlyNew
+                ? 'bg-panel text-onpanel'
+                : 'bg-mist text-soft hover:text-ink'
+            }`}
+            type="button"
+            onClick={() => setOnlyNew((current) => !current)}
+          >
+            {t('changelog.onlyNew')}
+          </button>
+
+          {filtered ? (
+            <button
+              className="text-xs font-medium text-link transition-colors hover:text-ink"
+              type="button"
+              onClick={clear}
+            >
+              {t('changelog.clear')}
+            </button>
+          ) : null}
+        </div>
+
+        <p aria-live="polite" className="text-xs text-muted tabular-nums">
+          {t('changelog.count', { n: visible.length })}
+        </p>
       </div>
+
+      {visible.length === 0 ? (
+        <div className="mt-4 rounded-2xl border border-sky/60 bg-surface p-4">
+          <p className="text-sm text-soft">{t('changelog.empty')}</p>
+          <button
+            className="mt-2 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-link transition-colors hover:text-ink"
+            type="button"
+            onClick={clear}
+          >
+            {t('changelog.clear')}
+          </button>
+        </div>
+      ) : (
+        <div className="mt-4 space-y-3">
+          {visible.map((entry) => (
+            <Entry
+              entry={entry}
+              fresh={fresh.has(entry.version)}
+              key={entry.version}
+              onTry={onTry}
+            />
+          ))}
+        </div>
+      )}
 
       <section className="mt-5 rounded-2xl border border-sky/60 bg-surface p-4">
         <h2 className="text-base font-semibold tracking-tight text-ink">

@@ -9,6 +9,8 @@ interface PageHeaderProps {
   /** Lo que sigue al título (ícono de la página). */
   icon?: ReactNode
   onBack: () => void
+  /** El enlace a publicar empleos; Novedades lo apaga, ahí no viene al caso. */
+  publish?: boolean
 }
 
 /**
@@ -17,7 +19,13 @@ interface PageHeaderProps {
  * primer foco, así quien entra con el teclado o con un lector de pantalla cae
  * en lo que se abrió y no en el menú.
  */
-export function PageHeader({ title, lead, icon, onBack }: PageHeaderProps) {
+export function PageHeader({
+  title,
+  lead,
+  icon,
+  onBack,
+  publish = true,
+}: PageHeaderProps) {
   const t = useT()
   const heading = useRef<HTMLHeadingElement>(null)
 
@@ -38,13 +46,15 @@ export function PageHeader({ title, lead, icon, onBack }: PageHeaderProps) {
           <ArrowLeft aria-hidden className="size-3.5" />
           {t('page.back')}
         </button>
-        <a
-          className="inline-flex items-center gap-1.5 rounded-lg text-xs font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-          href="/publicar"
-        >
-          <Briefcase aria-hidden className="size-3.5 shrink-0" />
-          {t('island.publish')}
-        </a>
+        {publish ? (
+          <a
+            className="inline-flex items-center gap-1.5 rounded-lg text-xs font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            href="/publicar"
+          >
+            <Briefcase aria-hidden className="size-3.5 shrink-0" />
+            {t('island.publish')}
+          </a>
+        ) : null}
       </div>
 
       <div className="flex items-start gap-3">

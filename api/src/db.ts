@@ -537,6 +537,28 @@ CREATE TABLE IF NOT EXISTS payment_orders (
 
 CREATE INDEX IF NOT EXISTS payment_orders_external ON payment_orders (provider, external_id);
 CREATE INDEX IF NOT EXISTS payment_orders_service ON payment_orders (service_id);
+
+/* Feedback de quien usa la app: bugs, ideas u otras cosas, opcionalmente con
+   el elemento de la página señalado. Lo escribe la persona a propósito (no
+   es una categoría de privacidad) y no guarda IP ni user agent. Tabla nueva:
+   alcanza con CREATE TABLE IF NOT EXISTS. */
+CREATE TABLE IF NOT EXISTS feedback (
+  id         TEXT PRIMARY KEY,
+  kind       TEXT NOT NULL,
+  message    TEXT NOT NULL,
+  contact    TEXT NOT NULL DEFAULT '',
+  url        TEXT NOT NULL DEFAULT '',
+  selector   TEXT NOT NULL DEFAULT '',
+  element    TEXT NOT NULL DEFAULT '',
+  role       TEXT NOT NULL DEFAULT '',
+  tag        TEXT NOT NULL DEFAULT '',
+  text       TEXT NOT NULL DEFAULT '',
+  rect       TEXT NOT NULL DEFAULT '',
+  status     TEXT NOT NULL DEFAULT 'open',
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS feedback_status ON feedback (status, created_at DESC);
 `
 
 /**

@@ -57,6 +57,7 @@ import { site } from './site.ts'
 import { withEtag } from './http-cache.ts'
 import { fuentes } from './fuentes.ts'
 import { support } from './support.ts'
+import { feedback } from './feedback.ts'
 import {
   boostCheckout,
   dlocalWebhook,
@@ -509,6 +510,7 @@ export const app = new Elysia()
   .use(ratings)
   .use(catalog)
   .use(support)
+  .use(feedback)
   .use(linkReader)
   .use(paymentsRoutes)
   .use(boostCheckout)
