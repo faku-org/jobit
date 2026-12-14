@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.57.0 · Dispositivos con sesión abierta, correo confirmado y sync que no se traba */
 export const entry: ChangelogEntry = {
   version: '0.57.0',
+  audience: 'public',
   date: '2026-12-08',
   title: {
     es: 'Tus dispositivos, el correo confirmado y un sync que no se traba',

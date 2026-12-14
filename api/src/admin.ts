@@ -18,6 +18,7 @@ import {
 import * as boosts from './boosts.ts'
 import { verifyCfAccess } from './cf-access.ts'
 import * as companies from './companies.ts'
+import * as feedback from './feedback.ts'
 import { COMPANY_STATUSES } from './companies.ts'
 import { keyConfigured, sign, verifySignature } from './crypto.ts'
 import { type Limit, clientKey, take } from './limit.ts'
@@ -29,6 +30,7 @@ import { REVIEW_STATUSES, byId as reviewsById } from './reviews.ts'
 import { searchReport } from './searchconsole.ts'
 import { byId as servicesById, list as servicesList } from './services.ts'
 import { generateSecret, otpauthUrl, verifyTotp } from './totp.ts'
+import { loadAdminMetrics, metricsToCsv } from './admin-metrics.ts'
 import { loadAnalyticsExport, loadUsage } from './usage.ts'
 
 /**
@@ -435,6 +437,23 @@ const adminRoutes = new Elysia({ prefix: '/api/admin' })
     const account = adminId ? admins.byId(adminId) : null
     return { status: 'ok', username: account?.username ?? '' }
   })
+  /* --- Feedback de quien usa la app --------------------------------------- */
+  .get('/feedback', () => ({ feedback: feedback.list() }))
+  .patch(
+    '/feedback/:id',
+    ({ params, body, status }) =>
+      feedback.setStatus(params.id, body.status)
+        ? { status: 'ok' }
+        : status(404, { error: 'ese feedback no existe' }),
+    {
+      params: t.Object({ id: t.String({ maxLength: 64 }) }),
+      body: t.Object({
+        status: t.Union(
+          feedback.FEEDBACK_STATUSES.map((value) => t.Literal(value)),
+        ),
+      }),
+    },
+  )
   /* --- Admins: la lista, las invitaciones y la revocación ---------------- */
   .get('/admins', ({ adminId }) => ({
     admins: admins.list().map((entry) => ({
@@ -472,6 +491,30 @@ const adminRoutes = new Elysia({ prefix: '/api/admin' })
       days: t.Optional(t.Numeric({ minimum: 1, maximum: 365 })),
     }),
   })
+  /** El panel de métricas para inversores (ver `docs/metricas-admin.md`).
+   * Agregados de las fuentes que ya existen, sin datos personales; va tras
+   * el guard de sesión y, si está encendido, el de Cloudflare Access. */
+  .get('/metrics', ({ query }) => loadAdminMetrics(query.days ?? 30), {
+    query: t.Object({
+      days: t.Optional(t.Numeric({ minimum: 0, maximum: 395 })),
+    }),
+  })
+  /** El mismo corte en CSV, una fila por dato con su sección. */
+  .get(
+    '/metrics.csv',
+    async ({ query, set }) => {
+      const report = await loadAdminMetrics(query.days ?? 30)
+      set.headers['content-type'] = 'text/csv; charset=utf-8'
+      set.headers['content-disposition'] =
+        `attachment; filename="jobit-metricas-${report.from}-${report.to}.csv"`
+      return metricsToCsv(report)
+    },
+    {
+      query: t.Object({
+        days: t.Optional(t.Numeric({ minimum: 0, maximum: 395 })),
+      }),
+    },
+  )
   /** El mismo corte del panel, en un solo JSON para llevarse a otro sistema
    * (ver `docs/analytics.md`). Trae `schema_version` y solo agregados ya
    * recortados: ningún evento crudo ni ningún dato de una persona. */

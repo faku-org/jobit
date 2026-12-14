@@ -132,17 +132,20 @@ que borra el blob del servidor no sale con la categoría apagada (ver
 
 Las acciones que la persona pide con un clic no son categorías: publicar un
 servicio, reseñar una empresa, reportar una, entrar o crear cuenta
-(`lib/account.ts`, `lib/session.ts`, `lib/reviews.ts`, `lib/services.ts`). Sin
-ese pedido no hay producto, y todas llevan solo lo que la persona acaba de
-escribir. Los `GET` de contenido público (`/api/content`, las páginas legales)
-tampoco: no llevan nada de quien mira.
+(`lib/account.ts`, `lib/session.ts`, `lib/reviews.ts`, `lib/services.ts`), y
+mandar feedback con el botón de la app (`lib/feedback.ts`). Sin ese pedido no
+hay producto, y todas llevan solo lo que la persona acaba de escribir (en el
+feedback, además, la URL y el selector del elemento si lo marcó; nunca IP ni
+user agent). Los `GET` de contenido público (`/api/content`, las páginas
+legales) tampoco: no llevan nada de quien mira.
 
 ## Dónde se guarda
 
 En `localStorage`, dentro de `jobit.prefs.v1`, campo `privacy`. Es de este
 navegador, como el tema: no viaja por la cuenta. `profile.shareStats` sigue
 viajando con el perfil y su merge es "si en alguno de los dos está apagado,
-gana apagado". "Borrar todos mis datos" vuelve todo a los defaults.
+gana apagado". La configuración de la calculadora de sueldo vive aparte
+(`jobit.salary.v1`) y "Borrar todos mis datos" la borra también. "Borrar todos mis datos" vuelve todo a los defaults.
 
 ## Cómo se prueba
 

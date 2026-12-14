@@ -5,7 +5,10 @@ import type { MessageKey } from '../lib/i18n.ts'
 import { Unauthorized, logout } from './api.ts'
 import { Admins } from './Admins.tsx'
 import { Boosts } from './Boosts.tsx'
+import { Changelog } from './Changelog.tsx'
 import { Companies } from './Companies.tsx'
+import { Feedback } from './Feedback.tsx'
+import { Metrics } from './Metrics.tsx'
 import { Offers } from './Offers.tsx'
 import { Services } from './Services.tsx'
 import { Usage } from './Usage.tsx'
@@ -15,8 +18,11 @@ const TABS = [
   { id: 'offers', label: 'admin.tab.offers' },
   { id: 'services', label: 'admin.tab.services' },
   { id: 'featured', label: 'admin.tab.featured' },
+  { id: 'feedback', label: 'admin.tab.feedback' },
+  { id: 'metrics', label: 'admin.tab.metrics' },
   { id: 'usage', label: 'admin.tab.usage' },
   { id: 'admins', label: 'admin.tab.admins' },
+  { id: 'changelog', label: 'admin.tab.changelog' },
 ] as const satisfies readonly { id: string; label: MessageKey }[]
 
 type Tab = (typeof TABS)[number]['id']
@@ -96,8 +102,14 @@ export function Admin({ onLeft }: { onLeft: () => void }) {
           <Services onFail={handle} />
         ) : tab === 'featured' ? (
           <Boosts onFail={handle} />
+        ) : tab === 'feedback' ? (
+          <Feedback onFail={handle} />
+        ) : tab === 'metrics' ? (
+          <Metrics onFail={handle} />
         ) : tab === 'usage' ? (
           <Usage onFail={handle} />
+        ) : tab === 'changelog' ? (
+          <Changelog />
         ) : (
           <Admins onFail={handle} />
         )}

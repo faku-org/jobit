@@ -50,7 +50,7 @@ describe('el vidrio va solo por la utilidad compartida', () => {
   test('las superficies flotantes usan surface-glass, no clases sueltas', () => {
     for (const file of [
       'components/board/MobileTabBar.tsx',
-      'components/board/DynamicIsland.tsx',
+      'components/page/island-chrome.ts',
       'components/job/SendBar.tsx',
       'components/job/JobOfferPage.tsx',
     ]) {

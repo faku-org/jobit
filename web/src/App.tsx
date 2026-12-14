@@ -1,8 +1,9 @@
-import { Briefcase, GitCompareArrows } from 'lucide-react'
+import { GitCompareArrows } from 'lucide-react'
 import { m } from 'motion/react'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { CategoryChips } from './components/board/CategoryChips.tsx'
 import { DynamicIsland } from './components/board/DynamicIsland.tsx'
+import { SiteFooter } from './components/page/SiteFooter.tsx'
 import { FadeUp } from './components/ui/FadeUp.tsx'
 import { FilterBar } from './components/board/FilterBar.tsx'
 import { RubroPrep } from './components/board/RubroPrep.tsx'
@@ -28,10 +29,10 @@ import { MarketSkeleton } from './components/market/MarketSkeleton.tsx'
 import { useAccountSync } from './hooks/useAccountSync.ts'
 import { useDeviceSync } from './hooks/useDeviceSync.ts'
 import {
-  CHANGELOG,
+  PUBLIC_CHANGELOG,
   type ChangelogWhere,
   entriesSince,
-  latestVersion,
+  latestPublicVersion,
 } from './lib/changelog.ts'
 import { useCalendarConnect } from './hooks/useCalendarConnect.ts'
 import { useFollowUp } from './hooks/useFollowUp.ts'
@@ -154,6 +155,10 @@ const loadChangelog = () =>
   import('./components/changelog/ChangelogPage.tsx').then((module) => ({
     default: module.ChangelogPage,
   }))
+const loadFeedbackTool = () =>
+  import('./components/feedback/FeedbackTool.tsx').then((module) => ({
+    default: module.FeedbackTool,
+  }))
 
 const loadMyApplications = () =>
   import('./components/postulaciones/MyApplicationsPage.tsx').then(
@@ -172,6 +177,7 @@ const HelpPage = lazy(loadHelp)
 const SettingsPage = lazy(loadSettings)
 const SalaryPage = lazy(loadSalary)
 const ChangelogPage = lazy(loadChangelog)
+const FeedbackTool = lazy(loadFeedbackTool)
 
 /**
  * One line under the tabs saying what each list is for. The shortlist and the
@@ -621,7 +627,7 @@ export default function App() {
   /** Lo que llegó desde la última visita: el punto en Preferencias y el
    * "nuevo" de cada entrada. */
   const { changelogSeen, markChangelogSeen } = prefs
-  const unseen = entriesSince(changelogSeen || null, CHANGELOG)
+  const unseen = entriesSince(changelogSeen || null, PUBLIC_CHANGELOG)
   /** Lo que ya estaba visto cuando se abrió el changelog: sin esto, anotar la
    * versión al entrar apagaría el chip "Nuevo" antes de pintarlo. */
   const [changelogSeenAtOpen, setChangelogSeenAtOpen] = useState<string | null>(
@@ -631,7 +637,7 @@ export default function App() {
   /** La primera visita no tiene "antes": se anota la versión que ya está en la
    * calle para que lo que llegue después sí se anuncie. */
   useEffect(() => {
-    if (!changelogSeen) markChangelogSeen(latestVersion)
+    if (!changelogSeen) markChangelogSeen(latestPublicVersion)
   }, [changelogSeen, markChangelogSeen])
 
   /** Confirmar una postulación la suma al seguimiento y, si está pedido, abre
@@ -667,7 +673,7 @@ export default function App() {
   const changeView = (next: View) => {
     /* Se anota lo visto al salir del changelog, no al entrar. */
     if (view === 'changelog' && next !== 'changelog')
-      markChangelogSeen(latestVersion)
+      markChangelogSeen(latestPublicVersion)
     /* La selección para comparar vive en Guardadas: fuera de ahí (y de la
        comparación misma) se descarta. */
     if (next !== 'saved' && next !== 'salary') {
@@ -685,6 +691,15 @@ export default function App() {
     setCompareSelection((current) =>
       toggleCompareSelection(current, id, MAX_COLUMNS),
     )
+
+  /* El texto del arte del pie: títulos de lo cargado y los rubros del tablero. */
+  const footerTexts = useMemo(
+    () => [
+      ...jobs.map((job) => job.title),
+      ...(meta?.categories.map((facet) => facet.label) ?? []),
+    ],
+    [jobs, meta],
+  )
 
   /** Comparar: no abre un modal. Lleva a la calculadora en su área de comparar
    * con solo lo elegido; volver deja otra vez en Guardadas con la selección. */
@@ -710,9 +725,10 @@ export default function App() {
      intro fades itself out onto this same background, and each section below
      brings its own entrance. */
   return (
-    <div className="min-h-svh">
+    <div className="app-shell">
       <DynamicIsland
         display={prefs.display}
+        offerCount={meta?.count}
         theme={prefs.theme}
         filters={
           boardFilters && !openJob
@@ -729,7 +745,7 @@ export default function App() {
         onOpenNews={() => changeView('news')}
         onOpenSettings={() => changeView('settings')}
         onOpenChangelog={() => {
-          setChangelogSeenAtOpen(changelogSeen || latestVersion)
+          setChangelogSeenAtOpen(changelogSeen || latestPublicVersion)
           changeView('changelog')
         }}
         onPrefetchHelp={() => void loadHelp()}
@@ -743,7 +759,7 @@ export default function App() {
         /* Con viewport-fit=cover el contenido llega al borde: el padding de
             arriba suma el safe area para no quedar bajo la isla; los costados
             respetan el notch en landscape. Sin inset es lo de siempre. */
-        className={`mx-auto pt-[calc(6rem+env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] sm:pt-[calc(7rem+env(safe-area-inset-top))] ${
+        className={`mx-auto w-full flex-1 pt-[calc(6rem+env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] sm:pt-[calc(7rem+env(safe-area-inset-top))] ${
           /* Configuración lleva un índice a la izquierda y una columna de
              tarjetas de 45rem al lado: necesita más ancho que el resto. */
           isSettingsView ? 'max-w-5xl pb-16' : 'max-w-3xl pb-16'
@@ -1229,25 +1245,20 @@ export default function App() {
         )}
       </main>
 
-      {/* Pie discreto de la app: en Configuración no va, porque esa página
-          tiene alto fijo y no scrollea (DESIGN.md). Abajo de `md` la barra
-          inferior va fija, así que el pie reserva su alto además del margen. */}
+      {/* Pie de la app, el mismo que el del panel y el de las páginas del
+          servidor: en Configuración no va, porque esa página tiene alto
+          fijo y no scrollea (DESIGN.md). Abajo de `md` la barra inferior va
+          fija, así que el pie reserva su alto además del margen. */}
       {isSettingsView ? null : (
-        <footer
-          className={`mx-auto w-full max-w-3xl px-4 text-center ${
+        <SiteFooter
+          count={meta?.count}
+          texts={footerTexts}
+          className={
             isPageView
-              ? 'pb-10'
-              : 'pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-10'
-          }`}
-        >
-          <a
-            className="inline-flex items-center gap-1.5 rounded-lg text-xs font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-            href="/publicar"
-          >
-            <Briefcase aria-hidden className="size-3.5 shrink-0" />
-            {t('island.publish')}
-          </a>
-        </footer>
+              ? ''
+              : 'pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0'
+          }
+        />
       )}
 
       {isPageView ? null : (
@@ -1350,6 +1361,12 @@ export default function App() {
           onClose={() => setOpenService(null)}
         />
       ) : null}
+
+      {/* Feedback de quien usa la app: bug, idea u otra cosa, con el elemento
+          señalado si lo marca. Viaja a la API y se lee en /admin. */}
+      <Suspense fallback={null}>
+        <FeedbackTool />
+      </Suspense>
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import { buscojobsCategory } from '../categories.ts'
+import { buscojobsCategory, titleCategory } from '../categories.ts'
 import { checkableUrl } from '../closed.ts'
 import { fetchJson, fetchText } from '../http.ts'
 import type {
@@ -114,7 +114,9 @@ function toStub(item: RawListItem, categoryRaw: string): JobStub {
     company: company || null,
     department: item.Departamento?.Nombre ?? null,
     city: item.Ciudad?.Nombre ?? null,
-    category_raw: categoryRaw,
+    /* El título manda si nombra un rubro: un «Auxiliar de ventas» publicado
+       bajo el subcanal de logística es de ventas, no de logística. */
+    category_raw: titleCategory(item.CargoVacante) ?? categoryRaw,
     date_posted: item.FechaInicio,
     remote: remote(item),
     job_type: jobType(item),

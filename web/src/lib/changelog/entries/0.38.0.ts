@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.38.0 · Los servicios, también en tres idiomas */
 export const entry: ChangelogEntry = {
   version: '0.38.0',
+  audience: 'public',
   date: '2026-12-04',
   title: {
     es: 'Los servicios, también en tres idiomas',

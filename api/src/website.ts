@@ -24,6 +24,50 @@ export function hostnameOf(url: string): string | null {
   }
 }
 
+/**
+ * El dominio pelado de un sitio, para comparar dos empresas: minúsculas, sin
+ * esquema, sin `www.` y sin ruta. `https://www.Acme.com/carreras/` y
+ * `acme.com` son el mismo dominio y tienen que contar como uno solo.
+ */
+export function websiteDomain(value: string | undefined | null): string {
+  const raw = (value ?? '').trim().toLowerCase()
+  if (!raw) return ''
+  const host = hostnameOf(withScheme(raw)) ?? ''
+  return host.replace(/^www\./, '')
+}
+
+function withScheme(raw: string): string {
+  if (/^https?:\/\//i.test(raw)) return raw
+  return `https://${raw}`
+}
+
+/**
+ * Normaliza lo que alguien escribió como sitio: acepta `empresa.com.uy`,
+ * `www.empresa.com.uy/`, `http://…` o `https://…` y devuelve la URL https
+ * completa (con http solo si vino http, que es lo que la persona declaró).
+ * Lo que no es un dominio `http(s)` —un esquema raro, espacios— no pasa.
+ */
+export function normalizeWebsite(
+  value: string | undefined | null,
+): string | null {
+  const raw = (value ?? '').trim()
+  if (!raw) return ''
+  if (/\s/.test(raw)) return null
+  /** Un `:` que no abre puerto es un esquema (javascript:, mailto:) y no pasa. */
+  if (/^[a-z][a-z0-9+.-]*:(?!\d)/i.test(raw) && !/^https?:\/\//i.test(raw))
+    return null
+
+  let url: URL
+  try {
+    url = new URL(withScheme(raw))
+  } catch {
+    return null
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return null
+  if (!url.hostname || !url.hostname.includes('.')) return null
+  return url.toString()
+}
+
 /** El sufijo del TXT, para que dos cosas distintas no se confundan. */
 export const challengeValue = (token: string): string => `jobit-verify=${token}`
 

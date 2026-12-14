@@ -14,11 +14,42 @@ export const pt: Partial<Messages> = {
   'menu.language': 'Idioma',
   'menu.settings': 'Configurações',
   'menu.settingsHint': 'Escala, acessibilidade e mais',
-  'menu.beta': 'beta',
+  'menu.beta': 'Beta',
   'menu.install': 'Instalar o JobIt',
   'menu.installHint': 'Fica como um app, com seu ícone.',
   'menu.installDone': 'Pronto, o JobIt ficou instalado.',
   'menu.soon': 'em breve',
+
+  'header.nav': 'Navegação principal',
+  'header.search': 'Buscar vagas',
+  'header.companies': 'Empresas',
+  'header.publish': 'Publicar vagas',
+  'header.home': 'JobIt — Buscar vagas',
+  'header.count': '{offers} hoje',
+  'header.viewPage': 'Ver minha página',
+
+  'footer.promise':
+    'O buscador de vagas do Uruguai para quem procura o primeiro emprego.',
+  'footer.zeroData':
+    'Buscar trabalho não deixa nada no servidor: sem IP, sem histórico, sem conta.',
+  'footer.credit': '© {year} JobIt · um produto da WeFaber',
+  'footer.col.search': 'Buscar trabalho',
+  'footer.search.offers': 'Buscar vagas',
+  'footer.search.market': 'Mercado',
+  'footer.search.news': 'Novidades',
+  'footer.col.companies': 'Empresas',
+  'footer.companies.directory': 'Diretório',
+  'footer.companies.publish': 'Publicar vagas',
+  'footer.companies.panel': 'Entrar no painel',
+  'footer.companies.services': 'Serviços e ofícios',
+  'footer.col.jobit': 'JobIt',
+  'footer.jobit.privacy': 'Privacidade',
+  'footer.jobit.terms': 'Termos',
+  'footer.jobit.contact': 'Contato',
+  'footer.legalNav': 'WeFaber',
+  'footer.legal.design': 'Design',
+  'footer.legal.press': 'Imprensa',
+  'footer.legal.investors': 'Investidores',
 
   'theme.light': 'Claro',
   'theme.dark': 'Escuro',
@@ -491,7 +522,7 @@ export const pt: Partial<Messages> = {
   'net.lead':
     'Do salário que a oferta publica ao que sobra cada mês, com os descontos e o deslocamento já tirados.',
   'net.privacy':
-    'O que você escreve aqui não é guardado e não sai do seu navegador: a conta é feita enquanto você digita e vai embora ao fechar a página.',
+    'A conta é feita no seu navegador e não sai de lá. Sua situação familiar e seu trajeto ficam lembrados neste navegador para a próxima; o salário que você digita não é guardado.',
   'net.areas': 'Seções do salário líquido',
   'net.area.calc': 'Calculadora',
   'net.area.compare': 'Comparador',
@@ -551,10 +582,12 @@ export const pt: Partial<Messages> = {
   'net.compare.offer': 'Oferta',
   'net.compare.skipped': 'Ficaram fora da tabela {n} ofertas guardadas.',
   'net.openFromJob': 'Ver quanto sobra',
+  'net.fromJob.left': 'Sobram ≈ {amount} por mês',
 
   'changelog.title': 'Novidades do JobIt',
   'changelog.lead': 'O que mudou em cada versão e onde testar.',
   'changelog.new': 'Novo',
+  'changelog.internal': 'Interno',
   'deviceSync.hint':
     'Leve seus dados do computador para o celular com um QR ou um código. Sem conta e sem e-mail.',
   'deviceSync.blockedOff':
@@ -605,9 +638,58 @@ export const pt: Partial<Messages> = {
   'changelog.unseen': 'Tem novidades',
   'changelog.where': 'Onde testar',
   'changelog.try': 'Testar',
+  'changelog.search': 'Buscar nas novidades',
+  'changelog.type.label': 'Tipo',
+  'changelog.type.all': 'Todos os tipos',
+  'changelog.type.news': 'Novidades',
+  'changelog.type.test': 'Teste',
+  'changelog.type.applications': 'Candidaturas',
+  'changelog.type.analyst': 'Analista',
+  'changelog.date.label': 'Data',
+  'changelog.date.all': 'Todas as datas',
+  'changelog.date.month': 'Este mês',
+  'changelog.date.last30': 'Últimos 30 dias',
+  'changelog.sort.label': 'Ordem',
+  'changelog.sort.newest': 'Mais novas primeiro',
+  'changelog.sort.oldest': 'Mais antigas primeiro',
+  'changelog.onlyNew': 'Só as novas',
+  'changelog.count': '{n} novidades',
+  'changelog.empty': 'Nenhuma novidade com esses filtros.',
+  'changelog.clear': 'Limpar filtros',
   'changelog.agent.title': 'Leve para o seu agente',
   'changelog.agent.lead':
     'A mesma busca do JobIt dentro do Claude, Cursor ou VS Code: por MCP e sem conta.',
+
+  'feedback.open': 'Feedback',
+  'feedback.title': 'Conte o que aconteceu',
+  'feedback.lead': 'Seu comentário chega a quem faz o JobIt.',
+  'feedback.kind.label': 'Tipo',
+  'feedback.kind.bug': 'Problema',
+  'feedback.kind.idea': 'Ideia',
+  'feedback.kind.other': 'Outro',
+  'feedback.kind.report': 'Conteúdo',
+  'feedback.element.attach': 'Marcar um elemento',
+  'feedback.element.attached': 'Elemento marcado',
+  'feedback.element.remove': 'Remover o elemento',
+  'feedback.element.hint': 'Toque no elemento da página que quer apontar.',
+  'feedback.element.cancel': 'Cancelar',
+  'feedback.message.label': 'Comentário',
+  'feedback.messagePlaceholder':
+    'Conte o que aconteceu ou o que gostaria de mudar…',
+  'feedback.contact.label': 'Contato (opcional)',
+  'feedback.contactPlaceholder':
+    'Seu e-mail ou usuário, se quiser uma resposta',
+  'feedback.send': 'Enviar',
+  'feedback.sending': 'Enviando…',
+  'feedback.cancel': 'Cancelar',
+  'feedback.close': 'Fechar',
+  'feedback.sent': 'Obrigado! Recebemos.',
+  'feedback.sentLead':
+    'Vamos olhar. Se nos deixou um contato e for preciso, respondemos.',
+  'feedback.error': 'Não foi possível enviar. Tente de novo em um tempo.',
+  'feedback.export': 'Exportar JSON',
+  'feedback.note':
+    'Enviamos seu comentário e a página em que você estava. Sem conta nem rastreamento.',
 
   'tabs.label': 'Listas do mural',
 
@@ -2177,6 +2259,23 @@ export const pt: Partial<Messages> = {
   'account.rule.classes':
     'Maiúsculas, minúsculas, números ou símbolos (dois tipos)',
 
+  'account.rule.noCi': 'Sem número de cédula uruguaia',
+
+  'account.rule.noDate': 'Sem datas (nada de aniversários)',
+
+  'account.rule.noPersonal':
+    'Sem o nome da empresa nem a parte local do e-mail',
+
+  'account.rule.noCommon': 'Que não esteja entre as mais usadas',
+
+  'account.strength.weak': 'fraca',
+
+  'account.strength.fair': 'regular',
+
+  'account.strength.good': 'boa',
+
+  'account.strength.strong': 'forte',
+
   'account.panel.codesTitle': 'Guarde estes códigos',
 
   'account.panel.codesHint':
@@ -2412,7 +2511,15 @@ export const pt: Partial<Messages> = {
   'panel.identity.description':
     'O nome, o telefone com seu país e o site. O site é verificado por DNS para que seja mesmo seu.',
 
+  'panel.identity.brandColorCurrent': 'Cor atual {color}',
+
   'panel.identity.brandColor': 'Cor da marca',
+
+  'panel.identity.brandColorHex': 'Hexadecimal da cor da marca',
+
+  'panel.identity.brandColorHue': 'Tom',
+
+  'panel.identity.brandColorHueValue': 'Tom {hue}°',
 
   'panel.identity.brandColorError':
     'A cor vai como #rrggbb, por exemplo #2196f3, ou vazia.',
@@ -2420,12 +2527,32 @@ export const pt: Partial<Messages> = {
   'panel.identity.brandColorHelp':
     'O fundo do seu cartão no diretório quando você não tem banner. Sem cor, vai o fundo neutro.',
 
+  'panel.identity.brandColorPreview': 'Prévia do seu cartão',
+
+  'panel.identity.brandColorSaturationValueLabel': 'Saturação e brilho',
+
+  'panel.identity.brandColorSaturationValue':
+    'Saturação {saturation}%, brilho {value}%',
+
+  'panel.identity.brandColorSuggested': 'As cores da sua marca',
+
+  'panel.identity.brandColorSwatch': 'Usar a cor {color}',
+
+  'panel.identity.brandColorNoneLabel': 'Sem cor da marca',
+
+  'panel.identity.brandColorOpen': 'Escolher uma cor de marca',
+
   'panel.identity.brandColorNone': 'Sem cor',
 
   'panel.identity.highlights': 'Projetos ou produtos em destaque',
 
   'panel.identity.highlightsError':
-    'Vão até 3 destaques, de 1 a 24 caracteres cada um, um por linha.',
+    'Vão até 3 destaques, de 1 a 24 caracteres cada um.',
+
+  'panel.identity.highlightsRemove': 'Remover {item}',
+
+  'panel.identity.highlightsPlaceholder':
+    'Escreva um destaque e corte com Enter ou uma vírgula',
 
   'panel.identity.highlightsHelp':
     'Se deixar vazio, seu cartão no diretório mostra suas vagas abertas no lugar.',
@@ -2467,7 +2594,7 @@ export const pt: Partial<Messages> = {
   'panel.image.change': 'Trocar',
 
   'panel.image.description':
-    'O logo e o banner da empresa. São salvos sozinhos ao enviar. PNG, JPG, WEBP ou GIF.',
+    'O logo e o banner da empresa. São salvos sozinhos ao enviar. PNG, JPG, WEBP ou GIF, até 8 MB o logo e 15 MB o banner. São reduzidos sozinhos e publicados sem dados de localização.',
 
   'panel.image.logo': 'Logo',
 
@@ -2489,6 +2616,22 @@ export const pt: Partial<Messages> = {
 
   'panel.leave': 'Sair',
 
+  'panel.vis.visible': 'Visível',
+  'panel.vis.visibleHint':
+    'Sua página e suas vagas aparecem no diretório e no quadro.',
+  'panel.vis.domain': 'Oculta: falta verificar o domínio',
+  'panel.vis.domainHint':
+    'Publique o registro TXT do seu site (Empresa › Identidade) e verifique para ficar público.',
+  'panel.vis.totp': 'Oculta: falta o 2FA',
+  'panel.vis.totpHint':
+    'Ative o segundo passo em Empresa › Segurança para ficar público.',
+  'panel.vis.pending': 'Pendente de aprovação',
+  'panel.vis.pendingHint':
+    'Revisamos cada conta à mão. Até lá suas vagas ficam como rascunho.',
+  'panel.vis.suspended': 'Suspensa',
+  'panel.vis.suspendedHint':
+    'A conta está suspensa e não aparece em público. Escreva-nos para revisar.',
+
   'panel.level.entry': 'Júnior',
 
   'panel.level.mid': 'Pleno',
@@ -2498,6 +2641,16 @@ export const pt: Partial<Messages> = {
   'panel.level.senior': 'Sênior',
 
   'panel.loading': 'Carregando…',
+
+  'panel.codes.copied': 'Códigos copiados.',
+
+  'panel.codes.copy': 'Copiar',
+
+  'panel.codes.download': 'Baixar (.txt)',
+
+  'panel.codes.fileName': 'codigos-de-respaldo.txt',
+
+  'panel.codes.print': 'Imprimir',
 
   'panel.login.back': 'Voltar',
 
@@ -2509,6 +2662,26 @@ export const pt: Partial<Messages> = {
     'Guarde estes códigos de recuperação: servem para entrar uma vez se você perder o telefone. Não aparecem de novo.',
 
   'panel.login.codesSaved': 'Já guardei, entrar',
+
+  'panel.login.dupEmail': 'Esse e-mail já tem uma empresa registrada.',
+
+  'panel.login.dupWebsite': 'Esse site já tem uma empresa registrada.',
+
+  'panel.login.dupRecover': 'É sua? Recupere o acesso',
+
+  'panel.login.enterPanel': 'Entrar no painel',
+
+  'panel.login.noTotpBody':
+    'Este servidor ainda não tem a verificação em duas etapas ativada, então sua empresa não é visível e não pode publicar vagas. Assim que estiver disponível, o painel oferece ativá-la.',
+
+  'panel.login.noTotpTitle': 'Sua empresa foi criada, sem publicar',
+
+  'panel.login.offline': 'Sem conexão: envia quando voltar.',
+
+  'panel.login.strength': 'Força da senha: {level}',
+
+  'panel.login.verifyDomainHint':
+    'Antes que sua empresa fique visível, verifique o domínio do seu site com o registro TXT mostrado no painel, em Identidade.',
 
   'panel.login.companyName': 'Nome da empresa',
 
@@ -2842,6 +3015,11 @@ export const pt: Partial<Messages> = {
 
   'panel.saved': 'Salvo.',
 
+  'panel.security.noTotpBody':
+    'O servidor ainda não tem a verificação em duas etapas ativada: sua empresa não é visível e não pode publicar vagas até ela entrar. Você poderá ativá-la assim que o servidor suportar.',
+
+  'panel.security.noTotpTitle': 'Falta ativar a verificação em duas etapas',
+
   'panel.security.appCode': 'Código do app (2FA)',
 
   'panel.security.codes':
@@ -2990,6 +3168,9 @@ export const pt: Partial<Messages> = {
   'panel.verifyDomain.notFound': 'Não encontramos o registro.',
 
   'panel.verifyDomain.ok': 'Pronto: o domínio ficou verificado.',
+
+  'panel.verifyDomain.notPublic':
+    'Até verificar, sua empresa não é pública: não aparece no diretório, não tem página pública e não publica vagas.',
 
   'panel.verifyDomain.value': 'Valor',
 
@@ -3195,15 +3376,38 @@ export const pt: Partial<Messages> = {
   'admin.setup.title': 'Primeira configuração',
   'admin.setup.username': 'Escolha um usuário',
   'admin.tab.admins': 'Admins',
+  'admin.changelog.lead':
+    'Todas as versões, incluindo as internas que não aparecem em público.',
+  'admin.tab.changelog': 'Changelog',
   'admin.tab.companies': 'Empresas',
 
   'admin.tab.featured': 'Destaques',
+  'admin.tab.feedback': 'Feedback',
+
+  'admin.tab.metrics': 'Métricas',
 
   'admin.tab.offers': 'Ofertas',
 
   'admin.tab.services': 'Serviços',
 
   'admin.tab.usage': 'Uso',
+  'admin.feedback.lead':
+    'O que reporta quem usa o app: bugs, ideias ou outra coisa.',
+  'admin.feedback.empty': 'Ainda não chegou feedback.',
+  'admin.feedback.loading': 'Carregando feedback…',
+  'admin.feedback.refresh': 'Atualizar',
+  'admin.feedback.failed': 'Não foi possível carregar o feedback.',
+  'admin.feedback.open': 'Aberto',
+  'admin.feedback.resolved': 'Resolvido',
+  'admin.feedback.resolve': 'Marcar resolvido',
+  'admin.feedback.reopen': 'Reabrir',
+  'admin.feedback.kind.bug': 'Problema',
+  'admin.feedback.kind.idea': 'Ideia',
+  'admin.feedback.kind.other': 'Outro',
+  'admin.feedback.kind.report': 'Conteúdo',
+  'admin.feedback.contact': 'Contato',
+  'admin.feedback.url': 'Página',
+  'admin.feedback.element': 'Elemento marcado',
 
   'admin.title': 'JobIt · Painel',
 
@@ -3341,6 +3545,60 @@ export const pt: Partial<Messages> = {
   'admin.usage.unmet': 'Áreas sem serviços',
 
   'admin.usage.unmetEmpty': 'Toda área buscada tem serviços.',
+
+  'admin.metrics.offers': 'Ofertas',
+  'admin.metrics.offersActive': 'Ofertas ativas hoje',
+  'admin.metrics.offersNew': 'Novas no intervalo',
+  'admin.metrics.newPerDay': 'Novas por dia',
+  'admin.metrics.bySource': 'Por fonte',
+  'admin.metrics.byCategory': 'Por área',
+  'admin.metrics.byDepartment': 'Por departamento',
+  'admin.metrics.noExperience': 'Sem experiência',
+  'admin.metrics.withSalary': 'Com salário publicado',
+  'admin.metrics.salaryMedian': 'Salário mediano (ponto médio da faixa)',
+  'admin.metrics.companies': 'Empresas',
+  'admin.metrics.companiesTotal': 'No diretório',
+  'admin.metrics.withAccount': 'Com conta no painel',
+  'admin.metrics.directoryOnly': 'Só no diretório',
+  'admin.metrics.verifiedDomain': 'Com domínio verificado',
+  'admin.metrics.publishedByCompanies': 'Vagas próprias publicadas',
+  'admin.metrics.newCompanies': 'Empresas novas no intervalo',
+  'admin.metrics.demand': 'Demanda',
+  'admin.metrics.method':
+    'Eventos por dia, sem usuários únicos: o JobIt não identifica pessoas, então ninguém pode contar quantas foram.',
+  'admin.metrics.offerViews': 'Visualizações de vagas',
+  'admin.metrics.offerClicks': 'Cliques no anúncio original',
+  'admin.metrics.confirmedApplies': 'Candidaturas confirmadas',
+  'admin.metrics.topRoles': 'Cargos mais buscados',
+  'admin.metrics.topCategories': 'Áreas mais candidatas',
+  'admin.metrics.funnelPerDay':
+    'Funil por dia (visualizações, cliques, confirmações)',
+  'admin.metrics.services': 'Serviços',
+  'admin.metrics.providers': 'Contas que publicam',
+  'admin.metrics.newServices': 'Novos no intervalo',
+  'admin.metrics.serviceViews': 'Visualizações de serviços',
+
+  'admin.metrics.summaryTitle': 'JobIt · Resumo',
+  'admin.metrics.whatIs':
+    'O JobIt reúne as vagas de emprego do Uruguai em um só lugar e as ordena pelo que você procura.',
+  'admin.metrics.period': 'Período',
+  'admin.metrics.generatedOn': 'Gerado em',
+  'admin.metrics.servicesPublished': 'Serviços publicados',
+  'admin.metrics.servicesPendingReview': 'Serviços pendentes de revisão',
+  'admin.metrics.demandEventsPerDay': 'Eventos de demanda por dia',
+  'admin.metrics.health': 'Saúde',
+  'admin.metrics.lastScrape': 'Última coleta',
+  'admin.metrics.uptime': 'API ligada há',
+  'admin.metrics.uptimeUnit': 'segundos',
+  'admin.metrics.growthWeek': 'vs. semana anterior',
+  'admin.metrics.growthMonth': 'vs. mês anterior',
+  'admin.metrics.noPrevious': 'sem período anterior',
+  'admin.metrics.rangeAll': 'Tudo',
+  'admin.metrics.downloadCsv': 'Baixar CSV',
+  'admin.metrics.printSummary': 'Resumo imprimível',
+  'admin.metrics.printNote':
+    'O JobIt não identifica pessoas: os números de uso são eventos por dia. Este resumo não inclui e-mails nem dados de empresas.',
+  'admin.metrics.generatedAt': 'Corte de',
 
   'admin.usage.unmetNote': 'Foram buscadas e não há nem um serviço publicado.',
 

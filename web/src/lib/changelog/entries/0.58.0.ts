@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.58.0 · Perfil: redes en el onboarding, importar el test y rubros detectados */
 export const entry: ChangelogEntry = {
   version: '0.58.0',
+  audience: 'public',
   date: '2026-12-09',
   title: {
     es: 'Tu perfil se arma con menos tipeo',

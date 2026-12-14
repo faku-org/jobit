@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.75.0 · Las empresas viven en /empresas: directorio, ficha y panel */
 export const entry: ChangelogEntry = {
   version: '0.75.0',
+  audience: 'public',
   date: '2026-12-12',
   title: {
     es: 'Las empresas viven en /empresas: directorio, ficha y panel propio',

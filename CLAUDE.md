@@ -38,14 +38,15 @@ La API corre con `bun run --cwd api start`.
 - **Zero Data Policy.** Buscar trabajo no pide cuenta ni deja nada en el servidor. Nada de IP, user agent ni historial de inicios. El uso va sin identificador, con el día y nunca la hora, recortado contra vocabularios. Ver "Privacidad" en `Architecture.md`.
 - **Tres identidades que no se cruzan** (`jobit_admin`, `jobit_session`, `jobit_company`), cada una con su cookie y su tabla. No mezclar rutas ni sesiones.
 - **Tokens de sesión**: solo se guarda el sha256. Cookies `HttpOnly`; `Secure` salvo en desarrollo.
-- **2FA obligatorio para empresas**; sin `JOBIT_SECRET_KEY_FILE` falla cerrado.
+- **2FA obligatorio para empresas**. La clave de cifrado vive en `JOBIT_SECRET_KEY_FILE` (default: `secret.key` junto a la base): al arrancar se genera sola solo si falta y la base no tiene datos cifrados; con ciphertext existente y clave ausente o errónea, la API no arranca. Verificar con `bun run --cwd api key:check` y `/ready` (`api/src/secret-key.ts`).
 - **Decisiones cerradas** (no revertir sin una ADR): Better Auth descartado, email opcional en cuentas de usuario, verificación de dominio por DNS TXT, panel de empresa como bundle propio. Ver "Decisiones que conviene no revertir" en `Architecture.md`.
 - **Lo que edita la app va a SQLite**, no a `worker/output/jobs.json` (se reescribe entero y no tiene transacciones).
 - **Migraciones**: tabla nueva en el esquema; columna agregada a una tabla existente también en `migrate()` (ver `docs/database.md`). Nunca editar una migración ya aplicada.
+- **Secciones y guardado**: ninguna pantalla con scroll largo; más de un tema → secciones con menú a la izquierda como Configuración. Todo se guarda solo, sin botón "Guardar". Ver `DESIGN.md`.
 - **UI**: tokens de `DESIGN.md`, sin colores ad hoc. Solo lucide-react. Todo texto nuevo pasa por el diccionario (`useT`, `docs/i18n.md`), no literales en componentes. Pasar el "Checklist antes de dar una pantalla por terminada" de `DESIGN.md`.
 - **Docs al día**: si el comportamiento cambia, se actualiza el doc en el mismo PR.
 - **Secretos**: nunca en el repo ni en logs. Los del servidor viven en `/srv/jobit/data/` y `/srv/jobit/api/.env`.
-- **Nombre**: la marca es WeFaber. No agregar referencias nuevas a Itica.
+- **Nombre**: la marca es WeFaber. No agregar referencias a la marca anterior.
 
 ## Entrega
 
@@ -53,7 +54,7 @@ La API corre con `bun run --cwd api start`.
 - Un push a `main` dispara `.github/workflows/deploy.yml` en el runner self-hosted. Nunca desplegar a mano. Verificar el deploy con la página real y `/ready`, no con el estado del workflow.
 - Commits: `<tipo>(<alcance>): <mensaje> [v<versión>]`, la versión sale de `package.json`. Identidad: `user.name "Faku"`, `user.email "hola@facupresa.com"`, trailer `Co-authored-by: Ether <ether@wefaber.net>`.
 - Antes de commitear: `bun run check` en verde, la rama al día con `origin/develop` y la versión de `package.json` no tomada por otro PR abierto.
-- Cada PR agrega su entrada al changelog: un archivo nuevo en `web/src/lib/changelog/entries/<versión>.ts` con el texto adentro en es, en y pt, y `bun run changelog` para regenerar el índice. No se toca `package.json`: `bun run release` pone la versión al cerrar la tanda. El check falla si falta. Ver `docs/changelog.md`.
+- Cada PR agrega su entrada al changelog: un archivo nuevo en `web/src/lib/changelog/entries/<versión>.ts` con el texto adentro en es, en y pt y `audience` obligatorio (`'public'` si lo nota quien busca o publica, `'internal'` si es solo ops/dev/docs/admin: no sale en Novedades, ni en el punto de novedades, ni en el bundle público; sí en el repo y en la pestaña Changelog de `/admin`, con la marca «Interno»; las notas «Interno:» de una entrada pública no se muestran en público), y `bun run changelog` para regenerar los índices (el completo y el público, que es el que importa la app). No se toca `package.json`: `bun run release` pone la versión al cerrar la tanda. El check falla si falta. Ver `docs/changelog.md`.
 - Textos de la interfaz: cada zona nueva va al lado de las de su grupo en `web/src/lib/locales/*.ts`, nunca al final del archivo; lo que es de una versión va en su entrada del changelog, no en el diccionario.
 - Lotes de correcciones: `docs/fixes-<AAAA-MM-DD>-v<versión>/README.md`, con checkbox por ítem; se tilda solo lo verificado.
 - Ramas paralelas: una rama en la carpeta principal o un worktree dentro de `.claude/worktrees/`. Nunca carpetas hermanas.

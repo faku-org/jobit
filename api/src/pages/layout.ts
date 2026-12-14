@@ -1,4 +1,5 @@
 import { footer } from './footer.ts'
+import { HEADER_SCRIPT, siteHeader } from './header.ts'
 import { STYLESHEET_PATH } from './stylesheet.ts'
 import { escapeHtml, publicOrigin } from './html.ts'
 
@@ -23,7 +24,7 @@ export interface LayoutOptions {
  * antes del primer render. Sin esto una página de marca en tema oscuro parpadea
  * en claro. No hay CSP en `deploy/nginx.conf`, así que el script inline corre.
  */
-const THEME_SCRIPT = `<script>try{var s=JSON.parse(localStorage.getItem('jobit.prefs.v1')||'{}'),d=s.display||{},r=document.documentElement,t=s.theme==='light'||s.theme==='dark'?s.theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';r.dataset.theme=t;if([90,115,130].includes(d.scale))r.dataset.scale=String(d.scale);if(d.reduceMotion===true)r.dataset.motion='reduce';if(d.highContrast===true||matchMedia('(prefers-contrast: more)').matches)r.dataset.contrast='more';}catch(e){}</script>`
+const THEME_SCRIPT = `<script>document.documentElement.classList.add('js');try{var s=JSON.parse(localStorage.getItem('jobit.prefs.v1')||'{}'),d=s.display||{},r=document.documentElement,t=s.theme==='light'||s.theme==='dark'?s.theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';r.dataset.theme=t;if([90,115,130].includes(d.scale))r.dataset.scale=String(d.scale);if(d.reduceMotion===true)r.dataset.motion='reduce';if(d.highContrast===true||matchMedia('(prefers-contrast: more)').matches)r.dataset.contrast='more';}catch(e){}</script>`
 
 export function layout(
   meta: PageMeta,
@@ -71,11 +72,12 @@ ${jsonLd}
 </head>
 <body>
 <a class="skip" href="#main">Ir al contenido</a>
-<header class="brand"><a class="logo" href="${escapeHtml(origin)}/">JobIt</a><span class="muted">Ofertas de trabajo en Uruguay</span></header>
+${siteHeader(meta.path)}
 <main class="wrap${options.wide ? ' wide' : ''}${options.xwide ? ' xwide' : ''}" id="main">
 ${body}
 </main>
-${footer(origin)}
+${footer()}
+${HEADER_SCRIPT}
 </body>
 </html>`
 }

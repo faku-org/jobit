@@ -41,6 +41,12 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 body {
+  /* Pantalla alta como mínimo, en columna: el pie queda siempre abajo, con la
+     página casi vacía también. */
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
   background: var(--mist);
   color: var(--ink);
@@ -85,26 +91,11 @@ button:focus-visible {
   top: 0.5rem;
 }
 .wrap {
+  width: 100%;
+  flex: 1 0 auto;
   max-width: 44rem;
   margin: 0 auto;
   padding: 1.25rem 1rem 4rem;
-}
-header.brand {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.85rem 1rem;
-  background: var(--surface);
-  border-bottom: 1px solid var(--edge);
-}
-header.brand a.logo {
-  font-weight: 700;
-  font-size: 1.05rem;
-  text-decoration: none;
-  letter-spacing: -0.01em;
-}
-header.brand .muted {
-  margin-left: auto;
 }
 h1 {
   font-size: 1.5rem;

@@ -3,11 +3,21 @@ import { AnimatePresence, m } from 'motion/react'
 import { useState } from 'react'
 import { useDismissable } from '../../hooks/useDismissable.ts'
 import { useInstallPrompt } from '../../hooks/useInstallPrompt.ts'
-import { useT } from '../../hooks/useLocale.ts'
+import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { useScrolledPast } from '../../hooks/useScrolledPast.ts'
 import type { Display } from '../../lib/display.ts'
+import { pluralOffers } from '../../lib/format.ts'
 import { islandTransition } from '../../lib/motion.ts'
 import type { Theme, View } from '../../lib/types.ts'
+import {
+  ISLAND_BETA,
+  ISLAND_MARK,
+  ISLAND_NAME,
+  ISLAND_ROW,
+  ISLAND_SHELL,
+  ISLAND_PILL,
+  islandIconButton,
+} from '../page/island-chrome.ts'
 import { PreferencesButton, PreferencesPopover } from './PreferencesMenu.tsx'
 
 interface DynamicIslandProps {
@@ -17,6 +27,9 @@ interface DynamicIslandProps {
    * la barra de filtros. Sin `filters` no hay control (página propia o una
    * oferta abierta). */
   filters?: { count: number; onOpen: () => void }
+  /** Cuántas ofertas hay hoy (el total del tablero, sin filtros); sin dato, la
+   * línea de abajo de la marca dice el lema de siempre. */
+  offerCount?: number
   theme: Theme
   display: Display
   onChangeTheme: (theme: Theme) => void
@@ -35,13 +48,6 @@ interface DynamicIslandProps {
   onPrefetchChangelog: () => void
 }
 
-const iconButton = (active: boolean) =>
-  `grid size-8 shrink-0 place-items-center rounded-full transition-colors ${
-    active
-      ? 'bg-sky text-ink hover:bg-sky/80'
-      : 'bg-onpanel-wash text-onpanel/80 hover:bg-onpanel/20 hover:text-onpanel'
-  }`
-
 /**
  * Un encabezado flotante, despegado del borde de la página: ancho en reposo y
  * reducido a una píldora cuando el listado scrollea. Lleva la marca y tres
@@ -53,6 +59,7 @@ export function DynamicIsland({
   theme,
   display,
   filters,
+  offerCount,
   onChangeTheme,
   onChangeDisplay,
   onOpenNews,
@@ -66,6 +73,7 @@ export function DynamicIsland({
   onPrefetchChangelog,
 }: DynamicIslandProps) {
   const t = useT()
+  const locale = useLocale()
   const compact = useScrolledPast(24)
   const install = useInstallPrompt()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -89,19 +97,13 @@ export function DynamicIsland({
             del contenedor, fuera de él, para que no quede cortado. */}
         <m.header
           layout
-          className="surface-glass pointer-events-auto w-full overflow-hidden rounded-[26px] text-onpanel shadow-[var(--shadow-panel)] ring-1 ring-onpanel/10 [--glass-tint:var(--color-panel)]"
+          className={`${ISLAND_SHELL} overflow-hidden`}
           initial={{ opacity: 0, y: -16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={islandTransition}
         >
-          <m.div
-            layout
-            className="flex items-center gap-1.5 px-2.5 py-2.5 sm:gap-3 sm:px-4"
-          >
-            <m.span
-              layout
-              className="brand-mark grid size-8 shrink-0 place-items-center rounded-full bg-brand text-white"
-            >
+          <m.div layout className={ISLAND_ROW}>
+            <m.span layout className={ISLAND_MARK}>
               <img
                 alt="JobIt"
                 className="brand-mark size-full rounded-full"
@@ -112,12 +114,9 @@ export function DynamicIsland({
             </m.span>
 
             <m.div layout className="min-w-0 flex-1">
-              <p className="flex items-baseline gap-1.5 text-[0.9375rem] leading-tight font-semibold tracking-tight">
+              <p className={ISLAND_NAME}>
                 JobIt
-                <span
-                  className="rounded-full bg-onpanel-wash px-1.5 py-0.5 text-[0.625rem] font-semibold tracking-wide text-onpanel/70 uppercase"
-                  title={t('island.beta')}
-                >
+                <span className={ISLAND_BETA} title={t('island.beta')}>
                   {t('menu.beta')}
                 </span>
               </p>
@@ -126,20 +125,33 @@ export function DynamicIsland({
                   <m.p
                     key="full"
                     animate={{ opacity: 1 }}
-                    className="hidden truncate text-xs text-onpanel/60 sm:block"
+                    className="hidden items-center gap-1.5 truncate text-xs text-onpanel/60 tabular-nums sm:flex"
                     exit={{ opacity: 0 }}
                     initial={{ opacity: 0 }}
                   >
-                    {t('island.tagline')}
+                    {offerCount ? (
+                      <>
+                        <span
+                          aria-hidden
+                          className="size-1.5 shrink-0 rounded-full bg-sky"
+                        />
+                        {t('header.count', {
+                          offers: pluralOffers(offerCount, locale),
+                        })}
+                      </>
+                    ) : (
+                      t('island.tagline')
+                    )}
                   </m.p>
                 )}
               </AnimatePresence>
             </m.div>
 
-            {compact ? null : (
+            {/* En Novedades el acceso a publicar no viene al caso. */}
+            {compact || view === 'changelog' ? null : (
               <m.a
                 layout
-                className="hidden shrink-0 items-center gap-1.5 rounded-full bg-onpanel-wash px-3 py-1.5 text-xs font-medium text-onpanel transition-colors hover:bg-onpanel/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:inline-flex"
+                className={`${ISLAND_PILL} hidden sm:inline-flex`}
                 href="/publicar"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -179,7 +191,7 @@ export function DynamicIsland({
               layout
               aria-current={view === 'news' ? 'page' : undefined}
               aria-label={t('island.news')}
-              className={iconButton(view === 'news')}
+              className={islandIconButton(view === 'news')}
               type="button"
               onClick={onOpenNews}
               onFocus={onPrefetchNews}
@@ -193,7 +205,7 @@ export function DynamicIsland({
               layout
               aria-current={view === 'help' ? 'page' : undefined}
               aria-label={t('island.help')}
-              className={iconButton(view === 'help')}
+              className={islandIconButton(view === 'help')}
               type="button"
               onClick={onOpenHelp}
               onFocus={onPrefetchHelp}

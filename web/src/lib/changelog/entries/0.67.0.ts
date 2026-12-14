@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.67.0 · La lista de ofertas: primer empleo primero y menos pantalla ocupada */
 export const entry: ChangelogEntry = {
   version: '0.67.0',
+  audience: 'public',
   date: '2026-12-12',
   title: {
     es: 'La lista empieza por las ofertas de primer empleo',

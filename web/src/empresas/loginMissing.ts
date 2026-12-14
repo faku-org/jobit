@@ -5,7 +5,7 @@
  * pantalla muestra este resumen, marca esos campos y lleva el foco al primero.
  *
  * El alta (`register`) ya valida por sección al avanzar, así que acá no pide
- * nada; lo mismo los pasos que no envían (`codes`, `recover-sent`).
+ * nada; lo mismo los pasos que no envían (`codes`, `no-totp`, `recover-sent`).
  */
 export type LoginStep =
   | 'login'
@@ -13,6 +13,7 @@ export type LoginStep =
   | 'totp'
   | 'setup'
   | 'codes'
+  | 'no-totp'
   | 'recover'
   | 'recover-sent'
 

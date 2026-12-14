@@ -3,6 +3,7 @@ import {
   Loader2,
   Lock,
   Mail,
+  ShieldAlert,
   ShieldCheck,
   Smartphone,
   TriangleAlert,
@@ -20,6 +21,7 @@ import {
   requestPasswordEmail,
   updateCompany,
 } from '../api.ts'
+import { BackupCodes } from '../BackupCodes.tsx'
 import { TotpQr } from '../TotpQr.tsx'
 import {
   AreaCard,
@@ -45,23 +47,20 @@ const errorOf = (cause: unknown): string =>
 
 /** Los códigos de respaldo se muestran una sola vez, así que cuando aparecen
  * vienen con su aviso. */
-function RecoveryCodes({ codes }: { codes: string[] }) {
+function RecoveryCodes({
+  codes,
+  companyName,
+}: {
+  codes: string[]
+  companyName: string
+}) {
   const t = useT()
   return (
     <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
       <p className="text-xs font-medium text-emerald-900">
         {t('panel.security.codes')}
       </p>
-      <ul className="mt-2 grid grid-cols-2 gap-1.5">
-        {codes.map((value) => (
-          <li
-            key={value}
-            className="rounded-lg bg-white px-2 py-1 font-mono text-xs tracking-wide text-ink"
-          >
-            {value}
-          </li>
-        ))}
-      </ul>
+      <BackupCodes codes={codes} companyName={companyName} />
     </div>
   )
 }
@@ -82,7 +81,7 @@ export function AreaSecurity({
     <div className="space-y-4">
       <TotpCard company={company} onFail={onFail} onUpdated={onUpdated} />
       <PasswordCard onFail={onFail} onUpdated={onUpdated} />
-      <LockdownCard onFail={onFail} onLeft={onLeft} />
+      <LockdownCard company={company} onFail={onFail} onLeft={onLeft} />
       <DeactivateCard company={company} onFail={onFail} onLeft={onLeft} />
     </div>
   )
@@ -157,6 +156,22 @@ function TotpCard({ company, onUpdated, onFail }: Omit<AreaProps, 'onLeft'>) {
       title={t('panel.security.totp.title')}
       description={t('panel.security.totp.description')}
     >
+      {!company.totp_enabled && company.totp_available === false ? (
+        <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5">
+          <ShieldAlert
+            aria-hidden
+            className="mt-0.5 size-4 shrink-0 text-amber-800"
+          />
+          <div>
+            <p className="text-[11px] font-semibold leading-relaxed text-amber-900">
+              {t('panel.security.noTotpTitle')}
+            </p>
+            <p className="mt-0.5 text-[11px] leading-relaxed text-amber-900">
+              {t('panel.security.noTotpBody')}
+            </p>
+          </div>
+        </div>
+      ) : null}
       <div className="flex items-start gap-2.5 rounded-xl bg-mist px-3 py-2.5">
         <ShieldCheck
           aria-hidden
@@ -179,7 +194,7 @@ function TotpCard({ company, onUpdated, onFail }: Omit<AreaProps, 'onLeft'>) {
         </p>
       </div>
 
-      {phase === 'idle' ? (
+      {phase === 'idle' && company.totp_enabled ? (
         <button
           className={`${quietButton} mt-3`}
           type="button"
@@ -283,7 +298,7 @@ function TotpCard({ company, onUpdated, onFail }: Omit<AreaProps, 'onLeft'>) {
           <p className="text-xs leading-relaxed text-emerald-700">
             {t('panel.security.totp.done')}
           </p>
-          <RecoveryCodes codes={codes} />
+          <RecoveryCodes codes={codes} companyName={company.name} />
           <button className={quietButton} type="button" onClick={reset}>
             {t('panel.done')}
           </button>
@@ -497,9 +512,10 @@ function PasswordCard({
 /** Lockdown: cuando sospechás que alguien más entró. Cierra todas las sesiones
  * y renueva los códigos de respaldo de una vez. */
 function LockdownCard({
+  company,
   onFail,
   onLeft,
-}: Pick<AreaProps, 'onFail' | 'onLeft'>) {
+}: Pick<AreaProps, 'company' | 'onFail' | 'onLeft'>) {
   const t = useT()
   const [open, setOpen] = useState(false)
   const [password, setPassword] = useState('')
@@ -536,7 +552,7 @@ function LockdownCard({
               {t('panel.security.lockdown.done')}
             </p>
           </div>
-          <RecoveryCodes codes={codes} />
+          <RecoveryCodes codes={codes} companyName={company.name} />
           <button className={primaryButton} type="button" onClick={onLeft}>
             {t('panel.security.enterAgain')}
           </button>

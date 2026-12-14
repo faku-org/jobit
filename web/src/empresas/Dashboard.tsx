@@ -1,15 +1,11 @@
-import { LogOut } from 'lucide-react'
 import { useCallback, useState } from 'react'
+import { SiteFooter } from '../components/page/SiteFooter.tsx'
 import { useT } from '../hooks/useLocale.ts'
 import type { MessageKey } from '../lib/i18n.ts'
-import {
-  type Company,
-  COMPANY_STATUS_LABEL,
-  Unauthorized,
-  logout,
-} from './api.ts'
+import { type Company, Unauthorized, logout } from './api.ts'
 import { Metrics } from './Metrics.tsx'
 import { Offers } from './Offers.tsx'
+import { PanelHeader } from './PanelHeader.tsx'
 import { Settings } from './settings/Settings.tsx'
 
 const TABS = [
@@ -19,12 +15,6 @@ const TABS = [
 ] as const satisfies readonly { id: string; label: MessageKey }[]
 
 type Tab = (typeof TABS)[number]['id']
-
-const STATUS_BADGE: Record<Company['status'], string> = {
-  pending: 'bg-amber-100 text-amber-800',
-  approved: 'bg-emerald-100 text-emerald-800',
-  suspended: 'bg-red-100 text-red-700',
-}
 
 export function Dashboard({
   company: initialCompany,
@@ -48,50 +38,23 @@ export function Dashboard({
   )
 
   return (
-    <div className="min-h-svh">
-      <header className="border-b border-sky/60 bg-surface">
-        <div className="mx-auto flex max-w-3xl items-center gap-3 px-5 py-3.5">
-          <h1 className="truncate text-[15px] font-semibold tracking-tight text-ink">
-            {company.name}
-          </h1>
-          <span
-            className={`rounded-md px-1.5 py-0.5 text-[11px] font-medium ${STATUS_BADGE[company.status]}`}
-          >
-            {t(COMPANY_STATUS_LABEL[company.status])}
-          </span>
-          <button
-            className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted hover:bg-mist hover:text-ink"
-            type="button"
-            onClick={() =>
-              void logout()
-                .catch(() => {})
-                .finally(onLeft)
-            }
-          >
-            <LogOut aria-hidden className="size-3.5" />
-            {t('panel.leave')}
-          </button>
-        </div>
+    <div className="app-shell">
+      <PanelHeader
+        company={company}
+        tab={tab}
+        tabs={TABS}
+        onLeave={() =>
+          void logout()
+            .catch(() => {})
+            .finally(onLeft)
+        }
+        onTab={(id) => {
+          setTab(id as Tab)
+          setError('')
+        }}
+      />
 
-        <nav className="mx-auto flex max-w-3xl gap-1 px-5">
-          {TABS.map((item) => (
-            <button
-              key={item.id}
-              aria-current={tab === item.id ? 'page' : undefined}
-              className={`-mb-px border-b-2 px-2.5 py-2 text-xs font-medium ${tab === item.id ? 'border-brand text-ink' : 'border-transparent text-muted hover:text-ink'}`}
-              type="button"
-              onClick={() => {
-                setTab(item.id)
-                setError('')
-              }}
-            >
-              {t(item.label)}
-            </button>
-          ))}
-        </nav>
-      </header>
-
-      <main className="mx-auto max-w-3xl px-5 py-6">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-6">
         {company.status === 'pending' ? (
           <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs leading-relaxed text-amber-800">
             {t('panel.pending')}
@@ -117,6 +80,7 @@ export function Dashboard({
           />
         )}
       </main>
+      <SiteFooter />
     </div>
   )
 }

@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.30.0 · Tus datos, interruptor por interruptor */
 export const entry: ChangelogEntry = {
   version: '0.30.0',
+  audience: 'public',
   date: '2026-12-04',
   title: {
     es: 'Tus datos, interruptor por interruptor',

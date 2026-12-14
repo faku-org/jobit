@@ -28,6 +28,8 @@ import {
   servicePageHtml,
   similarJobs,
 } from './pages.ts'
+import { countLabel } from './pages/header.ts'
+import { resetFeedSnapshot, setFeedSnapshot } from './pages/snapshot.ts'
 import { STYLESHEET } from './pages/stylesheet.ts'
 import type { JobsFile } from './types.ts'
 import type { Service } from './services.ts'
@@ -154,7 +156,7 @@ describe('publishPageHtml', () => {
     const html = publishPageHtml()
     expect(html).toContain('<h1>Publicá tus ofertas de trabajo en Uruguay</h1>')
     expect(html).toContain('rel="canonical" href="https://jobs.test/publicar"')
-    expect(html).toContain('href="https://jobs.test/empresas/entrar"')
+    expect(html).toContain('href="/empresas/entrar"')
     expect(html).toContain('nunca por persona')
   })
 
@@ -165,7 +167,26 @@ describe('publishPageHtml', () => {
   })
 
   test('el pie de toda página enlaza a publicar', () => {
-    expect(notFoundPage()).toContain('https://jobs.test/publicar')
+    expect(notFoundPage()).toContain('href="/publicar"')
+  })
+
+  test('la navegación va relativa: ningún href salta al origen de producción', () => {
+    for (const html of [
+      publishPageHtml(),
+      designPageHtml(),
+      notFoundPage(),
+      marketPageHtml(buildMarketReport([], '2026-09-01')),
+    ]) {
+      const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]!)
+      const absolute = hrefs.filter((href) =>
+        href.startsWith('https://jobs.test'),
+      )
+      // El canonical es la única excepción: tiene que ser absoluto y único.
+      expect(absolute.length).toBe(1)
+      expect(html).toContain(`rel="canonical" href="${absolute[0]}"`)
+      expect(html).toContain('class="site-header"')
+      expect(html).toContain('href="/empresas"')
+    }
   })
 })
 
@@ -197,12 +218,12 @@ describe('páginas de marca', () => {
   test('el pie lleva a las cuatro páginas de marca', () => {
     const html = notFoundPage()
     for (const path of ['/design', '/press', '/investors', '/contacto'])
-      expect(html).toContain(`href="https://jobs.test${path}"`)
+      expect(html).toContain(`href="${path}"`)
   })
 
   test('los archivos de marca salen del origen, no de un CDN', () => {
     const html = designPageHtml()
-    expect(html).toContain('https://jobs.test/logo.png')
+    expect(html).toContain('src="/logo.png"')
     expect(html).toContain('https://jobs.test/og.png')
   })
 
@@ -221,12 +242,10 @@ describe('páginas de marca', () => {
       'brand/JobIt_Banner_Fondo.png',
       'brand/JobIt_Banner_Fondo_Alt.png',
     ]) {
-      expect(html).toContain(`<img src="https://jobs.test/${file}"`)
-      expect(html).toContain(`<a href="https://jobs.test/${file}" download>`)
+      expect(html).toContain(`<img src="/${file}"`)
+      expect(html).toContain(`<a href="/${file}" download>`)
     }
-    expect(pressPageHtml()).toContain(
-      '<a href="https://jobs.test/logo.png" download>',
-    )
+    expect(pressPageHtml()).toContain('<a href="/logo.png" download>')
   })
 
   test('la barra de páginas marca la actual con aria-current y solo una', () => {
@@ -238,27 +257,53 @@ describe('páginas de marca', () => {
     ]
     for (const [path, html] of pages) {
       expect(html.match(/aria-current="page"/g)?.length).toBe(1)
-      expect(html).toContain(
-        `<a href="https://jobs.test${path}" aria-current="page">`,
-      )
+      expect(html).toContain(`<a href="${path}" aria-current="page">`)
     }
-    expect(publishPageHtml()).not.toContain('aria-current="page"')
+    // En /publicar marca la cabecera del sitio, no la barra de páginas de marca.
+    expect(publishPageHtml()).toContain('href="/publicar" aria-current="page"')
+    expect(publishPageHtml()).not.toContain('Páginas de marca')
   })
 
   test('publicar no entra en la barra, y enlaza a empresas desde inversores y contacto', () => {
-    expect(designPageHtml()).not.toContain(
-      'href="https://jobs.test/publicar" aria-current',
-    )
-    expect(investorsPageHtml()).toContain('href="https://jobs.test/publicar"')
-    expect(contactPageHtml()).toContain('href="https://jobs.test/publicar"')
+    expect(designPageHtml()).not.toContain('href="/publicar" aria-current')
+    expect(investorsPageHtml()).toContain('href="/publicar"')
+    expect(contactPageHtml()).toContain('href="/publicar"')
   })
 
-  test('el pie agrupa en JobIt, WeFaber y Legal', () => {
+  test('el pie agrupa Buscar trabajo, Empresas y JobIt, con el arte arriba', () => {
     const html = notFoundPage()
     expect(html).toContain('<footer class="site-footer">')
+    expect(html).toContain('<div class="foot-art" aria-hidden="true"><svg')
+    expect(html).toContain('aria-label="Buscar trabajo"')
+    expect(html).toContain('aria-label="Empresas"')
     expect(html).toContain('aria-label="JobIt"')
     expect(html).toContain('aria-label="WeFaber"')
-    expect(html).toContain('aria-label="Legal"')
+    expect(html).toContain('Buscar trabajo no deja nada en el servidor')
+    expect(html).toContain('un producto de WeFaber')
+  })
+
+  test('la cabecera busca con un GET a /?q= y funciona sin JS', () => {
+    const html = notFoundPage()
+    expect(html).toContain('role="search" action="/" method="get"')
+    expect(html).toMatch(/<input id="isl-q" type="search" name="q"/)
+    expect(html).toContain('placeholder="Buscá un puesto o empresa"')
+    expect(html).toContain('aria-label="Navegación principal"')
+  })
+
+  test('la cabecera lleva el conteo de ofertas con puntos de miles y marca la página actual', () => {
+    setFeedSnapshot(
+      Array.from({ length: 2412 }, (_, index) => ({
+        title: `Puesto ${index % 40}`,
+        category_label: 'Ventas y comercial',
+      })),
+    )
+    const html = publishPageHtml()
+    expect(html).toContain('<strong>2.412</strong> ofertas hoy')
+    expect(html).toContain('href="/publicar" aria-current="page"')
+    expect(html).not.toContain('href="/empresas" aria-current')
+    expect(countLabel(1)).toBe('1 oferta hoy')
+    resetFeedSnapshot()
+    expect(publishPageHtml()).not.toContain('class="isl-count"')
   })
 
   test('todas las páginas traen el script que pinta el tema guardado antes del primer render', () => {
@@ -295,9 +340,7 @@ describe('páginas de marca', () => {
   test('/publicar tiene la isla, el CTA a empresas y las tarjetas, y sigue sin JobPosting', () => {
     const html = publishPageHtml()
     expect(html).toContain('<section class="island">')
-    expect(html).toContain(
-      'class="btn" href="https://jobs.test/empresas/entrar"',
-    )
+    expect(html).toContain('class="btn" href="/empresas/entrar"')
     expect(html).toContain('class="grid"')
     expect(html).not.toContain('JobPosting')
   })
@@ -670,12 +713,10 @@ describe('jobPageHtml', () => {
   test('invita a seguir en JobIt con la búsqueda y los listados', () => {
     const html = jobPageHtml(job())
     expect(html).toContain('Seguí buscando en JobIt')
-    expect(html).toContain(
-      'href="https://jobs.test/?category=ventas&amp;department=Montevideo"',
-    )
-    expect(html).toContain('href="https://jobs.test/rubro/ventas"')
-    expect(html).toContain('href="https://jobs.test/departamento/Montevideo"')
-    expect(html).toContain('href="https://jobs.test/puesto/vendedor"')
+    expect(html).toContain('href="/?category=ventas&amp;department=Montevideo"')
+    expect(html).toContain('href="/rubro/ventas"')
+    expect(html).toContain('href="/departamento/Montevideo"')
+    expect(html).toContain('href="/puesto/vendedor"')
   })
 
   test('lista ofertas parecidas y deja afuera la misma', () => {
@@ -683,7 +724,7 @@ describe('jobPageHtml', () => {
       job({ id: 'otra', title: 'Cajero de supermercado' }),
     ])
     expect(html).toContain('Ofertas parecidas')
-    expect(html).toContain('https://jobs.test/empleo/otra')
+    expect(html).toContain('href="/empleo/otra"')
     expect(jobPageHtml(job())).not.toContain('Ofertas parecidas')
   })
 
@@ -901,7 +942,7 @@ describe('interviewPageHtml', () => {
     expect(html).toContain(
       'rel="canonical" href="https://jobs.test/entrevista/tecnologia"',
     )
-    expect(html).toContain('https://jobs.test/?category=tecnologia')
+    expect(html).toContain('href="/?category=tecnologia"')
     expect(html).toContain('Vendedor de mostrador')
   })
 

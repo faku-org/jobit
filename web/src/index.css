@@ -5,7 +5,17 @@
    de una postulación propia (`.jobit-print-area`): el resto de la pantalla
    se oculta sin quitarla del árbol, así el botón de imprimir solo tiene que
    montar esa sección y llamar a `window.print()`. */
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
 @media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+
   body * {
     visibility: hidden;
   }
@@ -19,6 +29,42 @@
     position: absolute;
     inset: 0 auto auto 0;
     width: 100%;
+    /* Papel blanco y tinta, también si la pantalla está en dark: lo impreso
+       no hereda el tema, y sin esto el texto claro quedaría sobre blanco. */
+    background: #fff !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #111 !important;
+  }
+
+  .jobit-print-area * {
+    box-shadow: none !important;
+    color: #111 !important;
+  }
+
+  .jobit-print-area .text-muted,
+  .jobit-print-area .text-soft,
+  .jobit-print-area .text-faint {
+    color: #555 !important;
+  }
+
+  .jobit-print-area [class*='bg-surface'],
+  .jobit-print-area [class*='bg-mist'],
+  .jobit-print-area [class*='bg-sky'] {
+    background-color: transparent !important;
+  }
+
+  .jobit-print-area [class*='border-sky'] {
+    border-color: #ccc !important;
+  }
+
+  /* La hoja de métricas entra en una página: sin esto, el contenido oculto
+     (visibility) sigue ocupando alto y salen páginas en blanco detrás. */
+  html:has(.jobit-print-sheet),
+  body:has(.jobit-print-sheet),
+  body:has(.jobit-print-sheet) > div {
+    height: 0 !important;
+    overflow: hidden !important;
   }
 }
 
@@ -31,6 +77,20 @@
 
   body {
     @apply bg-mist text-ink antialiased;
+  }
+
+  /* Sin rieles en ningún lado: la casa scrollea sin barra visible (rueda, dedo
+     y teclado siguen scrolleando). La utilidad `no-scrollbar` queda para los
+     lugares que la piden a propósito; esto cubre el resto. */
+  *,
+  *::before,
+  *::after {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  *::-webkit-scrollbar {
+    display: none;
   }
 
   ::selection {
@@ -373,4 +433,42 @@ span {
   select {
     font-size: max(16px, 1rem);
   }
+}
+
+/* La franja de arte del pie (`components/page/FooterArt.tsx`): el dibujo es del
+   módulo compartido `@jobit/worker/footer-art`; acá solo sus colores (tinta en
+   claro, `sky` y `brand` en oscuro), el alto y el desvanecido hacia abajo. */
+.foot-art {
+  --art-fg: var(--color-ink);
+  --art-sun: var(--color-brand);
+  --art-tile: var(--color-ink);
+  --art-tile-ink: var(--color-mist);
+  height: clamp(150px, 16.67vw, 300px);
+  color: var(--art-fg);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0,
+    #000 58%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(to bottom, #000 0, #000 58%, transparent 100%);
+}
+[data-theme='dark'] .foot-art {
+  --art-fg: var(--color-sky);
+  --art-tile: var(--color-brand);
+}
+@media (forced-colors: active) {
+  .foot-art {
+    display: none;
+  }
+}
+
+/* El cascarón de cada pantalla: alto de la ventana como mínimo y en columna, con
+   el contenido creciendo (`flex-1`) y el pie último, así nunca sube cuando hay
+   poco contenido. `100vh` de respaldo para quien no conoce `dvh`. */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
 }

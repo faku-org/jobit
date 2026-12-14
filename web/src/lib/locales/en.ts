@@ -14,11 +14,42 @@ export const en: Partial<Messages> = {
   'menu.language': 'Language',
   'menu.settings': 'Settings',
   'menu.settingsHint': 'Scale, accessibility and more',
-  'menu.beta': 'beta',
+  'menu.beta': 'Beta',
   'menu.install': 'Install JobIt',
   'menu.installHint': 'It stays as an app, with its own icon.',
   'menu.installDone': 'Done, JobIt is installed.',
   'menu.soon': 'soon',
+
+  'header.nav': 'Main navigation',
+  'header.search': 'Search jobs',
+  'header.companies': 'Companies',
+  'header.publish': 'Post a job',
+  'header.home': 'JobIt — Search jobs',
+  'header.count': '{offers} today',
+  'header.viewPage': 'View my page',
+
+  'footer.promise':
+    "Uruguay's job board for people looking for their first job.",
+  'footer.zeroData':
+    'Searching for work leaves nothing on the server: no IP, no history, no account.',
+  'footer.credit': '© {year} JobIt · a WeFaber product',
+  'footer.col.search': 'Find work',
+  'footer.search.offers': 'Search jobs',
+  'footer.search.market': 'Market',
+  'footer.search.news': 'News',
+  'footer.col.companies': 'Companies',
+  'footer.companies.directory': 'Directory',
+  'footer.companies.publish': 'Post a job',
+  'footer.companies.panel': 'Open the panel',
+  'footer.companies.services': 'Services and trades',
+  'footer.col.jobit': 'JobIt',
+  'footer.jobit.privacy': 'Privacy',
+  'footer.jobit.terms': 'Terms',
+  'footer.jobit.contact': 'Contact',
+  'footer.legalNav': 'WeFaber',
+  'footer.legal.design': 'Design',
+  'footer.legal.press': 'Press',
+  'footer.legal.investors': 'Investors',
 
   'theme.light': 'Light',
   'theme.dark': 'Dark',
@@ -490,7 +521,7 @@ export const en: Partial<Messages> = {
   'net.lead':
     'From the salary an offer publishes to what you keep each month, with contributions and the commute taken off.',
   'net.privacy':
-    'What you type here is not stored and never leaves your browser: the maths runs as you type and goes away when you close the page.',
+    'The maths runs in your browser and never leaves it. Your family situation and commute are remembered in this browser for next time; the pay you type is not stored.',
   'net.areas': 'Take-home pay sections',
   'net.area.calc': 'Calculator',
   'net.area.compare': 'Comparison',
@@ -551,10 +582,12 @@ export const en: Partial<Messages> = {
   'net.compare.offer': 'Offer',
   'net.compare.skipped': 'Left out of the table: {n} saved offers.',
   'net.openFromJob': 'See what you keep',
+  'net.fromJob.left': 'You keep about {amount} a month',
 
   'changelog.title': 'JobIt news',
   'changelog.lead': 'What changed in each version and where to try it.',
   'changelog.new': 'New',
+  'changelog.internal': 'Internal',
   'deviceSync.hint':
     'Move your data from your computer to your phone with a QR code or a short code. No account, no email.',
   'deviceSync.blockedOff':
@@ -606,9 +639,57 @@ export const en: Partial<Messages> = {
   'changelog.unseen': 'Something new',
   'changelog.where': 'Where to try it',
   'changelog.try': 'Try it',
+  'changelog.search': 'Search the news',
+  'changelog.type.label': 'Type',
+  'changelog.type.all': 'All types',
+  'changelog.type.news': 'News',
+  'changelog.type.test': 'Test',
+  'changelog.type.applications': 'Applications',
+  'changelog.type.analyst': 'Analyst',
+  'changelog.date.label': 'Date',
+  'changelog.date.all': 'All dates',
+  'changelog.date.month': 'This month',
+  'changelog.date.last30': 'Last 30 days',
+  'changelog.sort.label': 'Order',
+  'changelog.sort.newest': 'Newest first',
+  'changelog.sort.oldest': 'Oldest first',
+  'changelog.onlyNew': 'Only new',
+  'changelog.count': '{n} news items',
+  'changelog.empty': 'No news items with those filters.',
+  'changelog.clear': 'Clear filters',
   'changelog.agent.title': 'Take it to your agent',
   'changelog.agent.lead':
     'The same JobIt search inside Claude, Cursor or VS Code: over MCP and without an account.',
+
+  'feedback.open': 'Feedback',
+  'feedback.title': 'Tell us what happened',
+  'feedback.lead': 'Your comment reaches the people who make JobIt.',
+  'feedback.kind.label': 'Type',
+  'feedback.kind.bug': 'Problem',
+  'feedback.kind.idea': 'Idea',
+  'feedback.kind.other': 'Other',
+  'feedback.kind.report': 'Content',
+  'feedback.element.attach': 'Mark an element',
+  'feedback.element.attached': 'Marked element',
+  'feedback.element.remove': 'Remove the element',
+  'feedback.element.hint': 'Tap the element on the page you want to point at.',
+  'feedback.element.cancel': 'Cancel',
+  'feedback.message.label': 'Comment',
+  'feedback.messagePlaceholder':
+    'Tell us what happened or what you would change…',
+  'feedback.contact.label': 'Contact (optional)',
+  'feedback.contactPlaceholder': 'Your email or username, if you want a reply',
+  'feedback.send': 'Send',
+  'feedback.sending': 'Sending…',
+  'feedback.cancel': 'Cancel',
+  'feedback.close': 'Close',
+  'feedback.sent': 'Thanks! We got it.',
+  'feedback.sentLead':
+    'We will take a look. If you left a contact and we need to, we will reply.',
+  'feedback.error': 'Could not send. Try again in a while.',
+  'feedback.export': 'Export JSON',
+  'feedback.note':
+    'Your comment and the page you were on are sent. No account or tracking.',
 
   'tabs.label': 'Board lists',
 
@@ -2179,6 +2260,22 @@ export const en: Partial<Messages> = {
   'account.rule.classes':
     'Upper and lower case, numbers or symbols (two kinds)',
 
+  'account.rule.noCi': 'No Uruguayan ID number',
+
+  'account.rule.noDate': 'No dates (no birthdays)',
+
+  'account.rule.noPersonal': 'No company name or email local part',
+
+  'account.rule.noCommon': 'Not among the most used passwords',
+
+  'account.strength.weak': 'weak',
+
+  'account.strength.fair': 'fair',
+
+  'account.strength.good': 'good',
+
+  'account.strength.strong': 'strong',
+
   'account.panel.codesTitle': 'Save these codes',
 
   'account.panel.codesHint':
@@ -2414,7 +2511,15 @@ export const en: Partial<Messages> = {
   'panel.identity.description':
     'The name, the phone with its country and the site. The site is verified by DNS so it is really yours.',
 
+  'panel.identity.brandColorCurrent': 'Current color {color}',
+
   'panel.identity.brandColor': 'Brand color',
+
+  'panel.identity.brandColorHex': 'Brand color hexadecimal',
+
+  'panel.identity.brandColorHue': 'Hue',
+
+  'panel.identity.brandColorHueValue': 'Hue {hue}°',
 
   'panel.identity.brandColorError':
     'The color goes as #rrggbb, for example #2196f3, or empty.',
@@ -2422,12 +2527,32 @@ export const en: Partial<Messages> = {
   'panel.identity.brandColorHelp':
     'The background of your directory card when you have no banner. With no color it uses the neutral background.',
 
+  'panel.identity.brandColorPreview': 'Preview of your card',
+
+  'panel.identity.brandColorSaturationValueLabel': 'Saturation and brightness',
+
+  'panel.identity.brandColorSaturationValue':
+    'Saturation {saturation}%, brightness {value}%',
+
+  'panel.identity.brandColorSuggested': 'Your brand colors',
+
+  'panel.identity.brandColorSwatch': 'Use color {color}',
+
+  'panel.identity.brandColorNoneLabel': 'No brand color',
+
+  'panel.identity.brandColorOpen': 'Choose a brand color',
+
   'panel.identity.brandColorNone': 'No color',
 
   'panel.identity.highlights': 'Featured projects or products',
 
   'panel.identity.highlightsError':
-    'Up to 3 highlights, 1 to 24 characters each, one per line.',
+    'Up to 3 highlights, 1 to 24 characters each.',
+
+  'panel.identity.highlightsRemove': 'Remove {item}',
+
+  'panel.identity.highlightsPlaceholder':
+    'Type a highlight and press Enter or a comma',
 
   'panel.identity.highlightsHelp':
     'If you leave it empty, your directory card shows your open offers instead.',
@@ -2468,7 +2593,7 @@ export const en: Partial<Messages> = {
   'panel.image.change': 'Change',
 
   'panel.image.description':
-    "The company's logo and banner. They are saved on upload. PNG, JPG, WEBP or GIF.",
+    "The company's logo and banner. They are saved on upload. PNG, JPG, WEBP or GIF, up to 8 MB for the logo and 15 MB for the banner. They are resized automatically and published without location data.",
 
   'panel.image.logo': 'Logo',
 
@@ -2490,6 +2615,22 @@ export const en: Partial<Messages> = {
 
   'panel.leave': 'Sign out',
 
+  'panel.vis.visible': 'Visible',
+  'panel.vis.visibleHint':
+    'Your page and your offers show in the directory and on the board.',
+  'panel.vis.domain': 'Hidden: domain not verified',
+  'panel.vis.domainHint':
+    'Publish your site’s TXT record (Company › Identity) and verify it to go public.',
+  'panel.vis.totp': 'Hidden: 2FA missing',
+  'panel.vis.totpHint':
+    'Turn on the second step in Company › Security to go public.',
+  'panel.vis.pending': 'Pending approval',
+  'panel.vis.pendingHint':
+    'We review each account by hand. Until then your offers stay as drafts.',
+  'panel.vis.suspended': 'Suspended',
+  'panel.vis.suspendedHint':
+    'The account is suspended and does not show publicly. Write to us to review it.',
+
   'panel.level.entry': 'Junior',
 
   'panel.level.mid': 'Mid level',
@@ -2499,6 +2640,16 @@ export const en: Partial<Messages> = {
   'panel.level.senior': 'Senior',
 
   'panel.loading': 'Loading…',
+
+  'panel.codes.copied': 'Codes copied.',
+
+  'panel.codes.copy': 'Copy',
+
+  'panel.codes.download': 'Download (.txt)',
+
+  'panel.codes.fileName': 'backup-codes.txt',
+
+  'panel.codes.print': 'Print',
 
   'panel.login.back': 'Back',
 
@@ -2510,6 +2661,26 @@ export const en: Partial<Messages> = {
     'Save these recovery codes: they let you sign in once if you lose your phone. They are not shown again.',
 
   'panel.login.codesSaved': "I've saved them, enter",
+
+  'panel.login.dupEmail': 'That email already has a registered company.',
+
+  'panel.login.dupWebsite': 'That website already has a registered company.',
+
+  'panel.login.dupRecover': 'Is it yours? Recover access',
+
+  'panel.login.enterPanel': 'Go to the panel',
+
+  'panel.login.noTotpBody':
+    'This server does not have two-step verification enabled yet, so your company is not visible and cannot publish offers. As soon as it is available, the panel will offer to enable it.',
+
+  'panel.login.noTotpTitle': 'Your company was created, unpublished',
+
+  'panel.login.offline': 'No connection: it will send when it returns.',
+
+  'panel.login.strength': 'Password strength: {level}',
+
+  'panel.login.verifyDomainHint':
+    'Before your company becomes visible, verify your site domain with the TXT record shown in the panel, under Identity.',
 
   'panel.login.companyName': 'Company name',
 
@@ -2843,6 +3014,11 @@ export const en: Partial<Messages> = {
 
   'panel.saved': 'Saved.',
 
+  'panel.security.noTotpBody':
+    'The server does not have two-step verification enabled yet: your company is not visible and cannot publish offers until it is active. You will be offered to enable it as soon as the server supports it.',
+
+  'panel.security.noTotpTitle': 'Two-step verification is not enabled',
+
   'panel.security.appCode': 'App code (2FA)',
 
   'panel.security.codes':
@@ -2989,6 +3165,9 @@ export const en: Partial<Messages> = {
   'panel.verifyDomain.notFound': "We didn't find the record.",
 
   'panel.verifyDomain.ok': 'Done: the domain is verified.',
+
+  'panel.verifyDomain.notPublic':
+    'Until it is verified, your company is not public: it does not appear in the directory, has no public page and cannot publish offers.',
 
   'panel.verifyDomain.value': 'Value',
 
@@ -3194,15 +3373,38 @@ export const en: Partial<Messages> = {
   'admin.setup.title': 'First setup',
   'admin.setup.username': 'Choose a username',
   'admin.tab.admins': 'Admins',
+  'admin.changelog.lead':
+    'Every version, including the internal ones that never show in public.',
+  'admin.tab.changelog': 'Changelog',
   'admin.tab.companies': 'Companies',
 
   'admin.tab.featured': 'Featured',
+  'admin.tab.feedback': 'Feedback',
+
+  'admin.tab.metrics': 'Metrics',
 
   'admin.tab.offers': 'Offers',
 
   'admin.tab.services': 'Services',
 
   'admin.tab.usage': 'Usage',
+  'admin.feedback.lead':
+    'What people using the app report: bugs, ideas or anything else.',
+  'admin.feedback.empty': 'No feedback yet.',
+  'admin.feedback.loading': 'Loading feedback…',
+  'admin.feedback.refresh': 'Refresh',
+  'admin.feedback.failed': 'Could not load feedback.',
+  'admin.feedback.open': 'Open',
+  'admin.feedback.resolved': 'Resolved',
+  'admin.feedback.resolve': 'Mark resolved',
+  'admin.feedback.reopen': 'Reopen',
+  'admin.feedback.kind.bug': 'Problem',
+  'admin.feedback.kind.idea': 'Idea',
+  'admin.feedback.kind.other': 'Other',
+  'admin.feedback.kind.report': 'Content',
+  'admin.feedback.contact': 'Contact',
+  'admin.feedback.url': 'Page',
+  'admin.feedback.element': 'Marked element',
 
   'admin.title': 'JobIt · Panel',
 
@@ -3341,6 +3543,59 @@ export const en: Partial<Messages> = {
   'admin.usage.unmet': 'Categories without services',
 
   'admin.usage.unmetEmpty': 'Every searched category has services.',
+
+  'admin.metrics.offers': 'Offers',
+  'admin.metrics.offersActive': 'Active offers today',
+  'admin.metrics.offersNew': 'New in range',
+  'admin.metrics.newPerDay': 'New per day',
+  'admin.metrics.bySource': 'By source',
+  'admin.metrics.byCategory': 'By category',
+  'admin.metrics.byDepartment': 'By department',
+  'admin.metrics.noExperience': 'No experience required',
+  'admin.metrics.withSalary': 'With published salary',
+  'admin.metrics.salaryMedian': 'Median salary (range midpoint)',
+  'admin.metrics.companies': 'Companies',
+  'admin.metrics.companiesTotal': 'In the directory',
+  'admin.metrics.withAccount': 'With a panel account',
+  'admin.metrics.directoryOnly': 'Directory only',
+  'admin.metrics.verifiedDomain': 'With verified domain',
+  'admin.metrics.publishedByCompanies': 'Own published offers',
+  'admin.metrics.newCompanies': 'New companies in range',
+  'admin.metrics.demand': 'Demand',
+  'admin.metrics.method':
+    'Events per day, no unique users: JobIt does not identify people, so nobody can count how many there were.',
+  'admin.metrics.offerViews': 'Offer views',
+  'admin.metrics.offerClicks': 'Clicks to the original posting',
+  'admin.metrics.confirmedApplies': 'Confirmed applications',
+  'admin.metrics.topRoles': 'Most searched roles',
+  'admin.metrics.topCategories': 'Most applied-to categories',
+  'admin.metrics.funnelPerDay': 'Funnel per day (views, clicks, confirmations)',
+  'admin.metrics.services': 'Services',
+  'admin.metrics.providers': 'Publishing accounts',
+  'admin.metrics.newServices': 'New in range',
+  'admin.metrics.serviceViews': 'Service views',
+
+  'admin.metrics.summaryTitle': 'JobIt · Summary',
+  'admin.metrics.whatIs':
+    'JobIt brings together job offers from across Uruguay in one place and ranks them around what you are looking for.',
+  'admin.metrics.period': 'Period',
+  'admin.metrics.generatedOn': 'Generated on',
+  'admin.metrics.servicesPublished': 'Published services',
+  'admin.metrics.servicesPendingReview': 'Services pending review',
+  'admin.metrics.demandEventsPerDay': 'Demand events per day',
+  'admin.metrics.health': 'Health',
+  'admin.metrics.lastScrape': 'Last scrape',
+  'admin.metrics.uptime': 'API has been up for',
+  'admin.metrics.uptimeUnit': 'seconds',
+  'admin.metrics.growthWeek': 'vs. previous week',
+  'admin.metrics.growthMonth': 'vs. previous month',
+  'admin.metrics.noPrevious': 'no previous period',
+  'admin.metrics.rangeAll': 'All',
+  'admin.metrics.downloadCsv': 'Download CSV',
+  'admin.metrics.printSummary': 'Printable summary',
+  'admin.metrics.printNote':
+    'JobIt does not identify people: usage figures are events per day. This summary includes no emails or company data.',
+  'admin.metrics.generatedAt': 'Snapshot as of',
 
   'admin.usage.unmetNote':
     'They were searched and there is not one published service.',

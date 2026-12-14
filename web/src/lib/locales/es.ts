@@ -20,11 +20,42 @@ export const es = {
   'menu.language': 'Idioma',
   'menu.settings': 'Configuración',
   'menu.settingsHint': 'Escala, accesibilidad y más',
-  'menu.beta': 'beta',
+  'menu.beta': 'Beta',
   'menu.install': 'Instalar JobIt',
   'menu.installHint': 'Queda como una app, con su ícono.',
   'menu.installDone': 'Listo, JobIt quedó instalado.',
   'menu.soon': 'pronto',
+
+  'header.nav': 'Navegación principal',
+  'header.search': 'Buscar ofertas',
+  'header.companies': 'Empresas',
+  'header.publish': 'Publicar ofertas',
+  'header.home': 'JobIt — Buscar ofertas',
+  'header.count': '{offers} hoy',
+  'header.viewPage': 'Ver mi página',
+
+  'footer.promise':
+    'El buscador de ofertas de trabajo de Uruguay para quien busca su primer empleo.',
+  'footer.zeroData':
+    'Buscar trabajo no deja nada en el servidor: sin IP, sin historial, sin cuenta.',
+  'footer.credit': '© {year} JobIt · un producto de WeFaber',
+  'footer.col.search': 'Buscar trabajo',
+  'footer.search.offers': 'Buscar ofertas',
+  'footer.search.market': 'Mercado',
+  'footer.search.news': 'Novedades',
+  'footer.col.companies': 'Empresas',
+  'footer.companies.directory': 'Directorio',
+  'footer.companies.publish': 'Publicar ofertas',
+  'footer.companies.panel': 'Entrar al panel',
+  'footer.companies.services': 'Servicios y oficios',
+  'footer.col.jobit': 'JobIt',
+  'footer.jobit.privacy': 'Privacidad',
+  'footer.jobit.terms': 'Términos',
+  'footer.jobit.contact': 'Contacto',
+  'footer.legalNav': 'WeFaber',
+  'footer.legal.design': 'Diseño',
+  'footer.legal.press': 'Prensa',
+  'footer.legal.investors': 'Inversores',
 
   'theme.light': 'Claro',
   'theme.dark': 'Oscuro',
@@ -496,7 +527,7 @@ export const es = {
   'net.lead':
     'Del sueldo que publica la oferta a lo que te queda cada mes, con los aportes y el viaje al trabajo descontados.',
   'net.privacy':
-    'Lo que escribís acá no se guarda ni sale de tu navegador: la cuenta se hace mientras escribís y se va al cerrar la página.',
+    'La cuenta se hace en tu navegador y no sale de ahí. Tu situación familiar y tu viaje se recuerdan en este navegador para la próxima; el sueldo que escribís no se guarda.',
   'net.areas': 'Secciones del sueldo líquido',
   'net.area.calc': 'Calculadora',
   'net.area.compare': 'Comparador',
@@ -556,10 +587,12 @@ export const es = {
   'net.compare.offer': 'Oferta',
   'net.compare.skipped': 'Quedaron afuera de la tabla {n} guardadas.',
   'net.openFromJob': 'Ver cuánto te queda',
+  'net.fromJob.left': 'Te quedan ≈ {amount} al mes',
 
   'changelog.title': 'Novedades de JobIt',
   'changelog.lead': 'Lo que cambió en cada versión y dónde probarlo.',
   'changelog.new': 'Nuevo',
+  'changelog.internal': 'Interno',
   'deviceSync.hint':
     'Llevá tus datos de la PC al celular con un QR o un código. Sin cuenta y sin correo.',
   'deviceSync.blockedOff':
@@ -610,9 +643,57 @@ export const es = {
   'changelog.unseen': 'Hay novedades',
   'changelog.where': 'Dónde probarlo',
   'changelog.try': 'Probar',
+  'changelog.search': 'Buscar en las novedades',
+  'changelog.type.label': 'Tipo',
+  'changelog.type.all': 'Todos los tipos',
+  'changelog.type.news': 'Novedades',
+  'changelog.type.test': 'Test',
+  'changelog.type.applications': 'Postulaciones',
+  'changelog.type.analyst': 'Analista',
+  'changelog.date.label': 'Fecha',
+  'changelog.date.all': 'Todas las fechas',
+  'changelog.date.month': 'Este mes',
+  'changelog.date.last30': 'Últimos 30 días',
+  'changelog.sort.label': 'Orden',
+  'changelog.sort.newest': 'Más nuevas primero',
+  'changelog.sort.oldest': 'Más viejas primero',
+  'changelog.onlyNew': 'Solo nuevas',
+  'changelog.count': '{n} novedades',
+  'changelog.empty': 'Ninguna novedad con esos filtros.',
+  'changelog.clear': 'Limpiar filtros',
   'changelog.agent.title': 'Llevalo a tu agente',
   'changelog.agent.lead':
     'La misma búsqueda de JobIt, adentro de Claude, Cursor o VS Code: por MCP y sin cuenta.',
+
+  'feedback.open': 'Feedback',
+  'feedback.title': 'Contanos qué pasa',
+  'feedback.lead': 'Tu comentario llega a quien hace JobIt.',
+  'feedback.kind.label': 'Tipo',
+  'feedback.kind.bug': 'Problema',
+  'feedback.kind.idea': 'Idea',
+  'feedback.kind.other': 'Otro',
+  'feedback.kind.report': 'Contenido',
+  'feedback.element.attach': 'Marcar un elemento',
+  'feedback.element.attached': 'Elemento marcado',
+  'feedback.element.remove': 'Quitar el elemento',
+  'feedback.element.hint': 'Tocá el elemento de la página que quieras señalar.',
+  'feedback.element.cancel': 'Cancelar',
+  'feedback.message.label': 'Comentario',
+  'feedback.messagePlaceholder': 'Describí qué pasó o qué te gustaría cambiar…',
+  'feedback.contact.label': 'Contacto (opcional)',
+  'feedback.contactPlaceholder':
+    'Tu correo o usuario, si querés que te respondamos',
+  'feedback.send': 'Enviar',
+  'feedback.sending': 'Enviando…',
+  'feedback.cancel': 'Cancelar',
+  'feedback.close': 'Cerrar',
+  'feedback.sent': '¡Gracias! Lo recibimos.',
+  'feedback.sentLead':
+    'Lo vamos a mirar. Si nos dejaste un contacto y hace falta, te respondemos.',
+  'feedback.error': 'No se pudo enviar. Probá de nuevo en un rato.',
+  'feedback.export': 'Exportar JSON',
+  'feedback.note':
+    'Se envía tu comentario y la página donde estabas. Sin cuenta ni seguimiento.',
 
   'tabs.label': 'Listas del tablero',
 
@@ -2184,6 +2265,23 @@ export const es = {
   'account.rule.classes':
     'Mayúsculas, minúsculas, números o símbolos (dos tipos)',
 
+  'account.rule.noCi': 'Sin número de cédula uruguayo',
+
+  'account.rule.noDate': 'Sin fechas (nada de cumpleaños)',
+
+  'account.rule.noPersonal':
+    'Sin el nombre de la empresa ni la parte local de tu correo',
+
+  'account.rule.noCommon': 'Que no esté entre las más usadas',
+
+  'account.strength.weak': 'débil',
+
+  'account.strength.fair': 'regular',
+
+  'account.strength.good': 'buena',
+
+  'account.strength.strong': 'fuerte',
+
   'account.panel.codesTitle': 'Guardá estos códigos',
 
   'account.panel.codesHint':
@@ -2419,7 +2517,15 @@ export const es = {
   'panel.identity.description':
     'El nombre, el teléfono con su país y el sitio. El sitio se verifica por DNS para que sea de verdad tuyo.',
 
+  'panel.identity.brandColorCurrent': 'Color actual {color}',
+
   'panel.identity.brandColor': 'Color de marca',
+
+  'panel.identity.brandColorHex': 'Hexadecimal del color de marca',
+
+  'panel.identity.brandColorHue': 'Tono',
+
+  'panel.identity.brandColorHueValue': 'Tono {hue}°',
 
   'panel.identity.brandColorError':
     'El color va como #rrggbb, por ejemplo #2196f3, o vacío.',
@@ -2427,12 +2533,32 @@ export const es = {
   'panel.identity.brandColorHelp':
     'El fondo de tu tarjeta en el directorio cuando no tenés banner. Sin color va el fondo neutro.',
 
+  'panel.identity.brandColorPreview': 'Vista previa de tu tarjeta',
+
+  'panel.identity.brandColorSaturationValueLabel': 'Saturación y brillo',
+
+  'panel.identity.brandColorSaturationValue':
+    'Saturación {saturation}%, brillo {value}%',
+
+  'panel.identity.brandColorSuggested': 'Colores de tu marca',
+
+  'panel.identity.brandColorSwatch': 'Usar el color {color}',
+
+  'panel.identity.brandColorNoneLabel': 'Sin color de marca',
+
+  'panel.identity.brandColorOpen': 'Elegir un color de marca',
+
   'panel.identity.brandColorNone': 'Sin color',
 
   'panel.identity.highlights': 'Proyectos o productos destacados',
 
   'panel.identity.highlightsError':
-    'Van hasta 3 destacados, de 1 a 24 caracteres cada uno, uno por línea.',
+    'Van hasta 3 destacados, de 1 a 24 caracteres cada uno.',
+
+  'panel.identity.highlightsRemove': 'Quitar {item}',
+
+  'panel.identity.highlightsPlaceholder':
+    'Escribí un destacado y cortá con Enter o una coma',
 
   'panel.identity.highlightsHelp':
     'Si lo dejás vacío, tu tarjeta del directorio muestra tus ofertas abiertas en su lugar.',
@@ -2474,7 +2600,7 @@ export const es = {
   'panel.image.change': 'Cambiar',
 
   'panel.image.description':
-    'El logo y el banner de la empresa. Se guardan solos al subirlos. PNG, JPG, WEBP o GIF.',
+    'El logo y el banner de la empresa. Se guardan solos al subirlos. PNG, JPG, WEBP o GIF, hasta 8 MB el logo y 15 MB el banner. Se achican solos y se publican sin datos de ubicación.',
 
   'panel.image.logo': 'Logo',
 
@@ -2496,6 +2622,22 @@ export const es = {
 
   'panel.leave': 'Salir',
 
+  'panel.vis.visible': 'Visible',
+  'panel.vis.visibleHint':
+    'Tu página y tus ofertas aparecen en el directorio y en el tablero.',
+  'panel.vis.domain': 'Oculta: falta verificar el dominio',
+  'panel.vis.domainHint':
+    'Publicá el registro TXT de tu sitio (Empresa › Identidad) y verificalo para salir en público.',
+  'panel.vis.totp': 'Oculta: falta el 2FA',
+  'panel.vis.totpHint':
+    'Activá el segundo paso en Empresa › Seguridad para salir en público.',
+  'panel.vis.pending': 'Pendiente de aprobación',
+  'panel.vis.pendingHint':
+    'Revisamos cada cuenta a mano. Hasta entonces tus ofertas quedan como borrador.',
+  'panel.vis.suspended': 'Suspendida',
+  'panel.vis.suspendedHint':
+    'La cuenta está suspendida: no aparece en público. Escribinos para revisarlo.',
+
   'panel.level.entry': 'Junior',
 
   'panel.level.mid': 'Semi senior',
@@ -2505,6 +2647,16 @@ export const es = {
   'panel.level.senior': 'Senior',
 
   'panel.loading': 'Cargando…',
+
+  'panel.codes.copied': 'Códigos copiados.',
+
+  'panel.codes.copy': 'Copiar',
+
+  'panel.codes.download': 'Descargar (.txt)',
+
+  'panel.codes.fileName': 'codigos-de-respaldo.txt',
+
+  'panel.codes.print': 'Imprimir',
 
   'panel.login.back': 'Atrás',
 
@@ -2516,6 +2668,26 @@ export const es = {
     'Guardá estos códigos de respaldo: sirven para entrar una vez si perdés el teléfono. No se vuelven a mostrar.',
 
   'panel.login.codesSaved': 'Ya los guardé, entrar',
+
+  'panel.login.dupEmail': 'Ese correo ya tiene una empresa registrada.',
+
+  'panel.login.dupWebsite': 'Ese sitio ya tiene una empresa registrada.',
+
+  'panel.login.dupRecover': '¿Es tuya? Recuperá el acceso',
+
+  'panel.login.enterPanel': 'Entrar al panel',
+
+  'panel.login.noTotpBody':
+    'Este servidor todavía no tiene activada la verificación en dos pasos, así que tu empresa no es visible y no puede publicar ofertas. En cuanto esté disponible, el panel te ofrece activarla.',
+
+  'panel.login.noTotpTitle': 'Tu empresa quedó creada, sin publicar',
+
+  'panel.login.offline': 'Sin conexión: se envía cuando vuelva.',
+
+  'panel.login.strength': 'Fuerza de la contraseña: {level}',
+
+  'panel.login.verifyDomainHint':
+    'Antes de que tu empresa sea visible, verificá el dominio de tu sitio con el registro TXT que muestra el panel, en Identidad.',
 
   'panel.login.companyName': 'Nombre de la empresa',
 
@@ -2850,6 +3022,11 @@ export const es = {
 
   'panel.saved': 'Guardado.',
 
+  'panel.security.noTotpBody':
+    'El servidor todavía no tiene activada la verificación en dos pasos: tu empresa no es visible y no puede publicar ofertas hasta que esté activa. Se te va a ofrecer activarla en cuanto el servidor lo soporte.',
+
+  'panel.security.noTotpTitle': 'Falta activar la verificación en dos pasos',
+
   'panel.security.appCode': 'Código de la app (2FA)',
 
   'panel.security.codes':
@@ -2997,6 +3174,9 @@ export const es = {
   'panel.verifyDomain.notFound': 'No encontramos el registro.',
 
   'panel.verifyDomain.ok': 'Listo: el dominio quedó verificado.',
+
+  'panel.verifyDomain.notPublic':
+    'Hasta verificarlo, tu empresa no es pública: no aparece en el directorio, no tiene página pública y no publica ofertas.',
 
   'panel.verifyDomain.value': 'Valor',
 
@@ -3203,15 +3383,38 @@ export const es = {
   'admin.setup.title': 'Primera configuración',
   'admin.setup.username': 'Elegí un usuario',
   'admin.tab.admins': 'Admins',
+  'admin.changelog.lead':
+    'Todas las versiones, incluidas las internas que no se muestran en público.',
+  'admin.tab.changelog': 'Changelog',
   'admin.tab.companies': 'Empresas',
 
   'admin.tab.featured': 'Destacados',
+  'admin.tab.feedback': 'Feedback',
+
+  'admin.tab.metrics': 'Métricas',
 
   'admin.tab.offers': 'Ofertas',
 
   'admin.tab.services': 'Servicios',
 
   'admin.tab.usage': 'Uso',
+  'admin.feedback.lead':
+    'Lo que reporta quien usa la app: bugs, ideas u otra cosa.',
+  'admin.feedback.empty': 'Todavía no llegó feedback.',
+  'admin.feedback.loading': 'Cargando feedback…',
+  'admin.feedback.refresh': 'Actualizar',
+  'admin.feedback.failed': 'No se pudo cargar el feedback.',
+  'admin.feedback.open': 'Abierto',
+  'admin.feedback.resolved': 'Resuelto',
+  'admin.feedback.resolve': 'Marcar resuelto',
+  'admin.feedback.reopen': 'Reabrir',
+  'admin.feedback.kind.bug': 'Problema',
+  'admin.feedback.kind.idea': 'Idea',
+  'admin.feedback.kind.other': 'Otro',
+  'admin.feedback.kind.report': 'Contenido',
+  'admin.feedback.contact': 'Contacto',
+  'admin.feedback.url': 'Página',
+  'admin.feedback.element': 'Elemento marcado',
 
   'admin.title': 'JobIt · Panel',
 
@@ -3349,6 +3552,60 @@ export const es = {
   'admin.usage.unmet': 'Rubros sin servicios',
 
   'admin.usage.unmetEmpty': 'Todo rubro buscado tiene servicios.',
+
+  'admin.metrics.offers': 'Oferta',
+  'admin.metrics.offersActive': 'Ofertas activas hoy',
+  'admin.metrics.offersNew': 'Nuevas en el rango',
+  'admin.metrics.newPerDay': 'Nuevas por día',
+  'admin.metrics.bySource': 'Por fuente',
+  'admin.metrics.byCategory': 'Por rubro',
+  'admin.metrics.byDepartment': 'Por departamento',
+  'admin.metrics.noExperience': 'Sin experiencia',
+  'admin.metrics.withSalary': 'Con sueldo publicado',
+  'admin.metrics.salaryMedian': 'Sueldo mediano (punto medio del rango)',
+  'admin.metrics.companies': 'Empresas',
+  'admin.metrics.companiesTotal': 'En el directorio',
+  'admin.metrics.withAccount': 'Con cuenta del panel',
+  'admin.metrics.directoryOnly': 'Solo en el directorio',
+  'admin.metrics.verifiedDomain': 'Con dominio verificado',
+  'admin.metrics.publishedByCompanies': 'Ofertas propias publicadas',
+  'admin.metrics.newCompanies': 'Empresas nuevas en el rango',
+  'admin.metrics.demand': 'Demanda',
+  'admin.metrics.method':
+    'Eventos por día, sin usuarios únicos: JobIt no identifica personas, así que nadie puede contar cuántas fueron.',
+  'admin.metrics.offerViews': 'Vistas de ofertas',
+  'admin.metrics.offerClicks': 'Clics al aviso original',
+  'admin.metrics.confirmedApplies': 'Postulaciones confirmadas',
+  'admin.metrics.topRoles': 'Puestos más buscados',
+  'admin.metrics.topCategories': 'Rubros más postulados',
+  'admin.metrics.funnelPerDay':
+    'Embudo por día (vistas, clics, confirmaciones)',
+  'admin.metrics.services': 'Servicios',
+  'admin.metrics.providers': 'Cuentas que publican',
+  'admin.metrics.newServices': 'Nuevos en el rango',
+  'admin.metrics.serviceViews': 'Vistas de servicios',
+
+  'admin.metrics.summaryTitle': 'JobIt · Resumen',
+  'admin.metrics.whatIs':
+    'JobIt reúne las ofertas de trabajo de Uruguay en un solo lugar y las ordena según lo que buscás.',
+  'admin.metrics.period': 'Período',
+  'admin.metrics.generatedOn': 'Generado el',
+  'admin.metrics.servicesPublished': 'Servicios publicados',
+  'admin.metrics.servicesPendingReview': 'Servicios pendientes de revisión',
+  'admin.metrics.demandEventsPerDay': 'Eventos de demanda por día',
+  'admin.metrics.health': 'Salud',
+  'admin.metrics.lastScrape': 'Último scrapeo',
+  'admin.metrics.uptime': 'API encendida hace',
+  'admin.metrics.uptimeUnit': 'segundos',
+  'admin.metrics.growthWeek': 'vs. semana anterior',
+  'admin.metrics.growthMonth': 'vs. mes anterior',
+  'admin.metrics.noPrevious': 'sin período anterior',
+  'admin.metrics.rangeAll': 'Todo',
+  'admin.metrics.downloadCsv': 'Descargar CSV',
+  'admin.metrics.printSummary': 'Resumen imprimible',
+  'admin.metrics.printNote':
+    'JobIt no identifica personas: las cifras de uso son eventos por día. Este resumen no incluye correos ni datos de empresas.',
+  'admin.metrics.generatedAt': 'Corte del',
 
   'admin.usage.unmetNote': 'Se buscaron y no hay ni un servicio publicado.',
 

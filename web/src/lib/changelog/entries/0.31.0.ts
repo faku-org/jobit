@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.31.0 · Sueldo líquido y comparador */
 export const entry: ChangelogEntry = {
   version: '0.31.0',
+  audience: 'public',
   date: '2026-12-04',
   title: {
     es: 'Sueldo líquido y comparador',

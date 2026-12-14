@@ -60,6 +60,11 @@ import { roleGuides, roleInterviewPageHtml } from './interview.ts'
  * entra a una los lee, y desde ahí salta a la app para la experiencia completa.
  */
 export const site = new Elysia()
+  // La cabecera (conteo) y el pie (arte) salen de las ofertas de hoy: el
+  // tablero se carga antes de cada página, también las que no lo usan.
+  .onBeforeHandle(async () => {
+    await loadFeed()
+  })
   // La hoja de estilos de todas las páginas de abajo; la URL lleva la huella.
   .get('/pages.css', () => stylesheetResponse())
   .get('/empleo/:id', async ({ params, status }) => {
@@ -183,6 +188,7 @@ export const site = new Elysia()
       brand_color: company.brand_color,
       highlights: company.highlights,
       website_verified: company.website_verified,
+      totp_enabled: companyAccounts.totpEnabled(company.id),
     }))
     const entries = buildEmployerDirectory(feed.value.jobs, accounts)
     const sort: DirectorySort =
@@ -220,8 +226,22 @@ export const site = new Elysia()
     const account = companies
       .list({ status: 'approved' })
       .find((company) => sameEmployerName(company.name, params.slug))
+    /** Cuenta lista para aportar datos (aprobada, con segundo paso y —si
+     * cargó sitio— dominio verificado). Si no está lista, la página sale
+     * igual pero como empresa scrapeada: sin sitio ni datos de la cuenta.
+     * El 404 ya salió arriba cuando no hay ofertas ni scrapeadas. */
+    const ready = Boolean(
+      account &&
+      (!account.website || account.website_verified) &&
+      companyAccounts.totpEnabled(account.id),
+    )
     return htmlResponse(
-      employerPageHtml(profile, jobs, account?.website, account),
+      employerPageHtml(
+        profile,
+        jobs,
+        ready ? account?.website : null,
+        ready ? account : null,
+      ),
     )
   })
   /**

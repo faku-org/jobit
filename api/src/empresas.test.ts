@@ -25,6 +25,20 @@ const totp = (...args: Parameters<typeof codeAt>) => {
 }
 const { appendEvents } = await import('./events.ts')
 const { app } = await import('./index.ts')
+const { default: sharp } = await import('sharp')
+/** Un PNG de verdad (120×120): el pipeline lo decodifica, una cabecera suelta ya no alcanza. */
+const logoPng = new Uint8Array(
+  await sharp({
+    create: {
+      width: 120,
+      height: 120,
+      channels: 4,
+      background: { r: 24, g: 90, b: 180, alpha: 1 },
+    },
+  })
+    .png()
+    .toBuffer(),
+)
 
 beforeEach(() => {
   closeDb()
@@ -153,7 +167,7 @@ describe('alta de empresa', () => {
     expect(cookie).toContain('jobit_company=')
   })
 
-  test('sin clave de cifrado no se puede crear cuenta: el 2FA es obligatorio', async () => {
+  test('sin clave de cifrado la cuenta se crea sin publicar y sin guardar secreto en claro', async () => {
     resetSecretKey()
     delete process.env.JOBIT_SECRET_KEY
     const response = await call(
@@ -164,7 +178,27 @@ describe('alta de empresa', () => {
         password: 'una-clave-larga',
       }),
     )
-    expect(response.status).toBe(503)
+    expect(response.status).toBe(201)
+    const body = (await response.json()) as {
+      status: string
+      company: {
+        totp_enabled: boolean
+        totp_available: boolean
+        public_visible: boolean
+      }
+    }
+    expect(body.status).toBe('totp_unavailable')
+    expect(body.company.totp_enabled).toBe(false)
+    expect(body.company.totp_available).toBe(false)
+    expect(body.company.public_visible).toBe(false)
+    /** La sesión del panel abre (con el aviso); el enrolamiento no: sin clave
+     * el secreto jamás se guarda sin cifrar. */
+    expect(cookieNamed(response, 'jobit_company')).toContain('jobit_company=')
+    const setup = await call(
+      '/api/empresas/auth/totp/setup',
+      withCookie(json({}), cookieNamed(response, 'jobit_company_2fa')),
+    )
+    expect(setup.status).toBe(401)
   })
 
   test('no deja dos empresas con el mismo correo', async () => {
@@ -526,9 +560,7 @@ describe('correos verificados', () => {
 })
 
 describe('imágenes', () => {
-  const png = new Uint8Array([
-    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
-  ])
+  const png = logoPng
 
   test('sube un logo y lo sirve público', async () => {
     const { cookie, id } = await registerCompany('Acme', 'rrhh@acme.com')
@@ -541,11 +573,30 @@ describe('imágenes', () => {
     )
     const body = (await uploaded.json()) as { company: { logo: string } }
     expect(uploaded.status).toBe(200)
-    expect(body.company.logo).toBe(`/api/empresas/media/${id}/logo`)
+    expect(body.company.logo).toMatch(
+      new RegExp(`/api/empresas/media/${id}/logo-[0-9a-f]{12}\\.webp$`),
+    )
 
+    // Se sirve recodificado (WebP, no los bytes subidos), con caché inmutable
+    // por llevar hash en la URL, y ETag para la segunda vuelta.
     const served = await call(body.company.logo)
     expect(served.status).toBe(200)
-    expect(served.headers.get('content-type')).toBe('image/png')
+    expect(served.headers.get('content-type')).toBe('image/webp')
+    expect(served.headers.get('cache-control')).toBe(
+      'public, max-age=31536000, immutable',
+    )
+    const etag = served.headers.get('etag')
+    expect(etag).toMatch(/^W\/"/)
+    const revalidated = await call(body.company.logo, {
+      headers: { 'if-none-match': etag ?? '' },
+    })
+    expect(revalidated.status).toBe(304)
+
+    // La URL vieja, sin hash, sigue resolviendo al mismo archivo, con caché corta.
+    const legacy = await call(`/api/empresas/media/${id}/logo`)
+    expect(legacy.status).toBe(200)
+    expect(legacy.headers.get('content-type')).toBe('image/webp')
+    expect(legacy.headers.get('cache-control')).toBe('public, max-age=3600')
   })
 
   test('rechaza algo que no es una imagen', async () => {

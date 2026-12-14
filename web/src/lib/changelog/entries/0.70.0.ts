@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.70.0 · Configuración en cuatro grupos, con tarjetas claras */
 export const entry: ChangelogEntry = {
   version: '0.70.0',
+  audience: 'public',
   date: '2026-12-12',
   title: {
     es: 'Configuración ordenada en cuatro grupos, con tarjetas claras',

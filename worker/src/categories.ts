@@ -81,6 +81,7 @@ export const buscojobsCategory = (subcanalId: string): string =>
  * decides first and the taxonomy is the fallback.
  */
 const TITLE_RULES: [RegExp, string][] = [
+  [/venta|vendedor|comercial|mostrador/i, 'ventas'],
   [/docent|profesor|maestr|educador|ayudante de clase|adscript/i, 'educacion'],
   [
     /m[eé]dic|enfermer|odont|psic[oó]log|nutricion|farmac|fisioterap|partera|salud/i,
@@ -120,7 +121,9 @@ const UC_TASK_FAMILY: Record<string, string> = {
   'Asistente/Auxiliar': 'administracion',
 }
 
-function titleCategory(title: string): string | null {
+/** El rubro que nombra el título, o null si no lo dice. Exportado para que
+ * la web elija el contenido de preparación con el mismo criterio. */
+export function titleCategory(title: string): string | null {
   const rule = TITLE_RULES.find(([pattern]) => pattern.test(title))
   return rule ? rule[1] : null
 }

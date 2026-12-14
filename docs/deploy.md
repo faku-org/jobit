@@ -17,12 +17,12 @@ y el egress. Acá va el resumen y lo específico del panel de empresa.
 
 ## Configuración que hay que tener en el servidor
 
-| Qué                                | Dónde                                                                               | Sin eso                                                                                                                                                                                              |
-| ---------------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hash heredado del panel (opcional) | `/srv/jobit/data/admin.hash`                                                        | Solo prueba de acceso en la primera configuración; ver `deploy/README.md`.                                                                                                                           |
-| Token de ingesta                   | `/srv/jobit/data/ingest.token`                                                      | `/api/ingest` da 404.                                                                                                                                                                                |
-| Clave de cifrado                   | `/srv/jobit/data/secret.key`                                                        | No hay alta de empresa (2FA obligatorio).                                                                                                                                                            |
-| Correo                             | `/srv/jobit/api/.env` (proveedor: Cloudflare Email Service o Resend, y `MAIL_FROM`) | Sin proveedor no se manda; con el correo apagado, el log lleva el correo completo solo con `ADMIN_INSECURE_COOKIES=true` (desarrollo); en cualquier otro caso, una línea sin destinatario ni cuerpo. |
+| Qué                                | Dónde                                                                                                         | Sin eso                                                                                                                                                                                              |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hash heredado del panel (opcional) | `/srv/jobit/data/admin.hash`                                                                                  | Solo prueba de acceso en la primera configuración; ver `deploy/README.md`.                                                                                                                           |
+| Token de ingesta                   | `/srv/jobit/data/ingest.token`                                                                                | `/api/ingest` da 404.                                                                                                                                                                                |
+| Clave de cifrado                   | `/srv/jobit/data/secret.key` (la genera el primer arranque con la base vacía; el deploy la excluye del rsync) | Con datos ya cifrados y clave ausente o errónea la API no arranca; lo verifican `/ready` y `bun run --cwd api key:check`.                                                                            |
+| Correo                             | `/srv/jobit/api/.env` (proveedor: Cloudflare Email Service o Resend, y `MAIL_FROM`)                           | Sin proveedor no se manda; con el correo apagado, el log lleva el correo completo solo con `ADMIN_INSECURE_COOKIES=true` (desarrollo); en cualquier otro caso, una línea sin destinatario ni cuerpo. |
 
 La unidad `deploy/jobit-api.service` ya apunta a los tres archivos y carga
 `/srv/jobit/api/.env` como `EnvironmentFile` opcional.
@@ -44,8 +44,9 @@ vhost escucha también en loopback, y desde el host la IP pública ya no está
 permitida. Si Cloudflare publica rangos nuevos hay que correr el script y
 recargar nginx, o el edge nuevo recibe 403.
 
-`/api/empresas/media/` tiene su propio `location` con `client_max_body_size 5m`:
-el bloque general de `/api/` corta en 16k y no dejaría subir el banner.
+`/api/empresas/media/` tiene su propio `location` con `client_max_body_size 16m`
+(margen sobre los 15 MB de entrada que acepta el banner): el bloque general de
+`/api/` corta en 16k y no dejaría subir el banner.
 
 `/empresas` se sirve desde `empresas.html` con su propio `location =`, igual que
 `/admin` y las legales: el catch-all devolvería la app del tablero.
@@ -75,8 +76,33 @@ certificado de autoridad de marca (VMC) o de consenso (CMC) en la etiqueta
 `a=` del registro BIMI, y Apple Mail pide además el alta en Apple Business
 Connect («Branded Mail»). Son pasos manuales del dueño, fuera del deploy.
 
+## Migración de imágenes ya subidas
+
+El pipeline de [`imagenes.md`](imagenes.md) rige desde el código: todo lo que
+se sube después del deploy ya sale recodificado. Lo guardado antes (logo y
+banner tal cual subieron, con sus metadatos) se recodifica con una migración
+de una sola vez, idempotente: lo ya recodificado se saltea, así que correrla
+dos veces no cambia nada la segunda. Por archivo escribe primero el archivo
+nuevo, después actualiza la fila de la empresa y solo entonces borra el viejo.
+
+Después del deploy, como el usuario `jobit` (el script usa la base y los
+uploads de siempre, `/srv/jobit/data/`):
+
+```bash
+cd /srv/jobit/api
+sudo -u jobit /opt/bun/bun run scripts/optimize-uploads.ts          # dry-run: no escribe nada
+sudo -u jobit /opt/bun/bun run scripts/optimize-uploads.ts --apply  # aplica
+```
+
+El resumen impreso lleva solo conteos (procesados, salteados, errores) y bytes
+antes/después: nunca datos de empresas. Las URL viejas sin hash siguen
+resolviendo igual hasta que la migración actualiza la fila o se sube una
+imagen nueva, así que no hay ventana de URLs rotas.
+
 ## Respaldos
 
-La base (`/srv/jobit/data/jobit.db`) y **`secret.key`**. Perder la clave deja
-ilegibles los secretos TOTP y los correos cifrados. Ver
+La base (`/srv/jobit/data/jobit.db`) y **`secret.key`**, juntos: sin la clave
+los secretos TOTP y los correos cifrados quedan ilegibles, y la API se niega
+a arrancar si la clave falta o no descifra lo existente. Verificación sin
+generar nada: `bun run --cwd api key:check`. Procedimiento completo en
 [`database.md`](database.md#respaldo).

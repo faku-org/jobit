@@ -82,8 +82,9 @@ token se borra y la clave de antes deja de iniciar sesión.
 
 Pasos al actualizar a v0.71.0, en orden:
 
-1. Confirmar que existe `JOBIT_SECRET_KEY_FILE` y apunta a un archivo legible.
-   Si el panel de empresa ya anda, está.
+1. Confirmar que existe `JOBIT_SECRET_KEY_FILE` y apunta a un archivo legible
+   (`bun run --cwd api key:check` verifica que descifre lo existente). Si el
+   panel de empresa ya anda, está.
 2. Desplegar. Al migrar se descartan las sesiones abiertas del panel (no tienen
    dueño) y `/admin` pasa a mostrar "Primera configuración". Hasta que alguien
    la complete, **el panel no tiene a nadie adentro**.
@@ -211,18 +212,27 @@ autoservicio. El directorio público (`/empresas`) y la página de cada
 empresa (`/empresas/<slug>`) los sirve la API; la dirección vieja
 `/empresa/<slug>` contesta 301 ahí. Necesita dos cosas más que el resto:
 
-**La clave de cifrado.** El segundo paso de las empresas es obligatorio, así que
-sin `JOBIT_SECRET_KEY_FILE` el alta falla cerrado. La unidad ya la apunta a
-`/srv/jobit/data/secret.key`; hay que generarla una vez:
+**La clave de cifrado.** El segundo paso de las empresas es obligatorio. La
+unidad ya apunta `JOBIT_SECRET_KEY_FILE` a `/srv/jobit/data/secret.key`
+(clave de 32 bytes en base64, base64url o hex de 64; la genera el arranque en
+base64url). Al arrancar, si el archivo falta **y la base todavía no tiene
+ningún dato cifrado**, la API lo genera sola (escritura atómica, modo 600,
+dueño el usuario del proceso, una línea de log sin la clave) y la primera
+corrida no necesita ningún paso manual. Si la base ya tiene datos cifrados
+y la clave falta, es inválida o no descifra una muestra, la API se niega a
+arrancar: generar una clave nueva dejaría esos datos ilegibles. Una clave
+existente nunca se sobrescribe, y el deploy tampoco la toca: el rsync del
+workflow excluye `data/` entero, así que `/srv/jobit/data/secret.key`
+sobrevive a cada despliegue. Verificación de ops, sin generar nada:
 
 ```bash
-sudo -u jobit /opt/bun/bun -e 'await Bun.write("/srv/jobit/data/secret.key", Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64url"))'
-sudo chmod 600 /srv/jobit/data/secret.key
+sudo -u jobit /opt/bun/bun run --cwd /srv/jobit/api key:check
 ```
 
 Es la misma clave que cifra el email de las cuentas de usuario: **si se pierde,
 se pierden los secretos TOTP y los correos cifrados**, y esas cuentas no pueden
-entrar. Guardar copia.
+entrar. Respaldarla junto con la base (`/srv/jobit/data/jobit.db` y sus
+`-wal`/`-shm`); ver [`docs/database.md`](../docs/database.md#respaldo).
 
 **El correo.** Los enlaces de verificación y de recuperación salen por
 Cloudflare Email Service o por Resend, a elección (`MAIL_PROVIDER=cloudflare|resend`;
@@ -268,8 +278,9 @@ las cuatro, la API contesta que los pagos no están configurados.
 
 El logo y el banner se guardan en `/srv/jobit/data/uploads`, dentro de lo que la
 unidad ya deja escribir. En nginx, `/api/empresas/media/` tiene su propio
-`location` con `client_max_body_size 5m`: el bloque general de `/api/` corta en
-16k.
+`location` con `client_max_body_size 16m` (el banner acepta hasta 15 MB de
+entrada: una foto de celular se recodifica a 1600 px al guardar): el bloque
+general de `/api/` corta en 16k.
 
 ## nginx
 
@@ -430,8 +441,14 @@ parsear cinco megas de JSON. Y en nginx, `/api/ingest/jobs` tiene su propio
 
 ```bash
 curl -fsS https://jobs.wefaber.net/health
+curl -fsS https://jobs.wefaber.net/ready
 curl -fsS https://jobs.wefaber.net/api/meta | head -c 200
 ```
+
+`/health` solo dice que el proceso responde; `/ready` exige además que la
+base conteste y que la clave de cifrado descifre lo que ya hay cifrado
+(503 con el detalle por chequeo si no). Es el chequeo que usa el workflow
+después de reiniciar la API.
 
 Que la API no conteste de afuera es lo correcto: escucha en `127.0.0.1` y solo
 se llega por nginx. Eso es también lo que hace confiable el `x-forwarded-for`

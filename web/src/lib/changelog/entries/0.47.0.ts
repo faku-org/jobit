@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.47.0 · El test de autoconocimiento, en tres idiomas */
 export const entry: ChangelogEntry = {
   version: '0.47.0',
+  audience: 'public',
   date: '2026-12-04',
   title: {
     es: 'El test de autoconocimiento, en tres idiomas',

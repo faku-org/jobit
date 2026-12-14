@@ -134,7 +134,11 @@ export function ComposeForm({
               onChangeResume({ ...resume, attachments: event.target.value })
             }
           />
-          <p className="text-xs text-muted">{t('message.attachmentsHint')}</p>
+          {/* Con el aire del radio del campo (`rounded-xl`): el texto empieza
+              donde termina la curva de abajo a la izquierda. */}
+          <p className="pl-3 text-xs text-muted">
+            {t('message.attachmentsHint')}
+          </p>
         </div>
       </div>
 
@@ -146,10 +150,10 @@ export function ComposeForm({
           {t('message.template')}
         </label>
         <textarea
-          className={`${fieldClass} min-h-40 resize-y leading-relaxed lg:min-h-56`}
+          className={`${fieldClass} no-scrollbar min-h-56 resize-y leading-relaxed lg:min-h-72`}
           id={`${id}-template`}
           maxLength={MAX_MESSAGE_CHARS}
-          rows={8}
+          rows={11}
           value={template}
           onChange={(event) => onTemplate(event.target.value)}
         />

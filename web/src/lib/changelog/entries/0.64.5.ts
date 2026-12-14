@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.64.5 · El deploy ya no borra la configuración del servidor */
 export const entry: ChangelogEntry = {
   version: '0.64.5',
+  audience: 'internal',
   date: '2026-12-12',
   title: {
     es: 'Cada despliegue conserva la configuración del correo',

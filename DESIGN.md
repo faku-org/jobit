@@ -157,18 +157,29 @@ listado. Reglas:
   no hay una copia clara de cada componente: un control nuevo para Configuración usa
   los mismos tokens y se ve bien en los dos fondos.
 
-### Áreas, no scroll infinito
+### Secciones con menú a la izquierda, nunca scroll largo
 
-Todo panel con varias cosas se divide en **áreas separadas** (por ejemplo,
-Imagen, Identidad, Redes, Correos, Privacidad, Miembros, Seguridad). Se muestra
-una por vez con una navegación de pastillas; cada área es una tarjeta y **tiene
-su propio guardado**. Reglas:
+Regla de Faku, sin excepciones: ninguna pantalla se navega scrolleando un
+montón de datos. Toda pantalla o panel con más de un tema se divide en
+**secciones con un menú a la izquierda**, como Configuración
+(`web/src/components/settings/SettingsPage.tsx`):
 
-- Un área nunca mezcla temas distintos.
-- Cambiar de área no pierde lo guardado ni arrastra lo a medio editar.
-- Las áreas existen siempre, aunque estén vacías.
+- Escritorio: índice fijo a la izquierda con los grupos y sus secciones; se
+  muestra una sección por vez.
+- Teléfono: pestañas o una lista que abre la sección.
+- Si una sección se alarga (por ejemplo, Seguridad), se vuelve a dividir.
+- Un área nunca mezcla temas distintos. Cambiar de sección no pierde nada.
+- Vale para pantallas nuevas y para cualquier pantalla que se toque: el panel
+  de empresa (`web/src/empresas/settings/Settings.tsx`) y `/admin` incluidos.
 
-Ver `web/src/empresas/settings/Settings.tsx`.
+### Guardado automático en todo
+
+Todo o nada, y es todo: no hay botones "Guardar". Cada campo se guarda solo
+(con espera corta tras escribir), con estado visible (Guardando… / Guardado /
+error con reintento) y cola sin conexión que envía cuando vuelve
+(`useDraftForm` y `submitWithRetry`). Botones explícitos solo para lo que no es
+guardar: seguridad (contraseña, 2FA), lo destructivo (borrar, desactivar),
+publicar y enviar.
 
 ### Formularios
 
@@ -216,14 +227,73 @@ implementación de referencia: HTML del servidor sin JavaScript para leerse.
 Una página, un archivo, en `api/src/pages/`: `design.ts`, `press.ts`,
 `investors.ts`, `contact.ts`, `publish.ts` (y `job.ts`, `service.ts`,
 `listing.ts`, `interview.ts`, `sitemap.ts` para las de ofertas). Lo compartido
-vive aparte: `layout.ts`, `footer.ts` (el pie, un componente para todas),
+vive aparte: `layout.ts`, `header.ts` (la cabecera), `footer.ts` (el pie), `snapshot.ts`
+(conteo y texto del arte, lo deja el feed),
 `nav.ts`, `components.ts`, `icons.ts`, `tokens.ts`, `contrast.ts`. `api/src/pages.ts`
 es solo un barril. Los estilos no van en cadenas: están en `pages/css/`
-(`base`, `footer`, `brand`, `job`), se arman con los tokens en
+(`base`, `header`, `footer`, `brand`, `job`), se arman con los tokens en
 `pages/stylesheet.ts` y se sirven en `/pages.css?v=<huella>` con caché larga
 (nginx lo manda a la API). oxfmt formatea `.ts` y `.css`, no el CSS dentro de
 una plantilla.
 
+- **Cabecera: la isla del tablero, en todos lados.** Las páginas del servidor y el
+  panel de empresa llevan el mismo marco que la isla de la app
+  (`board/DynamicIsland.tsx`): vidrio de `--panel` al 80% (`surface-glass`, con
+  fallback sólido sin blur, con transparencia reducida y en forced-colors),
+  radio 26px, logo circular de 2rem, "JobIt" + beta, botones redondos de 2rem y
+  pastillas `text-xs` sobre el lavado de `--onpanel`; la pastilla que invita
+  (Publicar) va invertida. El marco vive en un solo lugar:
+  `web/src/components/page/island-chrome.ts` (isla y panel) y
+  `api/src/pages/css/header.css` (páginas del servidor, espejo con los mismos
+  números). Si cambia uno, cambia el otro en el mismo PR. No se inventa un
+  tercer look de cabecera.
+  - Páginas del servidor (`api/src/pages/header.ts`): marca, búsqueda al
+    centro (`<form action="/" method="get">` con `q`: el tablero lee `?q=` y
+    anda sin JS), conteo de ofertas de hoy con un punto quieto (el número sale
+    del feed, `pages/snapshot.ts`; sin feed no hay chip) y las pastillas
+    Empresas y Publicar, con `aria-current="page"`. Debajo de `md`: marca, botón
+    de búsqueda (abre el campo en una fila dentro de la isla) y botón de menú
+    (hoja de superficie sólida con la navegación y el conteo; Esc cierra, el
+    foco queda atrapado y vuelve al botón). Sin JS la isla muestra todo en dos
+    filas.
+  - App: la isla suma el conteo (`meta.count`) donde estaba el lema.
+  - Panel de empresa (`empresas/PanelHeader.tsx`): marca, separador, logo +
+    nombre de la empresa y debajo, como línea quieta (punto lleno si la página
+    es pública, hueco si no), su estado real: Visible / Oculta: falta verificar
+    el dominio / Oculta: falta el 2FA / Pendiente de aprobación / Suspendida,
+    con la explicación al pasar el mouse o enfocar (`empresas/visibility.ts`).
+    A la derecha, dos botones redondos: Ver mi página (solo si es pública) y
+    Salir. Las secciones van en **una** fila de pastillas debajo de la isla;
+    las áreas de Empresa son navegación interna de esa sección, nunca de la
+    cabecera.
+- **Pie: una franja de arte y un cuerpo callado.** Arriba, medio Sol de Mayo
+  que sale del borde con rayos hechos del texto real de las ofertas de hoy
+  (puestos y rubros en mayúsculas, `ui-monospace`), rectos y ondulados; hacia
+  abajo se rompen en caracteres sueltos y fichas invertidas y se apagan contra
+  el fondo. La vida del pie está toda ahí; lo de abajo es aire: la marca, una
+  promesa de una línea, la línea Zero Data en texto chico (sin tarjeta) y tres
+  columnas (Buscar trabajo, Empresas, JobIt); una barra con
+  `© año JobIt · un producto de WeFaber` y Diseño · Prensa · Inversores.
+  - El dibujo es una función pura y determinista, `buildFooterArt` en
+    `worker/src/footer-art.ts` (`@jobit/worker/footer-art`): la semilla es el
+    día más el conteo y las palabras, así el servidor y la app pintan lo mismo.
+    Tope de 900 glifos (se cuentan; hoy ~600), ~1 ms en armarse, un `<svg>`
+    `aria-hidden` sin selección. Los colores salen de `--art-*` que fija cada
+    contenedor con tokens: tinta sobre el fondo de la página en claro, `sky` y
+    `brand` en oscuro. En `forced-colors` no se muestra.
+  - Movimiento: quieto por defecto. Una sola entrada, con la línea de tiempo
+    del scroll (`animation-timeline: view()`, opacidad y escala desde el sol);
+    sin soporte queda quieto, con movimiento reducido (sistema o Preferencias)
+    no hay entrada, y nada se repite.
+  - En React: `SiteFooter` y `FooterArt` (`web/src/components/page/`); en el
+    servidor: `footer.ts`. Mismo cuerpo, texto del diccionario en la app.
+- **El cascarón no se mueve**: la página es una columna de alto mínimo `100dvh`
+  (`100vh` de respaldo) con el contenido creciendo y el pie último; con poco
+  contenido el pie queda abajo, nunca arriba. En el servidor es el `body`
+  (`css/base.css`); en la app y el panel, `.app-shell` (`index.css`).
+- Los enlaces de navegación van **relativos** siempre: en local no se salta
+  nunca a producción. Absolutos solo canonical, og:, sitemap, JSON-LD y
+  correos.
 - Isla de cabecera en `panel` con eyebrow, h1, bajada y hasta dos acciones;
   barra de pastillas entre las cuatro con `aria-current="page"`; contenido en
   grillas de tarjetas; pie agrupado (JobIt · WeFaber · Legal).
@@ -250,8 +320,8 @@ una plantilla.
 
 ## Checklist antes de dar una pantalla por terminada
 
-- [ ] ¿Está dividida en áreas si tiene más de una cosa?
-- [ ] ¿Cada área guarda lo suyo?
+- [ ] ¿Tiene más de un tema? Entonces secciones con menú a la izquierda, ningún scroll largo.
+- [ ] ¿Se guarda sola, sin botón "Guardar", con estado visible y cola sin conexión?
 - [ ] ¿Valida al escribir y no al enviar?
 - [ ] ¿Usa los tokens y no colores sueltos?
 - [ ] ¿Funciona en tema claro y oscuro?

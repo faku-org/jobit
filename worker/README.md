@@ -1,42 +1,36 @@
 # worker
 
-Produces `output/jobs.json`, the single data source the API reads.
+Scrapers y contenido curado. Escribe `output/jobs.json` (el feed que lee la
+API) y, si se lo pide, lo sube por HTTP a la ingesta. También exporta los
+tipos y vocabularios que comparten la API y la web.
 
-The real worker is a Python scraper (JobSpy + LinkedIn Uruguay) that is not part
-of this checkout. Until its output is dropped in here, `generate_fixture.ts`
-writes a deterministic set of 157 synthetic Uruguayan offers with the exact same
-schema, so the API and web can be developed and verified end to end.
+## Local
 
 ```bash
-bun run fixture
+bun install                                  # desde la raíz
+bun run scrape                               # raíz: scrapeo completo
+bun run --cwd worker scrape                  # igual, desde worker/
+bun run --cwd worker content                 # contenido curado (guías/recursos)
+bun run --cwd worker push                    # subir el output a la API configurada
+bun run --cwd worker egress                  # proxy CONNECT en la PC (IP limpia)
+bun run dev                                  # raíz: no levanta el worker
 ```
 
-The fixture is tagged `"source": "fixture_uy"` (the real scraper writes
-`"linkedin_uy"`), so sample data is always distinguishable in the UI header.
-Companies and roles are realistic but the offers are not real: every `apply_url`
-is a synthetic LinkedIn path and will not resolve.
+## Variables de entorno
 
-## Schema
+Ver [`.env.example`](.env.example): ingesta, proxy/egress, geo (Google
+Places/Serper), descubrimiento Exa/Firecrawl y la fuente treg.to. Sin
+ninguna variable el scrapeo corre directo, sin ubicación ni descubrimiento.
 
-```jsonc
-{
-  "scraped_at": "ISO8601",
-  "source": "linkedin_uy",
-  "count": 157,
-  "jobs": [
-    {
-      "id": "12-char-hash",
-      "title": "Desarrollador Junior",
-      "company": "Empresa SA",
-      "location": "Montevideo, Uruguay",
-      "date_posted": "2026-08-16T00:00:00",
-      "level": "entry | mid | senior | null",
-      "remote": "remote | hybrid | null",
-      "apply_url": "https://uy.linkedin.com/jobs/view/...",
-    },
-  ],
-}
+## Tests y chequeos
+
+```bash
+bun run --cwd worker test
+bun run --cwd worker typecheck
 ```
 
-`job_type`, salary and description are not available from LinkedIn via JobSpy
-and are intentionally absent.
+## Más
+
+- Scrapers, agenda y egress: [`docs/worker.md`](../docs/worker.md)
+- Páginas de empleo propias: [`docs/descubrimiento-empleos.md`](../docs/descubrimiento-empleos.md)
+- Deploy con agenda systemd: [`deploy/README.md`](../deploy/README.md)

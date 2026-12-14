@@ -8,7 +8,7 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import type { MessageKey } from '../../lib/i18n.ts'
 import type { Company } from '../api.ts'
@@ -50,34 +50,88 @@ export function Settings({ company, onUpdated, onFail, onLeft }: AreaProps) {
   const t = useT()
   const [area, setArea] = useState<AreaId>('imagen')
   const props = { company, onUpdated, onFail, onLeft }
+  const navRef = useRef<HTMLElement>(null)
+  const itemRefs = useRef(new Map<AreaId, HTMLButtonElement>())
+  const [fadeLeft, setFadeLeft] = useState(false)
+  const [fadeRight, setFadeRight] = useState(false)
+
+  // La barra se desliza con rueda, dedo y teclado, pero sin dibujar su
+  // scrollbar (`no-scrollbar`): los bordes se desvanecen solo si hay más
+  // áreas fuera de la vista, y el área activa queda siempre a la vista.
+  const syncFades = () => {
+    const nav = navRef.current
+    if (!nav) return
+    setFadeLeft(nav.scrollLeft > 4)
+    setFadeRight(nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 4)
+  }
+
+  useEffect(syncFades, [])
+  useEffect(() => {
+    const nav = navRef.current
+    if (!nav) return
+    const observer = new ResizeObserver(syncFades)
+    observer.observe(nav)
+    return () => observer.disconnect()
+  }, [])
+  useEffect(() => {
+    const nav = navRef.current
+    const item = itemRefs.current.get(area)
+    if (!nav || !item) return
+    const left = item.offsetLeft - (nav.clientWidth - item.clientWidth) / 2
+    const reduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+    nav.scrollTo({ behavior: reduced ? 'auto' : 'smooth', left })
+    syncFades()
+  }, [area])
 
   return (
     <div>
-      <nav
-        aria-label={t('panel.areas')}
-        className="flex gap-1 overflow-x-auto pb-1"
-      >
-        {AREAS.map((item) => {
-          const Icon = item.icon
-          const active = area === item.id
-          return (
-            <button
-              key={item.id}
-              aria-current={active ? 'true' : undefined}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium transition-colors ${
-                active
-                  ? 'bg-panel text-onpanel'
-                  : 'border border-sky/70 text-ink hover:bg-mist'
-              }`}
-              type="button"
-              onClick={() => setArea(item.id)}
-            >
-              <Icon aria-hidden className="size-3.5" />
-              {t(item.label)}
-            </button>
-          )
-        })}
-      </nav>
+      <div className="relative">
+        <nav
+          aria-label={t('panel.areas')}
+          className="no-scrollbar flex gap-1 overflow-x-auto pb-1"
+          ref={navRef}
+          onScroll={syncFades}
+        >
+          {AREAS.map((item) => {
+            const Icon = item.icon
+            const active = area === item.id
+            return (
+              <button
+                key={item.id}
+                ref={(node) => {
+                  if (node) itemRefs.current.set(item.id, node)
+                  else itemRefs.current.delete(item.id)
+                }}
+                aria-current={active ? 'true' : undefined}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium transition-colors ${
+                  active
+                    ? 'bg-panel text-onpanel'
+                    : 'border border-sky/70 text-ink hover:bg-mist'
+                }`}
+                type="button"
+                onClick={() => setArea(item.id)}
+              >
+                <Icon aria-hidden className="size-3.5" />
+                {t(item.label)}
+              </button>
+            )
+          })}
+        </nav>
+        {fadeLeft ? (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-mist to-transparent"
+          />
+        ) : null}
+        {fadeRight ? (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-mist to-transparent"
+          />
+        ) : null}
+      </div>
 
       {/* La `key` remonta el área al cambiar: cada una arranca del estado actual
           de la empresa y no de lo que quedó a medio editar en otra. */}

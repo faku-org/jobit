@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.59.0 · Empresas: video por puesto y clave IA propia */
 export const entry: ChangelogEntry = {
   version: '0.59.0',
+  audience: 'public',
   date: '2026-12-09',
   title: {
     es: 'Video de presentación por puesto, y tu propia clave de IA',

@@ -1,4 +1,11 @@
-import { ArrowUpRight, Check, Clock3, Copy, Mail } from 'lucide-react'
+import {
+  ArrowUpRight,
+  Check,
+  Clock3,
+  Copy,
+  Mail,
+  TriangleAlert,
+} from 'lucide-react'
 import type { Ref } from 'react'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { opensOn } from '../../lib/format.ts'
@@ -118,10 +125,11 @@ export function SendBar({
       >
         {status ?? (
           <button
-            className="font-medium text-red-600 underline underline-offset-2 dark:text-red-400"
+            className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-red-600/35 bg-red-600/10 px-2.5 py-1 text-left font-medium text-red-700 transition-colors hover:bg-red-600/15 focus:ring-4 focus:ring-brand/25 focus:outline-none dark:border-red-400/40 dark:bg-red-400/10 dark:text-red-300 dark:hover:bg-red-400/15"
             type="button"
             onClick={onAskName}
           >
+            <TriangleAlert aria-hidden className="size-3.5 shrink-0" />
             {t('message.send.missingName')}
           </button>
         )}

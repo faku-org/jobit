@@ -1,5 +1,5 @@
 import { type Job } from '../types.ts'
-import { escapeHtml, publicOrigin } from './html.ts'
+import { escapeHtml } from './html.ts'
 import { paragraphs } from './job-text.ts'
 import { layout } from './layout.ts'
 import { jobListHtml } from './listing.ts'
@@ -60,7 +60,7 @@ export function interviewPageHtml(
   const body = `
 <h1>Preguntas de entrevista de ${escapeHtml(label)} en Uruguay</h1>
 <p>Las preguntas que más se repiten en las entrevistas de ${escapeHtml(label)}, y las habilidades y temas que conviene tener a mano.</p>
-<a class="cta" href="${escapeHtml(publicOrigin())}/?category=${encodeURIComponent(slug)}">Ver las ofertas de ${escapeHtml(label)} en JobIt</a>
+<a class="cta" href="/?category=${encodeURIComponent(slug)}">Ver las ofertas de ${escapeHtml(label)} en JobIt</a>
 ${questionBlocks ? `<h2>Preguntas frecuentes</h2>${questionBlocks}` : ''}
 ${topicBlocks ? `<h2>Habilidades y temas</h2>${topicBlocks}` : ''}
 ${
@@ -68,7 +68,7 @@ ${
     ? `<h2>Guías por puesto</h2><ul>${guides
         .map(
           (guide) =>
-            `<li><a href="${escapeHtml(publicOrigin())}/entrevista/${encodeURIComponent(slug)}/${encodeURIComponent(guide.role)}">Entrevista de ${escapeHtml(guide.name)}</a></li>`,
+            `<li><a href="/entrevista/${encodeURIComponent(slug)}/${encodeURIComponent(guide.role)}">Entrevista de ${escapeHtml(guide.name)}</a></li>`,
         )
         .join('')}</ul>`
     : ''

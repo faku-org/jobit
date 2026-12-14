@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.36.0 · Esquinas de iOS */
 export const entry: ChangelogEntry = {
   version: '0.36.0',
+  audience: 'public',
   date: '2026-12-04',
   title: {
     es: 'Esquinas de iOS',

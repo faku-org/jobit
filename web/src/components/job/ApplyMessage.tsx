@@ -185,7 +185,7 @@ export function ApplyMessage({
 
         <section
           aria-label={t('message.section.preview')}
-          className={`${panel === 'preview' ? 'block' : 'hidden'} no-scrollbar bg-mist/50 px-4 pt-4 lg:block lg:overflow-y-auto lg:overscroll-contain lg:border-l lg:border-sky/40 lg:px-5 lg:pt-5`}
+          className={`${panel === 'preview' ? 'block' : 'hidden'} no-scrollbar px-4 pt-4 lg:block lg:overflow-y-auto lg:overscroll-contain lg:px-5 lg:pt-5`}
         >
           <div className={pillPadding}>
             <MessagePreview

@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.27.0 · JobIt en el iPhone */
 export const entry: ChangelogEntry = {
   version: '0.27.0',
+  audience: 'public',
   date: '2026-12-04',
   title: {
     es: 'JobIt en el iPhone',

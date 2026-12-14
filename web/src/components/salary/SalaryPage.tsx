@@ -19,6 +19,10 @@ import {
   estimateSalary,
 } from '../../lib/salary/estimate.ts'
 import { PARAMS_YEAR } from '../../lib/salary/params-2026.ts'
+import {
+  readSalarySettings,
+  writeSalarySettings,
+} from '../../lib/salary/settings.ts'
 import { fieldClass } from '../../lib/styles.ts'
 import type { Job } from '../../lib/types.ts'
 import { PageHeader } from '../page/PageHeader.tsx'
@@ -263,7 +267,9 @@ const SOURCES: { key: MessageKey; href: string }[] = [
 /**
  * Del nominal al líquido y el viaje al trabajo descontado, con la misma cuenta
  * para cada oferta guardada. Es una página propia (`?view=salary`) y se abre
- * desde la ficha de una oferta: nada de lo que se escribe acá se guarda.
+ * desde la ficha de una oferta. El nominal es de cada oferta y no se guarda;
+ * la situación familiar y el viaje se recuerdan en este navegador para la
+ * próxima y para mostrar el líquido directo en la ficha.
  */
 export function SalaryPage({
   seed,
@@ -274,13 +280,34 @@ export function SalaryPage({
   const t = useT()
   const [area, setArea] = useState<Area>(initialArea)
   const [nominal, setNominal] = useState(seed === null ? '' : String(seed))
-  const [spouse, setSpouse] = useState<'no' | 'yes'>('no')
-  const [children, setChildren] = useState('0')
-  const [mode, setMode] = useState<CommuteMode>('none')
-  const [trips, setTrips] = useState('2')
-  const [days, setDays] = useState('22')
-  const [km, setKm] = useState('20')
-  const [consumption, setConsumption] = useState('8')
+  /** Lo último que se usó en esta calculadora, si se usó alguna vez. */
+  const [saved] = useState(() => readSalarySettings())
+  const [spouse, setSpouse] = useState<'no' | 'yes'>(
+    saved.spouse ? 'yes' : 'no',
+  )
+  const [children, setChildren] = useState(String(saved.children))
+  const [mode, setMode] = useState<CommuteMode>(saved.commute.mode)
+  const [trips, setTrips] = useState(String(saved.commute.tripsPerDay))
+  const [days, setDays] = useState(String(saved.commute.daysPerMonth))
+  const [km, setKm] = useState(String(saved.commute.kmPerDay))
+  const [consumption, setConsumption] = useState(
+    String(saved.commute.litresPer100Km),
+  )
+
+  /** Autosave: cada cambio queda para la próxima visita y para la ficha. */
+  useEffect(() => {
+    writeSalarySettings({
+      spouse: spouse === 'yes',
+      children: digits(children, 12),
+      commute: {
+        mode,
+        tripsPerDay: digits(trips, 6),
+        daysPerMonth: digits(days, 31),
+        kmPerDay: digits(km, 500),
+        litresPer100Km: decimal(consumption, 30),
+      },
+    })
+  }, [spouse, children, mode, trips, days, km, consumption])
 
   /** Las guardadas se piden de a una: las que ya pasaron por una lista salen
    * de memoria y las demás vuelven del servidor. */

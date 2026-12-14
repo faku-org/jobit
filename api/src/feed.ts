@@ -1,4 +1,5 @@
 import { publishedJobs, version } from './offers.ts'
+import { resetFeedSnapshot, setFeedSnapshot } from './pages/snapshot.ts'
 import { loadJobs } from './store.ts'
 import type { Job, JobsFile, Result } from './types.ts'
 
@@ -102,6 +103,7 @@ export async function loadFeed(): Promise<Result<JobsFile>> {
     jobs,
   }
 
+  setFeedSnapshot(jobs)
   cache = {
     file: file.value,
     offersVersion,
@@ -119,5 +121,6 @@ export function lookupJob(feed: JobsFile, id: string): Job | undefined {
 
 export function clearFeedCache(): void {
   cache = null
+  resetFeedSnapshot()
   warned = false
 }

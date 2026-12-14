@@ -6,8 +6,10 @@ import {
   type CompanyEmailKind,
   checkSession,
 } from './api.ts'
+import { SiteFooter } from '../components/page/SiteFooter.tsx'
 import { Dashboard } from './Dashboard.tsx'
 import { Login, ResetAccess } from './Login.tsx'
+import { PanelHeader } from './PanelHeader.tsx'
 import {
   OTHER_COMPANY_NOTICE,
   companyAdminPath,
@@ -118,17 +120,21 @@ export function Panel() {
 
   if (reset) {
     return (
-      <ResetAccess
-        companyId={reset.companyId}
-        token={reset.token}
-        onDone={finishReset}
-      />
+      <div className="app-shell">
+        <PanelHeader />
+        <ResetAccess
+          companyId={reset.companyId}
+          token={reset.token}
+          onDone={finishReset}
+        />
+        <SiteFooter />
+      </div>
     )
   }
 
   /* Ni la entrada ni el panel hasta saber cuál de los dos va: pintar el login
      y sacarlo un instante después se lee como un parpadeo. */
-  if (company === undefined) return <div className="min-h-svh" />
+  if (company === undefined) return <div className="app-shell" />
 
   return company ? (
     <>
@@ -142,10 +148,14 @@ export function Panel() {
       <Dashboard company={company} onLeft={handleLeft} />
     </>
   ) : (
-    <Login
-      onEntered={handleEntered}
-      notice={notice}
-      initialIdentifier={panelSlugFromPath(window.location.pathname) ?? ''}
-    />
+    <div className="app-shell">
+      <PanelHeader />
+      <Login
+        onEntered={handleEntered}
+        notice={notice}
+        initialIdentifier={panelSlugFromPath(window.location.pathname) ?? ''}
+      />
+      <SiteFooter />
+    </div>
   )
 }

@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.28.0 · Cada oferta sabe dónde queda */
 export const entry: ChangelogEntry = {
   version: '0.28.0',
+  audience: 'public',
   date: '2026-12-04',
   title: {
     es: 'Cada oferta sabe dónde queda',

@@ -18,6 +18,8 @@ import { ratings } from './ratings.ts'
 import { EmbedderError } from './embeddings.ts'
 import { empresas } from './empresas.ts'
 import { encryptionEnabled } from './crypto.ts'
+import { db } from './db.ts'
+import { ensureSecretKeyOnStart, secretKeyReady } from './secret-key.ts'
 import {
   contentFilePath,
   isContentKind,
@@ -55,6 +57,7 @@ import { site } from './site.ts'
 import { withEtag } from './http-cache.ts'
 import { fuentes } from './fuentes.ts'
 import { support } from './support.ts'
+import { feedback } from './feedback.ts'
 import {
   boostCheckout,
   dlocalWebhook,
@@ -480,6 +483,25 @@ export const app = new Elysia()
     withEtag({ request, path, response, set }),
   )
   .get('/health', () => ({ status: 'ok' }))
+  /** Lista de verdad, para el healthcheck del deploy: la base responde y la
+   * clave de cifrado está presente y descifra lo que ya hay cifrado. */
+  .get('/ready', ({ status }) => {
+    const checks = { database: false, secretKey: false }
+    try {
+      db().query<{ ok: number }, []>('SELECT 1 AS ok').get()
+      checks.database = true
+    } catch {
+      /** Abajo contesta 503 con el detalle por chequeo. */
+    }
+    try {
+      checks.secretKey = secretKeyReady()
+    } catch {
+      /** Ídem: sin clave válida no está lista. */
+    }
+    return checks.database && checks.secretKey
+      ? { status: 'ready', checks }
+      : status(503, { status: 'not-ready', checks })
+  })
   .use(site)
   .use(admin)
   .use(account)
@@ -488,6 +510,7 @@ export const app = new Elysia()
   .use(ratings)
   .use(catalog)
   .use(support)
+  .use(feedback)
   .use(linkReader)
   .use(paymentsRoutes)
   .use(boostCheckout)
@@ -821,6 +844,17 @@ export const app = new Elysia()
   .get('/api/selftest/duration', () => testDuration())
 
 if (import.meta.main) {
+  /** Clave de cifrado antes de escuchar nada: se genera sola solo con la base
+   * vacía de ciphertext; con datos cifrados y clave ausente o errónea, no se
+   * arranca (ver secret-key.ts). */
+  try {
+    ensureSecretKeyOnStart((line) => console.log(line))
+  } catch (cause) {
+    console.error(
+      `[jobit] no arranca: ${cause instanceof Error ? cause.message : String(cause)}`,
+    )
+    process.exit(1)
+  }
   /** Retención del registro de uso (ver retention.ts): al arrancar y después
    * una vez por día. Idempotente, así que un reinicio no borra de más. Solo
    * acá, con el servidor levantado de verdad: importar la app en un test no
@@ -883,13 +917,13 @@ if (import.meta.main) {
         : 'correo: apagado (falta un proveedor configurado o MAIL_FROM)',
     )
   }
-  /** Sin `JOBIT_SECRET_KEY` no hay alta de empresas: es un aviso, no detalle,
+  /** Sin clave de cifrado no hay alta de empresas: es un aviso, no detalle,
    * así que sale siempre, también en `warn`/`error`. El aviso positivo queda
    * como detalle del arranque, igual que ingesta y correo. */
   void encryptionEnabled().then((enabled) => {
     if (!enabled) {
       console.warn(
-        'empresas: sin alta (falta JOBIT_SECRET_KEY), el segundo paso responde 503',
+        'empresas: sin alta (falta JOBIT_SECRET_KEY o JOBIT_SECRET_KEY_FILE), el segundo paso responde 503',
       )
     } else if (showInfo) {
       console.log('empresas: habilitadas')

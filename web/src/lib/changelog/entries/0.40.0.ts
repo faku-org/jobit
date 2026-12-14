@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.40.0 · Tu perfil, desde tu GitHub o tu web */
 export const entry: ChangelogEntry = {
   version: '0.40.0',
+  audience: 'public',
   date: '2026-12-05',
   title: {
     es: 'Tu perfil, desde tu GitHub o tu web',

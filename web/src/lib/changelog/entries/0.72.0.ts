@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.72.0 · Correo por Cloudflare (o Resend), sin escribir códigos en el log */
 export const entry: ChangelogEntry = {
   version: '0.72.0',
+  audience: 'internal',
   date: '2026-12-12',
   title: {
     es: 'El correo puede salir por Cloudflare, y ya no deja códigos en el log',
