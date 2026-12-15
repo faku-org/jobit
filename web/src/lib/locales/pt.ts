@@ -15,6 +15,8 @@ export const pt: Partial<Messages> = {
   'menu.settings': 'Configurações',
   'menu.settingsHint': 'Escala, acessibilidade e mais',
   'menu.beta': 'Beta',
+  'menu.feedback': 'Enviar feedback',
+  'menu.feedbackHint': 'Problemas, ideias ou comentários',
   'menu.install': 'Instalar o JobIt',
   'menu.installHint': 'Fica como um app, com seu ícone.',
   'menu.installDone': 'Pronto, o JobIt ficou instalado.',
@@ -675,6 +677,7 @@ export const pt: Partial<Messages> = {
   'feedback.element.hint': 'Toque no elemento da página que quer apontar.',
   'feedback.element.cancel': 'Cancelar',
   'feedback.message.label': 'Comentário',
+  'feedback.required': 'Escreva um comentário para enviar.',
   'feedback.messagePlaceholder':
     'Conte o que aconteceu ou o que gostaria de mudar…',
   'feedback.contact.label': 'Contato (opcional)',
@@ -684,7 +687,7 @@ export const pt: Partial<Messages> = {
   'feedback.sending': 'Enviando…',
   'feedback.cancel': 'Cancelar',
   'feedback.close': 'Fechar',
-  'feedback.sent': 'Obrigado! Recebemos.',
+  'feedback.sent': 'Pronto, recebemos.',
   'feedback.sentLead':
     'Vamos olhar. Se nos deixou um contato e for preciso, respondemos.',
   'feedback.error': 'Não foi possível enviar. Tente de novo em um tempo.',

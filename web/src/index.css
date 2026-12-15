@@ -426,8 +426,8 @@ span {
    no desenfoca y queda el degradado; con transparencia reducida o colores
    forzados tampoco. */
 @utility backdrop-glass {
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
 }
 
 @media (prefers-reduced-transparency: reduce) {

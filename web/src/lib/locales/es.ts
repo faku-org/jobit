@@ -21,6 +21,8 @@ export const es = {
   'menu.settings': 'Configuración',
   'menu.settingsHint': 'Escala, accesibilidad y más',
   'menu.beta': 'Beta',
+  'menu.feedback': 'Enviar feedback',
+  'menu.feedbackHint': 'Problemas, ideas o comentarios',
   'menu.install': 'Instalar JobIt',
   'menu.installHint': 'Queda como una app, con su ícono.',
   'menu.installDone': 'Listo, JobIt quedó instalado.',
@@ -680,6 +682,7 @@ export const es = {
   'feedback.element.hint': 'Tocá el elemento de la página que quieras señalar.',
   'feedback.element.cancel': 'Cancelar',
   'feedback.message.label': 'Comentario',
+  'feedback.required': 'Escribí un comentario para enviar.',
   'feedback.messagePlaceholder': 'Describí qué pasó o qué te gustaría cambiar…',
   'feedback.contact.label': 'Contacto (opcional)',
   'feedback.contactPlaceholder':
@@ -688,7 +691,7 @@ export const es = {
   'feedback.sending': 'Enviando…',
   'feedback.cancel': 'Cancelar',
   'feedback.close': 'Cerrar',
-  'feedback.sent': '¡Gracias! Lo recibimos.',
+  'feedback.sent': 'Listo, lo recibimos.',
   'feedback.sentLead':
     'Lo vamos a mirar. Si nos dejaste un contacto y hace falta, te respondemos.',
   'feedback.error': 'No se pudo enviar. Probá de nuevo en un rato.',

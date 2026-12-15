@@ -90,7 +90,10 @@ export function useScrollFollow(
       el.style.transition = animate
         ? 'transform 280ms cubic-bezier(0.16, 1, 0.3, 1)'
         : 'none'
-      el.style.transform = `translateY(${offset}px)`
+      /* En reposo no dejamos `translateY(0px)`: Safari deja de aplicar
+         `backdrop-filter` en elementos con transform propio y la barra
+         perdería el vidrio aunque esté quieta. */
+      el.style.transform = offset === 0 ? '' : `translateY(${offset}px)`
     }
 
     const settle = () => {

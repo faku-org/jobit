@@ -61,6 +61,20 @@ Revisión del sistema con el design system de JobIt
 - [x] Copia local en Postulaciones: valida la frase vacía con error en vivo y
       foco al campo, sin botón deshabilitado.
 
+## Feedback y vidrio (segunda ronda)
+
+- [x] El botón flotante de Feedback salió de la esquina inferior: ahora se
+      abre desde Preferencias («Enviar feedback»). Ya no queda pegado ni tapa
+      tarjetas ni acciones.
+- [x] El panel de Feedback pasó a diálogo modal con scrim `--scrim`, foco
+      inicial en el comentario, foco atrapado, Esc y clic afuera; el submit
+      valida comentario vacío con error en vivo y foco en el campo.
+- [x] Vidrio más robusto en Safari/iOS: la isla sin `overflow-hidden` en la
+      misma capa del blur; la barra inferior limpia su `transform` en reposo;
+      el velo de abajo separa la máscara (contenedor) del `backdrop-filter`
+      (hijo) porque Safari no aplica blur a capas enmascaradas.
+- [x] El velo inferior y el vidrio usan el mismo blur `18px saturate(1.4)`.
+
 ## Pendientes detectados para próximas rondas
 
 - [ ] Formularios del panel de empresa y admin que todavía deshabilitan el
