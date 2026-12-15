@@ -40,6 +40,7 @@ interface DynamicIslandProps {
   /** El changelog vive en el menú de Preferencias, con su punto si hay algo
    * que esta persona todavía no vio. */
   onOpenChangelog: () => void
+  onOpenFeedback: () => void
   unseen: boolean
   /** Dejan la página cargada antes del clic. */
   onPrefetchNews: () => void
@@ -66,6 +67,7 @@ export function DynamicIsland({
   onOpenHelp,
   onOpenSettings,
   onOpenChangelog,
+  onOpenFeedback,
   unseen,
   onPrefetchNews,
   onPrefetchHelp,
@@ -97,12 +99,15 @@ export function DynamicIsland({
             del contenedor, fuera de él, para que no quede cortado. */}
         <m.header
           layout
-          className={`${ISLAND_SHELL} overflow-hidden`}
+          className={ISLAND_SHELL}
           initial={{ opacity: 0, y: -16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={islandTransition}
         >
-          <m.div layout className={ISLAND_ROW}>
+          <m.div
+            layout
+            className={`${ISLAND_ROW} overflow-hidden rounded-[26px]`}
+          >
             <m.span layout className={ISLAND_MARK}>
               <img
                 alt="JobIt"
@@ -235,6 +240,7 @@ export function DynamicIsland({
           onClose={() => setMenuOpen(false)}
           onOpenSettings={onOpenSettings}
           onOpenChangelog={onOpenChangelog}
+          onOpenFeedback={onOpenFeedback}
           onPrefetchChangelog={onPrefetchChangelog}
           onPrefetchSettings={onPrefetchSettings}
           unseen={unseen}

@@ -57,7 +57,7 @@ export function SearchConsole({
 
       <div className="mt-3">
         {error ? (
-          <p className="text-[0.6875rem] text-red-600">{error}</p>
+          <p className="text-[0.6875rem] text-danger">{error}</p>
         ) : report === null ? (
           <p className="text-[0.6875rem] text-muted">{t('panel.loading')}</p>
         ) : !report.enabled ? (

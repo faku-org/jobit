@@ -13,17 +13,17 @@ import {
 
 const BADGE: Record<ServiceStatus, string> = {
   draft: 'bg-wash text-muted',
-  pending: 'bg-sky-100 text-sky-800',
-  published: 'bg-emerald-100 text-emerald-800',
-  suspended: 'bg-amber-100 text-amber-800',
+  pending: 'bg-wash text-ink',
+  published: 'bg-brand/15 text-ink',
+  suspended: 'bg-wash text-muted',
 }
 
 /** El puntaje es para ordenar, así que el color dice lo mismo que el número. */
 const scoreTone = (score: number): string =>
   score >= 60
-    ? 'bg-red-100 text-red-800'
+    ? 'bg-danger/15 text-danger'
     : score >= 30
-      ? 'bg-amber-100 text-amber-800'
+      ? 'bg-wash text-ink'
       : 'bg-wash text-muted'
 
 const label = (slug: string, t: Translate): string => {
@@ -80,7 +80,7 @@ export function ServiceRow({ item, busy, onDecide, onDecideReview }: Props) {
           {review?.score ?? 0}
         </span>
         {reports > 0 ? (
-          <span className="inline-flex items-center gap-1 rounded-md bg-red-100 px-1.5 py-0.5 text-[0.6875rem] font-medium text-red-800">
+          <span className="inline-flex items-center gap-1 rounded-md bg-danger/15 px-1.5 py-0.5 text-[0.6875rem] font-medium text-danger">
             <Flag aria-hidden className="size-3" />
             {reports}
           </span>
@@ -134,14 +134,14 @@ export function ServiceRow({ item, busy, onDecide, onDecideReview }: Props) {
       ) : null}
 
       {autoRejected ? (
-        <p className="mt-2 text-[0.6875rem] text-amber-700">
+        <p className="mt-2 text-[0.6875rem] text-ink">
           {t('admin.services.autoRejected')}
         </p>
       ) : null}
 
       {flagged.length > 0 ? (
-        <div className="mt-3 rounded-lg border border-red-200 bg-red-50/60 p-2.5">
-          <p className="text-[0.6875rem] font-medium text-red-800">
+        <div className="mt-3 rounded-lg border border-danger/30 bg-danger/10 p-2.5">
+          <p className="text-[0.6875rem] font-medium text-danger">
             {flagged.length === 1
               ? t('admin.services.flaggedOne')
               : t('admin.services.flagged', { n: flagged.length })}

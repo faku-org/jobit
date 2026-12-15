@@ -4,8 +4,8 @@ import { useT } from '../hooks/useLocale.ts'
 import { type Company, type CompanyStatus, STATUS_LABEL } from './api.ts'
 
 const BADGE: Record<CompanyStatus, string> = {
-  pending: 'bg-amber-100 text-amber-800',
-  approved: 'bg-emerald-100 text-emerald-800',
+  pending: 'bg-wash text-ink',
+  approved: 'bg-brand/15 text-ink',
   suspended: 'bg-wash text-muted',
 }
 
@@ -66,7 +66,7 @@ export function CompanyRow({
       ) : null}
 
       <textarea
-        className="mt-3 w-full resize-y rounded-lg border border-sky/60 bg-mist px-2.5 py-2 text-xs text-ink outline-none focus:border-brand"
+        className="mt-3 w-full resize-y rounded-lg border border-sky/60 bg-mist px-2.5 py-2 text-xs text-ink focus:border-brand"
         placeholder={t('admin.company.notes')}
         rows={2}
         value={notes}
@@ -110,7 +110,7 @@ export function CompanyRow({
         ) : null}
 
         <button
-          className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
+          className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-danger hover:bg-danger/10"
           disabled={busy}
           type="button"
           onBlur={() => setConfirming(false)}

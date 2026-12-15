@@ -3,6 +3,7 @@ import type { ChangelogEntry } from '../changelog.ts'
 /** v0.86.0 · El origen detrás de Cloudflare queda bajo test */
 export const entry: ChangelogEntry = {
   version: '0.86.0',
+  audience: 'internal',
   date: '2026-12-13',
   title: {
     es: 'El origen solo contesta al edge de Cloudflare, ahora con test',

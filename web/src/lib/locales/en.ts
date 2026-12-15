@@ -15,6 +15,8 @@ export const en: Partial<Messages> = {
   'menu.settings': 'Settings',
   'menu.settingsHint': 'Scale, accessibility and more',
   'menu.beta': 'Beta',
+  'menu.feedback': 'Send feedback',
+  'menu.feedbackHint': 'Problems, ideas or comments',
   'menu.install': 'Install JobIt',
   'menu.installHint': 'It stays as an app, with its own icon.',
   'menu.installDone': 'Done, JobIt is installed.',
@@ -27,6 +29,7 @@ export const en: Partial<Messages> = {
   'header.home': 'JobIt — Search jobs',
   'header.count': '{offers} today',
   'header.viewPage': 'View my page',
+  'a11y.skip': 'Skip to content',
 
   'footer.promise':
     "Uruguay's job board for people looking for their first job.",
@@ -675,6 +678,7 @@ export const en: Partial<Messages> = {
   'feedback.element.hint': 'Tap the element on the page you want to point at.',
   'feedback.element.cancel': 'Cancel',
   'feedback.message.label': 'Comment',
+  'feedback.required': 'Write a comment to send.',
   'feedback.messagePlaceholder':
     'Tell us what happened or what you would change…',
   'feedback.contact.label': 'Contact (optional)',
@@ -683,7 +687,7 @@ export const en: Partial<Messages> = {
   'feedback.sending': 'Sending…',
   'feedback.cancel': 'Cancel',
   'feedback.close': 'Close',
-  'feedback.sent': 'Thanks! We got it.',
+  'feedback.sent': 'Thanks, we got it.',
   'feedback.sentLead':
     'We will take a look. If you left a contact and we need to, we will reply.',
   'feedback.error': 'Could not send. Try again in a while.',
@@ -709,6 +713,14 @@ export const en: Partial<Messages> = {
   'market.rubro.error':
     'Could not load the market for this sector. Try again in a while.',
   'market.salary.median': 'Median salary',
+  'chart.bars': 'Bars',
+  'chart.donut': 'Pie',
+  'chart.table': 'Table',
+  'chart.others': 'Others {n}',
+  'chart.name': 'Name',
+  'chart.part': 'Share',
+  'chart.unit.offers': 'Offers',
+  'chart.empty': 'No data to show.',
   'market.heat.title': 'Where the work is',
   'market.heat.hint':
     'How many offers are published in each department. Schematic map, not official: good to locate, not to measure borders.',
@@ -1039,6 +1051,8 @@ export const en: Partial<Messages> = {
   'applications.localHint':
     'An encrypted copy of your answers, only in this browser. The passphrase you chose when saving opens it; JobIt does not store it.',
   'applications.localPassphrase': 'Copy passphrase',
+  'applications.localPassphraseRequired':
+    'Write the passphrase to open your local copy.',
   'applications.localOpen': 'Open the copy',
   'applications.localEmpty': 'You have not saved any copy on this device yet.',
   'applications.localWrong':
@@ -1280,6 +1294,7 @@ export const en: Partial<Messages> = {
   'apply.localHint':
     'It stays encrypted with a passphrase you choose, only in this browser. JobIt does not store that passphrase: if you forget it, the copy cannot be opened. It is not your account password (the app does not keep it after sign-in).',
   'apply.localPassphrase': 'Passphrase for the copy',
+  'apply.localPassphraseRequired': 'Write a passphrase to save the local copy.',
   'apply.localSave': 'Save encrypted copy',
   'apply.localSaved': 'Copy saved on this device.',
   'apply.localSkip': 'Not now',
@@ -1759,6 +1774,8 @@ export const en: Partial<Messages> = {
   'svc.reviews.delete': 'Delete',
 
   'svc.reviews.reply': 'Reply',
+  'svc.reviews.replyRequired': 'Write a reply first.',
+  'svc.reviews.ratingRequired': 'Pick a rating from 1 to 5.',
 
   'svc.reviews.replyOnce': 'Reply once',
 

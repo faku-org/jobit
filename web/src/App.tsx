@@ -217,6 +217,8 @@ export default function App() {
   /** La hoja de filtros del teléfono (debajo de `md`). */
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [onlySimilar, setOnlySimilar] = useState(false)
+  /** El feedback se abre desde Preferencias: sin botón flotante sobre las ofertas. */
+  const [feedbackOpen, setFeedbackOpen] = useState(false)
   /** The saved view filters by rubro on the client, over its own chips. */
   const [savedCategory, setSavedCategory] = useState('')
   const [openJob, setOpenJob] = useState<Job | null>(null)
@@ -726,6 +728,12 @@ export default function App() {
      brings its own entrance. */
   return (
     <div className="app-shell">
+      <a
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-panel focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-onpanel focus:shadow-[var(--shadow-panel)]"
+        href="#contenido"
+      >
+        {t('a11y.skip')}
+      </a>
       <DynamicIsland
         display={prefs.display}
         offerCount={meta?.count}
@@ -748,6 +756,7 @@ export default function App() {
           setChangelogSeenAtOpen(changelogSeen || latestPublicVersion)
           changeView('changelog')
         }}
+        onOpenFeedback={() => setFeedbackOpen(true)}
         onPrefetchHelp={() => void loadHelp()}
         onPrefetchNews={() => prefetchView('news')}
         onPrefetchSettings={() => void loadSettings()}
@@ -756,6 +765,8 @@ export default function App() {
       />
 
       <main
+        id="contenido"
+        tabIndex={-1}
         /* Con viewport-fit=cover el contenido llega al borde: el padding de
             arriba suma el safe area para no quedar bajo la isla; los costados
             respetan el notch en landscape. Sin inset es lo de siempre. */
@@ -1364,9 +1375,11 @@ export default function App() {
 
       {/* Feedback de quien usa la app: bug, idea u otra cosa, con el elemento
           señalado si lo marca. Viaja a la API y se lee en /admin. */}
-      <Suspense fallback={null}>
-        <FeedbackTool />
-      </Suspense>
+      {feedbackOpen ? (
+        <Suspense fallback={null}>
+          <FeedbackTool onClose={() => setFeedbackOpen(false)} />
+        </Suspense>
+      ) : null}
     </div>
   )
 }

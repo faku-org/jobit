@@ -14,7 +14,7 @@ import {
 } from './api.ts'
 
 const input =
-  'w-full rounded-lg border border-sky/70 bg-mist px-2.5 py-2 text-sm text-ink outline-none focus:border-brand'
+  'w-full rounded-lg border border-sky/70 bg-mist px-2.5 py-2 text-sm text-ink focus:border-brand'
 
 export function CompanyEmails({
   company,
@@ -112,12 +112,12 @@ function EmailRow({
         </span>
         {entry?.email ? (
           entry.verified ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-medium text-emerald-800">
+            <span className="inline-flex items-center gap-1 rounded-full bg-wash px-2 py-0.5 text-[10px] font-medium text-ink">
               <BadgeCheck aria-hidden className="size-3" />
               {t('panel.emails.verified')}
             </span>
           ) : (
-            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-800">
+            <span className="rounded-full bg-wash px-2 py-0.5 text-[10px] font-medium text-ink">
               {t('panel.emails.unverified')}
             </span>
           )
@@ -156,7 +156,7 @@ function EmailRow({
             aria-label={t('panel.emails.remove', {
               kind: t(EMAIL_KIND_LABEL[kind]),
             })}
-            className="shrink-0 rounded-lg p-2 text-muted hover:bg-mist hover:text-red-600 disabled:opacity-60"
+            className="shrink-0 rounded-lg p-2 text-muted hover:bg-mist hover:text-danger disabled:opacity-60"
             disabled={busy}
             type="button"
             onClick={remove}
@@ -171,9 +171,7 @@ function EmailRow({
       </div>
 
       {sent ? (
-        <p className="mt-2 text-[11px] text-emerald-700">
-          {t('panel.emails.sent')}
-        </p>
+        <p className="mt-2 text-[11px] text-ink">{t('panel.emails.sent')}</p>
       ) : null}
     </div>
   )

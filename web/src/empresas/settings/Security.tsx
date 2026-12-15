@@ -40,7 +40,7 @@ interface AreaProps {
 }
 
 const dangerButton =
-  'inline-flex items-center gap-2 rounded-xl border border-red-300 px-3.5 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-60'
+  'inline-flex items-center gap-2 rounded-xl border border-danger/40 px-3.5 py-2 text-sm font-medium text-danger hover:bg-danger/10 disabled:opacity-60'
 
 const errorOf = (cause: unknown): string =>
   cause instanceof Error ? cause.message : ''
@@ -56,8 +56,8 @@ function RecoveryCodes({
 }) {
   const t = useT()
   return (
-    <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
-      <p className="text-xs font-medium text-emerald-900">
+    <div className="rounded-xl border border-sky/70 bg-wash p-3">
+      <p className="text-xs font-medium text-ink">
         {t('panel.security.codes')}
       </p>
       <BackupCodes codes={codes} companyName={companyName} />
@@ -157,26 +157,23 @@ function TotpCard({ company, onUpdated, onFail }: Omit<AreaProps, 'onLeft'>) {
       description={t('panel.security.totp.description')}
     >
       {!company.totp_enabled && company.totp_available === false ? (
-        <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5">
+        <div className="flex items-start gap-2.5 rounded-xl border border-sky/70 bg-wash px-3 py-2.5">
           <ShieldAlert
             aria-hidden
-            className="mt-0.5 size-4 shrink-0 text-amber-800"
+            className="mt-0.5 size-4 shrink-0 text-ink"
           />
           <div>
-            <p className="text-[11px] font-semibold leading-relaxed text-amber-900">
+            <p className="text-[11px] font-semibold leading-relaxed text-ink">
               {t('panel.security.noTotpTitle')}
             </p>
-            <p className="mt-0.5 text-[11px] leading-relaxed text-amber-900">
+            <p className="mt-0.5 text-[11px] leading-relaxed text-ink">
               {t('panel.security.noTotpBody')}
             </p>
           </div>
         </div>
       ) : null}
       <div className="flex items-start gap-2.5 rounded-xl bg-mist px-3 py-2.5">
-        <ShieldCheck
-          aria-hidden
-          className="mt-0.5 size-4 shrink-0 text-emerald-700"
-        />
+        <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-ink" />
         <p className="text-[11px] leading-relaxed text-soft">
           {company.totp_enabled ? (
             <>
@@ -219,7 +216,7 @@ function TotpCard({ company, onUpdated, onFail }: Omit<AreaProps, 'onLeft'>) {
             onChange={(event) => setPassword(event.target.value)}
           />
           {error ? (
-            <p className="mt-2 text-xs leading-relaxed text-red-600">{error}</p>
+            <p className="mt-2 text-xs leading-relaxed text-danger">{error}</p>
           ) : null}
           <div className="mt-3 flex items-center gap-2">
             <button
@@ -273,7 +270,7 @@ function TotpCard({ company, onUpdated, onFail }: Omit<AreaProps, 'onLeft'>) {
           />
 
           {error ? (
-            <p className="mt-2 text-xs leading-relaxed text-red-600">{error}</p>
+            <p className="mt-2 text-xs leading-relaxed text-danger">{error}</p>
           ) : null}
           <div className="mt-3 flex items-center gap-2">
             <button
@@ -295,7 +292,7 @@ function TotpCard({ company, onUpdated, onFail }: Omit<AreaProps, 'onLeft'>) {
 
       {phase === 'done' ? (
         <div className="mt-4 space-y-3">
-          <p className="text-xs leading-relaxed text-emerald-700">
+          <p className="text-xs leading-relaxed text-ink">
             {t('panel.security.totp.done')}
           </p>
           <RecoveryCodes codes={codes} companyName={company.name} />
@@ -433,7 +430,7 @@ function PasswordCard({
           </button>
         </div>
         {mailSent ? (
-          <p className="mt-1 text-[11px] text-emerald-700">
+          <p className="mt-1 text-[11px] text-ink">
             {t('panel.security.password.sentTo', { email: mailSent })}
           </p>
         ) : (
@@ -457,7 +454,7 @@ function PasswordCard({
           {rules.map((rule) => (
             <li
               key={rule.key}
-              className={`flex items-center gap-1.5 text-[11px] ${rule.ok ? 'text-emerald-700' : 'text-faint'}`}
+              className={`flex items-center gap-1.5 text-[11px] ${rule.ok ? 'text-ink' : 'text-faint'}`}
             >
               <span aria-hidden>{rule.ok ? '✓' : '•'}</span>
               {t(rule.key, { n: MIN_PASSWORD })}
@@ -477,16 +474,16 @@ function PasswordCard({
           onChange={(event) => setRepeat(event.target.value)}
         />
         {repeat !== '' && repeat !== next ? (
-          <p className="mt-1 text-[11px] text-red-600">
+          <p className="mt-1 text-[11px] text-danger">
             {t('panel.security.password.mismatch')}
           </p>
         ) : null}
 
         {error ? (
-          <p className="mt-3 text-xs leading-relaxed text-red-600">{error}</p>
+          <p className="mt-3 text-xs leading-relaxed text-danger">{error}</p>
         ) : null}
         {done ? (
-          <p className="mt-3 text-xs text-emerald-700">
+          <p className="mt-3 text-xs text-ink">
             {t('panel.security.password.done')}
           </p>
         ) : null}
@@ -546,9 +543,9 @@ function LockdownCard({
     >
       {codes ? (
         <div className="space-y-3">
-          <div className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5">
-            <Lock aria-hidden className="mt-0.5 size-4 shrink-0 text-red-700" />
-            <p className="text-[11px] leading-relaxed text-red-800">
+          <div className="flex items-start gap-2.5 rounded-xl border border-danger/30 bg-danger/10 px-3 py-2.5">
+            <Lock aria-hidden className="mt-0.5 size-4 shrink-0 text-danger" />
+            <p className="text-[11px] leading-relaxed text-danger">
               {t('panel.security.lockdown.done')}
             </p>
           </div>
@@ -585,7 +582,7 @@ function LockdownCard({
           />
 
           {error ? (
-            <p className="mt-3 text-xs leading-relaxed text-red-600">{error}</p>
+            <p className="mt-3 text-xs leading-relaxed text-danger">{error}</p>
           ) : null}
           <div className="mt-4 flex items-center gap-2">
             <button
@@ -680,12 +677,12 @@ function DeactivateCard({
         </p>
       ) : open ? (
         <form onSubmit={submit}>
-          <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5">
+          <div className="flex items-start gap-2.5 rounded-xl border border-sky/70 bg-wash px-3 py-2.5">
             <TriangleAlert
               aria-hidden
-              className="mt-0.5 size-4 shrink-0 text-amber-700"
+              className="mt-0.5 size-4 shrink-0 text-ink"
             />
-            <p className="text-[11px] leading-relaxed text-amber-800">
+            <p className="text-[11px] leading-relaxed text-ink">
               {t('panel.security.deactivate.warning')}
             </p>
           </div>
@@ -716,7 +713,7 @@ function DeactivateCard({
           />
 
           {error ? (
-            <p className="mt-3 text-xs leading-relaxed text-red-600">{error}</p>
+            <p className="mt-3 text-xs leading-relaxed text-danger">{error}</p>
           ) : null}
           <div className="mt-4 flex items-center gap-2">
             <button

@@ -66,7 +66,7 @@ export function PageHeader({
         <div className="min-w-0">
           <h1
             ref={heading}
-            className="text-xl font-semibold tracking-tight text-ink outline-none sm:text-2xl"
+            className="text-xl font-semibold tracking-tight text-ink sm:text-2xl"
             tabIndex={-1}
           >
             {title}

@@ -7,7 +7,7 @@ import {
   Upload,
 } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
-import { useEffect, useState } from 'react'
+import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { useDismissable } from '../../hooks/useDismissable.ts'
 import { useT } from '../../hooks/useLocale.ts'
 import { fadeUpTransition } from '../../lib/motion.ts'
@@ -67,7 +67,40 @@ export function ShareMenu({
   const t = useT()
   const [failed, setFailed] = useState(false)
   const container = useDismissable<HTMLSpanElement>(open, () => setOpen(false))
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
   const native = canShare()
+
+  useEffect(() => {
+    if (!open) return
+    menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
+  }, [open])
+
+  const onMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const items = [
+      ...(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ??
+        []),
+    ]
+    if (items.length === 0) return
+    const index = items.indexOf(document.activeElement as HTMLElement)
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      items[(index + 1) % items.length]?.focus()
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      items[(index - 1 + items.length) % items.length]?.focus()
+    } else if (event.key === 'Home') {
+      event.preventDefault()
+      items[0]?.focus()
+    } else if (event.key === 'End') {
+      event.preventDefault()
+      items[items.length - 1]?.focus()
+    } else if (event.key === 'Escape') {
+      event.preventDefault()
+      setOpen(false)
+      triggerRef.current?.focus()
+    }
+  }
 
   useEffect(() => {
     if (!note) return
@@ -95,6 +128,7 @@ export function ShareMenu({
   return (
     <span ref={container} className="relative inline-flex">
       <m.button
+        ref={triggerRef}
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={target.label}
@@ -102,6 +136,12 @@ export function ShareMenu({
         type="button"
         whileTap={{ scale: 0.9 }}
         onClick={() => setOpen((current) => !current)}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowDown' && !open) {
+            event.preventDefault()
+            setOpen(true)
+          }
+        }}
       >
         <Share2 aria-hidden className="size-4" />
       </m.button>
@@ -109,12 +149,14 @@ export function ShareMenu({
       <AnimatePresence>
         {open ? (
           <m.div
+            ref={menuRef}
             animate={{ opacity: 1, y: 0 }}
             className={`${popoverClass} top-full mt-1 w-56 ${align === 'right' ? 'right-0' : 'left-0'}`}
             exit={{ opacity: 0, y: -4 }}
             initial={{ opacity: 0, y: -4 }}
             role="menu"
             transition={fadeUpTransition}
+            onKeyDown={onMenuKeyDown}
           >
             {native ? (
               <MenuItem icon={Upload} onClick={hand}>

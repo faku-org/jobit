@@ -51,6 +51,12 @@ export function Admin({ onLeft }: { onLeft: () => void }) {
 
   return (
     <div className="min-h-svh">
+      <a
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-panel focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-onpanel"
+        href="#contenido"
+      >
+        {t('a11y.skip')}
+      </a>
       <h1 className="sr-only">{t('admin.title')}</h1>
       <div className="pointer-events-none sticky top-0 z-40 px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <header className={`${ISLAND_SHELL} mx-auto max-w-3xl`}>
@@ -102,9 +108,13 @@ export function Admin({ onLeft }: { onLeft: () => void }) {
         ))}
       </nav>
 
-      <main className="mx-auto max-w-3xl px-5 py-6">
+      <main
+        className="mx-auto max-w-3xl px-5 py-6"
+        id="contenido"
+        tabIndex={-1}
+      >
         {error ? (
-          <p className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+          <p className="mb-4 rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
             {error}
           </p>
         ) : null}

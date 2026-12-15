@@ -10,7 +10,7 @@ import {
 } from '../../lib/resume.ts'
 
 const fieldClass =
-  'w-full rounded-xl border border-sky/60 bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/25 focus:outline-none'
+  'w-full rounded-xl border border-sky/60 bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/25 '
 
 const smallClass =
   'inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-muted transition-colors hover:text-ink disabled:opacity-40 disabled:hover:text-muted'
@@ -94,7 +94,7 @@ export function ComposeForm({
             aria-describedby={missingName ? `${id}-name-error` : undefined}
             aria-invalid={missingName}
             autoComplete="name"
-            className={`${fieldClass} ${missingName ? 'border-red-600 dark:border-red-400' : ''}`}
+            className={`${fieldClass} ${missingName ? 'border-danger' : ''}`}
             id={`${id}-name`}
             maxLength={80}
             placeholder={t('message.namePlaceholder')}
@@ -106,10 +106,7 @@ export function ComposeForm({
             }
           />
           {missingName ? (
-            <p
-              className="text-xs text-red-600 dark:text-red-400"
-              id={`${id}-name-error`}
-            >
+            <p className="text-xs text-danger " id={`${id}-name-error`}>
               {t('message.nameMissing')}
             </p>
           ) : null}

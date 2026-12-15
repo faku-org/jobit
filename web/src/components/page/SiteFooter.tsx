@@ -78,7 +78,7 @@ export function SiteFooter({
 
         {COLUMNS.map((column) => (
           <nav aria-label={t(column.label)} key={column.label}>
-            <p className="mb-3.5 text-xs font-semibold tracking-wider text-muted uppercase">
+            <p className="mb-3.5 text-xs font-semibold text-ink">
               {t(column.label)}
             </p>
             <ul className="grid gap-2.5">

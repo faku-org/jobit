@@ -88,7 +88,7 @@ function useImage(
               ? t('panel.image.removeLogo')
               : t('panel.image.removeBanner')
           }
-          className="rounded-lg p-2 text-muted hover:bg-mist hover:text-red-600 disabled:opacity-60"
+          className="rounded-lg p-2 text-muted hover:bg-mist hover:text-danger disabled:opacity-60"
           disabled={busy}
           type="button"
           onClick={() => run(() => removeMedia(kind))}

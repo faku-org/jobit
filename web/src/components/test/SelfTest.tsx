@@ -236,8 +236,7 @@ export function SelfTest({
     onBack()
   }
 
-  const titleClass =
-    'text-xl font-semibold tracking-tight text-ink outline-none sm:text-2xl'
+  const titleClass = 'text-xl font-semibold tracking-tight text-ink sm:text-2xl'
 
   if (phase === 'intro') {
     const resuming = answered > 0
@@ -314,7 +313,7 @@ export function SelfTest({
                   importError ? 'selftest-import-error' : undefined
                 }
                 aria-invalid={importError || undefined}
-                className="mt-3 min-h-28 w-full rounded-xl border border-sky/60 bg-surface px-3 py-2 text-sm text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                className="mt-3 min-h-28 w-full rounded-xl border border-sky/60 bg-surface px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                 id="selftest-import-text"
                 placeholder={t('selftest.import.placeholder')}
                 rows={5}
@@ -411,7 +410,7 @@ export function SelfTest({
               key={entry.id}
               aria-invalid={isMissing || undefined}
               className={`rounded-2xl border bg-surface p-4 ${
-                isMissing ? 'border-red-500/70' : 'border-sky/50'
+                isMissing ? 'border-danger/70' : 'border-sky/50'
               }`}
             >
               <legend className="sr-only">
@@ -463,7 +462,7 @@ export function SelfTest({
               </div>
 
               {isMissing ? (
-                <p className="mt-2 text-xs font-medium text-red-600 dark:text-red-400">
+                <p className="mt-2 text-xs font-medium text-danger ">
                   {t('selftest.missing.one')}
                 </p>
               ) : null}

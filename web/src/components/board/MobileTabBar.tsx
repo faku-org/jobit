@@ -34,12 +34,16 @@ export function MobileTabBar({
   return (
     <>
       {/* Velo de desenfoque bajo la barra: el contenido que pasa por abajo se
-          difumina en vez de cortarse en seco. Se desvanece junto con la barra. */}
+          difumina en vez de cortarse en seco. La máscara va en el contenedor y
+          el blur en el hijo: en Safari `backdrop-filter` no se aplica si la
+          misma capa está enmascarada. */}
       <div
         ref={scrim}
         aria-hidden
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(5.75rem+env(safe-area-inset-bottom))] bg-[linear-gradient(to_top,color-mix(in_oklab,var(--color-mist)_85%,transparent),transparent)] backdrop-glass [-webkit-mask-image:linear-gradient(to_top,black_45%,transparent)] [mask-image:linear-gradient(to_top,black_45%,transparent)] md:hidden"
-      />
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(5.75rem+env(safe-area-inset-bottom))] bg-[linear-gradient(to_top,color-mix(in_oklab,var(--color-mist)_88%,transparent),transparent)] [-webkit-mask-image:linear-gradient(to_top,black_45%,transparent)] [mask-image:linear-gradient(to_top,black_45%,transparent)] md:hidden"
+      >
+        <div className="backdrop-glass h-full w-full" />
+      </div>
       <nav
         ref={bar}
         aria-label={t('tabs.label')}

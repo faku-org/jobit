@@ -369,9 +369,7 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
         </p>
         {summaryGroups.map((group) => (
           <div className="mt-4" key={group.title}>
-            <h3 className="text-[0.6875rem] font-semibold tracking-wide text-muted uppercase">
-              {group.title}
-            </h3>
+            <h3 className="text-xs font-semibold text-muted">{group.title}</h3>
             <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
               {group.items.map((item) => (
                 <div key={item.label}>
@@ -391,7 +389,7 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
         ))}
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
-            <h3 className="mb-1 text-[0.6875rem] font-semibold tracking-wide text-muted uppercase">
+            <h3 className="mb-1 text-xs font-semibold text-muted">
               {t('admin.metrics.newPerDay')}
             </h3>
             <DayBars
@@ -404,7 +402,7 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
             />
           </div>
           <div>
-            <h3 className="mb-1 text-[0.6875rem] font-semibold tracking-wide text-muted uppercase">
+            <h3 className="mb-1 text-xs font-semibold text-muted">
               {t('admin.metrics.demandEventsPerDay')}
             </h3>
             <DayBars

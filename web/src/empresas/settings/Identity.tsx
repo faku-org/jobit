@@ -167,7 +167,7 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
           onChange={(event) => setName(event.target.value)}
         />
         {touched.name && nameError ? (
-          <p className="mt-1 text-[11px] text-red-600">{nameError}</p>
+          <p className="mt-1 text-[11px] text-danger">{nameError}</p>
         ) : null}
 
         <span className={`${labelClass} mt-4 block`}>
@@ -204,7 +204,7 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
           }}
         />
         {touched.website && websiteError ? (
-          <p className="mt-1 text-[11px] text-red-600">{websiteError}</p>
+          <p className="mt-1 text-[11px] text-danger">{websiteError}</p>
         ) : null}
 
         <label className={`${labelClass} mt-4`} htmlFor="tagline">
@@ -226,7 +226,7 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
           {t('panel.identity.taglineHelp')}
         </p>
         {touched.tagline && taglineError ? (
-          <p className="mt-1 text-[11px] text-red-600">{taglineError}</p>
+          <p className="mt-1 text-[11px] text-danger">{taglineError}</p>
         ) : null}
 
         <label className={`${labelClass} mt-4`} htmlFor="companySize">
@@ -286,7 +286,7 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
           {t('panel.identity.brandColorHelp')}
         </p>
         {touched.brandColor && brandColorError ? (
-          <p className="mt-1 text-[11px] text-red-600">{brandColorError}</p>
+          <p className="mt-1 text-[11px] text-danger">{brandColorError}</p>
         ) : null}
 
         <div
@@ -326,7 +326,7 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
           {t('panel.identity.highlightsHelp')}
         </p>
         {touched.highlights && highlightsError ? (
-          <p className="mt-1 text-[11px] text-red-600">{highlightsError}</p>
+          <p className="mt-1 text-[11px] text-danger">{highlightsError}</p>
         ) : null}
 
         <div className="mt-4 flex items-center gap-3">
@@ -387,12 +387,12 @@ function WebsiteVerification({ company, onUpdated, onFail }: AreaProps) {
     <div className="mt-5 rounded-xl border border-sky/60 bg-mist p-3.5">
       <div className="flex items-center gap-2">
         {verification.verified ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-medium text-emerald-800">
+          <span className="inline-flex items-center gap-1 rounded-full bg-wash px-2 py-0.5 text-[10px] font-medium text-ink">
             <BadgeCheck aria-hidden className="size-3" />
             {t('panel.verifyDomain.verified')}
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-800">
+          <span className="inline-flex items-center gap-1 rounded-full bg-wash px-2 py-0.5 text-[10px] font-medium text-ink">
             <ShieldAlert aria-hidden className="size-3" />
             {t('panel.emails.unverified')}
           </span>
@@ -400,7 +400,7 @@ function WebsiteVerification({ company, onUpdated, onFail }: AreaProps) {
       </div>
 
       {!verification.verified ? (
-        <p className="mt-2 text-[11px] leading-relaxed text-amber-900">
+        <p className="mt-2 text-[11px] leading-relaxed text-ink">
           {t('panel.verifyDomain.notPublic')}
         </p>
       ) : null}

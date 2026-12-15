@@ -150,7 +150,7 @@ export function JobCard({
             ) : null}
             <h2 className="text-[1.0625rem] leading-snug font-medium tracking-tight text-ink">
               <button
-                className="text-left transition-colors hover:text-brand"
+                className="text-left transition-colors hover:text-link max-md:min-h-10"
                 type="button"
                 onClick={() => onOpen(job)}
               >
@@ -189,7 +189,7 @@ export function JobCard({
         <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-soft">
           {job.company ? (
             <button
-              className="inline-flex items-center gap-1.5 transition-colors hover:text-ink"
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-ink max-md:min-h-10"
               type="button"
               onClick={onOpenEmployer}
             >

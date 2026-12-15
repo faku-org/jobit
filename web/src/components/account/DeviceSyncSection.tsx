@@ -105,7 +105,10 @@ export function DeviceSyncSection({
       ) : null}
 
       {sync.error ? (
-        <p className="text-[0.75rem] leading-relaxed text-red-400" role="alert">
+        <p
+          className="text-[0.75rem] leading-relaxed text-danger-onpanel"
+          role="alert"
+        >
           {sync.error}
         </p>
       ) : null}

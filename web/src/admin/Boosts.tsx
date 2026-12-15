@@ -20,9 +20,9 @@ const DAY_OPTIONS = [7, 30, 90] as const
 /** El estado se dice como lo dice el resto del panel: texto corto y color. */
 const STATUS_BADGE: Record<ServiceStatus, string> = {
   draft: 'bg-wash text-muted',
-  pending: 'bg-sky-100 text-sky-800',
-  published: 'bg-emerald-100 text-emerald-800',
-  suspended: 'bg-amber-100 text-amber-800',
+  pending: 'bg-wash text-ink',
+  published: 'bg-brand/15 text-ink',
+  suspended: 'bg-wash text-muted',
 }
 
 /**

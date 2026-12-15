@@ -15,6 +15,8 @@ export const pt: Partial<Messages> = {
   'menu.settings': 'Configurações',
   'menu.settingsHint': 'Escala, acessibilidade e mais',
   'menu.beta': 'Beta',
+  'menu.feedback': 'Enviar feedback',
+  'menu.feedbackHint': 'Problemas, ideias ou comentários',
   'menu.install': 'Instalar o JobIt',
   'menu.installHint': 'Fica como um app, com seu ícone.',
   'menu.installDone': 'Pronto, o JobIt ficou instalado.',
@@ -27,6 +29,7 @@ export const pt: Partial<Messages> = {
   'header.home': 'JobIt — Buscar vagas',
   'header.count': '{offers} hoje',
   'header.viewPage': 'Ver minha página',
+  'a11y.skip': 'Pular para o conteúdo',
 
   'footer.promise':
     'O buscador de vagas do Uruguai para quem procura o primeiro emprego.',
@@ -674,6 +677,7 @@ export const pt: Partial<Messages> = {
   'feedback.element.hint': 'Toque no elemento da página que quer apontar.',
   'feedback.element.cancel': 'Cancelar',
   'feedback.message.label': 'Comentário',
+  'feedback.required': 'Escreva um comentário para enviar.',
   'feedback.messagePlaceholder':
     'Conte o que aconteceu ou o que gostaria de mudar…',
   'feedback.contact.label': 'Contato (opcional)',
@@ -683,7 +687,7 @@ export const pt: Partial<Messages> = {
   'feedback.sending': 'Enviando…',
   'feedback.cancel': 'Cancelar',
   'feedback.close': 'Fechar',
-  'feedback.sent': 'Obrigado! Recebemos.',
+  'feedback.sent': 'Pronto, recebemos.',
   'feedback.sentLead':
     'Vamos olhar. Se nos deixou um contato e for preciso, respondemos.',
   'feedback.error': 'Não foi possível enviar. Tente de novo em um tempo.',
@@ -709,6 +713,14 @@ export const pt: Partial<Messages> = {
   'market.rubro.error':
     'Não foi possível carregar o mercado deste setor. Tente de novo daqui a pouco.',
   'market.salary.median': 'Salário mediano',
+  'chart.bars': 'Barras',
+  'chart.donut': 'Rosca',
+  'chart.table': 'Tabela',
+  'chart.others': 'Outros {n}',
+  'chart.name': 'Nome',
+  'chart.part': 'Parte',
+  'chart.unit.offers': 'Vagas',
+  'chart.empty': 'Não há dados para mostrar.',
   'market.heat.title': 'Onde está o trabalho',
   'market.heat.hint':
     'Quantas vagas são publicadas em cada departamento. Mapa esquemático, não oficial: serve para localizar, não para medir limites.',
@@ -1039,6 +1051,8 @@ export const pt: Partial<Messages> = {
   'applications.localHint':
     'Uma cópia criptografada das suas respostas, só neste navegador. A frase que você escolheu ao salvar a abre; o JobIt não a guarda.',
   'applications.localPassphrase': 'Frase da sua cópia',
+  'applications.localPassphraseRequired':
+    'Escreva a frase para abrir sua cópia local.',
   'applications.localOpen': 'Abrir a cópia',
   'applications.localEmpty':
     'Você ainda não salvou nenhuma cópia neste dispositivo.',
@@ -1282,6 +1296,8 @@ export const pt: Partial<Messages> = {
   'apply.localHint':
     'Ela fica criptografada com uma frase que você escolhe, só neste navegador. O JobIt não guarda essa frase: se você esquecer, a cópia não pode ser aberta. Não é a senha da sua conta (o app não a mantém depois do login).',
   'apply.localPassphrase': 'Frase para a cópia',
+  'apply.localPassphraseRequired':
+    'Escreva uma frase para salvar a cópia local.',
   'apply.localSave': 'Salvar cópia criptografada',
   'apply.localSaved': 'Cópia salva neste dispositivo.',
   'apply.localSkip': 'Agora não',
@@ -1755,6 +1771,8 @@ export const pt: Partial<Messages> = {
   'svc.reviews.delete': 'Apagar',
 
   'svc.reviews.reply': 'Responder',
+  'svc.reviews.replyRequired': 'Escreva uma resposta primeiro.',
+  'svc.reviews.ratingRequired': 'Escolha uma avaliação de 1 a 5.',
 
   'svc.reviews.replyOnce': 'Responder uma vez',
 

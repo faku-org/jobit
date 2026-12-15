@@ -122,7 +122,7 @@ function Toggle({
   return (
     <m.button
       aria-pressed={active}
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors max-md:min-h-10 ${
         active
           ? 'border-panel bg-panel text-onpanel'
           : 'border-sky/60 bg-surface text-muted hover:border-brand hover:text-ink'
@@ -153,7 +153,7 @@ function RemovableChip({
       {label}
       <button
         aria-label={t('filters.removeToken', { label })}
-        className="-my-1 -mr-1.5 rounded-full p-1 text-muted transition-colors hover:text-ink"
+        className="relative -my-1 -mr-1.5 grid size-7 place-items-center rounded-full text-muted transition-colors after:absolute after:-inset-1.5 hover:bg-surface hover:text-ink"
         type="button"
         onClick={onRemove}
       >

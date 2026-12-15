@@ -117,7 +117,7 @@ export function ApplyQuestions({
         <p className="text-sm text-ink" role="status">
           {t('apply.sent')}{' '}
           <a
-            className="font-medium text-brand underline underline-offset-2"
+            className="font-medium text-link underline underline-offset-2"
             href="/?view=postulaciones"
           >
             {t('apply.mine')}
@@ -133,10 +133,17 @@ export function ApplyQuestions({
             className="space-y-2"
             onSubmit={(event) => {
               event.preventDefault()
+              if (!passphrase) {
+                setLocalError(t('apply.localPassphraseRequired'))
+                event.currentTarget
+                  .querySelector<HTMLInputElement>('input')
+                  ?.focus()
+                return
+              }
               void saveLocal()
             }}
           >
-            <h4 className="text-xs font-semibold tracking-wide text-muted uppercase">
+            <h4 className="text-xs font-semibold text-muted">
               {t('apply.localTitle')}
             </h4>
             <p className="text-xs text-soft">{t('apply.localHint')}</p>
@@ -146,10 +153,14 @@ export function ApplyQuestions({
               </span>
               <input
                 autoComplete="off"
+                aria-invalid={localError ? true : undefined}
                 className={`${fieldClass} px-3 py-2`}
                 type="password"
                 value={passphrase}
-                onChange={(event) => setPassphrase(event.target.value)}
+                onChange={(event) => {
+                  setPassphrase(event.target.value)
+                  if (localError) setLocalError('')
+                }}
               />
             </label>
             {localError ? (
@@ -159,14 +170,13 @@ export function ApplyQuestions({
             ) : null}
             <div className="flex flex-wrap items-center gap-2">
               <button
-                className="inline-flex items-center gap-1.5 rounded-xl bg-panel px-3.5 py-2 text-xs font-medium text-onpanel transition-colors hover:bg-brand focus:ring-4 focus:ring-brand/25 focus:outline-none disabled:opacity-50"
-                disabled={passphrase === ''}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-panel px-3.5 py-2 text-xs font-medium text-onpanel transition-colors hover:bg-brand focus:ring-4 focus:ring-brand/25"
                 type="submit"
               >
                 {t('apply.localSave')}
               </button>
               <button
-                className="rounded-lg px-3 py-1.5 text-xs font-medium text-muted hover:bg-mist"
+                className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-xs font-medium text-muted hover:bg-mist"
                 type="button"
                 onClick={() => setLocalSkipped(true)}
               >
@@ -184,18 +194,29 @@ export function ApplyQuestions({
       className="space-y-3 border-t border-sky/50 pt-3"
       onSubmit={(event) => {
         event.preventDefault()
+        if (status === 'sending') return
+        if (missing.length > 0) {
+          const firstId = missing[0]
+          const field = event.currentTarget.querySelector<HTMLElement>(
+            `[data-question="${firstId}"] input, [data-question="${firstId}"] button, [data-question="${firstId}"] textarea`,
+          )
+          field?.focus()
+          return
+        }
         void submit()
       }}
     >
-      <h4 className="text-xs font-semibold tracking-wide text-muted uppercase">
-        {t('apply.title')}
-      </h4>
+      <h4 className="text-xs font-semibold text-muted">{t('apply.title')}</h4>
 
       {questions.map((question) => {
         const value = answers[question.id] ?? ''
         const labelId = `apply-${question.id}`
         return (
-          <fieldset key={question.id} className="space-y-1.5">
+          <fieldset
+            key={question.id}
+            className="space-y-1.5"
+            data-question={question.id}
+          >
             <legend className="text-sm font-medium text-ink" id={labelId}>
               {question.label}
               {question.required ? ' *' : ''}
@@ -270,8 +291,8 @@ export function ApplyQuestions({
       ) : null}
 
       <button
-        className="inline-flex items-center gap-1.5 rounded-xl bg-panel px-3.5 py-2 text-xs font-medium text-onpanel transition-colors hover:bg-brand focus:ring-4 focus:ring-brand/25 focus:outline-none disabled:opacity-50"
-        disabled={missing.length > 0 || status === 'sending'}
+        className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-panel px-3.5 py-2 text-xs font-medium text-onpanel transition-colors hover:bg-brand focus:ring-4 focus:ring-brand/25 disabled:opacity-50"
+        disabled={status === 'sending'}
         type="submit"
       >
         {status === 'sending' ? (

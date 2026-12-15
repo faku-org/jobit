@@ -301,7 +301,7 @@ function SignedIn({
           </p>
         ) : null}
         {sync.error ? (
-          <p className="mt-1.5 text-[0.6875rem] leading-relaxed text-red-400">
+          <p className="mt-1.5 text-[0.6875rem] leading-relaxed text-danger-onpanel">
             {sync.error}
           </p>
         ) : null}

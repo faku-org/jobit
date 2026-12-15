@@ -21,6 +21,8 @@ export const es = {
   'menu.settings': 'Configuración',
   'menu.settingsHint': 'Escala, accesibilidad y más',
   'menu.beta': 'Beta',
+  'menu.feedback': 'Enviar feedback',
+  'menu.feedbackHint': 'Problemas, ideas o comentarios',
   'menu.install': 'Instalar JobIt',
   'menu.installHint': 'Queda como una app, con su ícono.',
   'menu.installDone': 'Listo, JobIt quedó instalado.',
@@ -33,6 +35,7 @@ export const es = {
   'header.home': 'JobIt — Buscar ofertas',
   'header.count': '{offers} hoy',
   'header.viewPage': 'Ver mi página',
+  'a11y.skip': 'Saltar al contenido',
 
   'footer.promise':
     'El buscador de ofertas de trabajo de Uruguay para quien busca su primer empleo.',
@@ -679,6 +682,7 @@ export const es = {
   'feedback.element.hint': 'Tocá el elemento de la página que quieras señalar.',
   'feedback.element.cancel': 'Cancelar',
   'feedback.message.label': 'Comentario',
+  'feedback.required': 'Escribí un comentario para enviar.',
   'feedback.messagePlaceholder': 'Describí qué pasó o qué te gustaría cambiar…',
   'feedback.contact.label': 'Contacto (opcional)',
   'feedback.contactPlaceholder':
@@ -687,7 +691,7 @@ export const es = {
   'feedback.sending': 'Enviando…',
   'feedback.cancel': 'Cancelar',
   'feedback.close': 'Cerrar',
-  'feedback.sent': '¡Gracias! Lo recibimos.',
+  'feedback.sent': 'Listo, lo recibimos.',
   'feedback.sentLead':
     'Lo vamos a mirar. Si nos dejaste un contacto y hace falta, te respondemos.',
   'feedback.error': 'No se pudo enviar. Probá de nuevo en un rato.',
@@ -713,6 +717,14 @@ export const es = {
   'market.rubro.error':
     'No se pudo cargar el mercado de este rubro. Probá de nuevo en un rato.',
   'market.salary.median': 'Sueldo mediano',
+  'chart.bars': 'Barras',
+  'chart.donut': 'Torta',
+  'chart.table': 'Tabla',
+  'chart.others': 'Otros {n}',
+  'chart.name': 'Nombre',
+  'chart.part': 'Parte',
+  'chart.unit.offers': 'Ofertas',
+  'chart.empty': 'No hay datos para mostrar.',
   'market.heat.title': 'Dónde se concentra el trabajo',
   'market.heat.hint':
     'Cuántas ofertas se publican en cada departamento. Mapa esquemático, no oficial: sirve para ubicar, no para medir límites.',
@@ -1045,6 +1057,8 @@ export const es = {
   'applications.localHint':
     'Una copia cifrada de tus respuestas, solo en este navegador. La abre la frase que elegiste al guardarla; JobIt no la guarda.',
   'applications.localPassphrase': 'Frase de tu copia',
+  'applications.localPassphraseRequired':
+    'Escribí la frase para abrir tu copia local.',
   'applications.localOpen': 'Abrir la copia',
   'applications.localEmpty':
     'Todavía no guardaste ninguna copia en este dispositivo.',
@@ -1288,6 +1302,8 @@ export const es = {
   'apply.localHint':
     'Queda cifrada con una frase que elegís vos, solo en este navegador. JobIt no guarda esa frase: si la olvidás, la copia no se puede abrir. No es la contraseña de tu cuenta (la app no la conserva después de entrar).',
   'apply.localPassphrase': 'Frase para la copia',
+  'apply.localPassphraseRequired':
+    'Escribí una frase para guardar la copia local.',
   'apply.localSave': 'Guardar copia cifrada',
   'apply.localSaved': 'Copia guardada en este dispositivo.',
   'apply.localSkip': 'Ahora no',
@@ -1766,6 +1782,8 @@ export const es = {
   'svc.reviews.delete': 'Borrar',
 
   'svc.reviews.reply': 'Responder',
+  'svc.reviews.replyRequired': 'Escribí una respuesta.',
+  'svc.reviews.ratingRequired': 'Elegí una calificación de 1 a 5.',
 
   'svc.reviews.replyOnce': 'Responder una vez',
 

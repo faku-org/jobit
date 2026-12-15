@@ -41,8 +41,8 @@ const NO_COUNTS: Record<OfferStatus, number> = {
 
 const BADGE: Record<OfferStatus, string> = {
   draft: 'bg-wash text-muted',
-  published: 'bg-emerald-100 text-emerald-800',
-  archived: 'bg-amber-100 text-amber-800',
+  published: 'bg-wash text-ink',
+  archived: 'bg-wash text-ink',
 }
 
 const label = (slug: string, t: Translate): string => {
@@ -213,7 +213,7 @@ function Row({
         </button>
 
         <button
-          className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
+          className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-danger hover:bg-danger/10"
           disabled={busy}
           type="button"
           onBlur={() => setConfirming(false)}

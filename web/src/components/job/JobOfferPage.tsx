@@ -119,7 +119,7 @@ function OfferHeader({
           </span>
         ) : null}
         <h2
-          className="text-[1.1875rem] leading-snug font-semibold tracking-tight text-ink focus:outline-none"
+          className="text-[1.1875rem] leading-snug font-semibold tracking-tight text-ink "
           id="job-modal-title"
           tabIndex={-1}
         >

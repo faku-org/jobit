@@ -34,7 +34,7 @@ export function OfferQuestionsSection({
 
   return (
     <section>
-      <h3 className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted uppercase">
+      <h3 className="flex items-center gap-1.5 text-xs font-semibold text-muted">
         <ListChecks aria-hidden className="size-3.5 text-brand" />
         {t('questions.title')}
       </h3>
@@ -77,7 +77,7 @@ export function OfferQuestionsSection({
           <p className="text-xs text-soft">
             {t('questions.account')}{' '}
             <a
-              className="font-medium text-brand underline underline-offset-2"
+              className="font-medium text-link underline underline-offset-2"
               href="/?view=settings"
             >
               {t('apply.settings')}

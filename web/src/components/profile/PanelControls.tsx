@@ -40,7 +40,7 @@ export function PanelChip({
 /** Campo de texto dentro de la isla: 44 px de alto en el celular, el mismo
  * borde que las fuentes propias. */
 export const panelInputClass =
-  'w-full min-h-11 rounded-lg border border-onpanel/20 bg-onpanel/5 px-3 py-2 text-sm text-onpanel outline-none transition-colors placeholder:text-onpanel-faint focus:border-sky aria-[invalid=true]:border-onpanel sm:min-h-9'
+  'w-full min-h-11 rounded-lg border border-onpanel/20 bg-onpanel/5 px-3 py-2 text-sm text-onpanel transition-colors placeholder:text-onpanel-faint focus:border-sky aria-[invalid=true]:border-onpanel sm:min-h-9'
 
 /** Botón chico de acción (agregar, descargar), con el mismo peso que el resto. */
 export const panelButtonClass =

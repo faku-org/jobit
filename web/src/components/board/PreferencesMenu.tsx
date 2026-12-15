@@ -2,6 +2,7 @@ import {
   Check,
   ChevronRight,
   Download,
+  MessageSquarePlus,
   SlidersHorizontal,
   Sparkles,
 } from 'lucide-react'
@@ -74,6 +75,7 @@ interface PreferencesPopoverProps {
   onChangeDisplay: (display: Display) => void
   onOpenSettings: () => void
   onOpenChangelog: () => void
+  onOpenFeedback: () => void
   unseen: boolean
   onPrefetchSettings: () => void
   onPrefetchChangelog: () => void
@@ -97,6 +99,7 @@ export function PreferencesPopover({
   onChangeDisplay,
   onOpenSettings,
   onOpenChangelog,
+  onOpenFeedback,
   unseen,
   onPrefetchSettings,
   onPrefetchChangelog,
@@ -231,6 +234,30 @@ export function PreferencesPopover({
               ) : (
                 <ChevronRight aria-hidden className="size-3.5 text-muted" />
               )}
+            </button>
+          </div>
+
+          <div className="mt-1 border-t border-line pt-1">
+            <button
+              className={menuItemClass}
+              role="menuitem"
+              type="button"
+              onClick={() => {
+                onClose()
+                onOpenFeedback()
+              }}
+            >
+              <MessageSquarePlus
+                aria-hidden
+                className="size-3.5 shrink-0 text-brand"
+              />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span>{t('menu.feedback')}</span>
+                <span className="truncate text-[0.6875rem] font-normal text-muted">
+                  {t('menu.feedbackHint')}
+                </span>
+              </span>
+              <ChevronRight aria-hidden className="size-3.5 text-muted" />
             </button>
           </div>
 
