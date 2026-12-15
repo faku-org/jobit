@@ -40,9 +40,9 @@ export function MobileTabBar({
       <div
         ref={scrim}
         aria-hidden
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(5.75rem+env(safe-area-inset-bottom))] [-webkit-mask-image:linear-gradient(to_top,black_45%,transparent)] [mask-image:linear-gradient(to_top,black_45%,transparent)] md:hidden"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(5.75rem+env(safe-area-inset-bottom))] bg-[linear-gradient(to_top,color-mix(in_oklab,var(--color-mist)_88%,transparent),transparent)] [-webkit-mask-image:linear-gradient(to_top,black_45%,transparent)] [mask-image:linear-gradient(to_top,black_45%,transparent)] md:hidden"
       >
-        <div className="backdrop-glass h-full w-full bg-[linear-gradient(to_top,color-mix(in_oklab,var(--color-mist)_88%,transparent),transparent)]" />
+        <div className="backdrop-glass h-full w-full" />
       </div>
       <nav
         ref={bar}

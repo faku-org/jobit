@@ -73,6 +73,10 @@ Revisión del sistema con el design system de JobIt
       misma capa del blur; la barra inferior limpia su `transform` en reposo;
       el velo de abajo separa la máscara (contenedor) del `backdrop-filter`
       (hijo) porque Safari no aplica blur a capas enmascaradas.
+- [x] El tinte del vidrio va en `::before` (isla, barra y cabecera de las
+      páginas del servidor) en vez de `background` en la misma capa que
+      `backdrop-filter`: en Safari de iOS 18 esa combinación deja el fondo a la
+      vista sin desenfocar.
 - [x] El velo inferior y el vidrio usan el mismo blur `18px saturate(1.4)`.
 
 ## Pendientes detectados para próximas rondas

@@ -8,7 +8,7 @@
 
 /** La caja de la isla: vidrio de panel con el anillo de `onpanel`. */
 export const ISLAND_SHELL =
-  'surface-glass pointer-events-auto w-full rounded-[26px] text-onpanel shadow-[var(--shadow-panel)] ring-1 ring-onpanel/10 [--glass-tint:var(--color-panel)]'
+  'surface-glass relative pointer-events-auto w-full rounded-[26px] text-onpanel shadow-[var(--shadow-panel)] ring-1 ring-onpanel/10 [--glass-tint:var(--color-panel)]'
 
 /** La fila de contenido dentro de la caja. */
 export const ISLAND_ROW =

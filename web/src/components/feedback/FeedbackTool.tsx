@@ -306,12 +306,12 @@ export function FeedbackTool({ onClose }: { onClose: () => void }) {
           className="fixed top-[calc(1rem+env(safe-area-inset-top))] left-1/2 z-[90] flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2"
           data-feedback-tool
         >
-          <p className="float-pill surface-glass border border-sky/50 px-3 py-2 text-xs font-medium text-ink shadow-[var(--shadow-panel)]">
+          <p className="float-pill surface-glass relative border border-sky/50 px-3 py-2 text-xs font-medium text-ink shadow-[var(--shadow-panel)]">
             {t('feedback.element.hint')}
           </p>
           <button
             aria-label={t('feedback.element.cancel')}
-            className="float-pill surface-glass grid size-10 shrink-0 place-items-center border border-sky/50 text-soft shadow-[var(--shadow-panel)] transition-colors hover:text-ink"
+            className="float-pill surface-glass relative grid size-10 shrink-0 place-items-center border border-sky/50 text-soft shadow-[var(--shadow-panel)] transition-colors hover:text-ink"
             type="button"
             onClick={() => {
               setPicking(false)
