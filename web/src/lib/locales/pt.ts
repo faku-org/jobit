@@ -709,6 +709,14 @@ export const pt: Partial<Messages> = {
   'market.rubro.error':
     'Não foi possível carregar o mercado deste setor. Tente de novo daqui a pouco.',
   'market.salary.median': 'Salário mediano',
+  'chart.bars': 'Barras',
+  'chart.donut': 'Rosca',
+  'chart.table': 'Tabela',
+  'chart.others': 'Outros {n}',
+  'chart.name': 'Nome',
+  'chart.part': 'Parte',
+  'chart.unit.offers': 'Vagas',
+  'chart.empty': 'Não há dados para mostrar.',
   'market.heat.title': 'Onde está o trabalho',
   'market.heat.hint':
     'Quantas vagas são publicadas em cada departamento. Mapa esquemático, não oficial: serve para localizar, não para medir limites.',

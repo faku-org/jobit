@@ -15,6 +15,12 @@ Revisión del sistema con el design system de JobIt
 - [x] Tamaños táctiles de 40 px en el teléfono para título y empresa de la
       oferta, chips interactivos, toggles de filtros y estrellas de calificación;
       el botón de cerrar chips agranda su área con pseudo-elemento.
+- [x] Skip link también en `/admin` y en el panel de empresa; botones de la
+      isla, pastillas, pestañas, áreas de Configuración y filtros del admin de
+      40 px en pantallas táctiles.
+- [x] Menús flotantes (`ShareMenu`, `TagChip`): al abrir el foco va al primer
+      ítem, flechas para recorrer, Home/End, Escape cierra y devuelve el foco
+      al botón que abrió; cada opción mide 40 px.
 
 ## Color y temas
 
@@ -40,6 +46,9 @@ Revisión del sistema con el design system de JobIt
       dentro de caja: bloque `bg-wash` plano.
 - [x] Texto fijo «Borrar» en calificaciones pasado al diccionario.
 - [x] Ejemplo de feed propio con un nombre creíble en vez de `Acme`.
+- [x] `Chart.tsx`: etiquetas del selector, tabla, «Otros», unidad y vacío por
+      diccionario; números y porcentajes con el idioma activo (antes fijos en
+      `es-UY`).
 
 ## Formularios y validación
 
@@ -56,9 +65,6 @@ Revisión del sistema con el design system de JobIt
 
 - [ ] Formularios del panel de empresa y admin que todavía deshabilitan el
       submit por campos vacíos (miembros, correos, seguridad, ofertas, etc.).
-- [ ] Menús flotantes (`ShareMenu`, `TagChip`, `ReportMenu`) con
-      `role="menu"` sin navegación con flechas ni foco inicial.
-- [ ] Textos de `Market.tsx` y `Chart.tsx` que no pasan por el diccionario
-      (incluye «Nombre», «Parte», «Otros», formatos `es-UY` fijos).
-- [ ] Botones de la cabecera y navegación de `/admin` por debajo de 40 px en
-      pantallas táctiles.
+- [ ] Textos de `Market.tsx` que no pasan por el diccionario, incluidos los
+      `unit`/`empty` que recibe `Chart` (sus textos internos ya están cubiertos).
+- [ ] `ReportMenu` y otros desplegables chicos sin foco inicial ni flechas.

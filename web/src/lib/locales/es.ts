@@ -713,6 +713,14 @@ export const es = {
   'market.rubro.error':
     'No se pudo cargar el mercado de este rubro. Probá de nuevo en un rato.',
   'market.salary.median': 'Sueldo mediano',
+  'chart.bars': 'Barras',
+  'chart.donut': 'Torta',
+  'chart.table': 'Tabla',
+  'chart.others': 'Otros {n}',
+  'chart.name': 'Nombre',
+  'chart.part': 'Parte',
+  'chart.unit.offers': 'Ofertas',
+  'chart.empty': 'No hay datos para mostrar.',
   'market.heat.title': 'Dónde se concentra el trabajo',
   'market.heat.hint':
     'Cuántas ofertas se publican en cada departamento. Mapa esquemático, no oficial: sirve para ubicar, no para medir límites.',

@@ -67,7 +67,7 @@ export function Companies({ onFail, onCount }: Props) {
     <>
       <div className="flex flex-wrap items-center gap-2">
         <button
-          className={`rounded-lg px-2.5 py-1.5 text-xs font-medium ${status === '' ? 'bg-panel text-onpanel' : 'border border-sky/70 text-ink hover:bg-mist'}`}
+          className={`rounded-lg px-2.5 py-1.5 text-xs font-medium max-md:min-h-10 ${status === '' ? 'bg-panel text-onpanel' : 'border border-sky/70 text-ink hover:bg-mist'}`}
           type="button"
           onClick={() => setStatus('')}
         >
@@ -76,7 +76,7 @@ export function Companies({ onFail, onCount }: Props) {
         {COMPANY_STATUSES.map((value) => (
           <button
             key={value}
-            className={`rounded-lg px-2.5 py-1.5 text-xs font-medium ${status === value ? 'bg-panel text-onpanel' : 'border border-sky/70 text-ink hover:bg-mist'}`}
+            className={`rounded-lg px-2.5 py-1.5 text-xs font-medium max-md:min-h-10 ${status === value ? 'bg-panel text-onpanel' : 'border border-sky/70 text-ink hover:bg-mist'}`}
             type="button"
             onClick={() => setStatus(value)}
           >

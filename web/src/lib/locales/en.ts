@@ -709,6 +709,14 @@ export const en: Partial<Messages> = {
   'market.rubro.error':
     'Could not load the market for this sector. Try again in a while.',
   'market.salary.median': 'Median salary',
+  'chart.bars': 'Bars',
+  'chart.donut': 'Pie',
+  'chart.table': 'Table',
+  'chart.others': 'Others {n}',
+  'chart.name': 'Name',
+  'chart.part': 'Share',
+  'chart.unit.offers': 'Offers',
+  'chart.empty': 'No data to show.',
   'market.heat.title': 'Where the work is',
   'market.heat.hint':
     'How many offers are published in each department. Schematic map, not official: good to locate, not to measure borders.',

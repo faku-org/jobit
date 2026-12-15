@@ -29,7 +29,7 @@ const FOCUS =
 
 /** Botón redondo de 2rem; `active` lo enciende (la página abierta). */
 export const islandIconButton = (active: boolean): string =>
-  `grid size-8 shrink-0 place-items-center rounded-full transition-colors ${FOCUS} ${
+  `grid size-8 max-md:size-10 shrink-0 place-items-center rounded-full transition-colors ${FOCUS} ${
     active
       ? 'bg-sky text-ink hover:bg-sky/80'
       : 'bg-onpanel-wash text-onpanel/80 hover:bg-onpanel/20 hover:text-onpanel'
@@ -37,14 +37,14 @@ export const islandIconButton = (active: boolean): string =>
 
 /** Pastilla con texto, sobre el lavado de `onpanel`. Sin `display`: quien la
  * usa agrega `inline-flex` (o `hidden sm:inline-flex`). */
-export const ISLAND_PILL = `shrink-0 items-center gap-1.5 rounded-full bg-onpanel-wash px-3 py-1.5 text-xs font-medium text-onpanel transition-colors hover:bg-onpanel/20 ${FOCUS}`
+export const ISLAND_PILL = `shrink-0 items-center gap-1.5 rounded-full bg-onpanel-wash px-3 py-1.5 text-xs font-medium text-onpanel transition-colors hover:bg-onpanel/20 max-md:min-h-10 ${FOCUS}`
 
 /** La pastilla que invita: invertida, `onpanel` de fondo y `panel` de letra. */
-export const ISLAND_PILL_PRIMARY = `shrink-0 items-center gap-1.5 rounded-full bg-onpanel px-3 py-1.5 text-xs font-semibold text-panel transition-colors hover:bg-onpanel/90 ${FOCUS}`
+export const ISLAND_PILL_PRIMARY = `shrink-0 items-center gap-1.5 rounded-full bg-onpanel px-3 py-1.5 text-xs font-semibold text-panel transition-colors hover:bg-onpanel/90 max-md:min-h-10 ${FOCUS}`
 
 /** Pestañas de sección bajo la isla: pastillas del mismo tamaño. */
 export const islandTab = (active: boolean): string =>
-  `shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${FOCUS} ${
+  `inline-flex shrink-0 items-center rounded-full px-3 py-1.5 text-xs font-medium transition-colors max-md:min-h-10 ${FOCUS} ${
     active
       ? 'bg-panel text-onpanel'
       : 'bg-surface text-muted shadow-[var(--shadow-hairline)] hover:bg-mist hover:text-ink'

@@ -105,7 +105,7 @@ export function Settings({ company, onUpdated, onFail, onLeft }: AreaProps) {
                   else itemRefs.current.delete(item.id)
                 }}
                 aria-current={active ? 'true' : undefined}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium transition-colors ${
+                className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium transition-colors ${
                   active
                     ? 'bg-panel text-onpanel'
                     : 'border border-sky/70 text-ink hover:bg-mist'

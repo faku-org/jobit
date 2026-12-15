@@ -44,6 +44,12 @@ export function Admin({ onLeft }: { onLeft: () => void }) {
 
   return (
     <div className="min-h-svh">
+      <a
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-panel focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-onpanel"
+        href="#contenido"
+      >
+        {t('a11y.skip')}
+      </a>
       <header className="border-b border-sky/60 bg-surface">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-5 py-3.5">
           <h1 className="text-[0.9375rem] font-semibold tracking-tight text-ink">
@@ -53,7 +59,7 @@ export function Admin({ onLeft }: { onLeft: () => void }) {
             {total === 1 ? t('admin.countOne') : t('admin.count', { n: total })}
           </span>
           <button
-            className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted hover:bg-mist hover:text-ink"
+            className="ml-auto inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted hover:bg-mist hover:text-ink"
             type="button"
             onClick={() =>
               void logout()
@@ -71,7 +77,7 @@ export function Admin({ onLeft }: { onLeft: () => void }) {
             <button
               key={item.id}
               aria-current={tab === item.id ? 'page' : undefined}
-              className={`-mb-px shrink-0 whitespace-nowrap border-b-2 px-2.5 py-2 text-xs font-medium ${tab === item.id ? 'border-brand text-ink' : 'border-transparent text-muted hover:text-ink'}`}
+              className={`-mb-px inline-flex min-h-10 shrink-0 items-center border-b-2 px-2.5 py-2 text-xs font-medium whitespace-nowrap ${tab === item.id ? 'border-brand text-ink' : 'border-transparent text-muted hover:text-ink'}`}
               type="button"
               onClick={() => {
                 setTab(item.id)
@@ -84,7 +90,11 @@ export function Admin({ onLeft }: { onLeft: () => void }) {
         </nav>
       </header>
 
-      <main className="mx-auto max-w-3xl px-5 py-6">
+      <main
+        className="mx-auto max-w-3xl px-5 py-6"
+        id="contenido"
+        tabIndex={-1}
+      >
         {error ? (
           <p className="mb-4 rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
             {error}

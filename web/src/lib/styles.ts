@@ -18,4 +18,4 @@ export const popoverClass =
 
 /** A row inside a popover menu. */
 export const menuItemClass =
-  'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-soft transition-colors hover:bg-mist hover:text-ink'
+  'flex min-h-10 w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-soft transition-colors hover:bg-mist hover:text-ink'

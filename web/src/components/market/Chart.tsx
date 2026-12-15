@@ -1,5 +1,7 @@
 import { m } from 'motion/react'
 import { useState } from 'react'
+import { useLocale, useT } from '../../hooks/useLocale.ts'
+import { type Locale, type MessageKey, htmlLang } from '../../lib/i18n.ts'
 import { fadeUpTransition, stagger } from '../../lib/motion.ts'
 
 /** One measured thing, whatever shape it ends up being drawn as. */
@@ -14,20 +16,34 @@ export interface ChartRow {
 
 export type ChartKind = 'bars' | 'donut' | 'table'
 
-const CHART_LABEL: Record<ChartKind, string> = {
-  bars: 'Barras',
-  donut: 'Torta',
-  table: 'Tabla',
+const CHART_LABEL_KEY: Record<ChartKind, MessageKey> = {
+  bars: 'chart.bars',
+  donut: 'chart.donut',
+  table: 'chart.table',
 }
 
 const share = (value: number, total: number): number =>
   total === 0 ? 0 : value / total
 
-const percent = new Intl.NumberFormat('es-UY', {
-  style: 'percent',
-  maximumFractionDigits: 1,
-})
-const counter = new Intl.NumberFormat('es-UY')
+const FORMATS = new Map<
+  Locale,
+  { percent: Intl.NumberFormat; number: Intl.NumberFormat }
+>()
+
+const formats = (locale: Locale) => {
+  const existing = FORMATS.get(locale)
+  if (existing) return existing
+  const tag = htmlLang(locale)
+  const created = {
+    percent: new Intl.NumberFormat(tag, {
+      style: 'percent',
+      maximumFractionDigits: 1,
+    }),
+    number: new Intl.NumberFormat(tag),
+  }
+  FORMATS.set(locale, created)
+  return created
+}
 
 /**
  * Slices are one colour at falling strength rather than a rainbow: the palette
@@ -38,6 +54,8 @@ const sliceOpacity = (index: number, total: number): number =>
   1 - (index / Math.max(total - 1, 1)) * 0.72
 
 function Bars({ rows }: { rows: ChartRow[] }) {
+  const locale = useLocale()
+  const { number: counter } = formats(locale)
   const max = Math.max(...rows.map((row) => row.value), 0)
   /** Al pasar por una barra, las demás dan un paso atrás (0,45). */
   const [active, setActive] = useState<string | null>(null)
@@ -109,7 +127,10 @@ const SLICE_GAP = 2
 const MAX_SLICES = 8
 
 /** Everything below the cut is one slice, because that is what it means. */
-function foldTail(rows: ChartRow[]): ChartRow[] {
+function foldTail(
+  rows: ChartRow[],
+  others: (count: number) => string,
+): ChartRow[] {
   if (rows.length <= MAX_SLICES) return rows
 
   const head = rows.slice(0, MAX_SLICES - 1)
@@ -119,14 +140,17 @@ function foldTail(rows: ChartRow[]): ChartRow[] {
     ...head,
     {
       key: '__resto',
-      label: `Otros ${tail.length}`,
+      label: others(tail.length),
       value: tail.reduce((sum, row) => sum + row.value, 0),
     },
   ]
 }
 
 function Donut({ rows: given }: { rows: ChartRow[] }) {
-  const rows = foldTail(given)
+  const t = useT()
+  const locale = useLocale()
+  const { percent, number: counter } = formats(locale)
+  const rows = foldTail(given, (count) => t('chart.others', { n: count }))
   /** La tajada bajo el puntero; su dato se lee en el centro del anillo. */
   const [active, setActive] = useState<number | null>(null)
   const current = active === null ? null : (rows[active] ?? null)
@@ -248,6 +272,9 @@ function Table({
    * no whole for a share to be a part of. */
   showShare: boolean
 }) {
+  const t = useT()
+  const locale = useLocale()
+  const { percent, number: counter } = formats(locale)
   const total = rows.reduce((sum, row) => sum + row.value, 0)
 
   return (
@@ -255,10 +282,12 @@ function Table({
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-sky/50 text-left text-xs font-semibold text-faint">
-            <th className="pb-2 font-semibold">Nombre</th>
+            <th className="pb-2 font-semibold">{t('chart.name')}</th>
             <th className="pb-2 text-right font-semibold">{unit}</th>
             {showShare ? (
-              <th className="pb-2 text-right font-semibold">Parte</th>
+              <th className="pb-2 text-right font-semibold">
+                {t('chart.part')}
+              </th>
             ) : null}
           </tr>
         </thead>
@@ -302,8 +331,8 @@ function Table({
 export function Chart({
   kind,
   rows,
-  unit = 'Ofertas',
-  empty = 'No hay datos para mostrar.',
+  unit,
+  empty,
   additive = true,
 }: {
   kind: ChartKind
@@ -313,12 +342,23 @@ export function Chart({
   /** Whether the values sum to a meaningful whole. Counts do; medians do not. */
   additive?: boolean
 }) {
+  const t = useT()
   if (rows.length === 0) {
-    return <p className="py-6 text-center text-sm text-muted">{empty}</p>
+    return (
+      <p className="py-6 text-center text-sm text-muted">
+        {empty ?? t('chart.empty')}
+      </p>
+    )
   }
   if (kind === 'donut' && additive) return <Donut rows={rows} />
   if (kind === 'table')
-    return <Table rows={rows} showShare={additive} unit={unit} />
+    return (
+      <Table
+        rows={rows}
+        showShare={additive}
+        unit={unit ?? t('chart.unit.offers')}
+      />
+    )
   return <Bars rows={rows} />
 }
 
@@ -332,6 +372,7 @@ export function ChartSwitch({
   options: ChartKind[]
   onChange: (kind: ChartKind) => void
 }) {
+  const t = useT()
   return (
     <div
       className="inline-flex shrink-0 gap-0.5 rounded-lg bg-mist p-0.5"
@@ -349,7 +390,7 @@ export function ChartSwitch({
           type="button"
           onClick={() => onChange(option)}
         >
-          {CHART_LABEL[option]}
+          {t(CHART_LABEL_KEY[option])}
         </button>
       ))}
     </div>

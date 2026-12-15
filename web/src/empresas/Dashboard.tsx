@@ -39,6 +39,12 @@ export function Dashboard({
 
   return (
     <div className="app-shell">
+      <a
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-panel focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-onpanel"
+        href="#contenido"
+      >
+        {t('a11y.skip')}
+      </a>
       <PanelHeader
         company={company}
         tab={tab}
@@ -54,7 +60,11 @@ export function Dashboard({
         }}
       />
 
-      <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-6">
+      <main
+        className="mx-auto w-full max-w-3xl flex-1 px-5 py-6"
+        id="contenido"
+        tabIndex={-1}
+      >
         {company.status === 'pending' ? (
           <p className="mb-4 rounded-xl border border-sky/70 bg-wash px-3.5 py-2.5 text-xs leading-relaxed text-ink">
             {t('panel.pending')}
