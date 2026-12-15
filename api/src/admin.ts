@@ -439,6 +439,41 @@ const adminRoutes = new Elysia({ prefix: '/api/admin' })
   })
   /* --- Feedback de quien usa la app --------------------------------------- */
   .get('/feedback', () => ({ feedback: feedback.list() }))
+  .post(
+    '/feedback/:id/comments',
+    ({ params, body, adminId, status }) => {
+      if (!feedback.findById(params.id)) {
+        return status(404, { error: 'ese feedback no existe' })
+      }
+      const author = adminId
+        ? (admins.byId(adminId)?.username ?? 'admin')
+        : 'admin'
+      const comment = feedback.addComment(params.id, author, body.body)
+      if (!comment)
+        return status(422, { error: 'el comentario no puede estar vacío' })
+      return status(201, { comment })
+    },
+    {
+      params: t.Object({ id: t.String({ maxLength: 64 }) }),
+      body: t.Object({ body: t.String({ minLength: 1, maxLength: 2000 }) }),
+    },
+  )
+  .get(
+    '/feedback/:id/screenshot',
+    ({ params, status }) => {
+      const bytes = feedback.screenshotFor(params.id)
+      if (!bytes) return status(404, { error: 'ese feedback no tiene captura' })
+      return new Response(bytes, {
+        headers: {
+          'content-type': 'image/webp',
+          'cache-control': 'private, no-store',
+        },
+      })
+    },
+    {
+      params: t.Object({ id: t.String({ maxLength: 64 }) }),
+    },
+  )
   .patch(
     '/feedback/:id',
     ({ params, body, status }) =>

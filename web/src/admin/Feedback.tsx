@@ -1,34 +1,81 @@
-import { Check, RefreshCw } from 'lucide-react'
+import { Check, ChevronDown, RefreshCw } from 'lucide-react'
+import { AnimatePresence, m } from 'motion/react'
 import { useCallback, useEffect, useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
-import type { MessageKey } from '../lib/i18n.ts'
-import { type AdminFeedback, getFeedback, setFeedbackStatus } from './api.ts'
+import { fadeUpTransition, revealPresence } from '../lib/motion.ts'
+import {
+  type AdminFeedback,
+  type FeedbackComment,
+  getFeedback,
+  setFeedbackStatus,
+} from './api.ts'
 import { groupFeedback, type FeedbackGroup } from './feedbackGroups.ts'
+import { FeedbackDetail } from './FeedbackDetail.tsx'
+import {
+  KIND_LABEL,
+  formatFeedbackWhen,
+  isFeedbackEmail,
+  kindBadgeClass,
+  safeHttpUrl,
+  statusBadgeClass,
+} from './feedbackDisplay.ts'
 
-const KIND_LABEL: Record<AdminFeedback['kind'], MessageKey> = {
-  bug: 'admin.feedback.kind.bug',
-  idea: 'admin.feedback.kind.idea',
-  other: 'admin.feedback.kind.other',
-  report: 'admin.feedback.kind.report',
+function ContactLine({ value }: { value: string }) {
+  const t = useT()
+  return (
+    <p className="mt-2 text-xs text-soft">
+      <span className="font-medium">{t('admin.feedback.contact')}:</span>{' '}
+      {isFeedbackEmail(value) ? (
+        <a
+          className="text-link hover:underline"
+          href={`mailto:${value.trim()}`}
+        >
+          {value}
+        </a>
+      ) : (
+        value
+      )}
+    </p>
+  )
 }
 
-const formatWhen = (iso: string): string =>
-  new Date(iso).toLocaleString('es-UY', {
-    dateStyle: 'short',
-    timeStyle: 'short',
-  })
+function UrlLine({ value }: { value: string }) {
+  const t = useT()
+  const href = safeHttpUrl(value)
+  return (
+    <p className="mt-1 text-xs break-all text-muted">
+      <span className="font-medium">{t('admin.feedback.url')}:</span>{' '}
+      {href ? (
+        <a
+          className="break-all text-link hover:underline"
+          href={href}
+          rel="noreferrer noopener"
+          target="_blank"
+        >
+          {value}
+        </a>
+      ) : (
+        value
+      )}
+    </p>
+  )
+}
 
 /**
  * Lo que reporta quien usa JobIt desde el botón de Feedback: bugs, ideas u
  * otra cosa, con el elemento marcado y la página si los dejó. Los reportes
- * repetidos (mismo mensaje y página) se agrupan en una tarjeta con su conteo.
- * Se puede marcar como resuelto y reabrir; no se borra nada desde acá.
+ * repetidos (mismo mensaje y página) se agrupan en una tarjeta con su conteo
+ * y se despliegan con el patrón de la casa. Cada reporte se abre en detalle
+ * (contexto, captura, perfil y comentarios). Se puede marcar como resuelto
+ * y reabrir; no se borra nada desde acá.
  */
 export function Feedback({ onFail }: { onFail: (cause: unknown) => void }) {
   const t = useT()
   const [items, setItems] = useState<AdminFeedback[]>([])
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState('')
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set())
+  const [selectedId, setSelectedId] = useState<string | null>(null)
 
   const load = useCallback(() => {
     setLoading(true)
@@ -60,7 +107,30 @@ export function Feedback({ onFail }: { onFail: (cause: unknown) => void }) {
       .finally(() => setBusy(''))
   }
 
+  const toggleExpanded = (key: string) => {
+    setExpanded((current) => {
+      const next = new Set(current)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
+  }
+
+  const addComment = (comment: FeedbackComment) => {
+    setItems((current) =>
+      current.map((entry) =>
+        entry.id === comment.feedback_id
+          ? {
+              ...entry,
+              comments: [...(entry.comments ?? []), comment],
+            }
+          : entry,
+      ),
+    )
+  }
+
   const groups = groupFeedback(items)
+  const selected = items.find((entry) => entry.id === selectedId) ?? null
 
   return (
     <div>
@@ -84,8 +154,11 @@ export function Feedback({ onFail }: { onFail: (cause: unknown) => void }) {
         <p className="mt-4 text-sm text-muted">{t('admin.feedback.empty')}</p>
       ) : (
         <div className="mt-4 space-y-3">
-          {groups.map((group) => {
+          {groups.map((group, index) => {
             const item = group.latest
+            const isExpanded = expanded.has(group.key)
+            const panelId = `feedback-reports-${index}`
+            const commentCount = (item.comments ?? []).length
             return (
               <article
                 className={`rounded-2xl border bg-surface p-4 ${
@@ -94,22 +167,10 @@ export function Feedback({ onFail }: { onFail: (cause: unknown) => void }) {
                 key={group.key}
               >
                 <header className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold ${
-                      item.kind === 'bug'
-                        ? 'bg-red-600/10 text-red-700 dark:text-red-300'
-                        : 'bg-brand/10 text-brand'
-                    }`}
-                  >
+                  <span className={kindBadgeClass(item.kind)}>
                     {t(KIND_LABEL[item.kind])}
                   </span>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[0.6875rem] font-medium ${
-                      group.open
-                        ? 'bg-wash text-soft'
-                        : 'bg-brand/10 text-brand'
-                    }`}
-                  >
+                  <span className={statusBadgeClass(group.open)}>
                     {group.open
                       ? t('admin.feedback.open')
                       : t('admin.feedback.resolved')}
@@ -119,8 +180,15 @@ export function Feedback({ onFail }: { onFail: (cause: unknown) => void }) {
                       {t('admin.feedback.times', { count: group.count })}
                     </span>
                   ) : null}
+                  {commentCount > 0 ? (
+                    <span className="rounded-full bg-wash px-2 py-0.5 text-[0.6875rem] font-medium text-soft tabular-nums">
+                      {t('admin.feedback.commentsCount', {
+                        count: commentCount,
+                      })}
+                    </span>
+                  ) : null}
                   <span className="text-xs text-muted tabular-nums">
-                    {formatWhen(item.created_at)}
+                    {formatFeedbackWhen(item.created_at)}
                   </span>
                 </header>
 
@@ -128,23 +196,8 @@ export function Feedback({ onFail }: { onFail: (cause: unknown) => void }) {
                   {item.message}
                 </p>
 
-                {item.contact ? (
-                  <p className="mt-2 text-xs text-soft">
-                    <span className="font-medium">
-                      {t('admin.feedback.contact')}:
-                    </span>{' '}
-                    {item.contact}
-                  </p>
-                ) : null}
-
-                {item.url ? (
-                  <p className="mt-1 text-xs break-all text-muted">
-                    <span className="font-medium">
-                      {t('admin.feedback.url')}:
-                    </span>{' '}
-                    {item.url}
-                  </p>
-                ) : null}
+                {item.contact ? <ContactLine value={item.contact} /> : null}
+                {item.url ? <UrlLine value={item.url} /> : null}
 
                 {item.selector ? (
                   <div className="mt-2 rounded-xl bg-mist px-3 py-2">
@@ -163,37 +216,93 @@ export function Feedback({ onFail }: { onFail: (cause: unknown) => void }) {
                 ) : null}
 
                 {group.count > 1 ? (
-                  <details className="mt-2 text-xs text-muted">
-                    <summary className="cursor-pointer select-none hover:text-ink">
+                  <div className="mt-2">
+                    <button
+                      aria-controls={panelId}
+                      aria-expanded={isExpanded}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                      type="button"
+                      onClick={() => toggleExpanded(group.key)}
+                    >
+                      <ChevronDown
+                        aria-hidden
+                        className={`size-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+                      />
                       {t('admin.feedback.reports', { count: group.count })}
-                    </summary>
-                    <ul className="mt-1.5 space-y-1">
-                      {group.items.map((entry) => (
-                        <li className="flex flex-wrap gap-x-2" key={entry.id}>
-                          <span className="tabular-nums">
-                            {formatWhen(entry.created_at)}
-                          </span>
-                          <span>
-                            ·{' '}
-                            {entry.status === 'open'
-                              ? t('admin.feedback.open')
-                              : t('admin.feedback.resolved')}
-                          </span>
-                          {entry.kind !== item.kind ? (
-                            <span>· {t(KIND_LABEL[entry.kind])}</span>
-                          ) : null}
-                          {entry.contact ? (
-                            <span>· {entry.contact}</span>
-                          ) : null}
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {isExpanded ? (
+                        <m.div
+                          {...revealPresence}
+                          className="grid overflow-hidden"
+                          id={panelId}
+                          transition={fadeUpTransition}
+                        >
+                          <div className="min-h-0 overflow-hidden">
+                            <ul className="mt-1.5 space-y-1">
+                              {group.items.map((entry) => (
+                                <li
+                                  className="flex flex-wrap items-center gap-x-2 rounded-lg px-1.5 py-1 text-xs text-muted transition-colors hover:bg-mist"
+                                  key={entry.id}
+                                >
+                                  <button
+                                    className="flex flex-wrap gap-x-2 text-left hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                                    type="button"
+                                    onClick={() => setSelectedId(entry.id)}
+                                  >
+                                    <span className="tabular-nums">
+                                      {formatFeedbackWhen(entry.created_at)}
+                                    </span>
+                                    <span>
+                                      ·{' '}
+                                      {entry.status === 'open'
+                                        ? t('admin.feedback.open')
+                                        : t('admin.feedback.resolved')}
+                                    </span>
+                                    {entry.kind !== item.kind ? (
+                                      <span>· {t(KIND_LABEL[entry.kind])}</span>
+                                    ) : null}
+                                    {(entry.comments ?? []).length > 0 ? (
+                                      <span>
+                                        ·{' '}
+                                        {t('admin.feedback.commentsCount', {
+                                          count: (entry.comments ?? []).length,
+                                        })}
+                                      </span>
+                                    ) : null}
+                                  </button>
+                                  {entry.contact ? (
+                                    isFeedbackEmail(entry.contact) ? (
+                                      <a
+                                        className="text-link hover:underline"
+                                        href={`mailto:${entry.contact.trim()}`}
+                                      >
+                                        {entry.contact}
+                                      </a>
+                                    ) : (
+                                      <span>· {entry.contact}</span>
+                                    )
+                                  ) : null}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        </m.div>
+                      ) : null}
+                    </AnimatePresence>
+                  </div>
                 ) : null}
 
-                <div className="mt-3 flex justify-end">
+                <div className="mt-3 flex flex-wrap justify-end gap-2">
                   <button
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-sky/60 px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-brand disabled:opacity-40"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-sky/60 px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                    type="button"
+                    onClick={() => setSelectedId(item.id)}
+                  >
+                    {t('admin.feedback.openDetail')}
+                  </button>
+                  <button
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-sky/60 px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-brand disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                     disabled={busy === group.key}
                     type="button"
                     onClick={() => toggle(group)}
@@ -209,6 +318,15 @@ export function Feedback({ onFail }: { onFail: (cause: unknown) => void }) {
           })}
         </div>
       )}
+
+      {selected ? (
+        <FeedbackDetail
+          item={selected}
+          onClose={() => setSelectedId(null)}
+          onComment={addComment}
+          onFail={onFail}
+        />
+      ) : null}
     </div>
   )
 }

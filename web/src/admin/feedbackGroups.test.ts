@@ -16,6 +16,11 @@ const item = (over: Partial<AdminFeedback> = {}): AdminFeedback => ({
   rect: '',
   status: 'open',
   created_at: '2026-12-15T10:00:00.000Z',
+  user_id: null,
+  context: {},
+  screenshot_url: null,
+  comments: [],
+  user: null,
   ...over,
 })
 

@@ -330,6 +330,59 @@ export interface UsageReport {
 export const getUsage = (days: number): Promise<UsageReport> =>
   send(`/usage?days=${days}`)
 
+export interface FeedbackAction {
+  at: string
+  kind: string
+  label: string
+  path?: string
+}
+
+export interface FeedbackContext {
+  title?: string
+  viewport?: { width: number; height: number }
+  scroll?: { x: number; y: number }
+  actions?: FeedbackAction[]
+}
+
+export interface FeedbackComment {
+  id: string
+  feedback_id: string
+  author: string
+  body: string
+  created_at: string
+}
+
+export interface FeedbackDevice {
+  label: string
+  browser: string
+  os: string
+  country: string
+  created_at: string
+  last_seen: string
+}
+
+export interface FeedbackActivity {
+  last_seen: string | null
+  devices: FeedbackDevice[]
+  services: { total: number; published: number }
+  reviews: number
+  applications: number
+  feedback: number
+  synced_at: string | null
+}
+
+export interface FeedbackUser {
+  id: string
+  handle: string
+  display_name: string
+  status: string
+  created_at: string
+  email_verified: boolean
+  has_email: boolean
+  totp_enabled: boolean
+  activity: FeedbackActivity
+}
+
 export interface AdminFeedback {
   id: string
   kind: 'bug' | 'idea' | 'other' | 'report'
@@ -344,10 +397,24 @@ export interface AdminFeedback {
   rect: string
   status: 'open' | 'resolved'
   created_at: string
+  user_id: string | null
+  context: FeedbackContext
+  screenshot_url: string | null
+  comments: FeedbackComment[]
+  user: FeedbackUser | null
 }
 
 export const getFeedback = (): Promise<{ feedback: AdminFeedback[] }> =>
   send('/feedback')
+
+export const addFeedbackComment = (
+  id: string,
+  body: string,
+): Promise<{ comment: FeedbackComment }> =>
+  send(`/feedback/${encodeURIComponent(id)}/comments`, {
+    method: 'POST',
+    body: JSON.stringify({ body }),
+  })
 
 export const setFeedbackStatus = (
   id: string,
