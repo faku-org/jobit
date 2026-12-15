@@ -15,7 +15,13 @@ import {
   type FeedbackPayload,
   sendFeedback,
 } from '../../lib/feedback.ts'
+import {
+  collectFeedbackContext,
+  installFeedbackContextTracker,
+} from '../../lib/feedbackContext.ts'
+import { captureFeedbackScreenshot } from '../../lib/feedbackScreenshot.ts'
 import type { MessageKey } from '../../lib/i18n.ts'
+import { currentUser } from '../../lib/session.ts'
 
 interface Pick {
   selector: string
@@ -132,10 +138,34 @@ export function FeedbackTool({ onClose }: { onClose: () => void }) {
   const [sent, setSent] = useState(false)
   const [error, setError] = useState('')
   const [lastPayload, setLastPayload] = useState<FeedbackPayload | null>(null)
+  const [handle, setHandle] = useState<string | null>(null)
   const [hover, setHover] = useState<Pick | null>(null)
   const hoverRef = useRef<Element | null>(null)
   const dialogRef = useRef<HTMLElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+
+  /* Al montar: empezar a recordar las acciones recientes de la página (solo
+     en memoria) para adjuntarlas al reporte. */
+  useEffect(() => {
+    installFeedbackContextTracker()
+  }, [])
+
+  /* Al abrir: si hay sesión iniciada, avisar que el reporte va a quedar
+     vinculado a esa cuenta. Sin sesión (401) o con error, no se muestra nada. */
+  useEffect(() => {
+    if (!open) return
+    let alive = true
+    currentUser()
+      .then((user) => {
+        if (alive) setHandle(user?.handle ?? null)
+      })
+      .catch(() => {
+        if (alive) setHandle(null)
+      })
+    return () => {
+      alive = false
+    }
+  }, [open])
 
   /* Modo selección: se toca un elemento de la página y queda adjunto al
      reporte; los clics sobre el propio panel se ignoran. */
@@ -237,10 +267,14 @@ export function FeedbackTool({ onClose }: { onClose: () => void }) {
     setMessageError(false)
     setSending(true)
     setError('')
+    const context = collectFeedbackContext()
+    const screenshot = await captureFeedbackScreenshot()
     const payload: FeedbackPayload = {
       kind,
       message: text,
       url: window.location.href,
+      context,
+      ...(screenshot === undefined ? {} : { screenshot }),
       ...(contact.trim() === '' ? {} : { contact: contact.trim() }),
       ...(draftElement === null ? {} : { element: toElement(draftElement) }),
     }
@@ -510,6 +544,12 @@ export function FeedbackTool({ onClose }: { onClose: () => void }) {
                       className="mt-0.5 size-3.5 shrink-0"
                     />
                     {error}
+                  </p>
+                ) : null}
+
+                {handle !== null ? (
+                  <p className="mt-2 text-xs leading-relaxed text-muted">
+                    {t('feedback.identify', { handle })}
                   </p>
                 ) : null}
 

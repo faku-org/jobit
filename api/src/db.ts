@@ -555,10 +555,24 @@ CREATE TABLE IF NOT EXISTS feedback (
   text       TEXT NOT NULL DEFAULT '',
   rect       TEXT NOT NULL DEFAULT '',
   status     TEXT NOT NULL DEFAULT 'open',
-  created_at TEXT NOT NULL
+  created_at TEXT NOT NULL,
+  user_id    TEXT REFERENCES users(id) ON DELETE SET NULL,
+  context    TEXT NOT NULL DEFAULT '',
+  screenshot TEXT NOT NULL DEFAULT ''
 );
 
 CREATE INDEX IF NOT EXISTS feedback_status ON feedback (status, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS feedback_comments (
+  id          TEXT PRIMARY KEY,
+  feedback_id TEXT NOT NULL REFERENCES feedback(id) ON DELETE CASCADE,
+  author      TEXT NOT NULL,
+  body        TEXT NOT NULL,
+  created_at  TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS feedback_comments_feedback
+  ON feedback_comments (feedback_id, created_at);
 `
 
 /**
@@ -645,6 +659,14 @@ function migrate(database: Database): void {
   add('users', 'email_code_hash', "TEXT NOT NULL DEFAULT ''")
   add('users', 'email_code_expires', "TEXT NOT NULL DEFAULT ''")
   add('users', 'email_code_tries', 'INTEGER NOT NULL DEFAULT 0')
+
+  /* El feedback puede venir de una cuenta iniciada y traer contexto y captura. */
+  add('feedback', 'user_id', 'TEXT REFERENCES users(id) ON DELETE SET NULL')
+  add('feedback', 'context', "TEXT NOT NULL DEFAULT ''")
+  add('feedback', 'screenshot', "TEXT NOT NULL DEFAULT ''")
+  /* El índice va acá y no en el SCHEMA: en una base vieja la columna todavía
+     no existe cuando corre el SCHEMA, y crearlo ahí haría fallar el arranque. */
+  database.run('CREATE INDEX IF NOT EXISTS feedback_user ON feedback (user_id)')
 
   add('company_accounts', 'totp_secret_enc', 'TEXT')
   add('company_accounts', 'totp_enabled', 'INTEGER NOT NULL DEFAULT 0')

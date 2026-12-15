@@ -23,6 +23,7 @@
     "@jobit/worker": "workspace:*",
     "lucide-react": "^1.31.0",
     "maplibre-gl": "^6.21.0",
+    "modern-screenshot": "^4.7.0",
     "motion": "^13.1.1",
     "pdfjs-dist": "^6.3.289",
     "react": "^19.2.8",
