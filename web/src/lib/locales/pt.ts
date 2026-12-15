@@ -946,6 +946,19 @@ export const pt: Partial<Messages> = {
 
   'card.viewPost': 'Ver o anúncio',
 
+  'card.emailFromSite': 'E-mail da empresa · {email} (encontrado no site)',
+
+  'card.emailFromSiteDomain':
+    'E-mail da empresa · {email} (encontrado no site · {detail})',
+
+  'card.emailFromOffer': 'E-mail da empresa · {email} (encontrado no anúncio)',
+
+  'card.emailLine': 'E-mail da empresa · {email}',
+
+  'card.companyQuestionsOne': 'Esta empresa pede 1 pergunta',
+
+  'card.companyQuestionsMany': 'Esta empresa pede {count} perguntas',
+
   'card.asked': 'Você acabou se candidatando?',
 
   'card.askedYes': 'Sim, acompanhar esta',
@@ -1397,6 +1410,25 @@ export const pt: Partial<Messages> = {
 
   'message.restore': 'Voltar ao original',
 
+  'message.questions.title': 'Perguntas da empresa',
+
+  'message.questions.hint':
+    'Responda as obrigatórias: elas vão no final da mensagem.',
+
+  'message.questions.required': 'obrigatória',
+
+  'message.questions.missingOne': 'Falta 1 resposta obrigatória.',
+
+  'message.questions.missingMany': 'Faltam {count} respostas obrigatórias.',
+
+  'message.fromSite': 'Encontrado no site',
+
+  'message.fromSiteDomain': 'Encontrado no site · {detail}',
+
+  'message.fromOffer': 'Encontrado no anúncio',
+
+  'message.fromCompany': 'E-mail da empresa',
+
   'message.preview': 'Prévia',
 
   'message.previewLead': 'É assim que quem recebe sua candidatura vê.',
@@ -1411,7 +1443,7 @@ export const pt: Partial<Messages> = {
 
   'message.attachmentsLabel': 'Anexos:',
 
-  'message.send.mail': 'Abrir no meu e-mail',
+  'message.send.mail': 'Enviar com meu e-mail',
 
   'message.send.copy': 'Copiar e abrir o anúncio',
 

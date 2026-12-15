@@ -950,6 +950,21 @@ export const es = {
 
   'card.viewPost': 'Ver el aviso',
 
+  'card.emailFromSite':
+    'Correo de la empresa · {email} (encontrado en su sitio)',
+
+  'card.emailFromSiteDomain':
+    'Correo de la empresa · {email} (encontrado en su sitio · {detail})',
+
+  'card.emailFromOffer':
+    'Correo de la empresa · {email} (encontrado en el aviso)',
+
+  'card.emailLine': 'Correo de la empresa · {email}',
+
+  'card.companyQuestionsOne': 'Esta empresa pide 1 pregunta',
+
+  'card.companyQuestionsMany': 'Esta empresa pide {count} preguntas',
+
   'card.asked': '¿Te postulaste finalmente?',
 
   'card.askedYes': 'Sí, seguir esta',
@@ -1403,6 +1418,25 @@ export const es = {
 
   'message.restore': 'Volver al original',
 
+  'message.questions.title': 'Preguntas de la empresa',
+
+  'message.questions.hint':
+    'Respondé las obligatorias: quedan al final del mensaje.',
+
+  'message.questions.required': 'obligatoria',
+
+  'message.questions.missingOne': 'Falta 1 respuesta obligatoria.',
+
+  'message.questions.missingMany': 'Faltan {count} respuestas obligatorias.',
+
+  'message.fromSite': 'Encontrado en su sitio',
+
+  'message.fromSiteDomain': 'Encontrado en su sitio · {detail}',
+
+  'message.fromOffer': 'Encontrado en el aviso',
+
+  'message.fromCompany': 'Correo de la empresa',
+
   'message.preview': 'Vista previa',
 
   'message.previewLead': 'Así lo ve quien recibe tu postulación.',
@@ -1417,7 +1451,7 @@ export const es = {
 
   'message.attachmentsLabel': 'Adjuntos:',
 
-  'message.send.mail': 'Abrir en mi correo',
+  'message.send.mail': 'Enviar con mi correo',
 
   'message.send.copy': 'Copiar y abrir el aviso',
 

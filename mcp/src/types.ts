@@ -19,6 +19,8 @@ export interface Job {
   source_id: string
   title: string
   company: string | null
+  company_url?: string | null
+  contact_email?: string | null
   department: string | null
   city: string | null
   category: string

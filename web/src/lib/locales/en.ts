@@ -947,6 +947,19 @@ export const en: Partial<Messages> = {
 
   'card.viewPost': 'See the post',
 
+  'card.emailFromSite': 'Company email · {email} (found on their site)',
+
+  'card.emailFromSiteDomain':
+    'Company email · {email} (found on their site · {detail})',
+
+  'card.emailFromOffer': 'Company email · {email} (found on the post)',
+
+  'card.emailLine': 'Company email · {email}',
+
+  'card.companyQuestionsOne': 'This company asks 1 question',
+
+  'card.companyQuestionsMany': 'This company asks {count} questions',
+
   'card.asked': 'Did you end up applying?',
 
   'card.askedYes': 'Yes, keep following',
@@ -1397,6 +1410,25 @@ export const en: Partial<Messages> = {
 
   'message.restore': 'Back to the original',
 
+  'message.questions.title': 'Company questions',
+
+  'message.questions.hint':
+    'Answer the required ones: they go at the end of the message.',
+
+  'message.questions.required': 'required',
+
+  'message.questions.missingOne': '1 required answer is missing.',
+
+  'message.questions.missingMany': '{count} required answers are missing.',
+
+  'message.fromSite': 'Found on their site',
+
+  'message.fromSiteDomain': 'Found on their site · {detail}',
+
+  'message.fromOffer': 'Found on the post',
+
+  'message.fromCompany': 'Company email',
+
   'message.preview': 'Preview',
 
   'message.previewLead':
@@ -1412,7 +1444,7 @@ export const en: Partial<Messages> = {
 
   'message.attachmentsLabel': 'Attachments:',
 
-  'message.send.mail': 'Open in my mail',
+  'message.send.mail': 'Send with my email',
 
   'message.send.copy': 'Copy and open the post',
 

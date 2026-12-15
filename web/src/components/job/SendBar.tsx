@@ -27,6 +27,10 @@ interface SendBarProps {
   mailto: string | null
   /** Hay nombre: sin él los botones piden el nombre en vez de mandar. */
   ready: boolean
+  /** Preguntas obligatorias de la empresa sin responder; 0 si no falta ninguna. */
+  missingAnswers: number
+  /** Lleva el foco a la primera pregunta obligatoria sin responder. */
+  onAskAnswers: () => void
   /** Lo que dice el pie (aviso en vivo), o null si lo que falta es el nombre. */
   status: string | null
   copied: boolean
@@ -42,6 +46,8 @@ function SendAction({
   email,
   mailto,
   ready,
+  missingAnswers,
+  onAskAnswers,
   onAskName,
   onCopy,
   onSend,
@@ -63,6 +69,14 @@ function SendAction({
   if (!ready) {
     return (
       <button className={primaryClass} type="button" onClick={onAskName}>
+        {content}
+      </button>
+    )
+  }
+  /* Nunca deshabilitado: apretarlo dice qué falta y lleva el foco ahí. */
+  if (missingAnswers > 0) {
+    return (
+      <button className={primaryClass} type="button" onClick={onAskAnswers}>
         {content}
       </button>
     )
@@ -99,6 +113,8 @@ export function SendBar({
   email,
   mailto,
   ready,
+  missingAnswers,
+  onAskAnswers,
   status,
   copied,
   onAskName,
@@ -149,7 +165,9 @@ export function SendBar({
             email={email}
             job={job}
             mailto={mailto}
+            missingAnswers={missingAnswers}
             ready={ready}
+            onAskAnswers={onAskAnswers}
             onAskName={onAskName}
             onCopy={onCopy}
             onSend={onSend}
