@@ -57,9 +57,9 @@ function Delta({ change, hasData }: { change: Change; hasData: boolean }) {
     change.delta > 0 ? ArrowUpRight : change.delta < 0 ? ArrowDownRight : Minus
   const tone =
     change.delta > 0
-      ? 'text-emerald-600'
+      ? 'text-link'
       : change.delta < 0
-        ? 'text-rose-600'
+        ? 'text-danger'
         : 'text-faint'
   return (
     <p className={`mt-1 inline-flex items-center gap-1 text-[11px] ${tone}`}>
@@ -350,11 +350,11 @@ function TrendChart({
             {t('panel.metrics.views')}
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="size-2 rounded-full bg-amber-500" />{' '}
+            <span className="size-2 rounded-full bg-brand/65" />{' '}
             {t('panel.metrics.clicks')}
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="size-2 rounded-full bg-emerald-500" />{' '}
+            <span className="size-2 rounded-full bg-brand/40" />{' '}
             {t('panel.metrics.applies')}
           </span>
           {previous.length > 0 ? (
@@ -423,16 +423,18 @@ function TrendChart({
           <polyline
             fill="none"
             points={line((point) => point.clicks)}
-            stroke="#f59e0b"
+            stroke="var(--color-brand)"
             strokeLinejoin="round"
+            strokeOpacity="0.65"
             strokeWidth="2"
             vectorEffect="non-scaling-stroke"
           />
           <polyline
             fill="none"
             points={line((point) => point.applies)}
-            stroke="#10b981"
+            stroke="var(--color-brand)"
             strokeLinejoin="round"
+            strokeOpacity="0.4"
             strokeWidth="2"
             vectorEffect="non-scaling-stroke"
           />

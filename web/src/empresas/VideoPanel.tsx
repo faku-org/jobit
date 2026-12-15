@@ -29,7 +29,7 @@ const primary =
   'inline-flex items-center gap-1.5 rounded-lg bg-panel px-2.5 py-1.5 text-xs font-medium text-onpanel disabled:opacity-60'
 
 const field =
-  'w-full rounded-lg border border-sky/70 bg-mist px-2.5 py-2 text-sm text-ink outline-none focus:border-brand disabled:opacity-60'
+  'w-full rounded-lg border border-sky/70 bg-mist px-2.5 py-2 text-sm text-ink focus:border-brand disabled:opacity-60'
 
 type Action = 'script' | 'save' | 'audio' | 'publish' | 'unpublish' | 'remove'
 
@@ -156,7 +156,7 @@ export function VideoPanel({
           {t('ai.video.title')}
         </h4>
         {video.published ? (
-          <span className="rounded-md bg-emerald-100 px-1.5 py-0.5 text-[11px] font-medium text-emerald-800">
+          <span className="rounded-md bg-wash px-1.5 py-0.5 text-[11px] font-medium text-ink">
             {t('ai.video.published')}
           </span>
         ) : null}
@@ -175,7 +175,7 @@ export function VideoPanel({
       ) : null}
 
       {invalidated ? (
-        <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-xs leading-snug text-amber-800">
+        <p className="mt-2 rounded-lg border border-sky/70 bg-wash px-2.5 py-2 text-xs leading-snug text-ink">
           {t('ai.video.invalidated')}
         </p>
       ) : null}
@@ -234,7 +234,7 @@ export function VideoPanel({
         </div>
       ) : null}
 
-      {error ? <p className="mt-2 text-xs text-red-600">{error}</p> : null}
+      {error ? <p className="mt-2 text-xs text-danger">{error}</p> : null}
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button
@@ -316,7 +316,7 @@ export function VideoPanel({
 
         {hasScript ? (
           <button
-            className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-60"
+            className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-danger hover:bg-danger/10 disabled:opacity-60"
             disabled={busyNow}
             type="button"
             onBlur={() => setConfirmingRemove(false)}

@@ -142,7 +142,7 @@ export function DevicesSection({ onSignedOut }: DevicesSectionProps) {
           {t('account.devices.title')}
         </p>
         <p
-          className={`mt-1 text-[0.6875rem] ${error ? 'text-red-400' : 'text-onpanel-faint'}`}
+          className={`mt-1 text-[0.6875rem] ${error ? 'text-danger-onpanel' : 'text-onpanel-faint'}`}
         >
           {error || t('account.devices.loading')}
         </p>
@@ -166,7 +166,7 @@ export function DevicesSection({ onSignedOut }: DevicesSectionProps) {
         <label className="mt-2 flex items-center gap-2 text-[0.6875rem] text-onpanel-faint">
           {t('account.devices.sort')}
           <select
-            className="rounded-lg border border-onpanel/20 bg-onpanel-wash px-2 py-1 text-[0.6875rem] text-onpanel outline-none focus:border-sky"
+            className="rounded-lg border border-onpanel/20 bg-onpanel-wash px-2 py-1 text-[0.6875rem] text-onpanel focus:border-sky"
             value={sort}
             onChange={(event) => setSort(event.target.value as DeviceSort)}
           >
@@ -304,7 +304,7 @@ export function DevicesSection({ onSignedOut }: DevicesSectionProps) {
         </p>
       ) : null}
       {error ? (
-        <p className="mt-1.5 text-[0.6875rem] text-red-400" role="alert">
+        <p className="mt-1.5 text-[0.6875rem] text-danger-onpanel" role="alert">
           {error}
         </p>
       ) : null}

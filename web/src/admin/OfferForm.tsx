@@ -128,7 +128,7 @@ export function OfferForm({ companies, onCreate }: Props) {
   }
 
   const field =
-    'w-full rounded-lg border border-sky/70 bg-mist px-2.5 py-2 text-sm text-ink outline-none focus:border-brand'
+    'w-full rounded-lg border border-sky/70 bg-mist px-2.5 py-2 text-sm text-ink focus:border-brand'
 
   return (
     <form
@@ -234,7 +234,7 @@ export function OfferForm({ companies, onCreate }: Props) {
         />
       </div>
 
-      {error ? <p className="mt-2.5 text-xs text-red-600">{error}</p> : null}
+      {error ? <p className="mt-2.5 text-xs text-danger">{error}</p> : null}
 
       <div className="mt-3 flex items-center gap-2">
         <button

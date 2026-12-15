@@ -36,7 +36,7 @@ const isDev = import.meta.env?.DEV === true
 const ISSUE_LIST = 'flex flex-wrap items-center gap-1.5'
 
 const selectClass =
-  'rounded-xl border border-sky/60 bg-surface px-2.5 py-1.5 text-xs font-medium text-ink focus:border-brand focus:ring-4 focus:ring-brand/25 focus:outline-none'
+  'rounded-xl border border-sky/60 bg-surface px-2.5 py-1.5 text-xs font-medium text-ink focus:border-brand focus:ring-4 focus:ring-brand/25 '
 
 /** El tipo de una entrada es dónde se prueba: la vista de su `where`. */
 const VIEW_LABEL: Record<ChangelogWhere['view'], MessageKey> = {
@@ -144,7 +144,7 @@ function Entry({
             </code>
             {isDev ? (
               <button
-                className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-2.5 py-1 text-xs font-medium text-white transition-opacity hover:opacity-90"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-panel px-2.5 py-1 text-xs font-medium text-onpanel transition-opacity hover:opacity-90"
                 type="button"
                 onClick={() => onTry(entry.where)}
               >
@@ -261,7 +261,7 @@ export function ChangelogPage({
           />
           <input
             aria-label={t('changelog.search')}
-            className="w-full rounded-xl border border-sky/60 bg-surface py-2 pr-3 pl-9 text-sm text-ink placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/25 focus:outline-none"
+            className="w-full rounded-xl border border-sky/60 bg-surface py-2 pr-3 pl-9 text-sm text-ink placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/25 "
             placeholder={t('changelog.search')}
             type="search"
             value={query}

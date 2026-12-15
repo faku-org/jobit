@@ -17,14 +17,14 @@ interface CustomSourcesProps {
 }
 
 const inputClass =
-  'w-full rounded-lg border border-onpanel/20 bg-onpanel/5 px-2.5 py-1.5 text-xs text-onpanel outline-none transition-colors placeholder:text-onpanel-faint focus:border-sky'
+  'w-full rounded-lg border border-onpanel/20 bg-onpanel/5 px-2.5 py-1.5 text-xs text-onpanel transition-colors placeholder:text-onpanel-faint focus:border-sky'
 
 const EXAMPLE = `{
   "jobs": [
     {
       "title": "Backend developer",
       "apply_url": "https://…",
-      "company": "Acme",
+      "company": "Distribuidora del Sur",
       "department": "Montevideo",
       "category": "tecnologia",
       "date_posted": "2026-09-01",

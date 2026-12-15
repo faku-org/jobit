@@ -33,6 +33,7 @@ export const es = {
   'header.home': 'JobIt — Buscar ofertas',
   'header.count': '{offers} hoy',
   'header.viewPage': 'Ver mi página',
+  'a11y.skip': 'Saltar al contenido',
 
   'footer.promise':
     'El buscador de ofertas de trabajo de Uruguay para quien busca su primer empleo.',
@@ -1044,6 +1045,8 @@ export const es = {
   'applications.localHint':
     'Una copia cifrada de tus respuestas, solo en este navegador. La abre la frase que elegiste al guardarla; JobIt no la guarda.',
   'applications.localPassphrase': 'Frase de tu copia',
+  'applications.localPassphraseRequired':
+    'Escribí la frase para abrir tu copia local.',
   'applications.localOpen': 'Abrir la copia',
   'applications.localEmpty':
     'Todavía no guardaste ninguna copia en este dispositivo.',
@@ -1287,6 +1290,8 @@ export const es = {
   'apply.localHint':
     'Queda cifrada con una frase que elegís vos, solo en este navegador. JobIt no guarda esa frase: si la olvidás, la copia no se puede abrir. No es la contraseña de tu cuenta (la app no la conserva después de entrar).',
   'apply.localPassphrase': 'Frase para la copia',
+  'apply.localPassphraseRequired':
+    'Escribí una frase para guardar la copia local.',
   'apply.localSave': 'Guardar copia cifrada',
   'apply.localSaved': 'Copia guardada en este dispositivo.',
   'apply.localSkip': 'Ahora no',
@@ -1765,6 +1770,8 @@ export const es = {
   'svc.reviews.delete': 'Borrar',
 
   'svc.reviews.reply': 'Responder',
+  'svc.reviews.replyRequired': 'Escribí una respuesta.',
+  'svc.reviews.ratingRequired': 'Elegí una calificación de 1 a 5.',
 
   'svc.reviews.replyOnce': 'Responder una vez',
 

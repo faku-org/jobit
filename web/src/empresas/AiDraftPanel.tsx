@@ -147,7 +147,7 @@ export function AiDraftPanel({
         {ready ? '' : ` ${t('ai.draft.needTitle')}`}
       </p>
 
-      {error ? <p className="mt-1.5 text-xs text-red-600">{error}</p> : null}
+      {error ? <p className="mt-1.5 text-xs text-danger">{error}</p> : null}
 
       {proposal ? (
         <div className="mt-2 rounded-lg border border-sky/70 bg-surface p-2.5">

@@ -63,7 +63,7 @@ const without = (
 }
 
 const questionFieldClass =
-  'w-full rounded-xl border border-sky/60 bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/25 focus:outline-none'
+  'w-full rounded-xl border border-sky/60 bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/25 '
 
 interface SourceQuestionsProps {
   questions: readonly SourceQuestion[]
@@ -114,7 +114,7 @@ function SourceQuestions({
           <fieldset key={index} className="space-y-1.5">
             <legend
               className={`text-sm font-medium ${
-                isMissing ? 'text-red-600 dark:text-red-400' : 'text-ink'
+                isMissing ? 'text-danger ' : 'text-ink'
               }`}
             >
               {question.label}
@@ -133,7 +133,7 @@ function SourceQuestions({
                 ref={(element) => registerRef(index, element)}
                 aria-describedby={describedBy}
                 aria-invalid={isMissing || undefined}
-                className={`${questionFieldClass} ${isMissing ? 'border-red-600 dark:border-red-400' : ''}`}
+                className={`${questionFieldClass} ${isMissing ? 'border-danger' : ''}`}
                 maxLength={200}
                 type="text"
                 value={chosen[0] ?? ''}
@@ -164,10 +164,8 @@ function SourceQuestions({
                         aria-invalid={isMissing || undefined}
                         checked={checked}
                         className={`size-4 shrink-0 ${
-                          isMissing
-                            ? 'accent-red-600 dark:accent-red-400'
-                            : 'accent-brand'
-                        } focus:ring-4 focus:ring-brand/25 focus:outline-none`}
+                          isMissing ? 'accent-danger' : 'accent-brand'
+                        } focus:ring-4 focus:ring-brand/25 `}
                         name={`${id}-question-${index}`}
                         type={type}
                         value={option}
@@ -201,7 +199,7 @@ function SourceQuestions({
 
       {missing.size > 0 ? (
         <p
-          className="text-xs font-medium text-red-600 dark:text-red-400"
+          className="text-xs font-medium text-danger "
           id={summaryId}
           role="status"
         >

@@ -18,7 +18,7 @@ interface AreaProps {
 }
 
 const field =
-  'w-full rounded-xl border border-sky/70 bg-mist px-3 py-2.5 text-sm text-ink outline-none focus:border-brand'
+  'w-full rounded-xl border border-sky/70 bg-mist px-3 py-2.5 text-sm text-ink focus:border-brand'
 
 export function AreaSocials({ company, onUpdated, onFail }: AreaProps) {
   const t = useT()

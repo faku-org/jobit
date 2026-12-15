@@ -27,6 +27,7 @@ export const en: Partial<Messages> = {
   'header.home': 'JobIt — Search jobs',
   'header.count': '{offers} today',
   'header.viewPage': 'View my page',
+  'a11y.skip': 'Skip to content',
 
   'footer.promise':
     "Uruguay's job board for people looking for their first job.",
@@ -1038,6 +1039,8 @@ export const en: Partial<Messages> = {
   'applications.localHint':
     'An encrypted copy of your answers, only in this browser. The passphrase you chose when saving opens it; JobIt does not store it.',
   'applications.localPassphrase': 'Copy passphrase',
+  'applications.localPassphraseRequired':
+    'Write the passphrase to open your local copy.',
   'applications.localOpen': 'Open the copy',
   'applications.localEmpty': 'You have not saved any copy on this device yet.',
   'applications.localWrong':
@@ -1279,6 +1282,7 @@ export const en: Partial<Messages> = {
   'apply.localHint':
     'It stays encrypted with a passphrase you choose, only in this browser. JobIt does not store that passphrase: if you forget it, the copy cannot be opened. It is not your account password (the app does not keep it after sign-in).',
   'apply.localPassphrase': 'Passphrase for the copy',
+  'apply.localPassphraseRequired': 'Write a passphrase to save the local copy.',
   'apply.localSave': 'Save encrypted copy',
   'apply.localSaved': 'Copy saved on this device.',
   'apply.localSkip': 'Not now',
@@ -1758,6 +1762,8 @@ export const en: Partial<Messages> = {
   'svc.reviews.delete': 'Delete',
 
   'svc.reviews.reply': 'Reply',
+  'svc.reviews.replyRequired': 'Write a reply first.',
+  'svc.reviews.ratingRequired': 'Pick a rating from 1 to 5.',
 
   'svc.reviews.replyOnce': 'Reply once',
 

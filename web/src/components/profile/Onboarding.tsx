@@ -939,7 +939,7 @@ export function Onboarding({
           >
             <m.span
               animate={{ scale: 1 }}
-              className="mx-auto grid size-14 place-items-center rounded-full bg-brand text-white shadow-[var(--shadow-match)]"
+              className="mx-auto grid size-14 place-items-center rounded-full bg-panel text-onpanel shadow-[var(--shadow-match)]"
               initial={{ scale: 0.7 }}
               transition={islandTransition}
             >
@@ -965,7 +965,7 @@ export function Onboarding({
             transition={islandTransition}
           >
             <div className="flex items-center gap-3 px-5 pt-5">
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-white">
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-panel text-onpanel">
                 <step.icon aria-hidden className="size-4" />
               </span>
               <div className="min-w-0 flex-1">

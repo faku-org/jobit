@@ -51,7 +51,7 @@ export function ApplyFooter({
   const t = useT()
   const locale = useLocale()
   const radius = inPill ? 'float-pill-action' : 'rounded-xl'
-  const primaryClass = `inline-flex flex-1 shrink-0 items-center justify-center gap-1 ${radius} bg-panel px-3.5 py-2.5 max-md:min-h-11 text-sm font-medium text-onpanel transition-colors hover:bg-brand sm:flex-none sm:py-2 focus:ring-4 focus:ring-brand/25 focus:outline-none`
+  const primaryClass = `inline-flex flex-1 shrink-0 items-center justify-center gap-1 ${radius} bg-panel px-3.5 py-2.5 max-md:min-h-11 text-sm font-medium text-onpanel transition-colors hover:bg-brand sm:flex-none sm:py-2 focus:ring-4 focus:ring-brand/25 `
   /* La fuente dice que las inscripciones abren más adelante: no hay nada a
      qué postularse hoy, así que ni el enlace ni el mensaje se ofrecen. */
   const upcoming = opensOn(job.opens_at, locale)
@@ -151,7 +151,7 @@ export function ApplyFooter({
             <>
               {isApplied ? null : (
                 <button
-                  className={`inline-flex shrink-0 items-center justify-center gap-1.5 ${radius} border border-sky/70 bg-surface px-3.5 py-2.5 max-md:min-h-11 text-sm font-medium text-ink transition-colors hover:border-brand hover:bg-mist sm:py-2 focus:ring-4 focus:ring-brand/25 focus:outline-none`}
+                  className={`inline-flex shrink-0 items-center justify-center gap-1.5 ${radius} border border-sky/70 bg-surface px-3.5 py-2.5 max-md:min-h-11 text-sm font-medium text-ink transition-colors hover:border-brand hover:bg-mist sm:py-2 focus:ring-4 focus:ring-brand/25 `}
                   type="button"
                   onClick={onCompose}
                 >

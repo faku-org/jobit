@@ -254,7 +254,7 @@ function Table({
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-sky/50 text-left text-[0.6875rem] tracking-wide text-faint uppercase">
+          <tr className="border-b border-sky/50 text-left text-xs font-semibold text-faint">
             <th className="pb-2 font-semibold">Nombre</th>
             <th className="pb-2 text-right font-semibold">{unit}</th>
             {showShare ? (
@@ -268,7 +268,7 @@ function Table({
               <td className="py-2 pr-3 text-ink/85">
                 {row.onClick ? (
                   <button
-                    className="text-left transition-colors hover:text-brand"
+                    className="text-left transition-colors hover:text-link"
                     type="button"
                     onClick={row.onClick}
                   >

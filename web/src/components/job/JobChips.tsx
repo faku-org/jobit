@@ -106,7 +106,7 @@ function TagChip({ tag, actions, icon: Icon, tone = mutedChip }: TagChipProps) {
       <m.button
         aria-expanded={open}
         aria-haspopup="menu"
-        className={`${tone} transition-colors hover:text-ink ${
+        className={`${tone} transition-colors hover:text-ink max-md:min-h-10 ${
           preferred ? 'ring-1 ring-brand' : ''
         } ${open ? 'ring-1 ring-brand' : ''}`}
         type="button"

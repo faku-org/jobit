@@ -9,7 +9,7 @@ import {
 } from './api.ts'
 
 const input =
-  'w-full rounded-lg border border-sky/70 bg-mist px-2.5 py-2 text-sm text-ink outline-none focus:border-brand'
+  'w-full rounded-lg border border-sky/70 bg-mist px-2.5 py-2 text-sm text-ink focus:border-brand'
 
 export function Members({
   company,
@@ -101,7 +101,7 @@ export function Members({
                 aria-label={t('panel.members.remove', {
                   name: member.display_name,
                 })}
-                className="shrink-0 rounded-lg p-2 text-muted hover:bg-mist hover:text-red-600"
+                className="shrink-0 rounded-lg p-2 text-muted hover:bg-mist hover:text-danger"
                 disabled={busy}
                 type="button"
                 onClick={() => remove(member)}

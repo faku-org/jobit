@@ -14,7 +14,7 @@ interface ApiSourcesProps {
 }
 
 const inputClass =
-  'w-full rounded-lg border border-onpanel/20 bg-onpanel/5 px-2.5 py-1.5 text-xs text-onpanel outline-none transition-colors placeholder:text-onpanel-faint focus:border-sky'
+  'w-full rounded-lg border border-onpanel/20 bg-onpanel/5 px-2.5 py-1.5 text-xs text-onpanel transition-colors placeholder:text-onpanel-faint focus:border-sky'
 
 const NAME: Record<string, string> = { treg: 'Treg' }
 

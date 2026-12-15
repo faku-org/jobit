@@ -63,7 +63,7 @@ function StarPicker({
               star === 1 ? 'svc.rating.stars.one' : 'svc.rating.stars.other',
               { n: star, label: t(RATING_KEY[star] ?? 'svc.rating.3') },
             )}
-            className="rounded-lg p-1 transition-transform hover:scale-110"
+            className="grid size-10 place-items-center rounded-lg transition-transform hover:scale-110"
             role="radio"
             type="button"
             onClick={() => onChange(star)}
@@ -167,16 +167,31 @@ function ReviewForm({
   const t = useT()
   const [rating, setRating] = useState(initial?.rating ?? 0)
   const [comment, setComment] = useState(initial?.comment ?? '')
+  const [ratingError, setRatingError] = useState(false)
 
   return (
     <form
       className="space-y-3 rounded-xl border border-sky/60 bg-wash p-4"
       onSubmit={(event) => {
         event.preventDefault()
+        if (rating < MIN_RATING || rating > MAX_RATING) {
+          setRatingError(true)
+          event.currentTarget
+            .querySelector<HTMLElement>('[role="radio"]')
+            ?.focus()
+          return
+        }
+        setRatingError(false)
         onSubmit(rating, comment)
       }}
     >
-      <StarPicker value={rating} onChange={setRating} />
+      <StarPicker
+        value={rating}
+        onChange={(next) => {
+          setRating(next)
+          setRatingError(false)
+        }}
+      />
 
       <label className="block">
         <span className="text-xs font-medium text-soft">
@@ -191,12 +206,21 @@ function ReviewForm({
         />
       </label>
 
-      {error ? <p className="text-xs text-link">{error}</p> : null}
+      {ratingError ? (
+        <p className="text-xs text-danger" role="alert">
+          {t('svc.reviews.ratingRequired')}
+        </p>
+      ) : null}
+      {error ? (
+        <p className="text-xs text-danger" role="alert">
+          {error}
+        </p>
+      ) : null}
 
       <div className="flex flex-wrap items-center gap-2">
         <button
-          className="inline-flex items-center gap-1.5 rounded-xl bg-panel px-3.5 py-2 text-xs font-medium text-onpanel transition-colors hover:bg-brand disabled:opacity-60"
-          disabled={busy || rating < MIN_RATING || rating > MAX_RATING}
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-panel px-3.5 py-2 text-xs font-medium text-onpanel transition-colors hover:bg-brand disabled:opacity-60"
+          disabled={busy}
           type="submit"
         >
           {busy ? (
@@ -205,7 +229,7 @@ function ReviewForm({
           {initial ? t('svc.reviews.save') : t('svc.reviews.publish')}
         </button>
         <button
-          className="text-xs font-medium text-muted transition-colors hover:text-ink"
+          className="inline-flex min-h-10 items-center rounded-lg px-2.5 text-xs font-medium text-muted transition-colors hover:bg-mist hover:text-ink"
           type="button"
           onClick={onCancel}
         >
@@ -241,6 +265,7 @@ function ReviewRow({
   const t = useT()
   const [answering, setAnswering] = useState(false)
   const [text, setText] = useState('')
+  const [replyError, setReplyError] = useState(false)
 
   return (
     <li className="rounded-xl border border-sky/50 px-4 py-3">
@@ -265,7 +290,7 @@ function ReviewRow({
       ) : null}
 
       {review.reply ? (
-        <div className="mt-3 rounded-lg border-l-2 border-brand bg-mist px-3 py-2">
+        <div className="mt-3 rounded-xl bg-wash px-3 py-2">
           <p className="text-xs font-medium text-soft">
             {t('svc.reviews.replyBy', { name: ownerName })}
           </p>
@@ -276,33 +301,33 @@ function ReviewRow({
       ) : null}
 
       {mine && !review.edited ? (
-        <div className="mt-2 flex gap-3">
+        <div className="mt-1.5 flex flex-wrap gap-2">
           <button
-            className="inline-flex items-center gap-1 text-xs font-medium text-muted transition-colors hover:text-ink"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-muted transition-colors hover:bg-mist hover:text-ink"
             type="button"
             onClick={onEdit}
           >
-            <Pencil aria-hidden className="size-3" />
+            <Pencil aria-hidden className="size-3.5" />
             {t('svc.reviews.edit')}
           </button>
           <button
-            className="inline-flex items-center gap-1 text-xs font-medium text-muted transition-colors hover:text-ink"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-muted transition-colors hover:bg-mist hover:text-ink"
             type="button"
             onClick={onDelete}
           >
-            <Trash2 aria-hidden className="size-3" />
+            <Trash2 aria-hidden className="size-3.5" />
             {t('svc.reviews.delete')}
           </button>
         </div>
       ) : mine ? (
-        <div className="mt-2 flex gap-3">
+        <div className="mt-1.5 flex flex-wrap gap-2">
           <button
-            className="inline-flex items-center gap-1 text-xs font-medium text-muted transition-colors hover:text-ink"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-muted transition-colors hover:bg-mist hover:text-ink"
             type="button"
             onClick={onDelete}
           >
-            <Trash2 aria-hidden className="size-3" />
-            Borrar
+            <Trash2 aria-hidden className="size-3.5" />
+            {t('svc.reviews.delete')}
           </button>
         </div>
       ) : null}
@@ -313,29 +338,46 @@ function ReviewRow({
             className="mt-3 space-y-2"
             onSubmit={(event) => {
               event.preventDefault()
+              if (!text.trim()) {
+                setReplyError(true)
+                event.currentTarget.querySelector('textarea')?.focus()
+                return
+              }
+              setReplyError(false)
               onReply(text)
             }}
           >
             <textarea
               aria-label={t('svc.reviews.replyLabel')}
+              aria-invalid={replyError ? true : undefined}
               className={`${fieldClass} min-h-16 px-3.5 py-2.5`}
               maxLength={1000}
               placeholder={t('svc.reviews.replyPlaceholder')}
               value={text}
-              onChange={(event) => setText(event.target.value)}
+              onChange={(event) => {
+                setText(event.target.value)
+                if (replyError) setReplyError(false)
+              }}
             />
-            <div className="flex gap-2">
+            {replyError ? (
+              <p className="text-xs text-danger" role="alert">
+                {t('svc.reviews.replyRequired')}
+              </p>
+            ) : null}
+            <div className="flex flex-wrap gap-2">
               <button
-                className="rounded-xl bg-panel px-3 py-1.5 text-xs font-medium text-onpanel transition-colors hover:bg-brand disabled:opacity-60"
-                disabled={!text.trim()}
+                className="inline-flex min-h-10 items-center rounded-xl bg-panel px-3.5 py-2 text-xs font-medium text-onpanel transition-colors hover:bg-brand"
                 type="submit"
               >
                 {t('svc.reviews.reply')}
               </button>
               <button
-                className="text-xs font-medium text-muted transition-colors hover:text-ink"
+                className="inline-flex min-h-10 items-center rounded-lg px-2.5 text-xs font-medium text-muted transition-colors hover:bg-mist hover:text-ink"
                 type="button"
-                onClick={() => setAnswering(false)}
+                onClick={() => {
+                  setAnswering(false)
+                  setReplyError(false)
+                }}
               >
                 {t('confirm.cancel')}
               </button>
@@ -443,7 +485,9 @@ export function Reviews({ slug, average, count, ownerName }: ReviewsProps) {
 
       {note ? <p className="text-xs text-soft">{note}</p> : null}
       {error && panel === 'none' && !editing ? (
-        <p className="text-xs text-link">{error}</p>
+        <p className="text-xs text-danger" role="alert">
+          {error}
+        </p>
       ) : null}
 
       {panel === 'account' ? (

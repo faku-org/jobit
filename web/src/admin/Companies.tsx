@@ -88,7 +88,7 @@ export function Companies({ onFail, onCount }: Props) {
         ))}
 
         <input
-          className="ml-auto w-44 rounded-lg border border-sky/70 bg-surface px-2.5 py-1.5 text-xs text-ink outline-none focus:border-brand"
+          className="ml-auto w-44 rounded-lg border border-sky/70 bg-surface px-2.5 py-1.5 text-xs text-ink focus:border-brand"
           placeholder={t('admin.search')}
           value={q}
           onChange={(event) => setQ(event.target.value)}

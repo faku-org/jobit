@@ -192,7 +192,7 @@ export function Combobox<T extends CatalogEntry>({
           aria-controls={listId}
           aria-expanded={open}
           aria-label={label}
-          className="w-full rounded-lg border border-onpanel/20 bg-onpanel/5 py-1.5 pr-8 pl-8 text-xs text-onpanel outline-none transition-colors placeholder:text-onpanel-faint focus:border-sky disabled:opacity-50"
+          className="w-full rounded-lg border border-onpanel/20 bg-onpanel/5 py-1.5 pr-8 pl-8 text-xs text-onpanel transition-colors placeholder:text-onpanel-faint focus:border-sky disabled:opacity-50"
           disabled={full}
           placeholder={full ? t('combobox.max', { max }) : placeholder}
           role="combobox"

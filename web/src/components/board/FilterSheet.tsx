@@ -109,7 +109,7 @@ function Sheet({
         animate={{ opacity: 1, y: 0, scale: 1 }}
         aria-labelledby={titleId}
         aria-modal
-        className="relative flex max-h-[85svh] w-full flex-col overflow-hidden rounded-t-3xl border border-sky/50 bg-surface shadow-[var(--shadow-panel)] outline-none supports-[height:1dvh]:max-h-[85dvh] sm:max-w-md sm:rounded-3xl"
+        className="relative flex max-h-[85svh] w-full flex-col overflow-hidden rounded-t-3xl border border-sky/50 bg-surface shadow-[var(--shadow-panel)] supports-[height:1dvh]:max-h-[85dvh] sm:max-w-md sm:rounded-3xl"
         exit={{ opacity: 0, y: 24, scale: 0.98 }}
         initial={{ opacity: 0, y: 24, scale: 0.98 }}
         role="dialog"

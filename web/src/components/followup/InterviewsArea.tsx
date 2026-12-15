@@ -68,7 +68,7 @@ const ERROR_KEY: Record<CalendarErrorKind, MessageKey> = {
 }
 
 const primaryClass =
-  'rounded-xl bg-panel px-3.5 py-2 text-sm font-medium text-onpanel transition-colors hover:bg-brand focus:ring-4 focus:ring-brand/25 focus:outline-none'
+  'rounded-xl bg-panel px-3.5 py-2 text-sm font-medium text-onpanel transition-colors hover:bg-brand focus:ring-4 focus:ring-brand/25 '
 
 const quietClass =
   'rounded-xl px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-mist hover:text-ink'
@@ -158,7 +158,7 @@ function InterviewForm({
   }
 
   const fieldClassFor = (field: InterviewField) =>
-    `${fieldClass} mt-1 px-3 py-2 ${errorOf(field) ? 'border-red-600' : ''}`
+    `${fieldClass} mt-1 px-3 py-2 ${errorOf(field) ? 'border-danger' : ''}`
 
   return (
     <form
@@ -204,7 +204,7 @@ function InterviewForm({
             onChange={(event) => set('date')(event.target.value)}
           />
           <p
-            className="mt-1 min-h-4 text-[0.6875rem] text-red-600"
+            className="mt-1 min-h-4 text-[0.6875rem] text-danger"
             id={`${fieldId('date')}-error`}
           >
             {errorOf('date')}
@@ -230,7 +230,7 @@ function InterviewForm({
             onChange={(event) => set('time')(event.target.value)}
           />
           <p
-            className="mt-1 min-h-4 text-[0.6875rem] text-red-600"
+            className="mt-1 min-h-4 text-[0.6875rem] text-danger"
             id={`${fieldId('time')}-error`}
           >
             {errorOf('time')}
@@ -285,7 +285,7 @@ function InterviewForm({
           onChange={(event) => set('link')(event.target.value)}
         />
         <p
-          className={`mt-1 text-[0.6875rem] ${errorOf('link') ? 'text-red-600' : 'text-muted'}`}
+          className={`mt-1 text-[0.6875rem] ${errorOf('link') ? 'text-danger' : 'text-muted'}`}
           id={`${fieldId('link')}-help`}
         >
           {errorOf('link') ??
@@ -318,7 +318,7 @@ function InterviewForm({
         </p>
       </div>
 
-      <div aria-live="polite" className="text-xs text-red-600">
+      <div aria-live="polite" className="text-xs text-danger">
         {problems.length > 0 ? (
           <div className="flex gap-1.5">
             <TriangleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
@@ -606,7 +606,7 @@ export function InterviewsArea({
             </div>
           )}
           {connectError ? (
-            <p aria-live="polite" className="text-xs text-red-600">
+            <p aria-live="polite" className="text-xs text-danger">
               {t(connectError)}
             </p>
           ) : null}

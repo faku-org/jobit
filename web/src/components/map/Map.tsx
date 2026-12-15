@@ -298,7 +298,7 @@ function ControlButton({
   return (
     <button
       aria-label={label}
-      className="flex size-9 cursor-pointer appearance-none items-center justify-center border-0 bg-transparent p-0 text-ink transition-colors first:rounded-t-md last:rounded-b-md hover:bg-wash focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none focus-visible:ring-inset"
+      className="flex size-9 cursor-pointer appearance-none items-center justify-center border-0 bg-transparent p-0 text-ink transition-colors first:rounded-t-md last:rounded-b-md hover:bg-wash focus-visible:ring-2 focus-visible:ring-brand focus-visible:focus-visible:ring-inset"
       onClick={onClick}
       type="button"
     >

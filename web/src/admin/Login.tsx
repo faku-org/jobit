@@ -7,7 +7,7 @@ import { CODE_PATTERN } from './fieldCheck.ts'
 import { FieldError, FormSummary, useFormCheck } from './FormCheck.tsx'
 
 export const FIELD =
-  'mt-1.5 w-full rounded-xl border border-sky/70 bg-mist px-3 py-2.5 text-sm text-ink outline-none focus:border-brand aria-invalid:border-danger'
+  'mt-1.5 w-full rounded-xl border border-sky/70 bg-mist px-3 py-2.5 text-sm text-ink focus:border-brand aria-invalid:border-danger'
 export const LABEL = 'mt-5 block text-xs font-medium text-soft'
 export const PRIMARY =
   'mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-panel px-4 py-2.5 text-sm font-medium text-onpanel transition-opacity hover:opacity-90 disabled:opacity-60'
@@ -31,7 +31,7 @@ export function AuthCard({
         className="w-full max-w-sm rounded-2xl border border-sky/60 bg-surface p-6 shadow-[var(--shadow-card)]"
         onSubmit={onSubmit}
       >
-        <span className="grid size-10 place-items-center rounded-full bg-brand text-white">
+        <span className="grid size-10 place-items-center rounded-full bg-panel text-onpanel">
           <LockKeyhole aria-hidden className="size-5" />
         </span>
 

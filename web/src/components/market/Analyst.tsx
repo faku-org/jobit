@@ -146,7 +146,7 @@ function Trend({
     <div
       ref={wrapRef}
       aria-label={`${label}. ${t('market.trend.help')}`}
-      className="relative touch-pan-y rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand"
+      className="relative touch-pan-y rounded-lg focus-visible:ring-2 focus-visible:ring-brand"
       role="group"
       tabIndex={0}
       onBlur={() => setActive(null)}

@@ -7,7 +7,7 @@ export const chipClass =
 export const mutedChip = `${chipClass} bg-wash text-muted`
 
 export const fieldClass =
-  'w-full rounded-xl border border-sky/60 bg-surface text-sm text-ink transition-colors outline-none hover:border-brand focus:border-brand focus:ring-4 focus:ring-brand/15'
+  'w-full rounded-xl border border-sky/60 bg-surface text-sm text-ink transition-colors hover:border-brand focus:border-brand focus:ring-4 focus:ring-brand/15'
 
 export const iconButtonClass =
   'inline-flex size-9 items-center justify-center rounded-xl border border-sky/60 text-muted transition-colors hover:border-brand hover:text-ink'

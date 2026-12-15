@@ -480,7 +480,7 @@ export function AccountDialog({
                   onChange={(event) => setRepeat(event.target.value)}
                 />
                 {repeat !== '' && repeat !== password ? (
-                  <p className="text-[0.6875rem] leading-relaxed text-red-400">
+                  <p className="text-[0.6875rem] leading-relaxed text-danger-onpanel">
                     {t('account.field.passwordMismatch')}
                   </p>
                 ) : null}
@@ -727,7 +727,7 @@ export function AccountDialog({
                 <label className="flex items-center gap-2 text-[0.6875rem] text-onpanel/70">
                   <input
                     checked={confirmed}
-                    className="size-3.5 accent-red-400"
+                    className="size-3.5 accent-brand"
                     type="checkbox"
                     onChange={(event) => setConfirmed(event.target.checked)}
                   />
@@ -737,7 +737,7 @@ export function AccountDialog({
             ) : null}
 
             {error ? (
-              <p className="text-[0.6875rem] leading-relaxed text-red-400">
+              <p className="text-[0.6875rem] leading-relaxed text-danger-onpanel">
                 {error}
               </p>
             ) : null}
@@ -810,7 +810,7 @@ function PasswordRules({ value }: { value: string }) {
       {passwordRules(value).map((rule) => (
         <li
           key={rule.key}
-          className={`flex items-center gap-1.5 text-[0.6875rem] leading-relaxed ${rule.ok ? 'text-emerald-600' : 'text-onpanel-faint'}`}
+          className={`flex items-center gap-1.5 text-[0.6875rem] leading-relaxed ${rule.ok ? 'text-link' : 'text-onpanel-faint'}`}
         >
           <span aria-hidden>{rule.ok ? '✓' : '•'}</span>
           {t(rule.key, { n: MIN_PASSWORD })}

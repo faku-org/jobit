@@ -726,6 +726,12 @@ export default function App() {
      brings its own entrance. */
   return (
     <div className="app-shell">
+      <a
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-panel focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-onpanel focus:shadow-[var(--shadow-panel)]"
+        href="#contenido"
+      >
+        {t('a11y.skip')}
+      </a>
       <DynamicIsland
         display={prefs.display}
         offerCount={meta?.count}
@@ -756,6 +762,8 @@ export default function App() {
       />
 
       <main
+        id="contenido"
+        tabIndex={-1}
         /* Con viewport-fit=cover el contenido llega al borde: el padding de
             arriba suma el safe area para no quedar bajo la isla; los costados
             respetan el notch en landscape. Sin inset es lo de siempre. */

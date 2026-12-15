@@ -172,7 +172,7 @@ export function SettingsPage({
         </button>
         <h1
           ref={heading}
-          className="text-xl font-semibold tracking-tight text-ink outline-none"
+          className="text-xl font-semibold tracking-tight text-ink"
           tabIndex={-1}
         >
           {t('settings.title')}

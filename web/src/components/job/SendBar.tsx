@@ -16,9 +16,9 @@ import type { Job } from '../../lib/types.ts'
 const actionClass =
   'float-pill-action inline-flex flex-1 items-center justify-center gap-1.5 px-3.5 py-2.5 text-sm font-medium transition-colors sm:flex-none sm:py-2'
 
-const primaryClass = `${actionClass} bg-panel text-onpanel hover:bg-brand focus:ring-4 focus:ring-brand/25 focus:outline-none`
+const primaryClass = `${actionClass} bg-panel text-onpanel hover:bg-brand focus:ring-4 focus:ring-brand/25 `
 
-const quietClass = `${actionClass} border border-sky/70 bg-surface text-ink hover:border-brand hover:bg-mist focus:ring-4 focus:ring-brand/25 focus:outline-none`
+const quietClass = `${actionClass} border border-sky/70 bg-surface text-ink hover:border-brand hover:bg-mist focus:ring-4 focus:ring-brand/25 `
 
 interface SendBarProps {
   job: Job
@@ -141,7 +141,7 @@ export function SendBar({
       >
         {status ?? (
           <button
-            className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-red-600/35 bg-red-600/10 px-2.5 py-1 text-left font-medium text-red-700 transition-colors hover:bg-red-600/15 focus:ring-4 focus:ring-brand/25 focus:outline-none dark:border-red-400/40 dark:bg-red-400/10 dark:text-red-300 dark:hover:bg-red-400/15"
+            className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-danger/40 bg-danger/10 px-2.5 py-1 text-left font-medium text-danger transition-colors hover:bg-danger/15 focus:ring-4 focus:ring-brand/25"
             type="button"
             onClick={onAskName}
           >

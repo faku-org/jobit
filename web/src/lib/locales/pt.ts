@@ -27,6 +27,7 @@ export const pt: Partial<Messages> = {
   'header.home': 'JobIt — Buscar vagas',
   'header.count': '{offers} hoje',
   'header.viewPage': 'Ver minha página',
+  'a11y.skip': 'Pular para o conteúdo',
 
   'footer.promise':
     'O buscador de vagas do Uruguai para quem procura o primeiro emprego.',
@@ -1038,6 +1039,8 @@ export const pt: Partial<Messages> = {
   'applications.localHint':
     'Uma cópia criptografada das suas respostas, só neste navegador. A frase que você escolheu ao salvar a abre; o JobIt não a guarda.',
   'applications.localPassphrase': 'Frase da sua cópia',
+  'applications.localPassphraseRequired':
+    'Escreva a frase para abrir sua cópia local.',
   'applications.localOpen': 'Abrir a cópia',
   'applications.localEmpty':
     'Você ainda não salvou nenhuma cópia neste dispositivo.',
@@ -1281,6 +1284,8 @@ export const pt: Partial<Messages> = {
   'apply.localHint':
     'Ela fica criptografada com uma frase que você escolhe, só neste navegador. O JobIt não guarda essa frase: se você esquecer, a cópia não pode ser aberta. Não é a senha da sua conta (o app não a mantém depois do login).',
   'apply.localPassphrase': 'Frase para a cópia',
+  'apply.localPassphraseRequired':
+    'Escreva uma frase para salvar a cópia local.',
   'apply.localSave': 'Salvar cópia criptografada',
   'apply.localSaved': 'Cópia salva neste dispositivo.',
   'apply.localSkip': 'Agora não',
@@ -1754,6 +1759,8 @@ export const pt: Partial<Messages> = {
   'svc.reviews.delete': 'Apagar',
 
   'svc.reviews.reply': 'Responder',
+  'svc.reviews.replyRequired': 'Escreva uma resposta primeiro.',
+  'svc.reviews.ratingRequired': 'Escolha uma avaliação de 1 a 5.',
 
   'svc.reviews.replyOnce': 'Responder uma vez',
 

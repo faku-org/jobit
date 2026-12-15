@@ -98,7 +98,7 @@ export function DepartmentHeatmap({
                 <path
                   key={shape.name}
                   aria-label={label}
-                  className="cursor-default outline-none"
+                  className="cursor-default"
                   d={shape.d}
                   role="img"
                   stroke={

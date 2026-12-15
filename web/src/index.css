@@ -73,10 +73,28 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    /* La isla fija de arriba no tapa el campo o botón que recibe foco. */
+    scroll-padding-top: calc(5.5rem + env(safe-area-inset-top));
   }
 
   body {
     @apply bg-mist text-ink antialiased;
+  }
+
+  /* Foco visible de la casa en todo control interactivo: anillo sólido de
+     2 px en `brand`, separado 2 px. Las utilidades `focus-visible:*` de un
+     componente puntual (p. ej. un lightbox oscuro) lo pisan cuando hace falta. */
+  :where(
+    a[href],
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [tabindex]:not([tabindex='-1'])
+  ):focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
   }
 
   /* Sin rieles en ningún lado: la casa scrollea sin barra visible (rueda, dedo
@@ -285,6 +303,13 @@ span {
 .range-thumb:focus-visible::-moz-range-thumb {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
+}
+
+/* Error sobre la isla o un panel azul: `danger` en claro es tinta roja oscura
+   y no se lee sobre `panel`; se mezcla con `onpanel` para subir el contraste
+   en los cuatro temas sin inventar un color fuera de los tokens. */
+@utility text-danger-onpanel {
+  color: color-mix(in srgb, var(--color-danger) 25%, var(--color-onpanel));
 }
 
 /* Tarjeta clara (components/settings/ConfigPanel.tsx). Los controles del perfil
