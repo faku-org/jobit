@@ -3428,6 +3428,8 @@ export const en: Partial<Messages> = {
   'admin.feedback.failed': 'Could not load feedback.',
   'admin.feedback.open': 'Open',
   'admin.feedback.resolved': 'Resolved',
+  'admin.feedback.times': '{count} times',
+  'admin.feedback.reports': 'See {count} reports',
   'admin.feedback.resolve': 'Mark resolved',
   'admin.feedback.reopen': 'Reopen',
   'admin.feedback.kind.bug': 'Problem',

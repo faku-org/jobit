@@ -97,6 +97,23 @@ export function create(input: FeedbackInput, now: Date = new Date()): Feedback {
   return row
 }
 
+/**
+ * Un reporte abierto idéntico (mismo comentario y misma página) ya existe: se
+ * devuelve ese en vez de sumar otra fila. Si estaba resuelto, se deja reportar
+ * de nuevo.
+ */
+export function openDuplicate(message: string, url: string): Feedback | null {
+  return (
+    db()
+      .query<Feedback, [string, string]>(
+        `SELECT * FROM feedback
+          WHERE status = 'open' AND message = ? AND url = ?
+          ORDER BY created_at ASC, id ASC LIMIT 1`,
+      )
+      .get(message, url) ?? null
+  )
+}
+
 export function list(): Feedback[] {
   return db()
     .query<Feedback, []>(
@@ -120,7 +137,12 @@ export const feedback = new Elysia().post(
     if (message === '') {
       return status(422, { error: 'el comentario no puede estar vacío' })
     }
-    const created = create({ ...body, message })
+    const url = clean(body.url, MAX_URL)
+    const duplicate = openDuplicate(message, url)
+    if (duplicate) {
+      return status(200, { ok: true, id: duplicate.id, duplicate: true })
+    }
+    const created = create({ ...body, message, url })
     return status(201, { ok: true, id: created.id })
   },
   {

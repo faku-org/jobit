@@ -199,19 +199,19 @@ bun run --cwd api mail:preview   # genera api/.mail-preview/*.html
 
 ### Públicos del tablero
 
-| Ruta                            | Descripción                                                                                                                                    |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /health`                   | Proceso vivo.                                                                                                                                  |
-| `GET /ready`                    | Base y clave de cifrado listas (503 con `checks` si no); lo usa el deploy.                                                                     |
-| `GET /api/jobs`                 | Ofertas filtradas y paginadas (`format=txt` para texto).                                                                                       |
-| `GET /api/jobs.txt`             | El mismo listado en texto.                                                                                                                     |
-| `GET /api/jobs/:id`             | Una oferta completa.                                                                                                                           |
-| `GET /api/meta`                 | Conteo, fecha de scrape, fuentes y facetas.                                                                                                    |
-| `GET /api/market`               | El informe del mercado; con `?category=<slug>`, el de ese rubro.                                                                               |
-| `GET /api/market.csv` / `.xlsx` | Ese informe para bajar (también acepta `?category=`).                                                                                          |
-| `GET /api/market/history`       | La serie diaria del tablero (agregados), hasta 180 días.                                                                                       |
-| `GET /api/cli`                  | La URL del tablero, en texto, para `curl`.                                                                                                     |
-| `POST /api/feedback`            | Feedback de quien usa la app (`kind`: `bug`/`idea`/`other`/`report`, `message`, contacto y elemento opcionales). Lo lee `/api/admin/feedback`. |
+| Ruta                            | Descripción                                                                                                                                                                                                                                                                                                              |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /health`                   | Proceso vivo.                                                                                                                                                                                                                                                                                                            |
+| `GET /ready`                    | Base y clave de cifrado listas (503 con `checks` si no); lo usa el deploy.                                                                                                                                                                                                                                               |
+| `GET /api/jobs`                 | Ofertas filtradas y paginadas (`format=txt` para texto).                                                                                                                                                                                                                                                                 |
+| `GET /api/jobs.txt`             | El mismo listado en texto.                                                                                                                                                                                                                                                                                               |
+| `GET /api/jobs/:id`             | Una oferta completa.                                                                                                                                                                                                                                                                                                     |
+| `GET /api/meta`                 | Conteo, fecha de scrape, fuentes y facetas.                                                                                                                                                                                                                                                                              |
+| `GET /api/market`               | El informe del mercado; con `?category=<slug>`, el de ese rubro.                                                                                                                                                                                                                                                         |
+| `GET /api/market.csv` / `.xlsx` | Ese informe para bajar (también acepta `?category=`).                                                                                                                                                                                                                                                                    |
+| `GET /api/market/history`       | La serie diaria del tablero (agregados), hasta 180 días.                                                                                                                                                                                                                                                                 |
+| `GET /api/cli`                  | La URL del tablero, en texto, para `curl`.                                                                                                                                                                                                                                                                               |
+| `POST /api/feedback`            | Feedback de quien usa la app (`kind`: `bug`/`idea`/`other`/`report`, `message`, contacto y elemento opcionales). Límite propio de 5 por hora por cliente; un reporte abierto con el mismo mensaje y la misma página devuelve el existente (`200`, `duplicate: true`) en vez de duplicarlo. Lo lee `/api/admin/feedback`. |
 
 Parámetros de `/api/jobs`: `q`, `category`, `department`, `level`, `remote`,
 `job_type`, `no_experience`, `days`, `source`, `sort`, `ids`, `limit`, `offset`,
@@ -266,7 +266,8 @@ está el listado y edición de empresas y ofertas, `/api/admin/usage` con el uso
 [`search-console.md`](search-console.md)), las claves de API pública
 (`/api/admin/api-keys`, ver la sección siguiente) y el feedback de quien usa la
 app (`GET /api/admin/feedback`, `PATCH /api/admin/feedback/:id` con
-`{ status: 'open' | 'resolved' }`).
+`{ status: 'open' | 'resolved' }`; en el panel los reportes repetidos del mismo
+mensaje y página se agrupan en una sola tarjeta con su conteo).
 
 Lo que no pide sesión (todo con límite de intentos por dirección y respuesta
 `429` al pasarse):

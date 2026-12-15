@@ -3440,6 +3440,8 @@ export const es = {
   'admin.feedback.failed': 'No se pudo cargar el feedback.',
   'admin.feedback.open': 'Abierto',
   'admin.feedback.resolved': 'Resuelto',
+  'admin.feedback.times': '{count} veces',
+  'admin.feedback.reports': 'Ver {count} reportes',
   'admin.feedback.resolve': 'Marcar resuelto',
   'admin.feedback.reopen': 'Reabrir',
   'admin.feedback.kind.bug': 'Problema',

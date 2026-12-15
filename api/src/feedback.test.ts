@@ -96,6 +96,74 @@ describe('POST /api/feedback', () => {
     )
     expect(unknown.status).toBe(422)
   })
+
+  test('tiene su propio límite: cinco por hora y por cliente', async () => {
+    for (let i = 0; i < 5; i++) {
+      const response = await call(
+        '/api/feedback',
+        json({ kind: 'idea', message: `idea ${i}` }),
+      )
+      expect(response.status).toBe(201)
+    }
+
+    const blocked = await call(
+      '/api/feedback',
+      json({ kind: 'idea', message: 'idea 6' }),
+    )
+    expect(blocked.status).toBe(429)
+    expect(blocked.headers.get('retry-after')).toBeString()
+
+    const other = await call('/api/feedback', {
+      ...json({ kind: 'idea', message: 'idea 7' }),
+      headers: {
+        'Content-Type': 'application/json',
+        'x-forwarded-for': '203.0.113.7',
+      },
+    })
+    expect(other.status).toBe(201)
+  })
+
+  test('deduplica un reporte abierto con el mismo mensaje y la misma página', async () => {
+    const admin = seedAdmin()
+    const payload = {
+      kind: 'bug',
+      message: 'El botón no hace nada',
+      url: 'http://localhost:5173/?job=1',
+    }
+    const first = await call('/api/feedback', json(payload))
+    expect(first.status).toBe(201)
+    const firstBody = (await first.json()) as { id: string }
+
+    const repeated = await call('/api/feedback', json(payload))
+    expect(repeated.status).toBe(200)
+    expect(await repeated.json()).toEqual({
+      ok: true,
+      id: firstBody.id,
+      duplicate: true,
+    })
+
+    const listed = (await (
+      await call('/api/admin/feedback', { headers: { cookie: admin.cookie } })
+    ).json()) as { feedback: Row[] }
+    expect(listed.feedback).toHaveLength(1)
+
+    const otherPage = await call(
+      '/api/feedback',
+      json({ ...payload, url: 'http://localhost:5173/?job=2' }),
+    )
+    expect(otherPage.status).toBe(201)
+    const otherBody = (await otherPage.json()) as { id: string }
+    expect(otherBody.id).not.toBe(firstBody.id)
+
+    await call(
+      `/api/admin/feedback/${firstBody.id}`,
+      json({ status: 'resolved' }, 'PATCH', admin.cookie),
+    )
+    const afterResolved = await call('/api/feedback', json(payload))
+    expect(afterResolved.status).toBe(201)
+    const afterBody = (await afterResolved.json()) as { id: string }
+    expect(afterBody.id).not.toBe(firstBody.id)
+  })
 })
 
 describe('el panel de admin lee y resuelve el feedback', () => {

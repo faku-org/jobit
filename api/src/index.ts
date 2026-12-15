@@ -110,6 +110,12 @@ const CRAWLER_UA =
  */
 const WRITE_LIMIT: Limit = { windowMs: HOUR, max: 20 }
 /**
+ * El feedback lo manda cualquiera sin cuenta y cada envío escribe una fila:
+ * balde propio, más chico que el de escritura general, para que no llene la
+ * tabla ni se coma el presupuesto de escritura del resto de la app.
+ */
+const FEEDBACK_LIMIT: Limit = { windowMs: HOUR, max: 5 }
+/**
  * Los eventos se mandan en lote cada vez que la pestaña se esconde, y cambiar
  * de aplicación esconde la pestaña: son bastantes más envíos que el resumen
  * diario, cada uno de a veinte filas como mucho.
@@ -445,15 +451,17 @@ export const app = new Elysia()
                 ? (['lw', LINK_WRITE_LIMIT] as const)
                 : path === '/api/fuentes/treg'
                   ? (['f', FUENTES_LIMIT] as const)
-                  : isAuth
-                    ? (['a', AUTH_LIMIT] as const)
-                    : crawler
-                      ? (['c', CRAWLER_LIMIT] as const)
-                      : request.method === 'POST' &&
-                          !path.startsWith('/api/admin') &&
-                          !path.startsWith('/api/empresas')
-                        ? (['w', WRITE_LIMIT] as const)
-                        : (['r', READ_LIMIT] as const)
+                  : path === '/api/feedback' && request.method === 'POST'
+                    ? (['fb', FEEDBACK_LIMIT] as const)
+                    : isAuth
+                      ? (['a', AUTH_LIMIT] as const)
+                      : crawler
+                        ? (['c', CRAWLER_LIMIT] as const)
+                        : request.method === 'POST' &&
+                            !path.startsWith('/api/admin') &&
+                            !path.startsWith('/api/empresas')
+                          ? (['w', WRITE_LIMIT] as const)
+                          : (['r', READ_LIMIT] as const)
 
     /**
      * Con clave, solo lectura (`r`) y escritura (`w`) cambian de dueño y de
