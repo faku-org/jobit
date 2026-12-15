@@ -60,6 +60,8 @@ jobs:
             --exclude 'web/dist' \
             --exclude 'worker/output' \
             --exclude 'worker/cache' \
+            --exclude 'worker/scrapling/.venv' \
+            --exclude '__pycache__' \
             --exclude 'data' \
             --exclude '/api/.env' \
             ./ /srv/jobit/

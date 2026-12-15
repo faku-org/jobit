@@ -2,6 +2,7 @@ import {
   ArrowUpRight,
   CheckCheck,
   Clock3,
+  Mail,
   MessageSquareText,
 } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
@@ -9,6 +10,7 @@ import type { ReactNode } from 'react'
 import type { ApplyFlow } from '../../hooks/useApplyFlow.ts'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { opensOn } from '../../lib/format.ts'
+import { contactEmailSource, findContactEmail } from '../../lib/message.ts'
 import { fadeUpTransition } from '../../lib/motion.ts'
 import { chipClass } from '../../lib/styles.ts'
 import type { Job } from '../../lib/types.ts'
@@ -49,9 +51,38 @@ export function ApplyFooter({
   const t = useT()
   const locale = useLocale()
   const radius = inPill ? 'float-pill-action' : 'rounded-xl'
+  const primaryClass = `inline-flex flex-1 shrink-0 items-center justify-center gap-1 ${radius} bg-panel px-3.5 py-2.5 max-md:min-h-11 text-sm font-medium text-onpanel transition-colors hover:bg-brand sm:flex-none sm:py-2 focus:ring-4 focus:ring-brand/25 focus:outline-none`
   /* La fuente dice que las inscripciones abren más adelante: no hay nada a
      qué postularse hoy, así que ni el enlace ni el mensaje se ofrecen. */
   const upcoming = opensOn(job.opens_at, locale)
+  /* Con un correo de la empresa resoluble, "Postularme" abre el compositor
+     adentro (sin salir a la fuente ni contar la salida todavía: eso pasa al
+     enviar). Sin correo, el enlace externo de siempre. */
+  const email = findContactEmail(job)
+  const emailSource = email !== null ? contactEmailSource(job) : null
+  const open = !isApplied && !upcoming
+  const emailLine =
+    email === null
+      ? null
+      : emailSource?.kind === 'offer'
+        ? t('card.emailFromOffer', { email })
+        : emailSource?.kind === 'site' &&
+            emailSource.detail !== null &&
+            emailSource.detail !== email.split('@')[1]
+          ? t('card.emailFromSiteDomain', {
+              detail: emailSource.detail,
+              email,
+            })
+          : emailSource?.kind === 'site'
+            ? t('card.emailFromSite', { email })
+            : t('card.emailLine', { email })
+  const questionCount = job.source_questions?.length ?? 0
+  const questionsHint =
+    questionCount === 1
+      ? t('card.companyQuestionsOne')
+      : questionCount > 1
+        ? t('card.companyQuestionsMany', { count: questionCount })
+        : null
   return (
     <div className="space-y-3">
       <AnimatePresence initial={false}>
@@ -87,6 +118,16 @@ export function ApplyFooter({
         ) : null}
       </AnimatePresence>
 
+      {open && emailLine !== null ? (
+        <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-soft">
+          <Mail aria-hidden className="size-3.5 shrink-0" />
+          <span className="min-w-0 break-all">{emailLine}</span>
+          {questionsHint !== null ? (
+            <span className="text-muted">· {questionsHint}</span>
+          ) : null}
+        </p>
+      ) : null}
+
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         {left ?? <span />}
 
@@ -119,17 +160,28 @@ export function ApplyFooter({
                 </button>
               )}
 
-              <m.a
-                className={`inline-flex flex-1 shrink-0 items-center justify-center gap-1 ${radius} bg-panel px-3.5 py-2.5 max-md:min-h-11 text-sm font-medium text-onpanel transition-colors hover:bg-brand sm:flex-none sm:py-2 focus:ring-4 focus:ring-brand/25 focus:outline-none`}
-                href={job.apply_url}
-                rel="noreferrer noopener"
-                target="_blank"
-                whileTap={{ scale: 0.97 }}
-                onClick={flow.begin}
-              >
-                {isApplied ? t('card.viewPost') : t('card.apply')}
-                <ArrowUpRight aria-hidden className="size-4" />
-              </m.a>
+              {open && email !== null ? (
+                <m.button
+                  className={primaryClass}
+                  type="button"
+                  whileTap={{ scale: 0.97 }}
+                  onClick={onCompose}
+                >
+                  {t('card.apply')}
+                </m.button>
+              ) : (
+                <m.a
+                  className={primaryClass}
+                  href={job.apply_url}
+                  rel="noreferrer noopener"
+                  target="_blank"
+                  whileTap={{ scale: 0.97 }}
+                  onClick={flow.begin}
+                >
+                  {isApplied ? t('card.viewPost') : t('card.apply')}
+                  <ArrowUpRight aria-hidden className="size-4" />
+                </m.a>
+              )}
             </>
           )}
         </div>

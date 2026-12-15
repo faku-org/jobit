@@ -5,6 +5,8 @@ import { useT } from '../../hooks/useLocale.ts'
 interface MessagePreviewProps {
   /** El mail al que va, o null si el aviso no trae uno y se pega en el aviso. */
   to: string | null
+  /** De dónde salió ese mail (el aviso o el sitio de la empresa), si se sabe. */
+  toSource?: string | null
   subject: string
   body: string
   attachments: string[]
@@ -27,6 +29,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
  */
 export function MessagePreview({
   to,
+  toSource,
   subject,
   body,
   attachments,
@@ -46,6 +49,11 @@ export function MessagePreview({
           <dl className="space-y-1">
             <Row label={t('message.to')}>
               {to ?? <span className="text-muted">{t('message.noEmail')}</span>}
+              {to !== null && toSource ? (
+                <span className="mt-1 block w-fit max-w-full rounded-full border border-sky/60 bg-surface px-2 py-0.5 text-xs break-words text-soft">
+                  {toSource}
+                </span>
+              ) : null}
             </Row>
             {to === null ? null : (
               <Row label={t('message.subject')}>{subject}</Row>
