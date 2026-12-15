@@ -35,7 +35,7 @@ import {
 
 const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea'
 const selectClass =
-  'rounded-lg border border-sky/60 bg-surface px-2 py-1 text-xs font-medium text-ink focus:border-brand focus:ring-2 focus:ring-brand/25 focus:outline-none disabled:opacity-40'
+  'min-h-9 rounded-lg border border-sky/60 bg-surface px-2 py-1 text-xs font-medium whitespace-nowrap text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-40'
 
 type DetailTab = 'report' | 'context' | 'person' | 'comments'
 
@@ -74,9 +74,9 @@ function Row({
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-xl border border-sky/40 bg-surface p-3.5">
+    <section className="space-y-1.5">
       <h3 className="text-xs font-semibold tracking-tight text-ink">{title}</h3>
-      <div className="mt-2">{children}</div>
+      <div>{children}</div>
     </section>
   )
 }
@@ -312,7 +312,7 @@ export function FeedbackDetail({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           aria-labelledby={titleId}
           aria-modal="true"
-          className="relative flex max-h-[85svh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-sky/50 bg-surface shadow-[var(--shadow-panel)]"
+          className="relative flex max-h-[85svh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-sky/50 bg-surface shadow-[var(--shadow-panel)]"
           exit={{ opacity: 0, y: 8, scale: 0.98 }}
           initial={{ opacity: 0, y: 16, scale: 0.98 }}
           role="dialog"
@@ -341,7 +341,7 @@ export function FeedbackDetail({
             <button
               ref={closeButton}
               aria-label={t('admin.feedback.close')}
-              className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-sky/60 text-muted transition-colors hover:border-brand hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-sky/60 text-muted transition-colors hover:border-brand hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               type="button"
               onClick={onClose}
             >
@@ -362,14 +362,14 @@ export function FeedbackDetail({
 
           <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-5">
             {tab === 'report' ? (
-              <div className="space-y-4">
-                <p className="text-sm leading-relaxed whitespace-pre-wrap text-ink">
+              <div className="space-y-5">
+                <p className="text-sm leading-5 whitespace-pre-wrap text-ink">
                   {item.message}
                 </p>
                 {item.contact ? <ContactValue value={item.contact} /> : null}
                 {item.url ? <PageValue value={item.url} /> : null}
 
-                <dl className="divide-y divide-sky/30 rounded-xl border border-sky/40 bg-surface px-3">
+                <dl className="divide-y divide-sky/30">
                   <Row
                     label={t('admin.feedback.statusLabel')}
                     value={
@@ -418,7 +418,7 @@ export function FeedbackDetail({
             ) : null}
 
             {tab === 'context' ? (
-              <div className="space-y-4">
+              <div className="space-y-5">
                 {!hasContext ? (
                   <p className="text-xs text-muted">
                     {t('admin.feedback.contextEmpty')}
@@ -515,7 +515,7 @@ export function FeedbackDetail({
             ) : null}
 
             {tab === 'person' ? (
-              <div className="space-y-4">
+              <div className="space-y-5">
                 {user ? (
                   <>
                     <Block title={t('admin.feedback.profile')}>
@@ -530,7 +530,7 @@ export function FeedbackDetail({
                         ) : null}
                         {statusInfo ? (
                           <span
-                            className={`ml-auto inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.6875rem] font-medium ${statusInfo.className}`}
+                            className={`ml-auto inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.6875rem] font-medium whitespace-nowrap ${statusInfo.className}`}
                           >
                             <span
                               aria-hidden
@@ -647,7 +647,7 @@ export function FeedbackDetail({
                     ) : null}
                   </>
                 ) : (
-                  <div className="rounded-xl border border-sky/40 bg-surface p-3.5">
+                  <div>
                     <p className="text-sm font-medium text-ink">
                       {t('admin.feedback.anonymous')}
                     </p>
@@ -680,7 +680,7 @@ export function FeedbackDetail({
                             {formatFeedbackWhen(comment.created_at)}
                           </span>
                         </p>
-                        <p className="mt-1 text-sm leading-relaxed whitespace-pre-wrap text-ink">
+                        <p className="mt-1 text-sm leading-5 whitespace-pre-wrap text-ink">
                           {comment.body}
                         </p>
                       </li>
@@ -718,8 +718,7 @@ export function FeedbackDetail({
                   ) : null}
                   <div className="mt-3 flex justify-end">
                     <button
-                      className="inline-flex min-h-10 items-center justify-center rounded-xl bg-panel px-4 py-2 text-sm font-medium text-onpanel transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50"
-                      disabled={sending}
+                      className="inline-flex min-h-10 items-center justify-center rounded-xl bg-panel px-4 py-2 text-sm font-medium text-onpanel transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                       type="submit"
                     >
                       {sending
@@ -737,7 +736,7 @@ export function FeedbackDetail({
       {zoomed && item.screenshot_url
         ? createPortal(
             <div
-              className="fixed inset-0 z-90 grid place-items-center bg-black/80 p-4"
+              className="fixed inset-0 z-90 grid place-items-center bg-panel/85 p-4"
               onClick={() => setZoomed(false)}
             >
               <div
@@ -749,7 +748,7 @@ export function FeedbackDetail({
                 <button
                   ref={zoomClose}
                   aria-label={t('admin.feedback.screenshotClose')}
-                  className="absolute top-2 right-2 z-10 inline-flex size-9 items-center justify-center rounded-full border border-white/30 bg-black/50 text-white transition-colors hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  className="absolute top-2 right-2 z-10 inline-flex size-10 items-center justify-center rounded-full border border-onpanel/30 bg-panel/70 text-onpanel transition-colors hover:bg-panel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-onpanel"
                   type="button"
                   onClick={() => setZoomed(false)}
                 >
@@ -757,7 +756,7 @@ export function FeedbackDetail({
                 </button>
                 <img
                   alt={t('admin.feedback.screenshotAlt')}
-                  className="max-h-[90svh] max-w-[95vw] rounded-xl border border-white/20 bg-mist object-contain shadow-[var(--shadow-panel)]"
+                  className="max-h-[90svh] max-w-[95vw] rounded-xl border border-onpanel/20 bg-mist object-contain shadow-[var(--shadow-panel)]"
                   src={item.screenshot_url}
                 />
               </div>

@@ -58,3 +58,23 @@ verificado en navegador o tests.
 - [x] Hacer clic en el mensaje de la tarjeta abre el detalle del reporte.
 - [x] El tablero de feedback es un kanban por estado (Abierto, En curso,
       Resuelto, Descartado) y se puede mover cada grupo o reporte de estado.
+
+## Revisión con design system y skills (2026-12-15)
+
+Revisado contra `C:\Users\Father\Pictures\DesignSystems\JobIt`, `audit-ui`
+(scanner `ui_grep.py`: 0 hits en `web/src/admin`), `audit-slop` (fallback
+`slop_grep.py`: 0 hits en Feedback) y `ui-ux-pro-max` (búsquedas de UX sobre
+kanban/estado, foco y densidad).
+
+- [x] Sin caja dentro de caja: las columnas del kanban y las secciones del
+      detalle van planas sobre `surface`, separadas por espacio; se quitaron
+      las tarjetas internas del modal.
+- [x] Fichas, chips y selects con `whitespace-nowrap`; los textos largos se
+      cortan o hacen wrap sin partir la ficha.
+- [x] Controles nuevos con foco visible (`focus-visible` con anillo `brand`),
+      botones táctiles de 40 px en acciones principales y modal `rounded-3xl`
+      con scrim de tokens (`bg-panel/85`, no negro/white ad hoc).
+- [x] El submit de comentarios no se deshabilita: valida al apretar y muestra
+      el error; solo evita doble envío mientras está en curso.
+- [x] Tamaños en rem y cuerpo en `leading-5` (14/20) según los estilos del
+      sistema; sin kickers uppercase en el detalle.

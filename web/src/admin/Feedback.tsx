@@ -24,7 +24,7 @@ import {
 import { groupFeedback, type FeedbackGroup } from './feedbackGroups.ts'
 
 const selectClass =
-  'rounded-lg border border-sky/60 bg-surface px-2 py-1 text-xs font-medium text-ink focus:border-brand focus:ring-2 focus:ring-brand/25 focus:outline-none disabled:opacity-40'
+  'min-h-9 rounded-lg border border-sky/60 bg-surface px-2 py-1 text-xs font-medium whitespace-nowrap text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-40'
 
 function ContactLine({ value }: { value: string }) {
   const t = useT()
@@ -191,7 +191,7 @@ export function Feedback({ onFail }: { onFail: (cause: unknown) => void }) {
   return (
     <div>
       <div className="flex items-start justify-between gap-3">
-        <p className="text-sm leading-relaxed text-muted">
+        <p className="text-sm leading-5 text-muted">
           {t('admin.feedback.lead')}
         </p>
         <button
@@ -216,11 +216,11 @@ export function Feedback({ onFail }: { onFail: (cause: unknown) => void }) {
           {columns.map(({ status, groups: column }) => (
             <section
               aria-labelledby={`feedback-col-${status}`}
-              className="min-w-0 rounded-2xl border border-sky/40 bg-mist/40 p-2.5"
+              className="min-w-0 space-y-2"
               key={status}
             >
               <h2
-                className="flex items-center justify-between gap-2 px-1 pb-2"
+                className="flex items-center justify-between gap-2 px-1"
                 id={`feedback-col-${status}`}
               >
                 <span className={statusBadgeClass(status)}>
@@ -244,9 +244,7 @@ export function Feedback({ onFail }: { onFail: (cause: unknown) => void }) {
                     const commentCount = (item.comments ?? []).length
                     return (
                       <article
-                        className={`rounded-2xl border border-sky/50 bg-surface p-3.5 ${
-                          status === 'dismissed' ? 'opacity-80' : ''
-                        }`}
+                        className="rounded-2xl border border-sky/50 bg-surface p-3.5"
                         key={group.key}
                       >
                         <header className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -254,14 +252,14 @@ export function Feedback({ onFail }: { onFail: (cause: unknown) => void }) {
                             {t(KIND_LABEL[item.kind])}
                           </span>
                           {group.count > 1 ? (
-                            <span className="rounded-full bg-wash px-2 py-0.5 text-[0.6875rem] font-medium text-soft tabular-nums">
+                            <span className="inline-flex items-center rounded-full bg-wash px-2 py-0.5 text-[0.6875rem] font-medium whitespace-nowrap text-soft tabular-nums">
                               {t('admin.feedback.times', {
                                 count: group.count,
                               })}
                             </span>
                           ) : null}
                           {commentCount > 0 ? (
-                            <span className="rounded-full bg-wash px-2 py-0.5 text-[0.6875rem] font-medium text-soft tabular-nums">
+                            <span className="inline-flex items-center rounded-full bg-wash px-2 py-0.5 text-[0.6875rem] font-medium whitespace-nowrap text-soft tabular-nums">
                               {t('admin.feedback.commentsCount', {
                                 count: commentCount,
                               })}
@@ -273,7 +271,7 @@ export function Feedback({ onFail }: { onFail: (cause: unknown) => void }) {
                         </header>
 
                         <button
-                          className="mt-2 block w-full rounded-lg text-left text-sm leading-relaxed whitespace-pre-wrap text-ink transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                          className="mt-2 block w-full rounded-lg text-left text-sm leading-5 whitespace-pre-wrap text-ink transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                           title={t('admin.feedback.openDetail')}
                           type="button"
                           onClick={() => setSelectedId(item.id)}
@@ -291,7 +289,7 @@ export function Feedback({ onFail }: { onFail: (cause: unknown) => void }) {
                             <button
                               aria-controls={panelId}
                               aria-expanded={isExpanded}
-                              className="inline-flex items-center gap-1.5 rounded-lg py-0.5 text-xs text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                              className="inline-flex min-h-8 items-center gap-1.5 rounded-lg py-0.5 text-xs whitespace-nowrap text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                               type="button"
                               onClick={() => toggleExpanded(group.key)}
                             >
@@ -390,7 +388,7 @@ export function Feedback({ onFail }: { onFail: (cause: unknown) => void }) {
                             onChange={(next) => moveGroup(group, next)}
                           />
                           <button
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-sky/60 px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-sky/60 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-ink transition-colors hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                             type="button"
                             onClick={() => setSelectedId(item.id)}
                           >
