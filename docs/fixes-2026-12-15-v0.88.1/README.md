@@ -44,3 +44,17 @@ verificado en navegador o tests.
       en vez de rojos ad hoc o `text-brand`.
 - [x] El header de `/admin` sigue el design system: isla sticky con
       `BrandLockup`, salir como botón redondo y pestañas en pastillas debajo.
+
+## Segunda revisión del panel (2026-12-15)
+
+- [x] El detalle separa el contenido en secciones (Reporte, Contexto, Persona,
+      Comentarios) con pestañas de la casa, sin scroll único con todo mezclado.
+- [x] El estado de la cuenta se muestra localizado («Cuenta activa» /
+      «Cuenta suspendida») y señalizado con pastilla y punto, nunca `active` crudo.
+- [x] La captura se amplía en un lightbox dentro del panel; no abre una pestaña
+      nueva.
+- [x] Las capturas nuevas son de la ventana visible en formato escritorio
+      (viewport recortado), no la página entera escalada.
+- [x] Hacer clic en el mensaje de la tarjeta abre el detalle del reporte.
+- [x] El tablero de feedback es un kanban por estado (Abierto, En curso,
+      Resuelto, Descartado) y se puede mover cada grupo o reporte de estado.

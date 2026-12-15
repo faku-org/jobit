@@ -22,7 +22,12 @@ import * as users from './users.ts'
 export const FEEDBACK_KINDS = ['bug', 'idea', 'other', 'report'] as const
 export type FeedbackKind = (typeof FEEDBACK_KINDS)[number]
 
-export const FEEDBACK_STATUSES = ['open', 'resolved'] as const
+export const FEEDBACK_STATUSES = [
+  'open',
+  'in_progress',
+  'resolved',
+  'dismissed',
+] as const
 export type FeedbackStatus = (typeof FEEDBACK_STATUSES)[number]
 
 export const MAX_FEEDBACK_MESSAGE = 2000
@@ -442,7 +447,8 @@ export function openDuplicate(
     db()
       .query<FeedbackRow, [string, string, string | null]>(
         `SELECT * FROM feedback
-          WHERE status = 'open' AND message = ? AND url = ? AND user_id IS ?
+          WHERE status IN ('open', 'in_progress')
+            AND message = ? AND url = ? AND user_id IS ?
           ORDER BY created_at ASC, id ASC LIMIT 1`,
       )
       .get(message, url, userId) ?? null

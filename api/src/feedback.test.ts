@@ -205,6 +205,30 @@ describe('POST /api/feedback', () => {
     const afterBody = (await afterResolved.json()) as { id: string }
     expect(afterBody.id).not.toBe(firstBody.id)
   })
+
+  test('acepta los estados del kanban y deduplica mientras está en curso', async () => {
+    const admin = seedAdmin()
+    const payload = { kind: 'idea', message: 'Un estado más', url: 'http://x' }
+    const first = await call('/api/feedback', json(payload))
+    const firstBody = (await first.json()) as { id: string }
+    const path = `/api/admin/feedback/${firstBody.id}`
+
+    for (const status of ['in_progress', 'resolved', 'dismissed', 'open']) {
+      const changed = await call(path, json({ status }, 'PATCH', admin.cookie))
+      expect(changed.status).toBe(200)
+    }
+
+    await call(path, json({ status: 'in_progress' }, 'PATCH', admin.cookie))
+    const repeated = await call('/api/feedback', json(payload))
+    expect(repeated.status).toBe(200)
+    expect(((await repeated.json()) as { duplicate?: boolean }).duplicate).toBe(
+      true,
+    )
+
+    await call(path, json({ status: 'dismissed' }, 'PATCH', admin.cookie))
+    const again = await call('/api/feedback', json(payload))
+    expect(again.status).toBe(201)
+  })
 })
 
 describe('el panel de admin lee y resuelve el feedback', () => {

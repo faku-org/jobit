@@ -1,29 +1,35 @@
-import { Check, ChevronDown, RefreshCw } from 'lucide-react'
+import { ChevronDown, RefreshCw } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { useCallback, useEffect, useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import { fadeUpTransition, revealPresence } from '../lib/motion.ts'
 import {
   type AdminFeedback,
+  FEEDBACK_STATUSES,
   type FeedbackComment,
+  type FeedbackStatus,
   getFeedback,
   setFeedbackStatus,
 } from './api.ts'
-import { groupFeedback, type FeedbackGroup } from './feedbackGroups.ts'
 import { FeedbackDetail } from './FeedbackDetail.tsx'
 import {
   KIND_LABEL,
+  STATUS_LABEL,
   formatFeedbackWhen,
   isFeedbackEmail,
   kindBadgeClass,
   safeHttpUrl,
   statusBadgeClass,
 } from './feedbackDisplay.ts'
+import { groupFeedback, type FeedbackGroup } from './feedbackGroups.ts'
+
+const selectClass =
+  'rounded-lg border border-sky/60 bg-surface px-2 py-1 text-xs font-medium text-ink focus:border-brand focus:ring-2 focus:ring-brand/25 focus:outline-none disabled:opacity-40'
 
 function ContactLine({ value }: { value: string }) {
   const t = useT()
   return (
-    <p className="mt-2 text-xs text-soft">
+    <p className="mt-1.5 text-xs text-soft">
       <span className="font-medium">{t('admin.feedback.contact')}:</span>{' '}
       {isFeedbackEmail(value) ? (
         <a
@@ -61,13 +67,42 @@ function UrlLine({ value }: { value: string }) {
   )
 }
 
+function StatusSelect({
+  value,
+  onChange,
+  disabled = false,
+  label,
+}: {
+  value: FeedbackStatus
+  onChange: (next: FeedbackStatus) => void
+  disabled?: boolean
+  label: string
+}) {
+  const t = useT()
+  return (
+    <select
+      aria-label={label}
+      className={selectClass}
+      disabled={disabled}
+      value={value}
+      onChange={(event) => onChange(event.target.value as FeedbackStatus)}
+    >
+      {FEEDBACK_STATUSES.map((status) => (
+        <option key={status} value={status}>
+          {t(STATUS_LABEL[status])}
+        </option>
+      ))}
+    </select>
+  )
+}
+
 /**
  * Lo que reporta quien usa JobIt desde el botón de Feedback: bugs, ideas u
  * otra cosa, con el elemento marcado y la página si los dejó. Los reportes
- * repetidos (mismo mensaje y página) se agrupan en una tarjeta con su conteo
- * y se despliegan con el patrón de la casa. Cada reporte se abre en detalle
- * (contexto, captura, perfil y comentarios). Se puede marcar como resuelto
- * y reabrir; no se borra nada desde acá.
+ * repetidos (mismo mensaje y página) se agrupan en una tarjeta con su conteo y
+ * se despliegan con el patrón de la casa. El tablero se separa por estado
+ * (abierto, en curso, resuelto, descartado) y cada reporte se abre en detalle
+ * con contexto, captura, perfil, actividad y comentarios. No se borra nada.
  */
 export function Feedback({ onFail }: { onFail: (cause: unknown) => void }) {
   const t = useT()
@@ -87,24 +122,40 @@ export function Feedback({ onFail }: { onFail: (cause: unknown) => void }) {
 
   useEffect(load, [load])
 
-  const toggle = (group: FeedbackGroup) => {
-    const next = group.open ? 'resolved' : 'open'
-    const ids = new Set(
-      group.items
-        .filter((entry) => entry.status !== next)
-        .map((entry) => entry.id),
-    )
-    setBusy(group.key)
-    Promise.all([...ids].map((id) => setFeedbackStatus(id, next)))
-      .then(() =>
-        setItems((current) =>
-          current.map((entry) =>
-            ids.has(entry.id) ? { ...entry, status: next } : entry,
-          ),
+  const updateStatuses = async (
+    busyKey: string,
+    ids: string[],
+    next: FeedbackStatus,
+  ) => {
+    if (ids.length === 0) return
+    setBusy(busyKey)
+    try {
+      await Promise.all(ids.map((id) => setFeedbackStatus(id, next)))
+      const changed = new Set(ids)
+      setItems((current) =>
+        current.map((entry) =>
+          changed.has(entry.id) ? { ...entry, status: next } : entry,
         ),
       )
-      .catch(onFail)
-      .finally(() => setBusy(''))
+    } catch (cause) {
+      onFail(cause)
+    } finally {
+      setBusy('')
+    }
+  }
+
+  /* Mover una tarjeta del kanban aplica el estado a todo el grupo; el detalle
+     cambia solo el reporte abierto. */
+  const moveGroup = (group: FeedbackGroup, next: FeedbackStatus) => {
+    const ids = group.items
+      .filter((entry) => entry.status !== next)
+      .map((entry) => entry.id)
+    void updateStatuses(group.key, ids, next)
+  }
+
+  const moveItem = (item: AdminFeedback, next: FeedbackStatus) => {
+    if (item.status === next) return
+    void updateStatuses(`item:${item.id}`, [item.id], next)
   }
 
   const toggleExpanded = (key: string) => {
@@ -130,6 +181,11 @@ export function Feedback({ onFail }: { onFail: (cause: unknown) => void }) {
   }
 
   const groups = groupFeedback(items)
+  const indexed = groups.map((group, index) => ({ group, index }))
+  const columns = FEEDBACK_STATUSES.map((status) => ({
+    status,
+    groups: indexed.filter(({ group }) => group.status === status),
+  }))
   const selected = items.find((entry) => entry.id === selectedId) ?? null
 
   return (
@@ -153,178 +209,212 @@ export function Feedback({ onFail }: { onFail: (cause: unknown) => void }) {
       ) : groups.length === 0 ? (
         <p className="mt-4 text-sm text-muted">{t('admin.feedback.empty')}</p>
       ) : (
-        <div className="mt-4 space-y-3">
-          {groups.map((group, index) => {
-            const item = group.latest
-            const isExpanded = expanded.has(group.key)
-            const panelId = `feedback-reports-${index}`
-            const commentCount = (item.comments ?? []).length
-            return (
-              <article
-                className={`rounded-2xl border bg-surface p-4 ${
-                  group.open ? 'border-sky/60' : 'border-sky/30 opacity-70'
-                }`}
-                key={group.key}
+        <div
+          aria-label={t('admin.feedback.boardLabel')}
+          className="mt-4 grid items-start gap-3 md:grid-cols-2"
+        >
+          {columns.map(({ status, groups: column }) => (
+            <section
+              aria-labelledby={`feedback-col-${status}`}
+              className="min-w-0 rounded-2xl border border-sky/40 bg-mist/40 p-2.5"
+              key={status}
+            >
+              <h2
+                className="flex items-center justify-between gap-2 px-1 pb-2"
+                id={`feedback-col-${status}`}
               >
-                <header className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className={kindBadgeClass(item.kind)}>
-                    {t(KIND_LABEL[item.kind])}
-                  </span>
-                  <span className={statusBadgeClass(group.open)}>
-                    {group.open
-                      ? t('admin.feedback.open')
-                      : t('admin.feedback.resolved')}
-                  </span>
-                  {group.count > 1 ? (
-                    <span className="rounded-full bg-wash px-2 py-0.5 text-[0.6875rem] font-medium text-soft tabular-nums">
-                      {t('admin.feedback.times', { count: group.count })}
-                    </span>
-                  ) : null}
-                  {commentCount > 0 ? (
-                    <span className="rounded-full bg-wash px-2 py-0.5 text-[0.6875rem] font-medium text-soft tabular-nums">
-                      {t('admin.feedback.commentsCount', {
-                        count: commentCount,
-                      })}
-                    </span>
-                  ) : null}
-                  <span className="text-xs text-muted tabular-nums">
-                    {formatFeedbackWhen(item.created_at)}
-                  </span>
-                </header>
+                <span className={statusBadgeClass(status)}>
+                  {t(STATUS_LABEL[status])}
+                </span>
+                <span className="text-xs text-muted tabular-nums">
+                  {column.length}
+                </span>
+              </h2>
 
-                <p className="mt-2 text-sm leading-relaxed whitespace-pre-wrap text-ink">
-                  {item.message}
+              {column.length === 0 ? (
+                <p className="px-1 py-2 text-xs text-muted">
+                  {t('admin.feedback.columnEmpty')}
                 </p>
+              ) : (
+                <div className="space-y-2">
+                  {column.map(({ group, index }) => {
+                    const item = group.latest
+                    const isExpanded = expanded.has(group.key)
+                    const panelId = `feedback-reports-${index}`
+                    const commentCount = (item.comments ?? []).length
+                    return (
+                      <article
+                        className={`rounded-2xl border border-sky/50 bg-surface p-3.5 ${
+                          status === 'dismissed' ? 'opacity-80' : ''
+                        }`}
+                        key={group.key}
+                      >
+                        <header className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <span className={kindBadgeClass(item.kind)}>
+                            {t(KIND_LABEL[item.kind])}
+                          </span>
+                          {group.count > 1 ? (
+                            <span className="rounded-full bg-wash px-2 py-0.5 text-[0.6875rem] font-medium text-soft tabular-nums">
+                              {t('admin.feedback.times', {
+                                count: group.count,
+                              })}
+                            </span>
+                          ) : null}
+                          {commentCount > 0 ? (
+                            <span className="rounded-full bg-wash px-2 py-0.5 text-[0.6875rem] font-medium text-soft tabular-nums">
+                              {t('admin.feedback.commentsCount', {
+                                count: commentCount,
+                              })}
+                            </span>
+                          ) : null}
+                          <span className="ml-auto text-xs text-muted tabular-nums">
+                            {formatFeedbackWhen(item.created_at)}
+                          </span>
+                        </header>
 
-                {item.contact ? <ContactLine value={item.contact} /> : null}
-                {item.url ? <UrlLine value={item.url} /> : null}
-
-                {item.selector ? (
-                  <div className="mt-2 rounded-xl bg-mist px-3 py-2">
-                    <p className="text-[0.625rem] font-medium tracking-wide text-muted uppercase">
-                      {t('admin.feedback.element')}
-                    </p>
-                    {item.element ? (
-                      <p className="mt-0.5 text-xs font-medium text-ink">
-                        {item.element}
-                      </p>
-                    ) : null}
-                    <p className="mt-0.5 font-mono text-[0.625rem] break-all text-muted">
-                      {item.selector}
-                    </p>
-                  </div>
-                ) : null}
-
-                {group.count > 1 ? (
-                  <div className="mt-2">
-                    <button
-                      aria-controls={panelId}
-                      aria-expanded={isExpanded}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                      type="button"
-                      onClick={() => toggleExpanded(group.key)}
-                    >
-                      <ChevronDown
-                        aria-hidden
-                        className={`size-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
-                      />
-                      {t('admin.feedback.reports', { count: group.count })}
-                    </button>
-                    <AnimatePresence initial={false}>
-                      {isExpanded ? (
-                        <m.div
-                          {...revealPresence}
-                          className="grid overflow-hidden"
-                          id={panelId}
-                          transition={fadeUpTransition}
+                        <button
+                          className="mt-2 block w-full rounded-lg text-left text-sm leading-relaxed whitespace-pre-wrap text-ink transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                          title={t('admin.feedback.openDetail')}
+                          type="button"
+                          onClick={() => setSelectedId(item.id)}
                         >
-                          <div className="min-h-0 overflow-hidden">
-                            <ul className="mt-1.5 space-y-1">
-                              {group.items.map((entry) => (
-                                <li
-                                  className="flex flex-wrap items-center gap-x-2 rounded-lg px-1.5 py-1 text-xs text-muted transition-colors hover:bg-mist"
-                                  key={entry.id}
-                                >
-                                  <button
-                                    className="flex flex-wrap gap-x-2 text-left hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                                    type="button"
-                                    onClick={() => setSelectedId(entry.id)}
-                                  >
-                                    <span className="tabular-nums">
-                                      {formatFeedbackWhen(entry.created_at)}
-                                    </span>
-                                    <span>
-                                      ·{' '}
-                                      {entry.status === 'open'
-                                        ? t('admin.feedback.open')
-                                        : t('admin.feedback.resolved')}
-                                    </span>
-                                    {entry.kind !== item.kind ? (
-                                      <span>· {t(KIND_LABEL[entry.kind])}</span>
-                                    ) : null}
-                                    {(entry.comments ?? []).length > 0 ? (
-                                      <span>
-                                        ·{' '}
-                                        {t('admin.feedback.commentsCount', {
-                                          count: (entry.comments ?? []).length,
-                                        })}
-                                      </span>
-                                    ) : null}
-                                  </button>
-                                  {entry.contact ? (
-                                    isFeedbackEmail(entry.contact) ? (
-                                      <a
-                                        className="text-link hover:underline"
-                                        href={`mailto:${entry.contact.trim()}`}
-                                      >
-                                        {entry.contact}
-                                      </a>
-                                    ) : (
-                                      <span>· {entry.contact}</span>
-                                    )
-                                  ) : null}
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        </m.div>
-                      ) : null}
-                    </AnimatePresence>
-                  </div>
-                ) : null}
+                          {item.message}
+                        </button>
 
-                <div className="mt-3 flex flex-wrap justify-end gap-2">
-                  <button
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-sky/60 px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                    type="button"
-                    onClick={() => setSelectedId(item.id)}
-                  >
-                    {t('admin.feedback.openDetail')}
-                  </button>
-                  <button
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-sky/60 px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-brand disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                    disabled={busy === group.key}
-                    type="button"
-                    onClick={() => toggle(group)}
-                  >
-                    <Check aria-hidden className="size-3.5" />
-                    {group.open
-                      ? t('admin.feedback.resolve')
-                      : t('admin.feedback.reopen')}
-                  </button>
+                        {item.contact ? (
+                          <ContactLine value={item.contact} />
+                        ) : null}
+                        {item.url ? <UrlLine value={item.url} /> : null}
+
+                        {group.count > 1 ? (
+                          <div className="mt-2">
+                            <button
+                              aria-controls={panelId}
+                              aria-expanded={isExpanded}
+                              className="inline-flex items-center gap-1.5 rounded-lg py-0.5 text-xs text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                              type="button"
+                              onClick={() => toggleExpanded(group.key)}
+                            >
+                              <ChevronDown
+                                aria-hidden
+                                className={`size-3.5 transition-transform duration-200 ${
+                                  isExpanded ? 'rotate-180' : ''
+                                }`}
+                              />
+                              {t('admin.feedback.reports', {
+                                count: group.count,
+                              })}
+                            </button>
+                            <AnimatePresence initial={false}>
+                              {isExpanded ? (
+                                <m.div
+                                  {...revealPresence}
+                                  className="grid overflow-hidden"
+                                  id={panelId}
+                                  transition={fadeUpTransition}
+                                >
+                                  <div className="min-h-0 overflow-hidden">
+                                    <ul className="mt-1.5 space-y-1">
+                                      {group.items.map((entry) => (
+                                        <li
+                                          className="flex flex-wrap items-center gap-x-2 rounded-lg px-1.5 py-1 text-xs text-muted transition-colors hover:bg-mist"
+                                          key={entry.id}
+                                        >
+                                          <button
+                                            className="flex flex-wrap gap-x-2 text-left hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                                            type="button"
+                                            onClick={() =>
+                                              setSelectedId(entry.id)
+                                            }
+                                          >
+                                            <span className="tabular-nums">
+                                              {formatFeedbackWhen(
+                                                entry.created_at,
+                                              )}
+                                            </span>
+                                            <span>
+                                              · {t(STATUS_LABEL[entry.status])}
+                                            </span>
+                                            {entry.kind !== item.kind ? (
+                                              <span>
+                                                · {t(KIND_LABEL[entry.kind])}
+                                              </span>
+                                            ) : null}
+                                            {entry.user ? (
+                                              <span>
+                                                · @{entry.user.handle}
+                                              </span>
+                                            ) : null}
+                                            {(entry.comments ?? []).length >
+                                            0 ? (
+                                              <span>
+                                                ·{' '}
+                                                {t(
+                                                  'admin.feedback.commentsCount',
+                                                  {
+                                                    count: (
+                                                      entry.comments ?? []
+                                                    ).length,
+                                                  },
+                                                )}
+                                              </span>
+                                            ) : null}
+                                          </button>
+                                          {entry.contact ? (
+                                            isFeedbackEmail(entry.contact) ? (
+                                              <a
+                                                className="text-link hover:underline"
+                                                href={`mailto:${entry.contact.trim()}`}
+                                              >
+                                                {entry.contact}
+                                              </a>
+                                            ) : (
+                                              <span>· {entry.contact}</span>
+                                            )
+                                          ) : null}
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                </m.div>
+                              ) : null}
+                            </AnimatePresence>
+                          </div>
+                        ) : null}
+
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                          <StatusSelect
+                            disabled={busy === group.key}
+                            label={t('admin.feedback.changeStatus')}
+                            value={group.status}
+                            onChange={(next) => moveGroup(group, next)}
+                          />
+                          <button
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-sky/60 px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                            type="button"
+                            onClick={() => setSelectedId(item.id)}
+                          >
+                            {t('admin.feedback.openDetail')}
+                          </button>
+                        </div>
+                      </article>
+                    )
+                  })}
                 </div>
-              </article>
-            )
-          })}
+              )}
+            </section>
+          ))}
         </div>
       )}
 
       {selected ? (
         <FeedbackDetail
+          busy={busy === `item:${selected.id}`}
           item={selected}
           onClose={() => setSelectedId(null)}
           onComment={addComment}
           onFail={onFail}
+          onStatus={(next) => moveItem(selected, next)}
         />
       ) : null}
     </div>

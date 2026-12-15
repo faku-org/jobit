@@ -4,6 +4,7 @@ import {
   kindBadgeClass,
   safeHttpUrl,
   statusBadgeClass,
+  userStatusLabel,
 } from './feedbackDisplay.ts'
 
 describe('isFeedbackEmail', () => {
@@ -36,8 +37,21 @@ describe('pastillas del panel', () => {
     expect(kindBadgeClass('bug')).not.toContain('red-')
   })
 
-  test('el estado resuelto va en mist/link y el abierto en wash/soft', () => {
-    expect(statusBadgeClass(false)).toContain('bg-mist text-link')
-    expect(statusBadgeClass(true)).toContain('bg-wash text-soft')
+  test('cada estado del tablero tiene su pastilla con tokens', () => {
+    expect(statusBadgeClass('open')).toContain('bg-brand/10 text-link')
+    expect(statusBadgeClass('in_progress')).toContain('bg-sky/30 text-ink')
+    expect(statusBadgeClass('resolved')).toContain('bg-mist text-link')
+    expect(statusBadgeClass('dismissed')).toContain('bg-danger/10 text-danger')
+  })
+
+  test('el estado de la cuenta se muestra legible y señalizado', () => {
+    expect(userStatusLabel('active').key).toBe(
+      'admin.feedback.userStatus.active',
+    )
+    expect(userStatusLabel('active').className).toContain('bg-mist text-link')
+    expect(userStatusLabel('suspended').className).toContain('text-danger')
+    expect(userStatusLabel('otro').key).toBe(
+      'admin.feedback.userStatus.unknown',
+    )
   })
 })

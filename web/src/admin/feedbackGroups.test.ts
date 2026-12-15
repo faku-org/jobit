@@ -66,8 +66,14 @@ describe('groupFeedback', () => {
       status: 'open',
       created_at: '2026-12-15T11:00:00.000Z',
     })
-    expect(groupFeedback([resolved, reopened])[0]?.open).toBe(true)
-    expect(groupFeedback([resolved])[0]?.open).toBe(false)
+    expect(groupFeedback([resolved, reopened])[0]?.status).toBe('open')
+    expect(groupFeedback([resolved])[0]?.status).toBe('resolved')
+  })
+
+  test('el estado del grupo prioriza el más activo', () => {
+    const dismissed = item({ id: 'd', status: 'dismissed' })
+    const progress = item({ id: 'p', status: 'in_progress' })
+    expect(groupFeedback([dismissed, progress])[0]?.status).toBe('in_progress')
   })
 
   test('la clave ignora mayúsculas y espacios sobrantes', () => {

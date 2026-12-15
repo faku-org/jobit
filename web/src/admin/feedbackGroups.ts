@@ -1,4 +1,4 @@
-import type { AdminFeedback } from './api.ts'
+import type { AdminFeedback, FeedbackStatus } from './api.ts'
 
 /** Un grupo de feedback: el mismo comentario y la misma página, una o más veces. */
 export interface FeedbackGroup {
@@ -7,9 +7,28 @@ export interface FeedbackGroup {
   items: AdminFeedback[]
   latest: AdminFeedback
   count: number
-  /** Abierto si alguno de los reportes del grupo sigue abierto. */
-  open: boolean
+  /** Estado del grupo, con prioridad al más activo de sus reportes. */
+  status: FeedbackStatus
 }
+
+const STATUS_PRIORITY: Record<FeedbackStatus, number> = {
+  open: 0,
+  in_progress: 1,
+  resolved: 2,
+  dismissed: 3,
+}
+
+/** El estado más activo del grupo (abierto gana a en curso, etc.). */
+export const groupStatus = (
+  items: readonly Pick<AdminFeedback, 'status'>[],
+): FeedbackStatus =>
+  items.reduce<FeedbackStatus>(
+    (current, item) =>
+      STATUS_PRIORITY[item.status] < STATUS_PRIORITY[current]
+        ? item.status
+        : current,
+    items[0]?.status ?? 'open',
+  )
 
 /** Clave de agrupación: mensaje y página, sin distinguir mayúsculas ni espacios. */
 export const feedbackGroupKey = (
@@ -44,7 +63,7 @@ export function groupFeedback(
         items: sorted,
         latest,
         count: sorted.length,
-        open: sorted.some((entry) => entry.status === 'open'),
+        status: groupStatus(sorted),
       }
     })
     .sort(

@@ -269,7 +269,7 @@ app (`GET /api/admin/feedback`, que devuelve cada fila enriquecida: `user_id`,
 `user` con el perfil visible y la actividad de la cuenta si venía con sesión —
 nunca el correo, la clave ni el payload de sync—, `context` ya parseado,
 `screenshot_url` y `comments`; `PATCH /api/admin/feedback/:id` con
-`{ status: 'open' | 'resolved' }`; `POST /api/admin/feedback/:id/comments` con
+`{ status: 'open' | 'in_progress' | 'resolved' | 'dismissed' }`; `POST /api/admin/feedback/:id/comments` con
 `{ body }` (1 a 2000 caracteres, el autor es la cuenta admin que comenta;
 `404` si el feedback no existe) y `GET /api/admin/feedback/:id/screenshot`,
 que sirve la captura WebP ya recodificada con `Cache-Control: private, no-store`

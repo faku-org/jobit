@@ -383,6 +383,15 @@ export interface FeedbackUser {
   activity: FeedbackActivity
 }
 
+export type FeedbackStatus = 'open' | 'in_progress' | 'resolved' | 'dismissed'
+
+export const FEEDBACK_STATUSES: readonly FeedbackStatus[] = [
+  'open',
+  'in_progress',
+  'resolved',
+  'dismissed',
+]
+
 export interface AdminFeedback {
   id: string
   kind: 'bug' | 'idea' | 'other' | 'report'
@@ -395,7 +404,7 @@ export interface AdminFeedback {
   tag: string
   text: string
   rect: string
-  status: 'open' | 'resolved'
+  status: FeedbackStatus
   created_at: string
   user_id: string | null
   context: FeedbackContext

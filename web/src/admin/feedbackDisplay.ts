@@ -1,5 +1,5 @@
 import type { MessageKey } from '../lib/i18n.ts'
-import type { AdminFeedback } from './api.ts'
+import type { AdminFeedback, FeedbackStatus } from './api.ts'
 
 export const KIND_LABEL: Record<AdminFeedback['kind'], MessageKey> = {
   bug: 'admin.feedback.kind.bug',
@@ -14,11 +14,40 @@ export const kindBadgeClass = (kind: AdminFeedback['kind']): string =>
     kind === 'bug' ? 'bg-danger/10 text-danger' : 'bg-wash text-muted'
   }`
 
-/** Pastilla de estado: resuelto en `mist`/`link`, abierto en `wash`/`soft`. */
-export const statusBadgeClass = (open: boolean): string =>
-  `rounded-full px-2 py-0.5 text-[0.6875rem] font-medium ${
-    open ? 'bg-wash text-soft' : 'bg-mist text-link'
-  }`
+export const STATUS_LABEL: Record<FeedbackStatus, MessageKey> = {
+  open: 'admin.feedback.status.open',
+  in_progress: 'admin.feedback.status.in_progress',
+  resolved: 'admin.feedback.status.resolved',
+  dismissed: 'admin.feedback.status.dismissed',
+}
+
+/** Pastilla de estado con tokens de la casa, una por columna del tablero. */
+export const statusBadgeClass = (status: FeedbackStatus): string => {
+  const base = 'rounded-full px-2 py-0.5 text-[0.6875rem] font-medium'
+  if (status === 'open') return `${base} bg-brand/10 text-link`
+  if (status === 'in_progress') return `${base} bg-sky/30 text-ink`
+  if (status === 'resolved') return `${base} bg-mist text-link`
+  return `${base} bg-danger/10 text-danger`
+}
+
+/** Estado de la cuenta en el detalle: legible y señalizado, nunca el crudo. */
+export const userStatusLabel = (
+  status: string,
+): { key: MessageKey; className: string } =>
+  status === 'active'
+    ? {
+        key: 'admin.feedback.userStatus.active',
+        className: 'bg-mist text-link',
+      }
+    : status === 'suspended'
+      ? {
+          key: 'admin.feedback.userStatus.suspended',
+          className: 'bg-danger/10 text-danger',
+        }
+      : {
+          key: 'admin.feedback.userStatus.unknown',
+          className: 'bg-wash text-muted',
+        }
 
 export const isFeedbackEmail = (value: string): boolean =>
   /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())
