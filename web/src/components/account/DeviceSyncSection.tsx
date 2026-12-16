@@ -1,4 +1,11 @@
-import { Check, Link2, Lock, QrCode, Smartphone, Unlink } from 'lucide-react'
+import {
+  Check,
+  Link2,
+  Lock,
+  QrCode,
+  Smartphone,
+  Unlink,
+} from '../../lib/icons.tsx'
 import { type FormEvent, useEffect, useState } from 'react'
 import { encode } from 'uqr'
 import type { DeviceSync } from '../../hooks/useDeviceSync.ts'
@@ -57,7 +64,7 @@ function Remaining({ expiresAt }: { expiresAt: number }) {
   return <span className="tabular-nums">{text}</span>
 }
 
-const noteClass = 'text-[0.6875rem] leading-relaxed text-onpanel/70'
+const noteClass = 'text-caption leading-relaxed text-onpanel/70'
 
 /**
  * Vincular dispositivos con un QR o un código, sin cuenta
@@ -96,7 +103,7 @@ export function DeviceSyncSection({
 
       {sync.notice ? (
         <p
-          className="flex items-start gap-1.5 text-[0.75rem] leading-relaxed text-onpanel"
+          className="flex items-start gap-1.5 text-xs leading-relaxed text-onpanel"
           role="status"
         >
           <Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-sky" />
@@ -105,10 +112,7 @@ export function DeviceSyncSection({
       ) : null}
 
       {sync.error ? (
-        <p
-          className="text-[0.75rem] leading-relaxed text-danger-onpanel"
-          role="alert"
-        >
+        <p className="text-xs leading-relaxed text-danger-onpanel" role="alert">
           {sync.error}
         </p>
       ) : null}
@@ -141,7 +145,7 @@ export function DeviceSyncSection({
               label={t('deviceSync.code.qrLabel')}
               value={pairingUrl(window.location.origin, sync.pairing.code)}
             />
-            <p className="text-[0.6875rem] text-onpanel-faint">
+            <p className="text-caption text-onpanel-faint">
               {t('deviceSync.code.label')}
             </p>
             <p

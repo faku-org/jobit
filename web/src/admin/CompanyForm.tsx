@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react'
+import { Plus } from '../lib/icons.tsx'
 import { useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import type { CompanyInput } from './api.ts'
@@ -105,7 +105,7 @@ export function CompanyForm({
         >
           {t('panel.cancel')}
         </button>
-        <span className="ml-auto text-[0.6875rem] text-faint">
+        <span className="ml-auto text-caption text-faint">
           {t('admin.company.pendingHint')}
         </span>
       </div>

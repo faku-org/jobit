@@ -5,12 +5,12 @@ import {
   MessageCircle,
   Share2,
   Upload,
-} from 'lucide-react'
+} from '../../lib/icons.tsx'
 import { AnimatePresence, m } from 'motion/react'
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { useDismissable } from '../../hooks/useDismissable.ts'
 import { useT } from '../../hooks/useLocale.ts'
-import { fadeUpTransition } from '../../lib/motion.ts'
+import { fadeUpTransition, press } from '../../lib/motion.ts'
 import { type ShareTarget, canShare, copyText, share } from '../../lib/share.ts'
 import {
   iconButtonClass,
@@ -134,7 +134,7 @@ export function ShareMenu({
         aria-label={target.label}
         className={`${iconButtonClass} ${triggerClass} ${open ? 'border-brand text-ink' : ''}`}
         type="button"
-        whileTap={{ scale: 0.9 }}
+        whileTap={press}
         onClick={() => setOpen((current) => !current)}
         onKeyDown={(event) => {
           if (event.key === 'ArrowDown' && !open) {

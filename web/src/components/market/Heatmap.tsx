@@ -156,7 +156,7 @@ export function DepartmentHeatmap({
           ))}
           <li>{t('market.heat.more')}</li>
         </ul>
-        <p className="mt-2 text-center text-[0.6875rem] text-faint">
+        <p className="mt-2 text-center text-caption text-faint">
           {t('market.heat.attribution')}
         </p>
       </div>

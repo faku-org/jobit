@@ -1,4 +1,4 @@
-import { ChevronDown, Search } from 'lucide-react'
+import { ChevronDown, Search } from '../lib/icons.tsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import {
@@ -233,7 +233,7 @@ export function PhoneField({
       </div>
       {error ? (
         <p
-          className="mt-1 text-[11px] text-danger"
+          className="mt-1 text-caption text-danger"
           id={id ? `${id}-error` : undefined}
         >
           {error}

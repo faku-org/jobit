@@ -1,4 +1,4 @@
-import { Check, Copy, Download, Printer } from 'lucide-react'
+import { Check, Copy, Download, Printer } from '../lib/icons.tsx'
 import { useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 

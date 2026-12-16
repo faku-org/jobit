@@ -1,4 +1,4 @@
-import { Check, Copy, ExternalLink, Plug } from 'lucide-react'
+import { Check, Copy, ExternalLink, Plug } from '../../lib/icons.tsx'
 import { useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import type { MessageKey } from '../../lib/i18n.ts'
@@ -51,7 +51,7 @@ function useCopy() {
 
 /** Botón de estilo liviano para la fila de conexión en un clic. */
 const chipClass =
-  'inline-flex items-center justify-center gap-1.5 rounded-xl border border-onpanel/20 px-2.5 py-1.5 text-[0.6875rem] font-medium text-onpanel/80 transition-colors hover:border-sky hover:text-onpanel'
+  'inline-flex items-center justify-center gap-1.5 rounded-xl border border-onpanel/20 px-2.5 py-1.5 text-caption font-medium text-onpanel/80 transition-colors hover:border-sky hover:text-onpanel'
 
 function ConfigBlock({
   hint,
@@ -67,16 +67,16 @@ function ConfigBlock({
 
   return (
     <div>
-      <p className="mt-1 text-[0.6875rem] leading-relaxed text-onpanel/70">
+      <p className="mt-1 text-caption leading-relaxed text-onpanel/70">
         {hint}
       </p>
       <div className="relative mt-2">
-        <pre className="overflow-x-auto rounded-xl border border-onpanel/15 bg-onpanel-wash px-3 py-2.5 text-[0.6875rem] leading-relaxed text-onpanel/85">
+        <pre className="overflow-x-auto rounded-xl border border-onpanel/15 bg-onpanel-wash px-3 py-2.5 text-caption leading-relaxed text-onpanel/85">
           {config}
         </pre>
         <button
           aria-label={copyLabel ?? t('mcp.copyConfig')}
-          className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-lg border border-onpanel/20 bg-panel/80 px-2 py-1 text-[0.625rem] font-medium text-onpanel/80 transition-colors hover:border-sky hover:text-onpanel"
+          className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-lg border border-onpanel/20 bg-panel/80 px-2 py-1 text-caption font-medium text-onpanel/80 transition-colors hover:border-sky hover:text-onpanel"
           type="button"
           onClick={() => copy(config)}
         >
@@ -128,7 +128,7 @@ export function McpSection() {
     <>
       <div className="flex gap-2.5 rounded-xl bg-onpanel-wash px-3 py-2.5">
         <Plug aria-hidden className="mt-0.5 size-4 shrink-0 text-sky" />
-        <p className="text-[0.6875rem] leading-relaxed text-onpanel/75">
+        <p className="text-caption leading-relaxed text-onpanel/75">
           {t('mcp.intro')}
         </p>
       </div>
@@ -173,7 +173,7 @@ export function McpSection() {
             {urlCopy.copied ? t('mcp.copied') : t('mcp.copyUrl')}
           </button>
         </div>
-        <p className="mt-2 text-[0.6875rem] leading-relaxed text-onpanel/70">
+        <p className="mt-2 text-caption leading-relaxed text-onpanel/70">
           {t('mcp.claudeNote')}
         </p>
         <ConfigBlock
@@ -209,16 +209,16 @@ export function McpSection() {
               key={tool.name}
               className="flex items-baseline justify-between gap-3 px-3 py-2"
             >
-              <dt className="shrink-0 font-mono text-[0.6875rem] font-medium text-sky">
+              <dt className="shrink-0 font-mono text-caption font-medium text-sky">
                 {tool.name}
               </dt>
-              <dd className="min-w-0 text-right text-[0.6875rem] text-onpanel/70">
+              <dd className="min-w-0 text-right text-caption text-onpanel/70">
                 {t(tool.key)}
               </dd>
             </div>
           ))}
         </dl>
-        <p className="mt-2 text-[0.6875rem] leading-relaxed text-onpanel-faint">
+        <p className="mt-2 text-caption leading-relaxed text-onpanel-faint">
           {t('mcp.readOnly')}
         </p>
       </div>

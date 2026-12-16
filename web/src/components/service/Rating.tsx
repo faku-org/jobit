@@ -1,4 +1,4 @@
-import { Star } from 'lucide-react'
+import { Star } from '../../lib/icons.tsx'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { htmlLang } from '../../lib/i18n.ts'
 

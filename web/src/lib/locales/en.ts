@@ -61,6 +61,7 @@ export const en: Partial<Messages> = {
   'settings.title': 'Settings',
   'settings.nav': 'Settings groups',
   'settings.navInPage': 'In this group',
+  'settings.back': 'Back to jobs',
   'settings.group.about': 'About you',
   'settings.group.looking': 'What you look for',
   'settings.group.self': 'Self-knowledge',
@@ -712,6 +713,10 @@ export const en: Partial<Messages> = {
   'market.rubro.loading': 'Loading the market for this sector…',
   'market.rubro.error':
     'Could not load the market for this sector. Try again in a while.',
+  'market.filter.label': 'Filter what is shown',
+  'market.filter.zonas': 'Filter by department',
+  'market.filter.roles': 'Filter by role or field',
+  'market.filter.clear': 'Clear',
   'market.salary.median': 'Median salary',
   'chart.bars': 'Bars',
   'chart.donut': 'Pie',
@@ -936,7 +941,13 @@ export const en: Partial<Messages> = {
 
   'states.error.title': "Couldn't load the offers",
 
+  'states.error.market': "Couldn't load the market stats",
+
+  'states.error.retry': 'Try again',
+
   'states.error.unknown': 'Unknown error',
+
+  'list.backToTop': 'Back to top',
 
   'card.match': 'For you',
 
@@ -1091,6 +1102,8 @@ export const en: Partial<Messages> = {
     'The calendar refused to create it, without permission for that event.',
   'followup.calendar.network': 'Could not reach the calendar.',
   'followup.calendar.error': 'The event could not be created.',
+  'followup.interview.edit': 'Edit the interview',
+  'followup.interview.delete': 'Delete the interview',
 
   'followup.mail.tab': 'Replies',
   'followup.mail.title': 'Paste a reply',

@@ -8,7 +8,7 @@ import {
   Search,
   Trash2,
   Upload,
-} from 'lucide-react'
+} from '../../lib/icons.tsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { useTestDuration } from '../../hooks/useTestDuration.ts'
@@ -397,7 +397,7 @@ export function SelfTest({
               style={{ width: `${percent}%` }}
             />
           </div>
-          <p className="mt-1.5 text-[0.6875rem] text-muted tabular-nums">
+          <p className="mt-1.5 text-caption text-muted tabular-nums">
             {t('selftest.answered', { n: answered, total: ITEM_COUNT })}
           </p>
         </Card>
@@ -453,7 +453,7 @@ export function SelfTest({
                       <span className="text-sm font-semibold tabular-nums">
                         {option.value}
                       </span>
-                      <span className="text-[0.625rem] leading-tight sm:text-[0.6875rem]">
+                      <span className="text-caption leading-tight sm:text-caption">
                         {t(option.key)}
                       </span>
                     </label>
@@ -520,7 +520,7 @@ export function SelfTest({
             <ArrowRight aria-hidden className="size-4" />
           </button>
         </div>
-        <p className="px-1 text-[0.6875rem] text-muted">
+        <p className="px-1 text-caption text-muted">
           {t('selftest.pauseHint')}
         </p>
       </div>
@@ -623,7 +623,7 @@ function Result({
                   <h2 className="text-sm font-semibold text-ink">
                     {t(trait.label)}
                     {highlighted ? (
-                      <span className="ml-2 rounded-full bg-mist px-2 py-0.5 text-[0.625rem] font-medium text-soft">
+                      <span className="ml-2 rounded-full bg-mist px-2 py-0.5 text-caption font-medium text-soft">
                         {t('selftest.traits.highlight')}
                       </span>
                     ) : null}
@@ -650,7 +650,7 @@ function Result({
                     style={{ width: `${score.percent}%` }}
                   />
                 </div>
-                <div className="mt-1 flex justify-between text-[0.6875rem] text-muted">
+                <div className="mt-1 flex justify-between text-caption text-muted">
                   <span>{t(trait.low)}</span>
                   <span>{t(trait.high)}</span>
                 </div>

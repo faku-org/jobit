@@ -151,8 +151,9 @@
 
 /* Escala: Tailwind mide todo en rem (texto, espacios, alturas), así que cambiar
    el tamaño de la raíz escala la interfaz entera. Los tamaños de letra no se
-   escriben en px por eso mismo: `text-[0.6875rem]`, no `text-[11px]` (hay un
-   test que lo cuida). */
+   escriben en px por eso mismo, y tampoco sueltos: van con nombre en la escala
+   de `theme.css` (`text-caption`, no `text-[11px]`; hay un test que lo
+   cuida). */
 html[data-scale='90'] {
   font-size: 90%;
 }

@@ -7,7 +7,7 @@ import {
   ShieldCheck,
   Sparkles,
   Users,
-} from 'lucide-react'
+} from '../../lib/icons.tsx'
 import { useEffect, useRef, useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import type { MessageKey } from '../../lib/i18n.ts'

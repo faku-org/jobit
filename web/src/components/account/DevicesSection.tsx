@@ -1,4 +1,4 @@
-import { Laptop, LogOut, Pencil, Smartphone, Tablet } from 'lucide-react'
+import { Laptop, LogOut, Pencil, Smartphone, Tablet } from '../../lib/icons.tsx'
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
 import {
@@ -142,7 +142,7 @@ export function DevicesSection({ onSignedOut }: DevicesSectionProps) {
           {t('account.devices.title')}
         </p>
         <p
-          className={`mt-1 text-[0.6875rem] ${error ? 'text-danger-onpanel' : 'text-onpanel-faint'}`}
+          className={`mt-1 text-caption ${error ? 'text-danger-onpanel' : 'text-onpanel-faint'}`}
         >
           {error || t('account.devices.loading')}
         </p>
@@ -158,15 +158,15 @@ export function DevicesSection({ onSignedOut }: DevicesSectionProps) {
       <p className="text-sm font-semibold text-onpanel">
         {t('account.devices.title')}
       </p>
-      <p className="mt-1 text-[0.6875rem] leading-relaxed text-onpanel/70">
+      <p className="mt-1 text-caption leading-relaxed text-onpanel/70">
         {t('account.devices.hint')}
       </p>
 
       {devices.length > 1 ? (
-        <label className="mt-2 flex items-center gap-2 text-[0.6875rem] text-onpanel-faint">
+        <label className="mt-2 flex items-center gap-2 text-caption text-onpanel-faint">
           {t('account.devices.sort')}
           <select
-            className="rounded-lg border border-onpanel/20 bg-onpanel-wash px-2 py-1 text-[0.6875rem] text-onpanel focus:border-sky"
+            className="rounded-lg border border-onpanel/20 bg-onpanel-wash px-2 py-1 text-caption text-onpanel focus:border-sky"
             value={sort}
             onChange={(event) => setSort(event.target.value as DeviceSort)}
           >
@@ -194,22 +194,20 @@ export function DevicesSection({ onSignedOut }: DevicesSectionProps) {
               <div className="flex items-start gap-2.5">
                 <DeviceIcon device={device} />
                 <div className="min-w-0 flex-1">
-                  <p className="flex flex-wrap items-center gap-x-2 text-[0.75rem] font-medium text-onpanel">
+                  <p className="flex flex-wrap items-center gap-x-2 text-xs font-medium text-onpanel">
                     <span className="truncate">
                       {deviceTitle(device) || t('account.devices.unknown')}
                     </span>
                     {device.current ? (
-                      <span className="rounded-full bg-sky px-2 py-0.5 text-[0.625rem] font-semibold text-ink">
+                      <span className="rounded-full bg-sky px-2 py-0.5 text-caption font-semibold text-ink">
                         {t('account.devices.current')}
                       </span>
                     ) : null}
                   </p>
                   {detail ? (
-                    <p className="text-[0.6875rem] text-onpanel-faint">
-                      {detail}
-                    </p>
+                    <p className="text-caption text-onpanel-faint">{detail}</p>
                   ) : null}
-                  <p className="text-[0.6875rem] text-onpanel-faint">
+                  <p className="text-caption text-onpanel-faint">
                     {t('account.devices.created', {
                       date: formatDay(device.created_at, locale),
                     })}
@@ -235,7 +233,7 @@ export function DevicesSection({ onSignedOut }: DevicesSectionProps) {
                     value={draft}
                     onChange={(event) => setDraft(event.target.value)}
                   />
-                  <p className="text-[0.6875rem] text-onpanel-faint">
+                  <p className="text-caption text-onpanel-faint">
                     {t('account.devices.renameHint')}
                   </p>
                   <div className="flex gap-2">
@@ -259,7 +257,7 @@ export function DevicesSection({ onSignedOut }: DevicesSectionProps) {
               ) : (
                 <div className="mt-2 flex flex-wrap gap-2">
                   <button
-                    className={`${accountQuietClass} px-2 py-1 text-[0.6875rem]`}
+                    className={`${accountQuietClass} px-2 py-1 text-caption`}
                     disabled={busy}
                     type="button"
                     onClick={() => startEditing(device)}
@@ -268,7 +266,7 @@ export function DevicesSection({ onSignedOut }: DevicesSectionProps) {
                     {t('account.devices.rename')}
                   </button>
                   <button
-                    className={`${accountQuietClass} px-2 py-1 text-[0.6875rem]`}
+                    className={`${accountQuietClass} px-2 py-1 text-caption`}
                     disabled={busy}
                     type="button"
                     onClick={() => close(device)}
@@ -293,18 +291,18 @@ export function DevicesSection({ onSignedOut }: DevicesSectionProps) {
           {t('account.devices.revokeOthers')}
         </button>
       ) : (
-        <p className="mt-2 text-[0.6875rem] text-onpanel-faint">
+        <p className="mt-2 text-caption text-onpanel-faint">
           {t('account.devices.alone')}
         </p>
       )}
 
       {notice ? (
-        <p className="mt-1.5 text-[0.6875rem] text-onpanel/70" role="status">
+        <p className="mt-1.5 text-caption text-onpanel/70" role="status">
           {notice}
         </p>
       ) : null}
       {error ? (
-        <p className="mt-1.5 text-[0.6875rem] text-danger-onpanel" role="alert">
+        <p className="mt-1.5 text-caption text-danger-onpanel" role="alert">
           {error}
         </p>
       ) : null}

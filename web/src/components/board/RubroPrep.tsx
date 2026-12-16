@@ -1,4 +1,4 @@
-import { ChevronDown, GraduationCap } from 'lucide-react'
+import { ChevronDown, GraduationCap } from '../../lib/icons.tsx'
 import { useT } from '../../hooks/useLocale.ts'
 import { INTERVIEW_KINDS, usePrep } from '../../hooks/usePrep.ts'
 import { PrepTips } from '../job/PrepTips.tsx'

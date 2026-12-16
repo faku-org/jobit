@@ -29,6 +29,8 @@ interface JobsState {
    * botón para reintentar a mano. */
   moreFailed: boolean
   loadMore: () => void
+  /** Vuelve a pedir la primera página después de un error. */
+  retry: () => void
 }
 
 /** Lo que falta pedir. `append` distingue traer más de volver a traer. */
@@ -188,6 +190,17 @@ export function useJobs(options: JobsQueryOptions, enabled = true): JobsState {
                 limit: PAGE_SIZE,
                 append: true,
               },
+            },
+      ),
+    retry: () =>
+      setState((current) =>
+        current.pending !== null
+          ? current
+          : {
+              ...current,
+              status: 'loading',
+              error: null,
+              pending: { offset: 0, limit: PAGE_SIZE, append: false },
             },
       ),
   }

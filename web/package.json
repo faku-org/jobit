@@ -21,13 +21,13 @@
   },
   "dependencies": {
     "@jobit/worker": "workspace:*",
-    "lucide-react": "^1.31.0",
     "maplibre-gl": "^6.21.0",
     "modern-screenshot": "^4.7.0",
     "motion": "^13.1.1",
     "pdfjs-dist": "^6.3.289",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
+    "runeicons-react": "^0.1.1",
     "thinking-orbs": "^0.3.1",
     "uqr": "^0.1.3"
   },

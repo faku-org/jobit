@@ -25,3 +25,8 @@ jobs:
 
       # typecheck + lint + format:check + test (same as local `bun run check`)
       - run: bun run check
+
+      # AI-slop gate (DESIGN.md › Slop check). The score adds each distinct tell
+      # once, so the cap is today's score: a new tell fails the build. Lower the
+      # cap when a tell goes away; never raise it.
+      - run: bunx @wefaber/slop@0.5.2 web/src --max-slop 86

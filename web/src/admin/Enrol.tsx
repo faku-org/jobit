@@ -1,4 +1,4 @@
-import { Loader2 } from 'lucide-react'
+import { Loader2 } from '../lib/icons.tsx'
 import { useState } from 'react'
 import { TotpQr } from '../components/account/TotpQr.tsx'
 import { useT } from '../hooks/useLocale.ts'
@@ -124,7 +124,7 @@ export function Enrol({
               onExpand={() => {}}
             />
           </div>
-          <p className="mt-3 text-[11px] leading-relaxed text-muted">
+          <p className="mt-3 text-caption leading-relaxed text-muted">
             {t('admin.setup.manual')}
           </p>
           <p className="rounded-lg bg-mist px-2 py-1.5 font-mono text-xs tracking-wide text-ink">
@@ -169,7 +169,7 @@ export function Enrol({
                 {...check.bind('proof')}
               />
               <FieldError id="proof" kind={check.kindOf('proof')} />
-              <p className="mt-1.5 text-[11px] leading-relaxed text-muted">
+              <p className="mt-1.5 text-caption leading-relaxed text-muted">
                 {t('admin.setup.proofHint')}
               </p>
             </>
@@ -213,7 +213,7 @@ export function Enrol({
             invalid="admin.form.invalidPassword"
             kind={check.kindOf('new-password')}
           />
-          <p className="mt-1.5 text-[11px] leading-relaxed text-muted">
+          <p className="mt-1.5 text-caption leading-relaxed text-muted">
             {t('admin.setup.passwordHint')}
           </p>
         </>

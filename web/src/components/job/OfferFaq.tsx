@@ -1,4 +1,8 @@
-import { Loader2, MessageCircleQuestion, SendHorizontal } from 'lucide-react'
+import {
+  Loader2,
+  MessageCircleQuestion,
+  SendHorizontal,
+} from '../../lib/icons.tsx'
 import { useEffect, useState } from 'react'
 import {
   type FaqAnswer,
@@ -106,7 +110,7 @@ export function OfferFaq({ job }: { job: Job }) {
           />
           <button
             aria-label={t('ai.faq.send')}
-            className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-panel text-onpanel disabled:opacity-60"
+            className="inline-flex size-9 pointer-coarse:size-11 shrink-0 items-center justify-center rounded-lg bg-panel text-onpanel disabled:opacity-60"
             disabled={!ready}
             type="submit"
           >

@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Search, X } from 'lucide-react'
+import { Check, ChevronDown, Search, X } from '../../lib/icons.tsx'
 import { AnimatePresence, m } from 'motion/react'
 import {
   type KeyboardEvent,
@@ -150,7 +150,7 @@ export function Combobox<T extends CatalogEntry>({
           {label}
         </p>
         {selected.length > 0 ? (
-          <span className="text-[0.625rem] text-onpanel-faint tabular-nums">
+          <span className="text-caption text-onpanel-faint tabular-nums">
             {selected.length}/{max}
           </span>
         ) : null}
@@ -227,7 +227,7 @@ export function Combobox<T extends CatalogEntry>({
           >
             <div className="min-h-0 max-h-56 overflow-y-auto p-1">
               {options.length === 0 ? (
-                <p className="px-2.5 py-3 text-center text-[0.6875rem] text-onpanel-muted">
+                <p className="px-2.5 py-3 text-center text-caption text-onpanel-muted">
                   No hay nada con ese nombre en la lista.
                 </p>
               ) : (

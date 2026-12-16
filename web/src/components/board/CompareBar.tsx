@@ -1,4 +1,4 @@
-import { GitCompareArrows } from 'lucide-react'
+import { GitCompareArrows } from '../../lib/icons.tsx'
 import { useT } from '../../hooks/useLocale.ts'
 import {
   canCompare,

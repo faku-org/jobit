@@ -1,4 +1,4 @@
-import { Inbox, Loader2, MessageCircle, Trash2 } from 'lucide-react'
+import { Inbox, Loader2, MessageCircle, Trash2 } from '../lib/icons.tsx'
 import { useCallback, useEffect, useState } from 'react'
 import { ConversationThread } from '../components/postulaciones/ConversationThread.tsx'
 import { type Translate, useT } from '../hooks/useLocale.ts'
@@ -225,7 +225,7 @@ export function OfferApplications({ offerId }: { offerId: string }) {
                         @{entry.applicant.handle} · {entry.created_on}
                       </span>
                       {entry.kept ? (
-                        <span className="rounded-md bg-wash px-1.5 py-0.5 text-[11px] font-medium text-ink">
+                        <span className="rounded-lg bg-wash px-1.5 py-0.5 text-caption font-medium text-ink">
                           {t('applications.kept')}
                         </span>
                       ) : null}
@@ -256,7 +256,7 @@ export function OfferApplications({ offerId }: { offerId: string }) {
                     </dl>
 
                     {entry.message ? (
-                      <p className="mt-2 whitespace-pre-wrap rounded-md bg-mist px-2.5 py-2 text-xs text-ink">
+                      <p className="mt-2 whitespace-pre-wrap rounded-lg bg-mist px-2.5 py-2 text-xs text-ink">
                         {entry.message}
                       </p>
                     ) : null}

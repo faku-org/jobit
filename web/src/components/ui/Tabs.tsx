@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react'
+import type { IconComponent } from '../../lib/icons.tsx'
 import { m } from 'motion/react'
 import { type KeyboardEvent, useRef } from 'react'
 import { islandTransition } from '../../lib/motion.ts'
@@ -6,7 +6,7 @@ import { islandTransition } from '../../lib/motion.ts'
 export interface TabOption<T extends string> {
   value: T
   label: string
-  icon?: LucideIcon
+  icon?: IconComponent
   /** Se muestra entre paréntesis cuando es mayor que cero. */
   count?: number
   /** Apuntar una pestaña ya es intención de abrirla: lo que hay detrás puede
@@ -92,7 +92,7 @@ export function Tabs<T extends string>({
           <button
             key={option.value}
             aria-selected={active}
-            className={`relative flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:min-h-0 sm:py-2 ${
+            className={`relative flex min-h-10 pointer-coarse:min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:min-h-0 sm:py-2 pointer-coarse:sm:min-h-11 ${
               fill ? 'grow basis-auto sm:basis-0' : ''
             } ${scroll ? 'shrink-0' : ''} ${active ? 'text-onpanel' : 'text-muted hover:text-ink'}`}
             role="tab"

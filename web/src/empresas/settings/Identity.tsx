@@ -1,4 +1,10 @@
-import { BadgeCheck, Check, Copy, Loader2, ShieldAlert } from 'lucide-react'
+import {
+  BadgeCheck,
+  Check,
+  Copy,
+  Loader2,
+  ShieldAlert,
+} from '../../lib/icons.tsx'
 import { useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import { splitPhone, composePhone } from '../../lib/countries.ts'
@@ -167,7 +173,7 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
           onChange={(event) => setName(event.target.value)}
         />
         {touched.name && nameError ? (
-          <p className="mt-1 text-[11px] text-danger">{nameError}</p>
+          <p className="mt-1 text-caption text-danger">{nameError}</p>
         ) : null}
 
         <span className={`${labelClass} mt-4 block`}>
@@ -204,7 +210,7 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
           }}
         />
         {touched.website && websiteError ? (
-          <p className="mt-1 text-[11px] text-danger">{websiteError}</p>
+          <p className="mt-1 text-caption text-danger">{websiteError}</p>
         ) : null}
 
         <label className={`${labelClass} mt-4`} htmlFor="tagline">
@@ -222,11 +228,11 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
           }
           onChange={(event) => setTagline(event.target.value)}
         />
-        <p className="mt-1 text-[11px] leading-relaxed text-soft">
+        <p className="mt-1 text-caption leading-relaxed text-soft">
           {t('panel.identity.taglineHelp')}
         </p>
         {touched.tagline && taglineError ? (
-          <p className="mt-1 text-[11px] text-danger">{taglineError}</p>
+          <p className="mt-1 text-caption text-danger">{taglineError}</p>
         ) : null}
 
         <label className={`${labelClass} mt-4`} htmlFor="companySize">
@@ -282,11 +288,11 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
             {t('panel.identity.brandColorNone')}
           </button>
         </div>
-        <p className="mt-1 text-[11px] leading-relaxed text-soft">
+        <p className="mt-1 text-caption leading-relaxed text-soft">
           {t('panel.identity.brandColorHelp')}
         </p>
         {touched.brandColor && brandColorError ? (
-          <p className="mt-1 text-[11px] text-danger">{brandColorError}</p>
+          <p className="mt-1 text-caption text-danger">{brandColorError}</p>
         ) : null}
 
         <div
@@ -322,11 +328,11 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
             setTouched((current) => ({ ...current, highlights: true }))
           }}
         />
-        <p className="mt-1 text-[11px] leading-relaxed text-soft">
+        <p className="mt-1 text-caption leading-relaxed text-soft">
           {t('panel.identity.highlightsHelp')}
         </p>
         {touched.highlights && highlightsError ? (
-          <p className="mt-1 text-[11px] text-danger">{highlightsError}</p>
+          <p className="mt-1 text-caption text-danger">{highlightsError}</p>
         ) : null}
 
         <div className="mt-4 flex items-center gap-3">
@@ -387,12 +393,12 @@ function WebsiteVerification({ company, onUpdated, onFail }: AreaProps) {
     <div className="mt-5 rounded-xl border border-sky/60 bg-mist p-3.5">
       <div className="flex items-center gap-2">
         {verification.verified ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-wash px-2 py-0.5 text-[10px] font-medium text-ink">
+          <span className="inline-flex items-center gap-1 rounded-full bg-wash px-2 py-0.5 text-caption font-medium text-ink">
             <BadgeCheck aria-hidden className="size-3" />
             {t('panel.verifyDomain.verified')}
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 rounded-full bg-wash px-2 py-0.5 text-[10px] font-medium text-ink">
+          <span className="inline-flex items-center gap-1 rounded-full bg-wash px-2 py-0.5 text-caption font-medium text-ink">
             <ShieldAlert aria-hidden className="size-3" />
             {t('panel.emails.unverified')}
           </span>
@@ -400,12 +406,12 @@ function WebsiteVerification({ company, onUpdated, onFail }: AreaProps) {
       </div>
 
       {!verification.verified ? (
-        <p className="mt-2 text-[11px] leading-relaxed text-ink">
+        <p className="mt-2 text-caption leading-relaxed text-ink">
           {t('panel.verifyDomain.notPublic')}
         </p>
       ) : null}
 
-      <p className="mt-2 text-[11px] leading-relaxed text-soft">
+      <p className="mt-2 text-caption leading-relaxed text-soft">
         {t('panel.verifyDomain.before')}{' '}
         <strong className="font-medium">{verification.host}</strong>
         {t('panel.verifyDomain.after')}
@@ -416,7 +422,7 @@ function WebsiteVerification({ company, onUpdated, onFail }: AreaProps) {
           <dt className="text-xs font-semibold text-muted">
             {t('panel.verifyDomain.name')}
           </dt>
-          <dd className="font-mono text-[11px] break-all text-ink">
+          <dd className="font-mono text-caption break-all text-ink">
             {verification.record_name}
           </dd>
         </div>
@@ -425,7 +431,7 @@ function WebsiteVerification({ company, onUpdated, onFail }: AreaProps) {
             {t('panel.verifyDomain.value')}
           </dt>
           <dd className="flex items-start gap-2">
-            <code className="min-w-0 flex-1 font-mono text-[11px] break-all text-ink">
+            <code className="min-w-0 flex-1 font-mono text-caption break-all text-ink">
               {verification.record_value}
             </code>
             <button
@@ -444,7 +450,7 @@ function WebsiteVerification({ company, onUpdated, onFail }: AreaProps) {
       </dl>
 
       {message ? (
-        <p className="mt-2 text-[11px] leading-relaxed text-soft">{message}</p>
+        <p className="mt-2 text-caption leading-relaxed text-soft">{message}</p>
       ) : null}
 
       <button

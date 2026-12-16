@@ -1,4 +1,4 @@
-import { Loader2, LockKeyhole } from 'lucide-react'
+import { Loader2, LockKeyhole } from '../lib/icons.tsx'
 import { useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import type { MessageKey } from '../lib/i18n.ts'

@@ -5,7 +5,7 @@ import {
   MapPin,
   Sparkles,
   TrendingUp,
-} from 'lucide-react'
+} from '../../lib/icons.tsx'
 import { type ReactNode, useMemo } from 'react'
 import { closesIn, pluralOffers, relativeDate } from '../../lib/format.ts'
 import {

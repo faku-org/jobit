@@ -1,4 +1,10 @@
-import { Download, Inbox, MessageCircle, Printer, Trash2 } from 'lucide-react'
+import {
+  Download,
+  Inbox,
+  MessageCircle,
+  Printer,
+  Trash2,
+} from '../../lib/icons.tsx'
 import { useCallback, useEffect, useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import { useSession } from '../../hooks/useSession.ts'

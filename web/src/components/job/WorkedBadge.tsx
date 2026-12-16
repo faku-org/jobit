@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react'
+import { Check } from '../../lib/icons.tsx'
 import { useT } from '../../hooks/useLocale.ts'
 import { chipClass } from '../../lib/styles.ts'
 

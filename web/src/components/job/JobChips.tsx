@@ -11,7 +11,7 @@ import {
   Star,
   Tag as TagIcon,
   Wallet,
-} from 'lucide-react'
+} from '../../lib/icons.tsx'
 import { AnimatePresence, m } from 'motion/react'
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { useDismissable } from '../../hooks/useDismissable.ts'
@@ -31,7 +31,7 @@ import { htmlLang } from '../../lib/i18n.ts'
 import { rubroLabel } from '../../lib/rubros.ts'
 import { formatWeeklyHours, jobWeeklyHours } from '../../lib/schedule.ts'
 import { type Profile, meetsEducation } from '../../lib/profile.ts'
-import { fadeUpTransition } from '../../lib/motion.ts'
+import { fadeUpTransition, press } from '../../lib/motion.ts'
 import {
   chipClass,
   menuItemClass,
@@ -144,7 +144,7 @@ function TagChip({ tag, actions, icon: Icon, tone = mutedChip }: TagChipProps) {
           preferred ? 'ring-1 ring-brand' : ''
         } ${open ? 'ring-1 ring-brand' : ''}`}
         type="button"
-        whileTap={{ scale: 0.95 }}
+        whileTap={press}
         onClick={() => setOpen((current) => !current)}
         onKeyDown={(event) => {
           if (event.key === 'ArrowDown' && !open) {

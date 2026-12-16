@@ -1,4 +1,4 @@
-import { ChevronDown, RefreshCw } from 'lucide-react'
+import { ChevronDown, RefreshCw } from '../lib/icons.tsx'
 import { AnimatePresence, m } from 'motion/react'
 import { useCallback, useEffect, useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
@@ -252,14 +252,14 @@ export function Feedback({ onFail }: { onFail: (cause: unknown) => void }) {
                             {t(KIND_LABEL[item.kind])}
                           </span>
                           {group.count > 1 ? (
-                            <span className="inline-flex items-center rounded-full bg-wash px-2 py-0.5 text-[0.6875rem] font-medium whitespace-nowrap text-soft tabular-nums">
+                            <span className="inline-flex items-center rounded-full bg-wash px-2 py-0.5 text-caption font-medium whitespace-nowrap text-soft tabular-nums">
                               {t('admin.feedback.times', {
                                 count: group.count,
                               })}
                             </span>
                           ) : null}
                           {commentCount > 0 ? (
-                            <span className="inline-flex items-center rounded-full bg-wash px-2 py-0.5 text-[0.6875rem] font-medium whitespace-nowrap text-soft tabular-nums">
+                            <span className="inline-flex items-center rounded-full bg-wash px-2 py-0.5 text-caption font-medium whitespace-nowrap text-soft tabular-nums">
                               {t('admin.feedback.commentsCount', {
                                 count: commentCount,
                               })}

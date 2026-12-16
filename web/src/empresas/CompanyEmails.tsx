@@ -1,4 +1,4 @@
-import { BadgeCheck, Loader2, Mail, Trash2 } from 'lucide-react'
+import { BadgeCheck, Loader2, Mail, Trash2 } from '../lib/icons.tsx'
 import { useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import {
@@ -112,18 +112,18 @@ function EmailRow({
         </span>
         {entry?.email ? (
           entry.verified ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-wash px-2 py-0.5 text-[10px] font-medium text-ink">
+            <span className="inline-flex items-center gap-1 rounded-full bg-wash px-2 py-0.5 text-caption font-medium text-ink">
               <BadgeCheck aria-hidden className="size-3" />
               {t('panel.emails.verified')}
             </span>
           ) : (
-            <span className="rounded-full bg-wash px-2 py-0.5 text-[10px] font-medium text-ink">
+            <span className="rounded-full bg-wash px-2 py-0.5 text-caption font-medium text-ink">
               {t('panel.emails.unverified')}
             </span>
           )
         ) : null}
       </div>
-      <p className="mt-1 text-[11px] text-faint">{t(EMAIL_KIND_HINT[kind])}</p>
+      <p className="mt-1 text-caption text-faint">{t(EMAIL_KIND_HINT[kind])}</p>
 
       <div className="mt-2 flex items-center gap-2">
         <input
@@ -171,7 +171,7 @@ function EmailRow({
       </div>
 
       {sent ? (
-        <p className="mt-2 text-[11px] text-ink">{t('panel.emails.sent')}</p>
+        <p className="mt-2 text-caption text-ink">{t('panel.emails.sent')}</p>
       ) : null}
     </div>
   )

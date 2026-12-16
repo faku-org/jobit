@@ -10,7 +10,7 @@ export const KIND_LABEL: Record<AdminFeedback['kind'], MessageKey> = {
 
 /** Pastilla de tipo con tokens de la casa y peso medio, sin colores ad hoc. */
 export const kindBadgeClass = (kind: AdminFeedback['kind']): string =>
-  `inline-flex items-center rounded-full px-2 py-0.5 text-[0.6875rem] font-medium whitespace-nowrap ${
+  `inline-flex items-center rounded-full px-2 py-0.5 text-caption font-medium whitespace-nowrap ${
     kind === 'bug' ? 'bg-danger/10 text-danger' : 'bg-wash text-muted'
   }`
 
@@ -24,7 +24,7 @@ export const STATUS_LABEL: Record<FeedbackStatus, MessageKey> = {
 /** Pastilla de estado con tokens de la casa, una por columna del tablero. */
 export const statusBadgeClass = (status: FeedbackStatus): string => {
   const base =
-    'inline-flex items-center rounded-full px-2 py-0.5 text-[0.6875rem] font-medium whitespace-nowrap'
+    'inline-flex items-center rounded-full px-2 py-0.5 text-caption font-medium whitespace-nowrap'
   if (status === 'open') return `${base} bg-brand/10 text-link`
   if (status === 'in_progress') return `${base} bg-sky/30 text-ink`
   if (status === 'resolved') return `${base} bg-mist text-link`

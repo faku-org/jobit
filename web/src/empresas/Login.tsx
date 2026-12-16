@@ -7,7 +7,7 @@ import {
   ShieldAlert,
   TriangleAlert,
   WifiOff,
-} from 'lucide-react'
+} from '../lib/icons.tsx'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import type { MessageKey } from '../lib/i18n.ts'
@@ -657,7 +657,7 @@ export function Login({
                         >
                           <span
                             aria-hidden
-                            className={`grid size-4 shrink-0 place-items-center rounded-full text-[10px] ${
+                            className={`grid size-4 shrink-0 place-items-center rounded-full text-caption ${
                               done
                                 ? 'bg-wash text-ink'
                                 : active
@@ -797,7 +797,7 @@ export function Login({
                         onExpand={() => {}}
                       />
                     </div>
-                    <p className="mt-3 text-[11px] leading-relaxed text-muted">
+                    <p className="mt-3 text-caption leading-relaxed text-muted">
                       {t('panel.security.totp.manual')}
                     </p>
                     <p className="rounded-lg bg-mist px-2 py-1.5 font-mono text-xs tracking-wide text-ink">
@@ -1182,14 +1182,14 @@ function Field({
       />
       {error ? (
         <p
-          className="mt-1 text-[11px] leading-relaxed text-danger"
+          className="mt-1 text-caption leading-relaxed text-danger"
           id={messageId}
         >
           {error}
         </p>
       ) : hint ? (
         <p
-          className="mt-1 text-[11px] leading-relaxed text-faint"
+          className="mt-1 text-caption leading-relaxed text-faint"
           id={messageId}
         >
           {hint}
@@ -1265,7 +1265,7 @@ function PasswordFields({
               />
             ))}
           </div>
-          <p className="mt-1 text-[11px] text-faint" aria-live="polite">
+          <p className="mt-1 text-caption text-faint" aria-live="polite">
             {t('panel.login.strength', { level: t(strength.levelKey) })}
           </p>
         </div>
@@ -1274,7 +1274,7 @@ function PasswordFields({
         {rules.map((rule) => (
           <li
             key={rule.key}
-            className={`flex items-center gap-1.5 text-[11px] ${rule.ok ? 'text-ink' : 'text-faint'}`}
+            className={`flex items-center gap-1.5 text-caption ${rule.ok ? 'text-ink' : 'text-faint'}`}
           >
             <span aria-hidden>{rule.ok ? '✓' : '•'}</span>
             {t(rule.key, { n: MIN_PASSWORD })}
@@ -1299,11 +1299,11 @@ function PasswordFields({
         onChange={(event) => onRepeat(event.target.value)}
       />
       {shownRepeatError ? (
-        <p className="mt-1 text-[11px] text-danger" id="repeat-error">
+        <p className="mt-1 text-caption text-danger" id="repeat-error">
           {shownRepeatError}
         </p>
       ) : null}
-      <p className="mt-1 text-[11px] text-faint">
+      <p className="mt-1 text-caption text-faint">
         {t('panel.login.minimum', { n: MIN_PASSWORD })}
       </p>
     </>

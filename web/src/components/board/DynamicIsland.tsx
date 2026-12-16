@@ -1,4 +1,4 @@
-import { Bell, Briefcase, HelpCircle, ListFilter } from 'lucide-react'
+import { Bell, Briefcase, HelpCircle, ListFilter } from '../../lib/icons.tsx'
 import { AnimatePresence, m } from 'motion/react'
 import { useState } from 'react'
 import { useDismissable } from '../../hooks/useDismissable.ts'
@@ -175,7 +175,7 @@ export function DynamicIsland({
                     ? t('filters.openActive', { n: String(filters.count) })
                     : t('filters.open')
                 }
-                className="relative inline-flex h-10 shrink-0 items-center gap-1 rounded-full bg-onpanel-wash px-2.5 text-[0.75rem] font-medium text-onpanel transition-colors hover:bg-onpanel/20 sm:gap-1.5 sm:px-3 sm:text-[0.8125rem] md:hidden"
+                className="relative inline-flex h-10 shrink-0 items-center gap-1 rounded-full bg-onpanel-wash px-2.5 text-xs font-medium text-onpanel transition-colors hover:bg-onpanel/20 sm:gap-1.5 sm:px-3 sm:text-small md:hidden"
                 type="button"
                 onClick={filters.onOpen}
               >
@@ -184,7 +184,7 @@ export function DynamicIsland({
                 {filters.count > 0 ? (
                   <span
                     aria-hidden
-                    className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-sky px-1 text-[0.6875rem] leading-5 font-semibold text-ink tabular-nums"
+                    className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-sky px-1 text-caption leading-5 font-semibold text-ink tabular-nums"
                   >
                     {filters.count}
                   </span>

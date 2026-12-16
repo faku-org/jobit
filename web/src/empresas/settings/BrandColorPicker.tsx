@@ -261,7 +261,7 @@ export function BrandColorPicker({
                       color,
                     })}
                     aria-pressed={valid && color === hex}
-                    className="size-8 rounded-lg border border-sky/70 focus:ring-2 focus:ring-brand/40"
+                    className="size-8 pointer-coarse:size-11 rounded-lg border border-sky/70 focus:ring-2 focus:ring-brand/40"
                     key={color}
                     style={{ backgroundColor: color }}
                     title={color}

@@ -1,4 +1,4 @@
-import { Paperclip } from 'lucide-react'
+import { Paperclip } from '../../lib/icons.tsx'
 import type { ReactNode } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 

@@ -57,7 +57,7 @@ export function MobileTabBar({
               <button
                 key={tab.value}
                 aria-current={active ? 'page' : undefined}
-                className={`relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-[22px] text-[0.6875rem] font-medium transition-colors ${
+                className={`relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-[22px] text-caption font-medium transition-colors ${
                   active ? 'text-ink' : 'text-muted hover:text-ink'
                 }`}
                 type="button"

@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { X } from '../../lib/icons.tsx'
 import { AnimatePresence, m } from 'motion/react'
 import { type ReactNode, useEffect, useId, useRef } from 'react'
 import { createPortal } from 'react-dom'
@@ -118,7 +118,7 @@ function Sheet({
       >
         <header className="flex shrink-0 items-center justify-between gap-3 border-b border-sky/40 px-5 py-3">
           <h2
-            className="text-[1.0625rem] font-semibold tracking-tight text-ink"
+            className="text-title font-semibold tracking-tight text-ink"
             id={titleId}
           >
             {title}

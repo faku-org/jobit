@@ -1,4 +1,4 @@
-import { ListChecks, Loader2, Plus, Trash2, X } from 'lucide-react'
+import { ListChecks, Loader2, Plus, Trash2, X } from '../lib/icons.tsx'
 import { useEffect, useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import {

@@ -1,4 +1,4 @@
-import { Heart } from 'lucide-react'
+import { Heart } from '../../lib/icons.tsx'
 import { useEffect, useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import { fetchSupportUrl } from '../../lib/services.ts'

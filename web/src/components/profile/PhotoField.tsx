@@ -1,4 +1,4 @@
-import { Camera, Trash2 } from 'lucide-react'
+import { Camera, Trash2 } from '../../lib/icons.tsx'
 import { type ChangeEvent, useEffect, useId, useRef, useState } from 'react'
 import {
   CENTERED,
@@ -106,7 +106,7 @@ export function PhotoField({ value, onChange }: PhotoFieldProps) {
   ) => (
     <div>
       <label
-        className="text-[0.6875rem] font-medium text-onpanel/75"
+        className="text-caption font-medium text-onpanel/75"
         htmlFor={`${id}-${key}`}
       >
         {label}
@@ -212,11 +212,11 @@ export function PhotoField({ value, onChange }: PhotoFieldProps) {
       )}
 
       {error ? (
-        <p className="mt-2 text-[0.6875rem] text-onpanel" role="alert">
+        <p className="mt-2 text-caption text-onpanel" role="alert">
           {error}
         </p>
       ) : null}
-      <p className="mt-2 text-[0.6875rem] leading-relaxed text-onpanel-faint">
+      <p className="mt-2 text-caption leading-relaxed text-onpanel-faint">
         La recortás y se achica acá mismo. La original no se guarda y nada se
         sube.
       </p>

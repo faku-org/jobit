@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { X } from '../lib/icons.tsx'
 import { m } from 'motion/react'
 import {
   type FormEvent,
@@ -63,7 +63,7 @@ function Row({
       <dt className="shrink-0 text-xs text-muted">{label}</dt>
       <dd
         className={`min-w-0 text-right text-xs text-ink ${
-          mono ? 'font-mono text-[0.6875rem] break-all' : 'break-words'
+          mono ? 'font-mono text-caption break-all' : 'break-words'
         }`}
       >
         {value}
@@ -439,7 +439,7 @@ export function FeedbackDetail({
                         src={item.screenshot_url}
                       />
                     </button>
-                    <p className="mt-1.5 text-[0.6875rem] text-muted">
+                    <p className="mt-1.5 text-caption text-muted">
                       {t('admin.feedback.screenshotOpen')}
                     </p>
                   </Block>
@@ -530,7 +530,7 @@ export function FeedbackDetail({
                         ) : null}
                         {statusInfo ? (
                           <span
-                            className={`ml-auto inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.6875rem] font-medium whitespace-nowrap ${statusInfo.className}`}
+                            className={`ml-auto inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-caption font-medium whitespace-nowrap ${statusInfo.className}`}
                           >
                             <span
                               aria-hidden
@@ -676,7 +676,7 @@ export function FeedbackDetail({
                           <span className="text-xs font-medium text-ink">
                             {comment.author}
                           </span>
-                          <span className="text-[0.625rem] text-muted tabular-nums">
+                          <span className="text-caption text-muted tabular-nums">
                             {formatFeedbackWhen(comment.created_at)}
                           </span>
                         </p>

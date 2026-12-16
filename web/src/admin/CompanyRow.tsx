@@ -1,4 +1,4 @@
-import { Check, ExternalLink, Loader2, Pause, Trash2 } from 'lucide-react'
+import { Check, ExternalLink, Loader2, Pause, Trash2 } from '../lib/icons.tsx'
 import { useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import { type Company, type CompanyStatus, STATUS_LABEL } from './api.ts'
@@ -38,11 +38,11 @@ export function CompanyRow({
           {company.name}
         </h3>
         <span
-          className={`rounded-md px-1.5 py-0.5 text-[0.6875rem] font-medium ${BADGE[company.status]}`}
+          className={`rounded-lg px-1.5 py-0.5 text-caption font-medium ${BADGE[company.status]}`}
         >
           {t(STATUS_LABEL[company.status])}
         </span>
-        <code className="text-[0.6875rem] text-faint">/{company.slug}</code>
+        <code className="text-caption text-faint">/{company.slug}</code>
         {busy ? (
           <Loader2 aria-hidden className="size-3.5 animate-spin text-faint" />
         ) : null}

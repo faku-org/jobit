@@ -1,4 +1,4 @@
-import { Monitor, Moon, Sun } from 'lucide-react'
+import { Monitor, Moon, Sun } from './icons.tsx'
 import type { MessageKey } from './i18n.ts'
 import type { Theme } from './types.ts'
 
