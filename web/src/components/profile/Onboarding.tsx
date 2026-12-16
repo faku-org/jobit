@@ -15,7 +15,7 @@ import {
   Target,
   UserRound,
   Wallet,
-} from 'lucide-react'
+} from '../../lib/icons.tsx'
 import { m } from 'motion/react'
 import {
   type ReactNode,
@@ -36,6 +36,7 @@ import {
 import {
   fadeUpTransition,
   islandTransition,
+  press,
   stagger,
 } from '../../lib/motion.ts'
 import { htmlLang, type MessageKey } from '../../lib/i18n.ts'
@@ -294,7 +295,7 @@ function StepBody({ children, step }: { children: ReactNode; step: string }) {
           className="pointer-events-none absolute inset-x-0 bottom-0 flex h-16 items-end justify-center bg-gradient-to-t from-panel via-panel to-transparent pb-2"
           initial={{ opacity: 0 }}
         >
-          <span className="flex items-center gap-1 rounded-full bg-panel px-2.5 py-1 text-[0.6875rem] font-medium text-onpanel/75 ring-1 ring-onpanel/15">
+          <span className="flex items-center gap-1 rounded-full bg-panel px-2.5 py-1 text-caption font-medium text-onpanel/75 ring-1 ring-onpanel/15">
             <ChevronDown aria-hidden className="size-3.5" />
             {t('onboarding.step.more')}
           </span>
@@ -698,7 +699,7 @@ export function Onboarding({
       body: (
         <div className="space-y-5">
           <DeviceSyncSection privacy={privacy} sync={deviceSync} />
-          <p className="text-[0.6875rem] leading-relaxed text-onpanel/60">
+          <p className="text-caption leading-relaxed text-onpanel/60">
             {t('onboarding.devices.later')}
           </p>
         </div>
@@ -796,7 +797,7 @@ export function Onboarding({
               height={56}
             />
 
-            <h1 className="mt-4 text-2xl leading-tight font-semibold tracking-tight text-ink sm:mt-5 sm:text-[1.75rem]">
+            <h1 className="mt-4 text-2xl leading-tight font-semibold tracking-tight text-ink sm:mt-5 sm:text-display">
               {t('onboarding.welcome.title')}
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-soft">
@@ -834,7 +835,7 @@ export function Onboarding({
               <m.button
                 className="inline-flex items-center gap-2 rounded-2xl bg-panel px-5 py-3 text-sm font-semibold text-onpanel shadow-[var(--shadow-panel)] transition-opacity hover:opacity-90"
                 type="button"
-                whileTap={{ scale: 0.97 }}
+                whileTap={press}
                 onClick={leaveWelcome}
               >
                 {t('onboarding.welcome.cta')}
@@ -850,7 +851,7 @@ export function Onboarding({
             initial={{ opacity: 0, y: 16 }}
             transition={fadeUpTransition}
           >
-            <h1 className="text-2xl leading-tight font-semibold tracking-tight text-ink sm:text-[1.75rem]">
+            <h1 className="text-2xl leading-tight font-semibold tracking-tight text-ink sm:text-display">
               {t('onboarding.setup.title')}
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-soft">
@@ -914,7 +915,7 @@ export function Onboarding({
               <m.button
                 className="inline-flex items-center gap-2 rounded-2xl bg-panel px-5 py-3 text-sm font-semibold text-onpanel shadow-[var(--shadow-panel)] transition-opacity hover:opacity-90"
                 type="button"
-                whileTap={{ scale: 0.97 }}
+                whileTap={press}
                 onClick={() => setPhase('steps')}
               >
                 {t('onboarding.setup.answerMyself')}
@@ -969,21 +970,21 @@ export function Onboarding({
                 <step.icon aria-hidden className="size-4" />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-[0.6875rem] font-medium text-onpanel-muted tabular-nums">
+                <p className="text-caption font-medium text-onpanel-muted tabular-nums">
                   {t('onboarding.step.counter', {
                     index: index + 1,
                     total: steps.length,
                   })}
                 </p>
                 <h2
-                  className="text-[1.0625rem] leading-tight font-semibold tracking-tight text-balance sm:truncate"
+                  className="text-title leading-tight font-semibold tracking-tight text-balance sm:truncate"
                   id="onboarding-title"
                 >
                   {step.title}
                 </h2>
               </div>
               <button
-                className="shrink-0 rounded-lg px-2 py-1 text-[0.6875rem] font-medium text-onpanel-muted transition-colors hover:bg-onpanel-wash hover:text-onpanel"
+                className="shrink-0 rounded-lg px-2 py-1 text-caption font-medium text-onpanel-muted transition-colors hover:bg-onpanel-wash hover:text-onpanel"
                 type="button"
                 onClick={skip}
               >
@@ -1007,13 +1008,13 @@ export function Onboarding({
             </p>
 
             {cvMissed && index === 0 ? (
-              <p className="mx-5 mt-2 rounded-lg bg-onpanel-wash px-2.5 py-2 text-[0.6875rem] leading-relaxed text-onpanel/70">
+              <p className="mx-5 mt-2 rounded-lg bg-onpanel-wash px-2.5 py-2 text-caption leading-relaxed text-onpanel/70">
                 {t('onboarding.cv.missed')}
               </p>
             ) : null}
 
             {skipped.length > 0 && index === 0 ? (
-              <p className="mx-5 mt-2 rounded-lg bg-onpanel-wash px-2.5 py-2 text-[0.6875rem] leading-relaxed text-onpanel/70">
+              <p className="mx-5 mt-2 rounded-lg bg-onpanel-wash px-2.5 py-2 text-caption leading-relaxed text-onpanel/70">
                 {t('onboarding.cv.answered', {
                   questions:
                     skipped.length === 1
@@ -1038,7 +1039,7 @@ export function Onboarding({
               <m.button
                 className="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-sky px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-sky/85"
                 type="button"
-                whileTap={{ scale: 0.97 }}
+                whileTap={press}
                 onClick={() =>
                   isLast ? setPhase('done') : setIndex((current) => current + 1)
                 }

@@ -5,7 +5,7 @@ import {
   MessageSquarePlus,
   SlidersHorizontal,
   Sparkles,
-} from 'lucide-react'
+} from '../../lib/icons.tsx'
 import { AnimatePresence, m } from 'motion/react'
 import type { InstallPrompt } from '../../hooks/useInstallPrompt.ts'
 import { useT } from '../../hooks/useLocale.ts'
@@ -44,7 +44,7 @@ export function PreferencesButton({
       aria-expanded={open}
       aria-haspopup="menu"
       aria-label={t('island.preferences')}
-      className={`inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full text-xs font-medium transition-colors sm:px-3 w-8 sm:w-auto ${
+      className={`inline-flex h-8 pointer-coarse:h-11 shrink-0 items-center justify-center gap-1.5 rounded-full text-xs font-medium transition-colors sm:px-3 w-8 sm:w-auto ${
         lit
           ? 'bg-sky text-ink hover:bg-sky/80'
           : 'bg-onpanel-wash text-onpanel/80 hover:bg-onpanel/20 hover:text-onpanel'
@@ -172,7 +172,7 @@ export function PreferencesPopover({
                 >
                   <span className="flex-1">{language.label}</span>
                   {language.beta ? (
-                    <span className="text-[0.6875rem] text-muted">
+                    <span className="text-caption text-muted">
                       {t('menu.beta')}
                     </span>
                   ) : null}
@@ -199,7 +199,7 @@ export function PreferencesPopover({
             >
               <span className="flex min-w-0 flex-1 flex-col">
                 <span>{t('menu.settings')}</span>
-                <span className="truncate text-[0.6875rem] font-normal text-muted">
+                <span className="truncate text-caption font-normal text-muted">
                   {t('menu.settingsHint')}
                 </span>
               </span>
@@ -223,12 +223,12 @@ export function PreferencesPopover({
               <Sparkles aria-hidden className="size-3.5 shrink-0 text-brand" />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span>{t('changelog.title')}</span>
-                <span className="truncate text-[0.6875rem] font-normal text-muted">
+                <span className="truncate text-caption font-normal text-muted">
                   {t('changelog.lead')}
                 </span>
               </span>
               {unseen ? (
-                <span className="rounded-full bg-brand/10 px-1.5 py-0.5 text-[0.625rem] font-semibold text-brand">
+                <span className="rounded-full bg-brand/10 px-1.5 py-0.5 text-caption font-semibold text-brand">
                   {t('changelog.new')}
                 </span>
               ) : (
@@ -253,7 +253,7 @@ export function PreferencesPopover({
               />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span>{t('menu.feedback')}</span>
-                <span className="truncate text-[0.6875rem] font-normal text-muted">
+                <span className="truncate text-caption font-normal text-muted">
                   {t('menu.feedbackHint')}
                 </span>
               </span>
@@ -278,7 +278,7 @@ export function PreferencesPopover({
                 />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span>{t('menu.install')}</span>
-                  <span className="truncate text-[0.6875rem] font-normal text-muted">
+                  <span className="truncate text-caption font-normal text-muted">
                     {t('menu.installHint')}
                   </span>
                 </span>

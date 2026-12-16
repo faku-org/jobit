@@ -1,4 +1,4 @@
-import { Check, FileText, Globe, Lock, Search, X } from 'lucide-react'
+import { Check, FileText, Globe, Lock, Search, X } from '../../lib/icons.tsx'
 import { useId, useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import type { MessageKey } from '../../lib/i18n.ts'
@@ -166,13 +166,13 @@ export function LinkReader({
     <div className="space-y-3">
       {readable.length > 0 ? (
         <div className="space-y-2.5 rounded-xl bg-onpanel-wash px-3 py-2.5">
-          <p className="flex items-start gap-1.5 text-[0.6875rem] leading-relaxed text-onpanel/75">
+          <p className="flex items-start gap-1.5 text-caption leading-relaxed text-onpanel/75">
             <Search aria-hidden className="mt-0.5 size-3 shrink-0 text-sky" />
             <span>{t('links.read.notice')}</span>
           </p>
 
           {!allowed ? (
-            <p className="flex items-start gap-1.5 text-[0.6875rem] leading-relaxed text-onpanel/60">
+            <p className="flex items-start gap-1.5 text-caption leading-relaxed text-onpanel/60">
               <Lock aria-hidden className="mt-0.5 size-3 shrink-0" />
               {locked(privacy) ? t('links.read.zdr') : t('links.read.off')}
             </p>
@@ -192,7 +192,7 @@ export function LinkReader({
                       {labelOf(link)} ·{' '}
                       {user ?? link.url.replace(/^https?:\/\//, '')}
                     </p>
-                    <p className="text-[0.6875rem] text-onpanel-faint">
+                    <p className="text-caption text-onpanel-faint">
                       {readSource(link) === 'github'
                         ? t('links.read.via.github')
                         : t('links.read.via.site')}
@@ -220,7 +220,7 @@ export function LinkReader({
                   ) : null}
                   {state?.state === 'error' ? (
                     <p
-                      className="w-full text-[0.6875rem] text-onpanel"
+                      className="w-full text-caption text-onpanel"
                       role="alert"
                     >
                       {t(ERROR_KEY[state.error])}
@@ -228,7 +228,7 @@ export function LinkReader({
                   ) : null}
                   {state?.state === 'done' &&
                   !pending.some((item) => item.from === link.url) ? (
-                    <p className="w-full text-[0.6875rem] text-onpanel-faint">
+                    <p className="w-full text-caption text-onpanel-faint">
                       {t('links.read.nothing')}
                     </p>
                   ) : null}
@@ -242,7 +242,7 @@ export function LinkReader({
       {linkedin ? (
         <div className="flex gap-2.5 rounded-xl bg-onpanel-wash px-3 py-2.5">
           <FileText aria-hidden className="mt-0.5 size-4 shrink-0 text-sky" />
-          <p className="text-[0.6875rem] leading-relaxed text-onpanel/75">
+          <p className="text-caption leading-relaxed text-onpanel/75">
             {t('links.read.linkedin')}{' '}
             <a
               className="underline underline-offset-2 hover:text-onpanel"
@@ -260,7 +260,7 @@ export function LinkReader({
             <p className="text-sm font-semibold text-onpanel">
               {t('links.read.proposals')}
             </p>
-            <p className="text-[0.6875rem] leading-relaxed text-onpanel-faint">
+            <p className="text-caption leading-relaxed text-onpanel-faint">
               {t('links.read.proposalsHint')}
             </p>
             <ul className="space-y-1.5">
@@ -279,7 +279,7 @@ export function LinkReader({
                         {value}
                       </p>
                       {current !== '' ? (
-                        <p className="text-[0.6875rem] text-onpanel-faint">
+                        <p className="text-caption text-onpanel-faint">
                           {t('links.read.current', { value: current })}
                         </p>
                       ) : null}

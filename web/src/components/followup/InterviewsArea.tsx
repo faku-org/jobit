@@ -7,7 +7,7 @@ import {
   Trash2,
   TriangleAlert,
   UserRound,
-} from 'lucide-react'
+} from '../../lib/icons.tsx'
 import { useId, useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import {
@@ -204,7 +204,7 @@ function InterviewForm({
             onChange={(event) => set('date')(event.target.value)}
           />
           <p
-            className="mt-1 min-h-4 text-[0.6875rem] text-danger"
+            className="mt-1 min-h-4 text-caption text-danger"
             id={`${fieldId('date')}-error`}
           >
             {errorOf('date')}
@@ -230,7 +230,7 @@ function InterviewForm({
             onChange={(event) => set('time')(event.target.value)}
           />
           <p
-            className="mt-1 min-h-4 text-[0.6875rem] text-danger"
+            className="mt-1 min-h-4 text-caption text-danger"
             id={`${fieldId('time')}-error`}
           >
             {errorOf('time')}
@@ -256,7 +256,7 @@ function InterviewForm({
           onChange={(event) => set('place')(event.target.value)}
         />
         <p
-          className="mt-1 text-[0.6875rem] text-muted"
+          className="mt-1 text-caption text-muted"
           id={`${fieldId('place')}-help`}
         >
           Dirección o sala. Si es a distancia, dejalo vacío.
@@ -285,7 +285,7 @@ function InterviewForm({
           onChange={(event) => set('link')(event.target.value)}
         />
         <p
-          className={`mt-1 text-[0.6875rem] ${errorOf('link') ? 'text-danger' : 'text-muted'}`}
+          className={`mt-1 text-caption ${errorOf('link') ? 'text-danger' : 'text-muted'}`}
           id={`${fieldId('link')}-help`}
         >
           {errorOf('link') ??
@@ -311,7 +311,7 @@ function InterviewForm({
           onChange={(event) => set('contact')(event.target.value)}
         />
         <p
-          className="mt-1 text-[0.6875rem] text-muted"
+          className="mt-1 text-caption text-muted"
           id={`${fieldId('contact')}-help`}
         >
           El nombre y el cargo de quien te entrevista, para tenerlo a mano.
@@ -423,7 +423,7 @@ function InterviewRow({
 
         <div className="flex shrink-0 gap-1">
           <button
-            aria-label="Editar la entrevista"
+            aria-label={t('followup.interview.edit')}
             className={rowButtonClass}
             type="button"
             onClick={onEdit}
@@ -432,7 +432,7 @@ function InterviewRow({
           </button>
           <button
             aria-expanded={asking}
-            aria-label="Borrar la entrevista"
+            aria-label={t('followup.interview.delete')}
             className={rowButtonClass}
             type="button"
             onClick={() => setAsking((current) => !current)}
@@ -476,13 +476,13 @@ function InterviewRow({
             {directLabel}
           </button>
         ) : null}
-        <p aria-live="polite" className="text-[0.6875rem] text-muted">
+        <p aria-live="polite" className="text-caption text-muted">
           {downloaded
             ? 'Se bajó el archivo. Abrilo y se suma a tu calendario.'
             : 'Baja un archivo .ics, con un aviso el día anterior.'}
         </p>
         {calendarMsg ? (
-          <p aria-live="polite" className="text-[0.6875rem] text-muted">
+          <p aria-live="polite" className="text-caption text-muted">
             {t(calendarMsg)}
           </p>
         ) : null}

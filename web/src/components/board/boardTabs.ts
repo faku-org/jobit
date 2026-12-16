@@ -1,4 +1,4 @@
-import { Bookmark, ChartColumn, LayoutList, Wrench } from 'lucide-react'
+import { Bookmark, ChartColumn, LayoutList, Wrench } from '../../lib/icons.tsx'
 import type { MessageKey } from '../../lib/i18n.ts'
 import { SERVICES_ENABLED } from '../../lib/features.ts'
 

@@ -1,4 +1,4 @@
-import { Flag, Loader2, Pencil, Star, Trash2 } from 'lucide-react'
+import { Flag, Loader2, Pencil, Star, Trash2 } from '../../lib/icons.tsx'
 import { useCallback, useEffect, useState } from 'react'
 import {
   MAX_RATING,

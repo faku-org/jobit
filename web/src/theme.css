@@ -13,6 +13,20 @@
     -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui,
     sans-serif;
 
+  /* Escala de letra: los pasos que no trae Tailwind, con nombre, en rem para
+     que sigan la escala de `<html>`. Se suman a `text-xs` (12), `text-sm` (14)
+     y `text-base` (16). Nada baja de `caption` (11 px): es el mínimo de la
+     casa. Sin `--line-height` propio a propósito: cada uso hereda el interlineado
+     como hacían los `text-[…]` que reemplazan. Un tamaño nuevo se agrega acá,
+     nunca como `text-[…]` en un componente (hay un test que lo cuida). */
+  --text-caption: 0.6875rem;
+  --text-small: 0.8125rem;
+  --text-lead: 0.9375rem;
+  --text-title: 1.0625rem;
+  --text-heading: 1.1875rem;
+  --text-display-sm: 1.375rem;
+  --text-display: 1.75rem;
+
   /* Palette: mist / sky / brand / ink, plus the two surfaces they sit on.
      Brand steps stay for fills and the aura. Copy is ink (or a lighter ink),
      never a sky/brand fill used as text. The dark theme swaps values, never
@@ -355,6 +369,29 @@
   opacity: 0.5;
   filter: blur(12px);
   animation: aura-spin 8s linear infinite;
+}
+
+/* En calma el cometa queda quieto (de 290° a 90° desde las 12, el mismo
+   lugar que con movimiento reducido) y gira solo cuando pasa algo: mientras
+   el sitio trabaja (`.aura-busy`) o mientras alguien apunta o enfoca la caja.
+   Con cinco ofertas que calzan, girando todas, el ojo no sabía a cuál ir, y
+   la casa pide un solo elemento vivo por pantalla. El `animation-delay`
+   negativo arranca la vuelta en ese ángulo, así al soltar no salta. */
+.aura,
+.aura-edge::before,
+.aura-edge::after {
+  animation-delay: -2s;
+  animation-play-state: paused;
+}
+
+.aura-busy,
+.aura:hover,
+.aura:focus-within,
+.aura-edge:hover::before,
+.aura-edge:hover::after,
+.aura-edge:focus-within::before,
+.aura-edge:focus-within::after {
+  animation-play-state: running;
 }
 
 @keyframes aura-spin {

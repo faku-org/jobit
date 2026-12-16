@@ -1,4 +1,4 @@
-import { Check, ListChecks, Loader2, Sparkles, X } from 'lucide-react'
+import { Check, ListChecks, Loader2, Sparkles, X } from '../lib/icons.tsx'
 import { useEffect, useState } from 'react'
 import {
   type AiStatus,

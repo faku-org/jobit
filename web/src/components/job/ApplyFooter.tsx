@@ -4,14 +4,14 @@ import {
   Clock3,
   Mail,
   MessageSquareText,
-} from 'lucide-react'
+} from '../../lib/icons.tsx'
 import { AnimatePresence, m } from 'motion/react'
 import type { ReactNode } from 'react'
 import type { ApplyFlow } from '../../hooks/useApplyFlow.ts'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { opensOn } from '../../lib/format.ts'
 import { contactEmailSource, findContactEmail } from '../../lib/message.ts'
-import { fadeUpTransition } from '../../lib/motion.ts'
+import { fadeUpTransition, press } from '../../lib/motion.ts'
 import { chipClass } from '../../lib/styles.ts'
 import type { Job } from '../../lib/types.ts'
 
@@ -164,7 +164,7 @@ export function ApplyFooter({
                 <m.button
                   className={primaryClass}
                   type="button"
-                  whileTap={{ scale: 0.97 }}
+                  whileTap={press}
                   onClick={onCompose}
                 >
                   {t('card.apply')}
@@ -175,7 +175,7 @@ export function ApplyFooter({
                   href={job.apply_url}
                   rel="noreferrer noopener"
                   target="_blank"
-                  whileTap={{ scale: 0.97 }}
+                  whileTap={press}
                   onClick={flow.begin}
                 >
                   {isApplied ? t('card.viewPost') : t('card.apply')}

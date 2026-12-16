@@ -67,6 +67,7 @@ export const es = {
   'settings.title': 'Configuración',
   'settings.nav': 'Grupos de Configuración',
   'settings.navInPage': 'En este grupo',
+  'settings.back': 'Volver a las ofertas',
   'settings.group.about': 'Sobre vos',
   'settings.group.looking': 'Qué buscás',
   'settings.group.self': 'Autoconocimiento',
@@ -716,6 +717,10 @@ export const es = {
   'market.rubro.loading': 'Cargando el mercado de este rubro…',
   'market.rubro.error':
     'No se pudo cargar el mercado de este rubro. Probá de nuevo en un rato.',
+  'market.filter.label': 'Filtrar lo que se muestra',
+  'market.filter.zonas': 'Filtrar por departamento',
+  'market.filter.roles': 'Filtrar por puesto o rubro',
+  'market.filter.clear': 'Limpiar',
   'market.salary.median': 'Sueldo mediano',
   'chart.bars': 'Barras',
   'chart.donut': 'Torta',
@@ -939,7 +944,13 @@ export const es = {
 
   'states.error.title': 'No se pudieron cargar las ofertas',
 
+  'states.error.market': 'No se pudieron cargar las estadísticas del mercado',
+
+  'states.error.retry': 'Reintentar',
+
   'states.error.unknown': 'Error desconocido',
+
+  'list.backToTop': 'Volver arriba',
 
   'card.match': 'Para vos',
 
@@ -1099,6 +1110,8 @@ export const es = {
     'El calendario rechazó la creación, sin permiso para ese evento.',
   'followup.calendar.network': 'No se pudo hablar con el calendario.',
   'followup.calendar.error': 'No se pudo crear el evento.',
+  'followup.interview.edit': 'Editar la entrevista',
+  'followup.interview.delete': 'Borrar la entrevista',
 
   'followup.mail.tab': 'Respuestas',
   'followup.mail.title': 'Pegar una respuesta',

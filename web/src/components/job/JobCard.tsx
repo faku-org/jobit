@@ -6,9 +6,9 @@ import {
   MapPin,
   Target,
   Undo2,
-} from 'lucide-react'
+} from '../../lib/icons.tsx'
 import { m } from 'motion/react'
-import { fadeUpTransition } from '../../lib/motion.ts'
+import { fadeUpTransition, press } from '../../lib/motion.ts'
 import type { Reason } from '../../lib/recommend.ts'
 import { formatLocation } from '../../lib/format.ts'
 import { jobShare } from '../../lib/share.ts'
@@ -104,7 +104,7 @@ export function JobCard({
           isSaved ? 'border-panel bg-panel text-onpanel hover:text-onpanel' : ''
         }`}
         type="button"
-        whileTap={{ scale: 0.9 }}
+        whileTap={press}
         onClick={() => onToggleSaved(job.id)}
       >
         <Bookmark
@@ -116,7 +116,7 @@ export function JobCard({
         aria-label={isDismissed ? t('card.restore') : t('card.dismiss')}
         className={`${iconButtonClass} max-md:min-h-11 max-md:min-w-11`}
         type="button"
-        whileTap={{ scale: 0.9 }}
+        whileTap={press}
         onClick={() => onToggleDismissed(job.id)}
       >
         {isDismissed ? (
@@ -148,7 +148,7 @@ export function JobCard({
                 {t('card.match')}
               </m.span>
             ) : null}
-            <h2 className="text-[1.0625rem] leading-snug font-medium tracking-tight text-ink">
+            <h2 className="text-title leading-snug font-medium tracking-tight text-ink">
               <button
                 className="text-left transition-colors hover:text-link max-md:min-h-10"
                 type="button"
@@ -209,7 +209,7 @@ export function JobCard({
             {reasons.map((entry) => (
               <li
                 key={entry.id}
-                className="flex items-start gap-1.5 text-[0.8125rem] leading-snug text-soft"
+                className="flex items-start gap-1.5 text-small leading-snug text-soft"
               >
                 <Check
                   aria-hidden

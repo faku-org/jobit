@@ -8,7 +8,7 @@ import {
   Pencil,
   Send,
   Trash2,
-} from 'lucide-react'
+} from '../lib/icons.tsx'
 import { useCallback, useEffect, useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import {
@@ -120,7 +120,7 @@ function Row({
           {offer.title}
         </h3>
         <span
-          className={`rounded-md px-1.5 py-0.5 text-[11px] font-medium ${BADGE[offer.status]}`}
+          className={`rounded-lg px-1.5 py-0.5 text-caption font-medium ${BADGE[offer.status]}`}
         >
           {t(OFFER_STATUS_LABEL[offer.status])}
         </span>

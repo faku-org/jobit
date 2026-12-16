@@ -9,7 +9,7 @@ import {
   Target,
   Undo2,
   X,
-} from 'lucide-react'
+} from '../../lib/icons.tsx'
 import { titleCategory } from '@jobit/worker/categories'
 import { m } from 'motion/react'
 import { type CSSProperties, type ReactNode, useMemo } from 'react'
@@ -23,7 +23,7 @@ import {
 } from '../../lib/format.ts'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { useSalarySettings } from '../../hooks/useSalarySettings.ts'
-import { islandTransition } from '../../lib/motion.ts'
+import { islandTransition, press } from '../../lib/motion.ts'
 import { jobShare } from '../../lib/share.ts'
 import { estimateSalary, monthlyNominal } from '../../lib/salary/estimate.ts'
 import { chipClass, iconButtonClass } from '../../lib/styles.ts'
@@ -119,7 +119,7 @@ function OfferHeader({
           </span>
         ) : null}
         <h2
-          className="text-[1.1875rem] leading-snug font-semibold tracking-tight text-ink "
+          className="text-heading leading-snug font-semibold tracking-tight text-ink "
           id="job-modal-title"
           tabIndex={-1}
         >
@@ -155,7 +155,7 @@ function OfferHeader({
               : ''
           }`}
           type="button"
-          whileTap={{ scale: 0.9 }}
+          whileTap={press}
           onClick={() => onToggleSaved(job.id)}
         >
           <Bookmark
@@ -167,7 +167,7 @@ function OfferHeader({
           aria-label={isDismissed ? t('card.restore') : t('card.dismiss')}
           className={iconButtonClass}
           type="button"
-          whileTap={{ scale: 0.9 }}
+          whileTap={press}
           onClick={() => onToggleDismissed(job.id)}
         >
           {isDismissed ? (
@@ -180,7 +180,7 @@ function OfferHeader({
           aria-label={t('offer.close')}
           className={iconButtonClass}
           type="button"
-          whileTap={{ scale: 0.9 }}
+          whileTap={press}
           onClick={onClose}
         >
           <X aria-hidden className="size-4" />

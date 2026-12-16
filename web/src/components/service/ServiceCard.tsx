@@ -1,4 +1,4 @@
-import { Clock3, Laptop, MapPin, UserRound, Wallet } from 'lucide-react'
+import { Clock3, Laptop, MapPin, UserRound, Wallet } from '../../lib/icons.tsx'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
 import {
   type Service,
@@ -44,7 +44,7 @@ export function ServiceCard({ service, onOpen }: ServiceCardProps) {
         ) : null}
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-[1.0625rem] leading-snug font-medium tracking-tight text-ink">
+            <h2 className="text-title leading-snug font-medium tracking-tight text-ink">
               <button
                 className="text-left transition-colors hover:text-brand"
                 type="button"

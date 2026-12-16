@@ -1,4 +1,4 @@
-import { Mail, Trash2 } from 'lucide-react'
+import { Mail, Trash2 } from '../../lib/icons.tsx'
 import { useId, useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import { type MailReplyKind, type MailReplyRecord } from '../../lib/followup.ts'
@@ -79,7 +79,7 @@ function ReplyRow({
               {t('followup.mail.suggested', { when })}
             </p>
           ) : null}
-          <p className="text-[0.6875rem] text-faint tabular-nums">
+          <p className="text-caption text-faint tabular-nums">
             {formatDay(reply.createdAt)}
           </p>
         </div>

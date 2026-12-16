@@ -1,4 +1,4 @@
-import { ArrowLeft, Briefcase } from 'lucide-react'
+import { ArrowLeft, Briefcase } from '../../lib/icons.tsx'
 import { type ReactNode, useEffect, useRef } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 

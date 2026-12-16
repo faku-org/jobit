@@ -1,10 +1,12 @@
-import { GitCompareArrows } from 'lucide-react'
+import { GitCompareArrows } from './lib/icons.tsx'
 import { m } from 'motion/react'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { CategoryChips } from './components/board/CategoryChips.tsx'
 import { DynamicIsland } from './components/board/DynamicIsland.tsx'
 import { SiteFooter } from './components/page/SiteFooter.tsx'
+import { BackToTop } from './components/ui/BackToTop.tsx'
 import { FadeUp } from './components/ui/FadeUp.tsx'
+import { SectionTransition } from './components/ui/SectionTransition.tsx'
 import { FilterBar } from './components/board/FilterBar.tsx'
 import { RubroPrep } from './components/board/RubroPrep.tsx'
 import { RubroResources } from './components/board/RubroResources.tsx'
@@ -415,10 +417,16 @@ export default function App() {
   const query = jobsQuery(listView, board)
   const sort = query.sort
 
-  const { jobs, total, status, error, hasMore, moreFailed, loadMore } = useJobs(
-    query,
-    true,
-  )
+  const {
+    jobs,
+    total,
+    status,
+    error,
+    hasMore,
+    moreFailed,
+    loadMore,
+    retry: retryJobs,
+  } = useJobs(query, true)
 
   /** Una lista de guardadas vacía no tiene nada que adelantar: sabemos sin
    * preguntar que vuelve vacía. */
@@ -827,433 +835,438 @@ export default function App() {
           </FadeUp>
         ) : null}
 
-        {isSettingsView ? (
-          <Suspense fallback={<JobListSkeleton />}>
-            <SettingsPage
-              categories={meta?.categories ?? []}
-              counts={{
-                saved: prefs.saved.size,
-                applications: prefs.applications.length,
-                dismissed: prefs.dismissed.size,
-              }}
-              departments={meta?.departments ?? []}
-              apiLoading={apiSources.loading}
-              apiResults={apiSources.results}
-              apiSources={prefs.apiSources}
-              feedResults={customFeeds.results}
-              feeds={prefs.feeds}
-              feedsLoading={customFeeds.loading}
-              meta={meta}
-              preferences={prefs.preferences}
-              privacy={prefs.privacy}
-              profile={prefs.profile}
-              resume={prefs.resume}
-              session={session}
-              sources={prefs.sources}
-              deviceSync={deviceSync}
-              sync={accountSync}
-              usage={usage}
-              onChangePreferences={prefs.setPreferences}
-              onChangePrivacy={prefs.setPrivacy}
-              onChangeProfile={prefs.setProfile}
-              onChangeResume={prefs.setResume}
-              onChangeSources={prefs.setSources}
-              onChangeApiSources={prefs.setApiSources}
-              onChangeFeeds={prefs.setFeeds}
-              onEraseEverything={() => {
-                prefs.eraseEverything()
-                followUp.erase()
-                void deviceSync.unlink()
-              }}
-              onImportCv={(nextProfile, nextPreferences, found) => {
-                prefs.setProfile(nextProfile)
-                prefs.setPreferences(nextPreferences)
-                prefs.setResume(mergeReading(prefs.resume, found))
-              }}
-              onOpenTest={() => changeView('test')}
-              onPrefetchTest={() => void loadSelfTest()}
-              onSearchBoard={() => {
-                changeView('all')
-                setFilters(filtersFromSearch(prefs.resume, prefs.preferences))
-              }}
-              display={prefs.display}
-              theme={prefs.theme}
-              onBack={() => changeView('all')}
-              onChangeDisplay={prefs.setDisplay}
-              onChangeTheme={prefs.setTheme}
-            />
-          </Suspense>
-        ) : isChangelogView ? (
-          <Suspense fallback={<JobListSkeleton />}>
-            <ChangelogPage
-              onBack={() => changeView('all')}
-              onTry={tryChangelogWhere}
-              seenVersion={changelogSeenAtOpen ?? changelogSeen}
-            />
-          </Suspense>
-        ) : isSalaryView ? (
-          <Suspense fallback={<JobListSkeleton />}>
-            <SalaryPage
-              initialArea={compareIds ? 'compare' : 'calc'}
-              savedIds={compareIds ?? savedIds}
-              seed={salarySeed}
-              onBack={() => changeView(compareIds ? 'saved' : 'all')}
-            />
-          </Suspense>
-        ) : isHelpView ? (
-          <Suspense fallback={<JobListSkeleton />}>
-            <HelpPage onBack={() => changeView('all')} />
-          </Suspense>
-        ) : isApplicationsView ? (
-          <Suspense fallback={<JobListSkeleton />}>
-            <MyApplicationsPage onBack={() => changeView('all')} />
-          </Suspense>
-        ) : isTrackingView ? (
-          <div className="mt-6">
-            <MyApplicationsLink onOpen={() => changeView('postulaciones')} />
-            <FadeUp delay={0.05}>
+        <SectionTransition id={view}>
+          {isSettingsView ? (
+            <Suspense fallback={<JobListSkeleton />}>
+              <SettingsPage
+                categories={meta?.categories ?? []}
+                counts={{
+                  saved: prefs.saved.size,
+                  applications: prefs.applications.length,
+                  dismissed: prefs.dismissed.size,
+                }}
+                departments={meta?.departments ?? []}
+                apiLoading={apiSources.loading}
+                apiResults={apiSources.results}
+                apiSources={prefs.apiSources}
+                feedResults={customFeeds.results}
+                feeds={prefs.feeds}
+                feedsLoading={customFeeds.loading}
+                meta={meta}
+                preferences={prefs.preferences}
+                privacy={prefs.privacy}
+                profile={prefs.profile}
+                resume={prefs.resume}
+                session={session}
+                sources={prefs.sources}
+                deviceSync={deviceSync}
+                sync={accountSync}
+                usage={usage}
+                onChangePreferences={prefs.setPreferences}
+                onChangePrivacy={prefs.setPrivacy}
+                onChangeProfile={prefs.setProfile}
+                onChangeResume={prefs.setResume}
+                onChangeSources={prefs.setSources}
+                onChangeApiSources={prefs.setApiSources}
+                onChangeFeeds={prefs.setFeeds}
+                onEraseEverything={() => {
+                  prefs.eraseEverything()
+                  followUp.erase()
+                  void deviceSync.unlink()
+                }}
+                onImportCv={(nextProfile, nextPreferences, found) => {
+                  prefs.setProfile(nextProfile)
+                  prefs.setPreferences(nextPreferences)
+                  prefs.setResume(mergeReading(prefs.resume, found))
+                }}
+                onOpenTest={() => changeView('test')}
+                onPrefetchTest={() => void loadSelfTest()}
+                onSearchBoard={() => {
+                  changeView('all')
+                  setFilters(filtersFromSearch(prefs.resume, prefs.preferences))
+                }}
+                display={prefs.display}
+                theme={prefs.theme}
+                onBack={() => changeView('all')}
+                onChangeDisplay={prefs.setDisplay}
+                onChangeTheme={prefs.setTheme}
+              />
+            </Suspense>
+          ) : isChangelogView ? (
+            <Suspense fallback={<JobListSkeleton />}>
+              <ChangelogPage
+                onBack={() => changeView('all')}
+                onTry={tryChangelogWhere}
+                seenVersion={changelogSeenAtOpen ?? changelogSeen}
+              />
+            </Suspense>
+          ) : isSalaryView ? (
+            <Suspense fallback={<JobListSkeleton />}>
+              <SalaryPage
+                initialArea={compareIds ? 'compare' : 'calc'}
+                savedIds={compareIds ?? savedIds}
+                seed={salarySeed}
+                onBack={() => changeView(compareIds ? 'saved' : 'all')}
+              />
+            </Suspense>
+          ) : isHelpView ? (
+            <Suspense fallback={<JobListSkeleton />}>
+              <HelpPage onBack={() => changeView('all')} />
+            </Suspense>
+          ) : isApplicationsView ? (
+            <Suspense fallback={<JobListSkeleton />}>
+              <MyApplicationsPage onBack={() => changeView('all')} />
+            </Suspense>
+          ) : isTrackingView ? (
+            <div className="mt-6">
+              <MyApplicationsLink onOpen={() => changeView('postulaciones')} />
+              <FadeUp delay={0.05}>
+                <Suspense fallback={<JobListSkeleton />}>
+                  <Tracking
+                    applications={prefs.applications}
+                    followUp={followUp}
+                    privacy={prefs.privacy}
+                    goneIds={goneIds}
+                    openingId={openingId}
+                    onOpen={openTracked}
+                    onPractice={(entry) =>
+                      setPracticeJob({
+                        title: entry.title,
+                        category: entry.category,
+                        label: entry.categoryLabel,
+                      })
+                    }
+                    onRemove={(id) => {
+                      prefs.removeApplication(id)
+                      followUp.removeForApplication(id)
+                    }}
+                    onSetStatus={prefs.setApplicationStatus}
+                  />
+                </Suspense>
+              </FadeUp>
+            </div>
+          ) : isTestView ? (
+            <Suspense fallback={<JobListSkeleton />}>
+              <SelfTest
+                categories={meta?.categories ?? []}
+                onBack={() => changeView('all')}
+                onExploreCategory={(category) => {
+                  changeView('all')
+                  setFilters({ ...EMPTY_FILTERS, category })
+                }}
+              />
+            </Suspense>
+          ) : isServicesView ? (
+            <Services active={!showIntro} onOpen={setOpenService} />
+          ) : isMarketView ? (
+            <div className="mt-6">
+              {market.status === 'error' ? (
+                <ErrorState
+                  title={t('states.error.market')}
+                  onRetry={market.retry}
+                />
+              ) : market.report ? (
+                <Suspense fallback={<MarketSkeleton />}>
+                  <Market
+                    report={market.report}
+                    onOpenAnalyst={() => changeView('analyst')}
+                    onExploreCategory={(category) => {
+                      setView('all')
+                      setFilters({ ...EMPTY_FILTERS, category })
+                    }}
+                    onSearch={(q) => {
+                      setView('all')
+                      setFilters({ ...EMPTY_FILTERS, q })
+                    }}
+                  />
+                </Suspense>
+              ) : (
+                <MarketSkeleton />
+              )}
+            </div>
+          ) : isAnalystView ? (
+            <div className="mt-6">
               <Suspense fallback={<JobListSkeleton />}>
-                <Tracking
-                  applications={prefs.applications}
-                  followUp={followUp}
-                  privacy={prefs.privacy}
-                  goneIds={goneIds}
-                  openingId={openingId}
-                  onOpen={openTracked}
-                  onPractice={(entry) =>
-                    setPracticeJob({
-                      title: entry.title,
-                      category: entry.category,
-                      label: entry.categoryLabel,
-                    })
-                  }
-                  onRemove={(id) => {
-                    prefs.removeApplication(id)
-                    followUp.removeForApplication(id)
-                  }}
-                  onSetStatus={prefs.setApplicationStatus}
+                <Analyst
+                  context={analyst.context}
+                  history={analyst.history}
+                  market={market.report}
+                  status={analyst.status}
+                  onBack={() => changeView('all')}
                 />
               </Suspense>
-            </FadeUp>
-          </div>
-        ) : isTestView ? (
-          <Suspense fallback={<JobListSkeleton />}>
-            <SelfTest
-              categories={meta?.categories ?? []}
-              onBack={() => changeView('all')}
-              onExploreCategory={(category) => {
-                changeView('all')
-                setFilters({ ...EMPTY_FILTERS, category })
-              }}
-            />
-          </Suspense>
-        ) : isServicesView ? (
-          <Services active={!showIntro} onOpen={setOpenService} />
-        ) : isMarketView ? (
-          <div className="mt-6">
-            {market.status === 'error' ? (
-              <ErrorState message="No se pudieron cargar las estadísticas del mercado." />
-            ) : market.report ? (
-              <Suspense fallback={<MarketSkeleton />}>
-                <Market
-                  report={market.report}
-                  onOpenAnalyst={() => changeView('analyst')}
-                  onExploreCategory={(category) => {
+            </div>
+          ) : isNewsView ? (
+            <div className="mt-6">
+              <Suspense fallback={<JobListSkeleton />}>
+                <News
+                  followed={news.followed}
+                  jobs={news.jobs}
+                  market={market.report}
+                  preferences={prefs.preferences}
+                  profile={prefs.profile}
+                  status={news.status}
+                  onBack={() => changeView('all')}
+                  onExplore={(category) => {
                     setView('all')
                     setFilters({ ...EMPTY_FILTERS, category })
                   }}
-                  onSearch={(q) => {
-                    setView('all')
-                    setFilters({ ...EMPTY_FILTERS, q })
-                  }}
+                  onOpen={setOpenJob}
                 />
               </Suspense>
-            ) : (
-              <MarketSkeleton />
-            )}
-          </div>
-        ) : isAnalystView ? (
-          <div className="mt-6">
-            <Suspense fallback={<JobListSkeleton />}>
-              <Analyst
-                context={analyst.context}
-                history={analyst.history}
-                market={market.report}
-                status={analyst.status}
-                onBack={() => changeView('all')}
-              />
-            </Suspense>
-          </div>
-        ) : isNewsView ? (
-          <div className="mt-6">
-            <Suspense fallback={<JobListSkeleton />}>
-              <News
-                followed={news.followed}
-                jobs={news.jobs}
-                market={market.report}
-                preferences={prefs.preferences}
-                profile={prefs.profile}
-                status={news.status}
-                onBack={() => changeView('all')}
-                onExplore={(category) => {
-                  setView('all')
-                  setFilters({ ...EMPTY_FILTERS, category })
-                }}
-                onOpen={setOpenJob}
-              />
-            </Suspense>
-          </div>
-        ) : (
-          <>
-            <div className="mt-3">
-              <FilterBar
-                categories={meta?.categories ?? []}
-                departments={meta?.departments ?? []}
-                employers={employers}
-                myCompaniesCount={prefs.companies.length}
-                searchTokens={search.tokens}
-                onRemoveToken={(raw) =>
-                  setFilters((current) => ({
-                    ...current,
-                    q: withoutToken(current.q, raw),
-                  }))
-                }
-                canReviewDiscarded={canReviewDiscarded}
-                discardedCount={prefs.dismissed.size}
-                filters={filters}
-                hasPreferences={hasPreferences}
-                isDirty={isDirty}
-                matchCount={similarOnly ? total : matches.size}
-                noExperienceCount={meta?.no_experience_count ?? 0}
-                onlySimilar={similarOnly}
-                reviewingDiscarded={reviewing}
-                showCategory={!isSavedView}
-                showState={view === 'all'}
-                onChange={setFilters}
-                onReset={reset}
-                onSheetClose={() => setFiltersOpen(false)}
-                resultLabel={
-                  status === 'ready' ? pluralOffers(total, locale) : undefined
-                }
-                sheetOpen={filtersOpen}
-                onToggleReviewDiscarded={() =>
-                  setReviewingDiscarded((current) => !current)
-                }
-                onToggleSimilar={() => setOnlySimilar((current) => !current)}
-              />
             </div>
-
-            {isSavedView && savedGroups.length > 1 ? (
+          ) : (
+            <>
               <div className="mt-3">
-                <CategoryChips
-                  groups={savedGroups}
-                  selected={savedCategory}
-                  onSelect={setSavedCategory}
+                <FilterBar
+                  categories={meta?.categories ?? []}
+                  departments={meta?.departments ?? []}
+                  employers={employers}
+                  myCompaniesCount={prefs.companies.length}
+                  searchTokens={search.tokens}
+                  onRemoveToken={(raw) =>
+                    setFilters((current) => ({
+                      ...current,
+                      q: withoutToken(current.q, raw),
+                    }))
+                  }
+                  canReviewDiscarded={canReviewDiscarded}
+                  discardedCount={prefs.dismissed.size}
+                  filters={filters}
+                  hasPreferences={hasPreferences}
+                  isDirty={isDirty}
+                  matchCount={similarOnly ? total : matches.size}
+                  noExperienceCount={meta?.no_experience_count ?? 0}
+                  onlySimilar={similarOnly}
+                  reviewingDiscarded={reviewing}
+                  showCategory={!isSavedView}
+                  showState={view === 'all'}
+                  onChange={setFilters}
+                  onReset={reset}
+                  onSheetClose={() => setFiltersOpen(false)}
+                  resultLabel={
+                    status === 'ready' ? pluralOffers(total, locale) : undefined
+                  }
+                  sheetOpen={filtersOpen}
+                  onToggleReviewDiscarded={() =>
+                    setReviewingDiscarded((current) => !current)
+                  }
+                  onToggleSimilar={() => setOnlySimilar((current) => !current)}
                 />
               </div>
-            ) : null}
 
-            {filters.category && meta ? (
-              <div className="mt-3">
-                <FadeUp>
-                  <RubroPrep
-                    category={filters.category}
-                    label={
-                      meta.categories.find(
-                        (entry) => entry.value === filters.category,
-                      )?.label ?? filters.category
-                    }
+              {isSavedView && savedGroups.length > 1 ? (
+                <div className="mt-3">
+                  <CategoryChips
+                    groups={savedGroups}
+                    selected={savedCategory}
+                    onSelect={setSavedCategory}
                   />
-                </FadeUp>
-              </div>
-            ) : null}
-
-            {filters.category && meta ? (
-              <div className="mt-2">
-                <FadeUp>
-                  <RubroResources
-                    category={filters.category}
-                    label={
-                      meta.categories.find(
-                        (entry) => entry.value === filters.category,
-                      )?.label ?? filters.category
-                    }
-                  />
-                </FadeUp>
-              </div>
-            ) : null}
-
-            <div className="mt-6 mb-3 flex h-5 items-center px-1 text-xs text-muted">
-              {status === 'ready' || status === 'loadingMore' ? (
-                <m.span
-                  key={`${total}-${visible.length}-${discardedHere}-${sort}`}
-                  animate={{ opacity: 1 }}
-                  initial={{ opacity: 0 }}
-                  transition={fadeUpTransition}
-                >
-                  {pluralOffers(total, locale)}
-                  {visible.length < total
-                    ? ` · ${t('board.count.showing', { n: visible.length })}`
-                    : ''}
-                  {discardedHere > 0
-                    ? ` · ${t('board.count.discarded', { n: discardedHere })}`
-                    : ''}
-                  {sort === 'match' ? ` · ${t('board.count.match')}` : ''}
-                  {sort === 'closing' ? ` · ${t('board.count.closing')}` : ''}
-                </m.span>
+                </div>
               ) : null}
-            </div>
 
-            {isSavedView &&
-            savedTab === 'saved' &&
-            !compareMode &&
-            savedIds.length >= 2 ? (
-              <div className="mb-3 flex justify-end">
-                <button
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-sky/60 bg-surface px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-brand hover:text-ink"
-                  type="button"
-                  onClick={() => setCompareMode(true)}
-                >
-                  <GitCompareArrows aria-hidden className="size-3.5" />
-                  {t('board.compare.start')}
-                </button>
-              </div>
-            ) : null}
+              {filters.category && meta ? (
+                <div className="mt-3">
+                  <FadeUp>
+                    <RubroPrep
+                      category={filters.category}
+                      label={
+                        meta.categories.find(
+                          (entry) => entry.value === filters.category,
+                        )?.label ?? filters.category
+                      }
+                    />
+                  </FadeUp>
+                </div>
+              ) : null}
 
-            {reviewing ? (
-              <FadeUp>
-                <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-sky/60 bg-mist px-3.5 py-2.5">
-                  <p className="text-xs leading-relaxed text-soft">
-                    {prefs.dismissed.size === 1
-                      ? t('board.discarded.one')
-                      : t('board.discarded.other', {
-                          n: prefs.dismissed.size,
-                        })}{' '}
-                    {t('board.discarded.hint')}
-                  </p>
-                  <button
-                    className="ml-auto shrink-0 rounded-lg px-2 py-1 text-xs font-medium text-muted transition-colors hover:bg-surface hover:text-ink"
-                    type="button"
-                    onClick={() => setReviewingDiscarded(false)}
+              {filters.category && meta ? (
+                <div className="mt-2">
+                  <FadeUp>
+                    <RubroResources
+                      category={filters.category}
+                      label={
+                        meta.categories.find(
+                          (entry) => entry.value === filters.category,
+                        )?.label ?? filters.category
+                      }
+                    />
+                  </FadeUp>
+                </div>
+              ) : null}
+
+              <div className="mt-6 mb-3 flex h-5 items-center px-1 text-xs text-muted">
+                {status === 'ready' || status === 'loadingMore' ? (
+                  <m.span
+                    key={`${total}-${visible.length}-${discardedHere}-${sort}`}
+                    animate={{ opacity: 1 }}
+                    initial={{ opacity: 0 }}
+                    transition={fadeUpTransition}
                   >
-                    {t('board.discarded.back')}
+                    {pluralOffers(total, locale)}
+                    {visible.length < total
+                      ? ` · ${t('board.count.showing', { n: visible.length })}`
+                      : ''}
+                    {discardedHere > 0
+                      ? ` · ${t('board.count.discarded', { n: discardedHere })}`
+                      : ''}
+                    {sort === 'match' ? ` · ${t('board.count.match')}` : ''}
+                    {sort === 'closing' ? ` · ${t('board.count.closing')}` : ''}
+                  </m.span>
+                ) : null}
+              </div>
+
+              {isSavedView &&
+              savedTab === 'saved' &&
+              !compareMode &&
+              savedIds.length >= 2 ? (
+                <div className="mb-3 flex justify-end">
+                  <button
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-sky/60 bg-surface px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-brand hover:text-ink"
+                    type="button"
+                    onClick={() => setCompareMode(true)}
+                  >
+                    <GitCompareArrows aria-hidden className="size-3.5" />
+                    {t('board.compare.start')}
                   </button>
                 </div>
-              </FadeUp>
-            ) : null}
+              ) : null}
 
-            {feedJobs.length > 0 ? (
-              <FadeUp>
-                <section className="mb-6">
-                  <h2 className="mb-3 flex items-baseline gap-2 px-1">
-                    <span className="text-sm font-semibold tracking-tight text-ink">
-                      {t('board.feed')}
-                    </span>
-                    <span className="text-xs text-muted tabular-nums">
-                      {feedJobs.length}
-                    </span>
-                  </h2>
-                  <div className="isolate space-y-3">
-                    {feedJobs.map((job) => (
-                      <JobCard
-                        key={job.id}
-                        isApplied={prefs.appliedIds.has(job.id)}
-                        isDismissed={prefs.dismissed.has(job.id)}
-                        isMatch={highlights.has(job.id)}
-                        isSaved={prefs.saved.has(job.id)}
-                        job={job}
-                        reasons={cardReasons(recommend(job))}
-                        tagActions={tagActions}
-                        onApplied={handleApplied}
-                        onCompose={openComposer}
-                        onOpen={setOpenJob}
-                        onOpenEmployer={() => openEmployerFor(job)}
-                        onToggleDismissed={prefs.toggleDismissed}
-                        onToggleSaved={prefs.toggleSaved}
-                        worked={workedAt(job)}
-                      />
-                    ))}
-                  </div>
-                </section>
-              </FadeUp>
-            ) : null}
-
-            {status === 'loading' ? <JobListSkeleton /> : null}
-            {status === 'error' && error ? (
-              <ErrorState message={error} />
-            ) : null}
-
-            {status !== 'loading' && status !== 'error' ? (
-              visible.length === 0 && feedJobs.length === 0 ? (
+              {reviewing ? (
                 <FadeUp>
-                  <EmptyState
-                    canReset={isDirty}
-                    hidden={hiddenCount(prefs.preferences)}
-                    similar={similarOnly}
-                    stateOnly={isStateView}
-                    view={view}
-                    onReset={reset}
-                  />
+                  <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-sky/60 bg-mist px-3.5 py-2.5">
+                    <p className="text-xs leading-relaxed text-soft">
+                      {prefs.dismissed.size === 1
+                        ? t('board.discarded.one')
+                        : t('board.discarded.other', {
+                            n: prefs.dismissed.size,
+                          })}{' '}
+                      {t('board.discarded.hint')}
+                    </p>
+                    <button
+                      className="ml-auto shrink-0 rounded-lg px-2 py-1 text-xs font-medium text-muted transition-colors hover:bg-surface hover:text-ink"
+                      type="button"
+                      onClick={() => setReviewingDiscarded(false)}
+                    >
+                      {t('board.discarded.back')}
+                    </button>
+                  </div>
                 </FadeUp>
-              ) : (
-                <>
-                  <JobList
-                    key={listView}
-                    byCategory={isSavedView && savedCategory === ''}
-                    autoLoad={!moreFailed}
-                    hasMore={hasMore}
-                    jobs={visible}
-                    loadingMore={status === 'loadingMore'}
-                    loadingMoreLabel={t('board.loadingMore')}
-                    moreLabel={t('board.more')}
-                    onLoadMore={loadMore}
-                    renderJob={(job) => (
-                      <JobCard
-                        isApplied={prefs.appliedIds.has(job.id)}
-                        isDismissed={prefs.dismissed.has(job.id)}
-                        isMatch={highlights.has(job.id)}
-                        isSaved={prefs.saved.has(job.id)}
-                        job={job}
-                        reasons={cardReasons(recommend(job))}
-                        tagActions={tagActions}
-                        onApplied={handleApplied}
-                        onCompose={openComposer}
-                        onOpen={setOpenJob}
-                        onOpenEmployer={() => openEmployerFor(job)}
-                        onToggleDismissed={prefs.toggleDismissed}
-                        onToggleSaved={prefs.toggleSaved}
-                        compare={
-                          comparing
-                            ? {
-                                selected: compareSelection.includes(job.id),
-                                disabled:
-                                  !compareSelection.includes(job.id) &&
-                                  isCompareLimitReached(compareSelection),
-                                onToggle: () => toggleCompare(job.id),
-                              }
-                            : undefined
-                        }
-                        worked={workedAt(job)}
-                      />
-                    )}
-                  />
+              ) : null}
 
-                  {comparing ? (
-                    <CompareBar
-                      limit={MAX_COLUMNS}
-                      selected={compareChosen}
-                      onCancel={() => {
-                        setCompareMode(false)
-                        setCompareSelection([])
-                      }}
-                      onCompare={openCompare}
+              {feedJobs.length > 0 ? (
+                <FadeUp>
+                  <section className="mb-6">
+                    <h2 className="mb-3 flex items-baseline gap-2 px-1">
+                      <span className="text-sm font-semibold tracking-tight text-ink">
+                        {t('board.feed')}
+                      </span>
+                      <span className="text-xs text-muted tabular-nums">
+                        {feedJobs.length}
+                      </span>
+                    </h2>
+                    <div className="isolate space-y-3">
+                      {feedJobs.map((job) => (
+                        <JobCard
+                          key={job.id}
+                          isApplied={prefs.appliedIds.has(job.id)}
+                          isDismissed={prefs.dismissed.has(job.id)}
+                          isMatch={highlights.has(job.id)}
+                          isSaved={prefs.saved.has(job.id)}
+                          job={job}
+                          reasons={cardReasons(recommend(job))}
+                          tagActions={tagActions}
+                          onApplied={handleApplied}
+                          onCompose={openComposer}
+                          onOpen={setOpenJob}
+                          onOpenEmployer={() => openEmployerFor(job)}
+                          onToggleDismissed={prefs.toggleDismissed}
+                          onToggleSaved={prefs.toggleSaved}
+                          worked={workedAt(job)}
+                        />
+                      ))}
+                    </div>
+                  </section>
+                </FadeUp>
+              ) : null}
+
+              {status === 'loading' ? <JobListSkeleton /> : null}
+              {status === 'error' && error ? (
+                <ErrorState message={error} onRetry={retryJobs} />
+              ) : null}
+
+              {status !== 'loading' && status !== 'error' ? (
+                visible.length === 0 && feedJobs.length === 0 ? (
+                  <FadeUp>
+                    <EmptyState
+                      canReset={isDirty}
+                      hidden={hiddenCount(prefs.preferences)}
+                      similar={similarOnly}
+                      stateOnly={isStateView}
+                      view={view}
+                      onReset={reset}
                     />
-                  ) : null}
-                </>
-              )
-            ) : null}
-          </>
-        )}
+                  </FadeUp>
+                ) : (
+                  <>
+                    <JobList
+                      key={listView}
+                      byCategory={isSavedView && savedCategory === ''}
+                      autoLoad={!moreFailed}
+                      hasMore={hasMore}
+                      jobs={visible}
+                      loadingMore={status === 'loadingMore'}
+                      loadingMoreLabel={t('board.loadingMore')}
+                      moreLabel={t('board.more')}
+                      onLoadMore={loadMore}
+                      renderJob={(job) => (
+                        <JobCard
+                          isApplied={prefs.appliedIds.has(job.id)}
+                          isDismissed={prefs.dismissed.has(job.id)}
+                          isMatch={highlights.has(job.id)}
+                          isSaved={prefs.saved.has(job.id)}
+                          job={job}
+                          reasons={cardReasons(recommend(job))}
+                          tagActions={tagActions}
+                          onApplied={handleApplied}
+                          onCompose={openComposer}
+                          onOpen={setOpenJob}
+                          onOpenEmployer={() => openEmployerFor(job)}
+                          onToggleDismissed={prefs.toggleDismissed}
+                          onToggleSaved={prefs.toggleSaved}
+                          compare={
+                            comparing
+                              ? {
+                                  selected: compareSelection.includes(job.id),
+                                  disabled:
+                                    !compareSelection.includes(job.id) &&
+                                    isCompareLimitReached(compareSelection),
+                                  onToggle: () => toggleCompare(job.id),
+                                }
+                              : undefined
+                          }
+                          worked={workedAt(job)}
+                        />
+                      )}
+                    />
+
+                    {comparing ? (
+                      <CompareBar
+                        limit={MAX_COLUMNS}
+                        selected={compareChosen}
+                        onCancel={() => {
+                          setCompareMode(false)
+                          setCompareSelection([])
+                        }}
+                        onCompare={openCompare}
+                      />
+                    ) : null}
+                  </>
+                )
+              ) : null}
+            </>
+          )}
+        </SectionTransition>
       </main>
 
       {/* Pie de la app, el mismo que el del panel y el de las páginas del
@@ -1280,6 +1293,10 @@ export default function App() {
           onPrefetch={prefetchView}
         />
       )}
+
+      {!showIntro && (view === 'all' || view === 'saved') ? (
+        <BackToTop />
+      ) : null}
 
       {openJob ? (
         <Suspense fallback={null}>

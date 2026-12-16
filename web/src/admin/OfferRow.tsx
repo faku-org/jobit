@@ -5,7 +5,7 @@ import {
   Send,
   Trash2,
   TriangleAlert,
-} from 'lucide-react'
+} from '../lib/icons.tsx'
 import { useState } from 'react'
 import { type Translate, useT } from '../hooks/useLocale.ts'
 import { rubroLabel } from '../lib/rubros.ts'
@@ -77,7 +77,7 @@ export function OfferRow({ offer, busy, onSetStatus, onRemove }: Props) {
           {offer.title}
         </h3>
         <span
-          className={`rounded-md px-1.5 py-0.5 text-[0.6875rem] font-medium ${BADGE[offer.status]}`}
+          className={`rounded-lg px-1.5 py-0.5 text-caption font-medium ${BADGE[offer.status]}`}
         >
           {t(OFFER_STATUS_LABEL[offer.status])}
         </span>
@@ -92,7 +92,7 @@ export function OfferRow({ offer, busy, onSetStatus, onRemove }: Props) {
       ) : null}
 
       {stuck ? (
-        <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-wash px-2 py-1 text-[0.6875rem] text-ink">
+        <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-wash px-2 py-1 text-caption text-ink">
           <TriangleAlert aria-hidden className="size-3.5" />
           {t('admin.offer.stuck')}
         </p>

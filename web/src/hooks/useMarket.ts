@@ -46,12 +46,14 @@ interface State {
   status: Status
   /** La tanda que describe `report`, para soltarlo cuando llega otra. */
   version: string
+  /** Sube con cada Reintentar: es lo que vuelve a correr el pedido. */
+  attempt: number
 }
 
 const begin = (version: string): State =>
   cached === null
-    ? { report: null, status: 'loading', version }
-    : { report: cached, status: 'ready', version }
+    ? { report: null, status: 'loading', version, attempt: 0 }
+    : { report: cached, status: 'ready', version, attempt: 0 }
 
 /**
  * Se trae la primera vez que se abre Mercado y después se queda: el informe es
@@ -61,6 +63,7 @@ const begin = (version: string): State =>
 export function useMarket(enabled: boolean): {
   report: MarketReport | null
   status: Status
+  retry: () => void
 } {
   const version = useSyncExternalStore(subscribeBoard, boardVersion)
   const [state, setState] = useState<State>(() => begin(version))
@@ -69,7 +72,7 @@ export function useMarket(enabled: boolean): {
    * el render y no en un efecto, para no pintar un frame con el informe viejo. */
   if (state.version !== version) setState(begin(version))
 
-  const { report, version: asked } = state
+  const { report, version: asked, attempt } = state
 
   useEffect(() => {
     if (!enabled || report !== null) return
@@ -78,7 +81,8 @@ export function useMarket(enabled: boolean): {
 
     load()
       .then((value) => {
-        if (live) setState({ report: value, status: 'ready', version: asked })
+        if (live)
+          setState({ report: value, status: 'ready', version: asked, attempt })
       })
       .catch(() => {
         if (live) setState((current) => ({ ...current, status: 'error' }))
@@ -87,9 +91,18 @@ export function useMarket(enabled: boolean): {
     return () => {
       live = false
     }
-  }, [enabled, report, asked])
+  }, [enabled, report, asked, attempt])
 
-  return { report: state.report, status: state.status }
+  return {
+    report: state.report,
+    status: state.status,
+    retry: () =>
+      setState((current) => ({
+        ...current,
+        status: 'loading',
+        attempt: current.attempt + 1,
+      })),
+  }
 }
 
 interface ScopeState {

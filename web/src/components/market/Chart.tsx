@@ -225,7 +225,7 @@ function Donut({ rows: given }: { rows: ChartRow[] }) {
               <span className="text-lg font-semibold text-ink tabular-nums">
                 {percent.format(share(current.value, total))}
               </span>
-              <span className="line-clamp-2 text-[0.6875rem] leading-tight text-muted">
+              <span className="line-clamp-2 text-caption leading-tight text-muted">
                 {current.label} · {counter.format(current.value)}
               </span>
             </>
@@ -382,7 +382,7 @@ export function ChartSwitch({
         <button
           key={option}
           aria-pressed={kind === option}
-          className={`rounded-md px-2.5 py-1 text-[0.6875rem] font-medium transition-colors ${
+          className={`rounded-lg px-2.5 py-1 text-caption font-medium transition-colors ${
             kind === option
               ? 'bg-surface text-ink shadow-[var(--shadow-hairline)]'
               : 'text-muted hover:text-ink'

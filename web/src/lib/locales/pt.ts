@@ -61,6 +61,7 @@ export const pt: Partial<Messages> = {
   'settings.title': 'Configurações',
   'settings.nav': 'Grupos de Configurações',
   'settings.navInPage': 'Neste grupo',
+  'settings.back': 'Voltar às vagas',
   'settings.group.about': 'Sobre você',
   'settings.group.looking': 'O que você busca',
   'settings.group.self': 'Autoconhecimento',
@@ -712,6 +713,10 @@ export const pt: Partial<Messages> = {
   'market.rubro.loading': 'Carregando o mercado deste setor…',
   'market.rubro.error':
     'Não foi possível carregar o mercado deste setor. Tente de novo daqui a pouco.',
+  'market.filter.label': 'Filtrar o que aparece',
+  'market.filter.zonas': 'Filtrar por departamento',
+  'market.filter.roles': 'Filtrar por cargo ou área',
+  'market.filter.clear': 'Limpar',
   'market.salary.median': 'Salário mediano',
   'chart.bars': 'Barras',
   'chart.donut': 'Rosca',
@@ -935,7 +940,13 @@ export const pt: Partial<Messages> = {
 
   'states.error.title': 'Não foi possível carregar as vagas',
 
+  'states.error.market': 'Não foi possível carregar as estatísticas do mercado',
+
+  'states.error.retry': 'Tentar de novo',
+
   'states.error.unknown': 'Erro desconhecido',
+
+  'list.backToTop': 'Voltar ao topo',
 
   'card.match': 'Para você',
 
@@ -1093,6 +1104,8 @@ export const pt: Partial<Messages> = {
     'O calendário recusou a criação, sem permissão para esse evento.',
   'followup.calendar.network': 'Não foi possível falar com o calendário.',
   'followup.calendar.error': 'Não foi possível criar o evento.',
+  'followup.interview.edit': 'Editar a entrevista',
+  'followup.interview.delete': 'Apagar a entrevista',
 
   'followup.mail.tab': 'Respostas',
   'followup.mail.title': 'Colar uma resposta',

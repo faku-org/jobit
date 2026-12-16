@@ -1,4 +1,4 @@
-import { LogOut } from 'lucide-react'
+import { LogOut } from '../lib/icons.tsx'
 import { useCallback, useState } from 'react'
 import { BrandLockup } from '../components/page/BrandLockup.tsx'
 import {

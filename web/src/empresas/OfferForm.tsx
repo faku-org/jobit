@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react'
+import { Plus } from '../lib/icons.tsx'
 import { useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import type { MessageKey } from '../lib/i18n.ts'

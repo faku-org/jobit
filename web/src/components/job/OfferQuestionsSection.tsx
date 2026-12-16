@@ -1,4 +1,4 @@
-import { ListChecks } from 'lucide-react'
+import { ListChecks } from '../../lib/icons.tsx'
 import { useT } from '../../hooks/useLocale.ts'
 import { useSession } from '../../hooks/useSession.ts'
 import {

@@ -5,7 +5,7 @@ import {
   Copy,
   Mail,
   TriangleAlert,
-} from 'lucide-react'
+} from '../../lib/icons.tsx'
 import type { Ref } from 'react'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { opensOn } from '../../lib/format.ts'

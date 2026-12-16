@@ -1,4 +1,11 @@
-import { Check, Pencil, Plus, ShieldCheck, Upload, X } from 'lucide-react'
+import {
+  Check,
+  Pencil,
+  Plus,
+  ShieldCheck,
+  Upload,
+  X,
+} from '../../lib/icons.tsx'
 import { AnimatePresence, m } from 'motion/react'
 import { type ChangeEvent, useEffect, useRef, useState } from 'react'
 import type { OrbState } from 'thinking-orbs'
@@ -14,7 +21,7 @@ import {
   placeCity,
   readCv,
 } from '../../lib/cv.ts'
-import { fadeUpTransition, stagger } from '../../lib/motion.ts'
+import { fadeUpTransition, press, stagger } from '../../lib/motion.ts'
 import { EDUCATION_LEVELS, type Profile } from '../../lib/profile.ts'
 import {
   LANGUAGE_LEVEL_KEY,
@@ -148,7 +155,7 @@ function Group({
                 ? t('cv.fixAria.open', { title: title.toLowerCase() })
                 : t('cv.fixAria.closed', { title: title.toLowerCase() })
             }
-            className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-md px-1.5 text-[0.6875rem] font-medium text-onpanel/75 transition-colors hover:bg-onpanel/15 hover:text-onpanel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-lg px-1.5 text-caption font-medium text-onpanel/75 transition-colors hover:bg-onpanel/15 hover:text-onpanel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             type="button"
             onClick={fix.onToggle}
           >
@@ -164,7 +171,7 @@ function Group({
       {fix?.open ? (
         <div className="mt-2 space-y-2">
           {fix.editor}
-          <p className="text-[0.6875rem] leading-relaxed text-onpanel-faint">
+          <p className="text-caption leading-relaxed text-onpanel-faint">
             {t('cv.fixNote')}
           </p>
         </div>
@@ -655,7 +662,7 @@ export function CvImport({
         <div className="space-y-3">
           <div>
             <p className="text-sm font-semibold text-onpanel">{heading}</p>
-            <p className="mt-1 text-[0.6875rem] leading-relaxed text-onpanel-muted">
+            <p className="mt-1 text-caption leading-relaxed text-onpanel-muted">
               {t('cv.explainBefore')} <strong>{t('cv.explainHere')}</strong>
               {t('cv.explainAfter', {
                 extra: withResume ? t('cv.extraLinks') : '',
@@ -689,7 +696,7 @@ export function CvImport({
           ) : null}
 
           {error ? (
-            <p className="rounded-lg bg-onpanel-wash px-2.5 py-2 text-[0.6875rem] leading-relaxed text-onpanel/70">
+            <p className="rounded-lg bg-onpanel-wash px-2.5 py-2 text-caption leading-relaxed text-onpanel/70">
               {error}
             </p>
           ) : null}
@@ -705,7 +712,7 @@ export function CvImport({
                 </p>
                 <button
                   aria-label={t('cv.discard')}
-                  className="shrink-0 rounded-md p-1 text-onpanel-muted transition-colors hover:bg-onpanel/15 hover:text-onpanel"
+                  className="shrink-0 rounded-lg p-1 text-onpanel-muted transition-colors hover:bg-onpanel/15 hover:text-onpanel"
                   type="button"
                   onClick={() => {
                     setStage('idle')
@@ -716,7 +723,7 @@ export function CvImport({
                 </button>
               </div>
               {found > 0 ? (
-                <p className="text-[0.6875rem] leading-relaxed text-onpanel/80">
+                <p className="text-caption leading-relaxed text-onpanel/80">
                   {t('cv.tapHint')}
                 </p>
               ) : null}
@@ -736,7 +743,7 @@ export function CvImport({
                 <Plus aria-hidden className="size-3.5" />
                 {t('cv.addToProfile')}
               </button>
-              <span className="inline-flex items-center justify-center gap-1 text-[0.625rem] text-onpanel-faint">
+              <span className="inline-flex items-center justify-center gap-1 text-caption text-onpanel-faint">
                 <ShieldCheck aria-hidden className="size-3" />
                 {t('cv.notLeft')}
               </span>
@@ -751,7 +758,7 @@ export function CvImport({
     <div className="space-y-3">
       <div>
         <p className="text-sm font-semibold text-onpanel">{heading}</p>
-        <p className="mt-1 text-[0.6875rem] leading-relaxed text-onpanel-muted">
+        <p className="mt-1 text-caption leading-relaxed text-onpanel-muted">
           {t('cv.explainBefore')} <strong>{t('cv.explainHere')}</strong>
           {t('cv.explainAfter', {
             extra: withResume ? t('cv.extraLinks') : '',
@@ -785,7 +792,7 @@ export function CvImport({
       ) : null}
 
       {error ? (
-        <p className="rounded-lg bg-onpanel-wash px-2.5 py-2 text-[0.6875rem] leading-relaxed text-onpanel/70">
+        <p className="rounded-lg bg-onpanel-wash px-2.5 py-2 text-caption leading-relaxed text-onpanel/70">
           {error}
         </p>
       ) : null}
@@ -808,7 +815,7 @@ export function CvImport({
                   </p>
                   <button
                     aria-label={t('cv.discard')}
-                    className="shrink-0 rounded-md p-1 text-onpanel-muted transition-colors hover:bg-onpanel/15 hover:text-onpanel"
+                    className="shrink-0 rounded-lg p-1 text-onpanel-muted transition-colors hover:bg-onpanel/15 hover:text-onpanel"
                     type="button"
                     onClick={() => {
                       setStage('idle')
@@ -820,7 +827,7 @@ export function CvImport({
                 </div>
 
                 {found > 0 ? (
-                  <p className="text-[0.6875rem] leading-relaxed text-onpanel/80">
+                  <p className="text-caption leading-relaxed text-onpanel/80">
                     {t('cv.tapHint')}
                   </p>
                 ) : null}
@@ -844,13 +851,13 @@ export function CvImport({
                     className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-onpanel/20 px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap text-ink shadow-[var(--shadow-hairline)] transition-[box-shadow,background-color] hover:bg-brand/10 hover:shadow-[var(--shadow-hairline)] focus-visible:ring-4 focus-visible:ring-brand/30 focus-visible:disabled:opacity-40 disabled:shadow-none"
                     disabled={found === 0}
                     type="button"
-                    whileTap={{ scale: 0.98 }}
+                    whileTap={press}
                     onClick={apply}
                   >
                     <Plus aria-hidden className="size-3.5" />
                     {t('cv.addToProfile')}
                   </m.button>
-                  <span className="inline-flex items-center justify-center gap-1 text-[0.625rem] text-onpanel-faint">
+                  <span className="inline-flex items-center justify-center gap-1 text-caption text-onpanel-faint">
                     <ShieldCheck aria-hidden className="size-3" />
                     {t('cv.notLeft')}
                   </span>

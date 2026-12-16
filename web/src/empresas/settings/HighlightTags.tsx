@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { X } from '../../lib/icons.tsx'
 import { useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import {

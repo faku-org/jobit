@@ -1,4 +1,4 @@
-import { Loader2, Trash2, UserPlus, Users } from 'lucide-react'
+import { Loader2, Trash2, UserPlus, Users } from '../lib/icons.tsx'
 import { useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import {
@@ -95,7 +95,7 @@ export function Members({
                 <p className="truncate text-sm font-medium text-ink">
                   {member.display_name}
                 </p>
-                <p className="text-[11px] text-faint">@{member.handle}</p>
+                <p className="text-caption text-faint">@{member.handle}</p>
               </div>
               <button
                 aria-label={t('panel.members.remove', {

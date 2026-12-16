@@ -8,7 +8,7 @@ import {
   Sparkles,
   Target,
   X,
-} from 'lucide-react'
+} from '../../lib/icons.tsx'
 import { m } from 'motion/react'
 import { useState } from 'react'
 import { useBelowMd } from '../../hooks/useBelowMd.ts'
@@ -27,6 +27,7 @@ import { type Option, Select } from '../ui/Select.tsx'
 import { FilterSheet } from './FilterSheet.tsx'
 import { SearchField } from './SearchField.tsx'
 import { rubroLabel } from '../../lib/rubros.ts'
+import { press } from '../../lib/motion.ts'
 
 interface FilterBarProps {
   filters: Filters
@@ -128,7 +129,7 @@ function Toggle({
           : 'border-sky/60 bg-surface text-muted hover:border-brand hover:text-ink'
       }`}
       type="button"
-      whileTap={{ scale: 0.95 }}
+      whileTap={press}
       onClick={onClick}
     >
       <Icon aria-hidden className="size-3.5" />
@@ -153,7 +154,7 @@ function RemovableChip({
       {label}
       <button
         aria-label={t('filters.removeToken', { label })}
-        className="relative -my-1 -mr-1.5 grid size-7 place-items-center rounded-full text-muted transition-colors after:absolute after:-inset-1.5 hover:bg-surface hover:text-ink"
+        className="relative -my-1 -mr-1.5 grid size-7 place-items-center rounded-full text-muted transition-colors after:absolute after:-inset-1.5 pointer-coarse:after:-inset-2 hover:bg-surface hover:text-ink"
         type="button"
         onClick={onRemove}
       >

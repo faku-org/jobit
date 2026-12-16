@@ -1,4 +1,4 @@
-import { Lock } from 'lucide-react'
+import { Lock } from '../../lib/icons.tsx'
 import { useState } from 'react'
 import type { FollowUp } from '../../hooks/useFollowUp.ts'
 import { useT } from '../../hooks/useLocale.ts'
@@ -69,7 +69,7 @@ export function FollowUpPanel({
             </button>
           ))}
         </div>
-        <p className="flex items-center gap-1.5 text-[0.6875rem] text-muted">
+        <p className="flex items-center gap-1.5 text-caption text-muted">
           <Lock aria-hidden className="size-3" />
           Solo en este navegador: no se envía ni se sincroniza.
         </p>

@@ -27,6 +27,12 @@ export const revealPresence = {
   exit: { gridTemplateRows: '0fr', opacity: 0 },
 } as const
 
+/** El cambio de sección: 200 ms, solo opacidad (`ui/SectionTransition.tsx`). */
+export const sectionTransition: Transition = { duration: 0.2, ease: 'easeOut' }
+
+/** El toque de un botón: la misma presión en toda la app (la de la casa). */
+export const press = { scale: 0.98 } as const
+
 /** Delay for the nth item of a staggered list, capped so long lists stay snappy. */
 export const stagger = (index: number, step = 0.045, max = 0.36): number =>
   Math.min(index * step, max)

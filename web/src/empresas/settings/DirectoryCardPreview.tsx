@@ -64,7 +64,7 @@ export function DirectoryCardPreview({
           ) : (
             <span
               aria-hidden
-              className="text-[1.375rem] leading-none font-bold text-panel"
+              className="text-display-sm leading-none font-bold text-panel"
             >
               {initial}
             </span>

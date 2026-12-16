@@ -21,7 +21,7 @@ Extiende los estándares de la casa: `~/.claude/standards/DESIGN.md` y `~/.claud
 
 ## Stack y comandos
 
-Bun (nunca npm/npx/yarn/pnpm) · TypeScript `strict` · React 19 + Vite + TailwindCSS v4 (`web/`) · Elysia sobre Bun (`api/`) · SQLite (`api/`, `data/jobit.db`) · scrapers (`worker/`) · servidor MCP (`mcp/`) · oxlint · oxfmt · lucide-react como único set de íconos.
+Bun (nunca npm/npx/yarn/pnpm) · TypeScript `strict` · React 19 + Vite + TailwindCSS v4 (`web/`) · Elysia sobre Bun (`api/`) · SQLite (`api/`, `data/jobit.db`) · scrapers (`worker/`) · servidor MCP (`mcp/`) · oxlint · oxfmt · RuneIcons (`runeicons-react`, vía `web/src/lib/icons.tsx`) como único set de íconos.
 
 ```bash
 bun install
@@ -43,7 +43,7 @@ La API corre con `bun run --cwd api start`.
 - **Lo que edita la app va a SQLite**, no a `worker/output/jobs.json` (se reescribe entero y no tiene transacciones).
 - **Migraciones**: tabla nueva en el esquema; columna agregada a una tabla existente también en `migrate()` (ver `docs/database.md`). Nunca editar una migración ya aplicada.
 - **Secciones y guardado**: ninguna pantalla con scroll largo; más de un tema → secciones con menú a la izquierda como Configuración. Todo se guarda solo, sin botón "Guardar". Ver `DESIGN.md`.
-- **UI**: tokens de `DESIGN.md`, sin colores ad hoc. Solo lucide-react. Todo texto nuevo pasa por el diccionario (`useT`, `docs/i18n.md`), no literales en componentes. Pasar el "Checklist antes de dar una pantalla por terminada" de `DESIGN.md`.
+- **UI**: tokens de `DESIGN.md`, sin colores ad hoc. Solo RuneIcons, importados de `web/src/lib/icons.tsx`. Todo texto nuevo pasa por el diccionario (`useT`, `docs/i18n.md`), no literales en componentes. Pasar el "Checklist antes de dar una pantalla por terminada" de `DESIGN.md`.
 - **Docs al día**: si el comportamiento cambia, se actualiza el doc en el mismo PR.
 - **Secretos**: nunca en el repo ni en logs. Los del servidor viven en `/srv/jobit/data/` y `/srv/jobit/api/.env`.
 - **Nombre**: la marca es WeFaber. No agregar referencias a la marca anterior.

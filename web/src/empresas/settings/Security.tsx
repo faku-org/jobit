@@ -7,7 +7,7 @@ import {
   ShieldCheck,
   Smartphone,
   TriangleAlert,
-} from 'lucide-react'
+} from '../../lib/icons.tsx'
 import { useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import { MIN_PASSWORD, passwordOk, passwordRules } from '../../lib/password.ts'
@@ -163,10 +163,10 @@ function TotpCard({ company, onUpdated, onFail }: Omit<AreaProps, 'onLeft'>) {
             className="mt-0.5 size-4 shrink-0 text-ink"
           />
           <div>
-            <p className="text-[11px] font-semibold leading-relaxed text-ink">
+            <p className="text-caption font-semibold leading-relaxed text-ink">
               {t('panel.security.noTotpTitle')}
             </p>
-            <p className="mt-0.5 text-[11px] leading-relaxed text-ink">
+            <p className="mt-0.5 text-caption leading-relaxed text-ink">
               {t('panel.security.noTotpBody')}
             </p>
           </div>
@@ -174,7 +174,7 @@ function TotpCard({ company, onUpdated, onFail }: Omit<AreaProps, 'onLeft'>) {
       ) : null}
       <div className="flex items-start gap-2.5 rounded-xl bg-mist px-3 py-2.5">
         <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-ink" />
-        <p className="text-[11px] leading-relaxed text-soft">
+        <p className="text-caption leading-relaxed text-soft">
           {company.totp_enabled ? (
             <>
               {t('panel.security.totp.before')}{' '}
@@ -249,7 +249,7 @@ function TotpCard({ company, onUpdated, onFail }: Omit<AreaProps, 'onLeft'>) {
               onExpand={() => setZoom(true)}
             />
           </div>
-          <p className="mt-3 text-[11px] leading-relaxed text-muted">
+          <p className="mt-3 text-caption leading-relaxed text-muted">
             {t('panel.security.totp.manual')}
           </p>
           <p className="rounded-lg bg-mist px-2 py-1.5 font-mono text-xs tracking-wide text-ink">
@@ -430,11 +430,11 @@ function PasswordCard({
           </button>
         </div>
         {mailSent ? (
-          <p className="mt-1 text-[11px] text-ink">
+          <p className="mt-1 text-caption text-ink">
             {t('panel.security.password.sentTo', { email: mailSent })}
           </p>
         ) : (
-          <p className="mt-1 text-[11px] text-faint">
+          <p className="mt-1 text-caption text-faint">
             {t('panel.security.password.sentHint')}
           </p>
         )}
@@ -454,7 +454,7 @@ function PasswordCard({
           {rules.map((rule) => (
             <li
               key={rule.key}
-              className={`flex items-center gap-1.5 text-[11px] ${rule.ok ? 'text-ink' : 'text-faint'}`}
+              className={`flex items-center gap-1.5 text-caption ${rule.ok ? 'text-ink' : 'text-faint'}`}
             >
               <span aria-hidden>{rule.ok ? '✓' : '•'}</span>
               {t(rule.key, { n: MIN_PASSWORD })}
@@ -474,7 +474,7 @@ function PasswordCard({
           onChange={(event) => setRepeat(event.target.value)}
         />
         {repeat !== '' && repeat !== next ? (
-          <p className="mt-1 text-[11px] text-danger">
+          <p className="mt-1 text-caption text-danger">
             {t('panel.security.password.mismatch')}
           </p>
         ) : null}
@@ -545,7 +545,7 @@ function LockdownCard({
         <div className="space-y-3">
           <div className="flex items-start gap-2.5 rounded-xl border border-danger/30 bg-danger/10 px-3 py-2.5">
             <Lock aria-hidden className="mt-0.5 size-4 shrink-0 text-danger" />
-            <p className="text-[11px] leading-relaxed text-danger">
+            <p className="text-caption leading-relaxed text-danger">
               {t('panel.security.lockdown.done')}
             </p>
           </div>
@@ -682,7 +682,7 @@ function DeactivateCard({
               aria-hidden
               className="mt-0.5 size-4 shrink-0 text-ink"
             />
-            <p className="text-[11px] leading-relaxed text-ink">
+            <p className="text-caption leading-relaxed text-ink">
               {t('panel.security.deactivate.warning')}
             </p>
           </div>

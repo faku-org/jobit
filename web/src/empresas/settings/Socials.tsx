@@ -1,4 +1,4 @@
-import { ExternalLink, Loader2 } from 'lucide-react'
+import { ExternalLink, Loader2 } from '../../lib/icons.tsx'
 import { useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import {
@@ -78,7 +78,7 @@ export function AreaSocials({ company, onUpdated, onFail }: AreaProps) {
                 </div>
                 {resolved ? (
                   <a
-                    className="mt-1 ml-11 inline-flex items-center gap-1 text-[11px] text-link underline underline-offset-2 hover:text-ink"
+                    className="mt-1 ml-11 inline-flex items-center gap-1 text-caption text-link underline underline-offset-2 hover:text-ink"
                     href={resolved}
                     rel="noopener noreferrer"
                     target="_blank"

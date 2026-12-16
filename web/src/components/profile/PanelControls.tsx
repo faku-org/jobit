@@ -1,4 +1,4 @@
-import { Check, EyeOff, Star } from 'lucide-react'
+import { Check, EyeOff, Star } from '../../lib/icons.tsx'
 import type { ReactNode } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import type { MessageKey } from '../../lib/i18n.ts'
@@ -69,7 +69,7 @@ export function PanelField({
       </label>
       <div className="mt-2">{children}</div>
       {hint ? (
-        <p className="mt-1.5 text-[0.6875rem] leading-relaxed text-onpanel-faint">
+        <p className="mt-1.5 text-caption leading-relaxed text-onpanel-faint">
           {hint}
         </p>
       ) : null}
@@ -161,7 +161,7 @@ export function StanceChips({
               <EyeOff aria-hidden className="size-3" />
             ) : null}
             {rubroLabel(facet.value, facet.label, t)}
-            <span className="text-[0.625rem] opacity-60 tabular-nums">
+            <span className="text-caption opacity-60 tabular-nums">
               {facet.count}
             </span>
           </button>
@@ -173,17 +173,17 @@ export function StanceChips({
   return (
     <div>
       <p className="text-sm font-semibold text-onpanel">{title}</p>
-      <p className="mt-0.5 text-[0.6875rem] leading-snug text-onpanel-faint">
+      <p className="mt-0.5 text-caption leading-snug text-onpanel-faint">
         {hint}
       </p>
 
       {sorted ? (
         <>
-          <p className="mt-2.5 text-[0.6875rem] font-medium text-onpanel/75">
+          <p className="mt-2.5 text-caption font-medium text-onpanel/75">
             {detectedTitle}
           </p>
           {chips(detected)}
-          <p className="mt-2.5 text-[0.6875rem] font-medium text-onpanel-faint">
+          <p className="mt-2.5 text-caption font-medium text-onpanel-faint">
             {t('stance.others')}
           </p>
           {chips(rest)}

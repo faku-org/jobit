@@ -6,7 +6,7 @@ import {
   Send,
   TriangleAlert,
   X,
-} from 'lucide-react'
+} from '../../lib/icons.tsx'
 import { useEffect, useRef, useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import {
@@ -321,7 +321,7 @@ export function FeedbackTool({ onClose }: { onClose: () => void }) {
       {picking && hover !== null ? (
         <div
           aria-hidden
-          className="pointer-events-none fixed z-[90] rounded-md border-2 border-brand bg-brand/10"
+          className="pointer-events-none fixed z-[90] rounded-lg border-2 border-brand bg-brand/10"
           style={{
             left: hover.rect.x,
             top: hover.rect.y,
@@ -329,7 +329,7 @@ export function FeedbackTool({ onClose }: { onClose: () => void }) {
             height: hover.rect.height,
           }}
         >
-          <span className="absolute -top-6 left-0 max-w-full truncate rounded-md bg-panel px-1.5 py-0.5 text-[0.625rem] font-medium text-onpanel">
+          <span className="absolute -top-6 left-0 max-w-full truncate rounded-lg bg-panel px-1.5 py-0.5 text-caption font-medium text-onpanel">
             {hover.name || hover.selector}
           </span>
         </div>
@@ -479,13 +479,13 @@ export function FeedbackTool({ onClose }: { onClose: () => void }) {
                         <p className="mt-0.5 truncate text-xs font-medium text-ink">
                           {draftElement.name || draftElement.tag}
                         </p>
-                        <p className="mt-0.5 font-mono text-[0.625rem] break-all text-muted">
+                        <p className="mt-0.5 font-mono text-caption break-all text-muted">
                           {draftElement.selector}
                         </p>
                       </div>
                       <button
                         aria-label={t('feedback.element.remove')}
-                        className="grid size-9 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-surface hover:text-ink"
+                        className="grid size-9 pointer-coarse:size-11 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-surface hover:text-ink"
                         type="button"
                         onClick={() => setDraftElement(null)}
                       >

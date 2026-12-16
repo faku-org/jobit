@@ -9,7 +9,7 @@
  *
  * Cambios respecto del original:
  * - Colores y bordes con los tokens de `theme.css` en lugar de los de shadcn;
- *   `cn` es un join simple y los íconos son de lucide-react.
+ *   `cn` es un join simple y los íconos son los de `lib/icons.tsx` (RuneIcons).
  * - El tema llega siempre por la prop `theme` (la isla sigue al sistema): no se
  *   lee la clase `dark` del documento.
  * - El worker de MapLibre se sirve desde nuestro propio build (`?url`) en vez
@@ -24,7 +24,7 @@ import type * as MapLibreGL from 'maplibre-gl'
 import type { MarkerOptions } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
-import { Minus, Plus } from 'lucide-react'
+import { Minus, Plus } from '../../lib/icons.tsx'
 import {
   type ReactNode,
   createContext,
@@ -298,7 +298,7 @@ function ControlButton({
   return (
     <button
       aria-label={label}
-      className="flex size-9 cursor-pointer appearance-none items-center justify-center border-0 bg-transparent p-0 text-ink transition-colors first:rounded-t-md last:rounded-b-md hover:bg-wash focus-visible:ring-2 focus-visible:ring-brand focus-visible:focus-visible:ring-inset"
+      className="flex size-9 pointer-coarse:size-11 cursor-pointer appearance-none items-center justify-center border-0 bg-transparent p-0 text-ink transition-colors first:rounded-t-md last:rounded-b-md hover:bg-wash focus-visible:ring-2 focus-visible:ring-brand focus-visible:focus-visible:ring-inset"
       onClick={onClick}
       type="button"
     >
@@ -322,7 +322,7 @@ function MapControls({ className }: { className?: string }) {
 
   return (
     <div className={cn('absolute top-2 right-2 z-10', className)}>
-      <div className="flex flex-col divide-y divide-line overflow-hidden rounded-md border border-line bg-surface shadow-[var(--shadow-hairline)]">
+      <div className="flex flex-col divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface shadow-[var(--shadow-hairline)]">
         <ControlButton label={t('map.zoomIn')} onClick={zoomIn}>
           <Plus aria-hidden className="size-4" />
         </ControlButton>

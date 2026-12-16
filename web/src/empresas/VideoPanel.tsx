@@ -6,7 +6,7 @@ import {
   Sparkles,
   Trash2,
   Undo2,
-} from 'lucide-react'
+} from '../lib/icons.tsx'
 import { useCallback, useEffect, useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import { Unauthorized } from './api.ts'
@@ -156,7 +156,7 @@ export function VideoPanel({
           {t('ai.video.title')}
         </h4>
         {video.published ? (
-          <span className="rounded-md bg-wash px-1.5 py-0.5 text-[11px] font-medium text-ink">
+          <span className="rounded-lg bg-wash px-1.5 py-0.5 text-caption font-medium text-ink">
             {t('ai.video.published')}
           </span>
         ) : null}

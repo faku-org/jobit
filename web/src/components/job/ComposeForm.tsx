@@ -1,4 +1,4 @@
-import { RotateCcw, Save } from 'lucide-react'
+import { RotateCcw, Save } from '../../lib/icons.tsx'
 import { type Ref, useId } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import { DEFAULT_TEMPLATES, MESSAGE_KEY } from '../../lib/message.ts'
