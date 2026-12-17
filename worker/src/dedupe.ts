@@ -60,8 +60,39 @@ export function dedupe(jobs: Job[]): Job[] {
     )
     if (!primary) continue
 
+    /* El ganador manda, pero no se pierde lo que solo traía otro duplicado:
+       el primer valor no vacío del grupo (sin mutar las ofertas). */
+    const groupJobs = [primary, ...rest]
+    const firstValue = <K extends keyof Job>(key: K): Job[K] | undefined =>
+      groupJobs.find((job) => job[key])?.[key]
+    const emailOwner = groupJobs.find((job) => job.contact_email)
+    const questions = groupJobs.find(
+      (job) => job.source_questions && job.source_questions.length > 0,
+    )
+
     merged.push({
       ...primary,
+      ...(firstValue('company_url')
+        ? { company_url: firstValue('company_url') }
+        : {}),
+      ...(firstValue('company_logo_url')
+        ? { company_logo_url: firstValue('company_logo_url') }
+        : {}),
+      ...(firstValue('apply_mode')
+        ? { apply_mode: firstValue('apply_mode') }
+        : {}),
+      ...(firstValue('external_apply_url')
+        ? { external_apply_url: firstValue('external_apply_url') }
+        : {}),
+      ...(questions?.source_questions
+        ? { source_questions: questions.source_questions }
+        : {}),
+      ...(emailOwner?.contact_email
+        ? {
+            contact_email: emailOwner.contact_email,
+            contact_email_source: emailOwner.contact_email_source ?? null,
+          }
+        : {}),
       duplicates: rest.map((job) => ({
         source: job.source,
         apply_url: job.apply_url,

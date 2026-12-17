@@ -1,4 +1,4 @@
-import { CircleHelp, Download } from 'lucide-react'
+import { CircleHelp, Download } from '../../lib/icons.tsx'
 import type { ReactNode } from 'react'
 import { useInstallPrompt } from '../../hooks/useInstallPrompt.ts'
 import { useT } from '../../hooks/useLocale.ts'

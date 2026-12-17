@@ -1,4 +1,4 @@
-import { ChevronDown, Compass, Lock } from 'lucide-react'
+import { ChevronDown, Compass, Lock } from '../../lib/icons.tsx'
 import { AnimatePresence, m } from 'motion/react'
 import { lazy, Suspense, useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
@@ -270,7 +270,7 @@ export function TestEntry({ onOpenTest, onPrefetchTest }: TestEntryProps) {
         <span className="block text-sm font-medium text-onpanel">
           {t('selftest.entry.title')}
         </span>
-        <span className="mt-0.5 block text-[0.6875rem] leading-relaxed text-onpanel/75">
+        <span className="mt-0.5 block text-caption leading-relaxed text-onpanel/75">
           {t('selftest.entry.lead', {
             count: ITEM_COUNT,
             time: testTimeText(duration, t),
@@ -317,7 +317,7 @@ export function PrivacyBlock({
           onChange={(on) => onChangePrivacy(withZdr(privacy, on))}
         />
         {frozen ? (
-          <p className="flex items-start gap-1.5 text-[0.6875rem] leading-relaxed text-onpanel/60">
+          <p className="flex items-start gap-1.5 text-caption leading-relaxed text-onpanel/60">
             <Lock aria-hidden className="mt-0.5 size-3 shrink-0" />
             {t('settings.privacy.zdr.locked')}
           </p>
@@ -356,7 +356,7 @@ export function PrivacyBlock({
           <p className="text-sm font-medium text-onpanel">
             {t('settings.privacy.search.label')}
           </p>
-          <p className="text-[0.6875rem] leading-relaxed text-onpanel-faint">
+          <p className="text-caption leading-relaxed text-onpanel-faint">
             {t('settings.privacy.search.hint')}
           </p>
         </div>
@@ -365,7 +365,7 @@ export function PrivacyBlock({
       <div className="space-y-2">
         <button
           aria-expanded={showPayload}
-          className="inline-flex items-center gap-1 text-[0.6875rem] font-medium text-onpanel/60 transition-colors hover:text-onpanel"
+          className="inline-flex items-center gap-1 text-caption font-medium text-onpanel/60 transition-colors hover:text-onpanel"
           type="button"
           onClick={() => setShowPayload((current) => !current)}
         >
@@ -383,7 +383,7 @@ export function PrivacyBlock({
               className="grid overflow-hidden"
               transition={fadeUpTransition}
             >
-              <pre className="min-h-0 overflow-x-auto rounded-lg bg-onpanel-wash p-2.5 text-[0.625rem] leading-relaxed text-onpanel/80">
+              <pre className="min-h-0 overflow-x-auto rounded-lg bg-onpanel-wash p-2.5 text-caption leading-relaxed text-onpanel/80">
                 {JSON.stringify({ resumen: payload, eventos: events }, null, 2)}
               </pre>
             </m.div>
@@ -395,7 +395,7 @@ export function PrivacyBlock({
 
       {/* Las legales van acá y no en un pie de página: es el único lugar de la
           app donde alguien está mirando qué se guarda y qué se comparte. */}
-      <p className="flex flex-wrap gap-x-3 gap-y-1 text-[0.6875rem] text-onpanel/60">
+      <p className="flex flex-wrap gap-x-3 gap-y-1 text-caption text-onpanel/60">
         <a
           className="underline underline-offset-2 transition-colors hover:text-onpanel"
           href="/privacidad"

@@ -1,4 +1,4 @@
-import { Inbox, Loader2, MessageCircle, Trash2 } from 'lucide-react'
+import { Inbox, Loader2, MessageCircle, Trash2 } from '../lib/icons.tsx'
 import { useCallback, useEffect, useState } from 'react'
 import { ConversationThread } from '../components/postulaciones/ConversationThread.tsx'
 import { type Translate, useT } from '../hooks/useLocale.ts'
@@ -13,7 +13,7 @@ import {
 } from './api.ts'
 
 const field =
-  'rounded-lg border border-sky/70 bg-mist px-2.5 py-1.5 text-xs text-ink outline-none focus:border-brand'
+  'rounded-lg border border-sky/70 bg-mist px-2.5 py-1.5 text-xs text-ink focus:border-brand'
 
 /** Las opciones de filtro de una pregunta; el texto libre no se filtra. */
 const filterOptions = (question: Question, t: Translate): [string, string][] =>
@@ -149,7 +149,7 @@ export function OfferApplications({ offerId }: { offerId: string }) {
       ) : null}
 
       {error ? (
-        <p className="text-xs text-red-600" role="alert">
+        <p className="text-xs text-danger" role="alert">
           {error}
         </p>
       ) : null}
@@ -225,7 +225,7 @@ export function OfferApplications({ offerId }: { offerId: string }) {
                         @{entry.applicant.handle} · {entry.created_on}
                       </span>
                       {entry.kept ? (
-                        <span className="rounded-md bg-emerald-100 px-1.5 py-0.5 text-[11px] font-medium text-emerald-800">
+                        <span className="rounded-lg bg-wash px-1.5 py-0.5 text-caption font-medium text-ink">
                           {t('applications.kept')}
                         </span>
                       ) : null}
@@ -241,7 +241,7 @@ export function OfferApplications({ offerId }: { offerId: string }) {
                             </dt>
                             <dd
                               className={
-                                failed ? 'font-medium text-red-600' : 'text-ink'
+                                failed ? 'font-medium text-danger' : 'text-ink'
                               }
                             >
                               {answerLabel(
@@ -256,7 +256,7 @@ export function OfferApplications({ offerId }: { offerId: string }) {
                     </dl>
 
                     {entry.message ? (
-                      <p className="mt-2 whitespace-pre-wrap rounded-md bg-mist px-2.5 py-2 text-xs text-ink">
+                      <p className="mt-2 whitespace-pre-wrap rounded-lg bg-mist px-2.5 py-2 text-xs text-ink">
                         {entry.message}
                       </p>
                     ) : null}

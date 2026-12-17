@@ -1,4 +1,4 @@
-import { Bell, Briefcase, HelpCircle, ListFilter } from 'lucide-react'
+import { Bell, Briefcase, HelpCircle, ListFilter } from '../../lib/icons.tsx'
 import { AnimatePresence, m } from 'motion/react'
 import { useState } from 'react'
 import { useDismissable } from '../../hooks/useDismissable.ts'
@@ -40,6 +40,7 @@ interface DynamicIslandProps {
   /** El changelog vive en el menú de Preferencias, con su punto si hay algo
    * que esta persona todavía no vio. */
   onOpenChangelog: () => void
+  onOpenFeedback: () => void
   unseen: boolean
   /** Dejan la página cargada antes del clic. */
   onPrefetchNews: () => void
@@ -66,6 +67,7 @@ export function DynamicIsland({
   onOpenHelp,
   onOpenSettings,
   onOpenChangelog,
+  onOpenFeedback,
   unseen,
   onPrefetchNews,
   onPrefetchHelp,
@@ -97,12 +99,15 @@ export function DynamicIsland({
             del contenedor, fuera de él, para que no quede cortado. */}
         <m.header
           layout
-          className={`${ISLAND_SHELL} overflow-hidden`}
+          className={ISLAND_SHELL}
           initial={{ opacity: 0, y: -16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={islandTransition}
         >
-          <m.div layout className={ISLAND_ROW}>
+          <m.div
+            layout
+            className={`${ISLAND_ROW} overflow-hidden rounded-[26px]`}
+          >
             <m.span layout className={ISLAND_MARK}>
               <img
                 alt="JobIt"
@@ -170,7 +175,7 @@ export function DynamicIsland({
                     ? t('filters.openActive', { n: String(filters.count) })
                     : t('filters.open')
                 }
-                className="relative inline-flex h-10 shrink-0 items-center gap-1 rounded-full bg-onpanel-wash px-2.5 text-[0.75rem] font-medium text-onpanel transition-colors hover:bg-onpanel/20 sm:gap-1.5 sm:px-3 sm:text-[0.8125rem] md:hidden"
+                className="relative inline-flex h-10 shrink-0 items-center gap-1 rounded-full bg-onpanel-wash px-2.5 text-xs font-medium text-onpanel transition-colors hover:bg-onpanel/20 sm:gap-1.5 sm:px-3 sm:text-small md:hidden"
                 type="button"
                 onClick={filters.onOpen}
               >
@@ -179,7 +184,7 @@ export function DynamicIsland({
                 {filters.count > 0 ? (
                   <span
                     aria-hidden
-                    className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-sky px-1 text-[0.6875rem] leading-5 font-semibold text-ink tabular-nums"
+                    className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-sky px-1 text-caption leading-5 font-semibold text-ink tabular-nums"
                   >
                     {filters.count}
                   </span>
@@ -235,6 +240,7 @@ export function DynamicIsland({
           onClose={() => setMenuOpen(false)}
           onOpenSettings={onOpenSettings}
           onOpenChangelog={onOpenChangelog}
+          onOpenFeedback={onOpenFeedback}
           onPrefetchChangelog={onPrefetchChangelog}
           onPrefetchSettings={onPrefetchSettings}
           unseen={unseen}

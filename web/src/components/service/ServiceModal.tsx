@@ -6,12 +6,12 @@ import {
   UserRound,
   Wallet,
   X,
-} from 'lucide-react'
+} from '../../lib/icons.tsx'
 import { m } from 'motion/react'
 import { useCallback, useEffect, useState } from 'react'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { serviceView } from '../../lib/events.ts'
-import { islandTransition } from '../../lib/motion.ts'
+import { islandTransition, press } from '../../lib/motion.ts'
 import { track } from '../../lib/track.ts'
 import {
   type ReportReason,
@@ -215,7 +215,7 @@ export function ServiceModal({ service, onClose }: ServiceModalProps) {
               </div>
             ) : null}
             <h2
-              className="text-[1.1875rem] leading-snug font-semibold tracking-tight text-ink"
+              className="text-heading leading-snug font-semibold tracking-tight text-ink"
               id="service-modal-title"
             >
               {service.title}
@@ -241,7 +241,7 @@ export function ServiceModal({ service, onClose }: ServiceModalProps) {
               aria-label={t('svc.modal.close')}
               className={iconButtonClass}
               type="button"
-              whileTap={{ scale: 0.9 }}
+              whileTap={press}
               onClick={close}
             >
               <X aria-hidden className="size-4" />

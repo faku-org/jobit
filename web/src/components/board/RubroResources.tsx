@@ -1,4 +1,4 @@
-import { ChevronDown, Compass } from 'lucide-react'
+import { ChevronDown, Compass } from '../../lib/icons.tsx'
 import { useT } from '../../hooks/useLocale.ts'
 import { RESOURCE_KINDS, usePrep } from '../../hooks/usePrep.ts'
 import { ResourceList } from '../resources/ResourceList.tsx'

@@ -68,7 +68,7 @@ export function toJob(stub: JobStub, detail: JobDetail | null): Job {
     source: stub.source,
     source_id: stub.source_id,
     title: stub.title,
-    company: stub.company,
+    company: detail?.company ?? stub.company,
     department: detail?.department ?? stub.department,
     city: stub.city,
     category: stub.category_raw,
@@ -90,5 +90,24 @@ export function toJob(stub: JobStub, detail: JobDetail | null): Job {
     requirements: detail?.requirements ? plainText(detail.requirements) : null,
     apply_url: stub.apply_url,
     duplicates: [],
+    /* Campos opcionales: solo viajan cuando la fuente los trae, para no
+       engordar el payload de las fuentes que no publican nada de esto. */
+    ...(detail?.company_url ? { company_url: detail.company_url } : {}),
+    ...(detail?.company_logo_url
+      ? { company_logo_url: detail.company_logo_url }
+      : {}),
+    ...(detail?.apply_mode ? { apply_mode: detail.apply_mode } : {}),
+    ...(detail?.external_apply_url
+      ? { external_apply_url: detail.external_apply_url }
+      : {}),
+    ...(detail?.source_questions?.length
+      ? { source_questions: detail.source_questions }
+      : {}),
+    ...(detail?.contact_email
+      ? {
+          contact_email: detail.contact_email,
+          contact_email_source: detail.contact_email_source ?? null,
+        }
+      : {}),
   }
 }

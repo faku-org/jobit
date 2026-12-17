@@ -1,4 +1,4 @@
-import { Pencil, Trash2, TriangleAlert } from 'lucide-react'
+import { Pencil, Trash2, TriangleAlert } from '../../lib/icons.tsx'
 import { useId, useState } from 'react'
 import { MAX_NOTE, type Note } from '../../lib/followup.ts'
 import { formatDay } from '../../lib/format.ts'
@@ -13,7 +13,7 @@ interface NotesAreaProps {
 }
 
 const primaryClass =
-  'rounded-xl bg-panel px-3.5 py-2 text-sm font-medium text-onpanel transition-colors hover:bg-brand focus:ring-4 focus:ring-brand/25 focus:outline-none'
+  'rounded-xl bg-panel px-3.5 py-2 text-sm font-medium text-onpanel transition-colors hover:bg-brand focus:ring-4 focus:ring-brand/25 '
 
 const quietClass =
   'rounded-xl px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-mist hover:text-ink'
@@ -65,7 +65,7 @@ function NoteField({
         aria-describedby={`${id}-help`}
         aria-invalid={showError ? true : undefined}
         className={`${fieldClass} mt-1 min-h-20 resize-y px-3 py-2 ${
-          showError ? 'border-red-600' : ''
+          showError ? 'border-danger' : ''
         }`}
         id={id}
         maxLength={MAX_NOTE}
@@ -76,8 +76,8 @@ function NoteField({
       />
       <p
         aria-live="polite"
-        className={`mt-1 flex items-center gap-1.5 text-[0.6875rem] ${
-          showError ? 'text-red-600' : 'text-muted'
+        className={`mt-1 flex items-center gap-1.5 text-caption ${
+          showError ? 'text-danger' : 'text-muted'
         }`}
         id={`${id}-help`}
       >
@@ -160,7 +160,7 @@ function NoteRow({
           </button>
         </div>
       </div>
-      <p className="mt-1 text-[0.6875rem] text-faint tabular-nums">
+      <p className="mt-1 text-caption text-faint tabular-nums">
         {formatDay(note.createdAt)}
         {edited ? ` · editada el ${formatDay(note.updatedAt)}` : ''}
       </p>

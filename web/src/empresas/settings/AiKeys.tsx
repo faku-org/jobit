@@ -1,4 +1,4 @@
-import { KeyRound, Loader2, Trash2 } from 'lucide-react'
+import { KeyRound, Loader2, Trash2 } from '../../lib/icons.tsx'
 import { useCallback, useEffect, useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import type { MessageKey } from '../../lib/i18n.ts'
@@ -73,11 +73,11 @@ export function AreaAi({ onFail }: { onFail: (cause: unknown) => void }) {
       ) : (
         <div className="space-y-5">
           {!status.plan.active ? (
-            <p className="rounded-xl bg-mist px-3 py-2.5 text-[11px] leading-relaxed text-soft">
+            <p className="rounded-xl bg-mist px-3 py-2.5 text-caption leading-relaxed text-soft">
               {t('ai.key.planInactive')}
             </p>
           ) : null}
-          {error ? <p className="text-xs text-red-600">{error}</p> : null}
+          {error ? <p className="text-xs text-danger">{error}</p> : null}
           <KeyRow
             kind="text"
             stored={status.keys.text}
@@ -169,12 +169,10 @@ function KeyRow({
           setDone(null)
         }}
       />
-      <p className="mt-1.5 text-[11px] leading-relaxed text-muted">
+      <p className="mt-1.5 text-caption leading-relaxed text-muted">
         {stored ? t('ai.key.stored') : t('ai.key.notStored')} {inUse}
       </p>
-      {done ? (
-        <p className="mt-1 text-[11px] text-emerald-700">{t(done)}</p>
-      ) : null}
+      {done ? <p className="mt-1 text-caption text-ink">{t(done)}</p> : null}
       <div className="mt-2.5 flex items-center gap-2">
         <button
           className={primaryButton}
@@ -190,7 +188,7 @@ function KeyRow({
         </button>
         {stored ? (
           <button
-            className={`${quietButton} text-red-700 hover:bg-red-50`}
+            className={`${quietButton} text-danger hover:bg-danger/10`}
             disabled={busy !== null}
             type="button"
             onClick={remove}

@@ -1,7 +1,7 @@
-import { Loader2 } from 'lucide-react'
+import { Loader2 } from '../../lib/icons.tsx'
 import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useRef, type ReactNode } from 'react'
-import { fadeUpTransition, stagger } from '../../lib/motion.ts'
+import { fadeUpTransition, press, stagger } from '../../lib/motion.ts'
 import { type Job, groupByCategory } from '../../lib/types.ts'
 
 interface JobListProps {
@@ -118,7 +118,7 @@ export function JobList({
             className="inline-flex items-center gap-2 rounded-xl border border-sky/70 bg-surface px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-brand hover:bg-mist disabled:opacity-60"
             disabled={loadingMore}
             type="button"
-            whileTap={{ scale: 0.97 }}
+            whileTap={press}
             onClick={onLoadMore}
           >
             {loadingMore ? (

@@ -1,4 +1,10 @@
-import { Loader2, Plus, SearchX, TriangleAlert, UserRound } from 'lucide-react'
+import {
+  Loader2,
+  Plus,
+  SearchX,
+  TriangleAlert,
+  UserRound,
+} from '../../lib/icons.tsx'
 import { m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { useAccount } from '../../hooks/useAccount.ts'
@@ -6,7 +12,7 @@ import { useDebounced } from '../../hooks/useDebounced.ts'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { useServices, useServicesMeta } from '../../hooks/useServices.ts'
 import { serviceSearchEvent } from '../../lib/events.ts'
-import { fadeUpTransition, stagger } from '../../lib/motion.ts'
+import { fadeUpTransition, press, stagger } from '../../lib/motion.ts'
 import { track } from '../../lib/track.ts'
 import {
   EMPTY_SERVICE_FILTERS,
@@ -124,7 +130,7 @@ export function Services({ active, onOpen }: ServicesProps) {
               className="inline-flex items-center gap-1.5 rounded-xl bg-panel px-3.5 py-2 text-xs font-medium text-onpanel transition-colors hover:bg-brand disabled:opacity-60"
               disabled={account.checking}
               type="button"
-              whileTap={{ scale: 0.97 }}
+              whileTap={press}
               onClick={publish}
             >
               {account.checking ? (
@@ -243,7 +249,7 @@ export function Services({ active, onOpen }: ServicesProps) {
       {list.status === 'error' ? (
         <div className="rounded-2xl border border-brand bg-mist px-6 py-12 text-center">
           <TriangleAlert aria-hidden className="mx-auto size-7 text-brand" />
-          <p className="mt-4 text-[0.9375rem] font-medium text-ink">
+          <p className="mt-4 text-lead font-medium text-ink">
             {t('svc.list.error')}
           </p>
           <p className="mt-1 text-sm text-soft">{list.error}</p>
@@ -256,7 +262,7 @@ export function Services({ active, onOpen }: ServicesProps) {
         <FadeUp>
           <div className="rounded-2xl border border-dashed border-sky bg-surface/60 px-6 py-16 text-center">
             <SearchX aria-hidden className="mx-auto size-7 text-brand" />
-            <p className="mt-4 text-[0.9375rem] font-medium text-ink">
+            <p className="mt-4 text-lead font-medium text-ink">
               {isDirty
                 ? t('svc.list.emptyFiltered.title')
                 : t('svc.list.empty.title')}
@@ -293,7 +299,7 @@ export function Services({ active, onOpen }: ServicesProps) {
             className="inline-flex items-center gap-2 rounded-xl border border-sky/70 bg-surface px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-brand hover:bg-mist disabled:opacity-60"
             disabled={list.status === 'loadingMore'}
             type="button"
-            whileTap={{ scale: 0.97 }}
+            whileTap={press}
             onClick={list.loadMore}
           >
             {list.status === 'loadingMore' ? (

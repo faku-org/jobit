@@ -1,4 +1,4 @@
-import { Check, ClipboardCheck } from 'lucide-react'
+import { Check, ClipboardCheck } from '../../../lib/icons.tsx'
 import { useT } from '../../../hooks/useLocale.ts'
 import { useTestDuration } from '../../../hooks/useTestDuration.ts'
 import { ITEM_COUNT, isComplete, readTest } from '../../../lib/selfTest.ts'

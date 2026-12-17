@@ -51,26 +51,24 @@ export function SearchConsole({
       <h2 className="text-xs font-semibold tracking-tight text-ink">
         {t('admin.gsc.title')}
       </h2>
-      <p className="mt-0.5 text-[0.6875rem] text-muted">
-        {t('admin.gsc.hint')}
-      </p>
+      <p className="mt-0.5 text-caption text-muted">{t('admin.gsc.hint')}</p>
 
       <div className="mt-3">
         {error ? (
-          <p className="text-[0.6875rem] text-red-600">{error}</p>
+          <p className="text-caption text-danger">{error}</p>
         ) : report === null ? (
-          <p className="text-[0.6875rem] text-muted">{t('panel.loading')}</p>
+          <p className="text-caption text-muted">{t('panel.loading')}</p>
         ) : !report.enabled ? (
-          <p className="text-[0.6875rem] leading-relaxed text-muted">
+          <p className="text-caption leading-relaxed text-muted">
             {t('admin.gsc.off')}
           </p>
         ) : report.rows.length === 0 ? (
-          <p className="text-[0.6875rem] text-muted">
+          <p className="text-caption text-muted">
             {t('admin.gsc.empty', { from: report.from, to: report.to })}
           </p>
         ) : (
           <>
-            <p className="mb-2 text-[0.6875rem] text-muted">
+            <p className="mb-2 text-caption text-muted">
               {t('admin.gsc.totals', {
                 from: report.from,
                 to: report.to,
@@ -80,7 +78,7 @@ export function SearchConsole({
               })}
             </p>
             <table className="w-full text-left text-xs">
-              <thead className="text-[0.6875rem] text-muted">
+              <thead className="text-caption text-muted">
                 <tr>
                   <th className="pb-1 font-medium">{t('admin.gsc.query')}</th>
                   <th className="pb-1 text-right font-medium">

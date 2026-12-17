@@ -1,4 +1,4 @@
-import { Wallet } from 'lucide-react'
+import { Wallet } from '../../lib/icons.tsx'
 import { useT } from '../../hooks/useLocale.ts'
 import type { MessageKey } from '../../lib/i18n.ts'
 import type { SalaryPreference } from '../../lib/types.ts'
@@ -112,7 +112,7 @@ export function SalaryRange({
             onChange({ ...value, includeUnknown: event.target.checked })
           }
         />
-        <span className={`text-[0.6875rem] leading-relaxed ${onMuted}`}>
+        <span className={`text-caption leading-relaxed ${onMuted}`}>
           <Wallet aria-hidden className="mr-1 inline size-3 align-[-1px]" />
           {t('salary.includeUnknown')}
         </span>

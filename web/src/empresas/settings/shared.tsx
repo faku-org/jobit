@@ -3,7 +3,7 @@ import { useT } from '../../hooks/useLocale.ts'
 
 /** El estilo de los campos, uno solo para que todas las áreas se vean igual. */
 export const inputClass =
-  'mt-1.5 w-full rounded-xl border border-sky/70 bg-mist px-3 py-2.5 text-sm text-ink outline-none focus:border-brand'
+  'mt-1.5 w-full rounded-xl border border-sky/70 bg-mist px-3 py-2.5 text-sm text-ink focus:border-brand'
 
 export const labelClass = 'block text-xs font-medium text-soft'
 
@@ -37,5 +37,5 @@ export function AreaCard({
 export function Saved({ show }: { show: boolean }) {
   const t = useT()
   if (!show) return null
-  return <span className="text-xs text-emerald-700">{t('panel.saved')}</span>
+  return <span className="text-xs text-ink">{t('panel.saved')}</span>
 }

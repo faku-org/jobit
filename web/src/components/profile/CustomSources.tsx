@@ -1,4 +1,11 @@
-import { Check, Code2, Loader2, Plus, TriangleAlert, X } from 'lucide-react'
+import {
+  Check,
+  Code2,
+  Loader2,
+  Plus,
+  TriangleAlert,
+  X,
+} from '../../lib/icons.tsx'
 import { type FormEvent, useState } from 'react'
 import {
   type CustomFeed,
@@ -17,14 +24,14 @@ interface CustomSourcesProps {
 }
 
 const inputClass =
-  'w-full rounded-lg border border-onpanel/20 bg-onpanel/5 px-2.5 py-1.5 text-xs text-onpanel outline-none transition-colors placeholder:text-onpanel-faint focus:border-sky'
+  'w-full rounded-lg border border-onpanel/20 bg-onpanel/5 px-2.5 py-1.5 text-xs text-onpanel transition-colors placeholder:text-onpanel-faint focus:border-sky'
 
 const EXAMPLE = `{
   "jobs": [
     {
       "title": "Backend developer",
       "apply_url": "https://…",
-      "company": "Acme",
+      "company": "Distribuidora del Sur",
       "department": "Montevideo",
       "category": "tecnologia",
       "date_posted": "2026-09-01",
@@ -91,7 +98,7 @@ export function CustomSources({
         ) : null}
       </p>
 
-      <p className="mt-2 text-[0.6875rem] leading-relaxed text-onpanel-muted">
+      <p className="mt-2 text-caption leading-relaxed text-onpanel-muted">
         Para quien pueda publicar un feed propio: una URL que devuelva JSON con
         un array de ofertas, o un objeto con{' '}
         <code className="text-onpanel/70">jobs</code>. Se lee desde tu
@@ -122,13 +129,13 @@ export function CustomSources({
                     <p className="truncate text-xs font-medium text-onpanel">
                       {feed.label}
                     </p>
-                    <p className="truncate text-[0.625rem] text-onpanel-faint">
+                    <p className="truncate text-caption text-onpanel-faint">
                       {feed.url}
                     </p>
                   </div>
                   <button
                     aria-label={`Quitar ${feed.label}`}
-                    className="shrink-0 rounded-md p-1 text-onpanel-muted transition-colors hover:bg-onpanel/15 hover:text-onpanel"
+                    className="shrink-0 rounded-lg p-1 text-onpanel-muted transition-colors hover:bg-onpanel/15 hover:text-onpanel"
                     type="button"
                     onClick={() =>
                       onChange(feeds.filter((item) => item.id !== feed.id))
@@ -139,7 +146,7 @@ export function CustomSources({
                 </div>
 
                 {feed.enabled ? (
-                  <p className="mt-1.5 flex items-center gap-1.5 pl-5.5 text-[0.625rem]">
+                  <p className="mt-1.5 flex items-center gap-1.5 pl-5.5 text-caption">
                     {loading && !result ? (
                       <>
                         <Loader2
@@ -176,7 +183,7 @@ export function CustomSources({
       ) : null}
 
       {full ? (
-        <p className="mt-3 text-[0.6875rem] text-onpanel-faint">
+        <p className="mt-3 text-caption text-onpanel-faint">
           Llegaste al máximo de {MAX_FEEDS} fuentes propias.
         </p>
       ) : (
@@ -212,13 +219,13 @@ export function CustomSources({
       )}
 
       <details className="mt-3">
-        <summary className="cursor-pointer text-[0.6875rem] font-medium text-onpanel-muted transition-colors hover:text-onpanel">
+        <summary className="cursor-pointer text-caption font-medium text-onpanel-muted transition-colors hover:text-onpanel">
           Ver el formato esperado
         </summary>
-        <pre className="mt-2 overflow-x-auto rounded-lg bg-onpanel-wash p-2.5 text-[0.625rem] leading-relaxed text-onpanel/75">
+        <pre className="mt-2 overflow-x-auto rounded-lg bg-onpanel-wash p-2.5 text-caption leading-relaxed text-onpanel/75">
           {EXAMPLE}
         </pre>
-        <p className="mt-1.5 text-[0.625rem] leading-relaxed text-onpanel-faint">
+        <p className="mt-1.5 text-caption leading-relaxed text-onpanel-faint">
           Solo <code>title</code> y <code>apply_url</code> son obligatorios. El
           resto sigue los mismos valores que la API: <code>category</code> como
           slug de rubro, <code>level</code> entry/mid/senior,{' '}

@@ -73,10 +73,28 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    /* La isla fija de arriba no tapa el campo o botón que recibe foco. */
+    scroll-padding-top: calc(5.5rem + env(safe-area-inset-top));
   }
 
   body {
     @apply bg-mist text-ink antialiased;
+  }
+
+  /* Foco visible de la casa en todo control interactivo: anillo sólido de
+     2 px en `brand`, separado 2 px. Las utilidades `focus-visible:*` de un
+     componente puntual (p. ej. un lightbox oscuro) lo pisan cuando hace falta. */
+  :where(
+    a[href],
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [tabindex]:not([tabindex='-1'])
+  ):focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
   }
 
   /* Sin rieles en ningún lado: la casa scrollea sin barra visible (rueda, dedo
@@ -133,8 +151,9 @@
 
 /* Escala: Tailwind mide todo en rem (texto, espacios, alturas), así que cambiar
    el tamaño de la raíz escala la interfaz entera. Los tamaños de letra no se
-   escriben en px por eso mismo: `text-[0.6875rem]`, no `text-[11px]` (hay un
-   test que lo cuida). */
+   escriben en px por eso mismo, y tampoco sueltos: van con nombre en la escala
+   de `theme.css` (`text-caption`, no `text-[11px]`; hay un test que lo
+   cuida). */
 html[data-scale='90'] {
   font-size: 90%;
 }
@@ -287,6 +306,13 @@ span {
   outline-offset: 2px;
 }
 
+/* Error sobre la isla o un panel azul: `danger` en claro es tinta roja oscura
+   y no se lee sobre `panel`; se mezcla con `onpanel` para subir el contraste
+   en los cuatro temas sin inventar un color fuera de los tokens. */
+@utility text-danger-onpanel {
+  color: color-mix(in srgb, var(--color-danger) 25%, var(--color-onpanel));
+}
+
 /* Tarjeta clara (components/settings/ConfigPanel.tsx). Los controles del perfil
    (PanelChip, Switch, campos, listas) se escribieron para la isla oscura y
    piden sus colores a los tokens `onpanel`, a veces con opacidad
@@ -364,35 +390,55 @@ span {
    texto. `--glass-tint` cambia el token (p. ej. la isla, que va sobre
    `panel`); sin él, el vidrio es sobre `surface`. */
 @utility surface-glass {
-  background: color-mix(
-    in srgb,
-    var(--glass-tint, var(--color-surface)) 80%,
-    transparent
-  );
+  /* El tinte va en `::before`, no en el mismo elemento que el backdrop-filter:
+     en Safari de iOS 18 la combinación de background con
+     -webkit-backdrop-filter deja de desenfocar. El elemento queda con el
+     filtro y el hijo pinta el velo del token encima del fondo ya difuminado. */
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   backdrop-filter: blur(18px) saturate(1.4);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: var(--glass-tint, var(--color-surface));
+    background: color-mix(
+      in srgb,
+      var(--glass-tint, var(--color-surface)) 80%,
+      transparent
+    );
+  }
 }
 
 @supports not
 ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .surface-glass {
+  .surface-glass::before {
     background: var(--glass-tint, var(--color-surface));
   }
 }
 
 @media (prefers-reduced-transparency: reduce) {
   .surface-glass {
-    background: var(--glass-tint, var(--color-surface));
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+
+  .surface-glass::before {
+    background: var(--glass-tint, var(--color-surface));
   }
 }
 
 @media (forced-colors: active) {
   .surface-glass {
-    background: Canvas;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+
+  .surface-glass::before {
+    background: Canvas;
   }
 }
 
@@ -401,8 +447,8 @@ span {
    no desenfoca y queda el degradado; con transparencia reducida o colores
    forzados tampoco. */
 @utility backdrop-glass {
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
 }
 
 @media (prefers-reduced-transparency: reduce) {

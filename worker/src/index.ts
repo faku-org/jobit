@@ -6,6 +6,7 @@ import {
   externalCheckEnabled,
   httpChecker,
 } from './closed.ts'
+import { attachContactEmail } from './contact-email.ts'
 import { dedupe } from './dedupe.ts'
 import {
   attachGeo,
@@ -186,6 +187,20 @@ ubicaciones: ${resolved}/${jobs.length} ofertas, ${requests} consultas ${who}` +
   }
 }
 
+/** Correo de contacto desde el sitio de la empresa. Extra fail-soft, como la geo. */
+async function withContact(jobs: Job[]): Promise<void> {
+  try {
+    const { updated, requests, deferred } = await attachContactEmail(jobs)
+    log(
+      `
+correos de contacto: ${updated} ofertas con correo nuevo, ${requests} sitios consultados` +
+        (deferred > 0 ? `, ${deferred} quedan para la próxima corrida` : ''),
+    )
+  } catch (cause) {
+    console.warn(`no se pudieron buscar correos de contacto: ${String(cause)}`)
+  }
+}
+
 async function run(): Promise<void> {
   const options = parseArgs(Bun.argv.slice(2))
   const startedAt = Date.now()
@@ -233,6 +248,7 @@ async function run(): Promise<void> {
   )
 
   await withGeo(merged)
+  await withContact(merged)
 
   const payload: JobsFile = {
     scraped_at: new Date().toISOString(),

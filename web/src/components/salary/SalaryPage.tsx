@@ -5,8 +5,8 @@ import {
   Footprints,
   Info,
   Wallet,
-  type LucideIcon,
-} from 'lucide-react'
+  type IconComponent,
+} from '../../lib/icons.tsx'
 import { type ReactNode, useEffect, useId, useMemo, useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import type { MessageKey } from '../../lib/i18n.ts'
@@ -132,7 +132,7 @@ function Choice({
   label: string
   hint?: string
   value: string
-  options: { value: string; label: string; icon?: LucideIcon }[]
+  options: { value: string; label: string; icon?: IconComponent }[]
   onChange: (value: string) => void
 }) {
   const name = useId()

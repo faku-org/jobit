@@ -1,8 +1,8 @@
-import { ArrowLeft, X } from 'lucide-react'
+import { ArrowLeft, X } from '../../lib/icons.tsx'
 import { m } from 'motion/react'
 import { Suspense, lazy } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
-import { islandTransition } from '../../lib/motion.ts'
+import { islandTransition, press } from '../../lib/motion.ts'
 import type { Resume } from '../../lib/resume.ts'
 import { iconButtonClass } from '../../lib/styles.ts'
 import type { Job } from '../../lib/types.ts'
@@ -70,7 +70,7 @@ export function JobComposePage({
         </button>
         <div className="min-w-0 flex-1">
           <h2
-            className="text-[1.1875rem] leading-snug font-semibold tracking-tight text-ink focus:outline-none"
+            className="text-heading leading-snug font-semibold tracking-tight text-ink "
             id="apply-title"
             tabIndex={-1}
           >
@@ -85,7 +85,7 @@ export function JobComposePage({
           aria-label={t('message.close')}
           className={iconButtonClass}
           type="button"
-          whileTap={{ scale: 0.9 }}
+          whileTap={press}
           onClick={onClose}
         >
           <X aria-hidden className="size-4" />

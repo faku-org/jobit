@@ -1,4 +1,4 @@
-import { Check, Copy, Download, Printer } from 'lucide-react'
+import { Check, Copy, Download, Printer } from '../lib/icons.tsx'
 import { useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 
@@ -83,7 +83,7 @@ export function BackupCodes({
         </button>
         <button className={button} type="button" onClick={copy}>
           {copied ? (
-            <Check aria-hidden className="size-4 text-emerald-700" />
+            <Check aria-hidden className="size-4 text-ink" />
           ) : (
             <Copy aria-hidden className="size-4" />
           )}
@@ -93,7 +93,7 @@ export function BackupCodes({
           <Printer aria-hidden className="size-4" />
           {t('panel.codes.print')}
         </button>
-        <span aria-live="polite" className="text-xs text-emerald-700">
+        <span aria-live="polite" className="text-xs text-ink">
           {copied ? t('panel.codes.copied') : ''}
         </span>
       </div>

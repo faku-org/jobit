@@ -1,4 +1,4 @@
-import { Check, Copy, Link2, UserMinus } from 'lucide-react'
+import { Check, Copy, Link2, UserMinus } from '../lib/icons.tsx'
 import { useCallback, useEffect, useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import {
@@ -91,7 +91,7 @@ export function Admins({ onFail }: { onFail: (cause: unknown) => void }) {
               <input
                 readOnly
                 aria-label={t('admin.admins.inviteLink')}
-                className="min-w-0 flex-1 rounded-lg border border-sky/70 bg-mist px-2.5 py-2 font-mono text-[11px] text-ink"
+                className="min-w-0 flex-1 rounded-lg border border-sky/70 bg-mist px-2.5 py-2 font-mono text-caption text-ink"
                 value={link}
                 onFocus={(event) => event.currentTarget.select()}
               />
@@ -108,7 +108,7 @@ export function Admins({ onFail }: { onFail: (cause: unknown) => void }) {
                 {t(copied ? 'admin.admins.copied' : 'admin.admins.copy')}
               </button>
             </div>
-            <p className="mt-1.5 text-[11px] text-muted">
+            <p className="mt-1.5 text-caption text-muted">
               {t('admin.admins.inviteExpires', {
                 date: invite.expires_at.slice(0, 16).replace('T', ' '),
               })}
@@ -127,12 +127,12 @@ export function Admins({ onFail }: { onFail: (cause: unknown) => void }) {
               <p className="text-sm font-medium text-ink">
                 {entry.username}
                 {entry.self ? (
-                  <span className="ml-2 text-[11px] font-normal text-muted">
+                  <span className="ml-2 text-caption font-normal text-muted">
                     {t('admin.admins.you')}
                   </span>
                 ) : null}
               </p>
-              <p className="mt-0.5 text-[11px] text-muted">
+              <p className="mt-0.5 text-caption text-muted">
                 {t('admin.admins.created', { date: day(entry.created_at) })}
                 {entry.invited_by
                   ? ` · ${t('admin.admins.invitedBy', { name: entry.invited_by })}`
@@ -141,7 +141,7 @@ export function Admins({ onFail }: { onFail: (cause: unknown) => void }) {
             </div>
 
             {entry.revoked_at ? (
-              <span className="rounded-full bg-mist px-2.5 py-1 text-[11px] font-medium text-muted">
+              <span className="rounded-full bg-mist px-2.5 py-1 text-caption font-medium text-muted">
                 {t('admin.admins.revoked', { date: day(entry.revoked_at) })}
               </span>
             ) : entry.self ? null : confirming === entry.id ? (
@@ -177,7 +177,7 @@ export function Admins({ onFail }: { onFail: (cause: unknown) => void }) {
       </ul>
 
       {confirming ? (
-        <p className="mt-2 text-[11px] leading-relaxed text-muted">
+        <p className="mt-2 text-caption leading-relaxed text-muted">
           {t('admin.admins.revokeConfirm')}
         </p>
       ) : null}

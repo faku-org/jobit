@@ -15,6 +15,8 @@ export const en: Partial<Messages> = {
   'menu.settings': 'Settings',
   'menu.settingsHint': 'Scale, accessibility and more',
   'menu.beta': 'Beta',
+  'menu.feedback': 'Send feedback',
+  'menu.feedbackHint': 'Problems, ideas or comments',
   'menu.install': 'Install JobIt',
   'menu.installHint': 'It stays as an app, with its own icon.',
   'menu.installDone': 'Done, JobIt is installed.',
@@ -27,6 +29,7 @@ export const en: Partial<Messages> = {
   'header.home': 'JobIt — Search jobs',
   'header.count': '{offers} today',
   'header.viewPage': 'View my page',
+  'a11y.skip': 'Skip to content',
 
   'footer.promise':
     "Uruguay's job board for people looking for their first job.",
@@ -58,6 +61,7 @@ export const en: Partial<Messages> = {
   'settings.title': 'Settings',
   'settings.nav': 'Settings groups',
   'settings.navInPage': 'In this group',
+  'settings.back': 'Back to jobs',
   'settings.group.about': 'About you',
   'settings.group.looking': 'What you look for',
   'settings.group.self': 'Self-knowledge',
@@ -675,6 +679,7 @@ export const en: Partial<Messages> = {
   'feedback.element.hint': 'Tap the element on the page you want to point at.',
   'feedback.element.cancel': 'Cancel',
   'feedback.message.label': 'Comment',
+  'feedback.required': 'Write a comment to send.',
   'feedback.messagePlaceholder':
     'Tell us what happened or what you would change…',
   'feedback.contact.label': 'Contact (optional)',
@@ -683,13 +688,14 @@ export const en: Partial<Messages> = {
   'feedback.sending': 'Sending…',
   'feedback.cancel': 'Cancel',
   'feedback.close': 'Close',
-  'feedback.sent': 'Thanks! We got it.',
+  'feedback.sent': 'Thanks, we got it.',
   'feedback.sentLead':
     'We will take a look. If you left a contact and we need to, we will reply.',
   'feedback.error': 'Could not send. Try again in a while.',
   'feedback.export': 'Export JSON',
   'feedback.note':
-    'Your comment and the page you were on are sent. No account or tracking.',
+    'Your comment, the page you were on, your recent actions on the page and a screenshot are sent. No tracking.',
+  'feedback.identify': 'It will be sent as @{handle}.',
 
   'tabs.label': 'Board lists',
 
@@ -707,7 +713,19 @@ export const en: Partial<Messages> = {
   'market.rubro.loading': 'Loading the market for this sector…',
   'market.rubro.error':
     'Could not load the market for this sector. Try again in a while.',
+  'market.filter.label': 'Filter what is shown',
+  'market.filter.zonas': 'Filter by department',
+  'market.filter.roles': 'Filter by role or field',
+  'market.filter.clear': 'Clear',
   'market.salary.median': 'Median salary',
+  'chart.bars': 'Bars',
+  'chart.donut': 'Pie',
+  'chart.table': 'Table',
+  'chart.others': 'Others {n}',
+  'chart.name': 'Name',
+  'chart.part': 'Share',
+  'chart.unit.offers': 'Offers',
+  'chart.empty': 'No data to show.',
   'market.heat.title': 'Where the work is',
   'market.heat.hint':
     'How many offers are published in each department. Schematic map, not official: good to locate, not to measure borders.',
@@ -923,7 +941,13 @@ export const en: Partial<Messages> = {
 
   'states.error.title': "Couldn't load the offers",
 
+  'states.error.market': "Couldn't load the market stats",
+
+  'states.error.retry': 'Try again',
+
   'states.error.unknown': 'Unknown error',
+
+  'list.backToTop': 'Back to top',
 
   'card.match': 'For you',
 
@@ -946,6 +970,19 @@ export const en: Partial<Messages> = {
   'card.apply': 'Apply',
 
   'card.viewPost': 'See the post',
+
+  'card.emailFromSite': 'Company email · {email} (found on their site)',
+
+  'card.emailFromSiteDomain':
+    'Company email · {email} (found on their site · {detail})',
+
+  'card.emailFromOffer': 'Company email · {email} (found on the post)',
+
+  'card.emailLine': 'Company email · {email}',
+
+  'card.companyQuestionsOne': 'This company asks 1 question',
+
+  'card.companyQuestionsMany': 'This company asks {count} questions',
 
   'card.asked': 'Did you end up applying?',
 
@@ -1025,6 +1062,8 @@ export const en: Partial<Messages> = {
   'applications.localHint':
     'An encrypted copy of your answers, only in this browser. The passphrase you chose when saving opens it; JobIt does not store it.',
   'applications.localPassphrase': 'Copy passphrase',
+  'applications.localPassphraseRequired':
+    'Write the passphrase to open your local copy.',
   'applications.localOpen': 'Open the copy',
   'applications.localEmpty': 'You have not saved any copy on this device yet.',
   'applications.localWrong':
@@ -1063,6 +1102,8 @@ export const en: Partial<Messages> = {
     'The calendar refused to create it, without permission for that event.',
   'followup.calendar.network': 'Could not reach the calendar.',
   'followup.calendar.error': 'The event could not be created.',
+  'followup.interview.edit': 'Edit the interview',
+  'followup.interview.delete': 'Delete the interview',
 
   'followup.mail.tab': 'Replies',
   'followup.mail.title': 'Paste a reply',
@@ -1266,6 +1307,7 @@ export const en: Partial<Messages> = {
   'apply.localHint':
     'It stays encrypted with a passphrase you choose, only in this browser. JobIt does not store that passphrase: if you forget it, the copy cannot be opened. It is not your account password (the app does not keep it after sign-in).',
   'apply.localPassphrase': 'Passphrase for the copy',
+  'apply.localPassphraseRequired': 'Write a passphrase to save the local copy.',
   'apply.localSave': 'Save encrypted copy',
   'apply.localSaved': 'Copy saved on this device.',
   'apply.localSkip': 'Not now',
@@ -1397,6 +1439,25 @@ export const en: Partial<Messages> = {
 
   'message.restore': 'Back to the original',
 
+  'message.questions.title': 'Company questions',
+
+  'message.questions.hint':
+    'Answer the required ones: they go at the end of the message.',
+
+  'message.questions.required': 'required',
+
+  'message.questions.missingOne': '1 required answer is missing.',
+
+  'message.questions.missingMany': '{count} required answers are missing.',
+
+  'message.fromSite': 'Found on their site',
+
+  'message.fromSiteDomain': 'Found on their site · {detail}',
+
+  'message.fromOffer': 'Found on the post',
+
+  'message.fromCompany': 'Company email',
+
   'message.preview': 'Preview',
 
   'message.previewLead':
@@ -1412,7 +1473,7 @@ export const en: Partial<Messages> = {
 
   'message.attachmentsLabel': 'Attachments:',
 
-  'message.send.mail': 'Open in my mail',
+  'message.send.mail': 'Send with my email',
 
   'message.send.copy': 'Copy and open the post',
 
@@ -1726,6 +1787,8 @@ export const en: Partial<Messages> = {
   'svc.reviews.delete': 'Delete',
 
   'svc.reviews.reply': 'Reply',
+  'svc.reviews.replyRequired': 'Write a reply first.',
+  'svc.reviews.ratingRequired': 'Pick a rating from 1 to 5.',
 
   'svc.reviews.replyOnce': 'Reply once',
 
@@ -3396,8 +3459,28 @@ export const en: Partial<Messages> = {
   'admin.feedback.failed': 'Could not load feedback.',
   'admin.feedback.open': 'Open',
   'admin.feedback.resolved': 'Resolved',
+  'admin.feedback.times': '{count} times',
+  'admin.feedback.reports': 'See {count} reports',
   'admin.feedback.resolve': 'Mark resolved',
   'admin.feedback.reopen': 'Reopen',
+  'admin.feedback.status.open': 'Open',
+  'admin.feedback.status.in_progress': 'In progress',
+  'admin.feedback.status.resolved': 'Resolved',
+  'admin.feedback.status.dismissed': 'Dismissed',
+  'admin.feedback.changeStatus': 'Change status',
+  'admin.feedback.columnEmpty': 'No reports.',
+  'admin.feedback.boardLabel': 'Feedback board by status',
+  'admin.feedback.userStatus.active': 'Active account',
+  'admin.feedback.userStatus.suspended': 'Suspended account',
+  'admin.feedback.userStatus.unknown': 'Account in another state',
+  'admin.feedback.tab.report': 'Report',
+  'admin.feedback.tab.context': 'Context',
+  'admin.feedback.tab.person': 'Person',
+  'admin.feedback.tab.comments': 'Comments',
+  'admin.feedback.detailSections': 'Report sections',
+  'admin.feedback.contextEmpty': 'No extra context.',
+  'admin.feedback.screenshotZoom': 'Enlarge screenshot',
+  'admin.feedback.screenshotClose': 'Close screenshot',
   'admin.feedback.kind.bug': 'Problem',
   'admin.feedback.kind.idea': 'Idea',
   'admin.feedback.kind.other': 'Other',
@@ -3405,6 +3488,65 @@ export const en: Partial<Messages> = {
   'admin.feedback.contact': 'Contact',
   'admin.feedback.url': 'Page',
   'admin.feedback.element': 'Marked element',
+  'admin.feedback.openDetail': 'Open',
+  'admin.feedback.close': 'Close',
+  'admin.feedback.detailTitle': 'Report details',
+  'admin.feedback.profile': 'Profile',
+  'admin.feedback.anonymous': 'Anonymous report',
+  'admin.feedback.anonymousHint':
+    'The person was not signed in when reporting.',
+  'admin.feedback.userLabel': 'User',
+  'admin.feedback.displayName': 'Name',
+  'admin.feedback.statusLabel': 'Status',
+  'admin.feedback.accountCreated': 'Account created',
+  'admin.feedback.email': 'Email',
+  'admin.feedback.emailVerified': 'Verified',
+  'admin.feedback.emailNotVerified': 'Not verified',
+  'admin.feedback.hasEmail': 'Email on file',
+  'admin.feedback.noEmail': 'No email on file',
+  'admin.feedback.twoFactor': 'Two-step verification',
+  'admin.feedback.twoFactorOn': 'On',
+  'admin.feedback.twoFactorOff': 'Off',
+  'admin.feedback.activity': 'Activity',
+  'admin.feedback.lastSeen': 'Last active',
+  'admin.feedback.neverSeen': 'No recorded activity',
+  'admin.feedback.devices': 'Devices',
+  'admin.feedback.deviceEmpty': 'No registered devices.',
+  'admin.feedback.services': 'Services',
+  'admin.feedback.servicesCount': '{published} of {total} published',
+  'admin.feedback.reviews': 'Reviews',
+  'admin.feedback.applications': 'Applications',
+  'admin.feedback.feedbackSent': 'Reports sent',
+  'admin.feedback.syncedAt': 'Data synced',
+  'admin.feedback.notSynced': 'Not synced',
+  'admin.feedback.context': 'Context',
+  'admin.feedback.pageTitle': 'Page title',
+  'admin.feedback.viewport': 'Screen',
+  'admin.feedback.viewportSize': '{width}×{height}',
+  'admin.feedback.scroll': 'Scroll',
+  'admin.feedback.scrollPosition': '{x}, {y}',
+  'admin.feedback.actions': 'Recent actions',
+  'admin.feedback.actionsEmpty': 'No recorded actions.',
+  'admin.feedback.selector': 'Selector',
+  'admin.feedback.role': 'Role',
+  'admin.feedback.tag': 'Tag',
+  'admin.feedback.elementText': 'Text',
+  'admin.feedback.rect': 'Rectangle',
+  'admin.feedback.screenshot': 'Screenshot',
+  'admin.feedback.screenshotAlt': 'Screenshot sent with the report',
+  'admin.feedback.screenshotEmpty': 'No screenshot.',
+  'admin.feedback.screenshotOpen': 'Tap the screenshot to view it full size.',
+  'admin.feedback.comments': 'Comments',
+  'admin.feedback.commentsCount': '{count} comments',
+  'admin.feedback.commentsCountOne': '1 comment',
+  'admin.feedback.commentsCountMany': '{count} comments',
+  'admin.feedback.commentsEmpty': 'No comments yet.',
+  'admin.feedback.commentLabel': 'Add a comment',
+  'admin.feedback.commentPlaceholder': 'Write a comment for the team…',
+  'admin.feedback.commentSend': 'Send comment',
+  'admin.feedback.commentSending': 'Sending…',
+  'admin.feedback.commentEmptyError': 'Write a comment before sending.',
+  'admin.feedback.commentFailed': 'Could not send the comment.',
 
   'admin.title': 'JobIt · Panel',
 

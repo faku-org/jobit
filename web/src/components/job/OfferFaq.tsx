@@ -1,4 +1,8 @@
-import { Loader2, MessageCircleQuestion, SendHorizontal } from 'lucide-react'
+import {
+  Loader2,
+  MessageCircleQuestion,
+  SendHorizontal,
+} from '../../lib/icons.tsx'
 import { useEffect, useState } from 'react'
 import {
   type FaqAnswer,
@@ -97,7 +101,7 @@ export function OfferFaq({ job }: { job: Job }) {
 
         <div className="mt-2 flex items-center gap-2">
           <input
-            className="min-w-0 flex-1 rounded-lg border border-sky/70 bg-mist px-2.5 py-2 text-sm text-ink outline-none focus:border-brand disabled:opacity-60"
+            className="min-w-0 flex-1 rounded-lg border border-sky/70 bg-mist px-2.5 py-2 text-sm text-ink focus:border-brand disabled:opacity-60"
             disabled={!accepted}
             maxLength={info.max_question}
             placeholder={t('ai.faq.placeholder')}
@@ -106,7 +110,7 @@ export function OfferFaq({ job }: { job: Job }) {
           />
           <button
             aria-label={t('ai.faq.send')}
-            className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-panel text-onpanel disabled:opacity-60"
+            className="inline-flex size-9 pointer-coarse:size-11 shrink-0 items-center justify-center rounded-lg bg-panel text-onpanel disabled:opacity-60"
             disabled={!ready}
             type="submit"
           >
@@ -118,7 +122,7 @@ export function OfferFaq({ job }: { job: Job }) {
           </button>
         </div>
 
-        {error ? <p className="mt-2 text-xs text-red-600">{error}</p> : null}
+        {error ? <p className="mt-2 text-xs text-danger">{error}</p> : null}
 
         {answer ? (
           <div

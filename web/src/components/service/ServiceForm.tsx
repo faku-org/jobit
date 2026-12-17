@@ -1,6 +1,6 @@
 import { CATEGORIES } from '@jobit/worker/categories'
 import { DEPARTMENTS } from '@jobit/worker/departments'
-import { Loader2, Plus, Trash2 } from 'lucide-react'
+import { Loader2, Plus, Trash2 } from '../../lib/icons.tsx'
 import { useState } from 'react'
 import {
   type ServiceInput,
@@ -246,7 +246,7 @@ export function ServiceForm({ service, onSaved, onCancel }: ServiceFormProps) {
         save('pending')
       }}
     >
-      <h2 className="text-[0.9375rem] font-semibold text-ink">
+      <h2 className="text-lead font-semibold text-ink">
         {service ? t('svc.form.editTitle') : t('svc.form.newTitle')}
       </h2>
       <p className="mt-1 text-sm text-soft">{t('svc.form.lead')}</p>

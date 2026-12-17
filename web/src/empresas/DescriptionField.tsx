@@ -1,4 +1,4 @@
-import { Eye, Pencil } from 'lucide-react'
+import { Eye, Pencil } from '../lib/icons.tsx'
 import { Suspense, lazy, useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import { EMPTY_PROFILE } from '../lib/profile.ts'
@@ -39,7 +39,7 @@ export function DescriptionField({
   return (
     <div className="sm:col-span-2">
       <div className="mb-1 flex items-center justify-between gap-2">
-        <p className="text-[0.6875rem] text-muted">
+        <p className="text-caption text-muted">
           {t('panel.desc.format')} <code>{t('panel.desc.heading')}</code>,{' '}
           <code>{t('panel.desc.item')}</code> {t('panel.desc.forLists')}{' '}
           <code>{t('panel.desc.bold')}</code>. {t('panel.desc.links')}

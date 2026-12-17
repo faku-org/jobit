@@ -1,4 +1,4 @@
-import { Loader2 } from 'lucide-react'
+import { Loader2 } from '../../lib/icons.tsx'
 import { useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import { PRIVACY_LABEL, type Privacy, updateCompany } from '../api.ts'
@@ -59,7 +59,7 @@ export function AreaPrivacy({ company, onUpdated, onFail }: AreaProps) {
                   <span className="block text-sm font-medium text-ink">
                     {t(PRIVACY_LABEL[key].label)}
                   </span>
-                  <span className="block text-[11px] leading-relaxed text-muted">
+                  <span className="block text-caption leading-relaxed text-muted">
                     {t(PRIVACY_LABEL[key].hint)}
                   </span>
                 </span>

@@ -5,7 +5,7 @@ import {
   Send,
   Trash2,
   TriangleAlert,
-} from 'lucide-react'
+} from '../lib/icons.tsx'
 import { useState } from 'react'
 import { type Translate, useT } from '../hooks/useLocale.ts'
 import { rubroLabel } from '../lib/rubros.ts'
@@ -18,8 +18,8 @@ import {
 
 const BADGE: Record<OfferStatus, string> = {
   draft: 'bg-wash text-muted',
-  published: 'bg-emerald-100 text-emerald-800',
-  archived: 'bg-amber-100 text-amber-800',
+  published: 'bg-brand/15 text-ink',
+  archived: 'bg-wash text-muted',
 }
 
 const label = (slug: string, t: Translate): string => {
@@ -77,7 +77,7 @@ export function OfferRow({ offer, busy, onSetStatus, onRemove }: Props) {
           {offer.title}
         </h3>
         <span
-          className={`rounded-md px-1.5 py-0.5 text-[0.6875rem] font-medium ${BADGE[offer.status]}`}
+          className={`rounded-lg px-1.5 py-0.5 text-caption font-medium ${BADGE[offer.status]}`}
         >
           {t(OFFER_STATUS_LABEL[offer.status])}
         </span>
@@ -92,7 +92,7 @@ export function OfferRow({ offer, busy, onSetStatus, onRemove }: Props) {
       ) : null}
 
       {stuck ? (
-        <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-2 py-1 text-[0.6875rem] text-amber-800">
+        <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-wash px-2 py-1 text-caption text-ink">
           <TriangleAlert aria-hidden className="size-3.5" />
           {t('admin.offer.stuck')}
         </p>
@@ -136,7 +136,7 @@ export function OfferRow({ offer, busy, onSetStatus, onRemove }: Props) {
         ) : null}
 
         <button
-          className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
+          className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-danger hover:bg-danger/10"
           disabled={busy}
           type="button"
           onBlur={() => setConfirming(false)}

@@ -17,13 +17,13 @@ export function ConfirmDelete({
 
   return (
     <div
-      className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-red-600/40 bg-red-600/8 px-3 py-2"
+      className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-danger/40 bg-danger/10 px-3 py-2"
       role="alert"
     >
       <p className="text-xs text-ink">{question}</p>
       <div className="flex gap-1.5">
         <button
-          className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-red-600 transition-colors hover:bg-red-600/12"
+          className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-danger transition-colors hover:bg-danger/10"
           type="button"
           onClick={onConfirm}
         >

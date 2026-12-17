@@ -5,8 +5,8 @@ import {
   Lock,
   ShieldCheck,
   UserRound,
-} from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+} from '../../lib/icons.tsx'
+import type { IconComponent } from '../../lib/icons.tsx'
 import {
   type MouseEvent,
   useEffect,
@@ -26,6 +26,7 @@ import {
   ProfileSection,
 } from '../profile/ProfileSections.tsx'
 import { Switch } from '../ui/Switch.tsx'
+import { SectionTransition } from '../ui/SectionTransition.tsx'
 import { Tabs } from '../ui/Tabs.tsx'
 import { ConfigPanel } from './ConfigPanel.tsx'
 import {
@@ -51,7 +52,7 @@ type SettingsPageProps = ProfileProps & {
   onBack: () => void
 }
 
-const GROUP_ICONS: Record<GroupId, LucideIcon> = {
+const GROUP_ICONS: Record<GroupId, IconComponent> = {
   'sobre-vos': UserRound,
   'que-buscas': Compass,
   autoconocimiento: Brain,
@@ -163,8 +164,8 @@ export function SettingsPage({
     <div className="mt-2 flex flex-col gap-4 md:gap-6">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <button
-          aria-label="Volver a las ofertas"
-          className="grid size-8 shrink-0 place-items-center rounded-full bg-surface text-muted shadow-[var(--shadow-hairline)] transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          aria-label={t('settings.back')}
+          className="grid size-8 pointer-coarse:size-11 shrink-0 place-items-center rounded-full bg-surface text-muted shadow-[var(--shadow-hairline)] transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           type="button"
           onClick={onBack}
         >
@@ -172,7 +173,7 @@ export function SettingsPage({
         </button>
         <h1
           ref={heading}
-          className="text-xl font-semibold tracking-tight text-ink outline-none"
+          className="text-xl font-semibold tracking-tight text-ink"
           tabIndex={-1}
         >
           {t('settings.title')}
@@ -265,7 +266,7 @@ export function SettingsPage({
             />
           </div>
 
-          <div className="flex flex-col gap-5">
+          <SectionTransition className="flex flex-col gap-5" id={place.group}>
             {own.map(renderSection)}
             {app.length > 0 ? (
               <div
@@ -287,7 +288,7 @@ export function SettingsPage({
                 {app.map(renderSection)}
               </div>
             ) : null}
-          </div>
+          </SectionTransition>
         </div>
       </div>
     </div>
@@ -365,7 +366,7 @@ function AppCard({
               >
                 <span lang={language.lang}>{language.label}</span>
                 {language.beta ? (
-                  <span className="text-[0.6875rem] font-normal">
+                  <span className="text-caption font-normal">
                     · {t('menu.beta')}
                   </span>
                 ) : null}

@@ -14,7 +14,7 @@ import {
   Minus,
   Search,
   Send,
-} from 'lucide-react'
+} from '../lib/icons.tsx'
 import { useCallback, useEffect, useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import { rubroLabel } from '../lib/rubros.ts'
@@ -41,14 +41,14 @@ function Delta({ change, hasData }: { change: Change; hasData: boolean }) {
   const t = useT()
   if (!hasData) {
     return (
-      <p className="mt-1 text-[11px] text-faint">
+      <p className="mt-1 text-caption text-faint">
         {t('panel.metrics.noBefore')}
       </p>
     )
   }
   if (change.pct === null) {
     return (
-      <p className="mt-1 text-[11px] text-faint">
+      <p className="mt-1 text-caption text-faint">
         {t('panel.metrics.before', { n: change.previous })}
       </p>
     )
@@ -57,12 +57,12 @@ function Delta({ change, hasData }: { change: Change; hasData: boolean }) {
     change.delta > 0 ? ArrowUpRight : change.delta < 0 ? ArrowDownRight : Minus
   const tone =
     change.delta > 0
-      ? 'text-emerald-600'
+      ? 'text-link'
       : change.delta < 0
-        ? 'text-rose-600'
+        ? 'text-danger'
         : 'text-faint'
   return (
-    <p className={`mt-1 inline-flex items-center gap-1 text-[11px] ${tone}`}>
+    <p className={`mt-1 inline-flex items-center gap-1 text-caption ${tone}`}>
       <Icon aria-hidden className="size-3" />
       {change.delta > 0 ? '+' : ''}
       {change.pct}%{' '}
@@ -113,14 +113,14 @@ function Funnel({ counts }: { counts: Counts }) {
       <ChevronRight aria-hidden className="size-3 text-faint" />
       <span title={t('panel.metrics.clicksHint')}>
         {counts.clicks}{' '}
-        <span className="text-[10px] text-faint">
+        <span className="text-caption text-faint">
           ({rate(counts.clicks, counts.views)})
         </span>
       </span>
       <ChevronRight aria-hidden className="size-3 text-faint" />
       <span title={t('panel.metrics.appliesHint')}>
         {counts.applies}{' '}
-        <span className="text-[10px] text-faint">
+        <span className="text-caption text-faint">
           ({rate(counts.applies, counts.clicks)})
         </span>
       </span>
@@ -143,7 +143,7 @@ function FunnelSection({ report }: { report: MetricsReport }) {
       <h2 className="text-sm font-semibold text-ink">
         {t('panel.metrics.funnel')}
       </h2>
-      <p className="mt-1 text-[11px] leading-relaxed text-faint">
+      <p className="mt-1 text-caption leading-relaxed text-faint">
         {t('panel.metrics.funnelHint')}
       </p>
 
@@ -153,7 +153,7 @@ function FunnelSection({ report }: { report: MetricsReport }) {
         </p>
       ) : (
         <>
-          <h3 className="mt-3 text-[11px] font-semibold text-soft">
+          <h3 className="mt-3 text-caption font-semibold text-soft">
             {t('panel.metrics.byCategory')}
           </h3>
           <ul className="mt-1.5 space-y-1.5">
@@ -164,7 +164,7 @@ function FunnelSection({ report }: { report: MetricsReport }) {
               >
                 <span className="min-w-0 truncate text-ink">
                   {rubroLabel(category.key, category.label, t)}
-                  <span className="ml-1.5 text-[11px] text-faint">
+                  <span className="ml-1.5 text-caption text-faint">
                     {category.offers === 1
                       ? t('panel.metrics.offersOne', { n: category.offers })
                       : t('panel.metrics.offersOther', { n: category.offers })}
@@ -175,7 +175,7 @@ function FunnelSection({ report }: { report: MetricsReport }) {
             ))}
           </ul>
 
-          <h3 className="mt-3 text-[11px] font-semibold text-soft">
+          <h3 className="mt-3 text-caption font-semibold text-soft">
             {t('panel.metrics.byOffer')}
           </h3>
           <ul className="mt-1.5 space-y-1.5">
@@ -237,7 +237,7 @@ function AlertsToggle({ onFail }: { onFail: (cause: unknown) => void }) {
   const Icon = settings.enabled ? Bell : BellOff
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky/50 bg-mist px-3.5 py-2.5">
-      <p className="inline-flex items-start gap-1.5 text-[11px] leading-relaxed text-muted">
+      <p className="inline-flex items-start gap-1.5 text-caption leading-relaxed text-muted">
         <Icon aria-hidden className="mt-0.5 size-3.5 shrink-0" />
         <span>
           {t('panel.metrics.alerts')}
@@ -289,7 +289,7 @@ function RankedList({
               <span className="shrink-0 tabular-nums text-muted">
                 {entry.value}
                 {entry.suffix ? (
-                  <span className="ml-1 text-[11px]">{entry.suffix}</span>
+                  <span className="ml-1 text-caption">{entry.suffix}</span>
                 ) : null}
               </span>
             </li>
@@ -339,7 +339,7 @@ function TrendChart({
 
   return (
     <div>
-      <div className="flex items-center justify-between text-[11px] text-faint">
+      <div className="flex items-center justify-between text-caption text-faint">
         <span className="inline-flex items-center gap-1.5 font-medium text-soft">
           <Activity aria-hidden className="size-3.5" />
           {t('panel.metrics.perDay')}
@@ -350,11 +350,11 @@ function TrendChart({
             {t('panel.metrics.views')}
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="size-2 rounded-full bg-amber-500" />{' '}
+            <span className="size-2 rounded-full bg-brand/65" />{' '}
             {t('panel.metrics.clicks')}
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="size-2 rounded-full bg-emerald-500" />{' '}
+            <span className="size-2 rounded-full bg-brand/40" />{' '}
             {t('panel.metrics.applies')}
           </span>
           {previous.length > 0 ? (
@@ -423,16 +423,18 @@ function TrendChart({
           <polyline
             fill="none"
             points={line((point) => point.clicks)}
-            stroke="#f59e0b"
+            stroke="var(--color-brand)"
             strokeLinejoin="round"
+            strokeOpacity="0.65"
             strokeWidth="2"
             vectorEffect="non-scaling-stroke"
           />
           <polyline
             fill="none"
             points={line((point) => point.applies)}
-            stroke="#10b981"
+            stroke="var(--color-brand)"
             strokeLinejoin="round"
+            strokeOpacity="0.4"
             strokeWidth="2"
             vectorEffect="non-scaling-stroke"
           />
@@ -490,7 +492,7 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
           </button>
         ))}
         <span className="ml-auto flex flex-wrap items-center gap-3">
-          <span className="text-[11px] text-faint">
+          <span className="text-caption text-faint">
             {report.from} → {report.to}
           </span>
           <ExportLinks days={days} />
@@ -526,7 +528,7 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
         />
       </div>
       {hasPrevious ? null : (
-        <p className="-mt-3 text-[11px] text-faint">
+        <p className="-mt-3 text-caption text-faint">
           {t('panel.metrics.noBeforeRange', {
             from: report.previous.from,
             to: report.previous.to,
@@ -563,7 +565,7 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
             <Lightbulb aria-hidden className="size-3.5" />
             {t('panel.metrics.keywords')}
           </h2>
-          <p className="mt-1 text-[11px] leading-relaxed text-faint">
+          <p className="mt-1 text-caption leading-relaxed text-faint">
             {t('panel.metrics.keywordsHint')}
           </p>
           <ul className="mt-2 flex flex-wrap gap-1.5">
@@ -614,7 +616,7 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
 
       <AlertsToggle onFail={onFail} />
 
-      <p className="inline-flex items-start gap-1.5 rounded-xl border border-sky/50 bg-mist px-3.5 py-2.5 text-[11px] leading-relaxed text-faint">
+      <p className="inline-flex items-start gap-1.5 rounded-xl border border-sky/50 bg-mist px-3.5 py-2.5 text-caption leading-relaxed text-faint">
         <Search aria-hidden className="mt-0.5 size-3.5 shrink-0" />
         <span>{t('panel.metrics.privacy')}</span>
       </p>

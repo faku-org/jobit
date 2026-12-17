@@ -2,6 +2,7 @@ import { m } from 'motion/react'
 import { useT } from '../../hooks/useLocale.ts'
 import { rubroLabel } from '../../lib/rubros.ts'
 import type { CategoryGroup } from '../../lib/types.ts'
+import { press } from '../../lib/motion.ts'
 
 interface CategoryChipsProps {
   groups: CategoryGroup[]
@@ -45,7 +46,7 @@ export function CategoryChips({
               : 'border-sky/60 bg-surface text-muted hover:border-brand hover:text-ink'
           }`}
           type="button"
-          whileTap={{ scale: 0.95 }}
+          whileTap={press}
           onClick={() => onSelect(option.value)}
         >
           {option.label}
