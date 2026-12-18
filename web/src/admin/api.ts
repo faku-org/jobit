@@ -321,6 +321,7 @@ export interface UsageReport {
   roles: UsageLabelled[]
   emptyRoles: UsageLabelled[]
   filters: UsageCount[]
+  sections: UsageCount[]
   categories: UsageLabelled[]
   jobs: UsageJob[]
   daily: UsageDay[]

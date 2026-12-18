@@ -116,6 +116,16 @@ describe('section_view', () => {
     expect(Object.keys(row ?? {}).sort()).toEqual(['day', 'kind', 'section'])
   })
 
+  test('las postulaciones también son una vista válida', async () => {
+    expect(
+      await appendEvents([{ kind: 'section_view', section: 'postulaciones' }]),
+    ).toBe(1)
+    expect(rows()[0]).toMatchObject({
+      kind: 'section_view',
+      section: 'postulaciones',
+    })
+  })
+
   test('un nombre que no es una vista no se guarda', async () => {
     expect(
       await appendEvents([

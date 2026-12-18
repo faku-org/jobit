@@ -34,6 +34,21 @@ const FILTER_LABEL: Record<string, MessageKey> = {
   source: 'admin.usage.filter.source',
 }
 
+const SECTION_LABEL: Record<string, MessageKey> = {
+  all: 'tabs.all',
+  saved: 'tabs.saved',
+  services: 'tabs.services',
+  market: 'tabs.market',
+  news: 'changelog.type.news',
+  analyst: 'changelog.type.analyst',
+  test: 'changelog.type.test',
+  settings: 'menu.settings',
+  help: 'help.title',
+  changelog: 'changelog.title',
+  salary: 'salary.title',
+  postulaciones: 'changelog.type.applications',
+}
+
 const SOURCE_LABEL: Record<string, string> = {
   jobit: 'JobIt',
   buscojobs: 'BuscoJobs',
@@ -320,6 +335,20 @@ export function Usage({ onFail }: { onFail: (cause: unknown) => void }) {
       </div>
 
       <div className="mt-3 grid gap-3 md:grid-cols-2">
+        <Card
+          note={t('admin.usage.sectionsNote')}
+          title={t('admin.usage.sections')}
+        >
+          <Bars
+            empty={t('admin.usage.sectionsEmpty')}
+            rows={toRows(report.sections, (value) =>
+              value in SECTION_LABEL
+                ? t(SECTION_LABEL[value] as MessageKey)
+                : value,
+            )}
+          />
+        </Card>
+
         <Card note={t('admin.usage.rolesNote')} title={t('admin.usage.roles')}>
           <Bars
             empty={t('admin.usage.rolesEmpty')}
