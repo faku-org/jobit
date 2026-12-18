@@ -40,10 +40,18 @@ export function useAutosave<T>({
   const runIdRef = useRef(0)
   const queueRef = useRef<Promise<void>>(Promise.resolve())
 
-  valueRef.current = value
-  saveRef.current = save
-  errorRef.current = onError
-  enabledRef.current = enabled
+  useEffect(() => {
+    valueRef.current = value
+  }, [value])
+  useEffect(() => {
+    saveRef.current = save
+  }, [save])
+  useEffect(() => {
+    errorRef.current = onError
+  }, [onError])
+  useEffect(() => {
+    enabledRef.current = enabled
+  }, [enabled])
 
   /** Los guardados van en fila: uno lento no pisa al siguiente. */
   const run = useCallback((next: T, snapshot: string) => {
@@ -79,10 +87,10 @@ export function useAutosave<T>({
     if (serialized === savedRef.current) return
     setState('saving')
     if (timerRef.current) clearTimeout(timerRef.current)
-    const next = value
+    const snapshot = serialized
     timerRef.current = setTimeout(() => {
       timerRef.current = null
-      run(next, serialized)
+      run(valueRef.current, snapshot)
     }, delay)
     return () => {
       if (timerRef.current) {
