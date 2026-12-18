@@ -3929,6 +3929,13 @@ export const en: Partial<Messages> = {
 
   'admin.usage.searches': 'Searches',
 
+  'admin.usage.sections': 'Most viewed sections',
+
+  'admin.usage.sectionsEmpty': 'Nobody opened sections yet.',
+
+  'admin.usage.sectionsNote':
+    'Which main section was opened, no URL or filters.',
+
   'admin.usage.serviceContacted': 'Contacted',
 
   'admin.usage.serviceContacts': '{n} contacts',

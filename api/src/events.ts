@@ -105,6 +105,7 @@ export const SECTION_VIEWS = [
   'help',
   'changelog',
   'salary',
+  'postulaciones',
 ] as const
 const SECTIONS = new Set<string>(SECTION_VIEWS)
 

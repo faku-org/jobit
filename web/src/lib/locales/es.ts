@@ -3945,6 +3945,13 @@ export const es = {
 
   'admin.usage.searches': 'Búsquedas',
 
+  'admin.usage.sections': 'Áreas más vistas',
+
+  'admin.usage.sectionsEmpty': 'Nadie abrió secciones todavía.',
+
+  'admin.usage.sectionsNote':
+    'Qué sección principal se abrió, sin URL ni filtros.',
+
   'admin.usage.serviceContacted': 'Contactados',
 
   'admin.usage.serviceContacts': '{n} contactos',
