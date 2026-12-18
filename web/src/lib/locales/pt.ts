@@ -742,6 +742,59 @@ export const pt: Partial<Messages> = {
 
   'tabs.savedGroup': 'Salvas e acompanhamento',
 
+  /* Perfil: foto e fontes próprias do quadro. */
+  'profile.photo.title': 'Foto',
+  'profile.photo.pick': 'Escolher uma foto',
+  'profile.photo.preview': 'Prévia da foto',
+  'profile.photo.zoom': 'Aproximar',
+  'profile.photo.moveX': 'Mover para os lados',
+  'profile.photo.moveY': 'Mover para cima e para baixo',
+  'profile.photo.use': 'Usar esta foto',
+  'profile.photo.change': 'Trocar foto',
+  'profile.photo.upload': 'Enviar foto',
+  'profile.photo.remove': 'Remover',
+  'profile.photo.alt': 'Sua foto',
+  'profile.photo.note':
+    'Você recorta e ela encolhe aqui mesmo. A original não é guardada e nada é enviado.',
+  'profile.photo.errorType': 'Use uma foto JPG, PNG ou WebP.',
+  'profile.photo.errorSize': 'Essa foto pesa demais. Tente outra.',
+  'profile.photo.errorOpen': 'Não consegui abrir essa foto. Tente outra.',
+  'profile.photo.errorProcess':
+    'Não consegui processar a foto neste navegador.',
+
+  'profile.sources.title': 'Fontes próprias',
+  'profile.sources.hintBefore':
+    'Para quem pode publicar um feed próprio: uma URL que devolva JSON com um array de vagas, ou um objeto com',
+  'profile.sources.hintAfter':
+    '. É lido do seu navegador, então precisa ser servido por https e com CORS aberto. Não passa pela API do JobIt.',
+  'profile.sources.use': 'Usar {label}',
+  'profile.sources.remove': 'Remover {label}',
+  'profile.sources.loading': 'Lendo…',
+  'profile.sources.count': '{n} vagas',
+  'profile.sources.error.url': 'O endereço precisa começar com https://',
+  'profile.sources.error.http': 'Respondeu {status}',
+  'profile.sources.error.shape':
+    'Esperava um array de vagas ou um objeto com "jobs"',
+  'profile.sources.error.empty': 'Nenhuma entrada tinha title e apply_url',
+  'profile.sources.error.timeout': 'Demorou demais para responder',
+  'profile.sources.error.network':
+    'Não foi possível ler. Está publicado com CORS aberto?',
+  'profile.sources.full': 'Você chegou ao máximo de {max} fontes próprias.',
+  'profile.sources.urlLabel': 'URL do feed',
+  'profile.sources.urlPlaceholder': 'https://meu-servidor/jobs.json',
+  'profile.sources.nameLabel': 'Nome da fonte',
+  'profile.sources.namePlaceholder': 'Nome (opcional)',
+  'profile.sources.add': 'Adicionar',
+  'profile.sources.formatToggle': 'Ver o formato esperado',
+  'profile.sources.formatOnly': 'Só',
+  'profile.sources.formatAnd': 'e',
+  'profile.sources.formatRequired':
+    'são obrigatórios. O resto segue os mesmos valores da API:',
+  'profile.sources.formatCategory': 'como slug de área,',
+  'profile.sources.formatLevel': 'entry/mid/senior,',
+  'profile.sources.formatRemote': 'remote/hybrid,',
+  'profile.sources.formatJobType': 'full_time/part_time/internship.',
+
   'apiSource.title': 'Fontes por API',
   'apiSource.hint':
     'Com a chave de uma fonte, as ofertas dela entram no seu quadro como as demais. A chave fica neste navegador: não viaja pela conta e não é guardada no servidor.',
@@ -1002,6 +1055,25 @@ export const pt: Partial<Messages> = {
 
   'card.noExperience': 'Sem experiência',
 
+  'employer.offersOne': '1 vaga publicada',
+  'employer.offersMany': '{count} vagas publicadas',
+  'employer.loading': 'Carregando…',
+  'employer.close': 'Fechar',
+  'employer.salaryTitle': 'Salário publicado',
+  'employer.median': 'mediana',
+  'employer.salaryRange': '{min} a {max}',
+  'employer.noticeOne': '1 anúncio',
+  'employer.notices': '{count} anúncios',
+  'employer.rolesTitle': 'Cargos mais pedidos',
+  'employer.categoriesTitle': 'Áreas',
+  'employer.note':
+    'É o que o JobIt vê nas vagas; não há dados de funcionários nem da empresa fora do quadro.',
+  'employer.publicPage': 'Página pública da empresa',
+  'employer.searching': 'Buscando as vagas desta empresa…',
+  'employer.worked': 'Já trabalhei aqui',
+  'employer.workedAsk': 'Você trabalhou aqui?',
+  'employer.onlyOffers': 'Ver só as vagas dela',
+
   'tracking.empty.title': 'Você ainda não acompanha nenhuma candidatura',
 
   'tracking.empty.hint':
@@ -1106,6 +1178,56 @@ export const pt: Partial<Messages> = {
   'followup.calendar.error': 'Não foi possível criar o evento.',
   'followup.interview.edit': 'Editar a entrevista',
   'followup.interview.delete': 'Apagar a entrevista',
+  'followup.interview.editTitle': 'Editar entrevista',
+  'followup.interview.newTitle': 'Nova entrevista',
+  'followup.interview.add': 'Agendar entrevista',
+  'followup.interview.dateLabel': 'Dia',
+  'followup.interview.timeLabel': 'Hora',
+  'followup.interview.placeLabel': 'Local',
+  'followup.interview.placeHelp':
+    'Endereço ou sala. Se for remoto, deixe vazio.',
+  'followup.interview.linkLabel': 'Link da videochamada',
+  'followup.interview.linkPlaceholder': 'https://',
+  'followup.interview.linkHelp':
+    'Meet, Zoom, Teams. Se for presencial, deixe vazio.',
+  'followup.interview.contactLabel': 'Com quem',
+  'followup.interview.contactHelp':
+    'O nome e o cargo de quem entrevista, para ter à mão.',
+  'followup.interview.pickDate': 'Escolha o dia.',
+  'followup.interview.pickTime': 'Escolha a hora.',
+  'followup.interview.invalidLink': 'O link precisa começar com https://.',
+  'followup.interview.invalidValue': 'Não é um valor válido.',
+  'followup.interview.field.date': 'o dia',
+  'followup.interview.field.time': 'a hora',
+  'followup.interview.field.link': 'o link',
+  'followup.interview.and': 'e',
+  'followup.interview.missing': 'Falta {fields}.',
+  'followup.interview.invalid': 'Confira {fields}.',
+  'followup.interview.goTo': 'Ir para {field}',
+  'followup.interview.save': 'Salvar entrevista',
+  'followup.interview.joinCall': 'Entrar na videochamada',
+  'followup.interview.addCalendar': 'Adicionar ao calendário',
+  'followup.interview.downloaded':
+    'O arquivo foi baixado. Abra e ele entra no seu calendário.',
+  'followup.interview.icsHelp':
+    'Baixa um arquivo .ics, com um aviso no dia anterior.',
+  'followup.interview.deleteQuestion':
+    'Apagar esta entrevista? Não dá para desfazer.',
+  'followup.interview.empty':
+    'Sem entrevistas ainda. Quando ligarem, anote o dia e a hora aqui e leve para o seu calendário com um aviso no dia anterior.',
+
+  'followup.notes.emptyError': 'Escreva algo antes de salvar.',
+  'followup.notes.save': 'Salvar nota',
+  'followup.notes.label': 'Nova nota',
+  'followup.notes.help': 'O que perguntaram, com quem falou, próximos passos.',
+  'followup.notes.empty':
+    'Você ainda não anotou nada desta candidatura. O que escrever fica aqui, para revisar antes da próxima entrevista.',
+  'followup.notes.saveEdit': 'Salvar alterações',
+  'followup.notes.editLabel': 'Editar nota',
+  'followup.notes.editAria': 'Editar a nota',
+  'followup.notes.deleteAria': 'Apagar a nota',
+  'followup.notes.edited': '· editada em {date}',
+  'followup.notes.deleteQuestion': 'Apagar esta nota? Não dá para desfazer.',
 
   'followup.mail.tab': 'Respostas',
   'followup.mail.title': 'Colar uma resposta',
