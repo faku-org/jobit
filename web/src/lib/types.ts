@@ -207,6 +207,14 @@ export type Sort = 'recent' | 'match' | 'closing' | 'first-job'
 /** The job board that publishes the public-sector calls. */
 export const STATE_SOURCE = 'uruguayconcursa'
 
+/** Rectángulo del mapa: oeste, sur, este y norte. */
+export interface MapBounds {
+  west: number
+  south: number
+  east: number
+  north: number
+}
+
 export interface Filters {
   q: string
   category: string

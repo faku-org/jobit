@@ -42,6 +42,7 @@ describe('translate', () => {
  */
 const ZONES = [
   'tabs.',
+  'map.',
   'filters.',
   'search.',
   'board.',

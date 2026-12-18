@@ -1,5 +1,6 @@
 import type { MarketHistory } from './analyst.ts'
 import type { MarketReport } from './market.ts'
+import type { MapResponse } from './mapSearch.ts'
 import { type Ranking, isEmptyRanking } from './ranking.ts'
 import type { UsageEvent } from './events.ts'
 import type { TestDuration } from './selfTestTime.ts'
@@ -9,6 +10,7 @@ import type {
   Filters,
   Job,
   JobsResponse,
+  MapBounds,
   Meta,
   Preferences,
   SalaryPreference,
@@ -39,6 +41,8 @@ export interface JobsQueryOptions {
   /** Empresas donde trabajó la persona: recorta a sus ofertas. Gana sobre
    * `filters.company` cuando está. */
   myCompanies?: string[]
+  /** Zona del mapa: solo ofertas con coordenadas dentro del rectángulo. */
+  bbox?: MapBounds
   sort?: Sort
   /** Read only by the "match" sort: what to put first. */
   ranking?: Ranking
@@ -167,6 +171,15 @@ function buildQuery(request: JobsRequest): string {
   if (filters.department) params.set('department', filters.department)
   if (filters.noExperience) params.set('no_experience', 'true')
   if (filters.days !== null) params.set('days', String(filters.days))
+  if (request.bbox) {
+    const { west, south, east, north } = request.bbox
+    params.set(
+      'bbox',
+      [west, south, east, north]
+        .map((value) => Number(value.toFixed(6)))
+        .join(','),
+    )
+  }
   params.set('limit', String(Math.min(request.limit ?? PAGE_SIZE, MAX_PAGE)))
   params.set('offset', String(offset))
   return params.toString()
@@ -208,6 +221,15 @@ export function fetchJobsQuery(
 /** One offer by id, used by a shared link and by the embed. */
 export function fetchJob(id: string, signal?: AbortSignal): Promise<Job> {
   return getJson<Job>(`/api/jobs/${encodeURIComponent(id)}`, signal)
+}
+
+/** Puntos compactos del mapa para la misma consulta que la lista. */
+export function fetchMapJobs(
+  options: JobsQueryOptions,
+  signal?: AbortSignal,
+): Promise<MapResponse> {
+  const query = buildQuery({ ...options, offset: 0, limit: PAGE_SIZE })
+  return getJson<MapResponse>(`/api/jobs/map?${query}`, signal)
 }
 
 export function fetchMeta(signal?: AbortSignal): Promise<Meta> {

@@ -1,5 +1,6 @@
 import { type Ranking, firstJobScore, scoreJob } from './rank.ts'
 import { employerSlug } from './employers.ts'
+import { jobGeo } from './place.ts'
 import type {
   Facet,
   Job,
@@ -103,6 +104,13 @@ function matches(job: Job, query: JobsQuery, now: number): boolean {
     return false
   if (query.noExperience && !job.no_experience) return false
   if (query.salary && !matchesSalary(job, query.salary)) return false
+  if (query.bbox) {
+    const geo = jobGeo(job)
+    if (!geo) return false
+    const { west, south, east, north } = query.bbox
+    if (geo.lng < west || geo.lng > east || geo.lat < south || geo.lat > north)
+      return false
+  }
   if (query.days !== undefined && !isNewerThan(job, query.days, now))
     return false
   return true

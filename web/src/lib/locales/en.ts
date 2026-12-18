@@ -205,6 +205,44 @@ export const en: Partial<Messages> = {
   'map.label': 'Map of the workplace',
   'map.zoomIn': 'Zoom in',
   'map.zoomOut': 'Zoom out',
+  'map.view': 'How to view offers',
+  'map.list': 'List',
+  'map.map': 'Map',
+  'map.a11y': 'Map of offers and companies',
+  'map.area.search': 'Search this area',
+  'map.area.active': 'Map area',
+  'map.area.clear': 'Clear area',
+  'map.near': 'Near me',
+  'map.near.locating': 'Finding your location…',
+  'map.near.clear': 'Clear location',
+  'map.near.radius': 'Radius',
+  'map.near.km': 'within {km} km',
+  'map.near.using':
+    'We use your location only in this browser, without sending or saving it.',
+  'map.near.denied':
+    'You did not allow location access. You can enable it in your browser or search by moving the map.',
+  'map.near.error':
+    'We could not get your location. Try again or search by moving the map.',
+  'map.near.unavailable':
+    'This browser does not offer location. Search by moving the map.',
+  'map.km': '{km} km',
+  'map.salary': 'Pay',
+  'map.salary.clear': 'Clear pay range',
+  'map.onMap': 'on the map',
+  'map.empty.title': 'No offers with a location in this area',
+  'map.empty.hint':
+    'Try moving the map, widening the area or clearing a range.',
+  'map.distance': '{km} km away',
+  'map.center': 'View on the map: {title}',
+  'map.company.count': '{n} offers',
+  'map.company.countOne': '1 offer',
+  'map.company.close': 'Close',
+  'map.company.view': 'View {name} offers',
+  'map.error.title': 'Could not load the offers map',
+  'map.notice.tiles':
+    'The map loads tiles from CARTO and OpenStreetMap only when you open it: your IP address goes to that service. Your location, if you use it, is calculated only in this browser and is not sent or saved.',
+  'map.notice.own':
+    'The map loads tiles from this same site. Your location, if you use it, is calculated only in this browser and is not sent or saved.',
 
   /* Interfaz: el resto del CV, el perfil y el onboarding. */
   'selftest.time.measured': 'About {min} min (average of {n} people)',

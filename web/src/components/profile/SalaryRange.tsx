@@ -113,7 +113,10 @@ export function SalaryRange({
           }
         />
         <span className={`text-caption leading-relaxed ${onMuted}`}>
-          <Wallet aria-hidden className="mr-1 inline size-3 align-[-1px]" />
+          <Wallet
+            aria-hidden
+            className="mr-1 inline-block size-3 align-[-1px]"
+          />
           {t('salary.includeUnknown')}
         </span>
       </label>
