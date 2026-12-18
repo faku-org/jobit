@@ -103,6 +103,7 @@ export function OfferQuestions({
           </div>
 
           <input
+            aria-label={t('panel.q.questionPlaceholder')}
             className={field}
             maxLength={200}
             placeholder={t('panel.q.questionPlaceholder')}
@@ -117,6 +118,7 @@ export function OfferQuestions({
               {question.options.map((option, at) => (
                 <div key={at} className="flex items-center gap-2">
                   <input
+                    aria-label={t('panel.q.optionPlaceholder', { n: at + 1 })}
                     className={field}
                     maxLength={80}
                     placeholder={t('panel.q.optionPlaceholder', { n: at + 1 })}

@@ -8,7 +8,14 @@ import {
   X,
 } from '../../lib/icons.tsx'
 import { m } from 'motion/react'
-import { useCallback, useEffect, useState } from 'react'
+import {
+  type KeyboardEvent as ReactKeyboardEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
+import { useDismissable } from '../../hooks/useDismissable.ts'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { serviceView } from '../../lib/events.ts'
 import { islandTransition, press } from '../../lib/motion.ts'
@@ -85,6 +92,40 @@ function ReportMenu({ service }: { service: Service }) {
   const t = useT()
   const [open, setOpen] = useState(false)
   const [sent, setSent] = useState(false)
+  const container = useDismissable<HTMLDivElement>(open, () => setOpen(false))
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
+  }, [open])
+
+  const onMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const items = [
+      ...(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ??
+        []),
+    ]
+    if (items.length === 0) return
+    const index = items.indexOf(document.activeElement as HTMLElement)
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      items[(index + 1) % items.length]?.focus()
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      items[(index - 1 + items.length) % items.length]?.focus()
+    } else if (event.key === 'Home') {
+      event.preventDefault()
+      items[0]?.focus()
+    } else if (event.key === 'End') {
+      event.preventDefault()
+      items[items.length - 1]?.focus()
+    } else if (event.key === 'Escape') {
+      event.preventDefault()
+      setOpen(false)
+      triggerRef.current?.focus()
+    }
+  }
 
   const send = (reason: ReportReason) => {
     setOpen(false)
@@ -97,9 +138,11 @@ function ReportMenu({ service }: { service: Service }) {
   }
 
   return (
-    <div className="relative">
+    <div className="relative" ref={container}>
       <button
+        ref={triggerRef}
         aria-expanded={open}
+        aria-haspopup="menu"
         className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-muted transition-colors hover:text-ink"
         type="button"
         onClick={() => setOpen((current) => !current)}
@@ -109,11 +152,17 @@ function ReportMenu({ service }: { service: Service }) {
       </button>
 
       {open ? (
-        <div className="absolute bottom-full left-0 z-40 mb-1 w-56 rounded-xl border border-sky/60 bg-surface p-1 shadow-[var(--shadow-panel)]">
+        <div
+          ref={menuRef}
+          className="absolute bottom-full left-0 z-40 mb-1 w-56 rounded-xl border border-sky/60 bg-surface p-1 shadow-[var(--shadow-panel)]"
+          role="menu"
+          onKeyDown={onMenuKeyDown}
+        >
           {REPORT_REASONS.map((reason) => (
             <button
               key={reason}
               className={menuItemClass}
+              role="menuitem"
               type="button"
               onClick={() => send(reason)}
             >

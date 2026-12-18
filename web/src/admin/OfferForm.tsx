@@ -4,6 +4,7 @@ import { useT } from '../hooks/useLocale.ts'
 import type { MessageKey } from '../lib/i18n.ts'
 import { rubroLabel } from '../lib/rubros.ts'
 import { CATEGORIES, type Company, type OfferInput } from './api.ts'
+import { FieldError, FormSummary, useFormCheck } from './FormCheck.tsx'
 
 const LEVELS: { value: string; label: MessageKey }[] = [
   { value: 'entry', label: 'panel.level.entry' },
@@ -40,6 +41,11 @@ const EMPTY = {
   no_experience: false,
 }
 
+const LABELS: Record<string, MessageKey> = {
+  'offer-company': 'filters.company',
+  'offer-title': 'panel.form.title',
+}
+
 /** El formulario junta texto; la API pide números y nulos. */
 const amount = (value: string): number | null => {
   const parsed = Number(value.replace(/\D/g, ''))
@@ -57,6 +63,10 @@ export function OfferForm({ companies, onCreate }: Props) {
   const [open, setOpen] = useState(false)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
+  const check = useFormCheck([
+    { id: 'offer-company', value: form.company_id },
+    { id: 'offer-title', value: form.title },
+  ])
 
   const set = <K extends keyof typeof EMPTY>(
     key: K,
@@ -76,11 +86,9 @@ export function OfferForm({ companies, onCreate }: Props) {
       set(key, event.target.value as never),
   })
 
-  const ready = form.company_id !== '' && form.title.trim() !== ''
-
   const submit = (event: React.FormEvent) => {
     event.preventDefault()
-    if (sending || !ready) return
+    if (sending || !check.attempt()) return
 
     setSending(true)
     setError('')
@@ -102,6 +110,7 @@ export function OfferForm({ companies, onCreate }: Props) {
     })
       .then(() => {
         setForm(EMPTY)
+        check.reset()
         setOpen(false)
       })
       .catch((cause: unknown) =>
@@ -113,11 +122,7 @@ export function OfferForm({ companies, onCreate }: Props) {
   if (!open) {
     return (
       <button
-        className="inline-flex items-center gap-1.5 rounded-xl border border-sky/70 bg-surface px-3 py-2 text-sm font-medium text-ink hover:border-brand hover:bg-mist disabled:opacity-50"
-        disabled={companies.length === 0}
-        title={
-          companies.length === 0 ? t('admin.offers.approveFirst') : undefined
-        }
+        className="inline-flex items-center gap-1.5 rounded-xl border border-sky/70 bg-surface px-3 py-2 text-sm font-medium text-ink hover:border-brand hover:bg-mist"
         type="button"
         onClick={() => setOpen(true)}
       >
@@ -128,86 +133,157 @@ export function OfferForm({ companies, onCreate }: Props) {
   }
 
   const field =
-    'w-full rounded-lg border border-sky/70 bg-mist px-2.5 py-2 text-sm text-ink focus:border-brand'
+    'mt-1.5 w-full rounded-lg border border-sky/70 bg-mist px-2.5 py-2 text-sm text-ink focus:border-brand aria-invalid:border-danger'
+  const label = 'block text-xs font-medium text-soft'
 
   return (
     <form
       className="rounded-xl border border-sky/60 bg-surface p-4 shadow-[var(--shadow-hairline)]"
+      noValidate
       onSubmit={submit}
     >
-      <div className="grid gap-2.5 sm:grid-cols-2">
-        <select className={field} required {...choice('company_id')}>
-          <option value="">{t('admin.offers.company')}</option>
-          {companies.map((company) => (
-            <option key={company.id} value={company.id}>
-              {company.name}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label className={label} htmlFor="offer-company">
+            {t('filters.company')}
+          </label>
+          <select
+            className={field}
+            id="offer-company"
+            {...choice('company_id')}
+            {...check.bind('offer-company')}
+          >
+            <option value="">
+              {companies.length === 0
+                ? t('admin.offers.approveFirst')
+                : t('admin.offers.company')}
             </option>
-          ))}
-        </select>
-        <input
-          autoFocus
-          className={field}
-          placeholder={t('panel.form.title')}
-          required
-          {...text('title')}
-        />
+            {companies.map((company) => (
+              <option key={company.id} value={company.id}>
+                {company.name}
+              </option>
+            ))}
+          </select>
+          <FieldError id="offer-company" kind={check.kindOf('offer-company')} />
+        </div>
 
-        <select className={field} {...choice('category')}>
-          {CATEGORIES.map((category) => (
-            <option key={category.slug} value={category.slug}>
-              {rubroLabel(category.slug, category.label, t)}
-            </option>
-          ))}
-        </select>
-        <select className={field} {...choice('job_type')}>
-          {JOB_TYPES.map((option) => (
-            <option key={option.value} value={option.value}>
-              {t(option.label)}
-            </option>
-          ))}
-        </select>
+        <div>
+          <label className={label} htmlFor="offer-title">
+            {t('panel.form.title')}
+          </label>
+          <input
+            autoFocus
+            className={field}
+            id="offer-title"
+            {...text('title')}
+            {...check.bind('offer-title')}
+          />
+          <FieldError id="offer-title" kind={check.kindOf('offer-title')} />
+        </div>
 
-        <input
-          className={field}
-          placeholder={t('panel.form.department')}
-          {...text('department')}
-        />
-        <input
-          className={field}
-          placeholder={t('panel.form.city')}
-          {...text('city')}
-        />
+        <div>
+          <label className={label} htmlFor="offer-category">
+            {t('filters.category')}
+          </label>
+          <select className={field} id="offer-category" {...choice('category')}>
+            {CATEGORIES.map((category) => (
+              <option key={category.slug} value={category.slug}>
+                {rubroLabel(category.slug, category.label, t)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className={label} htmlFor="offer-job-type">
+            {t('filters.jobType')}
+          </label>
+          <select className={field} id="offer-job-type" {...choice('job_type')}>
+            {JOB_TYPES.map((option) => (
+              <option key={option.value} value={option.value}>
+                {t(option.label)}
+              </option>
+            ))}
+          </select>
+        </div>
 
-        <select className={field} {...choice('level')}>
-          <option value="">{t('panel.level.none')}</option>
-          {LEVELS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {t(option.label)}
-            </option>
-          ))}
-        </select>
-        <select className={field} {...choice('remote')}>
-          {REMOTES.map((option) => (
-            <option key={option.value} value={option.value}>
-              {t(option.label)}
-            </option>
-          ))}
-        </select>
+        <div>
+          <label className={label} htmlFor="offer-department">
+            {t('panel.form.department')}
+          </label>
+          <input
+            className={field}
+            id="offer-department"
+            {...text('department')}
+          />
+        </div>
+        <div>
+          <label className={label} htmlFor="offer-city">
+            {t('panel.form.city')}
+          </label>
+          <input className={field} id="offer-city" {...text('city')} />
+        </div>
 
-        <input
-          className={field}
-          inputMode="numeric"
-          placeholder={t('panel.form.salaryMin')}
-          {...text('salary_min')}
-        />
-        <input
-          className={field}
-          inputMode="numeric"
-          placeholder={t('panel.form.salaryMax')}
-          {...text('salary_max')}
-        />
+        <div>
+          <label className={label} htmlFor="offer-level">
+            {t('filters.level')}
+          </label>
+          <select className={field} id="offer-level" {...choice('level')}>
+            <option value="">{t('panel.level.none')}</option>
+            {LEVELS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {t(option.label)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className={label} htmlFor="offer-remote">
+            {t('filters.mode')}
+          </label>
+          <select className={field} id="offer-remote" {...choice('remote')}>
+            {REMOTES.map((option) => (
+              <option key={option.value} value={option.value}>
+                {t(option.label)}
+              </option>
+            ))}
+          </select>
+        </div>
 
-        <label className="flex items-center gap-2 text-xs text-soft">
+        <div>
+          <label className={label} htmlFor="offer-salary-min">
+            {t('panel.form.salaryMin')}
+          </label>
+          <input
+            className={field}
+            id="offer-salary-min"
+            inputMode="numeric"
+            {...text('salary_min')}
+          />
+        </div>
+        <div>
+          <label className={label} htmlFor="offer-salary-max">
+            {t('panel.form.salaryMax')}
+          </label>
+          <input
+            className={field}
+            id="offer-salary-max"
+            inputMode="numeric"
+            {...text('salary_max')}
+          />
+        </div>
+
+        <div>
+          <label className={label} htmlFor="offer-closes">
+            {t('panel.form.closes')}
+          </label>
+          <input
+            className={field}
+            id="offer-closes"
+            type="date"
+            {...text('closes_at')}
+          />
+        </div>
+        <label className="mt-5 flex items-center gap-2 text-xs text-soft">
           <input
             checked={form.no_experience}
             className="size-4 accent-[var(--color-brand)]"
@@ -216,31 +292,45 @@ export function OfferForm({ companies, onCreate }: Props) {
           />
           {t('panel.form.noExperience')}
         </label>
-        <label className="flex items-center gap-2 text-xs text-muted">
-          {t('panel.form.closes')}
-          <input className={field} type="date" {...text('closes_at')} />
-        </label>
 
-        <input
-          className={`${field} sm:col-span-2`}
-          placeholder={t('panel.form.applyUrl')}
-          {...text('apply_url')}
-        />
-        <textarea
-          className={`${field} sm:col-span-2 resize-y`}
-          placeholder={t('panel.form.description')}
-          rows={4}
-          {...text('description')}
-        />
+        <div className="sm:col-span-2">
+          <label className={label} htmlFor="offer-apply-url">
+            {t('panel.form.applyUrl')}
+          </label>
+          <input
+            className={field}
+            id="offer-apply-url"
+            {...text('apply_url')}
+          />
+        </div>
+
+        <div className="sm:col-span-2">
+          <label className={label} htmlFor="offer-description">
+            {t('panel.form.description')}
+          </label>
+          <textarea
+            className={`${field} resize-y`}
+            id="offer-description"
+            rows={4}
+            {...text('description')}
+          />
+        </div>
       </div>
 
-      {error ? <p className="mt-2.5 text-xs text-danger">{error}</p> : null}
+      <FormSummary check={check} labels={LABELS} />
+
+      {error ? (
+        <p className="mt-2.5 text-xs text-danger" role="alert">
+          {error}
+        </p>
+      ) : null}
 
       <div className="mt-3 flex items-center gap-2">
         <button
           className="rounded-lg bg-panel px-3 py-1.5 text-xs font-medium text-onpanel disabled:opacity-60"
-          disabled={sending || !ready}
+          disabled={sending}
           type="submit"
+          onMouseDown={(event) => event.preventDefault()}
         >
           {t('admin.offers.create')}
         </button>
@@ -250,6 +340,7 @@ export function OfferForm({ companies, onCreate }: Props) {
           onClick={() => {
             setOpen(false)
             setError('')
+            check.reset()
           }}
         >
           {t('panel.cancel')}

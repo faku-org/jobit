@@ -45,8 +45,9 @@ describe('DeviceSyncSection', () => {
     expect(html).toContain('Mostrar código y QR')
     expect(html).toContain('Vincular')
     expect(html).not.toContain('Desenlazar')
-    /* Solo el botón de Vincular, mientras el campo está vacío. */
-    expect(html.match(/disabled=""/g)).toHaveLength(1)
+    /* El botón de Vincular no se deshabilita por estar vacío: valida al
+       intentar y enfoca el campo. */
+    expect(html.match(/disabled=""/g)).toBeNull()
   })
 
   test('con un código a la vista: QR, código con guion y cuenta regresiva', () => {

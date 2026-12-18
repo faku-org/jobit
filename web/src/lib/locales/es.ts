@@ -626,6 +626,9 @@ export const es = {
     'Escaneá el QR con la cámara del celular o tipeá el código de 8 caracteres.',
   'deviceSync.enter.label': 'Código de vinculación',
   'deviceSync.enter.action': 'Vincular',
+
+  'deviceSync.enter.missing':
+    'Ingresá el código que muestra el otro dispositivo.',
   'deviceSync.unlink.action': 'Desenlazar este navegador',
   'deviceSync.unlink.hint':
     'Borra la clave de este navegador y la copia cifrada del servidor. Tus datos acá no se tocan.',
@@ -1244,6 +1247,9 @@ export const es = {
   'followup.mail.kind.interview': 'Parece una invitación a una entrevista',
   'followup.mail.kind.other': 'Sin clasificar',
   'followup.mail.summaryLabel': 'Resumen (lo podés editar)',
+
+  'followup.mail.summaryMissing':
+    'Escribí un resumen para guardar la respuesta.',
   'followup.mail.suggested': 'Fecha sugerida: {when}',
   'followup.mail.save': 'Guardar respuesta',
   'followup.mail.createInterview': 'Crear entrevista con esta fecha',
@@ -2701,6 +2707,8 @@ export const es = {
 
   'panel.form.title': 'Puesto',
 
+  'panel.form.titleMissing': 'Falta el puesto de la oferta.',
+
   'panel.identity.description':
     'El nombre, el teléfono con su país y el sitio. El sitio se verifica por DNS para que sea de verdad tuyo.',
 
@@ -3207,6 +3215,14 @@ export const es = {
 
   'panel.save': 'Guardar',
 
+  'panel.save.error': 'No se pudo guardar.',
+
+  'panel.save.pending': 'Sin conexión. Se guarda cuando vuelva.',
+
+  'panel.save.retry': 'Reintentar',
+
+  'panel.save.saving': 'Guardando…',
+
   'panel.saved': 'Guardado.',
 
   'panel.security.noTotpBody':
@@ -3356,6 +3372,8 @@ export const es = {
 
   'panel.verifyDomain.check': 'Verificar ahora',
 
+  'panel.verifyDomain.copy': 'Copiar el valor',
+
   'panel.verifyDomain.name': 'Nombre',
 
   'panel.verifyDomain.notFound': 'No encontramos el registro.',
@@ -3407,6 +3425,8 @@ export const es = {
   'admin.company.site': 'Sitio',
 
   'admin.company.website': 'https://sitio.com',
+
+  'admin.company.websiteLabel': 'Sitio web',
 
   'admin.company.suspend': 'Suspender',
 

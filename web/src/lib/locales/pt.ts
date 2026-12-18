@@ -621,6 +621,8 @@ export const pt: Partial<Messages> = {
     'Escaneie o QR com a câmera do celular ou digite o código de 8 caracteres.',
   'deviceSync.enter.label': 'Código de vinculação',
   'deviceSync.enter.action': 'Vincular',
+
+  'deviceSync.enter.missing': 'Digite o código que mostra o outro dispositivo.',
   'deviceSync.unlink.action': 'Desvincular este navegador',
   'deviceSync.unlink.hint':
     'Apaga a chave deste navegador e a cópia criptografada do servidor. Seus dados aqui não são tocados.',
@@ -1239,6 +1241,8 @@ export const pt: Partial<Messages> = {
   'followup.mail.kind.interview': 'Parece um convite para uma entrevista',
   'followup.mail.kind.other': 'Sem classificar',
   'followup.mail.summaryLabel': 'Resumo (você pode editar)',
+
+  'followup.mail.summaryMissing': 'Escreva um resumo para salvar a resposta.',
   'followup.mail.suggested': 'Data sugerida: {when}',
   'followup.mail.save': 'Salvar resposta',
   'followup.mail.createInterview': 'Criar uma entrevista com esta data',
@@ -2694,6 +2698,8 @@ export const pt: Partial<Messages> = {
 
   'panel.form.title': 'Cargo',
 
+  'panel.form.titleMissing': 'Falta o cargo da vaga.',
+
   'panel.identity.description':
     'O nome, o telefone com seu país e o site. O site é verificado por DNS para que seja mesmo seu.',
 
@@ -3199,6 +3205,14 @@ export const pt: Partial<Messages> = {
 
   'panel.save': 'Salvar',
 
+  'panel.save.error': 'Não foi possível salvar.',
+
+  'panel.save.pending': 'Sem conexão. Salva quando a conexão voltar.',
+
+  'panel.save.retry': 'Tentar de novo',
+
+  'panel.save.saving': 'Salvando…',
+
   'panel.saved': 'Salvo.',
 
   'panel.security.noTotpBody':
@@ -3349,6 +3363,8 @@ export const pt: Partial<Messages> = {
 
   'panel.verifyDomain.check': 'Verificar agora',
 
+  'panel.verifyDomain.copy': 'Copiar o valor',
+
   'panel.verifyDomain.name': 'Nome',
 
   'panel.verifyDomain.notFound': 'Não encontramos o registro.',
@@ -3400,6 +3416,8 @@ export const pt: Partial<Messages> = {
   'admin.company.site': 'Site',
 
   'admin.company.website': 'https://empresa.com',
+
+  'admin.company.websiteLabel': 'Site',
 
   'admin.company.suspend': 'Suspender',
 

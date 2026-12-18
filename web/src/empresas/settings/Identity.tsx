@@ -8,22 +8,16 @@ import {
 import { useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import { splitPhone, composePhone } from '../../lib/countries.ts'
-import { useDraftForm } from '../../lib/useDraft.ts'
+import { useAutosave } from '../../lib/useAutosave.ts'
 import { isWebsiteInputOk, normalizeWebsiteInput } from '../../lib/website.ts'
+import { SaveStatus } from '../../components/ui/SaveStatus.tsx'
 import type { Company } from '../api.ts'
 import { updateCompany, verifyWebsite } from '../api.ts'
 import { PhoneField } from '../PhoneField.tsx'
 import { BrandColorPicker } from './BrandColorPicker.tsx'
 import { DirectoryCardPreview } from './DirectoryCardPreview.tsx'
 import { HighlightTags } from './HighlightTags.tsx'
-import {
-  AreaCard,
-  Saved,
-  inputClass,
-  labelClass,
-  primaryButton,
-  quietButton,
-} from './shared.tsx'
+import { AreaCard, inputClass, labelClass, quietButton } from './shared.tsx'
 
 interface AreaProps {
   company: Company
@@ -45,30 +39,6 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
     company.highlights ?? [],
   )
   const [touched, setTouched] = useState<Record<string, boolean>>({})
-  const [saving, setSaving] = useState(false)
-  const [saved, setSaved] = useState(false)
-
-  /** Borrador de esta tarjeta: sobrevive a una recarga y se limpia al
-   * guardar. Color y destacados quedan fuera a propósito (su propio flujo). */
-  const identityDraft = useDraftForm(
-    'empresa-identidad',
-    {
-      name,
-      website,
-      iso,
-      national,
-      tagline,
-      size,
-    },
-    (draft) => {
-      if (draft.name !== undefined) setName(draft.name)
-      if (draft.website !== undefined) setWebsite(draft.website)
-      if (draft.iso !== undefined) setIso(draft.iso)
-      if (draft.national !== undefined) setNational(draft.national)
-      if (draft.tagline !== undefined) setTagline(draft.tagline)
-      if (draft.size !== undefined) setSize(draft.size)
-    },
-  )
 
   const nameError = name.trim().length < 2 ? t('panel.identity.nameError') : ''
   const websiteError =
@@ -110,56 +80,50 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
               : size === '1000+'
                 ? t('panel.identity.size1000')
                 : ''
-  const ready =
+  const valid =
     !nameError &&
     !websiteError &&
     !phoneError &&
     !taglineError &&
     !brandColorError &&
-    !highlightsError &&
-    !saving
-
-  const save = (event: React.FormEvent) => {
-    event.preventDefault()
-    if (!ready) {
-      setTouched({
-        name: true,
-        website: true,
-        phone: true,
-        tagline: true,
-        brandColor: true,
-        highlights: true,
-      })
-      return
-    }
-
-    setSaving(true)
-    setSaved(false)
-    updateCompany({
-      name: name.trim(),
-      phone: composePhone(iso, national),
-      phone_country: iso,
-      website: normalizeWebsiteInput(website) ?? website.trim(),
-      tagline: tagline.trim(),
+    !highlightsError
+  const autosave = useAutosave({
+    value: {
+      name,
+      website,
+      iso,
+      national,
+      tagline,
       size,
-      brand_color: brandColor.trim().toLowerCase(),
-      highlights,
-    })
-      .then((result) => {
-        identityDraft.clear()
+      brandColor,
+      highlightItems,
+    },
+    delay: 900,
+    enabled: valid,
+    save: (next) =>
+      updateCompany({
+        name: next.name.trim(),
+        phone: composePhone(next.iso, next.national),
+        phone_country: next.iso,
+        website: normalizeWebsiteInput(next.website) ?? next.website.trim(),
+        tagline: next.tagline.trim(),
+        size: next.size,
+        brand_color: next.brandColor.trim().toLowerCase(),
+        highlights: next.highlightItems
+          .map((item) => item.trim())
+          .filter(Boolean),
+      }).then((result) => {
         onUpdated(result.company)
-        setSaved(true)
-      })
-      .catch(onFail)
-      .finally(() => setSaving(false))
-  }
+      }),
+    onError: onFail,
+  })
 
   return (
     <AreaCard
       title={t('panel.area.identity')}
       description={t('panel.identity.description')}
     >
-      <form onSubmit={save}>
+      <div>
         <label className={labelClass} htmlFor="name">
           {t('panel.identity.name')}
         </label>
@@ -335,16 +299,10 @@ export function AreaIdentity({ company, onUpdated, onFail }: AreaProps) {
           <p className="mt-1 text-caption text-danger">{highlightsError}</p>
         ) : null}
 
-        <div className="mt-4 flex items-center gap-3">
-          <button className={primaryButton} disabled={!ready} type="submit">
-            {saving ? (
-              <Loader2 aria-hidden className="size-4 animate-spin" />
-            ) : null}
-            {t('panel.save')}
-          </button>
-          <Saved show={saved} />
+        <div className="mt-4">
+          <SaveStatus onRetry={autosave.retry} state={autosave.state} />
         </div>
-      </form>
+      </div>
 
       {company.website ? (
         <WebsiteVerification
@@ -435,6 +393,7 @@ function WebsiteVerification({ company, onUpdated, onFail }: AreaProps) {
               {verification.record_value}
             </code>
             <button
+              aria-label={t('panel.verifyDomain.copy')}
               className="shrink-0 rounded-lg border border-sky/70 p-1.5 text-muted hover:bg-surface hover:text-ink"
               type="button"
               onClick={copy}

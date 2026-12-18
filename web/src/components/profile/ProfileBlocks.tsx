@@ -399,7 +399,7 @@ export function PrivacyBlock({
         <a
           className="underline underline-offset-2 transition-colors hover:text-onpanel"
           href="/privacidad"
-          rel="noopener"
+          rel="noopener noreferrer"
           target="_blank"
         >
           {t('settings.privacy.policy')}
@@ -407,7 +407,7 @@ export function PrivacyBlock({
         <a
           className="underline underline-offset-2 transition-colors hover:text-onpanel"
           href="/terminos"
-          rel="noopener"
+          rel="noopener noreferrer"
           target="_blank"
         >
           {t('settings.privacy.terms')}

@@ -1,5 +1,12 @@
 import { Flag, Loader2, Pencil, Star, Trash2 } from '../../lib/icons.tsx'
-import { useCallback, useEffect, useState } from 'react'
+import {
+  type KeyboardEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
+import { useDismissable } from '../../hooks/useDismissable.ts'
 import {
   MAX_RATING,
   MIN_RATING,
@@ -110,14 +117,50 @@ function ReportMenu({ reviewId }: { reviewId: string }) {
   const t = useT()
   const [open, setOpen] = useState(false)
   const [sent, setSent] = useState(false)
+  const container = useDismissable<HTMLDivElement>(open, () => setOpen(false))
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
+  }, [open])
+
+  const onMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const items = [
+      ...(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ??
+        []),
+    ]
+    if (items.length === 0) return
+    const index = items.indexOf(document.activeElement as HTMLElement)
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      items[(index + 1) % items.length]?.focus()
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      items[(index - 1 + items.length) % items.length]?.focus()
+    } else if (event.key === 'Home') {
+      event.preventDefault()
+      items[0]?.focus()
+    } else if (event.key === 'End') {
+      event.preventDefault()
+      items[items.length - 1]?.focus()
+    } else if (event.key === 'Escape') {
+      event.preventDefault()
+      setOpen(false)
+      triggerRef.current?.focus()
+    }
+  }
 
   if (sent)
     return <span className="text-xs text-muted">{t('svc.report.done')}</span>
 
   return (
-    <div className="relative">
+    <div className="relative" ref={container}>
       <button
+        ref={triggerRef}
         aria-expanded={open}
+        aria-haspopup="menu"
         aria-label={t('svc.reviews.reportAria')}
         className="inline-flex items-center gap-1 rounded-lg px-1.5 py-1 text-xs text-muted transition-colors hover:text-ink"
         type="button"
@@ -128,11 +171,17 @@ function ReportMenu({ reviewId }: { reviewId: string }) {
       </button>
 
       {open ? (
-        <div className="absolute top-full right-0 z-40 mt-1 w-56 rounded-xl border border-sky/60 bg-surface p-1 shadow-[var(--shadow-panel)]">
+        <div
+          ref={menuRef}
+          className="absolute top-full right-0 z-40 mt-1 w-56 rounded-xl border border-sky/60 bg-surface p-1 shadow-[var(--shadow-panel)]"
+          role="menu"
+          onKeyDown={onMenuKeyDown}
+        >
           {REPORT_REASONS.map((reason: ReportReason) => (
             <button
               key={reason}
               className={menuItemClass}
+              role="menuitem"
               type="button"
               onClick={() => {
                 setOpen(false)
