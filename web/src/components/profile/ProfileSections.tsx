@@ -12,6 +12,7 @@ import type { Facet, Meta, Preferences } from '../../lib/types.ts'
 import { AccountSection } from '../account/AccountSection.tsx'
 import { DeviceSyncSection } from '../account/DeviceSyncSection.tsx'
 import { McpSection } from '../account/McpSection.tsx'
+import { BuscoJobsCopy } from './BuscoJobsCopy.tsx'
 import { PROFILE_SECTIONS, type ProfileSectionId } from './profile-sections.ts'
 import { ConfigPanel } from '../settings/ConfigPanel.tsx'
 import { PreferencesPanel, SourcesPanel } from './Preferences.tsx'
@@ -119,6 +120,16 @@ export function ProfileSection({
             onChangeResume={props.onChangeResume}
             onImportCv={props.onImportCv}
             onSearchBoard={props.onSearchBoard}
+          />
+        </ConfigPanel>
+      )
+    case 'cv-buscojobs':
+      return (
+        <ConfigPanel hint={hint} id="cv-buscojobs" title={title}>
+          <BuscoJobsCopy
+            profile={props.profile}
+            resume={props.resume}
+            onChangeResume={props.onChangeResume}
           />
         </ConfigPanel>
       )

@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { dirname, join } from 'node:path'
 
 const EVENTS = join(import.meta.dir, '../../data/test-retention-events.jsonl')
 const STATS = join(import.meta.dir, '../../data/test-retention-stats.jsonl')
@@ -23,6 +29,7 @@ const OLD = '2020-01-01'
 const line = (row: Record<string, unknown>): string => JSON.stringify(row)
 
 beforeEach(async () => {
+  mkdirSync(dirname(EVENTS), { recursive: true })
   closeDb()
   rmSync(EVENTS, { force: true })
   rmSync(STATS, { force: true })

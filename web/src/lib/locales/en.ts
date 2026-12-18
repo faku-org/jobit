@@ -82,6 +82,9 @@ export const en: Partial<Messages> = {
     'Links are read only if you tick them, and only when you want.',
   'settings.card.cvExtra': 'References and more',
   'settings.card.cvExtraHint': 'References and, if you want, disability.',
+  'settings.card.buscojobs': 'Copy for BuscoJobs',
+  'settings.card.buscojobsHint':
+    'Your profile in the order of their forms, ready to paste field by field.',
   'settings.card.cvRole': 'The role you want',
   'settings.card.cvRoleHint': 'The board uses this to filter and sort offers.',
   'settings.card.search': 'Search preferences',
@@ -520,6 +523,40 @@ export const en: Partial<Messages> = {
     'Search your degree: high school, UTU, bachelor degree…',
   'cv.coursesPlaceholder': 'Search: English, Excel, licence, first aid…',
   'cv.noExperience': 'No experience',
+  /* Copy for BuscoJobs: the profile ordered like their forms. */
+  'buscojobs.intro':
+    'Your profile ordered like BuscoJobs forms. Copy field by field what it asks for; nothing leaves this browser.',
+  'buscojobs.nameHint': 'Saved in this browser and used as your signature.',
+  'buscojobs.leadership': 'Leadership',
+  'buscojobs.declaredYes': 'Yes',
+  'buscojobs.copyAll': 'Copy all',
+  'buscojobs.copied': 'Copied.',
+  'buscojobs.copy': 'Copy',
+  'buscojobs.copyAria': 'Copy {field}',
+  'buscojobs.copyMessageAria': 'Copy presentation message',
+  'buscojobs.local': 'Does not leave this browser',
+  'buscojobs.copyFailed':
+    'I could not copy it: select the text and copy it by hand.',
+  'buscojobs.empty': 'No data: fill it in your profile and it shows up here.',
+  'buscojobs.missingContact':
+    'BuscoJobs also asks for email and phone: JobIt does not store them, so you enter them there.',
+  'buscojobs.messageTitle': 'Presentation message',
+  'buscojobs.messageHint':
+    'For the presentation field or a spontaneous application.',
+  'buscojobs.messageOffers':
+    'For a specific offer, “Build message” on the offer fills it with the role and company and copies it in one tap.',
+  'buscojobs.field.name': 'Name',
+  'buscojobs.field.location': 'Location',
+  'buscojobs.field.education': 'Education level',
+  'buscojobs.field.degrees': 'Degrees',
+  'buscojobs.field.courses': 'Courses and certifications',
+  'buscojobs.field.experience': 'Years of experience',
+  'buscojobs.field.skills': 'Skills',
+  'buscojobs.field.languages': 'Languages',
+  'buscojobs.field.links': 'Web and social',
+  'buscojobs.field.role': 'Desired role',
+  'buscojobs.field.references': 'References',
+  'buscojobs.field.disability': 'Disability (optional)',
   /* Take-home pay: from an offer's nominal salary to what is left each month. */
   'net.title': 'Take-home pay',
   'net.lead':

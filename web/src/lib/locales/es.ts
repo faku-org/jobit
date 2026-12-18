@@ -88,6 +88,9 @@ export const es = {
     'Links que se leen solo si los marcás, y solo cuando vos querés.',
   'settings.card.cvExtra': 'Referencias y más',
   'settings.card.cvExtraHint': 'Referencias y, si querés, discapacidad.',
+  'settings.card.buscojobs': 'Copiar para BuscoJobs',
+  'settings.card.buscojobsHint':
+    'Tu perfil en el orden de sus formularios, para pegar campo por campo.',
   'settings.card.cvRole': 'El puesto que buscás',
   'settings.card.cvRoleHint':
     'Con esto el tablero filtra y ordena las ofertas.',
@@ -526,6 +529,40 @@ export const es = {
   'cv.degreesPlaceholder': 'Buscá tu título: bachillerato, UTU, licenciatura…',
   'cv.coursesPlaceholder': 'Buscá: inglés, Excel, libreta, primeros auxilios…',
   'cv.noExperience': 'Sin experiencia',
+  /* Copiar para BuscoJobs: el perfil ordenado como sus formularios. */
+  'buscojobs.intro':
+    'Tu perfil ordenado como los formularios de BuscoJobs. Copiá campo por campo lo que te pida; nada sale de este navegador.',
+  'buscojobs.nameHint': 'Se guarda en este navegador y se usa para firmar.',
+  'buscojobs.leadership': 'Jefatura',
+  'buscojobs.declaredYes': 'Sí',
+  'buscojobs.copyAll': 'Copiar todo',
+  'buscojobs.copied': 'Copiado.',
+  'buscojobs.copy': 'Copiar',
+  'buscojobs.copyAria': 'Copiar {field}',
+  'buscojobs.copyMessageAria': 'Copiar mensaje de presentación',
+  'buscojobs.local': 'No sale de este navegador',
+  'buscojobs.copyFailed':
+    'No pude copiarlo: seleccioná el texto y copialo a mano.',
+  'buscojobs.empty': 'Sin datos: completalo en el perfil y aparece acá.',
+  'buscojobs.missingContact':
+    'BuscoJobs también pide email y teléfono: JobIt no los guarda, así que los cargás ahí.',
+  'buscojobs.messageTitle': 'Mensaje de presentación',
+  'buscojobs.messageHint':
+    'Para el campo de presentación o una candidatura espontánea.',
+  'buscojobs.messageOffers':
+    'Para una oferta puntual, «Armar mensaje» en la oferta lo arma con el puesto y la empresa y lo copia con un toque.',
+  'buscojobs.field.name': 'Nombre',
+  'buscojobs.field.location': 'Ubicación',
+  'buscojobs.field.education': 'Nivel educativo',
+  'buscojobs.field.degrees': 'Títulos',
+  'buscojobs.field.courses': 'Cursos y certificaciones',
+  'buscojobs.field.experience': 'Años de experiencia',
+  'buscojobs.field.skills': 'Habilidades',
+  'buscojobs.field.languages': 'Idiomas',
+  'buscojobs.field.links': 'Web y redes',
+  'buscojobs.field.role': 'Puesto buscado',
+  'buscojobs.field.references': 'Referencias',
+  'buscojobs.field.disability': 'Discapacidad (opcional)',
   /* Sueldo líquido: del nominal de una oferta a lo que queda por mes. */
   'net.title': 'Sueldo líquido',
   'net.lead':

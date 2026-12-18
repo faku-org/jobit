@@ -36,6 +36,7 @@ describe('grupos de Configuración', () => {
       'cv-datos',
       'cv-redes',
       'cv-extra',
+      'cv-buscojobs',
     ])
     expect(sectionsOfGroup('que-buscas')).toEqual([
       'cv-puesto',

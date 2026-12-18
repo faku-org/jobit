@@ -49,6 +49,14 @@ export type Placeholder = (typeof PLACEHOLDERS)[number]
 export const templateFor = (resume: Resume, kind: MessageKind): string =>
   resume.messages[kind] ?? DEFAULT_TEMPLATES[kind]
 
+const languageText = (resume: Resume): string =>
+  resume.languages
+    .map((l) => `${l.name} (${LANGUAGE_LEVEL_LABEL[l.level].toLowerCase()})`)
+    .join(', ')
+
+const linksText = (resume: Resume): string =>
+  resume.links.map((l) => l.url).join(', ')
+
 /** Los valores con los que se completa, tomados del perfil y de la oferta. */
 export function messageValues(
   job: Job,
@@ -59,11 +67,32 @@ export function messageValues(
     puesto: job.title,
     empresa: job.company ?? 'su empresa',
     adjuntos: resume.attachments.trim() || 'mi CV',
-    idiomas: resume.languages
-      .map((l) => `${l.name} (${LANGUAGE_LEVEL_LABEL[l.level].toLowerCase()})`)
-      .join(', '),
-    links: resume.links.map((l) => l.url).join(', '),
+    idiomas: languageText(resume),
+    links: linksText(resume),
   }
+}
+
+/**
+ * Un mensaje de presentación corto para el campo de presentación o un
+ * formulario de un portal, armado con lo que ya está en el perfil. Reusa la
+ * misma lista de idiomas y links que el mensaje de postulación (#71). Para una
+ * oferta concreta con puesto y empresa, «Armar mensaje» es el que va.
+ */
+export function presentationMessage(resume: Resume): string {
+  const name = resume.name.trim()
+  const role = resume.role.trim()
+  const parts = [name === '' ? 'Hola.' : `Hola, soy ${name}.`]
+  parts.push(
+    role === ''
+      ? 'Busco trabajo y me gustaría que me tengan en cuenta.'
+      : `Busco trabajo como ${role}.`,
+  )
+  const languages = languageText(resume)
+  if (languages !== '') parts.push(`Idiomas: ${languages}.`)
+  const links = linksText(resume)
+  if (links !== '') parts.push(`Links: ${links}.`)
+  parts.push('Quedo a disposición para ampliar cualquier dato.')
+  return parts.join(' ')
 }
 
 const TOKEN = new RegExp(`\\{(${PLACEHOLDERS.join('|')})\\}`, 'g')

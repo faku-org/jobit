@@ -134,6 +134,46 @@ sueldo, modalidad, **test de autoconocimiento** y resumen.
   después sus vecinos. La tabla de vecinos es a mano, por frontera terrestre,
   y es simétrica (un test lo cuida). Sin departamento no hay orden que aplicar.
 
+## Copiar para BuscoJobs (#76)
+
+Configuración → Sobre vos → **Copiar para BuscoJobs** (`?view=settings#cv-buscojobs`)
+ordena el perfil como los formularios de candidato de BuscoJobs y lo deja
+listo para pegar campo por campo (`components/profile/BuscoJobsCopy.tsx`,
+`lib/buscojobs.ts`). Se arma en el navegador; no hay llamadas a la API.
+
+- **Orden de los campos:** datos personales (nombre y ubicación), estudios
+  (nivel, títulos y cursos), experiencia (años y habilidades), idiomas, web y
+  redes, puesto buscado y referencias. La discapacidad solo aparece si la
+  persona la declaró. BuscoJobs también pide email y teléfono, que JobIt no
+  guarda: la tarjeta lo dice.
+- **Copiar por campo** copia solo el valor; **Copiar todo** arma una línea por
+  campo con su etiqueta. Los campos vacíos se muestran como «Sin datos» y no
+  entran en el copiado.
+- **Nombre:** se edita en la misma tarjeta y se guarda en `resume.name` (el
+  mismo que usan el onboarding y el mensaje de postulación).
+- **Mensaje de presentación:** `presentationMessage` (`lib/message.ts`) reusa
+  el formato de idiomas y links del mensaje de postulación (#71). Para una
+  oferta puntual, «Armar mensaje» en la oferta arma y copia el mensaje con el
+  puesto y la empresa.
+
+### Importar el CV de BuscoJobs
+
+`CvImport` ya explica que sirve el PDF exportado de BuscoJobs
+(`cv.explainAfter` en los tres idiomas, y el aviso de LinkedIn en
+`lib/locales/*.ts`); el lector acepta cualquier PDF con texto, venga de donde
+venga. **Pendiente de verificar con una cuenta real**: no se pudo confirmar
+desde la web pública si BuscoJobs exporta el CV en PDF (la opción está detrás
+del login de candidato) ni el orden exacto de los formularios de su perfil.
+
+### Pendiente de #76 (fuera de este PR)
+
+- Verificar con una cuenta de BuscoJobs que el CV se exporte en PDF y que el
+  orden de los formularios coincida con el de la tarjeta; si cambia, se ajusta
+  en `lib/buscojobs.ts`.
+- Contactar a BuscoJobs para proponer la integración o el acuerdo de
+  postulación (tráfico calificado a cambio de API de postulación): es de Faku
+  y todavía no se hizo. Nunca pedir usuario y contraseña de BuscoJobs.
+
 ## Export JSON
 
 "Descargar mis datos (JSON)" arma el archivo en el navegador
