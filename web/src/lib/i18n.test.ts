@@ -67,6 +67,7 @@ const ZONES = [
   'panel.',
   'admin.',
   'profile.',
+  'buscojobs.',
   'employer.',
   'followup.',
 ]
@@ -148,6 +149,7 @@ const MIGRATED = [
   'components/followup/ConfirmDelete.tsx',
   'components/followup/InterviewsArea.tsx',
   'components/followup/NotesArea.tsx',
+  'components/profile/BuscoJobsCopy.tsx',
   'components/profile/CustomSources.tsx',
   'components/profile/PhotoField.tsx',
   'components/job/ApplyFooter.tsx',

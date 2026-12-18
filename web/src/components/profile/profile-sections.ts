@@ -31,6 +31,11 @@ export const PROFILE_SECTIONS = [
     hint: 'settings.card.cvExtraHint',
   },
   {
+    id: 'cv-buscojobs',
+    title: 'settings.card.buscojobs',
+    hint: 'settings.card.buscojobsHint',
+  },
+  {
     id: 'busqueda',
     title: 'settings.card.search',
     hint: 'settings.card.searchHint',

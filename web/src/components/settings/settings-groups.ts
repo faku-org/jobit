@@ -44,7 +44,14 @@ export const GROUPS = [
   {
     id: 'sobre-vos',
     label: 'settings.group.about',
-    sections: ['perfil', 'cv', 'cv-datos', 'cv-redes', 'cv-extra'],
+    sections: [
+      'perfil',
+      'cv',
+      'cv-datos',
+      'cv-redes',
+      'cv-extra',
+      'cv-buscojobs',
+    ],
   },
   {
     id: 'que-buscas',
