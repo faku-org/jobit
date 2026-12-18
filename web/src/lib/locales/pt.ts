@@ -205,6 +205,43 @@ export const pt: Partial<Messages> = {
   'map.label': 'Mapa do local de trabalho',
   'map.zoomIn': 'Aumentar',
   'map.zoomOut': 'Diminuir',
+  'map.view': 'Como ver as vagas',
+  'map.list': 'Lista',
+  'map.map': 'Mapa',
+  'map.a11y': 'Mapa de vagas e empresas',
+  'map.area.search': 'Buscar nesta área',
+  'map.area.active': 'Área do mapa',
+  'map.area.clear': 'Limpar área',
+  'map.near': 'Perto de mim',
+  'map.near.locating': 'Buscando sua localização…',
+  'map.near.clear': 'Limpar localização',
+  'map.near.radius': 'Raio',
+  'map.near.km': 'a menos de {km} km',
+  'map.near.using':
+    'Usamos sua localização só neste navegador, sem enviá-la nem guardá-la.',
+  'map.near.denied':
+    'Você não deu permissão de localização. Pode habilitá-la no navegador ou buscar movendo o mapa.',
+  'map.near.error':
+    'Não conseguimos obter sua localização. Tente de novo ou busque movendo o mapa.',
+  'map.near.unavailable':
+    'Este navegador não oferece localização. Busque movendo o mapa.',
+  'map.km': '{km} km',
+  'map.salary': 'Salário',
+  'map.salary.clear': 'Limpar faixa de salário',
+  'map.onMap': 'no mapa',
+  'map.empty.title': 'Não há vagas com localização nesta área',
+  'map.empty.hint': 'Tente mover o mapa, ampliar a área ou limpar uma faixa.',
+  'map.distance': 'a {km} km',
+  'map.center': 'Ver no mapa: {title}',
+  'map.company.count': '{n} vagas',
+  'map.company.countOne': '1 vaga',
+  'map.company.close': 'Fechar',
+  'map.company.view': 'Ver vagas de {name}',
+  'map.error.title': 'Não foi possível carregar o mapa de vagas',
+  'map.notice.tiles':
+    'O mapa carrega mosaicos de CARTO e OpenStreetMap só ao abri-lo: seu endereço IP vai para esse serviço. Sua localização, se você usar, é calculada só neste navegador e não é enviada nem guardada.',
+  'map.notice.own':
+    'O mapa carrega mosaicos deste mesmo site. Sua localização, se você usar, é calculada só neste navegador e não é enviada nem guardada.',
 
   /* Interfaz: el resto del CV, el perfil y el onboarding. */
   'selftest.time.measured': 'Cerca de {min} min (média de {n} pessoas)',

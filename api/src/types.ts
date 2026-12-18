@@ -99,6 +99,14 @@ export interface SalaryRange {
   includeUnknown: boolean
 }
 
+/** Rectángulo geográfico del mapa (oeste, sur, este, norte). */
+export interface MapBounds {
+  west: number
+  south: number
+  east: number
+  north: number
+}
+
 export interface JobsQuery {
   ids?: Set<string>
   q?: string
@@ -119,6 +127,8 @@ export interface JobsQuery {
   hiddenCategories?: Set<string>
   hiddenDepartments?: Set<string>
   salary?: SalaryRange
+  /** Solo ofertas con coordenadas dentro del rectángulo. */
+  bbox?: MapBounds
   noExperience?: boolean
   days?: number
   sort?: Sort

@@ -145,6 +145,13 @@ opcional, recodificada a WebP antes de guardarse; nunca IP ni user agent, y
 siempre por el clic explícito de la persona). Los `GET` de contenido público (`/api/content`, las páginas
 legales) tampoco: no llevan nada de quien mira.
 
+Tampoco pasa por un interruptor abrir un mapa: es una acción explícita (Ver en
+el mapa de la ficha o Lista | Mapa en Ofertas) y el aviso al lado dice que los
+mosaicos se piden a CARTO/OpenStreetMap —o al estilo propio si el build lo
+configura—. En el mapa de búsqueda, «Cerca de mí» usa la ubicación solo en el
+navegador, calcula la distancia en el cliente y no la envía, no la guarda y no
+la manda a la API; el filtro de sueldo también es local.
+
 ## Dónde se guarda
 
 En `localStorage`, dentro de `jobit.prefs.v1`, campo `privacy`. Es de este

@@ -212,6 +212,44 @@ export const es = {
   'map.label': 'Mapa del lugar de trabajo',
   'map.zoomIn': 'Acercar',
   'map.zoomOut': 'Alejar',
+  'map.view': 'Cómo ver las ofertas',
+  'map.list': 'Lista',
+  'map.map': 'Mapa',
+  'map.a11y': 'Mapa de ofertas y empresas',
+  'map.area.search': 'Buscar en esta zona',
+  'map.area.active': 'Zona del mapa',
+  'map.area.clear': 'Quitar zona',
+  'map.near': 'Cerca de mí',
+  'map.near.locating': 'Buscando tu ubicación…',
+  'map.near.clear': 'Quitar ubicación',
+  'map.near.radius': 'Radio',
+  'map.near.km': 'a menos de {km} km',
+  'map.near.using':
+    'Usamos tu ubicación solo en este navegador, sin enviarla ni guardarla.',
+  'map.near.denied':
+    'No diste permiso de ubicación. Podés habilitarlo en el navegador o buscar moviendo el mapa.',
+  'map.near.error':
+    'No pudimos obtener tu ubicación. Probá de nuevo o buscá moviendo el mapa.',
+  'map.near.unavailable':
+    'Este navegador no ofrece ubicación. Buscá moviendo el mapa.',
+  'map.km': '{km} km',
+  'map.salary': 'Sueldo',
+  'map.salary.clear': 'Limpiar rango de sueldo',
+  'map.onMap': 'en el mapa',
+  'map.empty.title': 'No hay ofertas con ubicación en esta zona',
+  'map.empty.hint':
+    'Probá mover el mapa, ampliar la zona o quitar algún rango.',
+  'map.distance': 'a {km} km',
+  'map.center': 'Ver en el mapa: {title}',
+  'map.company.count': '{n} ofertas',
+  'map.company.countOne': '1 oferta',
+  'map.company.close': 'Cerrar',
+  'map.company.view': 'Ver ofertas de {name}',
+  'map.error.title': 'No se pudo cargar el mapa de ofertas',
+  'map.notice.tiles':
+    'El mapa carga mosaicos de CARTO y OpenStreetMap solo al abrirlo: tu dirección IP va a ese servicio. Tu ubicación, si la usás, se calcula solo en este navegador y no se envía ni se guarda.',
+  'map.notice.own':
+    'El mapa carga mosaicos desde este mismo sitio. Tu ubicación, si la usás, se calcula solo en este navegador y no se envía ni se guarda.',
 
   /* Interfaz: el resto del CV, el perfil y el onboarding. */
   'selftest.time.measured': 'Unos {min} min (promedio de {n} personas)',

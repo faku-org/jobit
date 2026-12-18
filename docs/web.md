@@ -118,6 +118,34 @@ el ancla. La barra se reescribe con
 - **Sin perfil**, la lista se ordena de primer empleo primero
   (`sort=first-job`); ver `docs/recomendador.md`.
 
+## Mapa de búsqueda (Ofertas)
+
+Ofertas tiene un selector **Lista | Mapa** (estado local de la pantalla; se
+vuelve a Lista al cambiar de pestaña). En modo mapa el tablero se ensancha y
+muestra a un lado el mapa de MapLibre (mismo componente con forma de mapcn que
+`components/map/Map.tsx`) y al otro una lista compacta sincronizada.
+
+- `GET /api/jobs/map` (ver `docs/api.md`) manda los puntos compactos de las
+  ofertas filtradas con `job.geo`, hasta 5000. El cliente arma el GeoJSON:
+  capa `heatmap` de ofertas y capa de clusters de empresas (`aggregateCompanies`
+  en `lib/mapSearch.ts` agrupa por slug y promedia sus puntos).
+- **Buscar en esta zona**: al mover el mapa aparece el botón; aplica `bbox` a la
+  consulta y la lista y los puntos se recargan con la zona elegida. El chip
+  «Zona del mapa» la quita.
+- **Cerca de mí**: pide la ubicación al navegador, calcula la distancia
+  haversine en el cliente y filtra por radio (5/10/25/50 km) sin mandar ni
+  guardar el origen. **Sueldo** abre `SalaryRange` sobre los mismos puntos
+  (rango local, sin viaje a la API).
+- Click en un punto de oferta o en una tarjeta resalta y acerca el punto; la
+  ficha completa se pide al abrir (`loadJob`). Click en una empresa muestra su
+  nombre, cuántas ofertas tiene y un acceso para filtrar el tablero por ella.
+- **Mosaicos**: sin configurar `VITE_MAP_STYLE_LIGHT` y `VITE_MAP_STYLE_DARK`
+  (style JSON claro y oscuro servidos desde el mismo sitio; ver
+  `web/.env.example`), MapLibre usa los mosaicos de CARTO/OpenStreetMap. El
+  mapa solo se monta al elegir Mapa, con aviso de privacidad al lado, y el
+  worker de MapLibre sale del propio build. El estilo propio (Protomaps/PMTiles
+  en el VPS) queda para cuando exista el extracto y el servidor de mosaicos.
+
 ## Servicios (apagado por defecto)
 
 La sección Servicios (pestaña, `/?view=services`, fichas `?service=` y su
