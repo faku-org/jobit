@@ -1399,6 +1399,48 @@ export const pt: Partial<Messages> = {
   'offer.tips.openResource': 'Abrir o recurso',
 
   'offer.tips.faq': 'Perguntas frequentes da área',
+
+  'offer.commute.title': 'Como chegar',
+
+  'offer.commute.privacy':
+    'Sua localização é usada só neste navegador para estimar distância, tempo e custo. Não é guardada nem enviada ao JobIt.',
+
+  'offer.commute.fromHere': 'Calcular a partir da minha localização',
+
+  'offer.commute.locating': 'Buscando sua localização…',
+
+  'offer.commute.errorDenied':
+    'O navegador não deu permissão para usar sua localização. Você ainda pode abrir as indicações nos links abaixo.',
+
+  'offer.commute.errorUnavailable':
+    'Não conseguimos obter sua localização agora. Tente de novo ou abra as indicações abaixo.',
+
+  'offer.commute.noGeo':
+    'Não temos o ponto exato desta vaga. Abra as indicações nos links abaixo.',
+
+  'offer.commute.bus': 'Ônibus',
+
+  'offer.commute.car': 'Carro',
+
+  'offer.commute.taxi': 'Táxi',
+
+  'offer.commute.bus.one': '~{minutes} min · 1 bilhete STM · {cost}',
+
+  'offer.commute.bus.other': '~{minutes} min · {n} bilhetes STM · {cost}',
+
+  'offer.commute.carMeta': '~{minutes} min · {cost} de combustível',
+
+  'offer.commute.taxiMeta': '~{minutes} min · {cost} (tarifa diurna)',
+
+  'offer.commute.transitLink': 'Linhas de ônibus e horário',
+
+  'offer.commute.drivingLink': 'De carro',
+
+  'offer.commute.uberLink': 'Pedir um Uber',
+
+  'offer.commute.fares':
+    'Referência: bilhete STM (1 hora) {bus} · táxi diurno {taxiFlag} de bandeirada + {taxiFicha} a cada 100 m · combustível {fuel}/L (8 L/100 km). Estimativa para Montevidéu; os tempos são aproximados.',
+
   'questions.title': 'Perguntas da empresa',
   'questions.lead':
     'Leia antes de se candidatar. Buscar vagas e abrir o anúncio original nunca pedem conta.',

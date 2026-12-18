@@ -1404,6 +1404,48 @@ export const es = {
   'offer.tips.openResource': 'Abrir el recurso',
 
   'offer.tips.faq': 'Preguntas frecuentes del área',
+
+  'offer.commute.title': 'Cómo llegar',
+
+  'offer.commute.privacy':
+    'Tu ubicación se usa solo en este navegador para estimar distancia, tiempo y costo. No se guarda ni se envía a JobIt.',
+
+  'offer.commute.fromHere': 'Calcular desde mi ubicación',
+
+  'offer.commute.locating': 'Buscando tu ubicación…',
+
+  'offer.commute.errorDenied':
+    'El navegador no dio permiso para usar tu ubicación. Igual podés abrir las indicaciones en los enlaces de abajo.',
+
+  'offer.commute.errorUnavailable':
+    'No pudimos obtener tu ubicación ahora. Probá de nuevo o abrí las indicaciones de abajo.',
+
+  'offer.commute.noGeo':
+    'No tenemos el punto exacto de esta oferta. Abrí las indicaciones en los enlaces de abajo.',
+
+  'offer.commute.bus': 'Ómnibus',
+
+  'offer.commute.car': 'Auto',
+
+  'offer.commute.taxi': 'Taxi',
+
+  'offer.commute.bus.one': '~{minutes} min · 1 boleto STM · {cost}',
+
+  'offer.commute.bus.other': '~{minutes} min · {n} boletos STM · {cost}',
+
+  'offer.commute.carMeta': '~{minutes} min · {cost} de nafta',
+
+  'offer.commute.taxiMeta': '~{minutes} min · {cost} (tarifa diurna)',
+
+  'offer.commute.transitLink': 'Líneas de ómnibus y horario',
+
+  'offer.commute.drivingLink': 'En auto',
+
+  'offer.commute.uberLink': 'Pedir un Uber',
+
+  'offer.commute.fares':
+    'Referencia: boleto STM (1 hora) {bus} · taxi diurna {taxiFlag} de bajada + {taxiFicha} cada 100 m · nafta {fuel}/L (8 L/100 km). Estimación para Montevideo; los tiempos son aproximados.',
+
   'questions.title': 'Preguntas de la empresa',
   'questions.lead':
     'Mirálas antes de postularte. Buscar ofertas y abrir el aviso original no piden cuenta.',

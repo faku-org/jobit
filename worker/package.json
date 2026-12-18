@@ -32,6 +32,7 @@
     "./description-text": "./src/description-text.ts",
     "./sources/treg-map": "./src/sources/treg-map.ts",
     "./history": "./src/history.ts",
+    "./commute": "./src/commute.ts",
     "./roles": "./src/roles.ts",
     "./salary": "./src/salary.ts",
     "./skills": "./src/skills.ts"

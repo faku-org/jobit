@@ -151,6 +151,7 @@ const MIGRATED = [
   'components/profile/PhotoField.tsx',
   'components/job/ApplyFooter.tsx',
   'components/job/ApplyMessage.tsx',
+  'components/job/CommuteBlock.tsx',
   'components/job/ComposeForm.tsx',
   'components/job/JobCard.tsx',
   'components/job/JobChips.tsx',

@@ -1397,6 +1397,48 @@ export const en: Partial<Messages> = {
   'offer.tips.openResource': 'Open the resource',
 
   'offer.tips.faq': 'Frequently asked questions',
+
+  'offer.commute.title': 'Getting there',
+
+  'offer.commute.privacy':
+    'Your location is only used in this browser to estimate distance, time and cost. It is not stored or sent to JobIt.',
+
+  'offer.commute.fromHere': 'Calculate from my location',
+
+  'offer.commute.locating': 'Finding your location…',
+
+  'offer.commute.errorDenied':
+    'The browser did not give permission to use your location. You can still open the directions from the links below.',
+
+  'offer.commute.errorUnavailable':
+    'We could not get your location right now. Try again or open the directions below.',
+
+  'offer.commute.noGeo':
+    "We don't have the exact point for this offer. Open the directions from the links below.",
+
+  'offer.commute.bus': 'Bus',
+
+  'offer.commute.car': 'Car',
+
+  'offer.commute.taxi': 'Taxi',
+
+  'offer.commute.bus.one': '~{minutes} min · 1 STM ticket · {cost}',
+
+  'offer.commute.bus.other': '~{minutes} min · {n} STM tickets · {cost}',
+
+  'offer.commute.carMeta': '~{minutes} min · {cost} in fuel',
+
+  'offer.commute.taxiMeta': '~{minutes} min · {cost} (daytime fare)',
+
+  'offer.commute.transitLink': 'Bus lines and schedule',
+
+  'offer.commute.drivingLink': 'By car',
+
+  'offer.commute.uberLink': 'Request an Uber',
+
+  'offer.commute.fares':
+    'Reference: STM ticket (1 hour) {bus} · daytime taxi {taxiFlag} flag drop + {taxiFicha} every 100 m · fuel {fuel}/L (8 L/100 km). Estimate for Montevideo; times are approximate.',
+
   'questions.title': "The company's questions",
   'questions.lead':
     'Read them before you apply. Searching offers and opening the original posting never ask for an account.',
