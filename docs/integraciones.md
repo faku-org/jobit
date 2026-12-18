@@ -78,24 +78,36 @@ visible (el grupo "De tus fuentes" del tablero y `job.source` en la ficha).
 
 ### Qué fuente y cómo se autentica
 
-- **Treg** (`https://treg.to/jobs-api`). Es la única por ahora. La clave se saca
-  en treg.to y se pega en el panel; el gateway la pide en el encabezado
-  `X-Treg-Token`. Se usa la búsqueda por país (`treg.companies.jobs.search`),
-  que es la paga: una página de 50 ofertas por consulta, sin paginar, para que
-  el gasto por búsqueda sea una llamada.
-- La clave se valida en la forma (texto opaco de 8 a 512 caracteres), no contra
-  el gateway: se sabe si sirve cuando la primera consulta responde 401, y el
-  panel dice "La clave no sirve o venció".
+- **Treg** (`https://treg.to/jobs-api`). La clave se saca en treg.to y se pega
+  en el panel; el gateway la pide en el encabezado `X-Treg-Token`. Se usa la
+  búsqueda por país (`treg.companies.jobs.search`), que es la paga: una página
+  de 50 ofertas por consulta, sin paginar, para que el gasto por búsqueda sea
+  una llamada.
+- **JSearch** (`https://rapidapi.com/letscrape-6bRBa3QguO5/api/jsearch`). Es
+  una API de ofertas de Google for Jobs en RapidAPI; la clave es la de RapidAPI
+  de la persona y va en el encabezado `x-rapidapi-key` (con
+  `x-rapidapi-host: jsearch.p.rapidapi.com`). Se pide `query=empleos en
+Uruguay`, `country=uy`, una página de 10 ofertas (`num_pages=1`), sin paginar
+  porque cada página se cobra contra su cuota. Se descartan las filas de otro
+  país y las que no traen URL de postulación.
+- La clave no se valida contra el proveedor al pegarla: se sabe si sirve cuando
+  la primera consulta responde 401 o 403, y el panel dice "La clave no sirve o
+  venció".
 
 ### Qué se manda
 
-- Del navegador al proxy propio: `POST /api/fuentes/treg` con
-  `X-Treg-Token: <clave>` y `{ "country": "UY", "limit": 50 }`.
-- Del proxy a treg: la misma consulta, con la clave y el tope de costo que fija
-  el servidor (`X-Treg-Route-Max-Cost: 0.02`). La persona no elige el tope.
-- Nada más: ni el perfil, ni las preferencias, ni lo que buscó.
+- **Treg**, del navegador al proxy propio: `POST /api/fuentes/treg` con
+  `X-Treg-Token: <clave>` y `{ "country": "UY", "limit": 50 }`. Del proxy a
+  treg: la misma consulta, con la clave y el tope de costo que fija el servidor
+  (`X-Treg-Route-Max-Cost: 0.02`). La persona no elige el tope.
+- **JSearch**, directo del navegador a RapidAPI:
+  `GET https://jsearch.p.rapidapi.com/search?query=empleos%20en%20Uruguay&country=uy&page=1&num_pages=1`
+  con la clave en `x-rapidapi-key`. No pasa por la API de JobIt.
+- Nada más: ni el perfil, ni las preferencias, ni lo que buscó. Las dos
+  consultas corren solo si la fuente está prendida, tiene clave y el
+  interruptor de `feeds` de Privacidad permite salir.
 
-### Por qué hay proxy
+### Por qué hay proxy (solo para Treg)
 
 Probado contra el endpoint real el 2026-12-04: `OPTIONS` y `GET` a
 `https://treg.to/call/…` sin clave responden `401` con cuerpo
@@ -103,20 +115,31 @@ Probado contra el endpoint real el 2026-12-04: `OPTIONS` y `GET` a
 `access-control-*`, así que el navegador no puede leer la respuesta por CORS ni
 con clave. De ahí el reenvío mínimo en `api/src/fuentes.ts`.
 
+JSearch no necesita proxy: probado el 2026-12-18, el `OPTIONS` a
+`https://jsearch.p.rapidapi.com/search` responde `200` con
+`access-control-allow-origin` que refleja el origen (producción y
+`http://localhost:5173`) y `access-control-allow-headers` con
+`x-rapidapi-key` y `x-rapidapi-host`. Por eso su consulta sale directo del
+navegador y la clave no toca el servidor de JobIt.
+
 El proxy no es una integración: no tiene credenciales propias, no guarda ni
 registra nada, tiene presupuesto propio (6 por minuto por dirección) y solo
 reenvía esa búsqueda. Ver la ruta en [`api.md`](api.md).
 
 ### Qué queda en el navegador y qué pasa si no hay clave
 
-- La clave vive en `localStorage` (`jobit.prefs.v1`, campo `apiSources`), como el
-  resto de lo de la persona. **No entra en el sync de la cuenta**: `SyncedState`
-  no la nombra, así que no viaja a otro navegador ni al servidor. Borrar todos
-  mis datos la borra.
+- Cada clave vive en `localStorage` (`jobit.prefs.v1`, campo `apiSources`), como
+  el resto de lo de la persona. **No entra en el sync de la cuenta**:
+  `SyncedState` no la nombra, así que no viaja a otro navegador ni al servidor.
+  Borrar todos mis datos la borra.
 - Sin clave, o con la fuente apagada, no hay consulta y el tablero queda como
   antes: las ofertas de la fuente no aparecen y ningún otro lado se toca.
 - Si la fuente falla (clave vencida, sin saldo, sin respuesta) el panel lo dice
   con una frase y el resto del tablero sigue igual.
-- El mapeo es el mismo del worker (`worker/src/sources/treg-map.ts`), sin copia:
-  las filas del gateway se leen en un solo lugar y el detalle (descripción,
-  sueldo, jornada) sale del mismo crudo.
+- El mapeo de Treg es el mismo del worker (`worker/src/sources/treg-map.ts`), sin
+  copia: las filas del gateway se leen en un solo lugar y el detalle
+  (descripción, sueldo, jornada) sale del mismo crudo. El de JSearch vive en
+  `web/src/lib/sources/jsearch.ts`, igual de defensivo: una fila sin título o sin
+  URL http(s) de postulación se descarta y el resto toma valores por defecto.
+- En el tablero las dos entran en «De tus fuentes» y en la ficha muestran su
+  marca (`SOURCE_LABEL`: Treg, JSearch).

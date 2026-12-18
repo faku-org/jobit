@@ -1,3 +1,4 @@
+import { jsearch } from './jsearch.ts'
 import { treg } from './treg.ts'
 import type { ApiSource, ApiSourceId, SourceSettings } from './types.ts'
 
@@ -9,7 +10,7 @@ export type {
 } from './types.ts'
 
 /** Las fuentes por API que la web sabe consultar, en el orden del panel. */
-export const API_SOURCES: ApiSource[] = [treg]
+export const API_SOURCES: ApiSource[] = [treg, jsearch]
 
 export const apiSource = (id: ApiSourceId): ApiSource | undefined =>
   API_SOURCES.find((source) => source.id === id)

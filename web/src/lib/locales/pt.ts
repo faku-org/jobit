@@ -844,7 +844,7 @@ export const pt: Partial<Messages> = {
   'apiSource.loading': 'Lendo…',
   'apiSource.count': '{n} ofertas',
   'apiSource.private':
-    'A chave só sai deste navegador em direção ao repasse do JobIt, que não a guarda nem registra a consulta.',
+    'A chave fica neste navegador. As fontes que não podem ser consultadas diretamente passam pelo repasse do JobIt, que não a guarda nem registra a consulta.',
   'apiSource.error.sinClave': 'Falta a chave',
   'apiSource.error.claveInvalida': 'A chave não serve ou venceu',
   'apiSource.error.sinCupo': 'A fonte não tem saldo',
