@@ -1,5 +1,6 @@
 import {
   type PlaceState,
+  commuteFareNote,
   directionsUrl,
   placeState,
   uberUrl,
@@ -271,14 +272,15 @@ const EXTERNAL = 'rel="noopener noreferrer" target="_blank"'
 /**
  * "Dónde se trabaja": la dirección, el horario de atención y qué se puede hacer
  * con ella. Todo lo que sale de acá a un tercero es un enlace que la persona
- * toca: la página no pide nada hasta entonces. El mapa propio solo se ofrece
- * con coordenadas y con la isla (`mapReady`); el clic lo carga (`islands/job.ts`).
+ * toca: la página no pide nada hasta entonces. El mapa y la estimación de
+ * tiempo y costo con la ubicación propia solo se ofrecen con coordenadas y con
+ * la isla; el clic los carga (`islands/job.ts`).
  */
 function placeFact(
   job: Job,
   state: PlaceState,
   hours: string | null,
-  mapReady: boolean,
+  islandReady: boolean,
 ): string {
   if (state.kind === 'region') return ''
   const head = `<div class="fact place">${icon('pin', 20)}<dl><dt>Dónde se trabaja</dt>`
@@ -296,20 +298,40 @@ function placeFact(
     ? `https://www.openstreetmap.org/?mlat=${geo.lat}&mlon=${geo.lng}#map=17/${geo.lat}/${geo.lng}`
     : mapUrl(text, job)
   const showMap =
-    geo && mapReady
+    geo && islandReady
       ? `<button type="button" class="act" data-map-open aria-expanded="false" aria-controls="place-map" data-open-label="Ver en el mapa" data-close-label="Ocultar el mapa">${icon('pin', 14)}<span data-map-label>Ver en el mapa</span></button>`
       : link(openMap, 'Ver en el mapa')
+
+  const commute =
+    geo && islandReady
+      ? `<button type="button" class="act" data-commute-open aria-expanded="false" aria-controls="place-commute" data-open-label="Tiempo y costo desde tu ubicación" data-close-label="Ocultar la estimación">${icon('clock', 14)}<span data-commute-label>Tiempo y costo</span></button>`
+      : ''
 
   const acts = [
     showMap,
     link(directionsUrl(destination, 'transit'), 'Cómo llegar'),
     link(directionsUrl(destination, 'driving'), 'En auto'),
     geo ? link(uberUrl(geo, text), 'Pedir un Uber') : '',
+    commute,
   ]
     .filter(Boolean)
     .join('')
 
-  return `${head}<dd>${escapeHtml(text)}${hours ? `<small>Atención: ${escapeHtml(hours)}</small>` : ''}<span class="acts">${acts}</span>${geo && mapReady ? '<small data-map-note>El mapa se carga desde CARTO/OpenStreetMap solo si lo abrís.</small>' : ''}</dd></dl>${geo && mapReady ? `<div class="place-map" id="place-map" data-map-slot data-lat="${geo.lat}" data-lng="${geo.lng}" hidden></div>` : ''}</div>`
+  const fares = `<small class="commute-fares">${escapeHtml(commuteFareNote())}. Estimación para Montevideo; los tiempos son aproximados.</small>`
+  const mapNote =
+    geo && islandReady
+      ? '<small data-map-note>El mapa se carga desde CARTO/OpenStreetMap solo si lo abrís.</small>'
+      : ''
+  const mapSlot =
+    geo && islandReady
+      ? `<div class="place-map" id="place-map" data-map-slot data-lat="${geo.lat}" data-lng="${geo.lng}" hidden></div>`
+      : ''
+  const commuteSlot =
+    geo && islandReady
+      ? '<div class="place-commute" id="place-commute" data-commute-slot hidden></div>'
+      : ''
+
+  return `${head}<dd>${escapeHtml(text)}${hours ? `<small>Atención: ${escapeHtml(hours)}</small>` : ''}<span class="acts">${acts}</span>${fares}${mapNote}</dd></dl>${mapSlot}${commuteSlot}</div>`
 }
 
 /** Los datos de la oferta para la isla, dentro de un `<script>` que no se

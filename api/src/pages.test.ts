@@ -594,6 +594,20 @@ describe('jobPageHtml', () => {
       expect(html).toContain('travelmode=driving')
       expect(html).toContain('https://m.uber.com/ul/?action=setPickup')
       expect(html).toContain('dropoff%5Blatitude%5D=-34.9055')
+      /* "Tiempo y costo" solo con isla: el clic carga la estimación en el
+         navegador y usa la ubicación de la persona sin mandarla. */
+      expect(html).toContain('data-commute-open')
+      expect(html).toContain('id="place-commute"')
+      expect(html).toContain('class="place-commute"')
+    })
+
+    test('la ficha muestra la referencia de tarifas aunque no haya isla', () => {
+      const html = jobPageHtml(located({ geo }))
+      expect(html).toContain('commute-fares')
+      expect(html).toContain('Boleto STM (1 hora): $52')
+      expect(html).toContain('Taxi (tarifa diurna): $70,95')
+      expect(html).not.toContain('data-commute-open')
+      expect(html).not.toContain('id="place-commute"')
     })
 
     test('con punto y sin isla queda el enlace externo, sin botón', () => {

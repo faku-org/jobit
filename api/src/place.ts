@@ -1,12 +1,16 @@
+import { COMMUTE_2026 } from '@jobit/worker/commute'
 import type { Job } from './types.ts'
+
+export { directionsUrl, uberUrl, type TravelMode } from '@jobit/worker/commute'
 
 /**
  * Dónde queda el trabajo, para el bloque "Dónde se trabaja" de la ficha. Las
  * coordenadas las agrega el geocodificado del feed (`job.geo`); acá se leen
  * como opcionales y se validan, porque el feed es un archivo y no un contrato.
  *
- * Nada de esto calcula rutas ni precios: son enlaces que abren la app de un
- * tercero (Google Maps, Uber) cuando la persona los toca.
+ * Los enlaces abren la app de un tercero (Google Maps, Uber) recién cuando la
+ * persona los toca. La estimación de tiempo y costo se hace en el navegador con
+ * la ubicación de quien mira (isla de la ficha) y el origen no pasa por acá.
  */
 export interface JobGeo {
   lat: number
@@ -36,34 +40,13 @@ export function jobGeo(job: Job): JobGeo | null {
   }
 }
 
-export type TravelMode = 'transit' | 'driving'
+const comma = (value: number): string => String(value).replace('.', ',')
 
-/** "Cómo llegar": Google Maps con el destino puesto. Ahí se ven los ómnibus, el
- * precio y el tráfico. Con coordenadas apunta al punto; sin ellas, a la
- * dirección tal cual la publicó la oferta. */
-export function directionsUrl(
-  destination: JobGeo | string,
-  mode: TravelMode,
-): string {
-  const target =
-    typeof destination === 'string'
-      ? destination
-      : `${destination.lat},${destination.lng}`
-  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(target)}&travelmode=${mode}`
-}
-
-/** "Pedir un Uber": el enlace universal de Uber con la salida en la ubicación de
- * quien lo abre y el destino en el trabajo. Uber muestra el precio y deja
- * reservar. Solo con coordenadas. */
-export function uberUrl(geo: JobGeo, nickname: string): string {
-  const query = new URLSearchParams({
-    action: 'setPickup',
-    pickup: 'my_location',
-    'dropoff[latitude]': String(geo.lat),
-    'dropoff[longitude]': String(geo.lng),
-    'dropoff[nickname]': nickname,
-  })
-  return `https://m.uber.com/ul/?${query.toString()}`
+/** Referencia de tarifas para la ficha sin JavaScript: sale de la misma tabla
+ * que usa la estimación en el navegador. */
+export function commuteFareNote(): string {
+  const p = COMMUTE_2026
+  return `Boleto STM (1 hora): $${p.busFare} · Taxi (tarifa diurna): $${comma(p.taxiFlagDrop)} de bajada + $${comma(p.taxiPer100m)} cada 100 m · Nafta: $${comma(p.fuelPerLitre)} por litro`
 }
 
 /** Lo que la oferta dice del lugar: el texto del bloque y qué se le ofrece. */

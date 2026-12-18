@@ -39,6 +39,7 @@ import { useOfferQuestions } from '../../hooks/useOfferQuestions.ts'
 import { useRoleGuide } from '../../hooks/useRoleGuide.ts'
 import { ShareMenu } from '../ui/ShareMenu.tsx'
 import { ApplyFooter } from './ApplyFooter.tsx'
+import { CommuteBlock } from './CommuteBlock.tsx'
 import { JobChips, type TagActions } from './JobChips.tsx'
 import { JobDescription } from './JobDescription.tsx'
 import { JobFit } from './JobFit.tsx'
@@ -399,6 +400,8 @@ export function JobOfferPage({
             profile={tagActions.profile}
             recommendation={recommendation}
           />
+
+          <CommuteBlock job={job} />
 
           <Section title={t('offer.description')}>
             {job.description ? (
