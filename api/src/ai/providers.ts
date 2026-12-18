@@ -51,6 +51,15 @@ export async function textProviderFor(
   return shared ? { provider: new AnthropicText(shared), byok: false } : null
 }
 
+/**
+ * Proveedor de texto para la clave propia de quien visita: viaja en el pedido,
+ * se usa para esa llamada y no se guarda ni se loguea. No toca la base ni la
+ * clave de JobIt.
+ */
+export function visitorTextProvider(key: string): Resolved<TextProvider> {
+  return { provider: new AnthropicText(key), byok: true }
+}
+
 export async function voiceProviderFor(
   companyId: string,
 ): Promise<Resolved<VoiceProvider> | null> {

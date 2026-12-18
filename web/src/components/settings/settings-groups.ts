@@ -64,6 +64,7 @@ export const GROUPS = [
       'dispositivos',
       'agentes',
       'privacidad',
+      'ia',
       'apariencia',
       'idioma',
       'accesibilidad',

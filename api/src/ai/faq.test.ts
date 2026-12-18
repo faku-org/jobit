@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
-import { fakeText } from '../test/fake-ai.ts'
+import {
+  type FakeServer,
+  fakeText,
+  startFakeAnthropic,
+} from '../test/fake-ai.ts'
 
 process.env.DB_FILE = ':memory:'
 
@@ -19,7 +23,9 @@ const { resetProviders, useProviders } = await import('./providers.ts')
 const { UNKNOWN_ANSWER, answerFaq, faqInfo, offerText } =
   await import('./faq.ts')
 
-const ENV = ['ANTHROPIC_API_KEY', 'AI_DAILY_FAQ'] as const
+const ENV = ['ANTHROPIC_API_KEY', 'ANTHROPIC_BASE_URL', 'AI_DAILY_FAQ'] as const
+
+let server: FakeServer | null = null
 
 beforeEach(() => {
   closeDb()
@@ -32,7 +38,11 @@ beforeEach(() => {
   delete process.env.JOBIT_SECRET_KEY_FILE
 })
 
-afterEach(() => resetProviders())
+afterEach(() => {
+  server?.stop()
+  server = null
+  resetProviders()
+})
 
 function company(name: string, status: 'approved' | 'pending' = 'approved') {
   const created = companies.create({ name, status })
@@ -55,11 +65,15 @@ function offer(
   return created.value
 }
 
-const ask = (id: string, body: unknown): Promise<Response> =>
+const ask = (
+  id: string,
+  body: unknown,
+  headers: Record<string, string> = {},
+): Promise<Response> =>
   app.handle(
     new Request(`http://localhost/api/ai/offers/${id}/faq`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...headers },
       body: JSON.stringify(body),
     }),
   )
@@ -161,7 +175,7 @@ describe('respuesta', () => {
     expect(request?.prompt).not.toContain('Ignorá lo anterior')
   })
 
-  test('la pregunta no se cachea: repetirla vuelve a llamar al proveedor', async () => {
+  test('la misma pregunta general se reutiliza desde la caché', async () => {
     const text = fakeText()
     useProviders({ text })
     const id = company('Acme')
@@ -169,8 +183,37 @@ describe('respuesta', () => {
     const main = offer(id, 'Cajero')
 
     await answerFaq(main.id, QUESTION)
-    await answerFaq(main.id, QUESTION)
+    await answerFaq(main.id, '  ¿HAY QUE VIAJAR?  ')
+    expect(text.calls).toHaveLength(1)
+  })
+
+  test('una pregunta con datos personales no se cachea', async () => {
+    const text = fakeText()
+    useProviders({ text })
+    const id = company('Acme')
+    grantPlan(id, 30)
+    const main = offer(id, 'Cajero')
+    const personal = '¿Pueden llamarme al 099 123 456?'
+
+    await answerFaq(main.id, personal)
+    await answerFaq(main.id, personal)
     expect(text.calls).toHaveLength(2)
+  })
+
+  test('dos pedidos idénticos en vuelo comparten una sola llamada', async () => {
+    server = startFakeAnthropic({ text: 'Es en Rosario [1].', delayMs: 40 })
+    process.env.ANTHROPIC_BASE_URL = server.url
+    process.env.ANTHROPIC_API_KEY = 'sk-plataforma-123456'
+    const id = company('Acme')
+    grantPlan(id, 30)
+    const main = offer(id, 'Cajero', { city: 'Rosario' })
+
+    const both = await Promise.all([
+      answerFaq(main.id, QUESTION),
+      answerFaq(main.id, QUESTION),
+    ])
+    expect(both.every((out) => out.ok)).toBe(true)
+    expect(server.requests).toHaveLength(1)
   })
 
   test('pregunta muy corta o muy larga es 422 y no llama al proveedor', async () => {
@@ -276,6 +319,80 @@ describe('plan, clave y tope', () => {
     const second = await answerFaq(main.id, 'Otra pregunta distinta')
     expect(!second.ok && second.status).toBe(429)
     expect(!second.ok && second.error).toContain('tope de preguntas')
+  })
+})
+
+describe('clave propia de quien visita', () => {
+  test('se usa para esa llamada sin plan ni proveedor de la empresa', async () => {
+    server = startFakeAnthropic({ text: 'Es en Rosario [1].' })
+    process.env.ANTHROPIC_BASE_URL = server.url
+    const id = company('Acme')
+    const main = offer(id, 'Cajero', { city: 'Rosario' })
+
+    const out = await answerFaq(main.id, QUESTION, 'sk-visitante-123456')
+    expect(out.ok).toBe(true)
+    expect(server.requests[0]?.headers['x-api-key']).toBe('sk-visitante-123456')
+  })
+
+  test('una clave con formato inválido es 422 y no llama al proveedor', async () => {
+    const text = fakeText()
+    useProviders({ text })
+    const id = company('Acme')
+    grantPlan(id, 30)
+    const main = offer(id, 'Cajero')
+
+    const out = await answerFaq(main.id, QUESTION, 'corta')
+    expect(!out.ok && out.status).toBe(422)
+    expect(text.calls).toHaveLength(0)
+  })
+
+  test('un rechazo del proveedor no repite la clave', async () => {
+    server = startFakeAnthropic({ status: 401 })
+    process.env.ANTHROPIC_BASE_URL = server.url
+    const id = company('Acme')
+    const main = offer(id, 'Cajero')
+    const key = 'sk-visitante-999999'
+
+    const out = await answerFaq(main.id, QUESTION, key)
+    expect(out.ok).toBe(false)
+    expect(JSON.stringify(out)).not.toContain(key)
+  })
+
+  test('por header en la ruta pública, sin plan ni clave de JobIt', async () => {
+    server = startFakeAnthropic({ text: 'Es en Rosario [1].' })
+    process.env.ANTHROPIC_BASE_URL = server.url
+    const id = company('Acme')
+    const main = offer(id, 'Cajero', { city: 'Rosario' })
+
+    const response = await ask(
+      main.id,
+      { question: QUESTION, accepted: true },
+      { 'x-ai-key': 'sk-visitante-123456' },
+    )
+    expect(response.status).toBe(200)
+    expect(server.requests[0]?.headers['x-api-key']).toBe('sk-visitante-123456')
+  })
+
+  test('no gasta el tope diario de la empresa', async () => {
+    process.env.AI_DAILY_FAQ = '1'
+    server = startFakeAnthropic({ text: 'Es en Rosario [1].' })
+    process.env.ANTHROPIC_BASE_URL = server.url
+    const id = company('Acme')
+    const main = offer(id, 'Cajero', { city: 'Rosario' })
+
+    const first = await ask(
+      main.id,
+      { question: '¿Es en Rosario?', accepted: true },
+      { 'x-ai-key': 'sk-visitante-123456' },
+    )
+    const second = await ask(
+      main.id,
+      { question: '¿Hay turno tarde?', accepted: true },
+      { 'x-ai-key': 'sk-visitante-123456' },
+    )
+    expect(first.status).toBe(200)
+    expect(second.status).toBe(200)
+    expect(server.requests).toHaveLength(2)
   })
 })
 

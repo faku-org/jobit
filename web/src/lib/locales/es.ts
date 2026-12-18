@@ -108,8 +108,28 @@ export const es = {
   'settings.card.privacy': 'Privacidad y borrado',
   'settings.card.privacyHint':
     'Qué se guarda, qué se comparte y cómo borrarlo todo.',
+  'settings.card.ai': 'Claves de IA',
+  'settings.card.aiHint':
+    'Usá tu propia clave para las funciones de IA, sin consumir la de JobIt. Queda solo en este navegador.',
   'settings.privacyNote':
     'Nada de lo que escribís acá sale de tu navegador, salvo que prendas la sincronización de tu cuenta.',
+  'settings.ai.localOnly':
+    'Las claves viven solo en este navegador: no se sincronizan ni se guardan en el servidor. Viajan en cada pedido para usarlas en esa llamada y no se registran en logs.',
+  'settings.ai.anthropic': 'Anthropic (texto)',
+  'settings.ai.anthropicHint':
+    'Se usa en el asistente de preguntas de las ofertas.',
+  'settings.ai.elevenlabs': 'ElevenLabs (voz)',
+  'settings.ai.elevenlabsHint':
+    'Se usa en las funciones con voz cuando las pidas.',
+  'settings.ai.placeholder': 'Pegá tu clave acá',
+  'settings.ai.stored': 'Guardada en este navegador.',
+  'settings.ai.notStored': 'Sin clave: se usa la que tenga la oferta.',
+  'settings.ai.saving': 'Guardando…',
+  'settings.ai.saved': 'Guardado.',
+  'settings.ai.invalid': 'La clave no tiene un formato válido.',
+  'settings.ai.storageError': 'No se pudo guardar en este navegador.',
+  'settings.ai.retry': 'Reintentar',
+  'settings.ai.remove': 'Quitar clave',
 
   'settings.privacy.zdr.label':
     'Modo privado total: nada opcional sale de este navegador',
@@ -2164,6 +2184,8 @@ export const es = {
   'ai.faq.intro':
     'Un asistente responde con lo que {company} publicó, sin inventar. Tu pregunta se envía a {who} para generar la respuesta. No se guarda ni se suma a tus datos.',
   'ai.faq.accept': 'Entiendo que {provider} procesa mi pregunta.',
+  'ai.faq.ownKey':
+    'Usás tu propia clave de {provider}, guardada solo en este navegador.',
   'ai.faq.placeholder': '¿Qué querés saber del puesto?',
   'ai.faq.send': 'Preguntar',
   'ai.faq.sources': 'Sale de: {sources}',

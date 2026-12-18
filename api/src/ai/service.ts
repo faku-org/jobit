@@ -2,7 +2,11 @@ import { take } from '../limit.ts'
 import { cacheGet, cacheKey, cacheSet } from './cache.ts'
 import { type AiKind, dailyLimit } from './config.ts'
 import { planActive } from './plan.ts'
-import { textProviderFor, voiceProviderFor } from './providers.ts'
+import {
+  textProviderFor,
+  visitorTextProvider,
+  voiceProviderFor,
+} from './providers.ts'
 import {
   AiError,
   type TextRequest,
@@ -48,7 +52,11 @@ const fail = (
 
 /** Traduce el fallo del proveedor. `byok`: la clave que falló es la de la
  * empresa, y es ella quien la tiene que revisar. */
-export function describeFailure(cause: unknown, byok: boolean): Failure {
+export function describeFailure(
+  cause: unknown,
+  byok: boolean,
+  visitor = false,
+): Failure {
   if (!(cause instanceof AiError)) {
     return fail(502, 'falló la herramienta de IA')
   }
@@ -57,9 +65,11 @@ export function describeFailure(cause: unknown, byok: boolean): Failure {
     case 'auth':
       return fail(
         502,
-        byok
-          ? 'el proveedor rechazó la clave propia de tu empresa'
-          : 'el proveedor de IA rechazó la configuración del servicio',
+        visitor
+          ? 'el proveedor rechazó tu clave propia'
+          : byok
+            ? 'el proveedor rechazó la clave propia de tu empresa'
+            : 'el proveedor de IA rechazó la configuración del servicio',
       )
     case 'rate':
       return fail(429, 'el proveedor de IA pidió esperar, probá en un rato', 60)
@@ -98,6 +108,9 @@ export interface TextCall {
   request: TextRequest
   /** Partes que identifican el pedido para la caché. Sin esto no se cachea. */
   cacheParts?: string[]
+  /** Clave propia de quien visita, solo para esta llamada. Reemplaza a la de
+   * JobIt y a la empresa, y no exige plan ni gasta el tope diario. */
+  visitorKey?: string
 }
 
 export interface TextAnswer extends TextResult {
@@ -112,12 +125,19 @@ export async function textGate(companyId: string): Promise<Failure | null> {
   return null
 }
 
+/** Pedidos idénticos que ya están en vuelo: el segundo espera al primero en
+ * vez de mandar otra request al proveedor. */
+const inflight = new Map<string, Promise<Outcome<TextAnswer>>>()
+
 export async function generateText(
   call: TextCall,
 ): Promise<Outcome<TextAnswer>> {
-  const resolved = await textProviderFor(call.companyId)
+  const visitor = call.visitorKey !== undefined
+  const resolved = visitor
+    ? visitorTextProvider(call.visitorKey as string)
+    : await textProviderFor(call.companyId)
   if (!resolved) return fail(503, NOT_CONFIGURED)
-  if (!planActive(call.companyId)) return fail(403, NO_PLAN)
+  if (!visitor && !planActive(call.companyId)) return fail(403, NO_PLAN)
 
   const key = call.cacheParts
     ? cacheKey(
@@ -130,18 +150,38 @@ export async function generateText(
   if (key) {
     const hit = cacheGet<TextResult>(key)
     if (hit) return { ok: true, value: { ...hit, cached: true } }
+
+    const pending = inflight.get(key)
+    if (pending) {
+      const shared = await pending
+      return shared.ok
+        ? { ok: true, value: { ...shared.value, cached: true } }
+        : shared
+    }
   }
 
-  const over = spend(call.companyId, call.kind)
-  if (over) return over
-
-  try {
-    const result = await resolved.provider.generate(call.request)
-    if (key) cacheSet(key, result)
-    return { ok: true, value: { ...result, cached: false } }
-  } catch (cause) {
-    return describeFailure(cause, resolved.byok)
+  if (!visitor) {
+    const over = spend(call.companyId, call.kind)
+    if (over) return over
   }
+
+  const run = (async (): Promise<Outcome<TextAnswer>> => {
+    try {
+      const result = await resolved.provider.generate(call.request)
+      if (key) cacheSet(key, result)
+      return { ok: true, value: { ...result, cached: false } }
+    } catch (cause) {
+      return describeFailure(cause, resolved.byok, visitor)
+    }
+  })()
+
+  if (key) {
+    inflight.set(key, run)
+    void run.finally(() => {
+      if (inflight.get(key) === run) inflight.delete(key)
+    })
+  }
+  return run
 }
 
 export async function generateVoice(
