@@ -743,6 +743,59 @@ export const en: Partial<Messages> = {
 
   'tabs.savedGroup': 'Saved and follow-up',
 
+  /* Profile: photo and custom sources for the board. */
+  'profile.photo.title': 'Photo',
+  'profile.photo.pick': 'Choose a photo',
+  'profile.photo.preview': 'Photo preview',
+  'profile.photo.zoom': 'Zoom in',
+  'profile.photo.moveX': 'Move left and right',
+  'profile.photo.moveY': 'Move up and down',
+  'profile.photo.use': 'Use this photo',
+  'profile.photo.change': 'Change photo',
+  'profile.photo.upload': 'Upload photo',
+  'profile.photo.remove': 'Remove',
+  'profile.photo.alt': 'Your photo',
+  'profile.photo.note':
+    'You crop and resize it right here. The original is not saved and nothing is uploaded.',
+  'profile.photo.errorType': 'Use a JPG, PNG or WebP photo.',
+  'profile.photo.errorSize': 'That photo is too large. Try another one.',
+  'profile.photo.errorOpen': 'I could not open that photo. Try another one.',
+  'profile.photo.errorProcess':
+    'I could not process the photo in this browser.',
+
+  'profile.sources.title': 'Custom sources',
+  'profile.sources.hintBefore':
+    'For anyone who can publish their own feed: a URL that returns JSON with an array of offers, or an object with',
+  'profile.sources.hintAfter':
+    '. It is read from your browser, so it has to be served over https with CORS open. It does not go through the JobIt API.',
+  'profile.sources.use': 'Use {label}',
+  'profile.sources.remove': 'Remove {label}',
+  'profile.sources.loading': 'Reading…',
+  'profile.sources.count': '{n} offers',
+  'profile.sources.error.url': 'The address has to start with https://',
+  'profile.sources.error.http': 'It answered {status}',
+  'profile.sources.error.shape':
+    'Expected an array of offers or an object with "jobs"',
+  'profile.sources.error.empty': 'No entry had title and apply_url',
+  'profile.sources.error.timeout': 'It took too long to answer',
+  'profile.sources.error.network':
+    'Could not read it. Is it published with CORS open?',
+  'profile.sources.full': 'You reached the maximum of {max} custom sources.',
+  'profile.sources.urlLabel': 'Feed URL',
+  'profile.sources.urlPlaceholder': 'https://my-server/jobs.json',
+  'profile.sources.nameLabel': 'Source name',
+  'profile.sources.namePlaceholder': 'Name (optional)',
+  'profile.sources.add': 'Add',
+  'profile.sources.formatToggle': 'See the expected format',
+  'profile.sources.formatOnly': 'Only',
+  'profile.sources.formatAnd': 'and',
+  'profile.sources.formatRequired':
+    'are required. The rest follows the same values as the API:',
+  'profile.sources.formatCategory': 'as the sector slug,',
+  'profile.sources.formatLevel': 'entry/mid/senior,',
+  'profile.sources.formatRemote': 'remote/hybrid,',
+  'profile.sources.formatJobType': 'full_time/part_time/internship.',
+
   'apiSource.title': 'Sources by API',
   'apiSource.hint':
     'With a source key, its offers join your board like any other. The key stays in this browser: it does not travel with the account and is not stored on the server.',
@@ -1003,6 +1056,25 @@ export const en: Partial<Messages> = {
 
   'card.noExperience': 'No experience',
 
+  'employer.offersOne': '1 published offer',
+  'employer.offersMany': '{count} published offers',
+  'employer.loading': 'Loading…',
+  'employer.close': 'Close',
+  'employer.salaryTitle': 'Published salary',
+  'employer.median': 'median',
+  'employer.salaryRange': '{min} to {max}',
+  'employer.noticeOne': '1 posting',
+  'employer.notices': '{count} postings',
+  'employer.rolesTitle': 'Most requested roles',
+  'employer.categoriesTitle': 'Sectors',
+  'employer.note':
+    'That is what JobIt sees in its offers; there is no data about employees or the company outside the board.',
+  'employer.publicPage': 'Company public page',
+  'employer.searching': "Looking for this company's offers…",
+  'employer.worked': 'I have worked here',
+  'employer.workedAsk': 'Did you work here?',
+  'employer.onlyOffers': 'See only its offers',
+
   'tracking.empty.title': "You're not following any application yet",
 
   'tracking.empty.hint':
@@ -1104,6 +1176,56 @@ export const en: Partial<Messages> = {
   'followup.calendar.error': 'The event could not be created.',
   'followup.interview.edit': 'Edit the interview',
   'followup.interview.delete': 'Delete the interview',
+  'followup.interview.editTitle': 'Edit interview',
+  'followup.interview.newTitle': 'New interview',
+  'followup.interview.add': 'Schedule interview',
+  'followup.interview.dateLabel': 'Day',
+  'followup.interview.timeLabel': 'Time',
+  'followup.interview.placeLabel': 'Place',
+  'followup.interview.placeHelp':
+    'Address or room. If it is remote, leave it empty.',
+  'followup.interview.linkLabel': 'Video call link',
+  'followup.interview.linkPlaceholder': 'https://',
+  'followup.interview.linkHelp':
+    'Meet, Zoom, Teams. If it is in person, leave it empty.',
+  'followup.interview.contactLabel': 'With whom',
+  'followup.interview.contactHelp':
+    'The name and role of the person interviewing you, to have at hand.',
+  'followup.interview.pickDate': 'Choose the day.',
+  'followup.interview.pickTime': 'Choose the time.',
+  'followup.interview.invalidLink': 'The link has to start with https://.',
+  'followup.interview.invalidValue': 'That is not a valid value.',
+  'followup.interview.field.date': 'the day',
+  'followup.interview.field.time': 'the time',
+  'followup.interview.field.link': 'the link',
+  'followup.interview.and': 'and',
+  'followup.interview.missing': 'Missing {fields}.',
+  'followup.interview.invalid': 'Check {fields}.',
+  'followup.interview.goTo': 'Go to {field}',
+  'followup.interview.save': 'Save interview',
+  'followup.interview.joinCall': 'Join the video call',
+  'followup.interview.addCalendar': 'Add to calendar',
+  'followup.interview.downloaded':
+    'The file was downloaded. Open it and it joins your calendar.',
+  'followup.interview.icsHelp':
+    'Downloads an .ics file, with a reminder the day before.',
+  'followup.interview.deleteQuestion':
+    'Delete this interview? This cannot be undone.',
+  'followup.interview.empty':
+    'No interviews yet. When they call, note the day and time here and take it to your calendar with a reminder the day before.',
+
+  'followup.notes.emptyError': 'Write something before saving.',
+  'followup.notes.save': 'Save note',
+  'followup.notes.label': 'New note',
+  'followup.notes.help': 'What they asked, who you spoke with, next steps.',
+  'followup.notes.empty':
+    'You have not written anything about this application yet. What you write stays here, to review before the next interview.',
+  'followup.notes.saveEdit': 'Save changes',
+  'followup.notes.editLabel': 'Edit note',
+  'followup.notes.editAria': 'Edit the note',
+  'followup.notes.deleteAria': 'Delete the note',
+  'followup.notes.edited': '· edited on {date}',
+  'followup.notes.deleteQuestion': 'Delete this note? This cannot be undone.',
 
   'followup.mail.tab': 'Replies',
   'followup.mail.title': 'Paste a reply',

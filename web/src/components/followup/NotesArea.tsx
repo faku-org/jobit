@@ -1,5 +1,6 @@
 import { Pencil, Trash2, TriangleAlert } from '../../lib/icons.tsx'
 import { useId, useState } from 'react'
+import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { MAX_NOTE, type Note } from '../../lib/followup.ts'
 import { formatDay } from '../../lib/format.ts'
 import { fieldClass } from '../../lib/styles.ts'
@@ -38,6 +39,7 @@ function NoteField({
   onCancel?: () => void
 }) {
   const id = useId()
+  const t = useT()
   const [value, setValue] = useState(initial)
   const [touched, setTouched] = useState(false)
   const empty = value.trim() === ''
@@ -84,7 +86,7 @@ function NoteField({
         {showError ? (
           <>
             <TriangleAlert aria-hidden className="size-3.5 shrink-0" />
-            Escribí algo antes de guardar.
+            {t('followup.notes.emptyError')}
           </>
         ) : (
           (help ?? '')
@@ -96,7 +98,7 @@ function NoteField({
         </button>
         {onCancel ? (
           <button className={quietClass} type="button" onClick={onCancel}>
-            Cancelar
+            {t('confirm.cancel')}
           </button>
         ) : null}
       </div>
@@ -113,6 +115,8 @@ function NoteRow({
   onEdit: (id: string, text: string) => void
   onRemove: (id: string) => void
 }) {
+  const t = useT()
+  const locale = useLocale()
   const [editing, setEditing] = useState(false)
   const [asking, setAsking] = useState(false)
   const edited = note.updatedAt !== note.createdAt
@@ -121,9 +125,9 @@ function NoteRow({
     return (
       <li className="py-3">
         <NoteField
-          action="Guardar cambios"
+          action={t('followup.notes.saveEdit')}
           initial={note.text}
-          label="Editar nota"
+          label={t('followup.notes.editLabel')}
           onCancel={() => setEditing(false)}
           onSubmit={(text) => {
             onEdit(note.id, text)
@@ -142,7 +146,7 @@ function NoteRow({
         </p>
         <div className="flex shrink-0 gap-1">
           <button
-            aria-label="Editar la nota"
+            aria-label={t('followup.notes.editAria')}
             className={rowButtonClass}
             type="button"
             onClick={() => setEditing(true)}
@@ -151,7 +155,7 @@ function NoteRow({
           </button>
           <button
             aria-expanded={asking}
-            aria-label="Borrar la nota"
+            aria-label={t('followup.notes.deleteAria')}
             className={rowButtonClass}
             type="button"
             onClick={() => setAsking((current) => !current)}
@@ -161,12 +165,16 @@ function NoteRow({
         </div>
       </div>
       <p className="mt-1 text-caption text-faint tabular-nums">
-        {formatDay(note.createdAt)}
-        {edited ? ` · editada el ${formatDay(note.updatedAt)}` : ''}
+        {formatDay(note.createdAt, locale)}
+        {edited
+          ? ` ${t('followup.notes.edited', {
+              date: formatDay(note.updatedAt, locale),
+            })}`
+          : ''}
       </p>
       {asking ? (
         <ConfirmDelete
-          question="¿Borrar esta nota? No se puede deshacer."
+          question={t('followup.notes.deleteQuestion')}
           onCancel={() => setAsking(false)}
           onConfirm={() => onRemove(note.id)}
         />
@@ -177,20 +185,21 @@ function NoteRow({
 
 /** Qué preguntaron, con quién se habló, próximos pasos. */
 export function NotesArea({ notes, onAdd, onEdit, onRemove }: NotesAreaProps) {
+  const t = useT()
+
   return (
     <div className="space-y-4">
       <NoteField
-        action="Guardar nota"
-        help="Qué preguntaron, con quién hablaste, próximos pasos."
+        action={t('followup.notes.save')}
+        help={t('followup.notes.help')}
         initial=""
-        label="Nueva nota"
+        label={t('followup.notes.label')}
         onSubmit={onAdd}
       />
 
       {notes.length === 0 ? (
         <p className="rounded-xl border border-dashed border-sky px-4 py-5 text-center text-xs text-muted">
-          Todavía no anotaste nada de esta postulación. Lo que escribas queda
-          acá, para repasarlo antes de la próxima entrevista.
+          {t('followup.notes.empty')}
         </p>
       ) : (
         <ul className="divide-y divide-line">

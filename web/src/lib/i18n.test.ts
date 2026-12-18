@@ -65,6 +65,9 @@ const ZONES = [
   'account.',
   'panel.',
   'admin.',
+  'profile.',
+  'employer.',
+  'followup.',
 ]
 
 const inZones = (key: MessageKey): boolean =>
@@ -140,7 +143,12 @@ const MIGRATED = [
   'components/board/States.tsx',
   'components/board/Tracking.tsx',
   'components/board/ViewTabs.tsx',
+  'components/employer/EmployerModal.tsx',
   'components/followup/ConfirmDelete.tsx',
+  'components/followup/InterviewsArea.tsx',
+  'components/followup/NotesArea.tsx',
+  'components/profile/CustomSources.tsx',
+  'components/profile/PhotoField.tsx',
   'components/job/ApplyFooter.tsx',
   'components/job/ApplyMessage.tsx',
   'components/job/ComposeForm.tsx',
