@@ -22,8 +22,6 @@ interface ApiSourcesProps {
 const inputClass =
   'w-full rounded-lg border border-onpanel/20 bg-onpanel/5 px-2.5 py-1.5 text-xs text-onpanel transition-colors placeholder:text-onpanel-faint focus:border-sky'
 
-const NAME: Record<string, string> = { treg: 'Treg' }
-
 const ERROR_KEY: Record<SourceError, MessageKey> = {
   sin_clave: 'apiSource.error.sinClave',
   clave_invalida: 'apiSource.error.claveInvalida',
@@ -71,7 +69,7 @@ export function ApiSources({
           const enabled = settings?.enabled === true
           const key = settings?.key ?? ''
           const result = results.find((item) => item.feedId === adapter.id)
-          const name = NAME[adapter.id] ?? adapter.id
+          const name = adapter.name
 
           return (
             <li

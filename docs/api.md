@@ -345,7 +345,9 @@ del gateway tal cual.
 - Presupuesto propio: 6 consultas por minuto por dirección.
 - Cuerpo de hasta 2 KB y respuesta de hasta 1,5 MB; corte a los 12 segundos.
 
-Ver [`integraciones.md`](integraciones.md).
+JSearch (RapidAPI) no pasa por acá: su API abre CORS, así que el navegador la
+consulta directo con la clave de la persona. Ver
+[`integraciones.md`](integraciones.md).
 
 ### Test de autoconocimiento
 

@@ -5,9 +5,9 @@ import type { Job } from '../types.ts'
  *
  * Cada fuente trae su propio formato y su propia autenticación; el adaptador
  * los reduce a esto: pedir ofertas, devolver `Job`s y decir en palabras qué
- * pasó si no pudo. La clave y la consulta viven en esta pestaña: lo único que
- * sale del navegador es la consulta hacia el proxy propio de la API, que
- * reenvía y no guarda nada.
+ * pasó si no pudo. La clave vive en este navegador. Si el proveedor abre CORS,
+ * la consulta sale directo de acá; si no, pasa por el proxy propio de la API,
+ * que reenvía y no guarda nada.
  */
 export interface SourceSettings {
   id: ApiSourceId
@@ -16,7 +16,7 @@ export interface SourceSettings {
   enabled: boolean
 }
 
-export type ApiSourceId = 'treg'
+export type ApiSourceId = 'treg' | 'jsearch'
 
 /** Lo que puede salir mal, como código: el texto lo pone el diccionario. */
 export type SourceError =
@@ -34,12 +34,11 @@ export interface SourceResult {
 
 export interface ApiSource {
   id: ApiSourceId
+  /** Nombre del proveedor; es marca, no se traduce. */
+  name: string
   /** Dónde se saca la clave, para el enlace del panel. */
   keyUrl: string
   needsKey: boolean
   /** Pide las ofertas. Sin clave no se llama: devuelve `sin_clave`. */
   search: (key: string, signal?: AbortSignal) => Promise<SourceResult>
 }
-
-/** La respuesta del proxy propio, que a su vez devuelve lo del gateway. */
-export const PROXY_PATH = '/api/fuentes/treg'

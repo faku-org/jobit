@@ -20,6 +20,16 @@ export interface ApiSourcesState {
  * Una fuente que falla se cuenta y se salta: igual que un feed roto, no
  * tiene que llevarse la lista entera.
  */
+/** Lo que dispara una nueva consulta: fuente, clave e interruptor. */
+export const enabledSourcesKey = (sources: SourceSettings[]): string =>
+  JSON.stringify(
+    sources.map((source) => ({
+      id: source.id,
+      key: source.key,
+      enabled: source.enabled,
+    })),
+  )
+
 export function useApiSources(
   sources: SourceSettings[],
   privacy: Privacy,
@@ -30,9 +40,7 @@ export function useApiSources(
     ? sources.filter((source) => source.enabled && source.key.trim() !== '')
     : []
   /** Se vuelve a pedir solo cuando cambia la fuente, su clave o su interruptor. */
-  const key = JSON.stringify(
-    enabled.map((source) => [source.id, source.key, source.enabled]),
-  )
+  const key = enabledSourcesKey(enabled)
 
   const [state, setState] = useState<ApiSourcesState>({
     jobs: [],

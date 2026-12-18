@@ -6,12 +6,10 @@ import {
   parseDetail,
 } from '@jobit/worker/sources/treg-map'
 import type { Job } from '../types.ts'
-import {
-  type ApiSource,
-  PROXY_PATH,
-  type SourceError,
-  type SourceResult,
-} from './types.ts'
+import type { ApiSource, SourceError, SourceResult } from './types.ts'
+
+/** La respuesta del proxy propio, que a su vez devuelve lo del gateway. */
+export const PROXY_PATH = '/api/fuentes/treg'
 
 /**
  * Treg (https://treg.to/jobs-api) como fuente del navegador: la persona pega
@@ -124,6 +122,7 @@ export async function search(
 
 export const treg: ApiSource = {
   id: 'treg',
+  name: 'Treg',
   keyUrl: 'https://treg.to/jobs-api',
   needsKey: true,
   search,

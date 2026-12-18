@@ -806,7 +806,7 @@ export const en: Partial<Messages> = {
   'apiSource.loading': 'Reading…',
   'apiSource.count': '{n} offers',
   'apiSource.private':
-    'The key never leaves this browser except toward JobIt’s relay, which stores neither it nor the query.',
+    'The key stays in this browser. Sources that cannot be queried directly go through the JobIt relay, which stores neither the key nor the query.',
   'apiSource.error.sinClave': 'The key is missing',
   'apiSource.error.claveInvalida': 'The key is not valid or expired',
   'apiSource.error.sinCupo': 'The source has no balance',
