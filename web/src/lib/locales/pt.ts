@@ -102,8 +102,26 @@ export const pt: Partial<Messages> = {
   'settings.card.privacy': 'Privacidade e exclusão',
   'settings.card.privacyHint':
     'O que é guardado, o que é compartilhado e como apagar tudo.',
+  'settings.card.ai': 'Chaves de IA',
+  'settings.card.aiHint':
+    'Use sua própria chave para os recursos de IA, sem consumir a do JobIt. Fica só neste navegador.',
   'settings.privacyNote':
     'Nada do que você escreve aqui sai do seu navegador, a menos que ative a sincronização da conta.',
+  'settings.ai.localOnly':
+    'As chaves ficam só neste navegador: não são sincronizadas nem guardadas no servidor. Viajam em cada pedido para usar naquela chamada e não são registradas em logs.',
+  'settings.ai.anthropic': 'Anthropic (texto)',
+  'settings.ai.anthropicHint': 'Usada no assistente de perguntas das vagas.',
+  'settings.ai.elevenlabs': 'ElevenLabs (voz)',
+  'settings.ai.elevenlabsHint': 'Usada nos recursos com voz quando você pedir.',
+  'settings.ai.placeholder': 'Cole sua chave aqui',
+  'settings.ai.stored': 'Guardada neste navegador.',
+  'settings.ai.notStored': 'Sem chave: usa a que a vaga tiver.',
+  'settings.ai.saving': 'Salvando…',
+  'settings.ai.saved': 'Salvo.',
+  'settings.ai.invalid': 'A chave não tem um formato válido.',
+  'settings.ai.storageError': 'Não foi possível salvar neste navegador.',
+  'settings.ai.retry': 'Tentar de novo',
+  'settings.ai.remove': 'Remover chave',
 
   'settings.privacy.zdr.label':
     'Modo privado total: nada opcional sai deste navegador',
@@ -2070,6 +2088,8 @@ export const pt: Partial<Messages> = {
   'ai.faq.intro':
     'Um assistente responde com o que {company} publicou, sem inventar. Sua pergunta vai para {who} para gerar a resposta. Não fica guardada nem entra nos seus dados.',
   'ai.faq.accept': 'Entendo que {provider} processa minha pergunta.',
+  'ai.faq.ownKey':
+    'Você está usando sua própria chave da {provider}, guardada só neste navegador.',
   'ai.faq.placeholder': 'O que você quer saber da vaga?',
   'ai.faq.send': 'Perguntar',
   'ai.faq.sources': 'Vem de: {sources}',

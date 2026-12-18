@@ -48,6 +48,7 @@ describe('grupos de Configuración', () => {
       'dispositivos',
       'agentes',
       'privacidad',
+      'ia',
       'apariencia',
       'idioma',
       'accesibilidad',

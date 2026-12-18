@@ -101,8 +101,26 @@ export const en: Partial<Messages> = {
   'settings.card.privacy': 'Privacy and deletion',
   'settings.card.privacyHint':
     'What is stored, what is shared and how to delete everything.',
+  'settings.card.ai': 'AI keys',
+  'settings.card.aiHint':
+    'Use your own key for AI features instead of JobIt’s. It stays only in this browser.',
   'settings.privacyNote':
     'Nothing you write here leaves your browser unless you turn on account sync.',
+  'settings.ai.localOnly':
+    'Keys live only in this browser: they are not synced or stored on the server. They travel with each request for that call and are not written to logs.',
+  'settings.ai.anthropic': 'Anthropic (text)',
+  'settings.ai.anthropicHint': 'Used by the offer question assistant.',
+  'settings.ai.elevenlabs': 'ElevenLabs (voice)',
+  'settings.ai.elevenlabsHint': 'Used by voice features when you request them.',
+  'settings.ai.placeholder': 'Paste your key here',
+  'settings.ai.stored': 'Saved in this browser.',
+  'settings.ai.notStored': 'No key: the offer’s provider is used.',
+  'settings.ai.saving': 'Saving…',
+  'settings.ai.saved': 'Saved.',
+  'settings.ai.invalid': 'The key does not have a valid format.',
+  'settings.ai.storageError': 'It could not be saved in this browser.',
+  'settings.ai.retry': 'Retry',
+  'settings.ai.remove': 'Remove key',
 
   'settings.privacy.zdr.label':
     'Full private mode: nothing optional leaves this browser',
@@ -2072,6 +2090,8 @@ export const en: Partial<Messages> = {
   'ai.faq.intro':
     'An assistant answers with what {company} published, without making things up. Your question goes to {who} to build the answer. It is not stored or added to your data.',
   'ai.faq.accept': 'I understand {provider} processes my question.',
+  'ai.faq.ownKey':
+    'You are using your own {provider} key, kept only in this browser.',
   'ai.faq.placeholder': 'What do you want to know about the job?',
   'ai.faq.send': 'Ask',
   'ai.faq.sources': 'From: {sources}',

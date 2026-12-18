@@ -61,6 +61,11 @@ export const PROFILE_SECTIONS = [
     title: 'settings.card.privacy',
     hint: 'settings.card.privacyHint',
   },
+  {
+    id: 'ia',
+    title: 'settings.card.ai',
+    hint: 'settings.card.aiHint',
+  },
 ] as const satisfies readonly {
   id: string
   title: MessageKey

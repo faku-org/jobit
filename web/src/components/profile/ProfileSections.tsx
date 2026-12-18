@@ -13,6 +13,7 @@ import { AccountSection } from '../account/AccountSection.tsx'
 import { DeviceSyncSection } from '../account/DeviceSyncSection.tsx'
 import { McpSection } from '../account/McpSection.tsx'
 import { PROFILE_SECTIONS, type ProfileSectionId } from './profile-sections.ts'
+import { AiKeysBlock } from '../settings/AiKeysBlock.tsx'
 import { ConfigPanel } from '../settings/ConfigPanel.tsx'
 import { PreferencesPanel, SourcesPanel } from './Preferences.tsx'
 import {
@@ -197,6 +198,12 @@ export function ProfileSection({
             onChangePrivacy={props.onChangePrivacy}
             onEraseEverything={props.onEraseEverything}
           />
+        </ConfigPanel>
+      )
+    case 'ia':
+      return (
+        <ConfigPanel hint={hint} id="ia" title={title}>
+          <AiKeysBlock />
         </ConfigPanel>
       )
   }
