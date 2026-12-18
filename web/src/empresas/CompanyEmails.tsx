@@ -1,6 +1,8 @@
 import { BadgeCheck, Loader2, Mail, Trash2 } from '../lib/icons.tsx'
 import { useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
+import { useAutosave } from '../lib/useAutosave.ts'
+import { SaveStatus } from '../components/ui/SaveStatus.tsx'
 import {
   type Company,
   type CompanyEmail,
@@ -26,11 +28,9 @@ export function CompanyEmails({
   onFail: (cause: unknown) => void
 }) {
   const t = useT()
-  const [version, setVersion] = useState(0)
 
   const apply = (emails: CompanyEmail[]) => {
     onUpdated({ ...company, emails })
-    setVersion((current) => current + 1)
   }
 
   return (
@@ -42,7 +42,7 @@ export function CompanyEmails({
         {t('panel.emails.hint')}
       </p>
 
-      <div className="mt-3 space-y-3" key={version}>
+      <div className="mt-3 space-y-3">
         {EMAIL_KINDS.map((kind) => (
           <EmailRow
             key={kind}
@@ -72,6 +72,19 @@ function EmailRow({
   const [value, setValue] = useState(entry?.email ?? '')
   const [busy, setBusy] = useState(false)
   const [sent, setSent] = useState(false)
+  const labelId = `email-${kind}-label`
+
+  const autosave = useAutosave({
+    value,
+    delay: 900,
+    enabled: value.trim() !== '' && value.trim() !== (entry?.email ?? ''),
+    save: (next) =>
+      setEmail(kind, next.trim()).then((result) => {
+        onApply(result.emails)
+        setSent(true)
+      }),
+    onError: onFail,
+  })
 
   const run = (task: () => Promise<void>) => {
     setBusy(true)
@@ -79,15 +92,6 @@ function EmailRow({
     task()
       .catch(onFail)
       .finally(() => setBusy(false))
-  }
-
-  const save = () => {
-    if (value.trim() === (entry?.email ?? '')) return
-    run(async () => {
-      const result = await setEmail(kind, value.trim())
-      onApply(result.emails)
-      setSent(true)
-    })
   }
 
   const resend = () =>
@@ -107,7 +111,7 @@ function EmailRow({
     <div className="rounded-xl border border-sky/60 bg-surface p-3">
       <div className="flex items-center gap-2">
         <Mail aria-hidden className="size-3.5 shrink-0 text-muted" />
-        <span className="text-xs font-medium text-ink">
+        <span className="text-xs font-medium text-ink" id={labelId}>
           {t(EMAIL_KIND_LABEL[kind])}
         </span>
         {entry?.email ? (
@@ -127,20 +131,16 @@ function EmailRow({
 
       <div className="mt-2 flex items-center gap-2">
         <input
+          aria-labelledby={labelId}
           className={input}
           placeholder={t('panel.emails.placeholder')}
           type="email"
           value={value}
-          onChange={(event) => setValue(event.target.value)}
+          onChange={(event) => {
+            setValue(event.target.value)
+            setSent(false)
+          }}
         />
-        <button
-          className="shrink-0 rounded-lg bg-panel px-2.5 py-2 text-xs font-medium text-onpanel disabled:opacity-60"
-          disabled={busy || value.trim() === ''}
-          type="button"
-          onClick={save}
-        >
-          {t('panel.save')}
-        </button>
         {entry?.email && !entry.verified ? (
           <button
             className="shrink-0 rounded-lg border border-sky/70 px-2.5 py-2 text-xs font-medium text-ink hover:bg-mist disabled:opacity-60"
@@ -173,6 +173,11 @@ function EmailRow({
       {sent ? (
         <p className="mt-2 text-caption text-ink">{t('panel.emails.sent')}</p>
       ) : null}
+      <SaveStatus
+        className="mt-2"
+        onRetry={autosave.retry}
+        state={autosave.state}
+      />
     </div>
   )
 }

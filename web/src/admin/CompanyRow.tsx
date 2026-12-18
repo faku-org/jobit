@@ -1,6 +1,8 @@
 import { Check, ExternalLink, Loader2, Pause, Trash2 } from '../lib/icons.tsx'
 import { useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
+import { useAutosave } from '../lib/useAutosave.ts'
+import { SaveStatus } from '../components/ui/SaveStatus.tsx'
 import { type Company, type CompanyStatus, STATUS_LABEL } from './api.ts'
 
 const BADGE: Record<CompanyStatus, string> = {
@@ -13,7 +15,7 @@ interface Props {
   company: Company
   busy: boolean
   onSetStatus: (status: CompanyStatus) => void
-  onSetNotes: (notes: string) => void
+  onSetNotes: (notes: string) => Promise<void>
   onRemove: () => void
 }
 
@@ -28,8 +30,11 @@ export function CompanyRow({
   const [notes, setNotes] = useState(company.notes)
   /** Un borrado no se deshace, así que el botón pide una segunda vez. */
   const [confirming, setConfirming] = useState(false)
-
-  const notesChanged = notes.trim() !== company.notes
+  const autosave = useAutosave({
+    value: notes,
+    delay: 900,
+    save: (next) => onSetNotes(next.trim()),
+  })
 
   return (
     <li className="rounded-xl border border-sky/60 bg-surface p-4 shadow-[var(--shadow-hairline)]">
@@ -66,6 +71,7 @@ export function CompanyRow({
       ) : null}
 
       <textarea
+        aria-label={t('admin.company.notes')}
         className="mt-3 w-full resize-y rounded-lg border border-sky/60 bg-mist px-2.5 py-2 text-xs text-ink focus:border-brand"
         placeholder={t('admin.company.notes')}
         rows={2}
@@ -74,16 +80,11 @@ export function CompanyRow({
       />
 
       <div className="mt-2.5 flex flex-wrap items-center gap-2">
-        {notesChanged ? (
-          <button
-            className="rounded-lg bg-panel px-2.5 py-1.5 text-xs font-medium text-onpanel"
-            disabled={busy}
-            type="button"
-            onClick={() => onSetNotes(notes.trim())}
-          >
-            {t('admin.company.saveNote')}
-          </button>
-        ) : null}
+        <SaveStatus
+          className="mr-auto"
+          onRetry={autosave.retry}
+          state={autosave.state}
+        />
 
         {company.status !== 'approved' ? (
           <button

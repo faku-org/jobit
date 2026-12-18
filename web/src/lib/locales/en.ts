@@ -621,6 +621,8 @@ export const en: Partial<Messages> = {
     "Scan the QR with your phone's camera or type the 8-character code.",
   'deviceSync.enter.label': 'Link code',
   'deviceSync.enter.action': 'Link',
+
+  'deviceSync.enter.missing': 'Enter the code shown on the other device.',
   'deviceSync.unlink.action': 'Unlink this browser',
   'deviceSync.unlink.hint':
     "Deletes this browser's key and the encrypted copy on the server. Your data here is not touched.",
@@ -1237,6 +1239,8 @@ export const en: Partial<Messages> = {
   'followup.mail.kind.interview': 'Looks like an interview invitation',
   'followup.mail.kind.other': 'Unclassified',
   'followup.mail.summaryLabel': 'Summary (you can edit it)',
+
+  'followup.mail.summaryMissing': 'Write a summary to save the reply.',
   'followup.mail.suggested': 'Suggested date: {when}',
   'followup.mail.save': 'Save reply',
   'followup.mail.createInterview': 'Create an interview with this date',
@@ -2693,6 +2697,8 @@ export const en: Partial<Messages> = {
 
   'panel.form.title': 'Role',
 
+  'panel.form.titleMissing': 'The offer needs a role.',
+
   'panel.identity.description':
     'The name, the phone with its country and the site. The site is verified by DNS so it is really yours.',
 
@@ -3197,6 +3203,14 @@ export const en: Partial<Messages> = {
 
   'panel.save': 'Save',
 
+  'panel.save.error': "Couldn't save.",
+
+  'panel.save.pending': 'Offline. It will save when the connection returns.',
+
+  'panel.save.retry': 'Retry',
+
+  'panel.save.saving': 'Saving…',
+
   'panel.saved': 'Saved.',
 
   'panel.security.noTotpBody':
@@ -3345,6 +3359,8 @@ export const en: Partial<Messages> = {
 
   'panel.verifyDomain.check': 'Verify now',
 
+  'panel.verifyDomain.copy': 'Copy the value',
+
   'panel.verifyDomain.name': 'Name',
 
   'panel.verifyDomain.notFound': "We didn't find the record.",
@@ -3396,6 +3412,8 @@ export const en: Partial<Messages> = {
   'admin.company.site': 'Site',
 
   'admin.company.website': 'https://company.com',
+
+  'admin.company.websiteLabel': 'Website',
 
   'admin.company.suspend': 'Suspend',
 

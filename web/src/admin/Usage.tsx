@@ -106,7 +106,7 @@ function Bars({ rows, empty }: { rows: Row[]; empty: string }) {
               <a
                 className="min-w-0 truncate text-xs text-ink hover:text-brand hover:underline"
                 href={row.href}
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 target="_blank"
               >
                 {row.label}

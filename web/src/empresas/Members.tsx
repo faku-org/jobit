@@ -57,6 +57,7 @@ export function Members({
 
       <div className="mt-3 flex items-center gap-2">
         <input
+          aria-label={t('panel.members.placeholder')}
           className={input}
           placeholder={t('panel.members.placeholder')}
           value={handle}
