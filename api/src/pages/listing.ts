@@ -4,6 +4,7 @@ import { escapeHtml } from './html.ts'
 import { dateLabel } from './job.ts'
 import { layout } from './layout.ts'
 import { CATEGORIES, categoryLabel } from '@jobit/worker/categories'
+import { departmentOf } from '@jobit/worker/departments'
 import { ROLES, roleOf } from '@jobit/worker/roles'
 
 export const jobListHtml = (jobs: Job[]): string =>
@@ -93,8 +94,15 @@ const feedJobs = (feed: JobsFile, predicate: (job: Job) => boolean): Job[] =>
 export const jobsByCategory = (feed: JobsFile, slug: string): Job[] =>
   feedJobs(feed, (job) => job.category === slug)
 
-export const jobsByDepartment = (feed: JobsFile, department: string): Job[] =>
-  feedJobs(feed, (job) => job.department === department)
+export const jobsByDepartment = (feed: JobsFile, department: string): Job[] => {
+  const canonical = departmentOf(department)
+  return canonical
+    ? feedJobs(
+        feed,
+        (job) => departmentOf(job.department ?? undefined) === canonical,
+      )
+    : []
+}
 
 export const jobsByRole = (feed: JobsFile, slug: string): Job[] =>
   feedJobs(feed, (job) => roleOf(job.title)?.slug === slug)
