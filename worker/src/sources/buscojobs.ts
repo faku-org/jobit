@@ -1,5 +1,6 @@
 import { buscojobsCategory, titleCategory } from '../categories.ts'
 import { checkableUrl } from '../closed.ts'
+import { departmentOf } from '../departments.ts'
 import { fetchJson, fetchText } from '../http.ts'
 import type {
   ApplyMode,
@@ -129,7 +130,7 @@ function applyUrl(item: RawListItem): string {
   return `${ORIGIN}/${slugify(`${item.CargoVacante} en ${city}`)}-ID-${item.IdOferta}`
 }
 
-function toStub(item: RawListItem, categoryRaw: string): JobStub {
+export function toStub(item: RawListItem, categoryRaw: string): JobStub {
   const company =
     item.Confidencial === 1 ? null : (item.NombreEmpresa?.trim() ?? null)
 
@@ -138,7 +139,7 @@ function toStub(item: RawListItem, categoryRaw: string): JobStub {
     source_id: String(item.IdOferta),
     title: item.CargoVacante.trim(),
     company: company || null,
-    department: item.Departamento?.Nombre ?? null,
+    department: departmentOf(item.Departamento?.Nombre),
     city: item.Ciudad?.Nombre ?? null,
     /* El título manda si nombra un rubro: un «Auxiliar de ventas» publicado
        bajo el subcanal de logística es de ventas, no de logística. */

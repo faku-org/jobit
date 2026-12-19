@@ -21,6 +21,12 @@ desarrollo).
 | `/contacto`                                            | Quien necesita escribirnos                              | `WebPage`                                                |
 | `/sitemap.xml`                                         | Buscadores                                              | —                                                        |
 
+Los listados por departamento (`/departamento/<d>`) y `/mercado` usan los
+diecinueve departamentos oficiales con su nombre canónico
+(`departmentOf()` de `worker/src/departments.ts`): una variante con otra
+capitalización responde 301 a la canónica y un valor que no es departamento
+(como `Uruguay`) da 404 y no entra al sitemap.
+
 ## Dos públicos
 
 Quien busca trabajo y quien contrata buscan cosas distintas. `/publicar` es la
