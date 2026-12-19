@@ -182,6 +182,33 @@ describe('búsqueda paga', () => {
     expect(mapSearchRow({ title: 'Sin URL', id: 1 }, TODAY)).toBeNull()
     expect(mapSearchRow({ url: 'https://x.test', id: 1 }, TODAY)).toBeNull()
   })
+
+  test('lee las filas actuales de Hirebase (application_link, location_raw, _id)', () => {
+    const row = {
+      _id: '6b2643db66b77d6161b673ed',
+      job_title: 'Asesor/a de Ventas Senior',
+      company_name: 'Forvis Mazars',
+      application_link: 'https://www.linkedin.com/jobs/view/4504316811',
+      location_raw: 'Montevideo, Montevideo, Uruguay',
+      location_type: 'In-Person',
+      date_posted: '2026-12-19',
+      job_type: 'Full Time',
+      description: '<p>Ventas premium.</p>',
+    }
+    expect(mapSearchRow(row, TODAY)?.stub).toMatchObject({
+      source_id: 'search:6b2643db66b77d6161b673ed',
+      title: 'Asesor/a de Ventas Senior',
+      company: 'Forvis Mazars',
+      department: 'Montevideo',
+      date_posted: '2026-12-19T00:00:00.000Z',
+      remote: null,
+      apply_url: 'https://www.linkedin.com/jobs/view/4504316811',
+    })
+    expect(parseDetail(row)).toMatchObject({
+      description: 'Ventas premium.',
+      job_type: 'full_time',
+    })
+  })
 })
 
 describe('extractRows', () => {

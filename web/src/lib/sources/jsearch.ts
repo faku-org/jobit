@@ -12,7 +12,7 @@ import type { ApiSource, SourceError, SourceResult } from './types.ts'
  * gastar la cuota de la persona: cada página se cobra contra su plan.
  */
 
-const SEARCH_URL = 'https://jsearch.p.rapidapi.com/search'
+const SEARCH_URL = 'https://jsearch.p.rapidapi.com/search-v2'
 const HOST = 'jsearch.p.rapidapi.com'
 const QUERY = 'empleos en Uruguay'
 const COUNTRY = 'uy'
@@ -37,13 +37,28 @@ function isHttpUrl(value: string): boolean {
   }
 }
 
-function readJobType(value: unknown): JobType | null {
+function jobTypeOf(value: unknown): JobType | null {
   if (typeof value !== 'string') return null
   const key = value.toUpperCase().replace(/[^A-Z]/g, '')
   if (key === 'FULLTIME') return 'full_time'
   if (key === 'PARTTIME') return 'part_time'
   if (key === 'INTERN' || key === 'INTERNSHIP') return 'internship'
+  const text = value.toLowerCase()
+  if (/tiempo completo|jornada completa/.test(text)) return 'full_time'
+  if (/medio tiempo|part time/.test(text)) return 'part_time'
+  if (/pasant|pr[áa]ctica/.test(text)) return 'internship'
   return null
+}
+
+function readJobType(raw: Row): JobType | null {
+  const types = raw.job_employment_types
+  if (Array.isArray(types)) {
+    for (const value of types) {
+      const kind = jobTypeOf(value)
+      if (kind) return kind
+    }
+  }
+  return jobTypeOf(raw.job_employment_type)
 }
 
 function readSalary(raw: Row): Salary | null {
@@ -96,7 +111,7 @@ function toJob(raw: Row): Job | null {
     date_posted: postedAt(raw),
     level: null,
     remote: isRemote ? 'remote' : null,
-    job_type: readJobType(raw.job_employment_type),
+    job_type: readJobType(raw),
     salary: readSalary(raw),
     experience_years_min: null,
     no_experience: false,
@@ -112,15 +127,28 @@ function toJob(raw: Row): Job | null {
   }
 }
 
-/** La respuesta de JSearch: `{ status, data: [...] }`, o las filas sueltas. */
+/** La respuesta de JSearch: `{ status, data: { jobs: [...] } }`, la envoltura
+ * vieja con `data: [...]`, o las filas sueltas. */
 export function jobsFromPayload(payload: unknown): Job[] {
-  const rows = Array.isArray(payload)
-    ? payload
-    : payload !== null &&
-        typeof payload === 'object' &&
-        Array.isArray((payload as Row).data)
-      ? ((payload as Row).data as unknown[])
-      : []
+  let rows: unknown[] = Array.isArray(payload) ? payload : []
+  if (
+    !Array.isArray(payload) &&
+    payload !== null &&
+    typeof payload === 'object'
+  ) {
+    const data = (payload as Row).data
+    if (Array.isArray(data)) rows = data
+    else if (
+      data !== null &&
+      typeof data === 'object' &&
+      !Array.isArray(data) &&
+      Array.isArray((data as Row).jobs)
+    ) {
+      rows = (data as Row).jobs as unknown[]
+    } else if (Array.isArray((payload as Row).jobs)) {
+      rows = (payload as Row).jobs as unknown[]
+    }
+  }
 
   return rows.flatMap((row) => {
     if (row === null || typeof row !== 'object') return []
@@ -137,11 +165,16 @@ export function errorFrom(status: number): SourceError {
 }
 
 function isEnvelope(payload: unknown): boolean {
+  if (Array.isArray(payload)) return true
+  if (payload === null || typeof payload !== 'object') return false
+  const data = (payload as Row).data
   return (
-    Array.isArray(payload) ||
-    (payload !== null &&
-      typeof payload === 'object' &&
-      Array.isArray((payload as Row).data))
+    Array.isArray(data) ||
+    (data !== null &&
+      typeof data === 'object' &&
+      !Array.isArray(data) &&
+      Array.isArray((data as Row).jobs)) ||
+    Array.isArray((payload as Row).jobs)
   )
 }
 

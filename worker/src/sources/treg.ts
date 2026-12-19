@@ -15,7 +15,9 @@ import {
 const BASE = 'https://treg.to/call'
 const DELAY_MS = 800
 const DEFAULT_MAX_COST = '0.05'
-const SEARCH_LIMIT = 50
+/** A $0.0015 por fila (Hirebase, el ruteo por defecto) 30 filas entran en el
+ * tope por defecto de US$0.05; 50 se pasarían del tope. */
+const SEARCH_LIMIT = 30
 const SEARCH_MAX_PAGES = 3
 
 /** El mapeo vive en `treg-map.ts`, sin red, para que el navegador use el mismo. */
@@ -113,7 +115,11 @@ async function collectSearch(
 
   for (let page = 0; page < SEARCH_MAX_PAGES; page++) {
     const body: Record<string, unknown> = {
+      // El gateway pide una identidad (title/name/domain); `*` busca cualquier
+      // título y el filtro de país del gateway acota a Uruguay.
+      title: '*',
       country: 'UY',
+      posted_within_days: 30,
       limit: SEARCH_LIMIT,
       ...(cursor ? { cursor } : {}),
     }
@@ -127,6 +133,7 @@ async function collectSearch(
         headers: {
           'X-Treg-Token': config.token ?? '',
           'X-Treg-Route-Max-Cost': config.maxCost,
+          'X-Treg-Route-Strict-Filters': '1',
         },
       },
     )

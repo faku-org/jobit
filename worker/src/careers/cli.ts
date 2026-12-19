@@ -11,7 +11,7 @@ import { scrapeCareers } from './scrape.ts'
 
 const options = readOptions(process.env, process.argv.slice(2))
 console.log(
-  `Firecrawl: ${options.firecrawl ? `activo, tope US$${options.firecrawl.maxUsd}` : 'apagado (sin FIRECRAWL_API_KEY)'}`,
+  `Firecrawl: ${options.firecrawl ? `activo, tope US$${options.firecrawl.maxUsd}` : 'apagado (sin JOBIT_FIRECRAWL_TOKEN)'}`,
 )
 const { report } = await scrapeCareers(options, createCtx({ log: console.log }))
 

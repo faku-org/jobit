@@ -99,8 +99,9 @@ export const fuentes = new Elysia().post(
           'Content-Type': 'application/json',
           'X-Treg-Token': key,
           'X-Treg-Route-Max-Cost': MAX_COST,
+          'X-Treg-Route-Strict-Filters': '1',
         },
-        body: JSON.stringify(query),
+        body: JSON.stringify({ title: '*', ...query }),
         signal: AbortSignal.timeout(TIMEOUT_MS),
       })
     } catch {

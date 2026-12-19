@@ -6,7 +6,7 @@
  * pages: scraping them is a later step. Output is merged into
  * `worker/output/careers-pages.json`, so pages accumulate across runs.
  *
- *   EXA_API_KEY=... bun run discover:careers [--max-searches 120] [--max-usd 1]
+ *   JOBIT_EXA_TOKEN=... bun run discover:careers [--max-searches 120] [--max-usd 1]
  *
  *   EXA_FIXTURE=1 bun run discover:careers   # páginas de prueba, sin red ni cuota
  *
@@ -411,9 +411,13 @@ function flag(name: string): string | undefined {
 
 async function main(): Promise<void> {
   const fixture = (process.env.EXA_FIXTURE ?? '').trim() === '1'
-  const apiKey = (process.env.EXA_API_KEY ?? '').trim()
+  const apiKey = (
+    process.env.JOBIT_EXA_TOKEN ??
+    process.env.EXA_API_KEY ??
+    ''
+  ).trim()
   if (!apiKey && !fixture) {
-    console.error('EXA_API_KEY is not set')
+    console.error('JOBIT_EXA_TOKEN is not set')
     process.exit(1)
   }
   const maxSearches = Number(
