@@ -12,9 +12,15 @@ import type { JobDetail, JobStub, JobType, Salary, Source } from '../types.ts'
  * una corrida vuelve vacía, `keep.ts` conserva lo de la anterior.
  */
 const ORIGIN = 'https://uy.computrabajo.com'
-const DELAY_MS = 200
+const LIST_DELAY_MS = 250
+/** El sitio corta con 403 si se piden los detalles demasiado seguido (~5/s). */
+const DETAIL_DELAY_MS = 1_000
+const COOLDOWN_MS = 30_000
+const MAX_COOLDOWN_MS = 5 * 60_000
 const MAX_PAGES_PER_DEPARTMENT = 200
 const LIST_ACCEPT = 'text/html,application/xhtml+xml'
+const sleep = (ms: number): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, ms))
 
 type Row = Record<string, unknown>
 
@@ -216,7 +222,7 @@ async function collect(
     let before = found.size
 
     while (url && pages < MAX_PAGES_PER_DEPARTMENT) {
-      const html = await fetchText(url, DELAY_MS, {
+      const html = await fetchText(url, LIST_DELAY_MS, {
         accept: LIST_ACCEPT,
         retries: 1,
       })
@@ -244,13 +250,41 @@ async function collect(
   return [...found.values()]
 }
 
+/** Si el sitio contesta 403/429, se espera antes de reintentar; a los 3 strikes
+ * seguidos se corta por esta corrida y los detalles pendientes quedan para la
+ * próxima. */
+let blockedUntil = 0
+let strikes = 0
+let detailsDisabled = false
+
 async function fetchDetail(stub: JobStub): Promise<unknown | null> {
   const cached = rawBySourceId.get(stub.source_id)
   if (cached) return cached
-  const html = await fetchText(stub.apply_url, DELAY_MS, {
+  if (detailsDisabled) return null
+  const wait = blockedUntil - Date.now()
+  if (wait > 0) await sleep(wait)
+  let status = 0
+  const html = await fetchText(stub.apply_url, DETAIL_DELAY_MS, {
     accept: LIST_ACCEPT,
-    retries: 1,
+    retries: 0,
+    quiet: true,
+    onStatus: (code) => {
+      status = code
+    },
   })
+  if (status === 403 || status === 429) {
+    if (Date.now() >= blockedUntil) {
+      strikes++
+      if (strikes >= 3) {
+        detailsDisabled = true
+        return null
+      }
+      blockedUntil =
+        Date.now() + Math.min(MAX_COOLDOWN_MS, COOLDOWN_MS * 2 ** (strikes - 1))
+    }
+    return null
+  }
+  if (status >= 200 && status < 300) strikes = 0
   if (!html) return null
   const posting = jobPostingFromHtml(html)
   if (!posting) return null
