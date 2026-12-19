@@ -141,8 +141,8 @@ function TagChip({ tag, actions, icon: Icon, tone = mutedChip }: TagChipProps) {
         aria-expanded={open}
         aria-haspopup="menu"
         className={`${tone} transition-colors hover:text-ink max-md:min-h-10 ${
-          preferred ? 'ring-1 ring-brand' : ''
-        } ${open ? 'ring-1 ring-brand' : ''}`}
+          preferred ? 'outline-1 -outline-offset-1 outline-brand' : ''
+        } ${open ? 'outline-1 -outline-offset-1 outline-brand' : ''}`}
         type="button"
         whileTap={press}
         onClick={() => setOpen((current) => !current)}

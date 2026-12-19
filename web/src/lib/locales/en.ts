@@ -66,6 +66,7 @@ export const en: Partial<Messages> = {
   'settings.group.looking': 'What you look for',
   'settings.group.self': 'Self-knowledge',
   'settings.group.account': 'Account and privacy',
+  'settings.group.app': 'This app',
   'settings.app.title': 'This app',
   'settings.app.hint': 'How JobIt looks and moves on this device.',
   'settings.card.perfil': 'Basics',
@@ -131,6 +132,10 @@ export const en: Partial<Messages> = {
     'Turns off and locks the switches below. Search, your profile and the offers keep working the same: only the optional part stops travelling. Leaving the mode brings back what you had chosen.',
   'settings.privacy.zdr.locked':
     'The switches are locked while full private mode is on.',
+  'settings.replay.title': 'Replay onboarding',
+  'settings.replay.hint':
+    'Walk through the questions again with your current data. Nothing is erased.',
+  'settings.replay.action': 'Start the walkthrough',
   'settings.privacy.stats.label': 'Anonymous usage statistics',
   'settings.privacy.stats.hint':
     'Once a day, your education level and how many degrees, courses, saved jobs and applications you have. While you browse, the role you are looking for, the filters you use and which offers got an “Apply” from you. No name, no identifier and none of the text you type.',
@@ -443,6 +448,7 @@ export const en: Partial<Messages> = {
   'language.level.advanced': 'Advanced',
   'language.level.native': 'Native',
   'links.add': 'Add',
+  'links.blocked': 'That site cannot be added as a link for safety.',
   'links.error.duplicate': 'That link is already added.',
   'links.error.url':
     'That link does not look like a web address. Example: github.com/your-username',

@@ -66,6 +66,7 @@ export const pt: Partial<Messages> = {
   'settings.group.looking': 'O que você busca',
   'settings.group.self': 'Autoconhecimento',
   'settings.group.account': 'Conta e privacidade',
+  'settings.group.app': 'Este app',
   'settings.app.title': 'Este app',
   'settings.app.hint': 'Como o JobIt aparece e se move neste dispositivo.',
   'settings.card.perfil': 'Dados básicos',
@@ -132,6 +133,10 @@ export const pt: Partial<Messages> = {
     'Desliga e bloqueia os interruptores de baixo. A busca, o perfil e as ofertas continuam funcionando igual: só o opcional deixa de viajar. Ao sair do modo volta o que você tinha escolhido.',
   'settings.privacy.zdr.locked':
     'Os interruptores ficam bloqueados enquanto o modo privado total estiver ativo.',
+  'settings.replay.title': 'Ver o onboarding de novo',
+  'settings.replay.hint':
+    'Percorra as perguntas de novo com seus dados atuais. Nada é apagado.',
+  'settings.replay.action': 'Começar o percurso',
   'settings.privacy.stats.label': 'Estatísticas anônimas de uso',
   'settings.privacy.stats.hint':
     'Uma vez por dia, seu nível de escolaridade e quantos títulos, cursos, vagas salvas e candidaturas você tem. Enquanto navega, o cargo que procura, os filtros que usa e a quais anúncios deu “Candidatar-me”. Sem nome, sem identificador e sem o texto que você escreve.',
@@ -440,6 +445,7 @@ export const pt: Partial<Messages> = {
   'language.level.advanced': 'Avançado',
   'language.level.native': 'Nativo',
   'links.add': 'Adicionar',
+  'links.blocked': 'Esse site não pode ser adicionado como link por segurança.',
   'links.error.duplicate': 'Esse link já foi adicionado.',
   'links.error.url':
     'Esse link não parece um endereço da web. Exemplo: github.com/seu-usuario',

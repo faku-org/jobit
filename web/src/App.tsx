@@ -700,7 +700,16 @@ export default function App() {
       .finally(() => setOpeningId(null))
   }
 
+  const beforeTest = useRef<{ view: View; hash: string }>({
+    view: 'all',
+    hash: '',
+  })
+
   const changeView = (next: View) => {
+    /* El test se abre desde varias vistas y "Pausar y seguir después" vuelve
+       a la que se estaba mirando, con su ancla si era Configuración. */
+    if (next === 'test' && view !== 'test')
+      beforeTest.current = { view, hash: window.location.hash }
     /* Se anota lo visto al salir del changelog, no al entrar. */
     if (view === 'changelog' && next !== 'changelog')
       markChangelogSeen(latestPublicVersion)
@@ -716,6 +725,22 @@ export default function App() {
     setSavedCategory('')
     setReviewingDiscarded(false)
     setMapMode(false)
+  }
+
+  /* "Pausar y seguir después" del test: vuelve a la vista anterior y, si
+     venía de una tarjeta de Configuración, la reabre en esa misma tarjeta. */
+  const leaveTest = () => {
+    const previous = beforeTest.current
+    if (previous.view === 'test') {
+      changeView('all')
+      return
+    }
+    if (previous.view === 'settings' && previous.hash) {
+      const url = new URL(window.location.href)
+      url.hash = previous.hash
+      window.history.replaceState(window.history.state, '', url)
+    }
+    changeView(previous.view)
   }
 
   const toggleCompare = (id: string) =>
@@ -906,6 +931,10 @@ export default function App() {
                 }}
                 onOpenTest={() => changeView('test')}
                 onPrefetchTest={() => void loadSelfTest()}
+                onReplayOnboarding={() => {
+                  setReplayingIntro(true)
+                  changeView('all')
+                }}
                 onSearchBoard={() => {
                   changeView('all')
                   setFilters(filtersFromSearch(prefs.resume, prefs.preferences))
@@ -974,7 +1003,7 @@ export default function App() {
             <Suspense fallback={<JobListSkeleton />}>
               <SelfTest
                 categories={meta?.categories ?? []}
-                onBack={() => changeView('all')}
+                onBack={leaveTest}
                 onExploreCategory={(category) => {
                   changeView('all')
                   setFilters({ ...EMPTY_FILTERS, category })

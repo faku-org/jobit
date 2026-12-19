@@ -70,6 +70,8 @@ export interface ProfileProps {
   onSearchBoard: () => void
   onOpenTest: () => void
   onPrefetchTest: () => void
+  /** Vuelve a mostrar el recorrido inicial sin borrar datos. */
+  onReplayOnboarding: () => void
 }
 
 /** Qué parte del bloque de CV muestra cada tarjeta. */
@@ -208,6 +210,7 @@ export function ProfileSection({
             usage={props.usage}
             onChangePrivacy={props.onChangePrivacy}
             onEraseEverything={props.onEraseEverything}
+            onReplayOnboarding={props.onReplayOnboarding}
           />
         </ConfigPanel>
       )

@@ -5,7 +5,7 @@ import {
 } from '../profile/profile-sections.ts'
 
 /** Las tarjetas de "Esta app": cómo se ve y cómo se mueve JobIt en este
- * dispositivo. Viven al final de Cuenta y privacidad. */
+ * dispositivo. Tienen su propio grupo. */
 export const APP_SECTIONS = [
   {
     id: 'apariencia',
@@ -38,7 +38,7 @@ export const SECTIONS: readonly {
   hint: MessageKey | null
 }[] = [...PROFILE_SECTIONS, ...APP_SECTIONS]
 
-/** Los cuatro grupos que reemplazan las dos filas de pestañas. El orden de
+/** Los cinco grupos que reemplazan las dos filas de pestañas. El orden de
  * `sections` es el orden de las tarjetas en la página y en el índice. */
 export const GROUPS = [
   {
@@ -66,16 +66,12 @@ export const GROUPS = [
   {
     id: 'cuenta-y-privacidad',
     label: 'settings.group.account',
-    sections: [
-      'cuenta',
-      'dispositivos',
-      'agentes',
-      'privacidad',
-      'ia',
-      'apariencia',
-      'idioma',
-      'accesibilidad',
-    ],
+    sections: ['cuenta', 'dispositivos', 'agentes', 'privacidad', 'ia'],
+  },
+  {
+    id: 'esta-app',
+    label: 'settings.group.app',
+    sections: ['apariencia', 'idioma', 'accesibilidad'],
   },
 ] as const satisfies readonly {
   id: string
@@ -93,7 +89,7 @@ export interface Place {
 
 export const DEFAULT_PLACE: Place = { group: 'sobre-vos', section: null }
 
-/** Dónde empieza "Esta app" dentro de Cuenta y privacidad. */
+/** Las tarjetas que son de la app y no del perfil. */
 export const APP_SECTION_IDS: readonly string[] = APP_SECTIONS.map(
   (section) => section.id,
 )
@@ -125,6 +121,34 @@ export function groupOfSection(section: SectionId): GroupId {
 export function sectionsOfGroup(group: GroupId): readonly SectionId[] {
   const found = GROUPS.find((entry) => entry.id === group)
   return found?.sections ?? []
+}
+
+export interface SectionEdge {
+  id: SectionId
+  /** Borde superior de la tarjeta en el viewport. */
+  top: number
+  /** Línea donde la deja su ancla: scroll-padding + scroll-margin. */
+  anchor: number
+}
+
+/**
+ * La tarjeta activa según el scroll: la última cuyo borde superior ya cruzó
+ * su línea de anclaje (no un número fijo, así al entrar por un ancla la
+ * tarjeta destino queda marcada y no la anterior). Al final de la página
+ * manda la última presente; sin ninguna, `null`.
+ */
+export function activeSectionAt(
+  edges: readonly SectionEdge[],
+  atBottom: boolean,
+): SectionId | null {
+  const last = edges[edges.length - 1]
+  if (!last) return null
+  if (atBottom) return last.id
+  let current: SectionId | null = null
+  for (const edge of edges) {
+    if (edge.top <= edge.anchor + 1) current = edge.id
+  }
+  return current ?? edges[0]?.id ?? null
 }
 
 /**

@@ -10,8 +10,8 @@ interface DangerZoneProps {
 
 /**
  * The only thing here is the erase, y alcanza: borrar todo deja el navegador
- * como recién llegado, así que también es la forma de rehacer la configuración
- * inicial. Un botón aparte para eso decía lo mismo dos veces.
+ * como recién llegado. Volver a ver el recorrido sin borrar nada tiene su
+ * propio botón aparte, más arriba.
  */
 export function DangerZone({ counts, onEraseEverything }: DangerZoneProps) {
   const [pending, setPending] = useState(false)

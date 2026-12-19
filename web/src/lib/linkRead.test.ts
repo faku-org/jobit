@@ -126,6 +126,21 @@ describe('readLink: sin permiso no hay consulta', () => {
     expect(result).toEqual({ ok: false, error: 'unreadable' })
     expect(calls).toHaveLength(0)
   })
+
+  test('un link bloqueado no consulta nada', async () => {
+    const { fetcher, calls } = fakeFetch({})
+    const result = await readLink(
+      {
+        kind: 'portfolio',
+        url: 'https://www.pornhub.com/ana',
+        read: true,
+      },
+      open,
+      fetcher,
+    )
+    expect(result).toEqual({ ok: false, error: 'blocked' })
+    expect(calls).toHaveLength(0)
+  })
 })
 
 describe('readLink: GitHub', () => {
@@ -406,6 +421,25 @@ describe('proposalsFor', () => {
     expect(
       proposals.find((proposal) => proposal.kind === 'link'),
     ).toMatchObject({ link: { kind: 'portfolio', url: 'https://ana.dev' } })
+  })
+
+  test('no propone links bloqueados, ni del sitio ni del blog de GitHub', () => {
+    const fromSite = proposalsFor(
+      { ...found, links: ['https://pornhub.com/ana', 'http://localhost/x'] },
+      'site',
+      site,
+      EMPTY_RESUME,
+      EMPTY_PROFILE,
+    )
+    expect(fromSite.map((proposal) => proposal.kind)).not.toContain('link')
+    const fromGithub = proposalsFor(
+      { ...found, links: ['https://pornhub.com/ana'], skillText: [] },
+      'github',
+      github,
+      EMPTY_RESUME,
+      EMPTY_PROFILE,
+    )
+    expect(fromGithub.map((proposal) => proposal.kind)).not.toContain('link')
   })
 
   test('sin lugar para más links no propone ninguno', () => {
