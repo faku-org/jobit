@@ -9,6 +9,20 @@
  * los dos parsers.
  */
 
+/**
+ * Las fuentes pierden los emojis y dejan sus bytes como signos de pregunta:
+ * "???? Ofrecemos:" o "cosmética??". Se saca la corrida de dos o más `?` junto
+ * con los espacios horizontales que la rodean; un `?` suelto y los `¿...?`
+ * legítimos quedan como están.
+ */
+export function cleanLostSymbols(text: string): string {
+  return text
+    .replace(/[ \t]*\?{2,}[ \t]*/g, ' ')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/^[ \t]+|[ \t]+$/gm, '')
+    .trim()
+}
+
 /** Abreviaturas después de las que un punto NO termina la oración. */
 const ABBREVIATIONS = new Set([
   'art',
@@ -175,7 +189,7 @@ export function normalizeDescription(
   input: string,
   { extractPlace = false, max, perChunk }: NormalizeOptions = {},
 ): Normalized {
-  const raw = input.split(/\r?\n/).map((line) => line.trim())
+  const raw = input.split(/\r?\n/).map((line) => cleanLostSymbols(line.trim()))
 
   /* 1. Líneas que repiten exactamente una anterior. */
   const seen = new Set<string>()

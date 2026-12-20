@@ -1,4 +1,10 @@
 import { categoryLabel } from '@jobit/worker/categories'
+import {
+  countryName,
+  currencyOf,
+  DEFAULT_COUNTRY,
+  parseCountry,
+} from '@jobit/worker/countries'
 import type { Job, JobType, Salary } from '../types.ts'
 import type { ApiSource, SourceError, SourceResult } from './types.ts'
 
@@ -14,8 +20,6 @@ import type { ApiSource, SourceError, SourceResult } from './types.ts'
 
 const SEARCH_URL = 'https://jsearch.p.rapidapi.com/search-v2'
 const HOST = 'jsearch.p.rapidapi.com'
-const QUERY = 'empleos en Uruguay'
-const COUNTRY = 'uy'
 /** JSearch devuelve diez ofertas por página. */
 const NUM_PAGES = 1
 const TIMEOUT_MS = 15_000
@@ -65,10 +69,11 @@ function readSalary(raw: Row): Salary | null {
   const min = num(raw.job_min_salary)
   const max = num(raw.job_max_salary)
   if (min === null && max === null) return null
+  const country = str(raw.job_country).toUpperCase() || DEFAULT_COUNTRY
   return {
     min,
     max,
-    currency: str(raw.job_salary_currency) || 'UYU',
+    currency: str(raw.job_salary_currency) || currencyOf(country),
   }
 }
 
@@ -83,14 +88,14 @@ function postedAt(raw: Row): string {
   return new Date().toISOString()
 }
 
-function toJob(raw: Row): Job | null {
+function toJob(raw: Row, expectedCountry = DEFAULT_COUNTRY): Job | null {
   const title = str(raw.job_title)
   const applyUrl = str(raw.job_apply_link)
   if (!title || !isHttpUrl(applyUrl)) return null
 
-  /** La consulta ya pide Uruguay; una fila de otro país se descarta igual. */
+  /** La consulta ya pide el país activo; una fila de otro se descarta igual. */
   const country = str(raw.job_country).toUpperCase()
-  if (country && country !== 'UY') return null
+  if (country && country !== expectedCountry.toUpperCase()) return null
 
   const isRemote = raw.job_is_remote === true
   const sourceId = str(raw.job_id) || applyUrl
@@ -129,7 +134,10 @@ function toJob(raw: Row): Job | null {
 
 /** La respuesta de JSearch: `{ status, data: { jobs: [...] } }`, la envoltura
  * vieja con `data: [...]`, o las filas sueltas. */
-export function jobsFromPayload(payload: unknown): Job[] {
+export function jobsFromPayload(
+  payload: unknown,
+  country: string = DEFAULT_COUNTRY,
+): Job[] {
   let rows: unknown[] = Array.isArray(payload) ? payload : []
   if (
     !Array.isArray(payload) &&
@@ -152,7 +160,7 @@ export function jobsFromPayload(payload: unknown): Job[] {
 
   return rows.flatMap((row) => {
     if (row === null || typeof row !== 'object') return []
-    const job = toJob(row as Row)
+    const job = toJob(row as Row, country)
     return job ? [job] : []
   })
 }
@@ -181,13 +189,15 @@ function isEnvelope(payload: unknown): boolean {
 export async function search(
   key: string,
   signal?: AbortSignal,
+  country = DEFAULT_COUNTRY,
 ): Promise<SourceResult> {
   const cleaned = key.trim()
   if (!cleaned) return { jobs: [], error: 'sin_clave' }
+  const code = parseCountry(country) ?? DEFAULT_COUNTRY
 
   const url = new URL(SEARCH_URL)
-  url.searchParams.set('query', QUERY)
-  url.searchParams.set('country', COUNTRY)
+  url.searchParams.set('query', `empleos en ${countryName(code)}`)
+  url.searchParams.set('country', code.toLowerCase())
   url.searchParams.set('page', '1')
   url.searchParams.set('num_pages', String(NUM_PAGES))
 
@@ -207,7 +217,7 @@ export async function search(
 
     if (!isEnvelope(payload)) return { jobs: [], error: 'formato_raro' }
 
-    const jobs = jobsFromPayload(payload)
+    const jobs = jobsFromPayload(payload, code)
     if (jobs.length === 0) return { jobs: [], error: 'sin_ofertas' }
     return { jobs, error: null }
   } catch {

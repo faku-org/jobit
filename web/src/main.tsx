@@ -24,6 +24,16 @@ const DevAnnotate = import.meta.env.DEV
     )
   : null
 
+/** Panel de links a las páginas públicas SSR (ficha directa, listados y
+ * páginas de marca): solo existe en desarrollo, igual que el de anotaciones. */
+const DevDirectLinks = import.meta.env.DEV
+  ? lazy(() =>
+      import('./components/dev/DirectLinksOverlay.tsx').then((module) => ({
+        default: module.DirectLinksOverlay,
+      })),
+    )
+  : null
+
 /** `?embed=<id>` renders one offer for somebody else's page, nothing else.
  * `?embed_service=<slug>` hace lo mismo con un servicio. */
 const embed = embedRequest()
@@ -51,6 +61,11 @@ createRoot(document.getElementById('root')!).render(
             {DevAnnotate ? (
               <Suspense fallback={null}>
                 <DevAnnotate />
+              </Suspense>
+            ) : null}
+            {DevDirectLinks ? (
+              <Suspense fallback={null}>
+                <DevDirectLinks />
               </Suspense>
             ) : null}
           </>

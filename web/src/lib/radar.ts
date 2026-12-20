@@ -9,7 +9,7 @@ import {
   type MessageKey,
   translate,
 } from './i18n.ts'
-import type { TraitKey, TraitScore } from './selfTest.ts'
+import type { TraitKey } from './selfTest.ts'
 
 export interface Point {
   x: number
@@ -46,15 +46,24 @@ export const toPoints = (points: Point[]): string =>
 
 export type Anchor = 'start' | 'middle' | 'end'
 
+/**
+ * Lo que dibuja un eje. `percent: null` es un rasgo sin medir (su sección no se
+ * completó): el eje existe, pero no lleva punto ni cuenta para el polígono.
+ */
+export interface RadarInput {
+  key: TraitKey
+  percent: number | null
+}
+
 export interface RadarAxis {
   key: TraitKey
   labelKey: MessageKey
-  percent: number
+  percent: number | null
   angle: number
   /** Donde termina el eje (el 100 %). */
   end: Point
-  /** Donde va el punto del puntaje. */
-  value: Point
+  /** Donde va el punto del puntaje; `null` si el rasgo no se midió. */
+  value: Point | null
   /** Donde se apoya el rótulo, afuera del anillo. */
   labelAt: Point
   anchor: Anchor
@@ -66,10 +75,15 @@ export interface RadarGeometry {
   axes: RadarAxis[]
   /** Un polígono por anillo, de adentro hacia afuera. */
   rings: { level: number; points: string }[]
+  /** True si los cinco rasgos tienen puntaje: solo entonces hay polígono que
+   * dibujar; con menos, unir los puntos que hay sería inventar la forma. */
+  complete: boolean
   /** El polígono del puntaje, escalado por `progress` (0 a 1). */
   polygon: (progress?: number) => string
-  /** Los puntos del puntaje, escalados por `progress`. */
+  /** Los puntos de los rasgos medidos, escalados por `progress`. */
   dots: (progress?: number) => Point[]
+  /** Un punto por eje, en el orden de los ejes; `null` en los que faltan. */
+  axisDots: (progress?: number) => (Point | null)[]
 }
 
 export interface RadarOptions {
@@ -84,7 +98,7 @@ export interface RadarOptions {
  * que es el que ya usa la lista de abajo.
  */
 export function radarGeometry(
-  scores: TraitScore[],
+  scores: RadarInput[],
   { center, radius, labelGap = 16 }: RadarOptions,
 ): RadarGeometry {
   const count = scores.length
@@ -99,7 +113,10 @@ export function radarGeometry(
       percent: score.percent,
       angle,
       end: polar(center, radius, angle),
-      value: polar(center, (radius * clamp(score.percent)) / 100, angle),
+      value:
+        score.percent === null
+          ? null
+          : polar(center, (radius * clamp(score.percent)) / 100, angle),
       labelAt: polar(center, radius + labelGap, angle),
       anchor: cos > 0.25 ? 'start' : cos < -0.25 ? 'end' : 'middle',
     }
@@ -112,28 +129,35 @@ export function radarGeometry(
     ),
   }))
 
-  const dots = (progress = 1): Point[] =>
+  const axisDots = (progress = 1): (Point | null)[] =>
     axes.map((axis) =>
-      polar(
-        center,
-        (radius * clamp(axis.percent) * progress) / 100,
-        axis.angle,
-      ),
+      axis.percent === null
+        ? null
+        : polar(
+            center,
+            (radius * clamp(axis.percent) * progress) / 100,
+            axis.angle,
+          ),
     )
+
+  const dots = (progress = 1): Point[] =>
+    axisDots(progress).filter((dot): dot is Point => dot !== null)
 
   return {
     center,
     radius,
     axes,
     rings,
+    complete: count > 0 && axes.every((axis) => axis.percent !== null),
     dots,
+    axisDots,
     polygon: (progress = 1) => toPoints(dots(progress)),
   }
 }
 
 /** La misma información que el dibujo, para quien no lo ve. */
 export const radarSummary = (
-  scores: TraitScore[],
+  scores: { key: TraitKey; percent: number }[],
   locale: Locale = DEFAULT_LOCALE,
 ): string =>
   scores

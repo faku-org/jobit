@@ -17,6 +17,7 @@ import { postulaciones } from './postulaciones.ts'
 import { ratings } from './ratings.ts'
 import { EmbedderError } from './embeddings.ts'
 import { empresas } from './empresas.ts'
+import { ether } from './ether.ts'
 import { encryptionEnabled } from './crypto.ts'
 import { db } from './db.ts'
 import { ensureSecretKeyOnStart, secretKeyReady } from './secret-key.ts'
@@ -75,6 +76,7 @@ import type {
   WorkMode,
 } from './types.ts'
 import type { ContentKind } from '@jobit/worker/content/types'
+import { readCountryConfig } from '@jobit/worker/countries'
 
 const PORT = Number(process.env.PORT ?? 3000)
 /**
@@ -538,6 +540,7 @@ export const app = new Elysia()
   .use(aiAdmin)
   .use(aiFaq)
   .use(aiVideo)
+  .use(ether)
   .get(
     '/api/jobs',
     async ({ query, request, status }) => {
@@ -720,6 +723,7 @@ export const app = new Elysia()
     return {
       count,
       scraped_at,
+      country: readCountryConfig().country,
       sources,
       categories: categoryFacets(jobs),
       departments: departmentFacets(jobs),

@@ -273,10 +273,10 @@ export const pt: Partial<Messages> = {
   'selftest.time.measured': 'Cerca de {min} min (média de {n} pessoas)',
   'selftest.time.estimated': 'Cerca de {min} min, aproximado',
   'selftest.intro.lead':
-    '{count} frases. {time}. Você avalia o quanto cada uma te descreve e, no final, vê cinco traços com uma leitura em linguagem simples e as áreas do painel que costumam combinar com você.',
+    '{sections} seções curtas ({count} frases). {time}. Você escolhe quais fazer e em que ordem.',
   'selftest.entry.title': 'Teste de autoconhecimento profissional',
   'selftest.entry.lead':
-    '{count} frases. {time}. As respostas ficam neste navegador e não são enviadas para lugar nenhum.',
+    '{count} frases em {sections} seções à sua escolha. {time}. As respostas ficam neste navegador e não são enviadas para lugar nenhum.',
   'onboarding.welcome.title': 'Bem-vindo ao JobIt',
   'onboarding.welcome.lead':
     'Reunimos em um só lugar as vagas de emprego do Uruguai, de todas as áreas e de todos os portais, com e sem experiência.',
@@ -368,9 +368,10 @@ export const pt: Partial<Messages> = {
   'onboarding.test.hint':
     'Melhora suas recomendações. Você pode fazer agora ou depois.',
   'onboarding.test.body':
-    '{count} frases. {time}. Com as respostas ajustamos suas recomendações.',
+    '{count} frases em {sections} seções à sua escolha. {time}. Com as respostas ajustamos suas recomendações.',
   'onboarding.test.done':
     'Você já fez o teste de autoconhecimento. Os resultados já ordenam suas recomendações.',
+  'onboarding.test.progress': 'Você fez {done} de {total} seções.',
   'onboarding.test.now': 'Fazer agora',
   'onboarding.test.later': 'Mais tarde',
   'onboarding.devices.title': 'Traga seus dados de outro dispositivo',
@@ -409,6 +410,72 @@ export const pt: Partial<Messages> = {
     'Seu currículo já respondeu {questions}, então pulamos essas. O que foi carregado continua editável em Perfil e em Preferências.',
   'onboarding.cv.one': 'uma pergunta',
   'onboarding.cv.many': '{n} perguntas',
+  'onboarding.ether.label': 'Ether, a guia do passo a passo',
+  'onboarding.ether.welcome.hello':
+    'Oi, eu sou a Ether e te acompanho. O que digo foi escrito de antemão: não leio suas respostas.',
+  'onboarding.ether.welcome.zdr':
+    'Modo privado total ligado: eu respeito isso em todo o percurso. Você muda quando quiser em Configurações.',
+  'onboarding.ether.setup.ask':
+    'Escolha como começar: com seu currículo eu preencho o básico de uma vez, ou você responde uma pergunta por vez.',
+  'onboarding.ether.lead.skipped': 'Sem problema com a anterior.',
+  'onboarding.ether.cv.answered':
+    'Seu currículo já respondeu {questions}. Vamos ver só o que ele não podia saber.',
+  'onboarding.ether.cv.missed':
+    'Do arquivo não saiu nada e tudo bem: seguimos com as perguntas, uma por vez.',
+  'onboarding.ether.studies.ask':
+    'Começo pelos estudos: cada vaga pede um nível e com isso mostro primeiro as que combinam com você.',
+  'onboarding.ether.studies.level':
+    'Anotado: nível {level}. Se você tem um curso específico, some abaixo e eu afino mais.',
+  'onboarding.ether.studies.degrees':
+    'Formação anotada. Mais adiante eu uso isso para sugerir áreas.',
+  'onboarding.ether.skills.ask':
+    'Cursos, certificações e anos de prática mostram quais vagas ficam ao seu alcance. Nada é obrigatório.',
+  'onboarding.ether.skills.courses':
+    'Cursos somados: {n}. Cada um abre vagas que o pedem.',
+  'onboarding.ether.skills.experience':
+    'Essa prática conta: eu levo em conta quando ordeno sua lista.',
+  'onboarding.ether.skills.noExperience':
+    'Sem experiência tudo bem: o JobIt foi pensado para o primeiro emprego e prioriza as vagas que não a pedem.',
+  'onboarding.ether.perfil.ask':
+    'Nome, região, cargo e idiomas servem para suas candidaturas e o filtro por título. Tudo opcional.',
+  'onboarding.ether.perfil.role':
+    'Você procura «{role}». Com isso eu filtro o quadro por título.',
+  'onboarding.ether.areas.ask':
+    'As áreas são o que mais muda sua lista. Marque as que você quer ver e descarte as que não.',
+  'onboarding.ether.areas.one':
+    'Você já tem uma área. Some mais se quiser mais variedade.',
+  'onboarding.ether.areas.many':
+    '{n} áreas marcadas: sua lista já toma forma. Depois você as ordena por preferência.',
+  'onboarding.ether.order.ask':
+    'Ordene da mais para a menos importante: o que está em cima aparece primeiro na sua lista.',
+  'onboarding.ether.where.ask':
+    'Diga onde você pode trabalhar e eu coloco primeiro o que fica perto.',
+  'onboarding.ether.where.some':
+    'Regiões anotadas: {n}. As vagas de lá vêm primeiro.',
+  'onboarding.ether.pay.ask':
+    'Um piso de salário poupa você de vagas que não servem. É opcional e fica no seu navegador.',
+  'onboarding.ether.pay.set': 'Anotado. Eu uso como piso ao ordenar sua lista.',
+  'onboarding.ether.shape.ask':
+    'Modalidade, jornada e nível afinam o final. Se tiver dúvida, deixe vazio e veja de tudo.',
+  'onboarding.ether.shape.some':
+    'Isso afina a lista. Tudo pode ser mudado depois em Configurações.',
+  'onboarding.ether.test.ask':
+    'Passo opcional: {total} seções curtas, uma por vez, na ordem que quiser.',
+  'onboarding.ether.test.partial':
+    'Você já está em {done} de {total} seções. Retome quando quiser, de onde parou.',
+  'onboarding.ether.test.done':
+    'Teste completo. Seu resultado e as áreas que costumam combinar ficam em Configurações.',
+  'onboarding.ether.devices.ask':
+    'Se você já usa o JobIt em outro dispositivo, traga seus dados com um QR ou um código. Se não, siga em frente.',
+  'onboarding.ether.summary.some':
+    'Isto é o que montamos juntos ({n} coisas). Se algo não bate, volte: nada é aplicado até você terminar.',
+  'onboarding.ether.summary.empty':
+    'Você não preencheu nada e tudo bem: vê todas as vagas. Reabra este passo a passo em Configurações → Privacidade.',
+  'onboarding.ether.done.answered':
+    'Pronto, sua lista ficou montada com {n} ajustes seus. Aqui está.',
+  'onboarding.ether.done.empty':
+    'Pronto. Você vai ver todas as vagas e ajusta quando quiser.',
+  'onboarding.map.label': 'Mapa do passo a passo',
   'onboarding.perfil.name': 'Seu nome',
   'onboarding.perfil.nameHint':
     'Como você assina uma candidatura. Pode deixar em branco.',
@@ -906,9 +973,24 @@ export const pt: Partial<Messages> = {
   'apiSource.count': '{n} ofertas',
   'apiSource.private':
     'A chave fica neste navegador. As fontes que não podem ser consultadas diretamente passam pelo repasse do JobIt, que não a guarda nem registra a consulta.',
+  'apiSource.countryNote':
+    'Mostrando as fontes para {country}. As fontes exclusivas do Uruguai não aparecem quando o país ativo é outro.',
+  'apiSource.treg.ownKey':
+    'Você está usando sua própria chave: não gasta a cota compartilhada.',
+  'apiSource.treg.quota':
+    'Chave compartilhada: restam {remaining} de {limit} buscas hoje.',
+  'apiSource.treg.premium':
+    'Premium: {limit} buscas por dia com a chave compartilhada.',
+  'apiSource.treg.premiumHint': 'Com Premium você tem mais buscas por dia.',
+  'apiSource.treg.sharedSignedOut':
+    'Entre na sua conta para usar a chave compartilhada do JobIt, ou adicione sua própria chave.',
   'apiSource.error.sinClave': 'Falta a chave',
+  'apiSource.error.sinClaveCuenta':
+    'Entre na sua conta ou adicione sua própria chave',
   'apiSource.error.claveInvalida': 'A chave não serve ou venceu',
-  'apiSource.error.sinCupo': 'A fonte não tem saldo',
+  'apiSource.error.sinCupo': 'Sua chave não tem saldo',
+  'apiSource.error.sinCupoDiario':
+    'Sua cota de hoje acabou. Adicione sua chave ou mude para Premium.',
   'apiSource.error.sinRespuesta': 'Não respondeu',
   'apiSource.error.sinOfertas': 'Não devolveu ofertas',
   'apiSource.error.formatoRaro': 'A resposta não foi entendida',
@@ -1010,6 +1092,113 @@ export const pt: Partial<Messages> = {
   'search.short.noExperience': 'Que não peçam experiência.',
 
   'search.short.days': 'Publicadas nos últimos N dias.',
+
+  /* Paleta Ctrl+K: comandos e busca semântica. */
+  'command.open': 'Abrir busca e comandos',
+  'command.trigger': 'Buscar',
+  'command.kbd': 'Ctrl K',
+  'command.kbd.esc': 'Esc',
+  'command.title': 'Buscar vagas ou ir para…',
+  'command.inputLabel': 'Buscar vagas ou comandos',
+  'command.placeholder': 'Busque vagas por significado ou escreva um comando',
+  'command.results': 'Resultados e comandos',
+  'command.close': 'Fechar',
+  'command.back': 'Voltar à busca',
+  'command.premium': 'Premium',
+  'command.group.views': 'Ir para',
+  'command.group.actions': 'Ações',
+  'command.group.settings': 'Configurações',
+  'command.group.offers': 'Vagas',
+  'command.empty': 'Não há comandos para isso.',
+  'command.minChars':
+    'Escreva pelo menos 2 letras para buscar vagas por significado.',
+  'command.search.loading': 'Buscando vagas por significado…',
+  'command.search.empty': 'Não encontramos vagas para isso.',
+  'command.search.unavailable':
+    'A busca semântica não está disponível no momento. Os comandos continuam funcionando.',
+  'command.search.error': 'Não foi possível buscar. Tente de novo.',
+  'command.search.viewAll': 'Ver todos os resultados',
+  'command.search.count': '{n} vagas',
+  'command.hint.navigate': 'Navegar',
+  'command.hint.select': 'Escolher',
+  'command.hint.close': 'Fechar',
+  'command.view.offers': 'Vagas',
+  'command.view.saved': 'Salvas',
+  'command.view.tracking': 'Acompanhamento',
+  'command.view.applications': 'Minhas candidaturas',
+  'command.view.services': 'Serviços',
+  'command.view.market': 'Mercado',
+  'command.view.news': 'Novidades',
+  'command.view.analyst': 'Analista de mercado',
+  'command.view.test': 'Teste de autoconhecimento',
+  'command.view.salary': 'Calculadora de salário',
+  'command.view.help': 'Ajuda',
+  'command.view.changelog': 'Novidades do JobIt',
+  'command.action.ether': 'Pergunte ao Ether',
+  'command.action.etherHint': 'Assistente com plano premium',
+  'command.action.replayOnboarding': 'Ver o onboarding de novo',
+  'command.action.replayOnboardingHint':
+    'Refazer as perguntas sem apagar seus dados',
+  'command.settings.profile': 'Perfil e dados básicos',
+  'command.settings.cv': 'Seu currículo',
+  'command.settings.search': 'Preferências de busca',
+  'command.settings.sources': 'Fontes de vagas',
+  'command.settings.self': 'Autoconhecimento',
+  'command.settings.account': 'Conta e sincronização',
+  'command.settings.devices': 'Dispositivos',
+  'command.settings.privacy': 'Privacidade e exclusão',
+  'command.settings.ai': 'Chaves de IA',
+  'command.settings.appearance': 'Aparência',
+  'command.settings.language': 'Idioma',
+  'command.settings.accessibility': 'Acessibilidade',
+
+  /* Ether na paleta: chat efêmero e aviso de provedor externo. */
+  'ether.chat.title': 'Ether',
+  'ether.chat.subtitle': 'Assistente do JobIt',
+  'ether.chat.intro':
+    'Pergunte o que quiser sobre busca de emprego, currículo, entrevistas ou como usar o JobIt.',
+  'ether.chat.messages': 'Conversa com o Ether',
+  'ether.chat.youLabel': 'Sua mensagem',
+  'ether.chat.etherLabel': 'Resposta do Ether',
+  'ether.chat.loadingStatus': 'Consultando o status do Ether…',
+  'ether.chat.statusError': 'Não foi possível consultar o status do Ether.',
+  'ether.chat.needSignIn':
+    'Entre na sua conta para usar o Ether. O assistente está incluído no plano premium.',
+  'ether.chat.needPremium':
+    'O Ether é um assistente para contas com plano premium. Você pode continuar usando a busca semântica e os comandos da paleta.',
+  'ether.chat.unavailable':
+    'O Ether não está disponível no momento. Tente mais tarde.',
+  'ether.chat.retry': 'Tentar de novo',
+  'ether.chat.limitReached':
+    'Você atingiu o limite diário do Ether ({limit} perguntas). Tente amanhã.',
+  'ether.chat.limitInline':
+    'Você atingiu o limite diário. Isso reinicia amanhã.',
+  'ether.chat.remaining': 'Restam {remaining} de {limit} perguntas hoje',
+  'ether.chat.consentTitle': 'Antes de perguntar',
+  'ether.chat.consent':
+    'A Anthropic processa sua mensagem para gerar a resposta. Ela não é guardada nem somada aos seus dados; não escreva dados sensíveis.',
+  'ether.chat.accept': 'Entendo que a Anthropic processa minha mensagem.',
+  'ether.chat.providerNote':
+    'A Anthropic processa sua mensagem. A conversa não é guardada.',
+  'ether.chat.placeholder':
+    'Pergunte ao Ether sobre busca, currículo ou entrevistas…',
+  'ether.chat.send': 'Enviar',
+  'ether.chat.sending': 'O Ether está pensando…',
+  'ether.chat.keyHint': 'Enter envia · Shift+Enter cria uma nova linha',
+  'ether.chat.new': 'Nova conversa',
+  'ether.chat.error.signedOut':
+    'Sua sessão não está ativa. Entre de novo para usar o Ether.',
+  'ether.chat.error.premium': 'O Ether requer um plano premium vigente.',
+  'ether.chat.error.limit':
+    'Você atingiu o limite diário do Ether. Tente amanhã.',
+  'ether.chat.error.invalid': 'A mensagem deve ter entre 1 e 1000 caracteres.',
+  'ether.chat.error.unavailable': 'O Ether não está disponível no momento.',
+  'ether.chat.error.provider':
+    'O provedor do Ether não respondeu. Tente de novo em um pouco.',
+  'ether.chat.error.timeout':
+    'O Ether demorou demais para responder. Tente de novo.',
+  'ether.chat.error.generic':
+    'Não foi possível obter a resposta. Tente de novo.',
 
   'board.count.showing': 'mostrando {n}',
 
@@ -3704,6 +3893,21 @@ export const pt: Partial<Messages> = {
 
   'admin.boosts.revokeAria': 'Remover o destaque de {title}',
 
+  'admin.treg.lead':
+    'Plano premium de contas de usuário: cota maior para a chave compartilhada do Treg. Até existir cobrança ele é concedido à mão; vence sozinho por data.',
+  'admin.treg.handle': 'Handle da conta',
+  'admin.treg.handlePlaceholder': 'faku',
+  'admin.treg.days': 'Dias de plano',
+  'admin.treg.grant': 'Conceder plano',
+  'admin.treg.until': 'até {date}',
+  'admin.treg.activeTitle': 'Planos vigentes',
+  'admin.treg.activeEmpty': 'Nenhum agora.',
+  'admin.treg.expiredTitle': 'Planos vencidos',
+  'admin.treg.revoke': 'Remover',
+  'admin.treg.revokeAria': 'Remover o plano de {handle}',
+  'admin.treg.empty': 'Ainda não há planos concedidos.',
+  'admin.treg.invalid': 'Digite o handle de uma conta',
+
   'admin.setup.finish': 'Criar a conta',
   'admin.setup.hint':
     'Ainda não há administradores. Para reivindicar o painel é preciso provar que se tem acesso ao servidor.',
@@ -3735,6 +3939,8 @@ export const pt: Partial<Messages> = {
   'admin.tab.offers': 'Ofertas',
 
   'admin.tab.services': 'Serviços',
+
+  'admin.tab.treg': 'Treg',
 
   'admin.tab.usage': 'Uso',
   'admin.feedback.lead':
@@ -4266,10 +4472,134 @@ export const pt: Partial<Messages> = {
 
   'selftest.seeResult': 'Ver meu resultado',
 
-  'selftest.pause': 'Pausar e continuar depois',
-
   'selftest.pauseHint':
     'Ao pausar, o que você respondeu fica guardado neste dispositivo.',
+
+  'selftest.section.gente.title': 'Com as pessoas',
+
+  'selftest.section.gente.hint':
+    'O quanto você se sente à vontade entre pessoas: conversar, atender, ser notado.',
+
+  'selftest.section.equipo.title': 'Em equipe',
+
+  'selftest.section.equipo.hint':
+    'Como você se dá com os outros: cooperar, ouvir, se colocar no lugar do outro.',
+
+  'selftest.section.orden.title': 'Ordem e constância',
+
+  'selftest.section.orden.hint':
+    'Como você se organiza: cumprir o que precisa fazer, cuidar dos detalhes, manter a ordem.',
+
+  'selftest.section.presion.title': 'Sob pressão',
+
+  'selftest.section.presion.hint':
+    'Como o estresse, a pressa e as mudanças de humor afetam você.',
+
+  'selftest.section.ideas.title': 'Ideias e aprendizado',
+
+  'selftest.section.ideas.hint':
+    'Sua curiosidade: imaginar, entender coisas novas e testar outras formas de fazer as coisas.',
+
+  'selftest.section.nav': 'Seções do teste',
+
+  'selftest.section.home': 'Início',
+
+  'selftest.section.result': 'Seu resultado',
+
+  'selftest.section.of': 'Seção {n} de {total}',
+
+  'selftest.section.status.empty': 'Não iniciada',
+
+  'selftest.section.status.partial': '{n} de {total} respondidas',
+
+  'selftest.section.status.complete': 'Completa',
+
+  'selftest.section.time': 'Cerca de {min} min · {total} frases',
+
+  'selftest.section.start': 'Começar',
+
+  'selftest.section.continue': 'Continuar',
+
+  'selftest.section.redo': 'Refazer',
+
+  'selftest.section.pause': 'Pausar e escolher outra',
+
+  'selftest.section.finish': 'Concluir seção',
+
+  'selftest.section.back': 'Todas as seções',
+
+  'selftest.section.next': 'Continuar com «{title}»',
+
+  'selftest.section.done.title': 'Você completou «{title}»',
+
+  'selftest.section.done.lead':
+    'Agora já dá para ler este traço no seu resultado.',
+
+  'selftest.section.done.left':
+    'Você fez {done} de {total} seções. Quanto mais fizer, mais completo é o resultado.',
+
+  'selftest.section.done.all':
+    'Você fez as cinco seções: seu perfil está completo.',
+
+  'selftest.hub.more.strong': 'Quanto mais seções você fizer, melhor.',
+
+  'selftest.hub.more.body':
+    'Cada seção soma um traço ao seu perfil e afina as áreas que sugerimos.',
+
+  'selftest.hub.overall': '{done} de {total} seções completas',
+
+  'selftest.hub.seePartial': 'Ver meu resultado parcial',
+
+  'selftest.hub.list': 'Escolha uma seção',
+
+  'selftest.hub.listHint':
+    'Na ordem que quiser e no seu ritmo. Cada uma tem dez frases e leva cerca de {min} min.',
+
+  'selftest.save.idle': 'Salva sozinho, neste dispositivo.',
+
+  'selftest.save.saved': 'Salvo neste dispositivo.',
+
+  'selftest.save.error':
+    'Não consegui salvar neste navegador: suas respostas continuam aqui enquanto você não fechar a aba.',
+
+  'selftest.redo.title': 'Refazer «{title}»?',
+
+  'selftest.redo.body':
+    'As {n} respostas desta seção são apagadas e o traço dela não aparece no seu resultado até você completá-la de novo. As outras seções não mudam.',
+
+  'selftest.redo.confirm': 'Sim, refazer',
+
+  'selftest.restart.title': 'Começar do zero?',
+
+  'selftest.restart.body':
+    'As {n} respostas e o resultado, de todas as seções, são apagados. Não fica cópia.',
+
+  'selftest.restart.confirm': 'Sim, começar do zero',
+
+  'selftest.result.partialTitle': 'Seu resultado parcial',
+
+  'selftest.result.partialLead':
+    'Sai das {done} de {total} seções que você completou: só os traços que deu para medir, sem inventar o resto. Quanto mais seções fizer, mais completo e mais justo fica.',
+
+  'selftest.result.pending.title': 'Para completar seu perfil',
+
+  'selftest.result.pending.hint':
+    'Cada seção que falta soma um traço ao gráfico e afina as sugestões de áreas.',
+
+  'selftest.result.pending.trait': 'Mede: {trait}',
+
+  'selftest.chart.pending': 'Não completada',
+
+  'selftest.chart.partialHint':
+    'Os traços das seções que faltam ficam sem ponto: não são calculados até você completá-las.',
+
+  'selftest.rubros.partialHint': 'Com mais seções elas se afinam.',
+
+  'selftest.rubros.partialEmpty':
+    'O que você respondeu ainda não basta para sugerir áreas. Complete outra seção e a lista se forma.',
+
+  'selftest.badge.locked':
+    'O badge é montado quando você completa as cinco seções.',
 
   'selftest.result.title': 'Seu resultado',
 

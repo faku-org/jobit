@@ -1,4 +1,11 @@
 import { htmlToText } from '../careers/text.ts'
+import {
+  type CountryCode,
+  countryName,
+  currencyOf,
+  DEFAULT_COUNTRY,
+  readCountryConfig,
+} from '../countries.ts'
 import { fetchJson } from '../http.ts'
 import type {
   JobDetail,
@@ -16,14 +23,24 @@ import type {
  */
 const SEARCH_URL = 'https://jsearch.p.rapidapi.com/search-v2'
 const HOST = 'jsearch.p.rapidapi.com'
-const QUERY = 'empleos en Uruguay'
-const COUNTRY = 'uy'
 /** JSearch devuelve diez ofertas por página. */
 const NUM_PAGES = 1
 const DELAY_MS = 800
 
 type Row = Record<string, unknown>
 type Env = Record<string, string | undefined>
+
+/** La consulta de JSearch para un país: `query` en español y `country` en ISO. */
+export function queryFor(country: CountryCode = DEFAULT_COUNTRY): {
+  query: string
+  country: string
+} {
+  const code = country.toUpperCase()
+  return {
+    query: `empleos en ${countryName(code)}`,
+    country: code.toLowerCase(),
+  }
+}
 
 const str = (value: unknown): string =>
   typeof value === 'string' ? value.trim() : ''
@@ -83,10 +100,11 @@ function readSalary(raw: Row): Salary | null {
   const min = num(raw.job_min_salary)
   const max = num(raw.job_max_salary)
   if (min === null && max === null) return null
+  const country = str(raw.job_country).toUpperCase() || DEFAULT_COUNTRY
   return {
     min,
     max,
-    currency: str(raw.job_salary_currency) || 'UYU',
+    currency: str(raw.job_salary_currency) || currencyOf(country),
   }
 }
 
@@ -135,14 +153,16 @@ export interface Mapped {
 export function mapRow(
   raw: Row,
   today = new Date().toISOString(),
+  country: CountryCode = DEFAULT_COUNTRY,
 ): Mapped | null {
   const title = str(raw.job_title)
   const applyUrl = str(raw.job_apply_link)
   if (!title || !isHttpUrl(applyUrl)) return null
 
-  /** La consulta ya pide Uruguay; una fila de otro país se descarta igual. */
-  const country = str(raw.job_country).toUpperCase()
-  if (country && country !== 'UY') return null
+  /** La consulta ya pide el país configurado; una fila de otro se descarta. */
+  const expected = country.toUpperCase()
+  const rowCountry = str(raw.job_country).toUpperCase()
+  if (rowCountry && rowCountry !== expected) return null
 
   const sourceId = str(raw.job_id) || applyUrl
   return {
@@ -190,10 +210,12 @@ async function collect(
 ): Promise<JobStub[]> {
   const token = readToken()
   if (!token) return []
+  const { country } = readCountryConfig()
+  const search = queryFor(country)
 
   const url = new URL(SEARCH_URL)
-  url.searchParams.set('query', QUERY)
-  url.searchParams.set('country', COUNTRY)
+  url.searchParams.set('query', search.query)
+  url.searchParams.set('country', search.country)
   url.searchParams.set('page', '1')
   url.searchParams.set('num_pages', String(NUM_PAGES))
 
@@ -210,13 +232,13 @@ async function collect(
   const rows = rowsFromPayload(payload)
   const found = new Map<string, Mapped>()
   for (const row of rows) {
-    const mapped = mapRow(row)
+    const mapped = mapRow(row, undefined, country)
     if (mapped) found.set(mapped.stub.source_id, mapped)
   }
 
   rawBySourceId.clear()
   for (const [id, mapped] of found) rawBySourceId.set(id, mapped.raw)
-  onProgress(`  búsqueda UY: ${found.size}/${rows.length} filas`)
+  onProgress(`  búsqueda ${country}: ${found.size}/${rows.length} filas`)
   return [...found.values()].map((mapped) => mapped.stub)
 }
 

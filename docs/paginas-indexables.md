@@ -109,10 +109,25 @@ aura) y monta `JobFit` con el perfil local. Sin perfil no baja nada más.
 Nada se manda al servidor: el cálculo es en el navegador, igual que en la app.
 El script lo resuelve la API leyendo `.vite/manifest.json` del build
 (`api/src/island.ts`: `WEB_ROOT`, `/var/www/jobs.wefaber.net` o `web/dist`); sin
-manifest la ficha sale sin isla, ni hueco ni datos. Sigue al sistema en claro y
-oscuro (`prefers-color-scheme`), no al tema de la app, para no desentonar con
-la ficha. Su CSS (`islands/job.css`) no trae el reset de Tailwind ni el `body`:
-solo los tokens y el aura (`web/src/theme.css`, que la app también importa).
+manifest la ficha sale sin isla, ni hueco ni datos. En desarrollo `ISLAND_SRC`
+(lo setea `scripts/dev.ts`) apunta a `/src/islands/job.ts` para que la sirva
+Vite, y la ficha mete el preámbulo de React Refresh para que la isla monte
+igual que en la app. Sigue al sistema en claro y oscuro
+(`prefers-color-scheme`), no al tema de la app, para no desentonar con la
+ficha. Su CSS (`islands/job.css`) no trae el reset completo de Tailwind ni el
+`body`: solo los tokens, el aura (`web/src/theme.css`, que la app también
+importa), las utilidades y un reset mínimo acotado a `#job-fit`, `.place-map` y
+`.place-commute` para que las reglas de elemento de la ficha no pisen los
+componentes.
+
+**En desarrollo.** `bun run dev` levanta API y web con la isla de Vite; la
+píldora «Páginas» abajo a la izquierda del tablero
+(`web/src/components/dev/DirectLinksOverlay.tsx`, solo con `import.meta.env.DEV`)
+abre los links directos que no viven en la barra de la app —ficha de oferta
+`/empleo/:id` (un id real de `/api/jobs?limit=1` o el de ejemplo si no hay
+ofertas), listados por puesto, rubro y departamento, `/mercado`, `/empresas` y
+las páginas de marca— en otra pestaña. La ficha también se puede abrir a mano
+con `/empleo/66f3f46c1b3f`.
 
 **Mapa y traslado.** El bloque "Dónde se trabaja" lee `job.geo` (`{lat, lng,
 label, source, place_id}`, opcional: `api/src/place.ts`). Con coordenadas y la

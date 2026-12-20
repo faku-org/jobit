@@ -113,6 +113,10 @@ el servidor la guarde (Zero Data Policy):
 - **Preguntas frecuentes** (`faq.ts`): un asistente en la página pública de la
   oferta que responde solo con lo publicado por esa empresa y cita la fuente.
   La pregunta no se guarda.
+- **Ether, asistente de cuentas premium** (`../ether.ts`, [`ether.md`](ether.md)):
+  no es una herramienta de empresa; usa el proveedor de texto de plataforma sin
+  BYOK y responde preguntas generales de búsqueda laboral. Tope diario por
+  cuenta con `AI_DAILY_ETHER`.
 - **Video del puesto** (`video.ts`): no es un archivo de video, es un guion de
   escenas (tarjetas que arma el navegador) más un audio con la voz. El flujo
   es guion (IA) → la empresa lo lee y edita → audio (IA) → escucha → publica.
@@ -122,20 +126,21 @@ el servidor la guarde (Zero Data Policy):
 
 ## Variables de entorno
 
-| Variable              | Por defecto                 | Qué hace                                                               |
-| --------------------- | --------------------------- | ---------------------------------------------------------------------- |
-| `ANTHROPIC_API_KEY`   | —                           | Clave de plataforma para el texto. Sin ella (y sin BYOK) no hay texto. |
-| `ELEVENLABS_API_KEY`  | —                           | Clave de plataforma para la voz. Sin ella (y sin BYOK) no hay voz.     |
-| `AI_MODEL`            | `claude-haiku-5-5`          | Modelo de texto.                                                       |
-| `ANTHROPIC_BASE_URL`  | `https://api.anthropic.com` | Base del proveedor de texto (solo para tests/proxies).                 |
-| `ELEVENLABS_BASE_URL` | `https://api.elevenlabs.io` | Base del proveedor de voz (solo para tests/proxies).                   |
-| `ELEVENLABS_MODEL`    | `eleven_multilingual_v2`    | Modelo de voz.                                                         |
-| `ELEVENLABS_VOICE_ID` | `JBFqnCBsd6RMkjVDRZzb`      | Voz de la biblioteca de ElevenLabs.                                    |
-| `AI_TIMEOUT_MS`       | `45000` (máx. `120000`)     | Espera máxima al proveedor.                                            |
-| `AI_DAILY_DRAFTS`     | `40`                        | Tope diario de borradores por empresa.                                 |
-| `AI_DAILY_FAQ`        | `300`                       | Tope diario de preguntas por empresa.                                  |
-| `AI_DAILY_VOICE`      | `6`                         | Tope diario de audios por empresa.                                     |
-| `AI_CACHE_TTL_MS`     | `3600000` (máx. `86400000`) | Vida de la caché en memoria.                                           |
+| Variable              | Por defecto                 | Qué hace                                                                   |
+| --------------------- | --------------------------- | -------------------------------------------------------------------------- |
+| `ANTHROPIC_API_KEY`   | —                           | Clave de plataforma para el texto. Sin ella (y sin BYOK) no hay texto.     |
+| `ELEVENLABS_API_KEY`  | —                           | Clave de plataforma para la voz. Sin ella (y sin BYOK) no hay voz.         |
+| `AI_MODEL`            | `claude-haiku-5-5`          | Modelo de texto.                                                           |
+| `ANTHROPIC_BASE_URL`  | `https://api.anthropic.com` | Base del proveedor de texto (solo para tests/proxies).                     |
+| `ELEVENLABS_BASE_URL` | `https://api.elevenlabs.io` | Base del proveedor de voz (solo para tests/proxies).                       |
+| `ELEVENLABS_MODEL`    | `eleven_multilingual_v2`    | Modelo de voz.                                                             |
+| `ELEVENLABS_VOICE_ID` | `JBFqnCBsd6RMkjVDRZzb`      | Voz de la biblioteca de ElevenLabs.                                        |
+| `AI_TIMEOUT_MS`       | `45000` (máx. `120000`)     | Espera máxima al proveedor.                                                |
+| `AI_DAILY_DRAFTS`     | `40`                        | Tope diario de borradores por empresa.                                     |
+| `AI_DAILY_FAQ`        | `300`                       | Tope diario de preguntas por empresa.                                      |
+| `AI_DAILY_VOICE`      | `6`                         | Tope diario de audios por empresa.                                         |
+| `AI_DAILY_ETHER`      | `20`                        | Tope diario por cuenta de usuario para Ether (ver [`ether.md`](ether.md)). |
+| `AI_CACHE_TTL_MS`     | `3600000` (máx. `86400000`) | Vida de la caché en memoria.                                               |
 
 Las claves de plataforma van en `api/.env` (nunca en el repo); ver
 [`../api/.env.example`](../api/.env.example).

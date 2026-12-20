@@ -1,7 +1,7 @@
 import { useMotionValueEvent, useReducedMotion, useSpring } from 'motion/react'
 import { useEffect, useId, useMemo, useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
-import { radarGeometry, toPoints } from '../../lib/radar.ts'
+import { type RadarInput, radarGeometry, toPoints } from '../../lib/radar.ts'
 import { TRAITS, type TraitScore, phraseText } from '../../lib/selfTest.ts'
 
 const SIZE = { width: 400, height: 310 }
@@ -15,15 +15,23 @@ const CENTER = { x: SIZE.width / 2, y: 158 }
  * lee es la tabla de abajo, con el mismo contenido. La entrada es un resorte
  * que corre una sola vez; con "reducir movimiento" el polígono aparece ya
  * completo.
+ *
+ * `scores` son solo los rasgos medidos. Los cinco ejes se dibujan siempre, pero
+ * un rasgo sin medir queda sin punto y con el rótulo apagado, y con menos de
+ * cinco no hay polígono: cada punto lleva un radio hasta el centro y nada más.
+ * Unir tres puntos sueltos dibujaría una forma que nadie midió.
  */
 export function Radar({ scores }: { scores: TraitScore[] }) {
   const t = useT()
   const captionId = useId()
   const reduced = useReducedMotion()
-  const geometry = useMemo(
-    () => radarGeometry(scores, { center: CENTER, radius: 104, labelGap: 18 }),
-    [scores],
-  )
+  const geometry = useMemo(() => {
+    const inputs: RadarInput[] = TRAITS.map((trait) => ({
+      key: trait.key,
+      percent: scores.find((score) => score.key === trait.key)?.percent ?? null,
+    }))
+    return radarGeometry(inputs, { center: CENTER, radius: 104, labelGap: 18 })
+  }, [scores])
 
   const spring = useSpring(reduced ? 1 : 0, {
     stiffness: 120,
@@ -41,7 +49,7 @@ export function Radar({ scores }: { scores: TraitScore[] }) {
   /* El resorte se pasa un poco de 1 (rebota): el polígono respira, pero los
      puntos nunca salen del anillo exterior de manera visible. */
   const shown = Math.max(0, progress)
-  const dots = geometry.dots(shown)
+  const dots = geometry.axisDots(shown)
 
   return (
     <figure className="m-0">
@@ -72,31 +80,52 @@ export function Radar({ scores }: { scores: TraitScore[] }) {
           />
         ))}
 
-        <polygon
-          fill="var(--color-brand)"
-          fillOpacity={0.22}
-          points={toPoints(dots)}
-          stroke="var(--color-brand)"
-          strokeLinejoin="round"
-          strokeWidth={2.25}
-        />
-        {dots.map((dot, index) => (
-          <circle
-            key={geometry.axes[index]?.key}
-            cx={dot.x}
-            cy={dot.y}
+        {geometry.complete ? (
+          <polygon
             fill="var(--color-brand)"
-            r={4}
-            stroke="var(--color-surface)"
-            strokeWidth={1.5}
+            fillOpacity={0.22}
+            points={toPoints(dots.flatMap((dot) => (dot ? [dot] : [])))}
+            stroke="var(--color-brand)"
+            strokeLinejoin="round"
+            strokeWidth={2.25}
           />
-        ))}
+        ) : (
+          dots.map((dot, index) =>
+            dot ? (
+              <line
+                key={geometry.axes[index]?.key}
+                stroke="var(--color-brand)"
+                strokeLinecap="round"
+                strokeWidth={2.25}
+                x1={CENTER.x}
+                x2={dot.x}
+                y1={CENTER.y}
+                y2={dot.y}
+              />
+            ) : null,
+          )
+        )}
+        {dots.map((dot, index) =>
+          dot ? (
+            <circle
+              key={geometry.axes[index]?.key}
+              cx={dot.x}
+              cy={dot.y}
+              fill="var(--color-brand)"
+              r={4}
+              stroke="var(--color-surface)"
+              strokeWidth={1.5}
+            />
+          ) : null,
+        )}
 
         {geometry.axes.map((axis) => (
           <text
             key={axis.key}
             dominantBaseline="middle"
-            fill="var(--color-ink)"
+            fill={
+              axis.percent === null ? 'var(--color-muted)' : 'var(--color-ink)'
+            }
             fontSize={12}
             fontWeight={600}
             textAnchor={axis.anchor}
@@ -122,18 +151,18 @@ export function Radar({ scores }: { scores: TraitScore[] }) {
             </tr>
           </thead>
           <tbody>
-            {scores.map((score) => (
-              <tr key={score.key}>
-                <th scope="row">
-                  {t(
-                    TRAITS.find((trait) => trait.key === score.key)?.label ??
-                      'selftest.chart.trait',
-                  )}
-                </th>
-                <td>{score.percent}</td>
-                <td>{phraseText(score, t)}</td>
-              </tr>
-            ))}
+            {TRAITS.map((trait) => {
+              const score = scores.find((entry) => entry.key === trait.key)
+              return (
+                <tr key={trait.key}>
+                  <th scope="row">{t(trait.label)}</th>
+                  <td>{score ? score.percent : '—'}</td>
+                  <td>
+                    {score ? phraseText(score, t) : t('selftest.chart.pending')}
+                  </td>
+                </tr>
+              )
+            })}
           </tbody>
         </table>
       </div>

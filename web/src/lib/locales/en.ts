@@ -274,10 +274,10 @@ export const en: Partial<Messages> = {
   'selftest.time.measured': 'About {min} min (average of {n} people)',
   'selftest.time.estimated': 'About {min} min, approximate',
   'selftest.intro.lead':
-    '{count} statements. {time}. You rate how much each one describes you, and at the end you see five traits with a plain-language reading and the board categories that tend to fit.',
+    '{sections} short sections ({count} statements). {time}. You choose which to do and in what order.',
   'selftest.entry.title': 'Work self-assessment test',
   'selftest.entry.lead':
-    '{count} statements. {time}. Answers stay in this browser and are not uploaded anywhere.',
+    '{count} statements in {sections} sections of your choice. {time}. Answers stay in this browser and are not uploaded anywhere.',
   'onboarding.welcome.title': 'Welcome to JobIt',
   'onboarding.welcome.lead':
     'We gather the job offers in Uruguay in one place, from every field and every job site, with and without experience.',
@@ -370,9 +370,10 @@ export const en: Partial<Messages> = {
   'onboarding.test.hint':
     'Improves your recommendations. You can do it now or later.',
   'onboarding.test.body':
-    '{count} statements. {time}. Your answers tune your recommendations.',
+    '{count} statements in {sections} sections of your choice. {time}. Your answers tune your recommendations.',
   'onboarding.test.done':
     'You already took the self-assessment test. Its results already sort your recommendations.',
+  'onboarding.test.progress': 'You have done {done} of {total} sections.',
   'onboarding.test.now': 'Take it now',
   'onboarding.test.later': 'Later',
   'onboarding.devices.title': 'Bring your data from another device',
@@ -411,6 +412,73 @@ export const en: Partial<Messages> = {
     'Your CV already answered {questions}, so we skipped them. What it loaded stays editable in Profile and Preferences.',
   'onboarding.cv.one': 'one question',
   'onboarding.cv.many': '{n} questions',
+  'onboarding.ether.label': 'Ether, your guide through the setup',
+  'onboarding.ether.welcome.hello':
+    'Hi, I am Ether and I will guide you. What I say is written in advance: I do not read your answers.',
+  'onboarding.ether.welcome.zdr':
+    'Total privacy mode is on: I keep to it all the way through. You can change it any time in Settings.',
+  'onboarding.ether.setup.ask':
+    'Pick how to start: with your CV I fill in the basics in one go, or you answer one question at a time.',
+  'onboarding.ether.lead.skipped': 'No problem about the last one.',
+  'onboarding.ether.cv.answered':
+    'Your CV already answered {questions}. Let us look only at what it could not know.',
+  'onboarding.ether.cv.missed':
+    'Nothing came out of the file and that is fine: we go on with the questions, one by one.',
+  'onboarding.ether.studies.ask':
+    'I start with studies: every offer asks for a level, and this lets me show the ones that suit you first.',
+  'onboarding.ether.studies.level':
+    'Noted: {level} level. If you have a specific degree, add it below and I will sharpen the list.',
+  'onboarding.ether.studies.degrees':
+    'Degree noted. Later I use it to suggest fields.',
+  'onboarding.ether.skills.ask':
+    'Courses, certifications and years of practice show which jobs are within reach. Nothing is required.',
+  'onboarding.ether.skills.courses':
+    'Courses added: {n}. Each one opens offers that ask for it.',
+  'onboarding.ether.skills.experience':
+    'That practice counts: I take it into account when I sort your list.',
+  'onboarding.ether.skills.noExperience':
+    'No experience is fine: JobIt is made for a first job and puts offers that do not ask for it first.',
+  'onboarding.ether.perfil.ask':
+    'Name, area, role and languages go into your applications and the title filter. All optional.',
+  'onboarding.ether.perfil.role':
+    'You are looking for “{role}”. I use it to filter the board by title.',
+  'onboarding.ether.areas.ask':
+    'Fields change your list the most. Mark the ones you want to see and rule out the ones you do not.',
+  'onboarding.ether.areas.one':
+    'You have one field. Add more if you want more variety.',
+  'onboarding.ether.areas.many':
+    '{n} fields marked: your list is taking shape. Next you put them in order of preference.',
+  'onboarding.ether.order.ask':
+    'Put them from most to least important: what is on top shows first in your list.',
+  'onboarding.ether.where.ask':
+    'Tell me where you can work and I put what is close to you first.',
+  'onboarding.ether.where.some':
+    'Areas noted: {n}. Offers from there come first.',
+  'onboarding.ether.pay.ask':
+    'A salary floor saves you from offers that do not fit. It is optional and stays in your browser.',
+  'onboarding.ether.pay.set':
+    'Noted. I use it as a floor when I sort your list.',
+  'onboarding.ether.shape.ask':
+    'Work mode, hours and level fine-tune the last bit. If you are unsure, leave it empty and see everything.',
+  'onboarding.ether.shape.some':
+    'That fine-tunes the list. You can change everything later in Settings.',
+  'onboarding.ether.test.ask':
+    'Optional step: {total} short sections you do one at a time, in any order.',
+  'onboarding.ether.test.partial':
+    'You are at {done} of {total} sections. Pick it up whenever you like, where you left off.',
+  'onboarding.ether.test.done':
+    'Test complete. Your result and the fields that tend to fit are in Settings.',
+  'onboarding.ether.devices.ask':
+    'If you already use JobIt on another device, bring your data with a QR or a code. If not, just move on.',
+  'onboarding.ether.summary.some':
+    'This is what we put together ({n} things). If something is off, go back: nothing is applied until you finish.',
+  'onboarding.ether.summary.empty':
+    'You filled in nothing and that is fine: you see all offers. Reopen this walkthrough from Settings → Privacy.',
+  'onboarding.ether.done.answered':
+    'Done, your list is set up with {n} choices of yours. Here it is.',
+  'onboarding.ether.done.empty':
+    'Done. You will see all the offers and you can adjust whenever you like.',
+  'onboarding.map.label': 'Walkthrough map',
   'onboarding.perfil.name': 'Your name',
   'onboarding.perfil.nameHint':
     'How you sign a job application. You can leave it empty.',
@@ -908,9 +976,23 @@ export const en: Partial<Messages> = {
   'apiSource.count': '{n} offers',
   'apiSource.private':
     'The key stays in this browser. Sources that cannot be queried directly go through the JobIt relay, which stores neither the key nor the query.',
+  'apiSource.countryNote':
+    'Showing sources for {country}. Uruguay-only sources are hidden when another country is active.',
+  'apiSource.treg.ownKey':
+    'You are using your own key: it does not use the shared quota.',
+  'apiSource.treg.quota':
+    'Shared key: {remaining} of {limit} searches left today.',
+  'apiSource.treg.premium':
+    'Premium: {limit} searches per day with the shared key.',
+  'apiSource.treg.premiumHint': 'Premium gives you more searches per day.',
+  'apiSource.treg.sharedSignedOut':
+    'Sign in to use JobIt’s shared key, or add your own key.',
   'apiSource.error.sinClave': 'The key is missing',
+  'apiSource.error.sinClaveCuenta': 'Sign in or add your own key',
   'apiSource.error.claveInvalida': 'The key is not valid or expired',
-  'apiSource.error.sinCupo': 'The source has no balance',
+  'apiSource.error.sinCupo': 'Your key has no balance',
+  'apiSource.error.sinCupoDiario':
+    'Your quota for today is used up. Add your own key or upgrade to Premium.',
   'apiSource.error.sinRespuesta': 'No answer',
   'apiSource.error.sinOfertas': 'It returned no offers',
   'apiSource.error.formatoRaro': 'The answer was not understood',
@@ -1012,6 +1094,108 @@ export const en: Partial<Messages> = {
   'search.short.noExperience': 'That ask for no experience.',
 
   'search.short.days': 'Posted in the last N days.',
+
+  /* Ctrl+K palette: commands and semantic search. */
+  'command.open': 'Open search and commands',
+  'command.trigger': 'Search',
+  'command.kbd': 'Ctrl K',
+  'command.kbd.esc': 'Esc',
+  'command.title': 'Search offers or go to…',
+  'command.inputLabel': 'Search offers or commands',
+  'command.placeholder': 'Search offers by meaning or type a command',
+  'command.results': 'Results and commands',
+  'command.close': 'Close',
+  'command.back': 'Back to search',
+  'command.premium': 'Premium',
+  'command.group.views': 'Go to',
+  'command.group.actions': 'Actions',
+  'command.group.settings': 'Settings',
+  'command.group.offers': 'Offers',
+  'command.empty': 'No commands for that.',
+  'command.minChars': 'Type at least 2 letters to search offers by meaning.',
+  'command.search.loading': 'Searching offers by meaning…',
+  'command.search.empty': 'We found no offers for that.',
+  'command.search.unavailable':
+    'Semantic search is unavailable right now. Commands still work.',
+  'command.search.error': 'Search failed. Try again.',
+  'command.search.viewAll': 'See all results',
+  'command.search.count': '{n} offers',
+  'command.hint.navigate': 'Navigate',
+  'command.hint.select': 'Select',
+  'command.hint.close': 'Close',
+  'command.view.offers': 'Offers',
+  'command.view.saved': 'Saved',
+  'command.view.tracking': 'Tracking',
+  'command.view.applications': 'My applications',
+  'command.view.services': 'Services',
+  'command.view.market': 'Market',
+  'command.view.news': 'News',
+  'command.view.analyst': 'Market analyst',
+  'command.view.test': 'Self-knowledge test',
+  'command.view.salary': 'Salary calculator',
+  'command.view.help': 'Help',
+  'command.view.changelog': 'JobIt news',
+  'command.action.ether': 'Ask Ether',
+  'command.action.etherHint': 'Assistant with premium plan',
+  'command.action.replayOnboarding': 'Replay onboarding',
+  'command.action.replayOnboardingHint':
+    'Go through the questions again without erasing your data',
+  'command.settings.profile': 'Profile and basic details',
+  'command.settings.cv': 'Your CV',
+  'command.settings.search': 'Search preferences',
+  'command.settings.sources': 'Offer sources',
+  'command.settings.self': 'Self-knowledge',
+  'command.settings.account': 'Account and sync',
+  'command.settings.devices': 'Devices',
+  'command.settings.privacy': 'Privacy and erasure',
+  'command.settings.ai': 'AI keys',
+  'command.settings.appearance': 'Appearance',
+  'command.settings.language': 'Language',
+  'command.settings.accessibility': 'Accessibility',
+
+  /* Ether in the palette: ephemeral chat and external provider notice. */
+  'ether.chat.title': 'Ether',
+  'ether.chat.subtitle': 'JobIt assistant',
+  'ether.chat.intro':
+    'Ask me anything about job searching, CVs, interviews or how to use JobIt.',
+  'ether.chat.messages': 'Conversation with Ether',
+  'ether.chat.youLabel': 'Your message',
+  'ether.chat.etherLabel': 'Ether’s reply',
+  'ether.chat.loadingStatus': 'Checking Ether status…',
+  'ether.chat.statusError': 'Could not check Ether status.',
+  'ether.chat.needSignIn':
+    'Sign in to your account to use Ether. The assistant is included in the premium plan.',
+  'ether.chat.needPremium':
+    'Ether is an assistant for premium-plan accounts. You can keep using semantic search and palette commands.',
+  'ether.chat.unavailable': 'Ether is unavailable right now. Try again later.',
+  'ether.chat.retry': 'Retry',
+  'ether.chat.limitReached':
+    'You reached Ether’s daily limit ({limit} questions). Try again tomorrow.',
+  'ether.chat.limitInline': 'You reached the daily limit. It resets tomorrow.',
+  'ether.chat.remaining': '{remaining} of {limit} questions left today',
+  'ether.chat.consentTitle': 'Before asking',
+  'ether.chat.consent':
+    'Anthropic processes your message to generate the reply. It is not stored or added to your data; do not type sensitive details.',
+  'ether.chat.accept': 'I understand Anthropic processes my message.',
+  'ether.chat.providerNote':
+    'Anthropic processes your message. The conversation is not stored.',
+  'ether.chat.placeholder': 'Ask Ether about job searching, CVs or interviews…',
+  'ether.chat.send': 'Send',
+  'ether.chat.sending': 'Ether is thinking…',
+  'ether.chat.keyHint': 'Enter sends · Shift+Enter adds a new line',
+  'ether.chat.new': 'New conversation',
+  'ether.chat.error.signedOut':
+    'Your session is not active. Sign in again to use Ether.',
+  'ether.chat.error.premium': 'Ether requires an active premium plan.',
+  'ether.chat.error.limit':
+    'You reached Ether’s daily limit. Try again tomorrow.',
+  'ether.chat.error.invalid':
+    'The message must be between 1 and 1000 characters.',
+  'ether.chat.error.unavailable': 'Ether is unavailable right now.',
+  'ether.chat.error.provider':
+    'Ether’s provider did not reply. Try again in a while.',
+  'ether.chat.error.timeout': 'Ether took too long to reply. Try again.',
+  'ether.chat.error.generic': 'Could not get a reply. Try again.',
 
   'board.count.showing': 'showing {n}',
 
@@ -3701,6 +3885,21 @@ export const en: Partial<Messages> = {
 
   'admin.boosts.revokeAria': 'Remove the feature from {title}',
 
+  'admin.treg.lead':
+    'Premium plan for user accounts: a higher quota for Treg’s shared key. Until payments exist it is granted by hand; it expires on its own by date.',
+  'admin.treg.handle': 'Account handle',
+  'admin.treg.handlePlaceholder': 'faku',
+  'admin.treg.days': 'Plan days',
+  'admin.treg.grant': 'Grant plan',
+  'admin.treg.until': 'until {date}',
+  'admin.treg.activeTitle': 'Active plans',
+  'admin.treg.activeEmpty': 'None right now.',
+  'admin.treg.expiredTitle': 'Expired plans',
+  'admin.treg.revoke': 'Remove',
+  'admin.treg.revokeAria': 'Remove the plan from {handle}',
+  'admin.treg.empty': 'No plans granted yet.',
+  'admin.treg.invalid': 'Type an account handle',
+
   'admin.setup.finish': 'Create the account',
   'admin.setup.hint':
     'There are no administrators yet. To claim the panel you have to prove you have access to the server.',
@@ -3732,6 +3931,8 @@ export const en: Partial<Messages> = {
   'admin.tab.offers': 'Offers',
 
   'admin.tab.services': 'Services',
+
+  'admin.tab.treg': 'Treg',
 
   'admin.tab.usage': 'Usage',
   'admin.feedback.lead':
@@ -4264,10 +4465,133 @@ export const en: Partial<Messages> = {
 
   'selftest.seeResult': 'See my result',
 
-  'selftest.pause': 'Pause and continue later',
-
   'selftest.pauseHint':
     'When you pause, what you answered stays saved on this device.',
+
+  'selftest.section.gente.title': 'Around people',
+
+  'selftest.section.gente.hint':
+    'How comfortable you feel among people: talking, serving them, being noticed.',
+
+  'selftest.section.equipo.title': 'In a team',
+
+  'selftest.section.equipo.hint':
+    'How you get along with others: cooperating, listening, putting yourself in their shoes.',
+
+  'selftest.section.orden.title': 'Order and follow-through',
+
+  'selftest.section.orden.hint':
+    'How you organize yourself: doing what you have to do, watching the details, keeping things tidy.',
+
+  'selftest.section.presion.title': 'Under pressure',
+
+  'selftest.section.presion.hint':
+    'How stress, rushes and mood swings affect you.',
+
+  'selftest.section.ideas.title': 'Ideas and learning',
+
+  'selftest.section.ideas.hint':
+    'Your curiosity: imagining, grasping new things and trying other ways of doing things.',
+
+  'selftest.section.nav': 'Test sections',
+
+  'selftest.section.home': 'Start',
+
+  'selftest.section.result': 'Your result',
+
+  'selftest.section.of': 'Section {n} of {total}',
+
+  'selftest.section.status.empty': 'Not started',
+
+  'selftest.section.status.partial': '{n} of {total} answered',
+
+  'selftest.section.status.complete': 'Complete',
+
+  'selftest.section.time': 'About {min} min · {total} statements',
+
+  'selftest.section.start': 'Start',
+
+  'selftest.section.continue': 'Continue',
+
+  'selftest.section.redo': 'Redo',
+
+  'selftest.section.pause': 'Pause and pick another',
+
+  'selftest.section.finish': 'Finish section',
+
+  'selftest.section.back': 'All sections',
+
+  'selftest.section.next': 'Continue with “{title}”',
+
+  'selftest.section.done.title': 'You completed “{title}”',
+
+  'selftest.section.done.lead': 'This trait now shows up in your result.',
+
+  'selftest.section.done.left':
+    'You have done {done} of {total} sections. The more you do, the fuller your result.',
+
+  'selftest.section.done.all':
+    'You did all five sections: your profile is complete.',
+
+  'selftest.hub.more.strong': 'The more sections you do, the better.',
+
+  'selftest.hub.more.body':
+    'Each section adds a trait to your profile and sharpens the categories we suggest.',
+
+  'selftest.hub.overall': '{done} of {total} sections complete',
+
+  'selftest.hub.seePartial': 'See my partial result',
+
+  'selftest.hub.list': 'Pick a section',
+
+  'selftest.hub.listHint':
+    'In any order and at your own pace. Each one is ten statements and takes about {min} min.',
+
+  'selftest.save.idle': 'It saves by itself, on this device.',
+
+  'selftest.save.saved': 'Saved on this device.',
+
+  'selftest.save.error':
+    'I could not save in this browser: your answers stay here as long as you do not close the tab.',
+
+  'selftest.redo.title': 'Redo “{title}”?',
+
+  'selftest.redo.body':
+    'The {n} answers of this section are deleted and its trait stays out of your result until you complete it again. The other sections do not change.',
+
+  'selftest.redo.confirm': 'Yes, redo it',
+
+  'selftest.restart.title': 'Start from scratch?',
+
+  'selftest.restart.body':
+    'The {n} answers and the result, from every section, are deleted. No copy is kept.',
+
+  'selftest.restart.confirm': 'Yes, start from scratch',
+
+  'selftest.result.partialTitle': 'Your partial result',
+
+  'selftest.result.partialLead':
+    'It comes from the {done} of {total} sections you completed: only the traits that could be measured, without making up the rest. The more sections you do, the fuller and fairer it gets.',
+
+  'selftest.result.pending.title': 'To complete your profile',
+
+  'selftest.result.pending.hint':
+    'Each missing section adds a trait to the chart and sharpens the category suggestions.',
+
+  'selftest.result.pending.trait': 'Measures: {trait}',
+
+  'selftest.chart.pending': 'Not completed',
+
+  'selftest.chart.partialHint':
+    'Traits from missing sections have no dot: they are not calculated until you complete them.',
+
+  'selftest.rubros.partialHint': 'They sharpen with more sections.',
+
+  'selftest.rubros.partialEmpty':
+    'What you answered is not enough yet to suggest categories. Complete another section and the list builds up.',
+
+  'selftest.badge.locked':
+    'The badge is built once you complete all five sections.',
 
   'selftest.result.title': 'Your result',
 

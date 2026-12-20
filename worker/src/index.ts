@@ -18,28 +18,13 @@ import { proxyDescription } from './http.ts'
 import { buildMarketDay, historyFilePath, recordDay } from './history.ts'
 import { keepIfEmpty } from './keep.ts'
 import { toJob } from './normalize.ts'
-import { buscojobs } from './sources/buscojobs.ts'
-import { computrabajo } from './sources/computrabajo.ts'
-import { empleo } from './sources/empleo.ts'
-import { jsearch, jsearchEnabled } from './sources/jsearch.ts'
-import { sitioPropio, sitioPropioEnabled } from './sources/sitio-propio.ts'
-import { treg, tregEnabled } from './sources/treg.ts'
-import { uruguayconcursa } from './sources/uruguayconcursa.ts'
+import { selectSources } from './sources/registry.ts'
 import type { Job, JobStub, JobsFile, Source } from './types.ts'
 
 const OUTPUT_PATH = resolve(import.meta.dir, '../output/jobs.json')
-/** treg.to solo entra si hay config en el entorno (JOBIT_TREG_*): apagada por defecto. */
-const SOURCES: Source[] = [
-  buscojobs,
-  uruguayconcursa,
-  empleo,
-  computrabajo,
-  ...(tregEnabled() ? [treg] : []),
-  /** JSearch (RapidAPI): solo con `JOBIT_RAPID_TOKEN` en el entorno. */
-  ...(jsearchEnabled() ? [jsearch] : []),
-  /** Páginas de empleo propias de las empresas: solo con JOBIT_CAREERS=1. */
-  ...(sitioPropioEnabled() ? [sitioPropio] : []),
-]
+/** País configurado (`JOBIT_COUNTRY`, UY por defecto) y fuentes que corren. */
+const selection = selectSources()
+const SOURCES: Source[] = selection.sources
 
 const DETAIL_CONCURRENCY = 3
 
@@ -209,6 +194,12 @@ correos de contacto: ${updated} ofertas con correo nuevo, ${requests} sitios con
 async function run(): Promise<void> {
   const options = parseArgs(Bun.argv.slice(2))
   const startedAt = Date.now()
+  if (selection.country !== 'UY') log(`país configurado: ${selection.country}`)
+  if (selection.skipped.length > 0) {
+    log(
+      `fuentes omitidas para ${selection.country}: ${selection.skipped.join(', ')}`,
+    )
+  }
   const cache = await DetailCache.load()
   const previous = await readPrevious()
   log(`cache: ${cache.size} detalles`)

@@ -4,6 +4,7 @@ import { escapeHtml } from './html.ts'
 import { dateLabel } from './job.ts'
 import { layout } from './layout.ts'
 import { CATEGORIES, categoryLabel } from '@jobit/worker/categories'
+import { companyDisplayName } from '@jobit/worker/company'
 import { departmentOf } from '@jobit/worker/departments'
 import { ROLES, roleOf } from '@jobit/worker/roles'
 
@@ -13,7 +14,7 @@ export const jobListHtml = (jobs: Job[]): string =>
     .map((job) => {
       const where =
         [job.city, job.department].filter(Boolean).join(', ') || 'Uruguay'
-      return `<li><a href="/empleo/${encodeURIComponent(job.id)}">${escapeHtml(job.title)}</a><div class="where">${escapeHtml(job.company ?? 'JobIt')} · ${escapeHtml(where)}</div></li>`
+      return `<li><a href="/empleo/${encodeURIComponent(job.id)}">${escapeHtml(job.title)}</a><div class="where">${escapeHtml(companyDisplayName(job.company) ?? 'JobIt')} · ${escapeHtml(where)}</div></li>`
     })
     .join('')
 

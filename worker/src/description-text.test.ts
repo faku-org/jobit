@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import {
+  cleanLostSymbols,
   normalizeDescription,
   sentences,
   splitParagraph,
@@ -105,5 +106,43 @@ describe('normalizeDescription', () => {
     expect(text).toContain(
       'requerimientos del cargo.\n\nSe distingue de los grados',
     )
+  })
+})
+
+describe('cleanLostSymbols', () => {
+  test('saca las corridas de "?" con sus espacios de los casos reales', () => {
+    expect(cleanLostSymbols('???? Ofrecemos:')).toBe('Ofrecemos:')
+    expect(cleanLostSymbols('cosmética??')).toBe('cosmética')
+    expect(cleanLostSymbols('¡Buscamos veterinario/a! ????')).toBe(
+      '¡Buscamos veterinario/a!',
+    )
+    expect(cleanLostSymbols('????? Somos una Proveeduría Marítima con')).toBe(
+      'Somos una Proveeduría Marítima con',
+    )
+    expect(cleanLostSymbols('?? Escribana')).toBe('Escribana')
+  })
+
+  test('conserva un "?" suelto y las preguntas con "¿...?"', () => {
+    expect(cleanLostSymbols('¿Te apasionan las ventas?')).toBe(
+      '¿Te apasionan las ventas?',
+    )
+    expect(cleanLostSymbols('¿Buscás trabajo? Postulate.')).toBe(
+      '¿Buscás trabajo? Postulate.',
+    )
+    expect(cleanLostSymbols('Pregunta?')).toBe('Pregunta?')
+  })
+
+  test('en normalizeDescription limpia por línea y no rompe títulos ni listas', () => {
+    const { text } = normalizeDescription(
+      '???? Ofrecemos:\n???? Excelentes comisiones\n???? Buen ambiente laboral\n\ncosmética??\n¡Buscamos veterinario/a! ????\n?? Escribana\n¿Te apasionan las ventas?',
+    )
+    expect(text).toContain(
+      'Ofrecemos:\n- Excelentes comisiones\n- Buen ambiente laboral',
+    )
+    expect(text).toContain('cosmética')
+    expect(text).toContain('¡Buscamos veterinario/a!')
+    expect(text).toContain('Escribana')
+    expect(text).toContain('¿Te apasionan las ventas?')
+    expect(text).not.toContain('??')
   })
 })

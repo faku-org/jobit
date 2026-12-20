@@ -13,6 +13,14 @@ bun run --cwd web typecheck
 cd web && bun test
 ```
 
+En desarrollo el tablero muestra dos herramientas flotantes que el build no
+incluye (`import.meta.env.DEV`): «Anotar» y, en la esquina inferior izquierda,
+«Páginas» (`components/dev/DirectLinksOverlay.tsx`), un panel con los links
+directos que no están en la navegación —la ficha de oferta `/empleo/:id` con un
+id real o el de ejemplo, los listados de puesto/rubro/departamento, Mercado,
+Empresas y las páginas de marca— para abrirlos en otra pestaña y comprobar que
+funcionen. Los links salen de `lib/directLinks.ts`.
+
 En desarrollo, `web/vite.config.ts` proxea `/api`, `/empleo`, `/mercado`,
 `/rubro`, `/departamento` y `/puesto` hacia la API, y resuelve
 `/empresas/entrar` y `/empresas/<slug>/admin` (el panel de la empresa, antes
@@ -39,6 +47,7 @@ src/
   index.css           tokens de Tailwind (@theme) y base
   components/
     board/            isla, filtros, pestañas, guardadas/seguimiento
+    command/          paleta Ctrl+K: comandos, búsqueda semántica y Ether (docs/ether.md)
     page/             PageHeader y PanelSection de las views propias
     help/             la página de ayuda
     news/             la página de novedades
@@ -94,6 +103,28 @@ Enlaces viejos: `?view=tracking` se lee como `?view=saved&tab=tracking` y
 pasó a ser Configuración) se lee como `?view=settings` y conserva
 el ancla. La barra se reescribe con
 `replaceState` al cargar. La regla de diseño está en `DESIGN.md` ("Navegación").
+
+### Paleta Ctrl+K
+
+`Ctrl+K` / `Cmd+K` en cualquier pantalla (o el botón Buscar de la isla) abre
+`components/command/CommandPalette.tsx`: un diálogo modal con foco atrapado,
+Esc y clic afuera para cerrar, scroll bloqueado y foco devuelto al botón de la
+isla. Arranca con los comandos agrupados (`commands.ts`): vistas, acciones
+(repetir el onboarding, Ether) y tarjetas de Configuración por su ancla
+(`#id`), filtrados sin mayúsculas ni acentos. Al escribir dos letras o más,
+`paletteSearch.ts` pide `GET /api/search?q=…&limit=5` con 300 ms de debounce y
+`AbortController`; muestra cargando, sin resultados, error o 503 (sin embedder,
+los comandos siguen funcionando) y una fila "Ver todos los resultados" que
+navega a Ofertas con `?q=`. Elegir una oferta abre la ficha de siempre.
+
+En cuentas premium, "Preguntale a Ether" cambia el panel al chat de
+`EtherChat.tsx`: consulta `GET /api/ether/status` al abrir y después de cada
+pregunta, exige aceptar el aviso de Anthropic antes de enviar, manda con
+`POST /api/ether/ask` (Enter envía, Shift+Enter hace una línea nueva, tope de
+1000 letras) y mapea cada error a un texto propio. La conversación vive solo en
+memoria y se pierde al cerrar la paleta; el único dato local es el booleano
+`jobit.ether.consent.v1`, que "Borrar todos mis datos" también limpia. Detalle
+completo en [`ether.md`](ether.md).
 
 ## La lista de ofertas
 

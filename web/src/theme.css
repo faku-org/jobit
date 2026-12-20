@@ -514,18 +514,24 @@
    por ejemplo) se excluye con `:not([aria-modal='true'] …)` y sigue igual.
    Lo que lleva blur se oculta en vez de dejarlo sin filtro: sin el desenfoque
    esas capas serían un bloque de color con el filo duro. */
-html:has([aria-modal='true']) .aura:not([aria-modal='true'] .aura) {
+/* Un `aria-modal` con `hidden` no es un diálogo abierto (el menú móvil del
+   header público lo lleva así): solo cuenta el visible. */
+html:has([aria-modal='true']:not([hidden]))
+  .aura:not([aria-modal='true'] .aura) {
   animation: none;
 }
 
-html:has([aria-modal='true']) .aura:not([aria-modal='true'] .aura)::before,
-html:has([aria-modal='true']) .aura:not([aria-modal='true'] .aura) .aura-glass,
-html:has([aria-modal='true'])
+html:has([aria-modal='true']:not([hidden]))
+  .aura:not([aria-modal='true'] .aura)::before,
+html:has([aria-modal='true']:not([hidden]))
+  .aura:not([aria-modal='true'] .aura)
+  .aura-glass,
+html:has([aria-modal='true']:not([hidden]))
   .aura-edge:not([aria-modal='true'] .aura-edge)::after {
   display: none;
 }
 
-html:has([aria-modal='true'])
+html:has([aria-modal='true']:not([hidden]))
   .aura-edge:not([aria-modal='true'] .aura-edge)::before {
   animation: none;
 }

@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { errorFrom, jobsFromPayload, search } from './treg.ts'
+import {
+  STATUS_PATH,
+  errorFrom,
+  fetchStatus,
+  jobsFromPayload,
+  search,
+  treg,
+} from './treg.ts'
 
 /**
  * Una respuesta del gateway como las que trae la búsqueda por país: filas
@@ -91,6 +98,7 @@ describe('errorFrom', () => {
     expect(errorFrom(400, { error: 'sin_clave' })).toBe('sin_clave')
     expect(errorFrom(401, { error: 'clave_invalida' })).toBe('clave_invalida')
     expect(errorFrom(402, { error: 'sin_cupo' })).toBe('sin_cupo')
+    expect(errorFrom(429, { error: 'sin_cupo' })).toBe('sin_cupo_diario')
     expect(errorFrom(502, { error: 'sin_respuesta' })).toBe('sin_respuesta')
   })
 
@@ -120,10 +128,20 @@ describe('search', () => {
     }) as typeof fetch
   }
 
-  test('sin clave no llama a nadie', async () => {
-    stub(() => new Response('{}'))
-    expect(await search('  ')).toEqual({ jobs: [], error: 'sin_clave' })
-    expect(seen).toBeNull()
+  test('sin clave propia pide al proxy sin encabezado para usar la compartida', async () => {
+    stub(
+      () =>
+        new Response(JSON.stringify(PAYLOAD), {
+          headers: { 'content-type': 'application/json' },
+        }),
+    )
+    const result = await search('  ')
+    expect(result.error).toBeNull()
+    expect(result.jobs).toHaveLength(2)
+    expect(seen?.url).toBe('/api/fuentes/treg')
+    expect(seen?.init.credentials).toBe('same-origin')
+    const headers = new Headers(seen?.init.headers)
+    expect(headers.get('x-treg-token')).toBeNull()
   })
 
   test('pide a la búsqueda de país con la clave en su encabezado', async () => {
@@ -143,6 +161,20 @@ describe('search', () => {
     expect(headers.get('x-treg-token')).toBe('clave_de_prueba')
     expect(JSON.parse(String(seen?.init.body))).toEqual({
       country: 'UY',
+      limit: 10,
+    })
+  })
+
+  test('manda el país activo que le pasan', async () => {
+    stub(
+      () =>
+        new Response(JSON.stringify(PAYLOAD), {
+          headers: { 'content-type': 'application/json' },
+        }),
+    )
+    await search('clave', undefined, 'ar')
+    expect(JSON.parse(String(seen?.init.body))).toEqual({
+      country: 'AR',
       limit: 10,
     })
   })
@@ -173,5 +205,67 @@ describe('search', () => {
       throw new TypeError('Failed to fetch')
     })
     expect(await search('clave')).toEqual({ jobs: [], error: 'sin_respuesta' })
+  })
+
+  test('el 429 del cupo diario llega como sin_cupo_diario', async () => {
+    stub(
+      () =>
+        new Response(JSON.stringify({ error: 'sin_cupo' }), { status: 429 }),
+    )
+    expect(await search('')).toEqual({ jobs: [], error: 'sin_cupo_diario' })
+  })
+})
+
+describe('fetchStatus', () => {
+  let seen: { url: string; init: RequestInit } | null = null
+
+  function stub(answer: () => Promise<Response> | Response): void {
+    seen = null
+    globalThis.fetch = (async (
+      input: RequestInfo | URL,
+      init?: RequestInit,
+    ) => {
+      seen = { url: String(input), init: init ?? {} }
+      return answer()
+    }) as typeof fetch
+  }
+
+  test('lee el cupo compartido y las banderas sin datos personales', async () => {
+    stub(
+      () =>
+        new Response(
+          JSON.stringify({
+            default_key: true,
+            signed_in: true,
+            premium: false,
+            daily_limit: 3,
+            used: 1,
+            remaining: 2,
+          }),
+        ),
+    )
+    expect(await fetchStatus()).toEqual({
+      default_key: true,
+      signed_in: true,
+      premium: false,
+      daily_limit: 3,
+      used: 1,
+      remaining: 2,
+    })
+    expect(seen?.url).toBe(STATUS_PATH)
+    expect(seen?.init.credentials).toBe('same-origin')
+  })
+
+  test('sin API o sin red devuelve null', async () => {
+    stub(() => new Response('no', { status: 503 }))
+    expect(await fetchStatus()).toBeNull()
+    stub(() => {
+      throw new TypeError('Failed to fetch')
+    })
+    expect(await fetchStatus()).toBeNull()
+  })
+
+  test('Treg se declara fuente con clave compartida', () => {
+    expect(treg.sharedKey).toBe(true)
   })
 })

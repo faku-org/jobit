@@ -61,6 +61,8 @@ import {
   useTracking,
 } from './hooks/useTracking.ts'
 import { useTheme } from './hooks/useTheme.ts'
+import { isPaletteShortcut } from './components/command/commands.ts'
+import type { PaletteDestination } from './components/command/commands.ts'
 import { type Translate, useLocale, useT } from './hooks/useLocale.ts'
 import { takePendingCode } from './lib/deviceSync.ts'
 import { isAbortError, jobsQueryKey } from './lib/api.ts'
@@ -166,6 +168,10 @@ const loadFeedbackTool = () =>
   import('./components/feedback/FeedbackTool.tsx').then((module) => ({
     default: module.FeedbackTool,
   }))
+const loadCommandPalette = () =>
+  import('./components/command/CommandPalette.tsx').then((module) => ({
+    default: module.CommandPalette,
+  }))
 
 const loadMyApplications = () =>
   import('./components/postulaciones/MyApplicationsPage.tsx').then(
@@ -186,6 +192,7 @@ const SettingsPage = lazy(loadSettings)
 const SalaryPage = lazy(loadSalary)
 const ChangelogPage = lazy(loadChangelog)
 const FeedbackTool = lazy(loadFeedbackTool)
+const CommandPalette = lazy(loadCommandPalette)
 
 /**
  * One line under the tabs saying what each list is for. The shortlist and the
@@ -224,6 +231,9 @@ export default function App() {
   const [reviewingDiscarded, setReviewingDiscarded] = useState(false)
   /** La hoja de filtros del teléfono (debajo de `md`). */
   const [filtersOpen, setFiltersOpen] = useState(false)
+  /** La paleta Ctrl+K: se abre desde cualquier lugar y no guarda estado. */
+  const [paletteOpen, setPaletteOpen] = useState(false)
+  const paletteTriggerRef = useRef<HTMLButtonElement>(null)
   /** Ofertas: ver la lista o el mapa con la misma consulta. */
   const [mapMode, setMapMode] = useState(false)
   const [onlySimilar, setOnlySimilar] = useState(false)
@@ -312,6 +322,26 @@ export default function App() {
    */
   const showIntro =
     (!isOnboarded(prefs.profile) || replayingIntro) && !arrivedByLink
+
+  /** Ctrl+K / Cmd+K abre la paleta en toda la app. La herramienta de anotación
+   * de desarrollo usa su propio teclado: si está capturando, se respeta. */
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!isPaletteShortcut(event)) return
+      const target = event.target
+      if (target instanceof Element && target.closest('[data-annotate-tool]'))
+        return
+      if (document.documentElement.style.cursor === 'crosshair') return
+      if (showIntro) return
+      event.preventDefault()
+      if (paletteOpen) return
+      void loadCommandPalette()
+      setPaletteOpen(true)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [paletteOpen, showIntro])
+
   useTheme(prefs.theme)
   useDisplay(prefs.display)
   useJobLink(openJob, setOpenJob)
@@ -389,7 +419,11 @@ export default function App() {
   const market = useMarket(isMarketView || isNewsView || isAnalystView)
   const analyst = useAnalyst(isAnalystView)
   const customFeeds = useCustomFeeds(prefs.feeds, prefs.privacy)
-  const apiSources = useApiSources(prefs.apiSources, prefs.privacy)
+  const apiSources = useApiSources(
+    prefs.apiSources,
+    prefs.privacy,
+    meta?.country,
+  )
   const hasPreferences = preferenceCount(prefs.preferences) > 0
   const similarOnly = onlySimilar && hasPreferences
 
@@ -727,6 +761,25 @@ export default function App() {
     setMapMode(false)
   }
 
+  /** Lo que pide la paleta Ctrl+K: una vista, una tarjeta de Configuración o
+   * una búsqueda en el tablero. Las secciones se abren por su ancla, que es
+   * la misma vía que usa el resto de la app. */
+  const navigateFromPalette = (destination: PaletteDestination) => {
+    if (destination.section) {
+      const url = new URL(window.location.href)
+      url.hash = destination.section
+      window.history.replaceState(window.history.state, '', url)
+      if (view === 'settings') window.dispatchEvent(new Event('hashchange'))
+      else changeView('settings')
+      return
+    }
+    changeView(destination.view)
+    if (destination.view === 'saved' && destination.tab === 'tracking')
+      setSavedTab('tracking')
+    if (destination.view === 'all' && destination.query !== undefined)
+      setFilters({ ...EMPTY_FILTERS, q: destination.query })
+  }
+
   /* "Pausar y seguir después" del test: vuelve a la vista anterior y, si
      venía de una tarjeta de Configuración, la reabre en esa misma tarjeta. */
   const leaveTest = () => {
@@ -801,8 +854,14 @@ export default function App() {
             : undefined
         }
         view={view}
+        paletteTriggerRef={paletteTriggerRef}
         onChangeDisplay={prefs.setDisplay}
         onChangeTheme={prefs.setTheme}
+        onOpenPalette={() => {
+          void loadCommandPalette()
+          setPaletteOpen(true)
+        }}
+        onPrefetchPalette={() => void loadCommandPalette()}
         onOpenHelp={() => changeView('help')}
         onOpenNews={() => changeView('news')}
         onOpenSettings={() => changeView('settings')}
@@ -1493,6 +1552,23 @@ export default function App() {
       {feedbackOpen ? (
         <Suspense fallback={null}>
           <FeedbackTool onClose={() => setFeedbackOpen(false)} />
+        </Suspense>
+      ) : null}
+
+      {/* La paleta Ctrl+K: búsqueda semántica, comandos y Ether en cuentas
+          premium. Se desmonta al cerrar, así el chat y la consulta se borran. */}
+      {paletteOpen && !showIntro ? (
+        <Suspense fallback={null}>
+          <CommandPalette
+            returnFocusTo={paletteTriggerRef}
+            onClose={() => setPaletteOpen(false)}
+            onNavigate={navigateFromPalette}
+            onOpenJob={(job) => setOpenJob(job)}
+            onReplayOnboarding={() => {
+              setReplayingIntro(true)
+              changeView('all')
+            }}
+          />
         </Suspense>
       ) : null}
     </div>

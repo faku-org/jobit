@@ -70,6 +70,8 @@ const ZONES = [
   'buscojobs.',
   'employer.',
   'followup.',
+  'onboarding.ether.',
+  'onboarding.map.',
 ]
 
 const inZones = (key: MessageKey): boolean =>
@@ -134,6 +136,8 @@ describe('qué se puede elegir', () => {
  * marca —"JobIt"— no se traduce y va en la lista de siempre.
  */
 const MIGRATED = [
+  'components/command/CommandPalette.tsx',
+  'components/command/EtherChat.tsx',
   'components/board/CategoryChips.tsx',
   'components/board/DynamicIsland.tsx',
   'components/board/FilterBar.tsx',
@@ -152,6 +156,9 @@ const MIGRATED = [
   'components/profile/BuscoJobsCopy.tsx',
   'components/profile/CustomSources.tsx',
   'components/profile/PhotoField.tsx',
+  'components/profile/onboarding/EtherGuide.tsx',
+  'components/profile/onboarding/StepMap.tsx',
+  'components/ether/EtherCompanion.tsx',
   'components/job/ApplyFooter.tsx',
   'components/job/ApplyMessage.tsx',
   'components/job/CommuteBlock.tsx',

@@ -167,3 +167,33 @@ export function empleoCategory(categorySlugs: string[], title: string): string {
   }
   return titleCategory(title) ?? 'otros'
 }
+/**
+ * Gallito publica el área como texto visible ("Ventas - Comercial"). El
+ * título decide primero, igual que en Empleo.com.uy, y el área es el respaldo.
+ */
+const GALLITO_AREA: [RegExp, string][] = [
+  [/ventas/i, 'ventas'],
+  [/administraci[oó]n|secretariado/i, 'administracion'],
+  [/atenci[oó]n al cliente/i, 'atencion-cliente'],
+  [/log[ií]stica|distribuci[oó]n/i, 'logistica'],
+  [/producci[oó]n/i, 'produccion'],
+  [/tecnolog[ií]as de la informaci[oó]n/i, 'tecnologia'],
+  [/contabilidad|finanzas|auditor/i, 'contabilidad-finanzas'],
+  [/marketing|publicidad/i, 'marketing'],
+  [/recursos humanos/i, 'rrhh'],
+  [/salud/i, 'salud'],
+  [/educaci[oó]n|recreaci[oó]n|deportes/i, 'educacion'],
+  [/arte|dise[ñn]o|comunicaci[oó]n/i, 'diseno'],
+  [/servicios|oficios|construcci[oó]n|arquitectura/i, 'oficios'],
+  [/hoteler[ií]a|gastronom[ií]a|turismo/i, 'otros'],
+  [/teleoperadores|call center/i, 'atencion-cliente'],
+  [/agroindustria/i, 'produccion'],
+  [/seguridad|vigilancia/i, 'oficios'],
+  [/legal/i, 'administracion'],
+  [/directivos|ejecutivos/i, 'administracion'],
+]
+export function gallitoCategory(area: string, title: string): string {
+  if (titleCategory(title)) return titleCategory(title) ?? 'otros'
+  const rule = GALLITO_AREA.find(([pattern]) => pattern.test(area))
+  return rule ? rule[1] : 'otros'
+}

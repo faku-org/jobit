@@ -6,21 +6,40 @@ import {
   type Answers,
   ITEMS,
   ITEM_COUNT,
-  PAGE_COUNT,
+  MIN_RUBRO_COVERAGE,
   RUBRO_WEIGHTS,
+  SECTIONS,
+  SECTION_COUNT,
+  SECTION_ITEM_COUNT,
+  SECTION_PAGE_COUNT,
+  SECTION_PAGE_SIZE,
+  type SectionId,
   TRAITS,
   type TraitKey,
+  allSectionProgress,
   answeredCount,
-  firstOpenPage,
+  clearSection,
+  completedSections,
+  firstOpenSectionPage,
   isComplete,
+  isSectionId,
   levelOf,
-  pageItems,
+  nextSection,
   parseImportedResult,
   parseStored,
+  pendingSections,
+  resumeSection,
   scoreOf,
+  scoreSection,
+  scoreSections,
   scoreTest,
+  sectionItems,
+  sectionOf,
+  sectionPageItems,
+  sectionProgress,
   standouts,
   suggestRubros,
+  writeTest,
 } from './selfTest.ts'
 
 /** Todas las respuestas iguales, o decididas por ítem. */
@@ -45,16 +64,23 @@ const percentOf = (answers: Answers, key: TraitKey): number =>
   scoreTest(answers)?.find((score) => score.key === key)?.percent ?? -1
 
 describe('los ítems', () => {
-  test('son 50, diez por rasgo, en cinco partes de diez', () => {
+  test('son 50, diez por rasgo, en cinco secciones de dos pantallas', () => {
     expect(ITEM_COUNT).toBe(50)
-    expect(PAGE_COUNT).toBe(5)
+    expect(SECTION_COUNT).toBe(5)
+    expect(SECTION_ITEM_COUNT).toBe(10)
+    expect(SECTION_PAGE_COUNT).toBe(2)
     for (const trait of TRAITS) {
       expect(ITEMS.filter((entry) => entry.trait === trait.key)).toHaveLength(
         10,
       )
     }
-    for (let page = 0; page < PAGE_COUNT; page += 1) {
-      expect(pageItems(page)).toHaveLength(10)
+    for (const section of SECTIONS) {
+      expect(sectionItems(section.id)).toHaveLength(10)
+      for (let page = 0; page < SECTION_PAGE_COUNT; page += 1) {
+        expect(sectionPageItems(section.id, page)).toHaveLength(
+          SECTION_PAGE_SIZE,
+        )
+      }
     }
   })
 
@@ -188,20 +214,359 @@ describe('levelOf', () => {
   })
 })
 
-describe('avance', () => {
-  test('cuenta las respondidas y ubica la primera parte con huecos', () => {
-    expect(answeredCount({})).toBe(0)
-    expect(firstOpenPage({})).toBe(0)
+/** Responde solo las secciones pedidas, con la misma respuesta en todas. */
+const onlySections = (ids: SectionId[], value: Answer = 3): Answers =>
+  Object.fromEntries(
+    ids.flatMap((id) =>
+      sectionItems(id).map((entry) => [entry.id, value] as const),
+    ),
+  ) as Answers
 
-    const firstTwoPages = Object.fromEntries(
-      ITEMS.slice(0, 20).map((entry) => [entry.id, 3 as Answer]),
-    ) as Answers
-    expect(answeredCount(firstTwoPages)).toBe(20)
-    expect(firstOpenPage(firstTwoPages)).toBe(2)
+describe('las secciones', () => {
+  test('cubren las 50 frases exactamente una vez', () => {
+    const covered = SECTIONS.flatMap((section) =>
+      sectionItems(section.id).map((entry) => entry.id),
+    )
+
+    expect(covered).toHaveLength(ITEM_COUNT)
+    expect(new Set(covered)).toEqual(new Set(ITEMS.map((entry) => entry.id)))
   })
 
-  test('con todo respondido queda en la última parte', () => {
-    expect(firstOpenPage(answersWith(3))).toBe(PAGE_COUNT - 1)
+  test('una sección es un rasgo entero, y cada rasgo tiene la suya', () => {
+    expect(new Set(SECTIONS.map((section) => section.trait)).size).toBe(5)
+    expect(SECTIONS.map((section) => section.trait)).toEqual(
+      TRAITS.map((trait) => trait.key),
+    )
+    for (const section of SECTIONS) {
+      for (const entry of sectionItems(section.id)) {
+        expect(entry.trait).toBe(section.trait)
+      }
+    }
+  })
+
+  test('los ids son únicos y se reconocen', () => {
+    expect(new Set(SECTIONS.map((section) => section.id)).size).toBe(5)
+    expect(isSectionId('gente')).toBe(true)
+    expect(isSectionId('otra')).toBe(false)
+    expect(sectionOf('equipo').trait).toBe('amabilidad')
+  })
+
+  test('las dos pantallas de una sección parten sus diez frases sin repetir', () => {
+    for (const section of SECTIONS) {
+      const ids = Array.from({ length: SECTION_PAGE_COUNT }, (_, page) =>
+        sectionPageItems(section.id, page).map((entry) => entry.id),
+      ).flat()
+
+      expect(ids).toEqual(sectionItems(section.id).map((entry) => entry.id))
+    }
+  })
+
+  test('tienen nombre y descripción en los tres idiomas', () => {
+    for (const { code } of LOCALES) {
+      for (const section of SECTIONS) {
+        expect(translate(code, section.title).trim()).not.toBe('')
+        expect(translate(code, section.hint).trim()).not.toBe('')
+      }
+    }
+  })
+})
+
+describe('avance por sección', () => {
+  test('sin nada contestado, todas sin empezar', () => {
+    expect(answeredCount({})).toBe(0)
+    expect(allSectionProgress({}).map((entry) => entry.state)).toEqual([
+      'empty',
+      'empty',
+      'empty',
+      'empty',
+      'empty',
+    ])
+    expect(completedSections({})).toEqual([])
+    expect(pendingSections({})).toEqual(SECTIONS.map((section) => section.id))
+  })
+
+  test('una sección a medias está en curso y una entera, completa', () => {
+    const answers = {
+      ...onlySections(['gente']),
+      ...Object.fromEntries(
+        sectionItems('equipo')
+          .slice(0, 4)
+          .map((entry) => [entry.id, 2 as Answer]),
+      ),
+    } as Answers
+
+    expect(sectionProgress(answers, 'gente')).toEqual({
+      id: 'gente',
+      answered: 10,
+      total: 10,
+      state: 'complete',
+    })
+    expect(sectionProgress(answers, 'equipo')).toMatchObject({
+      answered: 4,
+      state: 'partial',
+    })
+    expect(sectionProgress(answers, 'ideas').state).toBe('empty')
+    expect(completedSections(answers)).toEqual(['gente'])
+    expect(pendingSections(answers)).toEqual([
+      'equipo',
+      'orden',
+      'presion',
+      'ideas',
+    ])
+  })
+
+  test('las secciones se avanzan en cualquier orden', () => {
+    const answers = onlySections(['ideas', 'orden'])
+
+    expect(completedSections(answers)).toEqual(['orden', 'ideas'])
+    expect(isComplete(answers)).toBe(false)
+  })
+
+  test('ubica la pantalla de la primera frase sin responder', () => {
+    expect(firstOpenSectionPage({}, 'gente')).toBe(0)
+
+    const firstFive = Object.fromEntries(
+      sectionPageItems('gente', 0).map((entry) => [entry.id, 3 as Answer]),
+    ) as Answers
+    expect(firstOpenSectionPage(firstFive, 'gente')).toBe(1)
+    expect(firstOpenSectionPage(onlySections(['gente']), 'gente')).toBe(
+      SECTION_PAGE_COUNT - 1,
+    )
+  })
+
+  test('"seguir" va a la que quedó a medias y si no a la primera sin empezar', () => {
+    expect(resumeSection({})).toBe('gente')
+    expect(resumeSection(onlySections(['gente']))).toBe('equipo')
+
+    const half = {
+      ...onlySections(['gente', 'equipo']),
+      ...Object.fromEntries(
+        sectionItems('presion')
+          .slice(0, 3)
+          .map((entry) => [entry.id, 4 as Answer]),
+      ),
+    } as Answers
+    expect(resumeSection(half)).toBe('presion')
+    expect(resumeSection(answersWith(3))).toBeNull()
+  })
+
+  test('la siguiente sección salta las completas y da la vuelta', () => {
+    const answers = onlySections(['equipo', 'orden'])
+
+    expect(nextSection(answers, 'gente')).toBe('presion')
+    expect(nextSection(answers, 'presion')).toBe('ideas')
+    expect(nextSection(answers, 'ideas')).toBe('gente')
+    expect(nextSection(answersWith(3), 'gente')).toBeNull()
+  })
+
+  test('rehacer una sección borra solo sus respuestas', () => {
+    const answers = answersWith(3)
+    const after = clearSection(answers, 'orden')
+
+    expect(answeredCount(after)).toBe(ITEM_COUNT - SECTION_ITEM_COUNT)
+    expect(sectionProgress(after, 'orden').state).toBe('empty')
+    expect(sectionProgress(after, 'gente').state).toBe('complete')
+    /* No toca el original: el estado de la pantalla es inmutable. */
+    expect(isComplete(answers)).toBe(true)
+  })
+})
+
+describe('puntaje parcial', () => {
+  test('una sección incompleta no tiene puntaje', () => {
+    const answers = onlySections(['gente'])
+    delete (answers as Record<string, Answer>).e10
+
+    expect(scoreSection(answers, 'gente')).toBeNull()
+    expect(scoreSections(answers)).toEqual([])
+  })
+
+  test('una sección completa puntúa su rasgo, igual que en el test entero', () => {
+    const full = scoreTest(profile(['apertura'])) ?? []
+    const only = onlySections(['ideas'])
+    for (const entry of sectionItems('ideas')) {
+      only[entry.id] = profile(['apertura'])[entry.id] as Answer
+    }
+
+    expect(scoreSection(only, 'ideas')).toEqual(
+      full.find((score) => score.key === 'apertura') ?? null,
+    )
+    expect(scoreSection(only, 'ideas')?.percent).toBe(100)
+  })
+
+  test('devuelve solo los rasgos medidos, en el orden de TRAITS', () => {
+    const scores = scoreSections(onlySections(['ideas', 'equipo', 'gente']))
+
+    expect(scores.map((score) => score.key)).toEqual([
+      'extroversion',
+      'amabilidad',
+      'apertura',
+    ])
+    /* Todo en 3 es el medio exacto: nada de rasgos sin responder en 0 o 50. */
+    for (const score of scores) expect(score.percent).toBe(50)
+  })
+
+  test('el resultado completo sigue exigiendo las cinco secciones', () => {
+    expect(
+      scoreTest(onlySections(['gente', 'equipo', 'orden', 'presion'])),
+    ).toBeNull()
+    expect(scoreTest(answersWith(3))).toHaveLength(5)
+    expect(scoreSections(answersWith(3))).toEqual(
+      scoreTest(answersWith(3)) ?? [],
+    )
+  })
+
+  test('contestar una sección no mueve el puntaje de las otras', () => {
+    const before = scoreSections(onlySections(['gente', 'orden']))
+    const after = scoreSections({
+      ...onlySections(['gente', 'orden']),
+      ...onlySections(['ideas'], 5),
+    })
+
+    expect(after.filter((score) => score.key !== 'apertura')).toEqual(before)
+  })
+})
+
+describe('rubros con un resultado parcial', () => {
+  const slugsOf = (scores: ReturnType<typeof scoreSections>) =>
+    suggestRubros(scores).map((entry) => entry.slug)
+
+  test('con los cinco rasgos da lo mismo que antes', () => {
+    const scores = scoreTest(profile(['apertura'])) ?? []
+
+    expect(slugsOf(scores)).toContain('tecnologia')
+    expect(slugsOf(scoreSections(profile(['apertura'])))).toEqual(
+      slugsOf(scores),
+    )
+  })
+
+  test('no se sugiere un rubro cuyos rasgos casi no se midieron', () => {
+    /* Solo apertura, al máximo: tecnología pesa apertura 1 y responsabilidad
+       0.5, así que el 67 % de su peso está medido. Ventas no tiene ni un
+       rasgo medido. */
+    const scores = scoreSections({
+      ...onlySections(['ideas'], 3),
+      ...Object.fromEntries(
+        sectionItems('ideas').map((entry) => [
+          entry.id,
+          (entry.reversed ? 1 : 5) as Answer,
+        ]),
+      ),
+    })
+    const slugs = slugsOf(scores)
+
+    expect(scores).toHaveLength(1)
+    expect(slugs).toContain('tecnologia')
+    expect(slugs).toContain('diseno')
+    expect(slugs).not.toContain('ventas')
+    expect(slugs).not.toContain('administracion')
+  })
+
+  test('un rasgo medido que pesa poco en el rubro no alcanza para sugerirlo', () => {
+    /* Contabilidad: responsabilidad 1, estabilidad 0.3, apertura 0.2. Con solo
+       apertura medida cubre el 13 %, por debajo del mínimo. */
+    expect(0.2 / 1.5).toBeLessThan(MIN_RUBRO_COVERAGE)
+    const scores = scoreSections(
+      Object.fromEntries(
+        sectionItems('ideas').map((entry) => [
+          entry.id,
+          (entry.reversed ? 1 : 5) as Answer,
+        ]),
+      ) as Answers,
+    )
+
+    expect(slugsOf(scores)).not.toContain('contabilidad-finanzas')
+  })
+
+  test('sin ningún rasgo medido no hay sugerencias', () => {
+    expect(suggestRubros([])).toEqual([])
+  })
+})
+
+describe('guardado en el dispositivo', () => {
+  const store = new Map<string, string>()
+  /* Se guarda el descriptor entero (puede no existir, o ser asignable): al
+     restaurar vuelve exactamente igual y los otros archivos de test, que
+     asignan `globalThis.localStorage`, no se rompen. */
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  const install = (impl: Partial<Storage>) => {
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      writable: true,
+      value: impl,
+    })
+  }
+  const restore = () => {
+    if (original) Object.defineProperty(globalThis, 'localStorage', original)
+    else delete (globalThis as { localStorage?: unknown }).localStorage
+    store.clear()
+  }
+
+  test('un avance a medias vuelve igual al retomarlo', () => {
+    install({
+      getItem: (key) => store.get(key) ?? null,
+      setItem: (key, value) => void store.set(key, value),
+      removeItem: (key) => void store.delete(key),
+    })
+    try {
+      const answers = { ...onlySections(['gente', 'orden']), a1: 2 as Answer }
+      expect(writeTest({ answers, reported: false })).toBe(true)
+
+      const back = parseStored(store.get('jobit.selftest.v1') ?? null)
+      expect(back.answers).toEqual(answers)
+      expect(completedSections(back.answers)).toEqual(['gente', 'orden'])
+      expect(sectionProgress(back.answers, 'equipo').answered).toBe(1)
+      expect(resumeSection(back.answers)).toBe('equipo')
+    } finally {
+      restore()
+    }
+  })
+
+  test('sin nada contestado se borra lo guardado', () => {
+    install({
+      getItem: (key) => store.get(key) ?? null,
+      setItem: (key, value) => void store.set(key, value),
+      removeItem: (key) => void store.delete(key),
+    })
+    try {
+      writeTest({ answers: onlySections(['gente']), reported: false })
+      expect(store.size).toBe(1)
+      writeTest({ answers: {}, reported: false })
+      expect(store.size).toBe(0)
+    } finally {
+      restore()
+    }
+  })
+
+  test('un navegador que no deja guardar lo avisa', () => {
+    install({
+      setItem: () => {
+        throw new Error('QuotaExceededError')
+      },
+    })
+    try {
+      expect(
+        writeTest({ answers: onlySections(['gente']), reported: false }),
+      ).toBe(false)
+    } finally {
+      restore()
+    }
+  })
+
+  test('las respuestas guardadas por el test viejo siguen valiendo por sección', () => {
+    /* Quien dejó el test a medias antes de las secciones tiene diez frases de
+       las primeras dos "partes": dos de cada rasgo, ninguna sección completa. */
+    const legacy = Object.fromEntries(
+      ITEMS.slice(0, 10).map((entry) => [entry.id, 3 as Answer]),
+    )
+    const back = parseStored(
+      JSON.stringify({ answers: legacy, reported: false }),
+    )
+
+    expect(answeredCount(back.answers)).toBe(10)
+    expect(completedSections(back.answers)).toEqual([])
+    for (const section of SECTIONS) {
+      expect(sectionProgress(back.answers, section.id).answered).toBe(2)
+    }
   })
 })
 
