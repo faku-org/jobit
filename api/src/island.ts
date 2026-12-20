@@ -13,6 +13,20 @@ import { join, resolve } from 'node:path'
  */
 const ENTRY = 'src/islands/job.ts'
 
+/**
+ * En desarrollo la ficha se abre a través del servidor de Vite: la isla se
+ * sirve como entrada del dev server y no hay manifest que la resuelva.
+ * `scripts/dev.ts` le pasa a la API la dirección por `ISLAND_SRC`. Solo se
+ * aceptan rutas locales como las que produce el build; cualquier otra se
+ * ignora y se sigue con el manifest.
+ */
+const OVERRIDE = /^\/(?:src\/islands\/job\.ts|assets\/[\w.-]+\.js)$/
+
+export function islandOverride(raw: string | undefined): string | null {
+  const value = raw?.trim()
+  return value && OVERRIDE.test(value) ? value : null
+}
+
 /** Dónde puede estar la web construida: lo que diga `WEB_ROOT`, el docroot de
  * producción (la API solo lo lee: `ProtectSystem=strict`) y el `web/dist` del
  * repositorio. */
@@ -51,8 +65,10 @@ let found: Found | null = null
 
 /** La dirección del script de la isla, o `null` si este servidor no tiene el
  * build. El resultado se reutiliza mientras el manifest no cambie. */
-export function islandSrc(): string | null {
-  const candidates = roots()
+export function islandSrc(candidates: string[] = roots()): string | null {
+  const override = islandOverride(process.env.ISLAND_SRC)
+  if (override) return override
+
   if (found && found.root === candidates[0]) {
     try {
       if (statSync(found.path).mtimeMs === found.mtimeMs) return found.src

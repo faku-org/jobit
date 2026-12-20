@@ -343,7 +343,7 @@ describe('páginas de marca', () => {
     const html = publishPageHtml()
     expect(html).toContain('<section class="island">')
     expect(html).toContain('class="btn" href="/empresas/entrar"')
-    expect(html).toContain('class="grid"')
+    expect(html).toContain('class="brand-grid"')
     expect(html).not.toContain('JobPosting')
   })
 })

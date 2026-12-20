@@ -475,6 +475,9 @@ ul.checks .tick {
   color: var(--panel);
   border-color: var(--onpanel);
   margin: 0.25rem 0.5rem 0.25rem 0;
+  /* Los dos botones son `inline-flex` y uno lleva ícono: al alinearse por
+     línea base quedaban corridos ~2,5 px. */
+  vertical-align: top;
 }
 .keep .btn:hover {
   background: var(--sky);

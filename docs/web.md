@@ -13,6 +13,14 @@ bun run --cwd web typecheck
 cd web && bun test
 ```
 
+En desarrollo el tablero muestra dos herramientas flotantes que el build no
+incluye (`import.meta.env.DEV`): «Anotar» y, en la esquina inferior izquierda,
+«Páginas» (`components/dev/DirectLinksOverlay.tsx`), un panel con los links
+directos que no están en la navegación —la ficha de oferta `/empleo/:id` con un
+id real o el de ejemplo, los listados de puesto/rubro/departamento, Mercado,
+Empresas y las páginas de marca— para abrirlos en otra pestaña y comprobar que
+funcionen. Los links salen de `lib/directLinks.ts`.
+
 En desarrollo, `web/vite.config.ts` proxea `/api`, `/empleo`, `/mercado`,
 `/rubro`, `/departamento` y `/puesto` hacia la API, y resuelve
 `/empresas/entrar` y `/empresas/<slug>/admin` (el panel de la empresa, antes

@@ -163,7 +163,7 @@ ${subnav('/design')}
 ${section(
   'principios',
   'Principios',
-  `<ol class="grid">${principles
+  `<ol class="brand-grid">${principles
     .map(
       ([head, text], i) =>
         `<li class="card"><div class="head"><span class="num">${i + 1}</span><h3>${head}</h3></div><p>${text}</p></li>`,
