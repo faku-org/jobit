@@ -908,6 +908,8 @@ export const en: Partial<Messages> = {
   'apiSource.count': '{n} offers',
   'apiSource.private':
     'The key stays in this browser. Sources that cannot be queried directly go through the JobIt relay, which stores neither the key nor the query.',
+  'apiSource.countryNote':
+    'Showing sources for {country}. Uruguay-only sources are hidden when another country is active.',
   'apiSource.error.sinClave': 'The key is missing',
   'apiSource.error.claveInvalida': 'The key is not valid or expired',
   'apiSource.error.sinCupo': 'The source has no balance',

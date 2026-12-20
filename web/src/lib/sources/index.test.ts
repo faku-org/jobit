@@ -3,6 +3,7 @@ import {
   API_SOURCES,
   EMPTY_SOURCE_SETTINGS,
   readSourceSettings,
+  sourcesForCountry,
 } from './index.ts'
 import type { SourceSettings } from './types.ts'
 
@@ -14,6 +15,17 @@ describe('API_SOURCES', () => {
       'JSearch',
     ])
     expect(API_SOURCES.every((source) => source.needsKey)).toBe(true)
+  })
+
+  test('las dos cubren cualquier país configurado', () => {
+    expect(sourcesForCountry('UY').map((source) => source.id)).toEqual([
+      'treg',
+      'jsearch',
+    ])
+    expect(sourcesForCountry('AR').map((source) => source.id)).toEqual([
+      'treg',
+      'jsearch',
+    ])
   })
 })
 

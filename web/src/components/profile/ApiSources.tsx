@@ -7,7 +7,7 @@ import {
 } from '../../lib/icons.tsx'
 import { useT } from '../../hooks/useLocale.ts'
 import type { FeedResult } from '../../lib/feed.ts'
-import { API_SOURCES } from '../../lib/sources/index.ts'
+import { sourcesForCountry } from '../../lib/sources/index.ts'
 import type { MessageKey } from '../../lib/i18n.ts'
 import type { SourceError, SourceSettings } from '../../lib/sources/types.ts'
 
@@ -16,6 +16,8 @@ interface ApiSourcesProps {
   /** What each enabled source answered on the last read. */
   results: FeedResult[]
   loading: boolean
+  /** País activo de la instancia; filtra las fuentes que no lo cubren. */
+  country?: string
   onChange: (sources: SourceSettings[]) => void
 }
 
@@ -41,9 +43,11 @@ export function ApiSources({
   sources,
   results,
   loading,
+  country,
   onChange,
 }: ApiSourcesProps) {
   const t = useT()
+  const apiSources = sourcesForCountry(country)
 
   const update = (id: string, patch: Partial<SourceSettings>) =>
     onChange(
@@ -64,7 +68,7 @@ export function ApiSources({
       </p>
 
       <ul className="mt-3 space-y-2">
-        {API_SOURCES.map((adapter) => {
+        {apiSources.map((adapter) => {
           const settings = sources.find((source) => source.id === adapter.id)
           const enabled = settings?.enabled === true
           const key = settings?.key ?? ''

@@ -913,6 +913,8 @@ export const es = {
   'apiSource.count': '{n} ofertas',
   'apiSource.private':
     'La clave queda en este navegador. Las fuentes que no se pueden consultar directo pasan por el reenvío de JobIt, que no la guarda ni registra la consulta.',
+  'apiSource.countryNote':
+    'Mostrando las fuentes para {country}. Las fuentes exclusivas de Uruguay no aparecen cuando el país activo es otro.',
   'apiSource.error.sinClave': 'Falta la clave',
   'apiSource.error.claveInvalida': 'La clave no sirve o venció',
   'apiSource.error.sinCupo': 'La fuente no tiene saldo',

@@ -110,6 +110,8 @@ export interface Facet {
 export interface Meta {
   count: number
   scraped_at: string
+  /** País activo de la instancia (ISO 3166-1 alfa-2, UY por defecto). */
+  country: string
   sources: string[]
   categories: Facet[]
   departments: Facet[]

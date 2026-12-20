@@ -1,4 +1,5 @@
 import { categoryLabel } from '@jobit/worker/categories'
+import { DEFAULT_COUNTRY, parseCountry } from '@jobit/worker/countries'
 import {
   type Mapped,
   extractRows,
@@ -90,9 +91,11 @@ export function errorFrom(status: number, body: unknown): SourceError {
 export async function search(
   key: string,
   signal?: AbortSignal,
+  country = DEFAULT_COUNTRY,
 ): Promise<SourceResult> {
   const cleaned = key.trim()
   if (!cleaned) return { jobs: [], error: 'sin_clave' }
+  const code = parseCountry(country) ?? DEFAULT_COUNTRY
 
   try {
     const response = await fetch(PROXY_PATH, {
@@ -101,7 +104,7 @@ export async function search(
         'Content-Type': 'application/json',
         'X-Treg-Token': cleaned,
       },
-      body: JSON.stringify({ country: 'UY', limit: PAGE_LIMIT }),
+      body: JSON.stringify({ country: code, limit: PAGE_LIMIT }),
       signal: signal ?? AbortSignal.timeout(TIMEOUT_MS),
     })
 

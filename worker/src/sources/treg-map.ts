@@ -1,3 +1,4 @@
+import { DEFAULT_COUNTRY, mentionsCountry } from '../countries.ts'
 import { DEPARTMENTS, fold, singleDepartment } from '../departments.ts'
 import type { JobDetail, JobStub, Remote } from '../types.ts'
 
@@ -79,6 +80,16 @@ export function isUruguay(location: string): boolean {
       !AMBIGUOUS.has(fold(name)) &&
       new RegExp(`\\b${fold(name)}\\b`).test(haystack),
   )
+}
+
+/** ¿La ubicación cae en el país pedido? Uruguay conserva su regla de siempre. */
+export function isInCountry(
+  location: string,
+  country = DEFAULT_COUNTRY,
+): boolean {
+  const code = country.trim().toUpperCase()
+  if (code === DEFAULT_COUNTRY) return isUruguay(location)
+  return mentionsCountry(location, code)
 }
 
 function isRemoteText(value: string): Remote | null {
@@ -173,11 +184,12 @@ function stubOf(
   }
 }
 
-/** Boards gratis: solo se queda lo que la ubicación ubica en Uruguay. */
+/** Boards gratis: solo se queda lo que la ubicación ubica en el país pedido. */
 export function mapBoardRow(
   board: Board,
   row: Row,
   today = new Date().toISOString(),
+  country = DEFAULT_COUNTRY,
 ): Mapped | null {
   const key = `${board.provider}:${board.id}:`
   let fields: Parameters<typeof stubOf>[0]
@@ -233,7 +245,7 @@ export function mapBoardRow(
     }
   }
 
-  if (!isUruguay(location)) return null
+  if (!isInCountry(location, country)) return null
   return stubOf(fields, row, today)
 }
 

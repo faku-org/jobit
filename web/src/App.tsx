@@ -389,7 +389,11 @@ export default function App() {
   const market = useMarket(isMarketView || isNewsView || isAnalystView)
   const analyst = useAnalyst(isAnalystView)
   const customFeeds = useCustomFeeds(prefs.feeds, prefs.privacy)
-  const apiSources = useApiSources(prefs.apiSources, prefs.privacy)
+  const apiSources = useApiSources(
+    prefs.apiSources,
+    prefs.privacy,
+    meta?.country,
+  )
   const hasPreferences = preferenceCount(prefs.preferences) > 0
   const similarOnly = onlySimilar && hasPreferences
 

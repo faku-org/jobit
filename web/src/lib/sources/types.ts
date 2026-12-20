@@ -39,6 +39,13 @@ export interface ApiSource {
   /** Dónde se saca la clave, para el enlace del panel. */
   keyUrl: string
   needsKey: boolean
-  /** Pide las ofertas. Sin clave no se llama: devuelve `sin_clave`. */
-  search: (key: string, signal?: AbortSignal) => Promise<SourceResult>
+  /**
+   * Pide las ofertas. Sin clave no se llama: devuelve `sin_clave`. El país
+   * sale del país activo de la instancia (`/api/meta`); UY por defecto.
+   */
+  search: (
+    key: string,
+    signal?: AbortSignal,
+    country?: string,
+  ) => Promise<SourceResult>
 }

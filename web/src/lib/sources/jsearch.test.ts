@@ -178,6 +178,24 @@ describe('search', () => {
     expect(headers.get('x-rapidapi-host')).toBe('jsearch.p.rapidapi.com')
   })
 
+  test('con otro país pide su consulta y descarta filas de otro país', async () => {
+    stub(
+      () =>
+        new Response(
+          JSON.stringify({ data: [{ ...PAYLOAD.data[0], job_country: 'AR' }] }),
+          {
+            headers: { 'content-type': 'application/json' },
+          },
+        ),
+    )
+    const result = await search('clave', undefined, 'ar')
+    expect(result.error).toBeNull()
+    expect(result.jobs).toHaveLength(1)
+    const url = new URL(seen?.url ?? '')
+    expect(url.searchParams.get('query')).toBe('empleos en Argentina')
+    expect(url.searchParams.get('country')).toBe('ar')
+  })
+
   test('una respuesta sin ofertas lo dice en vez de mostrar una lista vacía', async () => {
     stub(
       () =>

@@ -75,6 +75,7 @@ import type {
   WorkMode,
 } from './types.ts'
 import type { ContentKind } from '@jobit/worker/content/types'
+import { readCountryConfig } from '@jobit/worker/countries'
 
 const PORT = Number(process.env.PORT ?? 3000)
 /**
@@ -720,6 +721,7 @@ export const app = new Elysia()
     return {
       count,
       scraped_at,
+      country: readCountryConfig().country,
       sources,
       categories: categoryFacets(jobs),
       departments: departmentFacets(jobs),

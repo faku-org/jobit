@@ -906,6 +906,8 @@ export const pt: Partial<Messages> = {
   'apiSource.count': '{n} ofertas',
   'apiSource.private':
     'A chave fica neste navegador. As fontes que não podem ser consultadas diretamente passam pelo repasse do JobIt, que não a guarda nem registra a consulta.',
+  'apiSource.countryNote':
+    'Mostrando as fontes para {country}. As fontes exclusivas do Uruguai não aparecem quando o país ativo é outro.',
   'apiSource.error.sinClave': 'Falta a chave',
   'apiSource.error.claveInvalida': 'A chave não serve ou venceu',
   'apiSource.error.sinCupo': 'A fonte não tem saldo',
