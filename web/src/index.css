@@ -539,11 +539,25 @@ body:has([data-onboarding]) [data-dev-links] {
   }
 }
 
-/* El cascarón de cada pantalla: alto de la ventana como mínimo y en columna, con
-   el contenido creciendo (`flex-1`) y el pie último, así nunca sube cuando hay
-   poco contenido. */
+/* El documento y el montaje de React ocupan la ventana entera como mínimo: el
+   fondo y el cascarón nunca terminan antes que la pantalla. */
+html,
+body,
+#root {
+  min-height: 100dvh;
+}
+
+/* El cascarón de cada pantalla: en columna, con el contenido primero y el pie
+   último. El área de contenido mide al menos una pantalla completa (`main`),
+   así con poco contenido el pie queda debajo del pliegue y no se sube a la
+   vista al cambiar de vista ni al terminar una carga; con contenido largo
+   crece y el pie sigue al final. */
 .app-shell {
   display: flex;
   flex-direction: column;
+  min-height: 100dvh;
+}
+
+.app-shell > main {
   min-height: 100dvh;
 }

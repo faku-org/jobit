@@ -945,7 +945,7 @@ export default function App() {
 
         <SectionTransition id={view}>
           {isSettingsView ? (
-            <Suspense fallback={<JobListSkeleton />}>
+            <Suspense fallback={<JobListSkeleton className="mt-2" />}>
               <SettingsPage
                 categories={meta?.categories ?? []}
                 counts={{
@@ -1005,7 +1005,7 @@ export default function App() {
               />
             </Suspense>
           ) : isChangelogView ? (
-            <Suspense fallback={<JobListSkeleton />}>
+            <Suspense fallback={<JobListSkeleton className="mt-6" />}>
               <ChangelogPage
                 onBack={() => changeView('all')}
                 onTry={tryChangelogWhere}
@@ -1013,7 +1013,7 @@ export default function App() {
               />
             </Suspense>
           ) : isSalaryView ? (
-            <Suspense fallback={<JobListSkeleton />}>
+            <Suspense fallback={<JobListSkeleton className="mt-6" />}>
               <SalaryPage
                 initialArea={compareIds ? 'compare' : 'calc'}
                 savedIds={compareIds ?? savedIds}
@@ -1022,11 +1022,11 @@ export default function App() {
               />
             </Suspense>
           ) : isHelpView ? (
-            <Suspense fallback={<JobListSkeleton />}>
+            <Suspense fallback={<JobListSkeleton className="mt-6" />}>
               <HelpPage onBack={() => changeView('all')} />
             </Suspense>
           ) : isApplicationsView ? (
-            <Suspense fallback={<JobListSkeleton />}>
+            <Suspense fallback={<JobListSkeleton className="mt-6" />}>
               <MyApplicationsPage onBack={() => changeView('all')} />
             </Suspense>
           ) : isTrackingView ? (
@@ -1058,7 +1058,7 @@ export default function App() {
               </FadeUp>
             </div>
           ) : isTestView ? (
-            <Suspense fallback={<JobListSkeleton />}>
+            <Suspense fallback={<JobListSkeleton className="mt-2" />}>
               <SelfTest
                 categories={meta?.categories ?? []}
                 onBack={leaveTest}
@@ -1224,7 +1224,7 @@ export default function App() {
               ) : null}
 
               {isMapMode ? (
-                <Suspense fallback={<JobListSkeleton />}>
+                <Suspense fallback={<JobListSkeleton className="mt-4" />}>
                   <SearchPanel
                     applied={prefs.appliedIds}
                     dismissed={prefs.dismissed}

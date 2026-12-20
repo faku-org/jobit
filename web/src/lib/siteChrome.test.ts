@@ -57,4 +57,10 @@ describe('cabecera y pie compartidos', () => {
     }
     expect(read('index.css')).toMatch(/\.app-shell \{[^}]*min-height: 100dvh/)
   })
+
+  test('el contenido ocupa al menos una pantalla y el pie queda debajo', () => {
+    const css = read('index.css')
+    expect(css).toMatch(/html,\s*body,\s*#root \{[^}]*min-height: 100dvh/)
+    expect(css).toMatch(/\.app-shell > main \{[^}]*min-height: 100dvh/)
+  })
 })

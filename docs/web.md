@@ -76,6 +76,18 @@ src/
   legal.ts            el JS mínimo de las legales
 ```
 
+## Cascarón y carga
+
+- `html`, `body`, `#root` y `.app-shell` miden como mínimo el viewport
+  (`100dvh`). El área de contenido (`main`) mide al menos una pantalla completa
+  y el pie va después: con poco contenido el pie queda debajo del pliegue (no
+  se mueve al cambiar de vista ni al terminar una carga) y con contenido largo
+  crece con la página.
+- Los esqueletos de Suspense de las vistas propias conservan el margen superior
+  de su página para no pegarse al contenedor: `mt-2` en Configuración y Test,
+  `mt-6` en Changelog, Sueldo, Ayuda y Postulaciones, `mt-4` en el Mapa;
+  Noticias, Mercado y Seguimiento ya van dentro de un `mt-6`.
+
 ## Navegación
 
 El estado de la pantalla vive en la URL (`lib/url.ts`, `hooks/useViewLink.ts`).

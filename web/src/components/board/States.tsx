@@ -4,11 +4,15 @@ import { stagger } from '../../lib/motion.ts'
 import type { View } from '../../lib/types.ts'
 import { FadeUp } from '../ui/FadeUp.tsx'
 
-export function JobListSkeleton() {
+export function JobListSkeleton({ className = '' }: { className?: string }) {
   const t = useT()
 
   return (
-    <div aria-label={t('states.loading')} className="space-y-3" role="status">
+    <div
+      aria-label={t('states.loading')}
+      className={`space-y-3 ${className}`}
+      role="status"
+    >
       {Array.from({ length: 5 }, (_, index) => (
         <FadeUp key={index} delay={stagger(index)}>
           <div className="skeleton-pulse rounded-2xl border border-sky/50 bg-surface p-5">
