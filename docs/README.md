@@ -55,6 +55,7 @@ en su `.env.example`.
 | [`fixes-2026-12-04-v0.22.0/`](fixes-2026-12-04-v0.22.0/README.md) | Ficha `/empleo/<id>` rediseñada, contraste AA de los tokens y ajustes de build de la portada.                                                                  |
 | [`fixes-2026-12-05-v0.49.0/`](fixes-2026-12-05-v0.49.0/README.md) | Lote del 5/12: esquinas de escritorio, pruebas locales de Maps y Exa, páginas de marca y pricing.                                                              |
 | [`fixes-2026-12-12-v0.65.0/`](fixes-2026-12-12-v0.65.0/README.md) | Lote del 12/12: sin blur, enlaces a empresas, filtros, llamados sin abrir, Configuración en 4 grupos, Mercado, login de empresa, `bun dev`.                    |
+| [`fixes-2026-12-20-v0.90.0/`](fixes-2026-12-20-v0.90.0/README.md) | Lote de anotaciones del 16/12 que quedaba pendiente: Treg con clave por defecto y cupo, fuentes e internacional, test por secciones, Ctrl+K semántico con Ether y onboarding v2 con Ether. |
 
 Para el panorama general ver [`../Architecture.md`](../Architecture.md) y para
 las convenciones de interfaz [`../DESIGN.md`](../DESIGN.md).
