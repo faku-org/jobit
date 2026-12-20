@@ -412,6 +412,73 @@ export const en: Partial<Messages> = {
     'Your CV already answered {questions}, so we skipped them. What it loaded stays editable in Profile and Preferences.',
   'onboarding.cv.one': 'one question',
   'onboarding.cv.many': '{n} questions',
+  'onboarding.ether.label': 'Ether, your guide through the setup',
+  'onboarding.ether.welcome.hello':
+    'Hi, I am Ether and I will guide you. What I say is written in advance: I do not read your answers.',
+  'onboarding.ether.welcome.zdr':
+    'Total privacy mode is on: I keep to it all the way through. You can change it any time in Settings.',
+  'onboarding.ether.setup.ask':
+    'Pick how to start: with your CV I fill in the basics in one go, or you answer one question at a time.',
+  'onboarding.ether.lead.skipped': 'No problem about the last one.',
+  'onboarding.ether.cv.answered':
+    'Your CV already answered {questions}. Let us look only at what it could not know.',
+  'onboarding.ether.cv.missed':
+    'Nothing came out of the file and that is fine: we go on with the questions, one by one.',
+  'onboarding.ether.studies.ask':
+    'I start with studies: every offer asks for a level, and this lets me show the ones that suit you first.',
+  'onboarding.ether.studies.level':
+    'Noted: {level} level. If you have a specific degree, add it below and I will sharpen the list.',
+  'onboarding.ether.studies.degrees':
+    'Degree noted. Later I use it to suggest fields.',
+  'onboarding.ether.skills.ask':
+    'Courses, certifications and years of practice show which jobs are within reach. Nothing is required.',
+  'onboarding.ether.skills.courses':
+    'Courses added: {n}. Each one opens offers that ask for it.',
+  'onboarding.ether.skills.experience':
+    'That practice counts: I take it into account when I sort your list.',
+  'onboarding.ether.skills.noExperience':
+    'No experience is fine: JobIt is made for a first job and puts offers that do not ask for it first.',
+  'onboarding.ether.perfil.ask':
+    'Name, area, role and languages go into your applications and the title filter. All optional.',
+  'onboarding.ether.perfil.role':
+    'You are looking for “{role}”. I use it to filter the board by title.',
+  'onboarding.ether.areas.ask':
+    'Fields change your list the most. Mark the ones you want to see and rule out the ones you do not.',
+  'onboarding.ether.areas.one':
+    'You have one field. Add more if you want more variety.',
+  'onboarding.ether.areas.many':
+    '{n} fields marked: your list is taking shape. Next you put them in order of preference.',
+  'onboarding.ether.order.ask':
+    'Put them from most to least important: what is on top shows first in your list.',
+  'onboarding.ether.where.ask':
+    'Tell me where you can work and I put what is close to you first.',
+  'onboarding.ether.where.some':
+    'Areas noted: {n}. Offers from there come first.',
+  'onboarding.ether.pay.ask':
+    'A salary floor saves you from offers that do not fit. It is optional and stays in your browser.',
+  'onboarding.ether.pay.set':
+    'Noted. I use it as a floor when I sort your list.',
+  'onboarding.ether.shape.ask':
+    'Work mode, hours and level fine-tune the last bit. If you are unsure, leave it empty and see everything.',
+  'onboarding.ether.shape.some':
+    'That fine-tunes the list. You can change everything later in Settings.',
+  'onboarding.ether.test.ask':
+    'Optional step: {total} short sections you do one at a time, in any order.',
+  'onboarding.ether.test.partial':
+    'You are at {done} of {total} sections. Pick it up whenever you like, where you left off.',
+  'onboarding.ether.test.done':
+    'Test complete. Your result and the fields that tend to fit are in Settings.',
+  'onboarding.ether.devices.ask':
+    'If you already use JobIt on another device, bring your data with a QR or a code. If not, just move on.',
+  'onboarding.ether.summary.some':
+    'This is what we put together ({n} things). If something is off, go back: nothing is applied until you finish.',
+  'onboarding.ether.summary.empty':
+    'You filled in nothing and that is fine: you see all offers. Reopen this walkthrough from Settings → Privacy.',
+  'onboarding.ether.done.answered':
+    'Done, your list is set up with {n} choices of yours. Here it is.',
+  'onboarding.ether.done.empty':
+    'Done. You will see all the offers and you can adjust whenever you like.',
+  'onboarding.map.label': 'Walkthrough map',
   'onboarding.perfil.name': 'Your name',
   'onboarding.perfil.nameHint':
     'How you sign a job application. You can leave it empty.',

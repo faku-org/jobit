@@ -419,6 +419,72 @@ export const es = {
     'Tu CV ya contestó {questions}, así que las salteamos. Lo que cargó queda editable en Perfil y en Preferencias.',
   'onboarding.cv.one': 'una pregunta',
   'onboarding.cv.many': '{n} preguntas',
+  'onboarding.ether.label': 'Ether, la guía del recorrido',
+  'onboarding.ether.welcome.hello':
+    'Hola, soy Ether y te acompaño. Lo que digo está escrito de antemano: no leo lo que contestás.',
+  'onboarding.ether.welcome.zdr':
+    'Modo privado total prendido: lo respeto en todo el recorrido. Lo cambiás cuando quieras desde Configuración.',
+  'onboarding.ether.setup.ask':
+    'Elegí cómo arrancar: con tu CV te completo lo básico de un tirón, o contestás de a una pregunta.',
+  'onboarding.ether.lead.skipped': 'Sin problema con lo anterior.',
+  'onboarding.ether.cv.answered':
+    'Tu CV ya contestó {questions}. Veamos solo lo que él no podía saber.',
+  'onboarding.ether.cv.missed':
+    'Del archivo no salió nada y está bien: seguimos con las preguntas, de a una.',
+  'onboarding.ether.studies.ask':
+    'Empiezo por los estudios: cada oferta pide un nivel y con esto te muestro primero las que te quedan bien.',
+  'onboarding.ether.studies.level':
+    'Anotado: nivel {level}. Si tenés un título puntual, sumalo abajo y afino más.',
+  'onboarding.ether.studies.degrees':
+    'Anotado tu título. Más adelante lo uso para sugerirte rubros.',
+  'onboarding.ether.skills.ask':
+    'Cursos, certificaciones y años de práctica muestran qué puestos te quedan cerca. Nada es obligatorio.',
+  'onboarding.ether.skills.courses':
+    'Cursos sumados: {n}. Cada uno abre ofertas que lo piden.',
+  'onboarding.ether.skills.experience':
+    'Esa práctica cuenta: la tengo en cuenta cuando ordeno tu lista.',
+  'onboarding.ether.skills.noExperience':
+    'Sin experiencia está bien: JobIt está pensado para el primer empleo y prioriza las ofertas que no la piden.',
+  'onboarding.ether.perfil.ask':
+    'Nombre, zona, puesto e idiomas sirven para tus postulaciones y para filtrar por título. Todo opcional.',
+  'onboarding.ether.perfil.role':
+    'Buscás «{role}». Con eso filtro el tablero por título.',
+  'onboarding.ether.areas.ask':
+    'Los rubros son lo que más cambia tu lista. Marcá los que querés ver y descartá los que no.',
+  'onboarding.ether.areas.one':
+    'Ya tenés un rubro. Sumá más si querés ver más variedad.',
+  'onboarding.ether.areas.many':
+    '{n} rubros marcados: tu lista ya toma forma. Después los ordenás por preferencia.',
+  'onboarding.ether.order.ask':
+    'Ordenalos de más a menos importante: lo de arriba aparece primero en tu lista.',
+  'onboarding.ether.where.ask':
+    'Decime dónde podés trabajar y pongo primero lo que te queda cerca.',
+  'onboarding.ether.where.some':
+    'Zonas anotadas: {n}. Las ofertas de ahí van primero.',
+  'onboarding.ether.pay.ask':
+    'Un piso de sueldo te ahorra ofertas que no sirven. Es opcional y queda en tu navegador.',
+  'onboarding.ether.pay.set': 'Anotado. Lo uso como piso al ordenar tu lista.',
+  'onboarding.ether.shape.ask':
+    'Modalidad, jornada y nivel afinan lo último. Si dudás, dejalo vacío y ves de todo.',
+  'onboarding.ether.shape.some':
+    'Eso afina la lista. Todo se puede cambiar después desde Configuración.',
+  'onboarding.ether.test.ask':
+    'Este paso es opcional: {total} secciones cortas que hacés de a una, en el orden que quieras.',
+  'onboarding.ether.test.partial':
+    'Ya llevás {done} de {total} secciones. Retomás cuando quieras, donde dejaste.',
+  'onboarding.ether.test.done':
+    'Test completo. Tu resultado y los rubros que suelen encajar quedan en Configuración.',
+  'onboarding.ether.devices.ask':
+    'Si ya usás JobIt en otro dispositivo, traé tus datos con un QR o un código. Si no, seguí de largo.',
+  'onboarding.ether.summary.some':
+    'Esto armamos juntos ({n} cosas). Si algo no te cierra, volvé atrás: nada se aplica hasta que termines.',
+  'onboarding.ether.summary.empty':
+    'No cargaste nada y está bien: ves todas las ofertas. Este recorrido se reabre desde Configuración → Privacidad.',
+  'onboarding.ether.done.answered':
+    'Listo, tu lista quedó armada con {n} ajustes tuyos. Ahí te la dejo.',
+  'onboarding.ether.done.empty':
+    'Listo. Vas a ver todas las ofertas y ajustás cuando quieras.',
+  'onboarding.map.label': 'Mapa del recorrido',
   'onboarding.perfil.name': 'Tu nombre',
   'onboarding.perfil.nameHint':
     'Cómo te firmás en una postulación. Podés dejarlo vacío.',

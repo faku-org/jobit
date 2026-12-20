@@ -104,6 +104,9 @@ equivoca, se corrige con **Algo está mal**.
 
 ## Onboarding
 
+El recorrido completo (pantallas, mapa de pasos y Ether, la guía que lo
+acompaña) está en [`onboarding.md`](onboarding.md). Acá, lo que toca al perfil.
+
 El recorrido de la primera vez (`components/profile/Onboarding.tsx`) tiene,
 en este orden: estudios, habilidades, **Tu perfil**, rubros, orden, zona,
 sueldo, modalidad, **test de autoconocimiento** y resumen.
