@@ -5,9 +5,11 @@ import {
   CONTACT_EMAIL,
   DARK,
   LIGHT,
+  categoryPageHtml,
   closingLabel,
   contactPageHtml,
   contrastRatio,
+  departmentPageHtml,
   designPageHtml,
   escapeHtml,
   mixWhite,
@@ -26,6 +28,7 @@ import {
   opensLabel,
   pressPageHtml,
   publishPageHtml,
+  rolePageHtml,
   serviceJsonLd,
   servicePageHtml,
   similarJobs,
@@ -885,6 +888,77 @@ describe('marketPageHtml', () => {
     expect(
       report.departments.map(({ value, count }) => ({ value, count })),
     ).toEqual([{ value: 'Río Negro', count: 2 }])
+  })
+})
+
+describe('páginas de listado con la estética nueva', () => {
+  test('el rubro abre con la isla, los botones y las ofertas como tarjetas con enlace', () => {
+    const html = categoryPageHtml('ventas', [job(), job({ id: 'job-2' })])
+    expect(html).toContain('<section class="island">')
+    expect(html).toContain('<p class="eyebrow">Rubro</p>')
+    expect(html).toContain('<h1>Ofertas en Ventas y comercial</h1>')
+    expect(html).toContain('class="btn" href="/?category=ventas"')
+    expect(html).toContain('class="btn ghost" href="/mercado"')
+    expect(html).toContain('<ul class="jobs">')
+    expect(html).toContain('href="/empleo/job-1"')
+    expect(html).toContain('href="/empleo/job-2"')
+    expect(html).toContain('2 ofertas')
+    expect(html).toContain('<main class="wrap wide" id="main">')
+  })
+
+  test('departamento y puesto usan el mismo molde y su propio rótulo', () => {
+    expect(departmentPageHtml('Montevideo', [job()])).toContain(
+      '<p class="eyebrow">Departamento</p>',
+    )
+    expect(rolePageHtml('vendedor', [job()])).toContain(
+      '<p class="eyebrow">Puesto</p>',
+    )
+  })
+
+  test('un solo aviso va en singular y más de cien dicen cuántas se muestran', () => {
+    expect(categoryPageHtml('ventas', [job()])).toContain('1 oferta<')
+    const many = Array.from({ length: 101 }, (_, index) =>
+      job({ id: `job-${index}` }),
+    )
+    const html = categoryPageHtml('ventas', many)
+    expect(html).toContain('101 ofertas (mostrando las primeras 100)')
+    expect(html.match(/href="\/empleo\//g)).toHaveLength(100)
+  })
+
+  test('el nombre de la empresa y de la oferta salen escapados', () => {
+    const html = categoryPageHtml('ventas', [
+      job({ title: '<b>Cajero</b>', company: 'A & B' }),
+    ])
+    expect(html).toContain('&lt;b&gt;Cajero&lt;/b&gt;')
+    expect(html).toContain('A &amp; B')
+    expect(html).not.toContain('<b>Cajero</b>')
+  })
+
+  test('el mercado lista los rankings con barra y enlaza al listado de cada fila', () => {
+    const report = buildMarketReport(
+      [job(), job({ id: 'job-2' }), job({ id: 'job-3', category: 'salud' })],
+      '2026-09-01',
+    )
+    const html = marketPageHtml(report)
+    expect(html).toContain('<section class="island">')
+    expect(html).toContain('class="card rank"')
+    expect(html).toContain('<a href="/rubro/ventas">Ventas y comercial</a>')
+    expect(html).toContain('<a href="/departamento/Montevideo">Montevideo</a>')
+    expect(html).toContain('class="rank-bar" style="--w:100%"')
+    expect(html).toContain('<main class="wrap wide" id="main">')
+  })
+
+  test('el 404 usa la isla y deja el contenedor de lectura', () => {
+    const html = notFoundPage()
+    expect(html).toContain('<section class="island">')
+    expect(html).toContain('<h1>No encontramos eso</h1>')
+    expect(html).toContain('class="btn" href="/"')
+  })
+
+  test('la hoja de estilos trae las tarjetas de listado y los rankings', () => {
+    expect(STYLESHEET).toContain('ul.jobs li {')
+    expect(STYLESHEET).toContain('ul.jobs a::after {')
+    expect(STYLESHEET).toContain('.rank-bar::after {')
   })
 })
 

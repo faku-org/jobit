@@ -74,3 +74,15 @@ export const card = (
       ? `<a class="more" href="${navHref(more.href)}">${more.label}${icon('next', 16)}</a>`
       : ''
   }</article>`
+
+/** Una tabla de datos sobre superficie con borde, que no obliga a desplazar en teléfono. */
+export const dataTable = (rows: string): string =>
+  `<div class="table-wrap fit"><table><tbody>${rows}</tbody></table></div>`
+
+/** Texto de lectura (respuestas, descripciones) sobre una tarjeta; una por bloque. */
+export const panel = (inner: string): string =>
+  `<article class="card prose">${inner}</article>`
+
+/** Las tarjetas de lectura, una debajo de otra. */
+export const stack = (cards: string[]): string =>
+  `<div class="stack">${cards.join('')}</div>`

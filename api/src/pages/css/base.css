@@ -216,21 +216,73 @@ p {
   border-color: var(--onpanel);
   color: var(--onpanel);
 }
+/* Los listados (rubro, departamento, puesto, empresa, recursos): cada fila es
+   una tarjeta entera clicable, con el enlace estirado sobre ella. */
 ul.jobs {
   list-style: none;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
   padding: 0;
-  margin: 1rem 0;
+  margin: 1rem 0 0;
 }
 ul.jobs li {
-  border-top: 1px solid var(--line);
-  padding: 0.9rem 0;
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 1rem;
+  box-shadow: var(--sh-card);
+  padding: 0.9rem 1rem;
+}
+ul.jobs li:hover,
+ul.jobs li:has(a:focus-visible) {
+  border-color: var(--brand);
+}
+ul.jobs li:has(a:focus-visible) {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
 }
 ul.jobs a {
+  color: var(--ink);
   font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+ul.jobs a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+ul.jobs a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+ul.jobs a:focus-visible {
+  outline: none;
 }
 ul.jobs .where {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.9rem;
+  margin-top: 0.3rem;
   color: var(--muted);
   font-size: 0.875rem;
+}
+ul.jobs .where span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+ul.jobs .where .i {
+  color: var(--brand);
+}
+ul.jobs p {
+  margin: 0.4rem 0 0;
+  color: var(--soft);
+  font-size: 0.9375rem;
 }
 table {
   width: 100%;
@@ -248,6 +300,7 @@ th {
   .cta,
   .subnav a,
   .card-link,
+  ul.jobs li,
   .similar li a {
     transition:
       background-color 0.15s,
@@ -259,6 +312,7 @@ th {
 [data-motion='reduce'] .cta,
 [data-motion='reduce'] .subnav a,
 [data-motion='reduce'] .card-link,
+[data-motion='reduce'] ul.jobs li,
 [data-motion='reduce'] .similar li a {
   transition: none;
 }
