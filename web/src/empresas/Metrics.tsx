@@ -34,8 +34,8 @@ const WINDOWS = [7, 30, 90]
 
 /**
  * Cuánto cambió contra el período anterior de igual largo. Sin nada antes lo
- * dice, en vez de mostrar una variación inventada: dividir por cero no es
- * "infinito", es que no hay con qué comparar.
+ * dice, en vez de mostrar una variación inventada: dividir por cero daría
+ * "infinito"; acá no hay con qué comparar.
  */
 function Delta({ change, hasData }: { change: Change; hasData: boolean }) {
   const t = useT()

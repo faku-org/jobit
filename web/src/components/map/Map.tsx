@@ -88,9 +88,9 @@ function DefaultLoader() {
   return (
     <div className="absolute inset-0 z-10 flex items-center justify-center bg-surface/60">
       <div className="flex gap-1">
-        <span className="size-1.5 animate-pulse rounded-full bg-muted/60" />
-        <span className="size-1.5 animate-pulse rounded-full bg-muted/60 [animation-delay:150ms]" />
-        <span className="size-1.5 animate-pulse rounded-full bg-muted/60 [animation-delay:300ms]" />
+        <span className="size-1.5 skeleton-pulse rounded-full bg-muted/60" />
+        <span className="size-1.5 skeleton-pulse rounded-full bg-muted/60 [animation-delay:150ms]" />
+        <span className="size-1.5 skeleton-pulse rounded-full bg-muted/60 [animation-delay:300ms]" />
       </div>
     </div>
   )

@@ -80,4 +80,13 @@ describe('Onboarding con Ether', () => {
     expect(html).toContain('Prefiero contestar yo')
     expect(html).toContain('Ver las ofertas sin configurar')
   })
+
+  test('respeta las áreas seguras y marca la capa para ocultar la píldora dev', () => {
+    const html = render(true)
+    expect(html).toContain('data-onboarding')
+    expect(html).toContain('pt-[max(1.5rem,env(safe-area-inset-top))]')
+    expect(html).toContain('pb-[max(1.5rem,env(safe-area-inset-bottom))]')
+    // Las tarjetas de bienvenida comparten el px-5 de la tarjeta de paso.
+    expect(html).toContain('bg-surface px-5 py-3')
+  })
 })

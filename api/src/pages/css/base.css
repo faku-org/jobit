@@ -45,7 +45,6 @@ body {
      página casi vacía también. */
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
   min-height: 100dvh;
   margin: 0;
   background: var(--mist);

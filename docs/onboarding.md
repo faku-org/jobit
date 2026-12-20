@@ -46,15 +46,15 @@ nuevo. Cuando exista el asistente real, la costura es `etherCue()`.
 
 ### Dónde vive
 
-| Pieza                                                     | Qué hace                                                                                                                                              |
-| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `web/src/lib/etherOnboarding.ts`                          | `etherContext` arma lo que Ether necesita saber (cantidades y banderas, no datos); `etherCue` elige la frase. Con tests en `etherOnboarding.test.ts`. |
-| `web/src/components/ether/EtherCompanion.tsx`             | El orbe: SVG con colores de token, cinco estados. Reutilizable fuera del onboarding.                                                                  |
-| `web/src/components/profile/onboarding/EtherGuide.tsx`    | El orbe con la burbuja y la región de lectores de pantalla; su posición.                                                                              |
-| `web/src/components/profile/onboarding/StepMap.tsx`       | El mapa de pasos.                                                                                                                                     |
-| `web/src/hooks/useEtherCue.ts`                            | Entrega el mensaje: enseguida al cambiar de pantalla o paso, con espera (`SETTLE_MS`, 0,7 s) al contestar.                                            |
-| `web/src/hooks/useAboveXl.ts`                             | Si hay columna propia para Ether.                                                                                                                     |
-| `onboarding.ether.*`, `onboarding.map.*` (`locales/*.ts`) | Las frases, junto al resto de `onboarding.*`.                                                                                                         |
+| Pieza                                                     | Qué hace                                                                                                                                               |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `web/src/lib/etherOnboarding.ts`                          | `etherContext` arma lo que Ether necesita saber (cantidades y banderas, no datos); `etherCue` elige la frase. Con tests en `etherOnboarding.test.ts`.  |
+| `web/src/components/ether/EtherCompanion.tsx`             | El orbe de la casa (`@wefaber/orb`, `EtherStage` variante `mesh`, paleta `ether`): traduce los cinco ánimos a estado, expresión y gesto. Reutilizable. |
+| `web/src/components/profile/onboarding/EtherGuide.tsx`    | El orbe con la burbuja y la región de lectores de pantalla; su posición.                                                                               |
+| `web/src/components/profile/onboarding/StepMap.tsx`       | El mapa de pasos.                                                                                                                                      |
+| `web/src/hooks/useEtherCue.ts`                            | Entrega el mensaje: enseguida al cambiar de pantalla o paso, con espera (`SETTLE_MS`, 0,7 s) al contestar.                                             |
+| `web/src/hooks/useAboveXl.ts`                             | Si hay columna propia para Ether.                                                                                                                      |
+| `onboarding.ether.*`, `onboarding.map.*` (`locales/*.ts`) | Las frases, junto al resto de `onboarding.*`.                                                                                                          |
 
 ### Qué dice
 
@@ -83,13 +83,20 @@ habla de memoria.
 
 ### Cómo se ve
 
-- **Orbe**: el azul de la isla (`--color-panel`) con un brillo de `--color-brand`,
-  aro `sky` y cara en `onpanel`; en los dos temas. Nada de colores sueltos.
-- **Movimiento**: solo `transform` y `opacity` (flota, se mece, rebota, un punto
-  que saluda, orbita o señala, confeti al festejar). Los bucles son ambientales
-  y lentos; los cambios de interfaz usan las duraciones de `lib/motion.ts`.
+- **Orbe**: el de Ether de `@wefaber/orb/rig` (`EtherStage` con
+  `variant="mesh"` y `meshPalette="ether"`), el mismo que usa Ether Care, no un
+  SVG propio. `ETHER_ORB` (`EtherCompanion.tsx`) traduce cada ánimo del guion a
+  un estado del orbe (`idle`, `thinking`, `attention`, `resting`), una expresión
+  (`happy`, `curious`, `neutral`) y un gesto puntual (`nod`, `excited`); el lado
+  de la tarjeta se pasa como mirada (`lookAt`). El canvas tiene margen para el
+  glow y los satélites, pero el layout conserva el cuadrado de 72 px (`xl`) o
+  44 px para no mover la burbuja.
+- **Movimiento**: lo anima `@wefaber/orb` (respira, piensa, mira, reacciona);
+  los cambios de interfaz usan las duraciones de `lib/motion.ts`. La
+  introducción del orbe corre una vez al montar el recorrido.
 - **Reducir movimiento** (sistema o Preferencias): el orbe queda quieto
-  (`data-still="true"`) y la **cara** sigue distinguiendo los estados, así el
+  (`paused`, sin ambiente ni intro, `data-still="true"`); el estado, la
+  expresión y el gesto de cada ánimo siguen cambiando la pose, así el
   significado no depende de la animación.
 - **Lugar**: no tapa nada ni mueve la tarjeta.
   - `xl` y más: su propia columna de 16 rem. Izquierda en bienvenida, alta y

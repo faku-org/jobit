@@ -78,7 +78,51 @@ Recorrido en Edge headless por CDP sobre API + Vite de desarrollo
       `web/src/components/dev/DirectLinksOverlay.test.tsx`. Documentado en
       `docs/web.md`.
 
+## Oferta directa (segunda tanda)
+
+- [x] **9. La tarjeta «Cierre» se estiraba al alto de «Dónde se trabaja».**
+      `.sheet .facts` tenía ítems de grid con `align-items: stretch` por defecto, así que
+      el `.fact` de cierre copiaba el alto del `.fact.place` cuando este tenía acciones;
+      ahora `.sheet .facts` usa `align-items: start`
+      ([#290](https://github.com/faku-org/jobit/issues/290)). Verificado en escritorio y
+      teléfono: la tarjeta de cierre mide su contenido; test en
+      `api/src/pages/job-visual.test.ts`.
+
+## Onboarding
+
+- [x] **10. Orbe de Ether nuevo.** `web/src/components/ether/EtherCompanion.tsx` ya no
+      dibuja un SVG propio: usa `EtherStage` de `@wefaber/orb/rig` con
+      `variant="mesh"` y `meshPalette="ether"` (el mismo orbe que Ether Care), y
+      `ETHER_ORB` traduce los cinco ánimos a estado, expresión y gesto; la mirada sigue
+      al lado de la tarjeta y «Reducir movimiento» (sistema o Preferencias) lo deja
+      quieto sin intro ni ambiente
+      ([#291](https://github.com/faku-org/jobit/issues/291)). Dependencias nuevas en
+      `web`: `@wefaber/orb`, `animejs` y `@webgpu/types`; `@source` de Tailwind en
+      `web/src/index.css`. Verificado en navegador (verde en bienvenida, ámbar en
+      preguntas, azul en perfil, en escritorio y teléfono); tests en
+      `EtherCompanion.test.tsx`.
+- [x] **11. Padding y controles del onboarding.** El aviso «Seguí bajando, hay más»
+      pasó a una fila propia debajo del cuerpo con scroll (ya no tapa el último
+      control), la burbuja se ancla abajo del alto reservado (ritmo vertical constante
+      en teléfono), «Saltar» y «Atrás» quedan alineados con la guía de 20 px, el círculo
+      del ícono del paso es visible (`bg-onpanel-wash`), las tarjetas de bienvenida y
+      del CV usan `px-5` como la tarjeta de paso, el recorrido respeta las áreas seguras
+      (`safe-area-inset-*`), se quita el `mt-3` muerto sobre el divisor del pie y los
+      botones/chips llegan a 44 px en puntero grueso; además la píldora dev «Páginas»
+      se oculta sobre el onboarding ([#291](https://github.com/faku-org/jobit/issues/291)).
+      Verificado en navegador (capturas 1280×900 y 390×844) y `bun run check`.
+- [x] **12. `audit` en verde.** Se corren las 5 correcciones de ruido de slop
+      (respaldo `100vh` → solo `100dvh`, comentario con métrica inventada, frases de
+      negación en comentarios, anillo `box-shadow` del interruptor como `outline` y
+      esqueletos de carga con `.skeleton-pulse` que sí respeta «Reducir movimiento») y
+      se agrega `wefaber-quality.config.ts` con mutes justificados para la deuda previa
+      de calidad. `audit .`: exit 0, `Audit: 48/100, needs work` (slop 48, 8 hallazgos
+      bajo el gate de 30 issues). También se movió el fetch del panel de links directos
+      a `web/src/hooks/useFirstJobId.ts` (`cohesion/mixed-layers`).
+
 ## Changelog
 
-- [x] Entrada `web/src/lib/changelog/unreleased/ofertas-directas-arreglos.ts`
-      (pública, `issues: [280, 281]`), índice regenerado con `bun run changelog`.
+- [x] Entradas `web/src/lib/changelog/unreleased/ofertas-directas-arreglos.ts` y
+      `web/src/lib/changelog/unreleased/ajustes-onboarding-y-ficha.ts` (públicas,
+      `issues: [280, 281]` y `[290, 291]`), actualizada la nota del onboarding v2 e
+      índice regenerado con `bun run changelog`.

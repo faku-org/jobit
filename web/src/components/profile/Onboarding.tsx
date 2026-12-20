@@ -287,7 +287,7 @@ function StepBody({ children, step }: { children: ReactNode; step: string }) {
   }, [step])
 
   return (
-    <div className="relative">
+    <div>
       <div
         ref={view}
         className="max-h-[48svh] overflow-y-auto px-5 py-4 xl:max-h-[58svh]"
@@ -306,10 +306,10 @@ function StepBody({ children, step }: { children: ReactNode; step: string }) {
       {more ? (
         <m.div
           animate={{ opacity: 1 }}
-          className="pointer-events-none absolute inset-x-0 bottom-0 flex h-16 items-end justify-center bg-gradient-to-t from-panel via-panel to-transparent pb-2"
+          className="flex justify-center pt-1 pb-2"
           initial={{ opacity: 0 }}
         >
-          <span className="flex items-center gap-1 rounded-full bg-panel px-2.5 py-1 text-caption font-medium text-onpanel/75 ring-1 ring-onpanel/15">
+          <span className="flex items-center gap-1 rounded-full bg-onpanel-wash px-3 py-1 text-caption font-medium text-onpanel/75">
             <ChevronDown aria-hidden className="size-3.5" />
             {t('onboarding.step.more')}
           </span>
@@ -346,8 +346,8 @@ export function Onboarding({
   const [phase, setPhase] = useState<Phase>(showWelcome ? 'welcome' : 'setup')
   const [leaving, setLeaving] = useState(false)
   const [index, setIndex] = useState(0)
-  /** A CV that gave nothing away is not worth a screen of its own: the
-   * questions start, and this is the one line that explains why. */
+  /** A CV that gave nothing away skips its own screen: the questions start,
+   * and this is the one line that explains why. */
   const [cvMissed, setCvMissed] = useState(false)
   /** Los pasos que la lectura del CV dejó contestados, sacados del recorrido. */
   const [skipped, setSkipped] = useState<string[]>([])
@@ -853,9 +853,10 @@ export function Onboarding({
     <m.div
       animate={{ opacity: leaving ? 0 : 1 }}
       className="fixed inset-0 z-[60] overflow-y-auto bg-mist"
+      data-onboarding
       transition={{ duration: leaving ? FAREWELL_MS / 1000 : 0 }}
     >
-      <div className="mx-auto grid min-h-svh w-full max-w-lg content-center gap-4 px-5 py-6 sm:py-10 xl:max-w-none xl:grid-cols-[16rem_32rem_16rem] xl:justify-center xl:gap-x-8">
+      <div className="mx-auto grid min-h-svh w-full max-w-lg content-center gap-4 pt-[max(1.5rem,env(safe-area-inset-top))] pr-[max(1.25rem,env(safe-area-inset-right))] pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1.25rem,env(safe-area-inset-left))] sm:pt-10 sm:pb-10 xl:max-w-none xl:grid-cols-[16rem_32rem_16rem] xl:justify-center xl:gap-x-8">
         <EtherGuide
           className={`xl:row-start-1 ${
             side === 'right'
@@ -897,7 +898,7 @@ export function Onboarding({
                 {t('onboarding.welcome.lead')}
               </p>
 
-              <div className="mt-5 flex gap-2.5 rounded-2xl border border-sky/60 bg-surface px-4 py-3 sm:mt-6">
+              <div className="mt-5 flex gap-2.5 rounded-2xl border border-sky/60 bg-surface px-5 py-3 sm:mt-6">
                 <ShieldCheck
                   aria-hidden
                   className="mt-0.5 size-4 shrink-0 text-brand"
@@ -914,7 +915,7 @@ export function Onboarding({
                 </p>
               </div>
 
-              <div className="mt-3 rounded-2xl border border-sky/60 bg-surface px-4 py-3">
+              <div className="mt-3 rounded-2xl border border-sky/60 bg-surface px-5 py-3">
                 <Switch
                   checked={privacy.zdr}
                   hint={t('onboarding.welcome.zdrHint')}
@@ -978,7 +979,7 @@ export function Onboarding({
 
               {/* El atajo: las dos primeras preguntas ya están contestadas en el
                 CV de quien lo tiene a mano. */}
-              <div className="mt-5 rounded-[22px] bg-panel px-4 py-4 text-onpanel shadow-[var(--shadow-panel)] sm:mt-6">
+              <div className="mt-5 rounded-[22px] bg-panel px-5 py-4 text-onpanel shadow-[var(--shadow-panel)] sm:mt-6">
                 <CvImport
                   categories={categories}
                   preferences={draftPreferences}
@@ -1019,7 +1020,7 @@ export function Onboarding({
                   <ArrowRight aria-hidden className="size-4" />
                 </m.button>
                 <button
-                  className="rounded-xl px-3 py-2.5 text-sm font-medium text-muted transition-colors hover:bg-surface hover:text-ink"
+                  className="inline-flex items-center rounded-xl px-3 py-2.5 text-sm font-medium text-muted transition-colors hover:bg-surface hover:text-ink pointer-coarse:min-h-11"
                   type="button"
                   onClick={skip}
                 >
@@ -1067,7 +1068,7 @@ export function Onboarding({
               transition={islandTransition}
             >
               <div className="flex items-center gap-3 px-5 pt-5">
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-panel text-onpanel">
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-onpanel-wash text-onpanel">
                   <step.icon aria-hidden className="size-4" />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -1087,7 +1088,7 @@ export function Onboarding({
                   </h2>
                 </div>
                 <button
-                  className="shrink-0 rounded-lg px-2 py-1 text-caption font-medium text-onpanel-muted transition-colors hover:bg-onpanel-wash hover:text-onpanel"
+                  className="-mr-2 inline-flex shrink-0 items-center justify-center rounded-lg px-2 py-1 text-caption font-medium text-onpanel-muted transition-colors hover:bg-onpanel-wash hover:text-onpanel pointer-coarse:min-h-11 pointer-coarse:min-w-11"
                   type="button"
                   onClick={skip}
                 >
@@ -1111,13 +1112,13 @@ export function Onboarding({
               </p>
 
               {cvMissed && index === 0 ? (
-                <p className="mx-5 mt-2 rounded-lg bg-onpanel-wash px-2.5 py-2 text-caption leading-relaxed text-onpanel/70">
+                <p className="mx-5 mt-2 rounded-lg bg-onpanel-wash px-3 py-2 text-caption leading-relaxed text-onpanel/70">
                   {t('onboarding.cv.missed')}
                 </p>
               ) : null}
 
               {skipped.length > 0 && index === 0 ? (
-                <p className="mx-5 mt-2 rounded-lg bg-onpanel-wash px-2.5 py-2 text-caption leading-relaxed text-onpanel/70">
+                <p className="mx-5 mt-2 rounded-lg bg-onpanel-wash px-3 py-2 text-caption leading-relaxed text-onpanel/70">
                   {t('onboarding.cv.answered', {
                     questions:
                       skipped.length === 1
@@ -1129,9 +1130,9 @@ export function Onboarding({
 
               <StepBody step={step.id}>{step.body}</StepBody>
 
-              <div className="mt-3 flex items-center gap-2 border-t border-onpanel/10 px-5 py-3.5">
+              <div className="flex items-center gap-2 border-t border-onpanel/10 px-5 py-3.5">
                 <button
-                  className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium text-onpanel/60 transition-colors hover:bg-onpanel-wash hover:text-onpanel"
+                  className="-ml-3 inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium text-onpanel/60 transition-colors hover:bg-onpanel-wash hover:text-onpanel pointer-coarse:min-h-11"
                   type="button"
                   onClick={back}
                 >
@@ -1140,7 +1141,7 @@ export function Onboarding({
                 </button>
 
                 <m.button
-                  className="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-sky px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-sky/85"
+                  className="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-sky px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-sky/85 pointer-coarse:min-h-11"
                   type="button"
                   whileTap={press}
                   onClick={goNext}

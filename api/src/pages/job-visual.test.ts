@@ -55,6 +55,18 @@ describe('aura: diálogos ocultos no cuentan como abiertos', () => {
   })
 })
 
+describe('tarjetas de `.facts` sin estirarse', () => {
+  test('cada tarjeta mide su contenido y no copia el alto de la de al lado', async () => {
+    const css = await readText('./css/job.css')
+    const facts = css.match(/\.sheet\s+\.facts\s*\{([^}]*)\}/)
+    expect(facts).not.toBeNull()
+    expect(facts?.[1]).toMatch(/align-items:\s*start\s*;/)
+    expect(STYLESHEET).toMatch(
+      /\.sheet\s+\.facts\s*\{[^}]*align-items:\s*start\s*;/,
+    )
+  })
+})
+
 describe('botones de `.keep` alineados', () => {
   test('los dos botones se alinean por arriba y no por línea base', async () => {
     const css = await readText('./css/job.css')

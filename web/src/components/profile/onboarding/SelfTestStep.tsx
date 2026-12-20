@@ -60,14 +60,14 @@ export function SelfTestStep({ onTakeTest, onLater }: SelfTestStepProps) {
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <button
-          className="inline-flex items-center gap-1.5 rounded-xl bg-sky px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-sky/85"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-sky px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-sky/85 pointer-coarse:min-h-11"
           type="button"
           onClick={onTakeTest}
         >
           {sectionsDone > 0 ? t('selftest.resume') : t('onboarding.test.now')}
         </button>
         <button
-          className="rounded-xl px-3 py-2 text-sm font-medium text-onpanel/70 transition-colors hover:bg-onpanel-wash hover:text-onpanel"
+          className="inline-flex items-center rounded-xl px-3 py-2 text-sm font-medium text-onpanel/70 transition-colors hover:bg-onpanel-wash hover:text-onpanel pointer-coarse:min-h-11"
           type="button"
           onClick={onLater}
         >

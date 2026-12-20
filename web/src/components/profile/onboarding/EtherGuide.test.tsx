@@ -38,5 +38,8 @@ describe('EtherGuide', () => {
 
   test('reserva el alto de su mensaje para que nada salte', () => {
     expect(html).toContain('min-h-[5.5rem]')
+    // En teléfono la burbuja se ancla abajo del alto reservado: el ritmo
+    // vertical no cambia según los renglones de la frase.
+    expect(html).toContain('flex-col justify-end')
   })
 })
