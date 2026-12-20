@@ -120,6 +120,14 @@ La política vive en `web/src/lib/motion.ts` y `motionFeatures.ts`:
   deslizamiento.
 - El aura cónica queda quieta en reposo y gira solo mientras algo trabaja
   (`aura-busy`) o con el puntero o el foco encima: un giro constante es ruido.
+  La secuencia es siempre la misma, en `.aura` y `.aura-edge`: al entrar, el
+  borde en reposo se diluye (260 ms) y asoma el cometa con su cola mientras el
+  halo sube; al salir, el borde reaparece con un fundido largo (640 ms) y el
+  halo baja más despacio (1,2 s), un glow que se apaga. Lo hacen las
+  propiedades registradas `--aura-rest` y `--aura-glow` de `theme.css`: nada
+  salta entre dos gradientes. En táctil el cometa queda activo solo; con
+  «Reducir movimiento» (sistema o Preferencias) el anillo queda entero, quieto
+  y sin transición.
 
 ## Iconografía
 
