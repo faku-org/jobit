@@ -1,3 +1,4 @@
+import { DEV_REFRESH_PREAMBLE, devAnnotateScripts } from './dev.ts'
 import { footer } from './footer.ts'
 import { HEADER_SCRIPT, siteHeader } from './header.ts'
 import { STYLESHEET_PATH } from './stylesheet.ts'
@@ -46,6 +47,8 @@ export function layout(
     )
     .join('')
 
+  const devScripts = devAnnotateScripts(body.includes(DEV_REFRESH_PREAMBLE))
+
   return `<!doctype html>
 <html lang="es-UY">
 <head>
@@ -78,6 +81,6 @@ ${body}
 </main>
 ${footer()}
 ${HEADER_SCRIPT}
-</body>
+${devScripts ? `${devScripts}\n` : ''}</body>
 </html>`
 }

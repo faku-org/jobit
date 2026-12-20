@@ -6,6 +6,7 @@ import {
   uberUrl,
 } from '../place.ts'
 import type { Job, JobsFile } from '../types.ts'
+import { DEV_REFRESH_PREAMBLE, isDevEntry } from './dev.ts'
 import { escapeHtml, publicOrigin } from './html.ts'
 import { ICON, icon } from './icons.ts'
 import { requirementsHtml, richText } from './job-text.ts'
@@ -346,10 +347,12 @@ function placeFact(
  * el preámbulo que Vite normalmente inyecta en `index.html`; esta ficha no pasa
  * por ese HTML, así que se agrega acá, solo cuando la isla es de desarrollo.
  * En el build la isla es `/assets/job-island-….js` y no lleva preámbulo.
+ * El preámbulo vive en `dev.ts` porque el layout también lo usa para la
+ * herramienta de anotaciones.
  */
-export const DEV_REFRESH_PREAMBLE = `<script type="module">import RefreshRuntime from '/@react-refresh';RefreshRuntime.injectIntoGlobalHook(window);window.$RefreshReg$=()=>{};window.$RefreshSig$=()=>type=>type;window.__vite_plugin_react_preamble_installed__=true</script>`
+export { DEV_REFRESH_PREAMBLE } from './dev.ts'
 
-const isDevIsland = (island: string): boolean => island.startsWith('/src/')
+const isDevIsland = isDevEntry
 
 /** Los datos de la oferta para la isla, dentro de un `<script>` que no se
  * ejecuta: el `<` y los separadores de línea escapados no pueden cerrarlo. */

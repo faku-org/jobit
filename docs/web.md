@@ -21,6 +21,16 @@ id real o el de ejemplo, los listados de puesto/rubro/departamento, Mercado,
 Empresas y las páginas de marca— para abrirlos en otra pestaña y comprobar que
 funcionen. Los links salen de `lib/directLinks.ts`.
 
+La herramienta de anotaciones también está en todas las páginas fuera del
+tablero: `web/src/dev/annotate.tsx` monta `AnnotateOverlay` en su propio
+contenedor (`#wefaber-annotate-root`) con `web/src/dev/annotate.css` (Tailwind
+acotado y reset mínimo, como `islands/job.css`). En las páginas del servidor la
+inyecta `api/src/pages/layout.ts` solo cuando `ISLAND_SRC` apunta a `/src/...`
+(desarrollo), con el preámbulo de React Refresh; en las demás entradas HTML
+(`admin`, `empresas`, `terminos`, `privacidad`) la inyecta un plugin de Vite
+solo en `serve`. En producción no aparece ni el script ni el estilo. Comparte
+la key `wefaber:annotate:v1` con el tablero.
+
 En desarrollo, `web/vite.config.ts` proxea `/api`, `/empleo`, `/mercado`,
 `/rubro`, `/departamento` y `/puesto` hacia la API, y resuelve
 `/empresas/entrar` y `/empresas/<slug>/admin` (el panel de la empresa, antes
