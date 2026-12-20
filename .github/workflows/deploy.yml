@@ -19,6 +19,10 @@ jobs:
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
+        # La misma versión que checks.yml: con la última de Bun (1.5.0) el
+        # formato de hora de Intl cambió y el test de "p. m." frenó el deploy.
+        with:
+          bun-version: 1.4.4
 
       - name: Install deps
         run: bun install --frozen-lockfile
