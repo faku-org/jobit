@@ -915,9 +915,20 @@ export const es = {
     'La clave queda en este navegador. Las fuentes que no se pueden consultar directo pasan por el reenvío de JobIt, que no la guarda ni registra la consulta.',
   'apiSource.countryNote':
     'Mostrando las fuentes para {country}. Las fuentes exclusivas de Uruguay no aparecen cuando el país activo es otro.',
+  'apiSource.treg.ownKey': 'Usás tu propia clave: no gasta el cupo compartido.',
+  'apiSource.treg.quota':
+    'Clave compartida: quedan {remaining} de {limit} búsquedas hoy.',
+  'apiSource.treg.premium':
+    'Premium: {limit} búsquedas por día con la clave compartida.',
+  'apiSource.treg.premiumHint': 'Con Premium tenés más búsquedas por día.',
+  'apiSource.treg.sharedSignedOut':
+    'Iniciá sesión para usar la clave compartida de JobIt, o agregá tu propia clave.',
   'apiSource.error.sinClave': 'Falta la clave',
+  'apiSource.error.sinClaveCuenta': 'Iniciá sesión o agregá tu propia clave',
   'apiSource.error.claveInvalida': 'La clave no sirve o venció',
-  'apiSource.error.sinCupo': 'La fuente no tiene saldo',
+  'apiSource.error.sinCupo': 'Tu clave no tiene saldo',
+  'apiSource.error.sinCupoDiario':
+    'Se terminó tu cupo de hoy. Agregá tu clave o pasate a Premium.',
   'apiSource.error.sinRespuesta': 'No respondió',
   'apiSource.error.sinOfertas': 'No devolvió ofertas',
   'apiSource.error.formatoRaro': 'La respuesta no se entendió',
@@ -3719,6 +3730,21 @@ export const es = {
 
   'admin.boosts.revokeAria': 'Quitar el destacado a {title}',
 
+  'admin.treg.lead':
+    'Plan premium de cuentas de usuario: cupo alto de la clave compartida de Treg. Hasta que haya cobro se otorga a mano; vence solo por fecha.',
+  'admin.treg.handle': 'Handle de la cuenta',
+  'admin.treg.handlePlaceholder': 'faku',
+  'admin.treg.days': 'Días de plan',
+  'admin.treg.grant': 'Otorgar plan',
+  'admin.treg.until': 'hasta el {date}',
+  'admin.treg.activeTitle': 'Planes vigentes',
+  'admin.treg.activeEmpty': 'Ninguno ahora.',
+  'admin.treg.expiredTitle': 'Planes vencidos',
+  'admin.treg.revoke': 'Quitar',
+  'admin.treg.revokeAria': 'Quitar el plan a {handle}',
+  'admin.treg.empty': 'Todavía no hay planes otorgados.',
+  'admin.treg.invalid': 'Escribí el handle de una cuenta',
+
   'admin.setup.finish': 'Crear la cuenta',
   'admin.setup.hint':
     'Todavía no hay administradores. Para reclamar el panel hay que demostrar que se tiene acceso al servidor.',
@@ -3750,6 +3776,8 @@ export const es = {
   'admin.tab.offers': 'Ofertas',
 
   'admin.tab.services': 'Servicios',
+
+  'admin.tab.treg': 'Treg',
 
   'admin.tab.usage': 'Uso',
   'admin.feedback.lead':

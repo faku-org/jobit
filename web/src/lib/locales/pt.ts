@@ -908,9 +908,22 @@ export const pt: Partial<Messages> = {
     'A chave fica neste navegador. As fontes que não podem ser consultadas diretamente passam pelo repasse do JobIt, que não a guarda nem registra a consulta.',
   'apiSource.countryNote':
     'Mostrando as fontes para {country}. As fontes exclusivas do Uruguai não aparecem quando o país ativo é outro.',
+  'apiSource.treg.ownKey':
+    'Você está usando sua própria chave: não gasta a cota compartilhada.',
+  'apiSource.treg.quota':
+    'Chave compartilhada: restam {remaining} de {limit} buscas hoje.',
+  'apiSource.treg.premium':
+    'Premium: {limit} buscas por dia com a chave compartilhada.',
+  'apiSource.treg.premiumHint': 'Com Premium você tem mais buscas por dia.',
+  'apiSource.treg.sharedSignedOut':
+    'Entre na sua conta para usar a chave compartilhada do JobIt, ou adicione sua própria chave.',
   'apiSource.error.sinClave': 'Falta a chave',
+  'apiSource.error.sinClaveCuenta':
+    'Entre na sua conta ou adicione sua própria chave',
   'apiSource.error.claveInvalida': 'A chave não serve ou venceu',
-  'apiSource.error.sinCupo': 'A fonte não tem saldo',
+  'apiSource.error.sinCupo': 'Sua chave não tem saldo',
+  'apiSource.error.sinCupoDiario':
+    'Sua cota de hoje acabou. Adicione sua chave ou mude para Premium.',
   'apiSource.error.sinRespuesta': 'Não respondeu',
   'apiSource.error.sinOfertas': 'Não devolveu ofertas',
   'apiSource.error.formatoRaro': 'A resposta não foi entendida',
@@ -3706,6 +3719,21 @@ export const pt: Partial<Messages> = {
 
   'admin.boosts.revokeAria': 'Remover o destaque de {title}',
 
+  'admin.treg.lead':
+    'Plano premium de contas de usuário: cota maior para a chave compartilhada do Treg. Até existir cobrança ele é concedido à mão; vence sozinho por data.',
+  'admin.treg.handle': 'Handle da conta',
+  'admin.treg.handlePlaceholder': 'faku',
+  'admin.treg.days': 'Dias de plano',
+  'admin.treg.grant': 'Conceder plano',
+  'admin.treg.until': 'até {date}',
+  'admin.treg.activeTitle': 'Planos vigentes',
+  'admin.treg.activeEmpty': 'Nenhum agora.',
+  'admin.treg.expiredTitle': 'Planos vencidos',
+  'admin.treg.revoke': 'Remover',
+  'admin.treg.revokeAria': 'Remover o plano de {handle}',
+  'admin.treg.empty': 'Ainda não há planos concedidos.',
+  'admin.treg.invalid': 'Digite o handle de uma conta',
+
   'admin.setup.finish': 'Criar a conta',
   'admin.setup.hint':
     'Ainda não há administradores. Para reivindicar o painel é preciso provar que se tem acesso ao servidor.',
@@ -3737,6 +3765,8 @@ export const pt: Partial<Messages> = {
   'admin.tab.offers': 'Ofertas',
 
   'admin.tab.services': 'Serviços',
+
+  'admin.tab.treg': 'Treg',
 
   'admin.tab.usage': 'Uso',
   'admin.feedback.lead':

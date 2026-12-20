@@ -23,6 +23,7 @@ export type SourceError =
   | 'sin_clave'
   | 'clave_invalida'
   | 'sin_cupo'
+  | 'sin_cupo_diario'
   | 'sin_respuesta'
   | 'sin_ofertas'
   | 'formato_raro'
@@ -40,8 +41,13 @@ export interface ApiSource {
   keyUrl: string
   needsKey: boolean
   /**
-   * Pide las ofertas. Sin clave no se llama: devuelve `sin_clave`. El país
-   * sale del país activo de la instancia (`/api/meta`); UY por defecto.
+   * Puede usar la clave compartida del servidor cuando no hay clave propia:
+   * pide sesión de usuario y descuenta cupo diario (#265).
+   */
+  sharedKey?: boolean
+  /**
+   * Pide las ofertas. Sin clave propia puede ir sin encabezado si es compartida.
+   * El país sale del país activo de la instancia (`/api/meta`); UY por defecto.
    */
   search: (
     key: string,

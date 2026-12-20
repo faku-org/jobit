@@ -16,24 +16,24 @@ bun run --cwd worker start   # equivalente a scrape
 La configuración va en **`worker/.env`** (Bun carga el de ese directorio cuando
 corre el worker). `worker/.env.example` tiene todo.
 
-| Variable               | Para qué                                                       |
-| ---------------------- | -------------------------------------------------------------- |
-| `JOBIT_INGEST_URL`     | URL de `POST /api/ingest/jobs`.                                |
-| `JOBIT_INGEST_TOKEN`   | El mismo token que `INGEST_TOKEN_FILE` en el servidor.         |
-| `JOBIT_SCRAPE_PROXY`   | Proxy de salida (`http://usuario:clave@host:puerto`).          |
-| `JOBIT_HEARTBEAT_URL`  | Se pinguea solo cuando BuscoJobs vino fresco.                  |
-| `GOOGLE_MAPS_API_KEY`  | Ubicación de las ofertas (ver "Ubicación"). Opcional.          |
-| `SERPER_API_KEY`       | Proveedor de respaldo para la ubicación. Opcional.             |
-| `GEO_PROVIDER`         | `google-places` o `serper`; sin él, el que tenga clave.        |
-| `JOBIT_GEO_MAX`        | Consultas a Google por corrida (400 por defecto).              |
-| `JOBIT_CONTACT_MAX`    | Sitios nuevos a revisar por el correo de contacto (80).        |
-| `JOBIT_CONTACT_PYTHON` | Python del sidecar de correos, si no está el `.venv`.          |
-| `JOBIT_TREG_TOKEN`     | Clave de treg.to (y `JOBIT_TREG_SEARCH=1` para búsqueda paga). |
-| `JOBIT_RAPID_TOKEN`    | Clave de RapidAPI para la fuente JSearch.                      |
-| `JOBIT_CAREERS`        | `1` suma las páginas de empleo propias ya descubiertas.        |
-| `JOBIT_COUNTRY`        | País activo (ISO alfa-2; `UY` por defecto).                    |
-| `JOBIT_COUNTRIES`      | Lista permitida separada por coma (default: el país activo).   |
-| `JOBIT_GALLITO_MAX`    | Avisos nuevos de Gallito a leer por corrida (900 por defecto). |
+| Variable               | Para qué                                                                                                                        |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `JOBIT_INGEST_URL`     | URL de `POST /api/ingest/jobs`.                                                                                                 |
+| `JOBIT_INGEST_TOKEN`   | El mismo token que `INGEST_TOKEN_FILE` en el servidor.                                                                          |
+| `JOBIT_SCRAPE_PROXY`   | Proxy de salida (`http://usuario:clave@host:puerto`).                                                                           |
+| `JOBIT_HEARTBEAT_URL`  | Se pinguea solo cuando BuscoJobs vino fresco.                                                                                   |
+| `GOOGLE_MAPS_API_KEY`  | Ubicación de las ofertas (ver "Ubicación"). Opcional.                                                                           |
+| `SERPER_API_KEY`       | Proveedor de respaldo para la ubicación. Opcional.                                                                              |
+| `GEO_PROVIDER`         | `google-places` o `serper`; sin él, el que tenga clave.                                                                         |
+| `JOBIT_GEO_MAX`        | Consultas a Google por corrida (400 por defecto).                                                                               |
+| `JOBIT_CONTACT_MAX`    | Sitios nuevos a revisar por el correo de contacto (80).                                                                         |
+| `JOBIT_CONTACT_PYTHON` | Python del sidecar de correos, si no está el `.venv`.                                                                           |
+| `JOBIT_TREG_TOKEN`     | Clave de treg.to (y `JOBIT_TREG_SEARCH=1` para búsqueda paga). También sirve de alias de `TREG_DEFAULT_TOKEN` en la API (#265). |
+| `JOBIT_RAPID_TOKEN`    | Clave de RapidAPI para la fuente JSearch.                                                                                       |
+| `JOBIT_CAREERS`        | `1` suma las páginas de empleo propias ya descubiertas.                                                                         |
+| `JOBIT_COUNTRY`        | País activo (ISO alfa-2; `UY` por defecto).                                                                                     |
+| `JOBIT_COUNTRIES`      | Lista permitida separada por coma (default: el país activo).                                                                    |
+| `JOBIT_GALLITO_MAX`    | Avisos nuevos de Gallito a leer por corrida (900 por defecto).                                                                  |
 
 ## Fuentes
 

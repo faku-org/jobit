@@ -43,7 +43,8 @@ export function useApiSources(
     ? sources.filter(
         (source) =>
           source.enabled &&
-          source.key.trim() !== '' &&
+          (source.key.trim() !== '' ||
+            apiSource(source.id)?.sharedKey === true) &&
           sourceCoversCountry(source.id, country),
       )
     : []
