@@ -1,7 +1,9 @@
-import type { ChangelogFragment } from '../changelog.ts'
+import type { ChangelogEntry } from '../changelog.ts'
 
 /** Auditoría UI: autoguardado visible, formularios accesibles y menús con teclado */
-export const entry: ChangelogFragment = {
+export const entry: ChangelogEntry = {
+  version: '0.90.0',
+  date: '2026-12-20',
   audience: 'public',
   title: {
     es: 'El panel guarda solo y los formularios dicen qué falta',

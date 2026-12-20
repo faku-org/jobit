@@ -1,7 +1,9 @@
-import type { ChangelogFragment } from '../changelog.ts'
+import type { ChangelogEntry } from '../changelog.ts'
 
 /** Copiar para BuscoJobs desde el perfil y mensaje de presentación */
-export const entry: ChangelogFragment = {
+export const entry: ChangelogEntry = {
+  version: '0.90.0',
+  date: '2026-12-20',
   audience: 'public',
   title: {
     es: 'Tu perfil listo para pegar en BuscoJobs',

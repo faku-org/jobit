@@ -1,7 +1,9 @@
-import type { ChangelogFragment } from '../changelog.ts'
+import type { ChangelogEntry } from '../changelog.ts'
 
 /** Textos traducidos en la foto, las fuentes propias, las notas, las entrevistas y el modal de empresa */
-export const entry: ChangelogFragment = {
+export const entry: ChangelogEntry = {
+  version: '0.90.0',
+  date: '2026-12-20',
   audience: 'public',
   title: {
     es: 'La foto, las notas, las entrevistas y la empresa hablan tu idioma',

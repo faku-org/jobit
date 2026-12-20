@@ -1,7 +1,9 @@
-import type { ChangelogFragment } from '../changelog.ts'
+import type { ChangelogEntry } from '../changelog.ts'
 
 /** CI sin warnings de lint en `useAutosave` y test de retención aislado */
-export const entry: ChangelogFragment = {
+export const entry: ChangelogEntry = {
+  version: '0.90.0',
+  date: '2026-12-20',
   audience: 'internal',
   title: {
     es: 'CI más limpio: autosave sin warnings de lint y retención en runner limpio',

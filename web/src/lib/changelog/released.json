@@ -74,5 +74,19 @@
   "0.88.0.ts",
   "0.88.1.ts",
   "0.88.2.ts",
-  "0.89.0.ts"
+  "0.89.0.ts",
+  "0.90.0--admin-metricas-uso.ts",
+  "0.90.0--anotaciones-ui-config-enlaces.ts",
+  "0.90.0--auditoria-ui-panel-admin.ts",
+  "0.90.0--ci-lint-retencion.ts",
+  "0.90.0--claves-ia-byok.ts",
+  "0.90.0--cloudflare-ips-repo.ts",
+  "0.90.0--como-llegar-oferta.ts",
+  "0.90.0--i18n-foto-fuentes-notas-empresa.ts",
+  "0.90.0--jsearch-fuentes.ts",
+  "0.90.0--mapa-busqueda.ts",
+  "0.90.0--perfil-buscojobs.ts",
+  "0.90.0--seo-departamentos.ts",
+  "0.90.0--versionado-por-release.ts",
+  "0.90.0--worker-fuentes-nuevas.ts"
 ]
