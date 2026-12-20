@@ -65,3 +65,29 @@ Orden de merge probado sin conflictos: #285, #284, #287, #286, #288.
       pendiente contra proveedor real con embedder y clave configurados. La
       expansión de Ether a empleadores, empresas, servicios y emprendedores
       queda documentada en `docs/ether.md` como siguiente paso.
+
+## Lote 2 · feedback de ofertas directas y Ether (2026-12-20)
+
+- [x] Ficha directa: las tarjetas de `.facts` («Cierre» y «Dónde se trabaja»)
+      van en flujo vertical (arriba y abajo), sin dos columnas lado a lado ni
+      altura desperdiciada — [#290](https://github.com/faku-org/jobit/issues/290),
+      PR [#297](https://github.com/faku-org/jobit/pull/297). Verificado en
+      Chromium real (escritorio y móvil) y `job-visual.test.ts`.
+- [x] Botón de anotaciones disponible en todas las páginas (app y páginas
+      directas/SSR), solo en desarrollo —
+      [#294](https://github.com/faku-org/jobit/issues/294),
+      PR [#299](https://github.com/faku-org/jobit/pull/299). Verificado en
+      Chromium real sobre ficha, rubro, empresas y términos; HTML de producción
+      sin el script dev.
+- [x] Páginas directas como `/rubro/ventas` alineadas con la estética nueva —
+      [#295](https://github.com/faku-org/jobit/issues/295),
+      PR [#298](https://github.com/faku-org/jobit/pull/298). Verificado en
+      navegador con capturas antes/después (escritorio y móvil).
+- [x] Aura/glow al hover: el borde se diluye y aparece el aura con el trail;
+      al salir, el borde vuelve con un fade + glow —
+      [#296](https://github.com/faku-org/jobit/issues/296),
+      PR [#300](https://github.com/faku-org/jobit/pull/300). Verificado en
+      Chromium real con hover medido (reposo, hover y vuelta + reduced motion).
+- [~] Kit: error WebGPU del orbe (`Canvas not configured`) en proyectos de
+  Ether — [#73 (comentario)](https://github.com/wefaber/kit/issues/73#issuecomment-7894138638);
+  fix en PR abierto [wefaber/kit#75](https://github.com/wefaber/kit/pull/75).
