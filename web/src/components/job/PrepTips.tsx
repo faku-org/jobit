@@ -1,4 +1,4 @@
-import { BookOpen, ExternalLink, HelpCircle } from 'lucide-react'
+import { BookOpen, ExternalLink, HelpCircle } from '../../lib/icons.tsx'
 import { m } from 'motion/react'
 import type { ContentItem } from '@jobit/worker/content/types'
 import { useT } from '../../hooks/useLocale.ts'

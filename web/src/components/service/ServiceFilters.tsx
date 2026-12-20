@@ -1,5 +1,5 @@
 import { categoryLabel } from '@jobit/worker/categories'
-import { Search, X } from 'lucide-react'
+import { Search, X } from '../../lib/icons.tsx'
 import { type Translate, useLocale, useT } from '../../hooks/useLocale.ts'
 import {
   type Currency,
@@ -125,7 +125,7 @@ export function ServiceFilters({
         {filters.q ? (
           <button
             aria-label={t('svc.filters.clearSearch')}
-            className="absolute top-1/2 right-3 -translate-y-1/2 rounded-md p-0.5 text-faint transition-colors hover:text-ink"
+            className="absolute top-1/2 right-3 -translate-y-1/2 rounded-lg p-0.5 text-faint transition-colors hover:text-ink"
             type="button"
             onClick={() => onChange({ ...filters, q: '' })}
           >

@@ -15,6 +15,8 @@ export const pt: Partial<Messages> = {
   'menu.settings': 'Configurações',
   'menu.settingsHint': 'Escala, acessibilidade e mais',
   'menu.beta': 'Beta',
+  'menu.feedback': 'Enviar feedback',
+  'menu.feedbackHint': 'Problemas, ideias ou comentários',
   'menu.install': 'Instalar o JobIt',
   'menu.installHint': 'Fica como um app, com seu ícone.',
   'menu.installDone': 'Pronto, o JobIt ficou instalado.',
@@ -27,6 +29,7 @@ export const pt: Partial<Messages> = {
   'header.home': 'JobIt — Buscar vagas',
   'header.count': '{offers} hoje',
   'header.viewPage': 'Ver minha página',
+  'a11y.skip': 'Pular para o conteúdo',
 
   'footer.promise':
     'O buscador de vagas do Uruguai para quem procura o primeiro emprego.',
@@ -58,6 +61,7 @@ export const pt: Partial<Messages> = {
   'settings.title': 'Configurações',
   'settings.nav': 'Grupos de Configurações',
   'settings.navInPage': 'Neste grupo',
+  'settings.back': 'Voltar às vagas',
   'settings.group.about': 'Sobre você',
   'settings.group.looking': 'O que você busca',
   'settings.group.self': 'Autoconhecimento',
@@ -674,6 +678,7 @@ export const pt: Partial<Messages> = {
   'feedback.element.hint': 'Toque no elemento da página que quer apontar.',
   'feedback.element.cancel': 'Cancelar',
   'feedback.message.label': 'Comentário',
+  'feedback.required': 'Escreva um comentário para enviar.',
   'feedback.messagePlaceholder':
     'Conte o que aconteceu ou o que gostaria de mudar…',
   'feedback.contact.label': 'Contato (opcional)',
@@ -683,13 +688,14 @@ export const pt: Partial<Messages> = {
   'feedback.sending': 'Enviando…',
   'feedback.cancel': 'Cancelar',
   'feedback.close': 'Fechar',
-  'feedback.sent': 'Obrigado! Recebemos.',
+  'feedback.sent': 'Pronto, recebemos.',
   'feedback.sentLead':
     'Vamos olhar. Se nos deixou um contato e for preciso, respondemos.',
   'feedback.error': 'Não foi possível enviar. Tente de novo em um tempo.',
   'feedback.export': 'Exportar JSON',
   'feedback.note':
-    'Enviamos seu comentário e a página em que você estava. Sem conta nem rastreamento.',
+    'Enviamos seu comentário, a página em que você estava, suas ações recentes na página e uma captura de tela. Sem rastreamento.',
+  'feedback.identify': 'Será enviado como @{handle}.',
 
   'tabs.label': 'Listas do mural',
 
@@ -707,7 +713,19 @@ export const pt: Partial<Messages> = {
   'market.rubro.loading': 'Carregando o mercado deste setor…',
   'market.rubro.error':
     'Não foi possível carregar o mercado deste setor. Tente de novo daqui a pouco.',
+  'market.filter.label': 'Filtrar o que aparece',
+  'market.filter.zonas': 'Filtrar por departamento',
+  'market.filter.roles': 'Filtrar por cargo ou área',
+  'market.filter.clear': 'Limpar',
   'market.salary.median': 'Salário mediano',
+  'chart.bars': 'Barras',
+  'chart.donut': 'Rosca',
+  'chart.table': 'Tabela',
+  'chart.others': 'Outros {n}',
+  'chart.name': 'Nome',
+  'chart.part': 'Parte',
+  'chart.unit.offers': 'Vagas',
+  'chart.empty': 'Não há dados para mostrar.',
   'market.heat.title': 'Onde está o trabalho',
   'market.heat.hint':
     'Quantas vagas são publicadas em cada departamento. Mapa esquemático, não oficial: serve para localizar, não para medir limites.',
@@ -922,7 +940,13 @@ export const pt: Partial<Messages> = {
 
   'states.error.title': 'Não foi possível carregar as vagas',
 
+  'states.error.market': 'Não foi possível carregar as estatísticas do mercado',
+
+  'states.error.retry': 'Tentar de novo',
+
   'states.error.unknown': 'Erro desconhecido',
+
+  'list.backToTop': 'Voltar ao topo',
 
   'card.match': 'Para você',
 
@@ -945,6 +969,19 @@ export const pt: Partial<Messages> = {
   'card.apply': 'Candidatar-me',
 
   'card.viewPost': 'Ver o anúncio',
+
+  'card.emailFromSite': 'E-mail da empresa · {email} (encontrado no site)',
+
+  'card.emailFromSiteDomain':
+    'E-mail da empresa · {email} (encontrado no site · {detail})',
+
+  'card.emailFromOffer': 'E-mail da empresa · {email} (encontrado no anúncio)',
+
+  'card.emailLine': 'E-mail da empresa · {email}',
+
+  'card.companyQuestionsOne': 'Esta empresa pede 1 pergunta',
+
+  'card.companyQuestionsMany': 'Esta empresa pede {count} perguntas',
 
   'card.asked': 'Você acabou se candidatando?',
 
@@ -1025,6 +1062,8 @@ export const pt: Partial<Messages> = {
   'applications.localHint':
     'Uma cópia criptografada das suas respostas, só neste navegador. A frase que você escolheu ao salvar a abre; o JobIt não a guarda.',
   'applications.localPassphrase': 'Frase da sua cópia',
+  'applications.localPassphraseRequired':
+    'Escreva a frase para abrir sua cópia local.',
   'applications.localOpen': 'Abrir a cópia',
   'applications.localEmpty':
     'Você ainda não salvou nenhuma cópia neste dispositivo.',
@@ -1065,6 +1104,8 @@ export const pt: Partial<Messages> = {
     'O calendário recusou a criação, sem permissão para esse evento.',
   'followup.calendar.network': 'Não foi possível falar com o calendário.',
   'followup.calendar.error': 'Não foi possível criar o evento.',
+  'followup.interview.edit': 'Editar a entrevista',
+  'followup.interview.delete': 'Apagar a entrevista',
 
   'followup.mail.tab': 'Respostas',
   'followup.mail.title': 'Colar uma resposta',
@@ -1268,6 +1309,8 @@ export const pt: Partial<Messages> = {
   'apply.localHint':
     'Ela fica criptografada com uma frase que você escolhe, só neste navegador. O JobIt não guarda essa frase: se você esquecer, a cópia não pode ser aberta. Não é a senha da sua conta (o app não a mantém depois do login).',
   'apply.localPassphrase': 'Frase para a cópia',
+  'apply.localPassphraseRequired':
+    'Escreva uma frase para salvar a cópia local.',
   'apply.localSave': 'Salvar cópia criptografada',
   'apply.localSaved': 'Cópia salva neste dispositivo.',
   'apply.localSkip': 'Agora não',
@@ -1397,6 +1440,25 @@ export const pt: Partial<Messages> = {
 
   'message.restore': 'Voltar ao original',
 
+  'message.questions.title': 'Perguntas da empresa',
+
+  'message.questions.hint':
+    'Responda as obrigatórias: elas vão no final da mensagem.',
+
+  'message.questions.required': 'obrigatória',
+
+  'message.questions.missingOne': 'Falta 1 resposta obrigatória.',
+
+  'message.questions.missingMany': 'Faltam {count} respostas obrigatórias.',
+
+  'message.fromSite': 'Encontrado no site',
+
+  'message.fromSiteDomain': 'Encontrado no site · {detail}',
+
+  'message.fromOffer': 'Encontrado no anúncio',
+
+  'message.fromCompany': 'E-mail da empresa',
+
   'message.preview': 'Prévia',
 
   'message.previewLead': 'É assim que quem recebe sua candidatura vê.',
@@ -1411,7 +1473,7 @@ export const pt: Partial<Messages> = {
 
   'message.attachmentsLabel': 'Anexos:',
 
-  'message.send.mail': 'Abrir no meu e-mail',
+  'message.send.mail': 'Enviar com meu e-mail',
 
   'message.send.copy': 'Copiar e abrir o anúncio',
 
@@ -1722,6 +1784,8 @@ export const pt: Partial<Messages> = {
   'svc.reviews.delete': 'Apagar',
 
   'svc.reviews.reply': 'Responder',
+  'svc.reviews.replyRequired': 'Escreva uma resposta primeiro.',
+  'svc.reviews.ratingRequired': 'Escolha uma avaliação de 1 a 5.',
 
   'svc.reviews.replyOnce': 'Responder uma vez',
 
@@ -3399,8 +3463,28 @@ export const pt: Partial<Messages> = {
   'admin.feedback.failed': 'Não foi possível carregar o feedback.',
   'admin.feedback.open': 'Aberto',
   'admin.feedback.resolved': 'Resolvido',
+  'admin.feedback.times': '{count} vezes',
+  'admin.feedback.reports': 'Ver {count} relatos',
   'admin.feedback.resolve': 'Marcar resolvido',
   'admin.feedback.reopen': 'Reabrir',
+  'admin.feedback.status.open': 'Aberto',
+  'admin.feedback.status.in_progress': 'Em andamento',
+  'admin.feedback.status.resolved': 'Resolvido',
+  'admin.feedback.status.dismissed': 'Descartado',
+  'admin.feedback.changeStatus': 'Alterar status',
+  'admin.feedback.columnEmpty': 'Sem relatos.',
+  'admin.feedback.boardLabel': 'Quadro de feedback por status',
+  'admin.feedback.userStatus.active': 'Conta ativa',
+  'admin.feedback.userStatus.suspended': 'Conta suspensa',
+  'admin.feedback.userStatus.unknown': 'Conta em outro estado',
+  'admin.feedback.tab.report': 'Relato',
+  'admin.feedback.tab.context': 'Contexto',
+  'admin.feedback.tab.person': 'Pessoa',
+  'admin.feedback.tab.comments': 'Comentários',
+  'admin.feedback.detailSections': 'Seções do relato',
+  'admin.feedback.contextEmpty': 'Sem contexto adicional.',
+  'admin.feedback.screenshotZoom': 'Ampliar captura',
+  'admin.feedback.screenshotClose': 'Fechar captura',
   'admin.feedback.kind.bug': 'Problema',
   'admin.feedback.kind.idea': 'Ideia',
   'admin.feedback.kind.other': 'Outro',
@@ -3408,6 +3492,65 @@ export const pt: Partial<Messages> = {
   'admin.feedback.contact': 'Contato',
   'admin.feedback.url': 'Página',
   'admin.feedback.element': 'Elemento marcado',
+  'admin.feedback.openDetail': 'Abrir',
+  'admin.feedback.close': 'Fechar',
+  'admin.feedback.detailTitle': 'Detalhes do relato',
+  'admin.feedback.profile': 'Perfil',
+  'admin.feedback.anonymous': 'Relato anônimo',
+  'admin.feedback.anonymousHint': 'A pessoa não estava conectada ao relatar.',
+  'admin.feedback.userLabel': 'Usuário',
+  'admin.feedback.displayName': 'Nome',
+  'admin.feedback.statusLabel': 'Estado',
+  'admin.feedback.accountCreated': 'Conta criada',
+  'admin.feedback.email': 'E-mail',
+  'admin.feedback.emailVerified': 'Verificado',
+  'admin.feedback.emailNotVerified': 'Não verificado',
+  'admin.feedback.hasEmail': 'E-mail cadastrado',
+  'admin.feedback.noEmail': 'Sem e-mail cadastrado',
+  'admin.feedback.twoFactor': 'Verificação em duas etapas',
+  'admin.feedback.twoFactorOn': 'Ativada',
+  'admin.feedback.twoFactorOff': 'Desativada',
+  'admin.feedback.activity': 'Atividade',
+  'admin.feedback.lastSeen': 'Última atividade',
+  'admin.feedback.neverSeen': 'Sem atividade registrada',
+  'admin.feedback.devices': 'Dispositivos',
+  'admin.feedback.deviceEmpty': 'Nenhum dispositivo registrado.',
+  'admin.feedback.services': 'Serviços',
+  'admin.feedback.servicesCount': '{published} de {total} publicados',
+  'admin.feedback.reviews': 'Avaliações',
+  'admin.feedback.applications': 'Candidaturas',
+  'admin.feedback.feedbackSent': 'Relatos enviados',
+  'admin.feedback.syncedAt': 'Dados sincronizados',
+  'admin.feedback.notSynced': 'Não sincronizado',
+  'admin.feedback.context': 'Contexto',
+  'admin.feedback.pageTitle': 'Título da página',
+  'admin.feedback.viewport': 'Tela',
+  'admin.feedback.viewportSize': '{width}×{height}',
+  'admin.feedback.scroll': 'Rolagem',
+  'admin.feedback.scrollPosition': '{x}, {y}',
+  'admin.feedback.actions': 'Ações recentes',
+  'admin.feedback.actionsEmpty': 'Nenhuma ação registrada.',
+  'admin.feedback.selector': 'Seletor',
+  'admin.feedback.role': 'Função',
+  'admin.feedback.tag': 'Tag',
+  'admin.feedback.elementText': 'Texto',
+  'admin.feedback.rect': 'Retângulo',
+  'admin.feedback.screenshot': 'Captura',
+  'admin.feedback.screenshotAlt': 'Captura enviada com o relato',
+  'admin.feedback.screenshotEmpty': 'Sem captura.',
+  'admin.feedback.screenshotOpen':
+    'Toque na captura para vê-la em tamanho completo.',
+  'admin.feedback.comments': 'Comentários',
+  'admin.feedback.commentsCount': '{count} comentários',
+  'admin.feedback.commentsCountOne': '1 comentário',
+  'admin.feedback.commentsCountMany': '{count} comentários',
+  'admin.feedback.commentsEmpty': 'Ainda não há comentários.',
+  'admin.feedback.commentLabel': 'Adicionar um comentário',
+  'admin.feedback.commentPlaceholder': 'Escreva um comentário para a equipe…',
+  'admin.feedback.commentSend': 'Enviar comentário',
+  'admin.feedback.commentSending': 'Enviando…',
+  'admin.feedback.commentEmptyError': 'Escreva um comentário antes de enviar.',
+  'admin.feedback.commentFailed': 'Não foi possível enviar o comentário.',
 
   'admin.title': 'JobIt · Painel',
 

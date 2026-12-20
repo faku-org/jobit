@@ -1,4 +1,4 @@
-import { Mail, Trash2 } from 'lucide-react'
+import { Mail, Trash2 } from '../../lib/icons.tsx'
 import { useId, useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import { type MailReplyKind, type MailReplyRecord } from '../../lib/followup.ts'
@@ -28,7 +28,7 @@ interface MailReplyAreaProps {
 }
 
 const primaryClass =
-  'rounded-xl bg-panel px-3.5 py-2 text-sm font-medium text-onpanel transition-colors hover:bg-brand focus:ring-4 focus:ring-brand/25 focus:outline-none'
+  'rounded-xl bg-panel px-3.5 py-2 text-sm font-medium text-onpanel transition-colors hover:bg-brand focus:ring-4 focus:ring-brand/25 '
 
 const secondaryClass =
   'inline-flex items-center gap-1.5 rounded-xl border border-sky px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-mist'
@@ -79,7 +79,7 @@ function ReplyRow({
               {t('followup.mail.suggested', { when })}
             </p>
           ) : null}
-          <p className="text-[0.6875rem] text-faint tabular-nums">
+          <p className="text-caption text-faint tabular-nums">
             {formatDay(reply.createdAt)}
           </p>
         </div>

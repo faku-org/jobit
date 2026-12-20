@@ -1,4 +1,4 @@
-import { Copy, Download, X } from 'lucide-react'
+import { Copy, Download, X } from '../../lib/icons.tsx'
 import { m } from 'motion/react'
 import {
   type FormEvent,
@@ -12,7 +12,7 @@ import {
 import { createPortal } from 'react-dom'
 import { useT } from '../../hooks/useLocale.ts'
 import { type MessageKey } from '../../lib/i18n.ts'
-import { islandTransition } from '../../lib/motion.ts'
+import { islandTransition, press } from '../../lib/motion.ts'
 import { MIN_PASSWORD, passwordOk, passwordRules } from '../../lib/password.ts'
 import { iconButtonClass } from '../../lib/styles.ts'
 import {
@@ -414,7 +414,7 @@ export function AccountDialog({
         <header className="flex items-start gap-3 border-b border-sky/40 px-5 py-4">
           <div className="min-w-0 flex-1">
             <h2
-              className="text-[1.0625rem] leading-snug font-semibold tracking-tight text-ink"
+              className="text-title leading-snug font-semibold tracking-tight text-ink"
               id="account-dialog-title"
             >
               {t(heading.title)}
@@ -427,7 +427,7 @@ export function AccountDialog({
             aria-label={t('account.close')}
             className={iconButtonClass}
             type="button"
-            whileTap={{ scale: 0.9 }}
+            whileTap={press}
             onClick={close}
           >
             <X aria-hidden className="size-4" />
@@ -459,7 +459,7 @@ export function AccountDialog({
                   value={displayName}
                   onChange={(event) => setDisplayName(event.target.value)}
                 />
-                <p className="text-[0.6875rem] leading-relaxed text-muted">
+                <p className="text-caption leading-relaxed text-muted">
                   {t('account.field.handleHint')}
                 </p>
                 <input
@@ -480,7 +480,7 @@ export function AccountDialog({
                   onChange={(event) => setRepeat(event.target.value)}
                 />
                 {repeat !== '' && repeat !== password ? (
-                  <p className="text-[0.6875rem] leading-relaxed text-red-400">
+                  <p className="text-caption leading-relaxed text-danger-onpanel">
                     {t('account.field.passwordMismatch')}
                   </p>
                 ) : null}
@@ -506,7 +506,7 @@ export function AccountDialog({
                   onChange={(event) => setPassword(event.target.value)}
                 />
                 <button
-                  className="self-start text-[0.6875rem] font-medium text-link underline underline-offset-2 transition-colors hover:text-ink"
+                  className="self-start text-caption font-medium text-link underline underline-offset-2 transition-colors hover:text-ink"
                   type="button"
                   onClick={() => {
                     setError('')
@@ -520,7 +520,7 @@ export function AccountDialog({
 
             {view === 'totp' ? (
               <>
-                <p className="text-[0.6875rem] leading-relaxed text-muted">
+                <p className="text-caption leading-relaxed text-muted">
                   Tu cuenta tiene segundo paso: además de la contraseña hace
                   falta este código.
                 </p>
@@ -555,7 +555,7 @@ export function AccountDialog({
 
             {view === 'codes' ? (
               <>
-                <p className="text-[0.6875rem] leading-relaxed text-muted">
+                <p className="text-caption leading-relaxed text-muted">
                   {t('account.codesHint')}
                 </p>
                 <ul className="grid grid-cols-2 gap-1.5">
@@ -603,12 +603,12 @@ export function AccountDialog({
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                 />
-                <p className="text-[0.6875rem] leading-relaxed text-muted">
+                <p className="text-caption leading-relaxed text-muted">
                   {user?.has_email
                     ? t('account.emailReplace')
                     : t('account.emailOnlyCodes')}
                 </p>
-                <p className="text-[0.6875rem] leading-relaxed text-muted">
+                <p className="text-caption leading-relaxed text-muted">
                   {t('account.emailNotice')}
                 </p>
               </>
@@ -628,7 +628,7 @@ export function AccountDialog({
                   }
                 />
                 <button
-                  className="self-start text-[0.6875rem] font-medium text-link underline underline-offset-2 transition-colors hover:text-ink disabled:opacity-60"
+                  className="self-start text-caption font-medium text-link underline underline-offset-2 transition-colors hover:text-ink disabled:opacity-60"
                   disabled={busy}
                   type="button"
                   onClick={() =>
@@ -643,7 +643,7 @@ export function AccountDialog({
                 </button>
                 {notice ? (
                   <p
-                    className="text-[0.6875rem] leading-relaxed text-muted"
+                    className="text-caption leading-relaxed text-muted"
                     role="status"
                   >
                     {notice}
@@ -655,7 +655,7 @@ export function AccountDialog({
             {view === 'totp-on' ? (
               setup ? (
                 <>
-                  <p className="text-[0.6875rem] leading-relaxed text-muted">
+                  <p className="text-caption leading-relaxed text-muted">
                     {t('account.scan')}
                   </p>
                   <Suspense
@@ -670,17 +670,17 @@ export function AccountDialog({
                       onExpand={() => setQrZoom(true)}
                     />
                   </Suspense>
-                  <p className="text-[0.6875rem] leading-relaxed text-muted">
+                  <p className="text-caption leading-relaxed text-muted">
                     {t('account.cantScan')}
                   </p>
                   <p className="rounded-lg bg-onpanel-wash px-2 py-1.5 font-mono text-xs tracking-wide text-onpanel">
                     {setup.secret}
                   </p>
-                  <details className="text-[0.6875rem] text-onpanel/60">
+                  <details className="text-caption text-onpanel/60">
                     <summary className="cursor-pointer">
                       {t('account.otpauth')}
                     </summary>
-                    <p className="mt-1 break-all rounded-lg bg-onpanel-wash px-2 py-1.5 font-mono text-[0.625rem]">
+                    <p className="mt-1 break-all rounded-lg bg-onpanel-wash px-2 py-1.5 font-mono text-caption">
                       {setup.otpauth}
                     </p>
                   </details>
@@ -694,7 +694,7 @@ export function AccountDialog({
                   />
                 </>
               ) : (
-                <p className="text-[0.6875rem] leading-relaxed text-muted">
+                <p className="text-caption leading-relaxed text-muted">
                   {t('account.generating')}
                 </p>
               )
@@ -713,7 +713,7 @@ export function AccountDialog({
 
             {view === 'delete' ? (
               <>
-                <p className="text-[0.6875rem] leading-relaxed text-muted">
+                <p className="text-caption leading-relaxed text-muted">
                   {t('account.deleteBody')}
                 </p>
                 <input
@@ -724,10 +724,10 @@ export function AccountDialog({
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                 />
-                <label className="flex items-center gap-2 text-[0.6875rem] text-onpanel/70">
+                <label className="flex items-center gap-2 text-caption text-onpanel/70">
                   <input
                     checked={confirmed}
-                    className="size-3.5 accent-red-400"
+                    className="size-3.5 accent-brand"
                     type="checkbox"
                     onChange={(event) => setConfirmed(event.target.checked)}
                   />
@@ -737,7 +737,7 @@ export function AccountDialog({
             ) : null}
 
             {error ? (
-              <p className="text-[0.6875rem] leading-relaxed text-red-400">
+              <p className="text-caption leading-relaxed text-danger-onpanel">
                 {error}
               </p>
             ) : null}
@@ -810,13 +810,13 @@ function PasswordRules({ value }: { value: string }) {
       {passwordRules(value).map((rule) => (
         <li
           key={rule.key}
-          className={`flex items-center gap-1.5 text-[0.6875rem] leading-relaxed ${rule.ok ? 'text-emerald-600' : 'text-onpanel-faint'}`}
+          className={`flex items-center gap-1.5 text-caption leading-relaxed ${rule.ok ? 'text-link' : 'text-onpanel-faint'}`}
         >
           <span aria-hidden>{rule.ok ? '✓' : '•'}</span>
           {t(rule.key, { n: MIN_PASSWORD })}
         </li>
       ))}
-      <li className="text-[0.6875rem] leading-relaxed text-onpanel-faint">
+      <li className="text-caption leading-relaxed text-onpanel-faint">
         {t('account.minChars', { n: MIN_PASSWORD })}
       </li>
     </ul>

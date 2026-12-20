@@ -1,11 +1,17 @@
-import { type CSSProperties, useRef, useState } from 'react'
+import { type CSSProperties, useId, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { type MessageKey } from '../../lib/i18n.ts'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { usePillHeight } from '../../hooks/usePillHeight.ts'
 import {
+  appendSourceAnswers,
+  type SourceAnswers,
+  missingRequiredAnswers,
+} from '../../lib/applyEmail.ts'
+import {
   attachmentList,
   buildMailto,
+  contactEmailSource,
   fillTemplate,
   findContactEmail,
   mailSubject,
@@ -15,7 +21,7 @@ import {
   templateFor,
 } from '../../lib/message.ts'
 import type { MessageKind, Resume } from '../../lib/resume.ts'
-import type { Job } from '../../lib/types.ts'
+import type { Job, SourceQuestion } from '../../lib/types.ts'
 import { ComposeForm } from './ComposeForm.tsx'
 import { MessagePreview } from './MessagePreview.tsx'
 import { SendBar } from './SendBar.tsx'
@@ -56,6 +62,154 @@ const without = (
   return rest
 }
 
+const questionFieldClass =
+  'w-full rounded-xl border border-sky/60 bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/25 '
+
+interface SourceQuestionsProps {
+  questions: readonly SourceQuestion[]
+  answers: SourceAnswers
+  /** Índices obligatorios sin responder, ya avisados (tras intentar enviar). */
+  missing: ReadonlySet<number>
+  missingSummary: string
+  onAnswer: (index: number, next: string[]) => void
+  /** El primer control de cada pregunta, para llevarle el foco al faltante. */
+  registerRef: (index: number, element: HTMLInputElement | null) => void
+}
+
+/**
+ * Las preguntas que la empresa pide en el aviso de origen, para responderlas
+ * adentro del mensaje: quedan al final del cuerpo, en vivo. Radio para una
+ * sola opción, casillas si la pregunta es múltiple; sin opciones, texto libre.
+ */
+function SourceQuestions({
+  questions,
+  answers,
+  missing,
+  missingSummary,
+  onAnswer,
+  registerRef,
+}: SourceQuestionsProps) {
+  const t = useT()
+  const id = useId()
+  const summaryId = `${id}-missing-summary`
+  return (
+    <section
+      aria-label={t('message.questions.title')}
+      className="space-y-3.5 rounded-3xl border border-sky/50 bg-mist px-4 py-3.5"
+    >
+      <div>
+        <h3 className="text-sm font-semibold text-ink">
+          {t('message.questions.title')}
+        </h3>
+        <p className="mt-0.5 text-xs text-muted">
+          {t('message.questions.hint')}
+        </p>
+      </div>
+
+      {questions.map((question, index) => {
+        const chosen = answers[index] ?? []
+        const isMissing = missing.has(index)
+        const describedBy = isMissing ? summaryId : undefined
+        return (
+          <fieldset key={index} className="space-y-1.5">
+            <legend
+              className={`text-sm font-medium ${
+                isMissing ? 'text-danger ' : 'text-ink'
+              }`}
+            >
+              {question.label}
+              {question.required ? (
+                <>
+                  <span aria-hidden> *</span>
+                  <span className="sr-only">
+                    ({t('message.questions.required')})
+                  </span>
+                </>
+              ) : null}
+            </legend>
+
+            {question.options.length === 0 ? (
+              <input
+                ref={(element) => registerRef(index, element)}
+                aria-describedby={describedBy}
+                aria-invalid={isMissing || undefined}
+                className={`${questionFieldClass} ${isMissing ? 'border-danger' : ''}`}
+                maxLength={200}
+                type="text"
+                value={chosen[0] ?? ''}
+                onChange={(event) =>
+                  onAnswer(
+                    index,
+                    event.target.value === '' ? [] : [event.target.value],
+                  )
+                }
+              />
+            ) : (
+              <div className="flex flex-col gap-1.5">
+                {question.options.map((option, optionIndex) => {
+                  const checked = chosen.includes(option)
+                  const type = question.multiple ? 'checkbox' : 'radio'
+                  return (
+                    <label
+                      key={option}
+                      className="flex items-center gap-2 text-sm text-ink"
+                    >
+                      <input
+                        ref={
+                          optionIndex === 0
+                            ? (element) => registerRef(index, element)
+                            : undefined
+                        }
+                        aria-describedby={describedBy}
+                        aria-invalid={isMissing || undefined}
+                        checked={checked}
+                        className={`size-4 shrink-0 ${
+                          isMissing ? 'accent-danger' : 'accent-brand'
+                        } focus:ring-4 focus:ring-brand/25 `}
+                        name={`${id}-question-${index}`}
+                        type={type}
+                        value={option}
+                        onChange={() =>
+                          onAnswer(
+                            index,
+                            question.multiple
+                              ? checked
+                                ? chosen.filter((value) => value !== option)
+                                : [...chosen, option]
+                              : [option],
+                          )
+                        }
+                        onClick={(event) => {
+                          /* En una radio, repetir el clic quita la respuesta. */
+                          if (!question.multiple && checked) {
+                            event.preventDefault()
+                            onAnswer(index, [])
+                          }
+                        }}
+                      />
+                      <span className="min-w-0 break-words">{option}</span>
+                    </label>
+                  )
+                })}
+              </div>
+            )}
+          </fieldset>
+        )
+      })}
+
+      {missing.size > 0 ? (
+        <p
+          className="text-xs font-medium text-danger "
+          id={summaryId}
+          role="status"
+        >
+          {missingSummary}
+        </p>
+      ) : null}
+    </section>
+  )
+}
+
 /**
  * La página de armar el mensaje de postulación: a la izquierda lo que se edita
  * (variante, nombre, adjuntos, plantilla) y a la derecha cómo queda el mensaje
@@ -81,12 +235,43 @@ export function ApplyMessage({
   const [note, setNote] = useState('')
   /** El nombre se marca como faltante al salir del campo o al querer mandar. */
   const [nameTouched, setNameTouched] = useState(false)
+  /* Respuestas a las preguntas de la empresa: sólo viven acá, sin guardar. */
+  const [answers, setAnswers] = useState<SourceAnswers>({})
+  /** Las obligatorias sin responder se marcan al intentar mandar. */
+  const [answersAttempted, setAnswersAttempted] = useState(false)
+  const questionRefs = useRef<Array<HTMLInputElement | null>>([])
 
   const saved = templateFor(resume, kind)
   const template = edits[kind] ?? saved
 
-  const message = fillTemplate(template, messageValues(job, resume))
+  const questions = job.source_questions ?? []
+  const missingAnswers = missingRequiredAnswers(questions, answers)
+  const showMissing = answersAttempted && missingAnswers.length > 0
+  const missingSummary =
+    missingAnswers.length === 1
+      ? t('message.questions.missingOne')
+      : t('message.questions.missingMany', { count: missingAnswers.length })
+
+  /* El bloque de respuestas va aparte de la plantilla: se recompone en cada
+     render sin duplicarse y la plantilla sigue editable como siempre. */
+  const message = appendSourceAnswers(
+    fillTemplate(template, messageValues(job, resume)),
+    questions,
+    answers,
+    `${t('message.questions.title')}:`,
+  )
   const email = findContactEmail(job)
+  const emailSource = contactEmailSource(job)
+  const toSource =
+    email === null || emailSource?.fromContactEmail !== true
+      ? null
+      : emailSource.kind === 'offer'
+        ? t('message.fromOffer')
+        : emailSource.kind === 'site' && emailSource.detail !== null
+          ? t('message.fromSiteDomain', { detail: emailSource.detail })
+          : emailSource.kind === 'site'
+            ? t('message.fromSite')
+            : t('message.fromCompany')
   const mailto =
     email === null
       ? null
@@ -126,6 +311,13 @@ export function ApplyMessage({
     nameRef.current?.focus()
   }
 
+  const askForAnswers = () => {
+    setAnswersAttempted(true)
+    flushSync(() => setPanel('edit'))
+    const first = missingRequiredAnswers(questions, answers)[0]
+    if (first !== undefined) questionRefs.current[first]?.focus()
+  }
+
   return (
     <div
       className="relative flex min-h-0 flex-1 flex-col"
@@ -159,6 +351,21 @@ export function ApplyMessage({
           className={`${panel === 'edit' ? 'block' : 'hidden'} no-scrollbar px-4 pt-4 lg:block lg:overflow-y-auto lg:overscroll-contain lg:px-5 lg:pt-5`}
         >
           <div className={`space-y-4 ${pillPadding}`}>
+            {questions.length > 0 ? (
+              <SourceQuestions
+                answers={answers}
+                missing={showMissing ? new Set(missingAnswers) : new Set()}
+                missingSummary={missingSummary}
+                questions={questions}
+                registerRef={(index, element) => {
+                  questionRefs.current[index] = element
+                }}
+                onAnswer={(index, next) => {
+                  setAnswers((current) => ({ ...current, [index]: next }))
+                  setNote('')
+                }}
+              />
+            ) : null}
             <ComposeForm
               customized={resume.messages[kind] !== undefined}
               dirty={template !== saved}
@@ -193,6 +400,7 @@ export function ApplyMessage({
               body={message}
               subject={mailSubject(job, resume.name)}
               to={email}
+              toSource={toSource}
             >
               {sendHint(email, mailto, locale)}
             </MessagePreview>
@@ -205,9 +413,15 @@ export function ApplyMessage({
         email={email}
         job={job}
         mailto={mailto}
+        missingAnswers={missingAnswers.length}
         pillRef={pillRef}
         ready={ready}
-        status={sendStatus(note, ready, email, mailto, locale)}
+        status={
+          showMissing && ready && note === ''
+            ? missingSummary
+            : sendStatus(note, ready, email, mailto, locale)
+        }
+        onAskAnswers={askForAnswers}
         onAskName={askForName}
         onCopy={() => void copy()}
         onSend={onSend}

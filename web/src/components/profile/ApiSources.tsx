@@ -1,4 +1,10 @@
-import { Check, KeyRound, Loader2, Plug, TriangleAlert } from 'lucide-react'
+import {
+  Check,
+  KeyRound,
+  Loader2,
+  Plug,
+  TriangleAlert,
+} from '../../lib/icons.tsx'
 import { useT } from '../../hooks/useLocale.ts'
 import type { FeedResult } from '../../lib/feed.ts'
 import { API_SOURCES } from '../../lib/sources/index.ts'
@@ -14,7 +20,7 @@ interface ApiSourcesProps {
 }
 
 const inputClass =
-  'w-full rounded-lg border border-onpanel/20 bg-onpanel/5 px-2.5 py-1.5 text-xs text-onpanel outline-none transition-colors placeholder:text-onpanel-faint focus:border-sky'
+  'w-full rounded-lg border border-onpanel/20 bg-onpanel/5 px-2.5 py-1.5 text-xs text-onpanel transition-colors placeholder:text-onpanel-faint focus:border-sky'
 
 const NAME: Record<string, string> = { treg: 'Treg' }
 
@@ -55,7 +61,7 @@ export function ApiSources({
         {t('apiSource.title')}
       </p>
 
-      <p className="mt-2 text-[0.6875rem] leading-relaxed text-onpanel-muted">
+      <p className="mt-2 text-caption leading-relaxed text-onpanel-muted">
         {t('apiSource.hint')}
       </p>
 
@@ -87,7 +93,7 @@ export function ApiSources({
                   {name}
                 </p>
                 <a
-                  className="shrink-0 text-[0.625rem] font-medium text-onpanel-muted underline-offset-2 transition-colors hover:text-onpanel hover:underline"
+                  className="shrink-0 text-caption font-medium text-onpanel-muted underline-offset-2 transition-colors hover:text-onpanel hover:underline"
                   href={adapter.keyUrl}
                   rel="noreferrer noopener"
                   target="_blank"
@@ -121,7 +127,7 @@ export function ApiSources({
               </div>
 
               {enabled ? (
-                <p className="mt-1.5 flex items-center gap-1.5 pl-5.5 text-[0.625rem]">
+                <p className="mt-1.5 flex items-center gap-1.5 pl-5.5 text-caption">
                   {loading && !result ? (
                     <>
                       <Loader2
@@ -157,7 +163,7 @@ export function ApiSources({
         })}
       </ul>
 
-      <p className="mt-2 text-[0.625rem] leading-relaxed text-onpanel-faint">
+      <p className="mt-2 text-caption leading-relaxed text-onpanel-faint">
         {t('apiSource.private')}
       </p>
     </div>

@@ -1,4 +1,4 @@
-import { Megaphone } from 'lucide-react'
+import { Megaphone } from '../../lib/icons.tsx'
 import { useT } from '../../hooks/useLocale.ts'
 import { FEATURED_HINT_KEY, FEATURED_KEY } from '../../lib/services.ts'
 import { chipClass } from '../../lib/styles.ts'

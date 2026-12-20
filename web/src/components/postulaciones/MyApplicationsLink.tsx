@@ -1,4 +1,4 @@
-import { Inbox } from 'lucide-react'
+import { Inbox } from '../../lib/icons.tsx'
 import { useT } from '../../hooks/useLocale.ts'
 
 /** La entrada a `?view=postulaciones` desde Seguimiento. */

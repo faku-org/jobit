@@ -135,8 +135,14 @@ servicio, reseñar una empresa, reportar una, entrar o crear cuenta
 (`lib/account.ts`, `lib/session.ts`, `lib/reviews.ts`, `lib/services.ts`), y
 mandar feedback con el botón de la app (`lib/feedback.ts`). Sin ese pedido no
 hay producto, y todas llevan solo lo que la persona acaba de escribir (en el
-feedback, además, la URL y el selector del elemento si lo marcó; nunca IP ni
-user agent). Los `GET` de contenido público (`/api/content`, las páginas
+feedback, además, la URL y el selector del elemento si lo marcó; si venía con
+la sesión iniciada, la fila queda asociada a esa cuenta y el panel puede ver
+el perfil visible y la actividad de la cuenta —dispositivos, servicios,
+reseñas, postulaciones y sincronización, desde las tablas propias de cuentas,
+sin correo ni contenido cifrado—, más un contexto reciente acotado de la visita
+(título, tamaño de pantalla, scroll y últimas acciones) y una captura
+opcional, recodificada a WebP antes de guardarse; nunca IP ni user agent, y
+siempre por el clic explícito de la persona). Los `GET` de contenido público (`/api/content`, las páginas
 legales) tampoco: no llevan nada de quien mira.
 
 ## Dónde se guarda

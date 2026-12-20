@@ -1,4 +1,10 @@
-import { Download, Inbox, MessageCircle, Printer, Trash2 } from 'lucide-react'
+import {
+  Download,
+  Inbox,
+  MessageCircle,
+  Printer,
+  Trash2,
+} from '../../lib/icons.tsx'
 import { useCallback, useEffect, useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import { useSession } from '../../hooks/useSession.ts'
@@ -139,6 +145,10 @@ export function MyApplicationsPage({ onBack }: { onBack: () => void }) {
 
   const openLocalCopy = async () => {
     setLocalError('')
+    if (!copyPassphrase) {
+      setLocalError(t('applications.localPassphraseRequired'))
+      return
+    }
     try {
       setLocalEntries(await loadLocalCopy(copyPassphrase))
     } catch (cause) {
@@ -164,7 +174,7 @@ export function MyApplicationsPage({ onBack }: { onBack: () => void }) {
         <p className="text-sm text-muted">
           {t('applications.login')}{' '}
           <a
-            className="font-medium text-brand underline underline-offset-2"
+            className="font-medium text-link underline underline-offset-2"
             href="/?view=settings"
           >
             {t('apply.settings')}
@@ -189,7 +199,7 @@ export function MyApplicationsPage({ onBack }: { onBack: () => void }) {
 
       {data.notices.length > 0 ? (
         <section className="space-y-2">
-          <h2 className="text-xs font-semibold tracking-wide text-muted uppercase">
+          <h2 className="text-sm font-semibold text-ink">
             {t('applications.notices')}
           </h2>
           <ul className="space-y-2">
@@ -318,7 +328,7 @@ export function MyApplicationsPage({ onBack }: { onBack: () => void }) {
 
       {user ? (
         <section className="space-y-2 rounded-2xl border border-sky/50 bg-surface p-4">
-          <h2 className="text-xs font-semibold tracking-wide text-muted uppercase">
+          <h2 className="text-sm font-semibold text-ink">
             {t('applications.localTitle')}
           </h2>
           <p className="text-xs text-soft">{t('applications.localHint')}</p>
@@ -327,6 +337,13 @@ export function MyApplicationsPage({ onBack }: { onBack: () => void }) {
               className="flex flex-wrap items-end gap-2"
               onSubmit={(event) => {
                 event.preventDefault()
+                if (!copyPassphrase) {
+                  setLocalError(t('applications.localPassphraseRequired'))
+                  event.currentTarget
+                    .querySelector<HTMLInputElement>('input')
+                    ?.focus()
+                  return
+                }
                 void openLocalCopy()
               }}
             >
@@ -334,15 +351,18 @@ export function MyApplicationsPage({ onBack }: { onBack: () => void }) {
                 <span>{t('applications.localPassphrase')}</span>
                 <input
                   autoComplete="off"
+                  aria-invalid={localError ? true : undefined}
                   className={`${fieldClass} px-3 py-2`}
                   type="password"
                   value={copyPassphrase}
-                  onChange={(event) => setCopyPassphrase(event.target.value)}
+                  onChange={(event) => {
+                    setCopyPassphrase(event.target.value)
+                    if (localError) setLocalError('')
+                  }}
                 />
               </label>
               <button
                 className={`${smallButton} bg-panel px-3 py-2 text-onpanel hover:bg-brand`}
-                disabled={copyPassphrase === ''}
                 type="submit"
               >
                 {t('applications.localOpen')}
@@ -424,7 +444,7 @@ export function MyApplicationsPage({ onBack }: { onBack: () => void }) {
           </dl>
           {printDetail.message ? (
             <div>
-              <h4 className="text-xs font-semibold tracking-wide text-muted uppercase">
+              <h4 className="text-xs font-semibold text-muted">
                 {t('apply.message')}
               </h4>
               <p className="mt-1 text-sm whitespace-pre-wrap">

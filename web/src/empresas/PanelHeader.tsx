@@ -1,4 +1,4 @@
-import { Building2, ExternalLink, LogOut } from 'lucide-react'
+import { Building2, ExternalLink, LogOut } from '../lib/icons.tsx'
 import { useId } from 'react'
 import { BrandLockup } from '../components/page/BrandLockup.tsx'
 import {
@@ -29,7 +29,7 @@ function VisibilityStatus({ company }: { company: Company }) {
     <span className="group relative block min-w-0">
       <button
         aria-describedby={hintId}
-        className="flex max-w-full items-center gap-1.5 rounded text-left text-xs text-onpanel/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        className="flex max-w-full items-center gap-1.5 rounded-lg text-left text-xs text-onpanel/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         type="button"
       >
         <span
@@ -104,7 +104,7 @@ export function PanelHeader({
                     </span>
                   )}
                   <span className="min-w-0">
-                    <span className="block truncate text-[0.9375rem] leading-tight font-semibold tracking-tight">
+                    <span className="block truncate text-lead leading-tight font-semibold tracking-tight">
                       {company.name}
                     </span>
                     <VisibilityStatus company={company} />

@@ -1,9 +1,15 @@
 import { describe, expect, test } from 'bun:test'
 import {
+  appendSourceAnswers,
+  formatSourceAnswers,
+  missingRequiredAnswers,
+} from './applyEmail.ts'
+import {
   DEFAULT_TEMPLATES,
   MAX_MAILTO_CHARS,
   attachmentList,
   buildMailto,
+  contactEmailSource,
   fillTemplate,
   findContactEmail,
   mailSubject,
@@ -181,6 +187,139 @@ describe('findContactEmail', () => {
   test('sin ningún mail devuelve nada', () => {
     expect(findContactEmail(job)).toBeNull()
     expect(findContactEmail(withText('Seguí @acme en redes'))).toBeNull()
+  })
+
+  test('el mail ya resuelto de la empresa gana sobre mailto y texto', () => {
+    expect(
+      findContactEmail({
+        ...withText('Otro: info@otra.com'),
+        apply_url: 'mailto:rrhh@acme.uy?subject=Hola',
+        contact_email: ' empleos@empresa.com.uy ',
+      }),
+    ).toBe('empleos@empresa.com.uy')
+  })
+
+  test('un mail resuelto inválido o vacío cae a la lógica de siempre', () => {
+    for (const contact_email of [
+      '',
+      '   ',
+      'no-es-un-mail',
+      'noreply@empresa.com.uy',
+      'tu@example.com',
+      'logo@2x.png',
+    ]) {
+      expect(
+        findContactEmail({
+          ...withText('rrhh@empresa.com.uy'),
+          contact_email,
+        }),
+      ).toBe('rrhh@empresa.com.uy')
+    }
+    expect(
+      findContactEmail({
+        ...job,
+        apply_url: 'mailto:rrhh@acme.uy',
+        contact_email: 'basura',
+      }),
+    ).toBe('rrhh@acme.uy')
+  })
+
+  test('sin mail resoluble el origen es null', () => {
+    expect(contactEmailSource(job)).toBeNull()
+  })
+
+  test('el origen distingue el aviso del sitio de la empresa', () => {
+    const resolved = {
+      ...job,
+      contact_email: 'rrhh@empresa.com.uy',
+    }
+    expect(
+      contactEmailSource({ ...resolved, contact_email_source: 'offer' }),
+    ).toEqual({ kind: 'offer', detail: null, fromContactEmail: true })
+    expect(
+      contactEmailSource({ ...resolved, contact_email_source: 'site' }),
+    ).toEqual({
+      kind: 'site',
+      detail: 'empresa.com.uy',
+      fromContactEmail: true,
+    })
+    expect(
+      contactEmailSource({
+        ...resolved,
+        contact_email_source:
+          'https://www.empresa.com.uy/trabajar-con-nosotros',
+      }),
+    ).toEqual({
+      kind: 'site',
+      detail: 'empresa.com.uy',
+      fromContactEmail: true,
+    })
+    expect(
+      contactEmailSource({
+        ...resolved,
+        contact_email_source: 'empresa.com.uy/trabajar',
+      })?.detail,
+    ).toBe('empresa.com.uy')
+    expect(contactEmailSource(resolved)).toEqual({
+      kind: 'unknown',
+      detail: null,
+      fromContactEmail: true,
+    })
+  })
+
+  test('un mail salido del texto cuenta como del aviso', () => {
+    expect(contactEmailSource(withText('CV a rrhh@empresa.com.uy'))).toEqual({
+      kind: 'offer',
+      detail: null,
+      fromContactEmail: false,
+    })
+  })
+})
+
+describe('preguntas de la empresa en el mensaje', () => {
+  const questions = [
+    { label: '¿Residís en Rosario?', required: true, options: ['Sí', 'No'] },
+    {
+      label: '¿Qué sabés hacer?',
+      required: true,
+      options: ['Caja', 'Reposición'],
+      multiple: true,
+    },
+    { label: '¿Tenés movilidad?', required: false, options: ['Sí', 'No'] },
+  ]
+
+  test('faltan sólo las obligatorias sin respuesta, en orden', () => {
+    expect(missingRequiredAnswers(questions, {})).toEqual([0, 1])
+    expect(missingRequiredAnswers(questions, { 0: ['Sí'], 1: [] })).toEqual([1])
+    expect(
+      missingRequiredAnswers(questions, {
+        0: ['No'],
+        1: ['Caja', 'Reposición'],
+      }),
+    ).toEqual([])
+  })
+
+  test('el bloque numera, junta las múltiples y omite sin responder', () => {
+    expect(
+      formatSourceAnswers(questions, {
+        0: ['Sí'],
+        1: ['Caja', 'Reposición'],
+      }),
+    ).toBe(
+      'Preguntas de la empresa:\n1. ¿Residís en Rosario? Sí\n2. ¿Qué sabés hacer? Caja, Reposición',
+    )
+    expect(formatSourceAnswers(questions, {})).toBe('')
+    expect(formatSourceAnswers([], { 0: ['Sí'] })).toBe('')
+  })
+
+  test('el bloque va al final del cuerpo y no se duplica', () => {
+    const answers = { 0: ['Sí'] }
+    const once = appendSourceAnswers('Hola.', questions, answers)
+    expect(once).toBe(
+      'Hola.\n\nPreguntas de la empresa:\n1. ¿Residís en Rosario? Sí',
+    )
+    expect(appendSourceAnswers(once, questions, answers)).toBe(once)
+    expect(appendSourceAnswers('Hola.', questions, {})).toBe('Hola.')
   })
 })
 

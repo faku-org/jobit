@@ -15,8 +15,8 @@ import {
   Plus,
   Video,
   X,
-  type LucideIcon,
-} from 'lucide-react'
+  type IconComponent,
+} from '../../lib/icons.tsx'
 import { type ClipboardEvent, type FormEvent, useId, useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import {
@@ -67,11 +67,11 @@ const MORE_KINDS: LinkKind[] = [
 ]
 
 /**
- * Ícono por red. lucide-react ya no trae marcas, así que cada red lleva un
+ * Ícono por red. La casa no dibuja logos de marca en la interfaz, así que cada red lleva un
  * genérico propio y reconocible (maletín para lo laboral, cámara para
  * Instagram, video para YouTube…) en vez de un SVG de marca dibujado a mano.
  */
-const KIND_ICON: Record<LinkKind, LucideIcon> = {
+const KIND_ICON: Record<LinkKind, IconComponent> = {
   linkedin: Briefcase,
   github: GitBranch,
   gitlab: FolderGit2,
@@ -242,7 +242,7 @@ export function LinksField({ value, onChange }: LinksFieldProps) {
       ) : null}
 
       {full ? (
-        <p className="text-[0.6875rem] text-onpanel-faint">
+        <p className="text-caption text-onpanel-faint">
           {t('links.full', { max: MAX_LINKS })}
         </p>
       ) : (
@@ -345,7 +345,7 @@ export function LinksField({ value, onChange }: LinksFieldProps) {
               />
               <span className="text-xs leading-relaxed text-onpanel/85">
                 {t('links.read.optIn')}
-                <span className="block text-[0.6875rem] text-onpanel-faint">
+                <span className="block text-caption text-onpanel-faint">
                   {candidate !== null && readSource(candidate) === 'github'
                     ? t('links.read.optIn.github')
                     : t('links.read.optIn.site')}
@@ -354,13 +354,13 @@ export function LinksField({ value, onChange }: LinksFieldProps) {
             </label>
           ) : null}
           {linkedin ? (
-            <p className="text-[0.6875rem] leading-relaxed text-onpanel-faint">
+            <p className="text-caption leading-relaxed text-onpanel-faint">
               {t('links.read.linkedin')}
             </p>
           ) : null}
           {error ? (
             <p
-              className="text-[0.6875rem] text-onpanel"
+              className="text-caption text-onpanel"
               id="link-error"
               role="alert"
             >

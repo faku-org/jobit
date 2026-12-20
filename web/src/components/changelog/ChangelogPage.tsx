@@ -1,4 +1,4 @@
-import { ArrowUpRight, Play, Search, Sparkles } from 'lucide-react'
+import { ArrowUpRight, Play, Search, Sparkles } from '../../lib/icons.tsx'
 import { useMemo, useState } from 'react'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
 import type { MessageKey } from '../../lib/i18n.ts'
@@ -36,7 +36,7 @@ const isDev = import.meta.env?.DEV === true
 const ISSUE_LIST = 'flex flex-wrap items-center gap-1.5'
 
 const selectClass =
-  'rounded-xl border border-sky/60 bg-surface px-2.5 py-1.5 text-xs font-medium text-ink focus:border-brand focus:ring-4 focus:ring-brand/25 focus:outline-none'
+  'rounded-xl border border-sky/60 bg-surface px-2.5 py-1.5 text-xs font-medium text-ink focus:border-brand focus:ring-4 focus:ring-brand/25 '
 
 /** El tipo de una entrada es dónde se prueba: la vista de su `where`. */
 const VIEW_LABEL: Record<ChangelogWhere['view'], MessageKey> = {
@@ -94,14 +94,14 @@ function Entry({
   return (
     <article className="rounded-2xl border border-sky/60 bg-surface p-4">
       <header className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-        <span className="rounded-full bg-wash px-2 py-0.5 font-mono text-[0.6875rem] font-medium text-soft">
+        <span className="rounded-full bg-wash px-2 py-0.5 font-mono text-caption font-medium text-soft">
           v{entry.version}
         </span>
         <span className="text-xs text-muted tabular-nums">
           {releaseDay(entry.date, locale)}
         </span>
         {fresh ? (
-          <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[0.6875rem] font-semibold text-brand">
+          <span className="rounded-full bg-brand/10 px-2 py-0.5 text-caption font-semibold text-brand">
             {t('changelog.new')}
           </span>
         ) : null}
@@ -139,12 +139,12 @@ function Entry({
             {entry.where.check[locale]}
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <code className="rounded-lg bg-surface px-2 py-1 font-mono text-[0.6875rem] text-link">
+            <code className="rounded-lg bg-surface px-2 py-1 font-mono text-caption text-link">
               {whereHref(entry.where)}
             </code>
             {isDev ? (
               <button
-                className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-2.5 py-1 text-xs font-medium text-white transition-opacity hover:opacity-90"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-panel px-2.5 py-1 text-xs font-medium text-onpanel transition-opacity hover:opacity-90"
                 type="button"
                 onClick={() => onTry(entry.where)}
               >
@@ -160,7 +160,7 @@ function Entry({
         {entry.issues.map((issue) => (
           <li key={issue}>
             <a
-              className="inline-flex items-center gap-0.5 rounded-full bg-mist px-2 py-0.5 text-[0.6875rem] font-medium text-link hover:underline"
+              className="inline-flex items-center gap-0.5 rounded-full bg-mist px-2 py-0.5 text-caption font-medium text-link hover:underline"
               href={issueHref(issue)}
               rel="noreferrer"
               target="_blank"
@@ -261,7 +261,7 @@ export function ChangelogPage({
           />
           <input
             aria-label={t('changelog.search')}
-            className="w-full rounded-xl border border-sky/60 bg-surface py-2 pr-3 pl-9 text-sm text-ink placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/25 focus:outline-none"
+            className="w-full rounded-xl border border-sky/60 bg-surface py-2 pr-3 pl-9 text-sm text-ink placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/25 "
             placeholder={t('changelog.search')}
             type="search"
             value={query}

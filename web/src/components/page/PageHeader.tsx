@@ -1,4 +1,4 @@
-import { ArrowLeft, Briefcase } from 'lucide-react'
+import { ArrowLeft, Briefcase } from '../../lib/icons.tsx'
 import { type ReactNode, useEffect, useRef } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 
@@ -66,7 +66,7 @@ export function PageHeader({
         <div className="min-w-0">
           <h1
             ref={heading}
-            className="text-xl font-semibold tracking-tight text-ink outline-none sm:text-2xl"
+            className="text-xl font-semibold tracking-tight text-ink sm:text-2xl"
             tabIndex={-1}
           >
             {title}

@@ -1,4 +1,4 @@
-import { ChevronDown, Search } from 'lucide-react'
+import { ChevronDown, Search } from '../lib/icons.tsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import {
@@ -140,7 +140,7 @@ export function PhoneField({
             aria-expanded={open}
             aria-haspopup="listbox"
             aria-label={t('panel.phone.country')}
-            className="flex h-full items-center gap-1.5 rounded-xl border border-sky/70 bg-mist px-3 text-sm text-ink outline-none hover:border-brand focus:border-brand"
+            className="flex h-full items-center gap-1.5 rounded-xl border border-sky/70 bg-mist px-3 text-sm text-ink hover:border-brand focus:border-brand"
             type="button"
             onClick={() => setOpen((current) => !current)}
           >
@@ -162,7 +162,7 @@ export function PhoneField({
                   aria-controls="phone-country-list"
                   aria-label={t('panel.phone.search')}
                   autoComplete="off"
-                  className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-faint"
+                  className="w-full bg-transparent text-sm text-ink placeholder:text-faint"
                   placeholder={t('panel.phone.searchPlaceholder')}
                   ref={search}
                   role="combobox"
@@ -217,7 +217,7 @@ export function PhoneField({
           aria-describedby={error && id ? `${id}-error` : undefined}
           aria-invalid={error ? true : undefined}
           autoComplete="tel-national"
-          className="w-full rounded-xl border border-sky/70 bg-mist px-3 py-2.5 text-sm text-ink outline-none focus:border-brand aria-invalid:border-danger"
+          className="w-full rounded-xl border border-sky/70 bg-mist px-3 py-2.5 text-sm text-ink focus:border-brand aria-invalid:border-danger"
           id={id}
           inputMode="tel"
           placeholder="99 123 456"
@@ -233,7 +233,7 @@ export function PhoneField({
       </div>
       {error ? (
         <p
-          className="mt-1 text-[11px] text-red-600"
+          className="mt-1 text-caption text-danger"
           id={id ? `${id}-error` : undefined}
         >
           {error}

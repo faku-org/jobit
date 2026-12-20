@@ -2,12 +2,14 @@ import { buscojobsCategory, titleCategory } from '../categories.ts'
 import { checkableUrl } from '../closed.ts'
 import { fetchJson, fetchText } from '../http.ts'
 import type {
+  ApplyMode,
   JobDetail,
   JobStub,
   JobType,
   Remote,
   Salary,
   Source,
+  SourceQuestion,
 } from '../types.ts'
 
 const ORIGIN = 'https://www.buscojobs.com.uy'
@@ -63,6 +65,30 @@ interface RawOffer {
   IdJornadaLaboral: number | null
   IdTipoVacante: number | null
   Horario: string | null
+  /** Empresa que publica; en ofertas confidenciales el nombre no se muestra. */
+  Empresa?: {
+    Nombre?: string | null
+    PaginaWeb?: string | null
+    ArchivoLogo?: string | null
+    UrlLogoChico?: string | null
+  } | null
+  Confidencial?: number | null
+  /** 1 correo, 2 presencial, 3 URL externa, 4 (otra postulación por URL). */
+  IdModoPostulacion?: number | null
+  /** El correo (modo 1) o la URL externa (modos 3/4), según el modo. */
+  ReferenciaExterna?: string | null
+  PreguntasPreFiltrado?: {
+    Formulario?: {
+      Preguntas?: Array<{
+        Texto?: string | null
+        Descripcion?: string | null
+        /** 1 = una sola opción, 2 = varias a la vez. */
+        TipoOpcion?: number | null
+        Requerido?: number | null
+        Opciones?: Array<{ Texto?: string | null }> | null
+      }> | null
+    } | null
+  } | null
 }
 
 interface RawDetail {
@@ -250,13 +276,110 @@ async function fetchDetail(stub: JobStub): Promise<unknown | null> {
   return data?.pageProps?.oferta ?? null
 }
 
+/** URL http(s) tal cual, o null si no lo es o no tiene host. */
+function httpUrl(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  const url = value.trim()
+  if (!/^https?:\/\//i.test(url)) return null
+  try {
+    return new URL(url).hostname ? url : null
+  } catch {
+    return null
+  }
+}
+
+/** El sitio de la empresa puede venir sin esquema («divino.com.uy»). */
+function companyUrl(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  const raw = value.trim()
+  if (!raw) return null
+  if (/^[a-z][a-z0-9+.-]*:/i.test(raw) && !/^https?:\/\//i.test(raw))
+    return null
+  const url = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`
+  try {
+    const parsed = new URL(url)
+    return parsed.hostname.includes('.') ? url : null
+  } catch {
+    return null
+  }
+}
+
+const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]+\.[^\s@]+$/
+
+function offerEmail(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  const email = value.trim()
+  return email.length <= 254 && EMAIL_RE.test(email) ? email : null
+}
+
+/** IdModoPostulacion: 1 correo, 2 presencial, 3/4 URL externa. */
+function applyMode(mode: number | null | undefined): ApplyMode {
+  if (mode === 1) return 'email'
+  if (mode === 2) return 'presencial'
+  if (mode === 3 || mode === 4) return 'url'
+  return 'internal'
+}
+
+const MAX_QUESTION_LABEL = 200
+const MAX_OPTION = 120
+const MAX_OPTIONS = 20
+const MAX_QUESTIONS = 20
+
+function sourceQuestions(offer: RawOffer): SourceQuestion[] {
+  const raw = offer.PreguntasPreFiltrado?.Formulario?.Preguntas ?? []
+  const questions: SourceQuestion[] = []
+
+  for (const item of raw) {
+    const label = item.Texto?.trim().slice(0, MAX_QUESTION_LABEL) ?? ''
+    if (!label) continue
+    const seen = new Set<string>()
+    const options: string[] = []
+    for (const option of item.Opciones ?? []) {
+      const text = option.Texto?.trim().slice(0, MAX_OPTION) ?? ''
+      if (!text || seen.has(text)) continue
+      seen.add(text)
+      options.push(text)
+      if (options.length >= MAX_OPTIONS) break
+    }
+    if (options.length === 0) continue
+    questions.push({
+      label,
+      required: item.Requerido === 1,
+      options,
+      multiple: item.TipoOpcion === 2,
+    })
+    if (questions.length >= MAX_QUESTIONS) break
+  }
+
+  return questions
+}
+
 function parseDetail(raw: unknown): JobDetail | null {
   if (typeof raw !== 'object' || raw === null) return null
   const offer = raw as RawOffer
   const experience = offer.AniosExperienciaDesde
+  const mode = offer.IdModoPostulacion
+  /* Una oferta confidencial no puede filtrar el sitio ni el logo de la
+     empresa: si el nombre se oculta, el dominio también. */
+  const empresa = offer.Confidencial === 1 ? null : (offer.Empresa ?? null)
+  const companyName =
+    offer.Confidencial !== 1 ? (empresa?.Nombre?.trim() ?? '') : ''
+  const email = mode === 1 ? offerEmail(offer.ReferenciaExterna) : null
+  const external =
+    mode === 3 || mode === 4 ? httpUrl(offer.ReferenciaExterna) : null
 
   return {
     description: (offer.DescripcionMarkdown || offer.Descripcion || '').trim(),
+    /* Sin nombre (confidencial o vacío) queda `undefined` y `toJob` usa el
+       del listado: acá no hay evidencia mejor para pisarlo. */
+    company: companyName || undefined,
+    company_url: companyUrl(empresa?.PaginaWeb),
+    company_logo_url: httpUrl(empresa?.UrlLogoChico),
+    apply_mode: applyMode(mode),
+    external_apply_url: external,
+    source_questions: sourceQuestions(offer),
+    contact_email: email,
+    contact_email_source: email ? 'offer' : null,
     requirements: offer.Requisitos?.trim() || null,
     salary: salary(offer.SueldoDesde, offer.SueldoHasta),
     experience_years_min: experience,

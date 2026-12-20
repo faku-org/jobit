@@ -1,4 +1,4 @@
-import { ExternalLink } from 'lucide-react'
+import { ExternalLink } from '../../lib/icons.tsx'
 import {
   RESOURCE_TYPES,
   RESOURCE_TYPE_LABEL,
@@ -51,7 +51,7 @@ export function ResourceList({ items }: ResourceListProps) {
                       </span>
                     )}
                     {item.sponsored ? (
-                      <span className="rounded-full border border-sky/60 px-2 py-0.5 text-[0.6875rem] text-soft">
+                      <span className="rounded-full border border-sky/60 px-2 py-0.5 text-caption text-soft">
                         Patrocinado
                       </span>
                     ) : null}

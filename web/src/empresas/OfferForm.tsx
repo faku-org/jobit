@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react'
+import { Plus } from '../lib/icons.tsx'
 import { useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import type { MessageKey } from '../lib/i18n.ts'
@@ -71,7 +71,7 @@ const amount = (value: string): number | null => {
 }
 
 const field =
-  'w-full rounded-lg border border-sky/70 bg-mist px-2.5 py-2 text-sm text-ink outline-none focus:border-brand'
+  'w-full rounded-lg border border-sky/70 bg-mist px-2.5 py-2 text-sm text-ink focus:border-brand'
 
 interface Props {
   onSubmit: (input: OfferInput, questions: Question[]) => Promise<void>
@@ -341,7 +341,7 @@ export function OfferForm({ onSubmit, initial, onClose }: Props) {
         ) : null}
       </div>
 
-      {error ? <p className="mt-2.5 text-xs text-red-600">{error}</p> : null}
+      {error ? <p className="mt-2.5 text-xs text-danger">{error}</p> : null}
 
       <div className="mt-3 flex items-center gap-2">
         <button

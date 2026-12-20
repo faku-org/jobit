@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { X } from '../../lib/icons.tsx'
 import { useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import {
@@ -55,7 +55,7 @@ export function HighlightTags({
           {item}
           <button
             aria-label={t('panel.identity.highlightsRemove', { item })}
-            className="grid size-5 shrink-0 place-items-center rounded-full text-muted outline-none hover:bg-mist hover:text-ink focus:ring-2 focus:ring-brand/40"
+            className="grid size-5 shrink-0 place-items-center rounded-full text-muted hover:bg-mist hover:text-ink focus:ring-2 focus:ring-brand/40"
             type="button"
             onClick={() =>
               onChange(value.filter((_, current) => current !== index))
@@ -67,7 +67,7 @@ export function HighlightTags({
       ))}
       <input
         aria-invalid={invalid || undefined}
-        className="min-w-32 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-faint"
+        className="min-w-32 flex-1 bg-transparent text-sm text-ink placeholder:text-faint"
         id={id}
         placeholder={
           value.length === 0

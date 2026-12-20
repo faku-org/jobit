@@ -1,4 +1,4 @@
-import { Clapperboard } from 'lucide-react'
+import { Clapperboard } from '../../lib/icons.tsx'
 import { useEffect, useRef, useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import { type PublicVideo, getPublicVideo } from '../../lib/video.ts'

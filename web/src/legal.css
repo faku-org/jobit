@@ -34,7 +34,7 @@
   }
 
   .legal-brand strong {
-    @apply block text-[15px] leading-tight font-semibold tracking-tight text-onpanel;
+    @apply block text-lead leading-tight font-semibold tracking-tight text-onpanel;
   }
 
   .legal-brand span {
@@ -145,7 +145,7 @@
   }
 
   .legal-toc a span {
-    @apply text-[10px] text-faint tabular-nums;
+    @apply text-caption text-faint tabular-nums;
   }
 
   .legal-toc a[aria-current='true'] span {
@@ -167,7 +167,7 @@
   }
 
   .legal-doc p {
-    @apply mb-3 text-[15px] leading-relaxed text-soft;
+    @apply mb-3 text-lead leading-relaxed text-soft;
   }
 
   .legal-doc ul {
@@ -175,7 +175,7 @@
   }
 
   .legal-doc li {
-    @apply list-disc text-[15px] leading-relaxed text-soft;
+    @apply list-disc text-lead leading-relaxed text-soft;
   }
 
   .legal-doc li::marker {
@@ -191,7 +191,7 @@
   }
 
   .legal-doc code {
-    @apply rounded bg-wash px-1.5 py-0.5 font-mono text-[13px] text-ink;
+    @apply rounded bg-wash px-1.5 py-0.5 font-mono text-small text-ink;
   }
 
   /* El resumen de arriba: lo mismo que dice el documento, en tres líneas, para

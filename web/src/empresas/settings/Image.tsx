@@ -1,4 +1,4 @@
-import { ImagePlus, Loader2, Trash2 } from 'lucide-react'
+import { ImagePlus, Loader2, Trash2 } from '../../lib/icons.tsx'
 import { useRef, useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import type { Company } from '../api.ts'
@@ -88,7 +88,7 @@ function useImage(
               ? t('panel.image.removeLogo')
               : t('panel.image.removeBanner')
           }
-          className="rounded-lg p-2 text-muted hover:bg-mist hover:text-red-600 disabled:opacity-60"
+          className="rounded-lg p-2 text-muted hover:bg-mist hover:text-danger disabled:opacity-60"
           disabled={busy}
           type="button"
           onClick={() => run(() => removeMedia(kind))}
@@ -138,7 +138,7 @@ function LogoPicker({ company, onUpdated, onFail }: AreaProps) {
 
         {imageSrc ? (
           <div className="min-w-0">
-            <p className="text-[11px] text-faint">{t('panel.image.sizes')}</p>
+            <p className="text-caption text-faint">{t('panel.image.sizes')}</p>
             <div className="mt-2 flex items-end gap-3">
               {LOGO_SIZES.map((size) => (
                 <span key={size} className="flex flex-col items-center gap-1.5">
@@ -152,7 +152,7 @@ function LogoPicker({ company, onUpdated, onFail }: AreaProps) {
                       src={imageSrc}
                     />
                   </span>
-                  <span className="text-[10px] tabular-nums text-faint">
+                  <span className="text-caption tabular-nums text-faint">
                     {size}px
                   </span>
                 </span>

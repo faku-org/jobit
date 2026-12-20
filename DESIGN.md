@@ -52,7 +52,11 @@ Reglas:
 
 `--shadow-card`, `--shadow-panel`, `--shadow-hairline`, `--shadow-match` para
 tarjetas, isla, pelos y realce de coincidencia. Radio de tarjeta: `rounded-2xl`;
-campos y botones: `rounded-xl`; chips: `rounded-lg`/`rounded-full`.
+campos y botones: `rounded-xl`; chips, ítems de menú y controles chicos:
+`rounded-lg`/`rounded-full`. No se usa `rounded-md` ni `rounded` pelado, salvo
+dos excepciones a propósito: las celdas de los gráficos (`rounded-sm`, porque
+una celda redonda deja de leerse como grilla) y las marcas en línea dentro del
+texto, como un resaltado o un `code` (`rounded`, que acompaña al renglón).
 
 En **teléfono** (debajo de `md` y con `pointer: coarse`) las esquinas pasan a
 _squircle_, la superelipse de iOS (`corner-shape` en `web/src/index.css`), salvo
@@ -81,9 +85,25 @@ reserva abajo el alto de la pastilla flotante más el safe-area, para que el
 
 ### Tipografía
 
-`--font-sans` es la pila del sistema. Los rangos de tamaño se usan en pasos
-chicos y consistentes (text-sm para cuerpo de panel, text-xs para ayudas,
-text-[11px] para notitas). Los números tabulares llevan `tabular-nums`.
+`--font-sans` es la pila del sistema. Los tamaños son nombres de la escala, nunca
+un valor suelto (`text-[13px]` no pasa el test de `lib/display.test.ts`):
+
+| Clase             | Tamaño | Para qué                        |
+| ----------------- | ------ | ------------------------------- |
+| `text-caption`    | 11 px  | notitas y metadatos, el mínimo  |
+| `text-xs`         | 12 px  | ayudas y etiquetas              |
+| `text-small`      | 13 px  | cuerpo de panel denso           |
+| `text-sm`         | 14 px  | cuerpo de panel                 |
+| `text-lead`       | 15 px  | cuerpo destacado                |
+| `text-base`       | 16 px  | cuerpo de lectura               |
+| `text-title`      | 17 px  | títulos de tarjeta              |
+| `text-heading`    | 19 px  | títulos de sección              |
+| `text-display-sm` | 22 px  | títulos de pantalla en teléfono |
+| `text-display`    | 28 px  | títulos de pantalla             |
+
+Los tokens viven en `@theme` de `web/src/theme.css` y no fijan interlineado:
+lo hereda, como hacían los valores sueltos. Nada baja de 11 px. Los números
+tabulares llevan `tabular-nums`.
 
 ## Movimiento
 
@@ -93,11 +113,23 @@ La política vive en `web/src/lib/motion.ts` y `motionFeatures.ts`:
 - Se respeta `prefers-reduced-motion`.
 - La isla del tablero y los modales tienen su propia entrada/salida; una
   animación que no termina no puede dejar contenido invisible.
+- Al tocar, todo lo que se hunde usa `whileTap={press}` (escala 0,98), un solo
+  valor para toda la app.
+- Cambiar de sección (las vistas de `App.tsx` y los grupos de Configuración) es
+  un fundido corto con `SectionTransition`, nunca un corte en seco ni un
+  deslizamiento.
+- El aura cónica queda quieta en reposo y gira solo mientras algo trabaja
+  (`aura-busy`) o con el puntero o el foco encima: un giro constante es ruido.
 
 ## Iconografía
 
-- **Lucide** para todo lo de interfaz (`lucide-react`).
-- **Marcas**: Lucide no trae logos. Los de redes sociales están incrustados en
+- **RuneIcons** para todo lo de interfaz, el set de la casa (`runeicons-react`,
+  estilo `normal`). Los componentes importan los íconos de
+  `web/src/lib/icons.tsx`, nunca de `runeicons-react` directo: ahí cada ícono
+  se envuelve en un `<span aria-hidden>` que recibe `className` (Rune solo
+  acepta `size`), y ahí queda anotado el dibujo más cercano cuando Rune no
+  tiene el que se busca. Un ícono nuevo se agrega en ese archivo.
+- **Marcas**: la interfaz no usa los logos de RuneIcons. Los de redes sociales están incrustados en
   `web/src/empresas/SocialIcons.tsx` (SVG de Simple Icons, CC0). No se cargan de
   un CDN.
 
@@ -204,7 +236,10 @@ publicar y enviar.
 
 - Vacío: un recuadro punteado que dice qué hacer, nunca una caja blanca muda.
 - Cargando: esqueletos o "Cargando…" según el contexto.
-- Error: un mensaje en su idioma, con la acción posible.
+- Error: `ErrorState` de `board/States.tsx`, con `role="alert"`, un mensaje en
+  su idioma y el botón **Reintentar** cuando se puede volver a pedir.
+- Lista larga: `BackToTop` aparece después de 600 px de scroll, abajo a la
+  derecha y por encima de la barra de pestañas en teléfono.
 
 ### Botones
 
@@ -314,16 +349,45 @@ una plantilla.
 
 - Foco visible con `focus-visible` y el color `brand`.
 - Contraste suficiente en los cuatro temas de texto (claro y oscuro).
-- Los controles tienen nombre accesible (`aria-label` cuando no hay texto).
+- Los controles tienen nombre accesible (`aria-label` cuando no hay texto), y
+  ese nombre sale del diccionario (`useT`), nunca un literal en un idioma.
+- Con dedo (`pointer-coarse:`) todo control mide 44 px como mínimo; con mouse
+  puede ser más chico. Si agrandar el control rompe el diseño, como la cruz de
+  un chip, se agranda el área táctil con un pseudo-elemento (`after:-inset-2`).
 - El QR del 2FA es un SVG con `role="img"` y etiqueta; el menú de país es un
   `listbox` con `aria-selected`.
+
+## Slop check
+
+CI corre `wefaber-slop web/src --max-slop 86` (`.github/workflows/checks.yml`).
+El puntaje suma cada señal distinta una vez, así que el tope es el puntaje de
+hoy: una señal nueva lo pasa y falla el check. Las que quedan son a propósito
+o falsos positivos del detector, y cada una está anotada acá:
+
+- `components/frosted-glass`: el vidrio es de la casa y se queda. Va solo en
+  superficies flotantes (`surface-glass`), con la receta de arriba.
+- `motion/looping-attention`: son esqueletos de carga y los tres puntos que
+  laten mientras carga el mapa; una carga puede latir.
+- `color/gradient-surface`: el selector de color (el gradiente es el valor), los
+  degradados que esfuman el borde de un scroll y la máscara del pie.
+- `color/blob`: el lavado de marca del recuadro del directorio, decorativo y
+  sin texto encima.
+- `color/glow`: es el borde `inset` de 1 px del interruptor apagado, no un halo.
+- `components/card-grid`: grillas de métricas y de filtros, no la tríada de
+  tarjetas de una landing.
+- `copy/negation-flip` y `copy/invented-metric`: el detector lee comentarios del
+  código como si fueran texto de la interfaz.
+- `layout/viewport-height`: `100vh` es el respaldo antes de `100dvh`.
+
+Bajar el tope cuando se saca una de estas; nunca subirlo para que pase algo nuevo.
 
 ## Checklist antes de dar una pantalla por terminada
 
 - [ ] ¿Tiene más de un tema? Entonces secciones con menú a la izquierda, ningún scroll largo.
 - [ ] ¿Se guarda sola, sin botón "Guardar", con estado visible y cola sin conexión?
 - [ ] ¿Valida al escribir y no al enviar?
-- [ ] ¿Usa los tokens y no colores sueltos?
+- [ ] ¿Usa los tokens y no colores sueltos, ni tamaños de texto sueltos?
+- [ ] ¿Cada control mide 44 px con dedo y tiene nombre del diccionario?
 - [ ] ¿Funciona en tema claro y oscuro?
 - [ ] ¿Funciona con teclado y lector de pantalla?
 - [ ] ¿Dice qué pasa con los datos si los pide?

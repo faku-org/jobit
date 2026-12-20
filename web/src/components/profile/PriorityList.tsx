@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, X } from '../../lib/icons.tsx'
 import { AnimatePresence, m } from 'motion/react'
 import { useT } from '../../hooks/useLocale.ts'
 import { fadeUpTransition } from '../../lib/motion.ts'
@@ -35,7 +35,7 @@ export function PriorityList({
       <p className="text-sm font-semibold text-onpanel">{title}</p>
 
       {values.length === 0 ? (
-        <p className="mt-2 text-[0.6875rem] leading-relaxed text-onpanel-faint">
+        <p className="mt-2 text-caption leading-relaxed text-onpanel-faint">
           {empty}
         </p>
       ) : null}
@@ -53,7 +53,7 @@ export function PriorityList({
                 initial={{ opacity: 0, y: 6 }}
                 transition={{ ...fadeUpTransition, layout: fadeUpTransition }}
               >
-                <span className="w-4 shrink-0 text-[0.6875rem] font-semibold text-sky tabular-nums">
+                <span className="w-4 shrink-0 text-caption font-semibold text-sky tabular-nums">
                   {position + 1}
                 </span>
                 <span className="min-w-0 flex-1 truncate text-xs text-onpanel">
@@ -62,7 +62,7 @@ export function PriorityList({
 
                 <button
                   aria-label={t('priority.up', { label })}
-                  className="shrink-0 rounded-md p-1 text-onpanel-muted transition-colors hover:bg-onpanel/15 hover:text-onpanel disabled:opacity-25 disabled:hover:bg-transparent"
+                  className="shrink-0 rounded-lg p-1 text-onpanel-muted transition-colors hover:bg-onpanel/15 hover:text-onpanel disabled:opacity-25 disabled:hover:bg-transparent"
                   disabled={position === 0}
                   type="button"
                   onClick={() => move(position, position - 1)}
@@ -71,7 +71,7 @@ export function PriorityList({
                 </button>
                 <button
                   aria-label={t('priority.down', { label })}
-                  className="shrink-0 rounded-md p-1 text-onpanel-muted transition-colors hover:bg-onpanel/15 hover:text-onpanel disabled:opacity-25 disabled:hover:bg-transparent"
+                  className="shrink-0 rounded-lg p-1 text-onpanel-muted transition-colors hover:bg-onpanel/15 hover:text-onpanel disabled:opacity-25 disabled:hover:bg-transparent"
                   disabled={position === values.length - 1}
                   type="button"
                   onClick={() => move(position, position + 1)}
@@ -80,7 +80,7 @@ export function PriorityList({
                 </button>
                 <button
                   aria-label={t('priority.remove', { label })}
-                  className="shrink-0 rounded-md p-1 text-onpanel-muted transition-colors hover:bg-onpanel/15 hover:text-onpanel"
+                  className="shrink-0 rounded-lg p-1 text-onpanel-muted transition-colors hover:bg-onpanel/15 hover:text-onpanel"
                   type="button"
                   onClick={() =>
                     onChange(values.filter((item) => item !== value))

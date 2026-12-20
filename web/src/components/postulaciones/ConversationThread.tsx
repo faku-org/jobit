@@ -1,4 +1,4 @@
-import { Loader2, Send } from 'lucide-react'
+import { Loader2, Send } from '../../lib/icons.tsx'
 import { useEffect, useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import type {

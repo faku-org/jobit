@@ -1,4 +1,4 @@
-import { Download, Printer, RefreshCw } from 'lucide-react'
+import { Download, Printer, RefreshCw } from '../lib/icons.tsx'
 import {
   type ReactNode,
   useCallback,
@@ -47,9 +47,7 @@ function Card({
   return (
     <section className="rounded-xl border border-sky/70 bg-surface p-4">
       <h2 className="text-xs font-semibold tracking-tight text-ink">{title}</h2>
-      {note ? (
-        <p className="mt-0.5 text-[0.6875rem] text-muted">{note}</p>
-      ) : null}
+      {note ? <p className="mt-0.5 text-caption text-muted">{note}</p> : null}
       <div className="mt-3">{children}</div>
     </section>
   )
@@ -66,11 +64,11 @@ function Stat({
 }) {
   return (
     <div className="rounded-xl border border-sky/70 bg-surface px-3.5 py-3">
-      <p className="text-[0.6875rem] text-muted">{label}</p>
+      <p className="text-caption text-muted">{label}</p>
       <p className="mt-0.5 text-xl font-semibold tabular-nums tracking-tight text-ink">
         {value}
       </p>
-      {note ? <p className="text-[0.6875rem] text-muted">{note}</p> : null}
+      {note ? <p className="text-caption text-muted">{note}</p> : null}
     </div>
   )
 }
@@ -89,7 +87,7 @@ function GrowthLine({
   const part = (g: AdminGrowth['week'], label: string): string =>
     `${label}: ${g.pct === null ? t('admin.metrics.noPrevious') : `${pctOf(g.pct)} (${num(g.previous)} → ${num(g.previous + g.delta)})`}`
   return (
-    <p className="text-[0.6875rem] text-muted tabular-nums">
+    <p className="text-caption text-muted tabular-nums">
       {part(growth.week, t('admin.metrics.growthWeek'))} ·{' '}
       {part(growth.month, t('admin.metrics.growthMonth'))}
     </p>
@@ -98,7 +96,7 @@ function GrowthLine({
 
 function Bars({ rows, num }: { rows: AdminMetricCount[]; num: Num }) {
   if (rows.length === 0)
-    return <p className="py-2 text-[0.6875rem] text-muted">—</p>
+    return <p className="py-2 text-caption text-muted">—</p>
   const max = Math.max(...rows.map((row) => row.count), 1)
   return (
     <ol className="space-y-2">
@@ -108,7 +106,7 @@ function Bars({ rows, num }: { rows: AdminMetricCount[]; num: Num }) {
             <span className="min-w-0 truncate text-xs text-ink">
               {row.label || row.value}
             </span>
-            <span className="shrink-0 text-[0.6875rem] text-muted tabular-nums">
+            <span className="shrink-0 text-caption text-muted tabular-nums">
               {num(row.count)}
             </span>
           </div>
@@ -353,7 +351,7 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
         </button>
       </div>
 
-      <p className="mt-3 text-[0.6875rem] text-muted">
+      <p className="mt-3 text-caption text-muted">
         {t('admin.metrics.method')}
       </p>
 
@@ -363,24 +361,22 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
           {t('admin.metrics.summaryTitle')}
         </h2>
         <p className="mt-1 text-xs text-ink">{t('admin.metrics.whatIs')}</p>
-        <p className="mt-1 text-[0.6875rem] text-muted">
+        <p className="mt-1 text-caption text-muted">
           {t('admin.metrics.period')}: {report.from} — {report.to} ·{' '}
           {t('admin.metrics.generatedOn')}: {report.generated_at.slice(0, 10)}
         </p>
         {summaryGroups.map((group) => (
           <div className="mt-4" key={group.title}>
-            <h3 className="text-[0.6875rem] font-semibold tracking-wide text-muted uppercase">
-              {group.title}
-            </h3>
+            <h3 className="text-xs font-semibold text-muted">{group.title}</h3>
             <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
               {group.items.map((item) => (
                 <div key={item.label}>
-                  <dt className="text-[0.6875rem] text-muted">{item.label}</dt>
+                  <dt className="text-caption text-muted">{item.label}</dt>
                   <dd className="text-sm font-semibold tabular-nums text-ink">
                     {item.value}
                   </dd>
                   {item.growth ? (
-                    <dd className="text-[0.6875rem] text-muted tabular-nums">
+                    <dd className="text-caption text-muted tabular-nums">
                       {item.growth}
                     </dd>
                   ) : null}
@@ -391,7 +387,7 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
         ))}
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
-            <h3 className="mb-1 text-[0.6875rem] font-semibold tracking-wide text-muted uppercase">
+            <h3 className="mb-1 text-xs font-semibold text-muted">
               {t('admin.metrics.newPerDay')}
             </h3>
             <DayBars
@@ -404,7 +400,7 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
             />
           </div>
           <div>
-            <h3 className="mb-1 text-[0.6875rem] font-semibold tracking-wide text-muted uppercase">
+            <h3 className="mb-1 text-xs font-semibold text-muted">
               {t('admin.metrics.demandEventsPerDay')}
             </h3>
             <DayBars
@@ -420,7 +416,7 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
             />
           </div>
         </div>
-        <p className="mt-4 text-[0.6875rem] text-muted">
+        <p className="mt-4 text-caption text-muted">
           {t('admin.metrics.printNote')}
         </p>
       </section>
@@ -454,7 +450,7 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
             />
           </div>
           <div className="mt-3">
-            <p className="mb-1 text-[0.6875rem] text-muted">
+            <p className="mb-1 text-caption text-muted">
               {t('admin.metrics.salaryMedian')}
               {salaryNote ? `: ${salaryNote}` : ''}
             </p>
@@ -465,26 +461,26 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
                 title: `${dayLabel(d.day)}: ${num(d.count)}`,
               }))}
             />
-            <p className="mt-1 text-[0.6875rem] text-muted">
+            <p className="mt-1 text-caption text-muted">
               {t('admin.metrics.newPerDay')} · {dayLabel(report.from)} —{' '}
               {dayLabel(report.to)}
             </p>
           </div>
           <div className="mt-4 grid gap-4 md:grid-cols-3">
             <div>
-              <h3 className="mb-2 text-[0.6875rem] font-medium text-soft">
+              <h3 className="mb-2 text-caption font-medium text-soft">
                 {t('admin.metrics.bySource')}
               </h3>
               <Bars num={num} rows={report.offers.bySource} />
             </div>
             <div>
-              <h3 className="mb-2 text-[0.6875rem] font-medium text-soft">
+              <h3 className="mb-2 text-caption font-medium text-soft">
                 {t('admin.metrics.byCategory')}
               </h3>
               <Bars num={num} rows={report.offers.byCategory} />
             </div>
             <div>
-              <h3 className="mb-2 text-[0.6875rem] font-medium text-soft">
+              <h3 className="mb-2 text-caption font-medium text-soft">
                 {t('admin.metrics.byDepartment')}
               </h3>
               <Bars num={num} rows={report.offers.byDepartment} />
@@ -577,7 +573,7 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
               pctOf={pctOf}
               t={t}
             />
-            <p className="mt-1 text-[0.6875rem] text-muted tabular-nums">
+            <p className="mt-1 text-caption text-muted tabular-nums">
               {t('admin.metrics.growthWeek')}:{' '}
               {pctOf(report.demand.growth.views.week.pct) ||
                 t('admin.metrics.noPrevious')}{' '}
@@ -586,13 +582,13 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
           </div>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             <div>
-              <h3 className="mb-2 text-[0.6875rem] font-medium text-soft">
+              <h3 className="mb-2 text-caption font-medium text-soft">
                 {t('admin.metrics.topRoles')}
               </h3>
               <Bars num={num} rows={report.demand.topRoles} />
             </div>
             <div>
-              <h3 className="mb-2 text-[0.6875rem] font-medium text-soft">
+              <h3 className="mb-2 text-caption font-medium text-soft">
                 {t('admin.metrics.topCategories')}
               </h3>
               <Bars num={num} rows={report.demand.topCategories} />

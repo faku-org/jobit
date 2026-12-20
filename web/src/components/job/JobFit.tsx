@@ -1,4 +1,4 @@
-import { Check, CircleHelp, Lightbulb, Minus, Plus } from 'lucide-react'
+import { Check, CircleHelp, Lightbulb, Minus, Plus } from '../../lib/icons.tsx'
 import { m } from 'motion/react'
 import {
   type CheckStatus,
@@ -109,7 +109,7 @@ export function JobFit({ job, profile, recommendation }: JobFitProps) {
                     >
                       <Icon aria-hidden className="size-2.5" />
                     </span>
-                    <span className="text-[0.8125rem] leading-snug text-ink/80">
+                    <span className="text-small leading-snug text-ink/80">
                       {check.asks}
                       {check.yours ? (
                         <span className="text-muted"> · {check.yours}</span>
@@ -163,7 +163,7 @@ export function JobFit({ job, profile, recommendation }: JobFitProps) {
                 <m.li
                   key={tip}
                   animate={{ opacity: 1, y: 0 }}
-                  className="flex gap-2.5 text-[0.8125rem] leading-relaxed text-soft"
+                  className="flex gap-2.5 text-small leading-relaxed text-soft"
                   initial={{ opacity: 0, y: 4 }}
                   transition={{ ...fadeUpTransition, delay: stagger(index) }}
                 >
@@ -206,7 +206,7 @@ function ReasonList({ items, title }: { items: Reason[]; title: string }) {
             >
               <Icon aria-hidden className="size-2.5" />
             </span>
-            <span className="text-[0.8125rem] leading-snug text-ink/80">
+            <span className="text-small leading-snug text-ink/80">
               {entry.text}
             </span>
           </m.li>

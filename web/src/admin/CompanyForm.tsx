@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react'
+import { Plus } from '../lib/icons.tsx'
 import { useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import type { CompanyInput } from './api.ts'
@@ -57,7 +57,7 @@ export function CompanyForm({
   }
 
   const input =
-    'w-full rounded-lg border border-sky/70 bg-mist px-2.5 py-2 text-sm text-ink outline-none focus:border-brand'
+    'w-full rounded-lg border border-sky/70 bg-mist px-2.5 py-2 text-sm text-ink focus:border-brand'
 
   return (
     <form
@@ -85,7 +85,7 @@ export function CompanyForm({
         />
       </div>
 
-      {error ? <p className="mt-2.5 text-xs text-red-600">{error}</p> : null}
+      {error ? <p className="mt-2.5 text-xs text-danger">{error}</p> : null}
 
       <div className="mt-3 flex items-center gap-2">
         <button
@@ -105,7 +105,7 @@ export function CompanyForm({
         >
           {t('panel.cancel')}
         </button>
-        <span className="ml-auto text-[0.6875rem] text-faint">
+        <span className="ml-auto text-caption text-faint">
           {t('admin.company.pendingHint')}
         </span>
       </div>

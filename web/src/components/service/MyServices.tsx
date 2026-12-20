@@ -1,4 +1,4 @@
-import { Loader2, Pencil, Trash2 } from 'lucide-react'
+import { Loader2, Pencil, Trash2 } from '../../lib/icons.tsx'
 import { useEffect, useState } from 'react'
 import {
   type MyServices as MyServicesData,
@@ -42,7 +42,7 @@ function MetricsPanel({ metrics }: { metrics: ServiceMetrics }) {
       <ol className="mt-2 space-y-1.5">
         {metrics.daily.map((day) => (
           <li key={day.day} className="flex items-center gap-2">
-            <span className="w-10 shrink-0 text-[0.6875rem] text-muted tabular-nums">
+            <span className="w-10 shrink-0 text-caption text-muted tabular-nums">
               {day.day.slice(8)}/{day.day.slice(5, 7)}
             </span>
             <span className="min-w-0 flex-1 space-y-0.5">
@@ -59,7 +59,7 @@ function MetricsPanel({ metrics }: { metrics: ServiceMetrics }) {
                 }}
               />
             </span>
-            <span className="shrink-0 text-[0.6875rem] text-muted tabular-nums">
+            <span className="shrink-0 text-caption text-muted tabular-nums">
               {day.views} / {day.contacts}
             </span>
           </li>
@@ -167,7 +167,7 @@ export function MyServices({ reload, onEdit, onNew }: MyServicesProps) {
   return (
     <div className="rounded-2xl border border-sky/50 bg-surface p-5 shadow-[var(--shadow-hairline)]">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="text-[0.9375rem] font-semibold text-ink">
+        <h2 className="text-lead font-semibold text-ink">
           {t('svc.mine.title')}
         </h2>
         <button

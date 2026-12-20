@@ -16,16 +16,18 @@ bun run --cwd worker start   # equivalente a scrape
 La configuración va en **`worker/.env`** (Bun carga el de ese directorio cuando
 corre el worker). `worker/.env.example` tiene todo.
 
-| Variable              | Para qué                                                |
-| --------------------- | ------------------------------------------------------- |
-| `JOBIT_INGEST_URL`    | URL de `POST /api/ingest/jobs`.                         |
-| `JOBIT_INGEST_TOKEN`  | El mismo token que `INGEST_TOKEN_FILE` en el servidor.  |
-| `JOBIT_SCRAPE_PROXY`  | Proxy de salida (`http://usuario:clave@host:puerto`).   |
-| `JOBIT_HEARTBEAT_URL` | Se pinguea solo cuando BuscoJobs vino fresco.           |
-| `GOOGLE_MAPS_API_KEY` | Ubicación de las ofertas (ver "Ubicación"). Opcional.   |
-| `SERPER_API_KEY`      | Proveedor de respaldo para la ubicación. Opcional.      |
-| `GEO_PROVIDER`        | `google-places` o `serper`; sin él, el que tenga clave. |
-| `JOBIT_GEO_MAX`       | Consultas a Google por corrida (400 por defecto).       |
+| Variable               | Para qué                                                |
+| ---------------------- | ------------------------------------------------------- |
+| `JOBIT_INGEST_URL`     | URL de `POST /api/ingest/jobs`.                         |
+| `JOBIT_INGEST_TOKEN`   | El mismo token que `INGEST_TOKEN_FILE` en el servidor.  |
+| `JOBIT_SCRAPE_PROXY`   | Proxy de salida (`http://usuario:clave@host:puerto`).   |
+| `JOBIT_HEARTBEAT_URL`  | Se pinguea solo cuando BuscoJobs vino fresco.           |
+| `GOOGLE_MAPS_API_KEY`  | Ubicación de las ofertas (ver "Ubicación"). Opcional.   |
+| `SERPER_API_KEY`       | Proveedor de respaldo para la ubicación. Opcional.      |
+| `GEO_PROVIDER`         | `google-places` o `serper`; sin él, el que tenga clave. |
+| `JOBIT_GEO_MAX`        | Consultas a Google por corrida (400 por defecto).       |
+| `JOBIT_CONTACT_MAX`    | Sitios nuevos a revisar por el correo de contacto (80). |
+| `JOBIT_CONTACT_PYTHON` | Python del sidecar de correos, si no está el `.venv`.   |
 
 ## Fuentes
 
@@ -147,6 +149,53 @@ quedan sin ubicación`. Las claves nunca se loguean ni se escriben en archivos;
 - **Privacidad:** a Google solo llega el nombre de la empresa o la dirección que
   el aviso publica (datos del aviso) y el departamento. Nada del usuario: corre en
   el worker, nunca en el navegador.
+
+## Postulación por correo y datos de la empresa (BuscoJobs)
+
+El detalle crudo de BuscoJobs ya traía todo esto en la caché
+(`worker/cache/details.json`, sin mapear): `worker/src/sources/buscojobs.ts`
+lo vuelca a la oferta al parsear, así que suma campos sin pedir nada nuevo.
+
+| Campo en `jobs.json`   | Sale de                                                                                                                                                                 |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `company`              | `Empresa.Nombre` (si `Confidencial` es 1 no se publica y manda el del listado).                                                                                         |
+| `company_url`          | `Empresa.PaginaWeb`; sin esquema se le pone `https://`. Solo http(s).                                                                                                   |
+| `company_logo_url`     | `Empresa.UrlLogoChico` (http(s)); mapeado para uso futuro, sin UI todavía.                                                                                              |
+| `apply_mode`           | `IdModoPostulacion`: 1=`email`, 2=`presencial`, 3/4=`url`, otro=`internal`.                                                                                             |
+| `external_apply_url`   | `ReferenciaExterna` http(s) en los modos 3/4.                                                                                                                           |
+| `source_questions`     | `PreguntasPreFiltrado.Formulario.Preguntas`: `label` = `Texto`, `required` = `Requerido === 1`, `options` = `Opciones[].Texto` únicas, `multiple` = `TipoOpcion === 2`. |
+| `contact_email`        | Modo 1 si `ReferenciaExterna` es un correo válido, o el que encuentra el sidecar abajo.                                                                                 |
+| `contact_email_source` | `'offer'` si salió del aviso; si no, la URL de la página del sitio donde se encontró (o `'site'`).                                                                      |
+
+Los campos opcionales solo viajan cuando tienen valor: las fuentes que no
+publican nada de esto producen las mismas ofertas de siempre. Al fusionar
+duplicados (`dedupe.ts`) se conserva el primer valor no vacío del grupo.
+
+### Correo desde el sitio de la empresa
+
+`worker/src/contact-email.ts` completa `contact_email` para las ofertas sin
+correo de la fuente pero con `company_url`, buscando en el sitio de la
+empresa:
+
+- **Sidecar Python** (`worker/scrapling/contact_email.py`, Scrapling):
+  contrato JSON por stdin/stdout (stdout solo JSON; logs a stderr), con
+  `--workers` (default 8, o `JOBIT_CONTACT_WORKERS`). Busca en la home y en
+  links de contacto/carreras del mismo dominio (máx. 7 páginas), extrae de
+  `mailto:`, texto visible, regex y `data-cfemail` de Cloudflare, filtra
+  basura (`noreply…`, dominios/imágenes) y clasifica por rol
+  (RRHH/CV/empleo…) y cercanía (mismo dominio > externo). Ver
+  `worker/scrapling/README.md` para instalarlo (`uv venv .venv` +
+  `uv pip install -r requirements.txt`).
+- **Caché** `worker/cache/contact-email.json` por host normalizado (sin
+  `www.`): un correo encontrado dura 30 días; un «sin correo» 7 días.
+- **Presupuesto:** `JOBIT_CONTACT_MAX` sitios nuevos por corrida (80 por
+  defecto; `0` = sin consultas nuevas). El Python sale de
+  `JOBIT_CONTACT_PYTHON` o de `worker/scrapling/.venv` (`Scripts/python.exe`
+  en Windows, `bin/python` en Linux).
+- **Fail-soft:** sin Python/sidecar, con timeout (120 s) o con salida
+  inválida, se loguea un aviso corto y la corrida sigue sin correos nuevos.
+  Nunca rompe el pipeline, igual que la geo. Corre después de `dedupe` y de
+  `withGeo`, antes de escribir `jobs.json`.
 
 ## Salida por proxy (egress)
 
