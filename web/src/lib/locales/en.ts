@@ -274,10 +274,10 @@ export const en: Partial<Messages> = {
   'selftest.time.measured': 'About {min} min (average of {n} people)',
   'selftest.time.estimated': 'About {min} min, approximate',
   'selftest.intro.lead':
-    '{count} statements. {time}. You rate how much each one describes you, and at the end you see five traits with a plain-language reading and the board categories that tend to fit.',
+    '{sections} short sections ({count} statements). {time}. You choose which to do and in what order.',
   'selftest.entry.title': 'Work self-assessment test',
   'selftest.entry.lead':
-    '{count} statements. {time}. Answers stay in this browser and are not uploaded anywhere.',
+    '{count} statements in {sections} sections of your choice. {time}. Answers stay in this browser and are not uploaded anywhere.',
   'onboarding.welcome.title': 'Welcome to JobIt',
   'onboarding.welcome.lead':
     'We gather the job offers in Uruguay in one place, from every field and every job site, with and without experience.',
@@ -370,9 +370,10 @@ export const en: Partial<Messages> = {
   'onboarding.test.hint':
     'Improves your recommendations. You can do it now or later.',
   'onboarding.test.body':
-    '{count} statements. {time}. Your answers tune your recommendations.',
+    '{count} statements in {sections} sections of your choice. {time}. Your answers tune your recommendations.',
   'onboarding.test.done':
     'You already took the self-assessment test. Its results already sort your recommendations.',
+  'onboarding.test.progress': 'You have done {done} of {total} sections.',
   'onboarding.test.now': 'Take it now',
   'onboarding.test.later': 'Later',
   'onboarding.devices.title': 'Bring your data from another device',
@@ -4264,10 +4265,133 @@ export const en: Partial<Messages> = {
 
   'selftest.seeResult': 'See my result',
 
-  'selftest.pause': 'Pause and continue later',
-
   'selftest.pauseHint':
     'When you pause, what you answered stays saved on this device.',
+
+  'selftest.section.gente.title': 'Around people',
+
+  'selftest.section.gente.hint':
+    'How comfortable you feel among people: talking, serving them, being noticed.',
+
+  'selftest.section.equipo.title': 'In a team',
+
+  'selftest.section.equipo.hint':
+    'How you get along with others: cooperating, listening, putting yourself in their shoes.',
+
+  'selftest.section.orden.title': 'Order and follow-through',
+
+  'selftest.section.orden.hint':
+    'How you organize yourself: doing what you have to do, watching the details, keeping things tidy.',
+
+  'selftest.section.presion.title': 'Under pressure',
+
+  'selftest.section.presion.hint':
+    'How stress, rushes and mood swings affect you.',
+
+  'selftest.section.ideas.title': 'Ideas and learning',
+
+  'selftest.section.ideas.hint':
+    'Your curiosity: imagining, grasping new things and trying other ways of doing things.',
+
+  'selftest.section.nav': 'Test sections',
+
+  'selftest.section.home': 'Start',
+
+  'selftest.section.result': 'Your result',
+
+  'selftest.section.of': 'Section {n} of {total}',
+
+  'selftest.section.status.empty': 'Not started',
+
+  'selftest.section.status.partial': '{n} of {total} answered',
+
+  'selftest.section.status.complete': 'Complete',
+
+  'selftest.section.time': 'About {min} min · {total} statements',
+
+  'selftest.section.start': 'Start',
+
+  'selftest.section.continue': 'Continue',
+
+  'selftest.section.redo': 'Redo',
+
+  'selftest.section.pause': 'Pause and pick another',
+
+  'selftest.section.finish': 'Finish section',
+
+  'selftest.section.back': 'All sections',
+
+  'selftest.section.next': 'Continue with “{title}”',
+
+  'selftest.section.done.title': 'You completed “{title}”',
+
+  'selftest.section.done.lead': 'This trait now shows up in your result.',
+
+  'selftest.section.done.left':
+    'You have done {done} of {total} sections. The more you do, the fuller your result.',
+
+  'selftest.section.done.all':
+    'You did all five sections: your profile is complete.',
+
+  'selftest.hub.more.strong': 'The more sections you do, the better.',
+
+  'selftest.hub.more.body':
+    'Each section adds a trait to your profile and sharpens the categories we suggest.',
+
+  'selftest.hub.overall': '{done} of {total} sections complete',
+
+  'selftest.hub.seePartial': 'See my partial result',
+
+  'selftest.hub.list': 'Pick a section',
+
+  'selftest.hub.listHint':
+    'In any order and at your own pace. Each one is ten statements and takes about {min} min.',
+
+  'selftest.save.idle': 'It saves by itself, on this device.',
+
+  'selftest.save.saved': 'Saved on this device.',
+
+  'selftest.save.error':
+    'I could not save in this browser: your answers stay here as long as you do not close the tab.',
+
+  'selftest.redo.title': 'Redo “{title}”?',
+
+  'selftest.redo.body':
+    'The {n} answers of this section are deleted and its trait stays out of your result until you complete it again. The other sections do not change.',
+
+  'selftest.redo.confirm': 'Yes, redo it',
+
+  'selftest.restart.title': 'Start from scratch?',
+
+  'selftest.restart.body':
+    'The {n} answers and the result, from every section, are deleted. No copy is kept.',
+
+  'selftest.restart.confirm': 'Yes, start from scratch',
+
+  'selftest.result.partialTitle': 'Your partial result',
+
+  'selftest.result.partialLead':
+    'It comes from the {done} of {total} sections you completed: only the traits that could be measured, without making up the rest. The more sections you do, the fuller and fairer it gets.',
+
+  'selftest.result.pending.title': 'To complete your profile',
+
+  'selftest.result.pending.hint':
+    'Each missing section adds a trait to the chart and sharpens the category suggestions.',
+
+  'selftest.result.pending.trait': 'Measures: {trait}',
+
+  'selftest.chart.pending': 'Not completed',
+
+  'selftest.chart.partialHint':
+    'Traits from missing sections have no dot: they are not calculated until you complete them.',
+
+  'selftest.rubros.partialHint': 'They sharpen with more sections.',
+
+  'selftest.rubros.partialEmpty':
+    'What you answered is not enough yet to suggest categories. Complete another section and the list builds up.',
+
+  'selftest.badge.locked':
+    'The badge is built once you complete all five sections.',
 
   'selftest.result.title': 'Your result',
 

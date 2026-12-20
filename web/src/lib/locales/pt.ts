@@ -273,10 +273,10 @@ export const pt: Partial<Messages> = {
   'selftest.time.measured': 'Cerca de {min} min (média de {n} pessoas)',
   'selftest.time.estimated': 'Cerca de {min} min, aproximado',
   'selftest.intro.lead':
-    '{count} frases. {time}. Você avalia o quanto cada uma te descreve e, no final, vê cinco traços com uma leitura em linguagem simples e as áreas do painel que costumam combinar com você.',
+    '{sections} seções curtas ({count} frases). {time}. Você escolhe quais fazer e em que ordem.',
   'selftest.entry.title': 'Teste de autoconhecimento profissional',
   'selftest.entry.lead':
-    '{count} frases. {time}. As respostas ficam neste navegador e não são enviadas para lugar nenhum.',
+    '{count} frases em {sections} seções à sua escolha. {time}. As respostas ficam neste navegador e não são enviadas para lugar nenhum.',
   'onboarding.welcome.title': 'Bem-vindo ao JobIt',
   'onboarding.welcome.lead':
     'Reunimos em um só lugar as vagas de emprego do Uruguai, de todas as áreas e de todos os portais, com e sem experiência.',
@@ -368,9 +368,10 @@ export const pt: Partial<Messages> = {
   'onboarding.test.hint':
     'Melhora suas recomendações. Você pode fazer agora ou depois.',
   'onboarding.test.body':
-    '{count} frases. {time}. Com as respostas ajustamos suas recomendações.',
+    '{count} frases em {sections} seções à sua escolha. {time}. Com as respostas ajustamos suas recomendações.',
   'onboarding.test.done':
     'Você já fez o teste de autoconhecimento. Os resultados já ordenam suas recomendações.',
+  'onboarding.test.progress': 'Você fez {done} de {total} seções.',
   'onboarding.test.now': 'Fazer agora',
   'onboarding.test.later': 'Mais tarde',
   'onboarding.devices.title': 'Traga seus dados de outro dispositivo',
@@ -4266,10 +4267,134 @@ export const pt: Partial<Messages> = {
 
   'selftest.seeResult': 'Ver meu resultado',
 
-  'selftest.pause': 'Pausar e continuar depois',
-
   'selftest.pauseHint':
     'Ao pausar, o que você respondeu fica guardado neste dispositivo.',
+
+  'selftest.section.gente.title': 'Com as pessoas',
+
+  'selftest.section.gente.hint':
+    'O quanto você se sente à vontade entre pessoas: conversar, atender, ser notado.',
+
+  'selftest.section.equipo.title': 'Em equipe',
+
+  'selftest.section.equipo.hint':
+    'Como você se dá com os outros: cooperar, ouvir, se colocar no lugar do outro.',
+
+  'selftest.section.orden.title': 'Ordem e constância',
+
+  'selftest.section.orden.hint':
+    'Como você se organiza: cumprir o que precisa fazer, cuidar dos detalhes, manter a ordem.',
+
+  'selftest.section.presion.title': 'Sob pressão',
+
+  'selftest.section.presion.hint':
+    'Como o estresse, a pressa e as mudanças de humor afetam você.',
+
+  'selftest.section.ideas.title': 'Ideias e aprendizado',
+
+  'selftest.section.ideas.hint':
+    'Sua curiosidade: imaginar, entender coisas novas e testar outras formas de fazer as coisas.',
+
+  'selftest.section.nav': 'Seções do teste',
+
+  'selftest.section.home': 'Início',
+
+  'selftest.section.result': 'Seu resultado',
+
+  'selftest.section.of': 'Seção {n} de {total}',
+
+  'selftest.section.status.empty': 'Não iniciada',
+
+  'selftest.section.status.partial': '{n} de {total} respondidas',
+
+  'selftest.section.status.complete': 'Completa',
+
+  'selftest.section.time': 'Cerca de {min} min · {total} frases',
+
+  'selftest.section.start': 'Começar',
+
+  'selftest.section.continue': 'Continuar',
+
+  'selftest.section.redo': 'Refazer',
+
+  'selftest.section.pause': 'Pausar e escolher outra',
+
+  'selftest.section.finish': 'Concluir seção',
+
+  'selftest.section.back': 'Todas as seções',
+
+  'selftest.section.next': 'Continuar com «{title}»',
+
+  'selftest.section.done.title': 'Você completou «{title}»',
+
+  'selftest.section.done.lead':
+    'Agora já dá para ler este traço no seu resultado.',
+
+  'selftest.section.done.left':
+    'Você fez {done} de {total} seções. Quanto mais fizer, mais completo é o resultado.',
+
+  'selftest.section.done.all':
+    'Você fez as cinco seções: seu perfil está completo.',
+
+  'selftest.hub.more.strong': 'Quanto mais seções você fizer, melhor.',
+
+  'selftest.hub.more.body':
+    'Cada seção soma um traço ao seu perfil e afina as áreas que sugerimos.',
+
+  'selftest.hub.overall': '{done} de {total} seções completas',
+
+  'selftest.hub.seePartial': 'Ver meu resultado parcial',
+
+  'selftest.hub.list': 'Escolha uma seção',
+
+  'selftest.hub.listHint':
+    'Na ordem que quiser e no seu ritmo. Cada uma tem dez frases e leva cerca de {min} min.',
+
+  'selftest.save.idle': 'Salva sozinho, neste dispositivo.',
+
+  'selftest.save.saved': 'Salvo neste dispositivo.',
+
+  'selftest.save.error':
+    'Não consegui salvar neste navegador: suas respostas continuam aqui enquanto você não fechar a aba.',
+
+  'selftest.redo.title': 'Refazer «{title}»?',
+
+  'selftest.redo.body':
+    'As {n} respostas desta seção são apagadas e o traço dela não aparece no seu resultado até você completá-la de novo. As outras seções não mudam.',
+
+  'selftest.redo.confirm': 'Sim, refazer',
+
+  'selftest.restart.title': 'Começar do zero?',
+
+  'selftest.restart.body':
+    'As {n} respostas e o resultado, de todas as seções, são apagados. Não fica cópia.',
+
+  'selftest.restart.confirm': 'Sim, começar do zero',
+
+  'selftest.result.partialTitle': 'Seu resultado parcial',
+
+  'selftest.result.partialLead':
+    'Sai das {done} de {total} seções que você completou: só os traços que deu para medir, sem inventar o resto. Quanto mais seções fizer, mais completo e mais justo fica.',
+
+  'selftest.result.pending.title': 'Para completar seu perfil',
+
+  'selftest.result.pending.hint':
+    'Cada seção que falta soma um traço ao gráfico e afina as sugestões de áreas.',
+
+  'selftest.result.pending.trait': 'Mede: {trait}',
+
+  'selftest.chart.pending': 'Não completada',
+
+  'selftest.chart.partialHint':
+    'Os traços das seções que faltam ficam sem ponto: não são calculados até você completá-las.',
+
+  'selftest.rubros.partialHint': 'Com mais seções elas se afinam.',
+
+  'selftest.rubros.partialEmpty':
+    'O que você respondeu ainda não basta para sugerir áreas. Complete outra seção e a lista se forma.',
+
+  'selftest.badge.locked':
+    'O badge é montado quando você completa as cinco seções.',
 
   'selftest.result.title': 'Seu resultado',
 
