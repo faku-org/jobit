@@ -71,6 +71,35 @@ El correo vive en `CONTACT_EMAIL` (`api/src/pages/components.ts` y
 prometen nada que el producto no haga: lo que todavía no existe se nombra como
 parte del plan, no como una función.
 
+## Los listados y las páginas de lectura
+
+`/rubro/<slug>`, `/departamento/<d>`, `/puesto/<slug>`, `/mercado`, las guías de
+entrevista, `/recursos`, `/empresas/<slug>`, `/servicios/<slug>` y el 404 usan el
+mismo molde que las páginas de marca (`hero`, `section`, `grid`, `card` y las
+piezas nuevas `dataTable`, `panel` y `stack` de `api/src/pages/components.ts`):
+una isla de cabecera (rótulo, h1, bajada y botones), y debajo secciones con
+título. El contenedor es ancho (`wrap wide`) en los listados, `/mercado` y la
+página de empresa, y de lectura (44 rem) en las guías, los recursos, los
+servicios y el 404.
+
+- **Listados.** `listPageHtml` pone la isla con "Ver y filtrar en JobIt" y "Ver el
+  mercado laboral", y una sección "Ofertas abiertas" con la cantidad (y "mostrando
+  las primeras 100" si hay más). Cada oferta es un `<li>` de `ul.jobs`: una
+  tarjeta con el enlace estirado sobre toda ella (`a::after`), empresa y lugar con
+  íconos de Lucide, borde de marca al pasar el mouse y foco visible en la tarjeta
+  entera. El HTML sigue siendo `<li><a href="/empleo/<id>">…</a><div
+class="where">…</div></li>`: el mismo marcado sirve a `/empresas/<slug>` y a
+  los recursos.
+- **`/mercado`.** Cuatro tarjetas de ranking (`.rank`): puestos, rubros,
+  departamentos y habilidades, con la cantidad y una barra relativa al primero
+  (`--w`). Puestos, rubros y departamentos enlazan a su listado, así que el
+  ranking también es navegación interna; las habilidades no tienen página y no
+  enlazan.
+- **Texto de lectura.** Las preguntas y los temas de las guías de entrevista van
+  en tarjetas (`panel` dentro de `stack`), y las tablas de datos (resumen de
+  empresa, precios y horarios de un servicio) en `dataTable`, sin desplazamiento
+  lateral en teléfono. Las filas y los textos de las tablas no cambian.
+
 ## La ficha `/empleo/<id>`
 
 Es HTML sin JS (`jobPageHtml` en `api/src/pages/job.ts`) con el mismo orden que el

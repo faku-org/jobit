@@ -1,8 +1,9 @@
 import { type Job } from '../types.ts'
+import { button, grid, hero, panel, section, stack } from './components.ts'
 import { escapeHtml } from './html.ts'
 import { paragraphs } from './job-text.ts'
 import { layout } from './layout.ts'
-import { jobListHtml } from './listing.ts'
+import { jobCountNote, jobListHtml } from './listing.ts'
 import { categoryLabel } from '@jobit/worker/categories'
 import { type ContentItem } from '@jobit/worker/content/types'
 
@@ -50,32 +51,45 @@ export function interviewPageHtml(
   const questions = items.filter((item) => item.kind === 'faq')
   const topics = items.filter((item) => item.kind === 'topic')
 
-  const questionBlocks = questions
-    .map((item) => `<h3>${escapeHtml(item.title)}</h3>${paragraphs(item.body)}`)
-    .join('')
-  const topicBlocks = topics
-    .map((item) => `<h3>${escapeHtml(item.title)}</h3>${paragraphs(item.body)}`)
-    .join('')
+  const qa = (item: ContentItem): string =>
+    panel(`<h3>${escapeHtml(item.title)}</h3>${paragraphs(item.body)}`)
 
   const body = `
-<h1>Preguntas de entrevista de ${escapeHtml(label)} en Uruguay</h1>
-<p>Las preguntas que más se repiten en las entrevistas de ${escapeHtml(label)}, y las habilidades y temas que conviene tener a mano.</p>
-<a class="cta" href="/?category=${encodeURIComponent(slug)}">Ver las ofertas de ${escapeHtml(label)} en JobIt</a>
-${questionBlocks ? `<h2>Preguntas frecuentes</h2>${questionBlocks}` : ''}
-${topicBlocks ? `<h2>Habilidades y temas</h2>${topicBlocks}` : ''}
+${hero(
+  'Guía de entrevista',
+  `Preguntas de entrevista de ${escapeHtml(label)} en Uruguay`,
+  `Las preguntas que más se repiten en las entrevistas de ${escapeHtml(label)}, y las habilidades y temas que conviene tener a mano.`,
+  [
+    button(
+      `/?category=${encodeURIComponent(slug)}`,
+      `Ver las ofertas de ${escapeHtml(label)} en JobIt`,
+    ),
+  ],
+)}
+${questions.length > 0 ? section('preguntas', 'Preguntas frecuentes', stack(questions.map(qa))) : ''}
+${topics.length > 0 ? section('temas', 'Habilidades y temas', stack(topics.map(qa))) : ''}
 ${
   guides.length > 0
-    ? `<h2>Guías por puesto</h2><ul>${guides
-        .map(
-          (guide) =>
-            `<li><a href="/entrevista/${encodeURIComponent(slug)}/${encodeURIComponent(guide.role)}">Entrevista de ${escapeHtml(guide.name)}</a></li>`,
-        )
-        .join('')}</ul>`
+    ? section(
+        'puestos',
+        'Guías por puesto',
+        grid(
+          guides.map(
+            (guide) =>
+              `<a class="card card-link" href="/entrevista/${encodeURIComponent(slug)}/${encodeURIComponent(guide.role)}"><strong>Entrevista de ${escapeHtml(guide.name)}</strong></a>`,
+          ),
+        ),
+      )
     : ''
 }
 ${
   jobs.length > 0
-    ? `<h2>Ofertas de ${escapeHtml(label)}</h2><ul class="jobs">${jobListHtml(jobs)}</ul><p class="muted">${jobs.length} ofertas${jobs.length > 100 ? ' (mostrando las primeras 100)' : ''}.</p>`
+    ? section(
+        'ofertas',
+        `Ofertas de ${escapeHtml(label)}`,
+        `<ul class="jobs">${jobListHtml(jobs)}</ul>`,
+        jobCountNote(jobs.length),
+      )
     : ''
 }`
 
