@@ -1,10 +1,8 @@
-import type { ChangelogEntry } from '../changelog.ts'
+import type { ChangelogFragment } from '../changelog.ts'
 
-/** v0.91.0 · Mapa de búsqueda: ofertas y empresas por zona */
-export const entry: ChangelogEntry = {
-  version: '0.91.0',
+/** Mapa de búsqueda: ofertas y empresas por zona */
+export const entry: ChangelogFragment = {
   audience: 'public',
-  date: '2026-12-18',
   title: {
     es: 'Mapa de búsqueda: ofertas y empresas por zona',
     en: 'Search map: offers and companies by area',

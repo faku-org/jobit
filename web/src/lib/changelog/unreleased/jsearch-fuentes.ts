@@ -1,10 +1,8 @@
-import type { ChangelogEntry } from '../changelog.ts'
+import type { ChangelogFragment } from '../changelog.ts'
 
-/** v0.91.0 · JSearch como segunda fuente por API, directa desde el navegador */
-export const entry: ChangelogEntry = {
-  version: '0.93.0',
+/** JSearch como segunda fuente por API, directa desde el navegador */
+export const entry: ChangelogFragment = {
   audience: 'public',
-  date: '2026-12-18',
   title: {
     es: 'JSearch suma sus ofertas a tus fuentes',
     en: 'JSearch adds its offers to your sources',

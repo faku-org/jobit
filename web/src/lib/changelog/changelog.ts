@@ -7,14 +7,17 @@ import type { View } from '../types.ts'
  * desarrollo, la sección que se recorre con un "Probar" por entrada; en
  * producción, lo nuevo desde la última visita.
  *
- * **Una entrada por archivo** (`entries/<versión>.ts`), con su texto adentro en
- * los tres idiomas. Así dos PR abiertos a la vez no escriben nunca la misma
- * línea: cada uno agrega su archivo. `index.ts` los junta y lo genera
- * `bun run changelog`; la prueba del check falla si quedó viejo.
+ * **Una entrada por archivo**, con su texto adentro en los tres idiomas. Así
+ * dos PR abiertos a la vez no escriben nunca la misma línea: cada uno agrega
+ * su archivo.
  *
- * La versión de la app sale de la última entrada, no de `package.json`: un PR
- * no toca `package.json`, que se pone al día con `bun run release` al cerrar la
- * tanda. Ver `docs/changelog.md`.
+ * Los PR nuevos dejan su entrada en `unreleased/<slug>.ts` como
+ * `ChangelogFragment` (sin número ni fecha): no eligen versión. Las entradas
+ * publicadas viven en `entries/` y `released.json`; `bun run release` estampa
+ * los fragmentos con la próxima versión, calculada en un solo paso desde la
+ * última publicada en `package.json`, y los mueve a `entries/`. `index.ts` los
+ * junta y lo genera `bun run changelog`; la prueba del check falla si quedó
+ * viejo. Ver `docs/changelog.md`.
  */
 
 /** El texto de una entrada en los tres idiomas, con las tres completo. */
@@ -38,7 +41,7 @@ export interface ChangelogWhere {
 export type ChangelogAudience = 'public' | 'internal'
 
 export interface ChangelogEntry {
-  /** La misma del nombre del archivo, sin la `v`. */
+  /** Versión publicada, o `'next'` mientras el fragmento espera release. */
   version: string
   audience: ChangelogAudience
   /** El día del release, `AAAA-MM-DD`. */
@@ -51,6 +54,12 @@ export interface ChangelogEntry {
   issues: number[]
   where: ChangelogWhere
 }
+
+/**
+ * Entrada de un PR todavía sin publicar: misma forma que `ChangelogEntry`
+ * menos `version` y `date`, que las pone `bun run release` en un solo paso.
+ */
+export type ChangelogFragment = Omit<ChangelogEntry, 'version' | 'date'>
 
 /** Lo que va en la barra de direcciones para probar una entrada. */
 export const whereHref = ({ view, section }: ChangelogWhere): string =>

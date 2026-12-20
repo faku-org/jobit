@@ -1,5 +1,6 @@
 import { type JobsFile } from '../types.ts'
 import { escapeHtml, publicOrigin } from './html.ts'
+import { departmentOf } from '@jobit/worker/departments'
 import { roleOf } from '@jobit/worker/roles'
 
 export interface SitemapEntry {
@@ -67,9 +68,9 @@ export function listingSitemapEntries(feed: JobsFile): SitemapEntry[] {
   })
 
   return [
-    ...tally(feed.jobs.map((job) => job.department)).map(
-      listing('/departamento', 0.7),
-    ),
+    ...tally(
+      feed.jobs.map((job) => departmentOf(job.department ?? undefined)),
+    ).map(listing('/departamento', 0.7)),
     ...tally(feed.jobs.map((job) => job.category)).map(listing('/rubro', 0.7)),
     ...tally(feed.jobs.map((job) => roleOf(job.title)?.slug)).map(
       listing('/puesto', 0.6),

@@ -18,6 +18,8 @@ import {
   jobPageHtml,
   jobPostingLd,
   jobsByCategory,
+  jobsByDepartment,
+  listingSitemapEntries,
   investorsPageHtml,
   marketPageHtml,
   notFoundPage,
@@ -870,6 +872,20 @@ describe('marketPageHtml', () => {
     expect(html).toContain('<h1>El mercado laboral uruguayo, ahora</h1>')
     expect(html).toContain('Ventas y comercial')
   })
+
+  test('junta las variantes de un departamento y descarta el país', () => {
+    const report = buildMarketReport(
+      [
+        job({ id: 'a', department: 'Río negro' }),
+        job({ id: 'b', department: 'Río Negro' }),
+        job({ id: 'c', department: 'Uruguay' }),
+      ],
+      '2026-09-01',
+    )
+    expect(
+      report.departments.map(({ value, count }) => ({ value, count })),
+    ).toEqual([{ value: 'Río Negro', count: 2 }])
+  })
 })
 
 describe('jobsByCategory', () => {
@@ -882,6 +898,48 @@ describe('jobsByCategory', () => {
     }
     expect(jobsByCategory(file, 'ventas').map((entry) => entry.id)).toEqual([
       'job-1',
+    ])
+  })
+})
+
+describe('jobsByDepartment', () => {
+  test('agrupa las variantes por el nombre canónico y descarta lo que no es departamento', () => {
+    const file: JobsFile = {
+      scraped_at: '2026-09-01',
+      sources: [],
+      count: 3,
+      jobs: [
+        job({ id: 'a', department: 'Río negro' }),
+        job({ id: 'b', department: 'Río Negro' }),
+        job({ id: 'c', department: 'Uruguay' }),
+      ],
+    }
+    expect(
+      jobsByDepartment(file, 'Río Negro').map((entry) => entry.id),
+    ).toEqual(['a', 'b'])
+    expect(
+      jobsByDepartment(file, 'Río negro').map((entry) => entry.id),
+    ).toEqual(['a', 'b'])
+    expect(jobsByDepartment(file, 'Uruguay')).toEqual([])
+  })
+
+  test('el sitemap deja un solo listado de Río Negro y ninguno de Uruguay', () => {
+    const file: JobsFile = {
+      scraped_at: '2026-09-01',
+      sources: [],
+      count: 6,
+      jobs: [
+        job({ id: 'a', department: 'Río negro' }),
+        job({ id: 'b', department: 'Río Negro' }),
+        job({ id: 'c', department: 'Río Negro' }),
+        job({ id: 'd', department: 'Uruguay' }),
+        job({ id: 'e', department: 'Uruguay' }),
+        job({ id: 'f', department: 'Uruguay' }),
+      ],
+    }
+    const paths = listingSitemapEntries(file).map((entry) => entry.path)
+    expect(paths.filter((path) => path.startsWith('/departamento/'))).toEqual([
+      '/departamento/R%C3%ADo%20Negro',
     ])
   })
 })

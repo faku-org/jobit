@@ -17,7 +17,8 @@
     "typecheck": "tsc -b --noEmit",
     "changelog": "bun run scripts/changelog.ts",
     "prerelease": "bun run scripts/changelog.ts",
-    "release": "bun run scripts/release.ts"
+    "release": "bun run scripts/release.ts",
+    "changelog:new": "bun run scripts/changelog-new.ts"
   },
   "dependencies": {
     "@jobit/worker": "workspace:*",

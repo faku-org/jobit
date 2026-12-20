@@ -1,3 +1,4 @@
+import { departmentOf } from '@jobit/worker/departments'
 import { type Role, roleOf } from '@jobit/worker/roles'
 import {
   type SalarySummary,
@@ -167,7 +168,9 @@ function categoryStats(jobs: Job[]): CategoryStat[] {
 }
 
 function departmentStats(jobs: Job[]): DepartmentStat[] {
-  const groups = groupBy(jobs, (job) => job.department)
+  const groups = groupBy(jobs, (job) =>
+    departmentOf(job.department ?? undefined),
+  )
 
   return [...groups.entries()]
     .map(([value, group]) => ({

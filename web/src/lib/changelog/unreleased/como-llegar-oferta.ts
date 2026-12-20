@@ -1,10 +1,8 @@
-import type { ChangelogEntry } from '../changelog.ts'
+import type { ChangelogFragment } from '../changelog.ts'
 
-/** v0.91.0 · Cómo llegar a la oferta: líneas, tiempo y costo desde tu ubicación */
-export const entry: ChangelogEntry = {
-  version: '0.92.0',
+/** Cómo llegar a la oferta: líneas, tiempo y costo desde tu ubicación */
+export const entry: ChangelogFragment = {
   audience: 'public',
-  date: '2026-12-18',
   title: {
     es: 'Cómo llegar a la oferta, con tiempo y costo',
     en: 'How to get to the offer, with time and cost',
