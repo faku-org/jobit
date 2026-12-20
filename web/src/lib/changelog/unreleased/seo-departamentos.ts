@@ -1,10 +1,8 @@
-import type { ChangelogEntry } from '../changelog.ts'
+import type { ChangelogFragment } from '../changelog.ts'
 
-/** v0.97.1 · Departamentos normalizados en páginas, sitemap y mercado */
-export const entry: ChangelogEntry = {
-  version: '0.97.1',
+/** Departamentos normalizados en páginas, sitemap y mercado */
+export const entry: ChangelogFragment = {
   audience: 'internal',
-  date: '2026-12-18',
   title: {
     es: 'Un solo listado por departamento: Río Negro deja de estar duplicado y Uruguay sale del sitemap',
     en: 'One listing per department: Río Negro is no longer duplicated and Uruguay leaves the sitemap',

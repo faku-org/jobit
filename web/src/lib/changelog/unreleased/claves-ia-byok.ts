@@ -1,10 +1,8 @@
-import type { ChangelogEntry } from '../changelog.ts'
+import type { ChangelogFragment } from '../changelog.ts'
 
-/** v0.91.0 · Clave propia de IA en el navegador, asistente sin consumir la de JobIt y respuestas reutilizables */
-export const entry: ChangelogEntry = {
-  version: '0.94.0',
+/** Clave propia de IA en el navegador, asistente sin consumir la de JobIt y respuestas reutilizables */
+export const entry: ChangelogFragment = {
   audience: 'public',
-  date: '2026-12-18',
   title: {
     es: 'Usá tu propia clave de IA para preguntarle a las ofertas',
     en: 'Use your own AI key to ask questions about offers',

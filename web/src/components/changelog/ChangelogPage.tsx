@@ -364,7 +364,7 @@ export function ChangelogPage({
             <Entry
               entry={entry}
               fresh={fresh.has(entry.version)}
-              key={entry.version}
+              key={`${entry.version}-${entry.title.es}`}
               onTry={onTry}
             />
           ))}

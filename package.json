@@ -1,6 +1,6 @@
 {
   "name": "jobit",
-  "version": "0.87.2",
+  "version": "0.89.0",
   "private": true,
   "license": "Apache-2.0",
   "workspaces": [
@@ -29,7 +29,8 @@
     "egress": "bun run --cwd worker egress",
     "mcp": "bun run --cwd mcp start",
     "scrape:push": "bun run --cwd worker scrape && bun run --cwd worker push",
-    "embed": "bun run --cwd api embed"
+    "embed": "bun run --cwd api embed",
+    "changelog:new": "bun run --cwd web changelog:new"
   },
   "devDependencies": {
     "oxfmt": "^0.67.0",
