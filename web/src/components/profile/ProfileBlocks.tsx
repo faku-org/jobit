@@ -4,7 +4,7 @@ import { lazy, Suspense, useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import { useTestDuration } from '../../hooks/useTestDuration.ts'
 import { COURSES, DEGREES } from '../../lib/catalog.ts'
-import { ITEM_COUNT } from '../../lib/selfTest.ts'
+import { ITEM_COUNT, SECTION_COUNT } from '../../lib/selfTest.ts'
 import { testTimeText } from '../../lib/selfTestTime.ts'
 import { fadeUpTransition, revealPresence } from '../../lib/motion.ts'
 import {
@@ -274,6 +274,7 @@ export function TestEntry({ onOpenTest, onPrefetchTest }: TestEntryProps) {
         <span className="mt-0.5 block text-caption leading-relaxed text-onpanel/75">
           {t('selftest.entry.lead', {
             count: ITEM_COUNT,
+            sections: SECTION_COUNT,
             time: testTimeText(duration, t),
           })}
         </span>

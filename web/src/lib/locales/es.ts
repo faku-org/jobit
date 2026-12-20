@@ -283,10 +283,10 @@ export const es = {
   'selftest.time.measured': 'Unos {min} min (promedio de {n} personas)',
   'selftest.time.estimated': 'Unos {min} min, aproximado',
   'selftest.intro.lead':
-    '{count} frases. {time}. Contestás qué tanto te describe cada una y al final ves cinco rasgos con una lectura en criollo y los rubros del tablero que suelen encajar.',
+    'Son {sections} secciones cortas ({count} frases). {time}. Elegís cuáles hacer y en qué orden.',
   'selftest.entry.title': 'Test de autoconocimiento laboral',
   'selftest.entry.lead':
-    '{count} frases. {time}. Las respuestas quedan en este navegador y no se suben a ningún lado.',
+    '{count} frases en {sections} secciones a elección. {time}. Las respuestas quedan en este navegador y no se suben a ningún lado.',
   'onboarding.welcome.title': 'Bienvenido a JobIt',
   'onboarding.welcome.lead':
     'Juntamos en un solo lugar las ofertas de trabajo de Uruguay, de todos los rubros y de todos los portales, con y sin experiencia.',
@@ -378,9 +378,10 @@ export const es = {
   'onboarding.test.hint':
     'Mejora tus recomendaciones. Podés hacerlo ahora o después.',
   'onboarding.test.body':
-    '{count} frases. {time}. Con las respuestas ajustamos tus recomendaciones.',
+    '{count} frases en {sections} secciones a elección. {time}. Con las respuestas ajustamos tus recomendaciones.',
   'onboarding.test.done':
     'Ya hiciste el test de autoconocimiento. Sus resultados ya ordenan tus recomendaciones.',
+  'onboarding.test.progress': 'Llevás {done} de {total} secciones.',
   'onboarding.test.now': 'Hacerlo ahora',
   'onboarding.test.later': 'Más tarde',
   'onboarding.devices.title': 'Traé tus datos de otro dispositivo',
@@ -4416,10 +4417,133 @@ export const es = {
 
   'selftest.seeResult': 'Ver mi resultado',
 
-  'selftest.pause': 'Pausar y seguir después',
-
   'selftest.pauseHint':
     'Al pausar, lo que contestaste queda guardado en este dispositivo.',
+
+  'selftest.section.gente.title': 'Con la gente',
+
+  'selftest.section.gente.hint':
+    'Qué tan cómodo te sentís entre personas: hablar, atender, hacerte notar.',
+
+  'selftest.section.equipo.title': 'En equipo',
+
+  'selftest.section.equipo.hint':
+    'Cómo te llevás con los demás: cooperar, escuchar, ponerte en el lugar del otro.',
+
+  'selftest.section.orden.title': 'Orden y constancia',
+
+  'selftest.section.orden.hint':
+    'Cómo te organizás: cumplir con lo que tenés que hacer, cuidar los detalles, mantener el orden.',
+
+  'selftest.section.presion.title': 'Bajo presión',
+
+  'selftest.section.presion.hint':
+    'Cómo te afectan el estrés, los apuros y los cambios de humor.',
+
+  'selftest.section.ideas.title': 'Ideas y aprendizaje',
+
+  'selftest.section.ideas.hint':
+    'Tu curiosidad: imaginar, entender cosas nuevas y probar otras formas de hacer las cosas.',
+
+  'selftest.section.nav': 'Secciones del test',
+
+  'selftest.section.home': 'Inicio',
+
+  'selftest.section.result': 'Tu resultado',
+
+  'selftest.section.of': 'Sección {n} de {total}',
+
+  'selftest.section.status.empty': 'Sin empezar',
+
+  'selftest.section.status.partial': '{n} de {total} respondidas',
+
+  'selftest.section.status.complete': 'Completa',
+
+  'selftest.section.time': 'Unos {min} min · {total} frases',
+
+  'selftest.section.start': 'Empezar',
+
+  'selftest.section.continue': 'Seguir',
+
+  'selftest.section.redo': 'Rehacer',
+
+  'selftest.section.pause': 'Pausar y elegir otra',
+
+  'selftest.section.finish': 'Terminar sección',
+
+  'selftest.section.back': 'Todas las secciones',
+
+  'selftest.section.next': 'Seguir con «{title}»',
+
+  'selftest.section.done.title': 'Completaste «{title}»',
+
+  'selftest.section.done.lead': 'Ya podemos leer este rasgo en tu resultado.',
+
+  'selftest.section.done.left':
+    'Llevás {done} de {total} secciones. Cuantas más hagas, más completo es tu resultado.',
+
+  'selftest.section.done.all':
+    'Hiciste las cinco secciones: tu perfil está completo.',
+
+  'selftest.hub.more.strong': 'Cuantas más secciones hagas, mejor.',
+
+  'selftest.hub.more.body':
+    'Cada sección suma un rasgo a tu perfil y afina los rubros que te sugerimos.',
+
+  'selftest.hub.overall': '{done} de {total} secciones completas',
+
+  'selftest.hub.seePartial': 'Ver mi resultado parcial',
+
+  'selftest.hub.list': 'Elegí una sección',
+
+  'selftest.hub.listHint':
+    'En el orden que quieras y a tu ritmo. Cada una son diez frases y lleva unos {min} min.',
+
+  'selftest.save.idle': 'Se guarda solo, en este dispositivo.',
+
+  'selftest.save.saved': 'Guardado en este dispositivo.',
+
+  'selftest.save.error':
+    'No pude guardar en este navegador: tus respuestas siguen acá mientras no cierres la pestaña.',
+
+  'selftest.redo.title': '¿Rehacer «{title}»?',
+
+  'selftest.redo.body':
+    'Se borran las {n} respuestas de esta sección y su rasgo no aparece en tu resultado hasta que la completes de nuevo. Las otras secciones no cambian.',
+
+  'selftest.redo.confirm': 'Sí, rehacer',
+
+  'selftest.restart.title': '¿Empezar de cero?',
+
+  'selftest.restart.body':
+    'Se borran las {n} respuestas y el resultado, de todas las secciones. No queda copia.',
+
+  'selftest.restart.confirm': 'Sí, empezar de cero',
+
+  'selftest.result.partialTitle': 'Tu resultado parcial',
+
+  'selftest.result.partialLead':
+    'Sale de las {done} de {total} secciones que completaste: solo los rasgos que se pudieron medir, sin inventar el resto. Cuantas más secciones hagas, más completo y más justo es.',
+
+  'selftest.result.pending.title': 'Para completar tu perfil',
+
+  'selftest.result.pending.hint':
+    'Cada sección que falta suma un rasgo al gráfico y afina las sugerencias de rubros.',
+
+  'selftest.result.pending.trait': 'Mide: {trait}',
+
+  'selftest.chart.pending': 'Sin completar',
+
+  'selftest.chart.partialHint':
+    'Los rasgos de las secciones que faltan quedan sin punto: no se calculan hasta que las completes.',
+
+  'selftest.rubros.partialHint': 'Con más secciones se afinan.',
+
+  'selftest.rubros.partialEmpty':
+    'Con lo que respondiste todavía no alcanza para sugerir rubros. Completá otra sección y se arma la lista.',
+
+  'selftest.badge.locked':
+    'El badge se arma cuando completás las cinco secciones.',
 
   'selftest.result.title': 'Tu resultado',
 

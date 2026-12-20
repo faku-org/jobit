@@ -11,7 +11,7 @@ const scoresOf = (percents: number[]): TraitScore[] =>
 const center = { x: 100, y: 100 }
 const options = { center, radius: 80 }
 
-const distance = (point: { x: number; y: number } | undefined): number =>
+const distance = (point: { x: number; y: number } | null | undefined): number =>
   Math.hypot((point?.x ?? 0) - 100, (point?.y ?? 0) - 100)
 
 describe('radarGeometry', () => {
@@ -35,6 +35,32 @@ describe('radarGeometry', () => {
     const geometry = radarGeometry(scoresOf([250, -30, 50, 50, 50]), options)
     expect(distance(geometry.axes[0]?.value)).toBeCloseTo(80)
     expect(distance(geometry.axes[1]?.value)).toBeCloseTo(0)
+  })
+
+  test('un rasgo sin medir deja el eje pero no lleva punto ni forma', () => {
+    const geometry = radarGeometry(
+      TRAITS.map((trait, index) => ({
+        key: trait.key,
+        percent: index === 1 || index === 3 ? null : 100,
+      })),
+      options,
+    )
+
+    expect(geometry.axes).toHaveLength(5)
+    expect(geometry.complete).toBe(false)
+    expect(geometry.axes[1]?.value).toBeNull()
+    expect(geometry.axes[3]?.value).toBeNull()
+    expect(geometry.dots()).toHaveLength(3)
+    expect(geometry.axisDots().map((dot) => dot === null)).toEqual([
+      false,
+      true,
+      false,
+      true,
+      false,
+    ])
+    expect(
+      radarGeometry(scoresOf([10, 20, 30, 40, 50]), options).complete,
+    ).toBe(true)
   })
 
   test('el progreso achica el polígono hacia el centro', () => {
