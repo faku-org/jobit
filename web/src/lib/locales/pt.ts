@@ -410,6 +410,72 @@ export const pt: Partial<Messages> = {
     'Seu currículo já respondeu {questions}, então pulamos essas. O que foi carregado continua editável em Perfil e em Preferências.',
   'onboarding.cv.one': 'uma pergunta',
   'onboarding.cv.many': '{n} perguntas',
+  'onboarding.ether.label': 'Ether, a guia do passo a passo',
+  'onboarding.ether.welcome.hello':
+    'Oi, eu sou a Ether e te acompanho. O que digo foi escrito de antemão: não leio suas respostas.',
+  'onboarding.ether.welcome.zdr':
+    'Modo privado total ligado: eu respeito isso em todo o percurso. Você muda quando quiser em Configurações.',
+  'onboarding.ether.setup.ask':
+    'Escolha como começar: com seu currículo eu preencho o básico de uma vez, ou você responde uma pergunta por vez.',
+  'onboarding.ether.lead.skipped': 'Sem problema com a anterior.',
+  'onboarding.ether.cv.answered':
+    'Seu currículo já respondeu {questions}. Vamos ver só o que ele não podia saber.',
+  'onboarding.ether.cv.missed':
+    'Do arquivo não saiu nada e tudo bem: seguimos com as perguntas, uma por vez.',
+  'onboarding.ether.studies.ask':
+    'Começo pelos estudos: cada vaga pede um nível e com isso mostro primeiro as que combinam com você.',
+  'onboarding.ether.studies.level':
+    'Anotado: nível {level}. Se você tem um curso específico, some abaixo e eu afino mais.',
+  'onboarding.ether.studies.degrees':
+    'Formação anotada. Mais adiante eu uso isso para sugerir áreas.',
+  'onboarding.ether.skills.ask':
+    'Cursos, certificações e anos de prática mostram quais vagas ficam ao seu alcance. Nada é obrigatório.',
+  'onboarding.ether.skills.courses':
+    'Cursos somados: {n}. Cada um abre vagas que o pedem.',
+  'onboarding.ether.skills.experience':
+    'Essa prática conta: eu levo em conta quando ordeno sua lista.',
+  'onboarding.ether.skills.noExperience':
+    'Sem experiência tudo bem: o JobIt foi pensado para o primeiro emprego e prioriza as vagas que não a pedem.',
+  'onboarding.ether.perfil.ask':
+    'Nome, região, cargo e idiomas servem para suas candidaturas e o filtro por título. Tudo opcional.',
+  'onboarding.ether.perfil.role':
+    'Você procura «{role}». Com isso eu filtro o quadro por título.',
+  'onboarding.ether.areas.ask':
+    'As áreas são o que mais muda sua lista. Marque as que você quer ver e descarte as que não.',
+  'onboarding.ether.areas.one':
+    'Você já tem uma área. Some mais se quiser mais variedade.',
+  'onboarding.ether.areas.many':
+    '{n} áreas marcadas: sua lista já toma forma. Depois você as ordena por preferência.',
+  'onboarding.ether.order.ask':
+    'Ordene da mais para a menos importante: o que está em cima aparece primeiro na sua lista.',
+  'onboarding.ether.where.ask':
+    'Diga onde você pode trabalhar e eu coloco primeiro o que fica perto.',
+  'onboarding.ether.where.some':
+    'Regiões anotadas: {n}. As vagas de lá vêm primeiro.',
+  'onboarding.ether.pay.ask':
+    'Um piso de salário poupa você de vagas que não servem. É opcional e fica no seu navegador.',
+  'onboarding.ether.pay.set': 'Anotado. Eu uso como piso ao ordenar sua lista.',
+  'onboarding.ether.shape.ask':
+    'Modalidade, jornada e nível afinam o final. Se tiver dúvida, deixe vazio e veja de tudo.',
+  'onboarding.ether.shape.some':
+    'Isso afina a lista. Tudo pode ser mudado depois em Configurações.',
+  'onboarding.ether.test.ask':
+    'Passo opcional: {total} seções curtas, uma por vez, na ordem que quiser.',
+  'onboarding.ether.test.partial':
+    'Você já está em {done} de {total} seções. Retome quando quiser, de onde parou.',
+  'onboarding.ether.test.done':
+    'Teste completo. Seu resultado e as áreas que costumam combinar ficam em Configurações.',
+  'onboarding.ether.devices.ask':
+    'Se você já usa o JobIt em outro dispositivo, traga seus dados com um QR ou um código. Se não, siga em frente.',
+  'onboarding.ether.summary.some':
+    'Isto é o que montamos juntos ({n} coisas). Se algo não bate, volte: nada é aplicado até você terminar.',
+  'onboarding.ether.summary.empty':
+    'Você não preencheu nada e tudo bem: vê todas as vagas. Reabra este passo a passo em Configurações → Privacidade.',
+  'onboarding.ether.done.answered':
+    'Pronto, sua lista ficou montada com {n} ajustes seus. Aqui está.',
+  'onboarding.ether.done.empty':
+    'Pronto. Você vai ver todas as vagas e ajusta quando quiser.',
+  'onboarding.map.label': 'Mapa do passo a passo',
   'onboarding.perfil.name': 'Seu nome',
   'onboarding.perfil.nameHint':
     'Como você assina uma candidatura. Pode deixar em branco.',

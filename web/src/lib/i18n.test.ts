@@ -70,6 +70,8 @@ const ZONES = [
   'buscojobs.',
   'employer.',
   'followup.',
+  'onboarding.ether.',
+  'onboarding.map.',
 ]
 
 const inZones = (key: MessageKey): boolean =>
@@ -152,6 +154,9 @@ const MIGRATED = [
   'components/profile/BuscoJobsCopy.tsx',
   'components/profile/CustomSources.tsx',
   'components/profile/PhotoField.tsx',
+  'components/profile/onboarding/EtherGuide.tsx',
+  'components/profile/onboarding/StepMap.tsx',
+  'components/ether/EtherCompanion.tsx',
   'components/job/ApplyFooter.tsx',
   'components/job/ApplyMessage.tsx',
   'components/job/CommuteBlock.tsx',
