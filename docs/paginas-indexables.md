@@ -96,9 +96,12 @@ cortas sin punto, saca las líneas repetidas exactas y separa el lugar y el
 horario de atención. Las direcciones web van enlazadas (sin el `)` que cierra
 un paréntesis) y las leyes con su fecha apuntan a IMPO.
 
-**Lugar y cierre** van juntos en `.facts` (una grilla `auto-fit`: lado a lado si
-caben, apilados si no). El bloque "Dónde se trabaja" lleva la dirección, el
-horario de atención una sola vez ("Atención: …") y el enlace al mapa.
+**Lugar y cierre** van juntos en `.facts`, apilados en un solo flujo vertical
+(una columna: sueldo o cierre según corresponda y, debajo, "Dónde se trabaja"),
+sin columnas laterales ni altura desperdiciada. El bloque "Dónde se trabaja"
+lleva la dirección, el horario de atención una sola vez ("Atención: …") y el
+enlace al mapa, y ocupa el ancho de la columna única con sus acciones y su
+mapa.
 
 **Isla "En qué encajás".** La ficha no corre JS propio, salvo una isla de
 `web/src/islands/job.ts` (entrada de Vite `job-island`). El servidor deja un
