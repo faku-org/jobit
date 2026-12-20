@@ -32,6 +32,11 @@ interface ComboboxProps<T extends CatalogEntry> {
 
 const DEFAULT_MAX = 20
 
+/** Aire arriba y abajo de las opciones: el primer y el último ítem no tocan
+ * el borde del desplegable, y `scroll-p-2` deja el mismo aire al desplazar. */
+export const comboboxListClass =
+  'min-h-0 max-h-56 overflow-y-auto scroll-p-2 p-2'
+
 /**
  * A closed list with a search box, replacing the free-text field that used to
  * collect títulos and cursos. Typing filters; only what is on the list can be
@@ -225,7 +230,7 @@ export function Combobox<T extends CatalogEntry>({
             role="listbox"
             transition={fadeUpTransition}
           >
-            <div className="min-h-0 max-h-56 overflow-y-auto p-1">
+            <div className={comboboxListClass}>
               {options.length === 0 ? (
                 <p className="px-2.5 py-3 text-center text-caption text-onpanel-muted">
                   No hay nada con ese nombre en la lista.

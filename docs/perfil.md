@@ -209,6 +209,11 @@ Los links del CV (`web/src/lib/links.ts`, `LinksField.tsx`) se cargan así:
   URL completa.
 - La lista muestra el nombre de la red y el usuario; el link sigue llevando a la
   URL completa.
+- Las marcas de las redes (`web/src/lib/brandIcons.tsx`) son monocromáticas,
+  con `currentColor` y sin fondo: heredan el color del chip que las contiene y
+  mantienen contraste en claro y oscuro.
+- Los desplegables de títulos y cursos (`Combobox`) dejan aire arriba y abajo
+  del primer y último ítem (`p-2` y `scroll-p-2` en la lista).
 - Los links guardados antes (tipos `linkedin`, `github`, `portfolio`, `other`)
   siguen siendo válidos. Un tipo desconocido al leer cae al que sugiere la URL.
 
