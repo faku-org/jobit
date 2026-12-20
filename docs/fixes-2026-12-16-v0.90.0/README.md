@@ -1,4 +1,4 @@
-# Anotaciones 2026-12-16 · v0.99.0
+# Anotaciones 2026-12-16 · v0.90.0
 
 Lote de 12 notas marcadas en el navegador con la herramienta de anotaciones
 (issues [#261](https://github.com/faku-org/jobit/issues/261) a

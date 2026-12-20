@@ -1,10 +1,8 @@
-import type { ChangelogEntry } from '../changelog.ts'
+import type { ChangelogFragment } from '../changelog.ts'
 
-/** v0.99.0 · Anotaciones de UI: Configuración, enlaces y aura */
-export const entry: ChangelogEntry = {
-  version: '0.99.0',
+/** Anotaciones de UI: Configuración, enlaces y aura */
+export const entry: ChangelogFragment = {
   audience: 'public',
-  date: '2026-12-19',
   title: {
     es: 'Configuración más clara, redes con sus marcas y onboarding de nuevo a mano',
     en: 'Clearer settings, branded social links and onboarding you can revisit',
