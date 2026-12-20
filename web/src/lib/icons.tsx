@@ -149,6 +149,7 @@ export const Mail = wrap(Rune.Mail, 'Mail')
 export const MailCheck = wrap(Rune.MailCheck, 'MailCheck')
 export const MapPin = wrap(Rune.MapPin, 'MapPin')
 export const Maximize2 = wrap(Rune.SquareArrowUpRight, 'Maximize2')
+export const Menu = wrap(Rune.Menu, 'Menu')
 /** Rune no tiene megáfono: el parlante. */
 export const Megaphone = wrap(Rune.Volume2, 'Megaphone')
 export const MessageCircle = wrap(Rune.MessageCircle, 'MessageCircle')

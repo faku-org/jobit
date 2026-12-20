@@ -1,10 +1,4 @@
-import {
-  Bell,
-  Briefcase,
-  HelpCircle,
-  ListFilter,
-  Search,
-} from '../../lib/icons.tsx'
+import { Briefcase, ListFilter, Search } from '../../lib/icons.tsx'
 import { AnimatePresence, m } from 'motion/react'
 import { type RefObject, useState } from 'react'
 import { useDismissable } from '../../hooks/useDismissable.ts'
@@ -22,7 +16,6 @@ import {
   ISLAND_ROW,
   ISLAND_SHELL,
   ISLAND_PILL,
-  islandIconButton,
 } from '../page/island-chrome.ts'
 import { PreferencesButton, PreferencesPopover } from './PreferencesMenu.tsx'
 
@@ -43,7 +36,7 @@ interface DynamicIslandProps {
   onOpenNews: () => void
   onOpenHelp: () => void
   onOpenSettings: () => void
-  /** El changelog vive en el menú de Preferencias, con su punto si hay algo
+  /** El changelog vive en el menú de la isla, con su punto si hay algo
    * que esta persona todavía no vio. */
   onOpenChangelog: () => void
   onOpenFeedback: () => void
@@ -61,9 +54,9 @@ interface DynamicIslandProps {
 
 /**
  * Un encabezado flotante, despegado del borde de la página: ancho en reposo y
- * reducido a una píldora cuando el listado scrollea. Lleva la marca y tres
- * accesos: novedades y ayuda son páginas con su enlace; Preferencias abre un
- * menú con tema e idioma a mano y, de ahí, la página de Configuración.
+ * reducido a una píldora cuando el listado scrollea. Lleva la marca, la
+ * búsqueda y publicar; las preferencias, novedades y ayuda viven juntas en el
+ * menú, sin un botón por cada una.
  */
 export function DynamicIsland({
   view,
@@ -229,36 +222,13 @@ export function DynamicIsland({
               </m.button>
             ) : null}
 
-            <m.button
-              layout
-              aria-current={view === 'news' ? 'page' : undefined}
-              aria-label={t('island.news')}
-              className={islandIconButton(view === 'news')}
-              type="button"
-              onClick={onOpenNews}
-              onFocus={onPrefetchNews}
-              onMouseEnter={onPrefetchNews}
-              onPointerDown={onPrefetchNews}
-            >
-              <Bell aria-hidden className="size-4" />
-            </m.button>
-
-            <m.button
-              layout
-              aria-current={view === 'help' ? 'page' : undefined}
-              aria-label={t('island.help')}
-              className={islandIconButton(view === 'help')}
-              type="button"
-              onClick={onOpenHelp}
-              onFocus={onPrefetchHelp}
-              onMouseEnter={onPrefetchHelp}
-              onPointerDown={onPrefetchHelp}
-            >
-              <HelpCircle aria-hidden className="size-4" />
-            </m.button>
-
             <PreferencesButton
-              active={view === 'settings' || view === 'changelog'}
+              active={
+                view === 'settings' ||
+                view === 'changelog' ||
+                view === 'news' ||
+                view === 'help'
+              }
               open={menuOpen}
               unseen={unseen}
               onPrefetch={onPrefetchSettings}
@@ -276,10 +246,14 @@ export function DynamicIsland({
           onChangeTheme={onChangeTheme}
           onClose={() => setMenuOpen(false)}
           onOpenSettings={onOpenSettings}
+          onOpenNews={onOpenNews}
+          onOpenHelp={onOpenHelp}
           onOpenChangelog={onOpenChangelog}
           onOpenFeedback={onOpenFeedback}
           onPrefetchChangelog={onPrefetchChangelog}
           onPrefetchSettings={onPrefetchSettings}
+          onPrefetchNews={onPrefetchNews}
+          onPrefetchHelp={onPrefetchHelp}
           unseen={unseen}
         />
       </div>
