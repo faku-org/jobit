@@ -8,6 +8,24 @@
   inherits: true;
 }
 
+/* Qué tanto está en reposo el aura: 1 = anillo entero a la vista, 0 = el
+   anillo se diluyó y manda el cometa. Registrada para que el cambio sea una
+   transición (cruce suave del anillo y el cometa) y no un salto entre dos
+   gradientes. Cada caja la declara sola, por eso no hereda. */
+@property --aura-rest {
+  syntax: '<number>';
+  initial-value: 1;
+  inherits: false;
+}
+
+/* El resplandor del halo: sube de golpe al activarse y baja despacio al salir,
+   así la vuelta del borde lleva un glow que se apaga y no un corte seco. */
+@property --aura-glow {
+  syntax: '<number>';
+  initial-value: 0;
+  inherits: true;
+}
+
 @theme {
   --font-sans:
     -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui,
@@ -105,14 +123,15 @@
      En reposo el borde se ve entero: un anillo de 360° con los mismos tonos
      del aura, sin hueco transparente. Antes en reposo solo se veía un arco y
      los otros lados quedaban apagados, que es lo que se veía feo. Al
-     activarse el anillo se reemplaza por el cometa, que al girar va
+     activarse el anillo se diluye y asoma el cometa, que al girar va
      "desmarcando" los otros bordes y dejando el resto a oscuras.
 
-     `--aura-gradient` NO se declara acá: una custom property sin registrar
-     resuelve su `var()` donde se declara, y en `:root` `--aura-angle` vale
-     siempre 0deg. El `aura-spin` anima el ángulo en cada caja, pero el
-     gradiente heredado ya venía resuelto y el cometa se quedaba clavado en el
-     lado izquierdo. Se declara en las cajas que giran (más abajo). */
+     `--aura-ring` y `--aura-comet` NO se declaran acá: una custom property sin
+     registrar resuelve su `var()` donde se declara, y en `:root`
+     `--aura-angle` vale siempre 0deg. El `aura-spin` anima el ángulo en cada
+     caja, pero el gradiente heredado ya venía resuelto y el cometa se quedaba
+     clavado en el lado izquierdo. Se declaran en las cajas que giran (más
+     abajo). */
   --aura-1: var(--color-brand);
   --aura-2: var(--color-brand-300);
   --aura-3: color-mix(in srgb, var(--color-sky) 35%, #fff);
@@ -122,35 +141,45 @@
 
 /* El anillo de reposo y el cometa activo. Van en cada elemento que anima
    `--aura-angle` (y en sus pseudo-elementos), así el ángulo se lee ya animado.
-   Los hijos (`::before`, `.aura-glass-light`) heredan `--aura-gradient` ya
-   resuelto desde la caja. */
+   Los hijos (`::before`, `.aura-glass-light`) heredan `--aura-ring` y
+   `--aura-comet` ya resueltos desde la caja.
+
+   Las dos capas se pintan siempre, una sobre la otra (`var(--aura-comet),
+   var(--aura-ring)`), y `--aura-rest` reparte la opacidad: el anillo vale
+   `rest`, el cometa `(1 - rest)²`. Así activarse es diluir el anillo y que
+   asome el cometa con su cola, y soltar es lo inverso, sin saltos. El cometa
+   cae al cuadrado para irse rápido al salir: queda quieto (pausado) mientras
+   se apaga y no tiene que verse parado. */
 .aura,
 .aura-edge,
 .aura-edge::before,
 .aura-edge::after {
-  /* Anillo completo: cubre los 360° con los tonos del aura, sin transparencia. */
+  --aura-rest: 1;
+  --aura-glow: 0;
+  --aura-ring-a: calc(var(--aura-rest) * 100%);
+  --aura-comet-a: calc((1 - var(--aura-rest)) * (1 - var(--aura-rest)) * 100%);
+  /* Anillo completo: cubre los 360° con los tonos del aura. */
   --aura-ring: conic-gradient(
     from var(--aura-angle),
-    var(--aura-1) 0deg,
-    var(--aura-4) 60deg,
-    var(--aura-2) 120deg,
-    var(--aura-3) 180deg,
-    var(--aura-4) 240deg,
-    var(--aura-2) 300deg,
-    var(--aura-1) 360deg
+    color-mix(in srgb, var(--aura-1) var(--aura-ring-a), transparent) 0deg,
+    color-mix(in srgb, var(--aura-4) var(--aura-ring-a), transparent) 60deg,
+    color-mix(in srgb, var(--aura-2) var(--aura-ring-a), transparent) 120deg,
+    color-mix(in srgb, var(--aura-3) var(--aura-ring-a), transparent) 180deg,
+    color-mix(in srgb, var(--aura-4) var(--aura-ring-a), transparent) 240deg,
+    color-mix(in srgb, var(--aura-2) var(--aura-ring-a), transparent) 300deg,
+    color-mix(in srgb, var(--aura-1) var(--aura-ring-a), transparent) 360deg
   );
-  /* Cometa: 200° de nada y un arco de luz. Efímero, solo al activarse. */
+  /* Cometa: 200° de nada y un arco de luz con su cola. Solo al activarse. */
   --aura-comet: conic-gradient(
     from var(--aura-angle),
     transparent 0deg,
     transparent 200deg,
-    var(--aura-1) 250deg,
-    var(--aura-4) 290deg,
-    var(--aura-2) 325deg,
-    var(--aura-3) 350deg,
+    color-mix(in srgb, var(--aura-1) var(--aura-comet-a), transparent) 250deg,
+    color-mix(in srgb, var(--aura-4) var(--aura-comet-a), transparent) 290deg,
+    color-mix(in srgb, var(--aura-2) var(--aura-comet-a), transparent) 325deg,
+    color-mix(in srgb, var(--aura-3) var(--aura-comet-a), transparent) 350deg,
     transparent 360deg
   );
-  --aura-gradient: var(--aura-ring);
 }
 
 [data-theme='dark'] {
@@ -255,12 +284,13 @@
   border-radius: inherit;
   pointer-events: none;
   background:
-    var(--aura-gradient), linear-gradient(var(--aura-hair), var(--aura-hair));
-  opacity: 0.55;
+    var(--aura-comet), var(--aura-ring),
+    linear-gradient(var(--aura-hair), var(--aura-hair));
+  /* El glow (`--aura-glow`) sube el halo mientras el aura está activa y lo
+     baja despacio al soltarla. Entre trabajando y en calma ya no hay salto de
+     brillo: es la misma transición. */
+  opacity: calc(0.55 + 0.25 * var(--aura-glow));
   filter: blur(12px);
-  /* Entre trabajando y en calma hay un salto de brillo. Sin esto se lee como
-     un flash al montar la tarjeta; con esto, como que el halo se asienta. */
-  transition: opacity 420ms ease;
 }
 
 /* La superficie, encima del halo y debajo de todo lo demás. Ocupa justo el
@@ -287,7 +317,8 @@
   pointer-events: none;
   background:
     linear-gradient(var(--aura-fill), var(--aura-fill)) content-box,
-    var(--aura-gradient) border-box,
+    var(--aura-comet) border-box,
+    var(--aura-ring) border-box,
     linear-gradient(var(--aura-hair), var(--aura-hair)) border-box;
 }
 
@@ -335,7 +366,8 @@
   border-radius: inherit;
   background:
     var(--aura-fill) padding-box,
-    var(--aura-gradient) border-box,
+    var(--aura-comet) border-box,
+    var(--aura-ring) border-box,
     linear-gradient(var(--aura-hair), var(--aura-hair)) border-box;
 }
 
@@ -348,10 +380,6 @@
    algo está pasando y no que la pantalla se colgó. */
 .aura-busy {
   animation-duration: 2.6s;
-}
-
-.aura-busy::before {
-  opacity: 0.75;
 }
 
 /* Match cards: el cometa en el filo y el resplandor detrás. No isolation
@@ -373,7 +401,8 @@
      único que queda a la vista. La máscara con `mask-composite` dejaba un
      hueco en las esquinas en Firefox (Zen). */
   background:
-    var(--aura-gradient), linear-gradient(var(--aura-hair), var(--aura-hair));
+    var(--aura-comet), var(--aura-ring),
+    linear-gradient(var(--aura-hair), var(--aura-hair));
   animation: aura-spin 8s linear infinite;
 }
 
@@ -384,23 +413,34 @@
   z-index: -1;
   border-radius: inherit;
   pointer-events: none;
-  background: var(--aura-gradient);
-  opacity: 0.5;
+  background: var(--aura-comet), var(--aura-ring);
+  opacity: calc(0.5 + 0.25 * var(--aura-glow));
   filter: blur(12px);
   animation: aura-spin 8s linear infinite;
 }
 
 /* En calma el aura no gira: muestra el anillo entero y quieto. Se activa
    solo cuando pasa algo: mientras el sitio trabaja (`.aura-busy`) o mientras
-   alguien apunta o enfoca la caja. Ahí cambia el anillo por el cometa y gira,
-   desmarcando los otros bordes. Con cinco ofertas que calzan, girando todas,
-   el ojo no sabía a cuál ir, y la casa pide un solo elemento vivo por
-   pantalla. El `animation-delay` negativo arranca la vuelta sin salto. */
+   alguien apunta o enfoca la caja. Con cinco ofertas que calzan, girando
+   todas, el ojo no sabía a cuál ir, y la casa pide un solo elemento vivo por
+   pantalla. El `animation-delay` negativo arranca la vuelta sin salto.
+
+   La secuencia: al entrar el anillo se diluye y asoma el cometa con su cola
+   (rápido, para que el aura responda al puntero) mientras el halo sube; al
+   salir el anillo vuelve con un fundido largo y suave y el halo baja más
+   despacio todavía, así el borde reaparece con un glow que se apaga. El
+   tiempo de entrada vive en el estado activo y el de salida en el de reposo
+   (una transición usa el tiempo del estado al que va). Curvas de la casa
+   (`ease-out` de `sectionTransition`, `motion.ts`); la salida es larga a
+   propósito: es la que se tiene que ver. */
 .aura,
 .aura-edge::before,
 .aura-edge::after {
   animation-delay: -2s;
   animation-play-state: paused;
+  transition:
+    --aura-rest 640ms ease-out 60ms,
+    --aura-glow 1200ms ease;
 }
 
 .aura-busy,
@@ -410,17 +450,22 @@
 .aura-edge:hover::after,
 .aura-edge:focus-within::before,
 .aura-edge:focus-within::after {
-  --aura-gradient: var(--aura-comet);
+  --aura-rest: 0;
+  --aura-glow: 1;
   animation-play-state: running;
+  transition:
+    --aura-rest 260ms ease-out,
+    --aura-glow 260ms ease-out;
 }
 
 /* En pantallas táctiles no hay hover: el aura se activa sola para que no
-   quede muerta en mobile. Se deja encendida y girando, con el cometa. */
+   quede muerta en mobile. Se deja encendida y girando, con el cometa, sin
+   halo extra (no hay entrada ni salida que acompañar). */
 @media (hover: none) {
   .aura,
   .aura-edge::before,
   .aura-edge::after {
-    --aura-gradient: var(--aura-comet);
+    --aura-rest: 0;
     animation-play-state: running;
   }
 }
@@ -454,6 +499,7 @@
   .aura-edge::before,
   .aura-edge::after {
     animation: none;
+    transition: none;
   }
 
   /* Quieto, el aura muestra el anillo completo (no el cometa) aunque esté
@@ -472,10 +518,8 @@
   .aura-edge:focus-within::before,
   .aura-edge:focus-within::after {
     --aura-angle: 90deg;
-    --aura-gradient: var(--aura-ring);
-  }
-
-  .aura::before {
+    --aura-rest: 1;
+    --aura-glow: 0;
     transition: none;
   }
 }
@@ -485,6 +529,7 @@
 [data-motion='reduce'] .aura-edge::before,
 [data-motion='reduce'] .aura-edge::after {
   animation: none;
+  transition: none;
 }
 
 [data-motion='reduce'] .aura,
@@ -498,11 +543,8 @@
 [data-motion='reduce'] .aura-edge:hover::after,
 [data-motion='reduce'] .aura-edge:focus-within::before,
 [data-motion='reduce'] .aura-edge:focus-within::after {
-  --aura-gradient: var(--aura-ring);
-}
-
-[data-motion='reduce'] .aura::before {
-  transition: none;
+  --aura-rest: 1;
+  --aura-glow: 0;
 }
 
 /* Con un diálogo abierto, las auras del fondo se apagan: están tapadas por el

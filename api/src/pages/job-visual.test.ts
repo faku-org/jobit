@@ -55,8 +55,34 @@ describe('aura: diálogos ocultos no cuentan como abiertos', () => {
   })
 })
 
-describe('tarjetas de `.facts` en flujo vertical', () => {
-  test('cierre y "Dónde se trabaja" van apiladas en una sola columna', async () => {
+describe('aura: el borde se diluye al entrar y vuelve con glow al salir', () => {
+  test('anillo y cometa se cruzan con transiciones, sin saltar entre gradientes', async () => {
+    const css = await readText('../../../web/src/theme.css')
+    // `--aura-rest` y `--aura-glow` están registradas: sin eso no transicionan.
+    expect(css).toMatch(/@property --aura-rest\s*\{[^}]*<number>/)
+    expect(css).toMatch(/@property --aura-glow\s*\{[^}]*<number>/)
+    // Ya no se cambia de gradiente en hover: se pintan las dos capas y se reparte la opacidad.
+    expect(css).not.toContain('--aura-gradient:')
+    expect(css).toMatch(/--aura-rest:\s*0;[^}]*--aura-glow:\s*1;/)
+    // Entrada corta en el estado activo; salida larga en el de reposo.
+    expect(css).toMatch(/transition:\s*--aura-rest 260ms ease-out/)
+    expect(css).toMatch(/transition:\s*--aura-rest 640ms ease-out/)
+  })
+
+  test('con movimiento reducido el anillo queda entero y sin transición', async () => {
+    const css = await readText('../../../web/src/theme.css')
+    const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion'))
+    expect(reduced).toMatch(
+      /--aura-rest:\s*1;[^}]*--aura-glow:\s*0;[^}]*transition:\s*none/,
+    )
+    expect(css).toMatch(
+      /\[data-motion='reduce'\] \.aura-edge:focus-within::after\s*\{[^}]*--aura-rest:\s*1/,
+    )
+  })
+})
+
+describe('tarjetas de `.facts` sin estirarse', () => {
+  test('cada tarjeta mide su contenido y no copia el alto de la de al lado', async () => {
     const css = await readText('./css/job.css')
     const facts = css.match(/\.sheet\s+\.facts\s*\{([^}]*)\}/)
     expect(facts).not.toBeNull()
