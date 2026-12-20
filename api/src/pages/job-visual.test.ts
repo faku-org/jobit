@@ -86,9 +86,21 @@ describe('tarjetas de `.facts` sin estirarse', () => {
     const css = await readText('./css/job.css')
     const facts = css.match(/\.sheet\s+\.facts\s*\{([^}]*)\}/)
     expect(facts).not.toBeNull()
+    expect(facts?.[1]).toMatch(
+      /grid-template-columns:\s*minmax\(0,\s*1fr\)\s*;/,
+    )
+    expect(facts?.[1]).not.toMatch(/auto-fit|repeat\(/)
     expect(facts?.[1]).toMatch(/align-items:\s*start\s*;/)
     expect(STYLESHEET).toMatch(
-      /\.sheet\s+\.facts\s*\{[^}]*align-items:\s*start\s*;/,
+      /\.sheet\s+\.facts\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s*;/,
+    )
+    expect(STYLESHEET).not.toMatch(/\.sheet\s+\.facts\s*\{[^}]*auto-fit/)
+  })
+
+  test('el mapa y el traslado ocupan el ancho de la tarjeta de lugar', async () => {
+    const css = await readText('./css/job.css')
+    expect(css).toMatch(
+      /\.place-map,\s*\.place-commute\s*\{[^}]*grid-column:\s*1\s*\/\s*-1\s*;/,
     )
   })
 })

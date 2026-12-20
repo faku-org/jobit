@@ -71,6 +71,35 @@ El correo vive en `CONTACT_EMAIL` (`api/src/pages/components.ts` y
 prometen nada que el producto no haga: lo que todavía no existe se nombra como
 parte del plan, no como una función.
 
+## Los listados y las páginas de lectura
+
+`/rubro/<slug>`, `/departamento/<d>`, `/puesto/<slug>`, `/mercado`, las guías de
+entrevista, `/recursos`, `/empresas/<slug>`, `/servicios/<slug>` y el 404 usan el
+mismo molde que las páginas de marca (`hero`, `section`, `grid`, `card` y las
+piezas nuevas `dataTable`, `panel` y `stack` de `api/src/pages/components.ts`):
+una isla de cabecera (rótulo, h1, bajada y botones), y debajo secciones con
+título. El contenedor es ancho (`wrap wide`) en los listados, `/mercado` y la
+página de empresa, y de lectura (44 rem) en las guías, los recursos, los
+servicios y el 404.
+
+- **Listados.** `listPageHtml` pone la isla con "Ver y filtrar en JobIt" y "Ver el
+  mercado laboral", y una sección "Ofertas abiertas" con la cantidad (y "mostrando
+  las primeras 100" si hay más). Cada oferta es un `<li>` de `ul.jobs`: una
+  tarjeta con el enlace estirado sobre toda ella (`a::after`), empresa y lugar con
+  íconos de Lucide, borde de marca al pasar el mouse y foco visible en la tarjeta
+  entera. El HTML sigue siendo `<li><a href="/empleo/<id>">…</a><div
+class="where">…</div></li>`: el mismo marcado sirve a `/empresas/<slug>` y a
+  los recursos.
+- **`/mercado`.** Cuatro tarjetas de ranking (`.rank`): puestos, rubros,
+  departamentos y habilidades, con la cantidad y una barra relativa al primero
+  (`--w`). Puestos, rubros y departamentos enlazan a su listado, así que el
+  ranking también es navegación interna; las habilidades no tienen página y no
+  enlazan.
+- **Texto de lectura.** Las preguntas y los temas de las guías de entrevista van
+  en tarjetas (`panel` dentro de `stack`), y las tablas de datos (resumen de
+  empresa, precios y horarios de un servicio) en `dataTable`, sin desplazamiento
+  lateral en teléfono. Las filas y los textos de las tablas no cambian.
+
 ## La ficha `/empleo/<id>`
 
 Es HTML sin JS (`jobPageHtml` en `api/src/pages/job.ts`) con el mismo orden que el
@@ -96,9 +125,12 @@ cortas sin punto, saca las líneas repetidas exactas y separa el lugar y el
 horario de atención. Las direcciones web van enlazadas (sin el `)` que cierra
 un paréntesis) y las leyes con su fecha apuntan a IMPO.
 
-**Lugar y cierre** van juntos en `.facts` (una grilla `auto-fit`: lado a lado si
-caben, apilados si no). El bloque "Dónde se trabaja" lleva la dirección, el
-horario de atención una sola vez ("Atención: …") y el enlace al mapa.
+**Lugar y cierre** van juntos en `.facts`, apilados en un solo flujo vertical
+(una columna: sueldo o cierre según corresponda y, debajo, "Dónde se trabaja"),
+sin columnas laterales ni altura desperdiciada. El bloque "Dónde se trabaja"
+lleva la dirección, el horario de atención una sola vez ("Atención: …") y el
+enlace al mapa, y ocupa el ancho de la columna única con sus acciones y su
+mapa.
 
 **Isla "En qué encajás".** La ficha no corre JS propio, salvo una isla de
 `web/src/islands/job.ts` (entrada de Vite `job-island`). El servidor deja un
@@ -128,6 +160,13 @@ abre los links directos que no viven en la barra de la app —ficha de oferta
 ofertas), listados por puesto, rubro y departamento, `/mercado`, `/empresas` y
 las páginas de marca— en otra pestaña. La ficha también se puede abrir a mano
 con `/empleo/66f3f46c1b3f`.
+
+Todas las páginas del servidor (`layout()` en `api/src/pages/layout.ts`) suman
+en desarrollo la herramienta de anotaciones (`web/src/dev/annotate.tsx`), con
+el preámbulo de React Refresh si el cuerpo no lo trajo ya; `api/src/pages/dev.ts`
+decide según `ISLAND_SRC` (`/src/...` es desarrollo) y en producción no emite
+ningún script ni estilo de anotaciones. Las demás entradas HTML reciben la
+misma entrada por un plugin de Vite solo en `serve`.
 
 **Mapa y traslado.** El bloque "Dónde se trabaja" lee `job.geo` (`{lat, lng,
 label, source, place_id}`, opcional: `api/src/place.ts`). Con coordenadas y la

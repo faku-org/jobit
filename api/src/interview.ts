@@ -8,12 +8,15 @@ import { ROLES } from '@jobit/worker/roles'
 import {
   escapeHtml,
   faqPageLd,
+  jobCountNote,
   jobListHtml,
   layout,
   paragraphs,
   publicOrigin,
   type RoleGuideLink,
 } from './pages.ts'
+import { button, hero, panel, section, stack } from './pages/components.ts'
+import { icon } from './pages/icons.ts'
 import type { Job } from './types.ts'
 
 /**
@@ -82,18 +85,31 @@ export function roleInterviewPageHtml(
   const questions = items.filter((item) => item.kind === 'faq')
   const topics = items.filter((item) => item.kind === 'topic')
   const block = (item: ContentItem): string =>
-    `<h3>${escapeHtml(item.title)}</h3>${paragraphs(item.body)}`
+    panel(`<h3>${escapeHtml(item.title)}</h3>${paragraphs(item.body)}`)
 
   const body = `
-<p class="muted"><a href="/entrevista/${encodeURIComponent(category)}">Guía de entrevista de ${escapeHtml(rubro)}</a></p>
-<h1>Preguntas de entrevista de ${escapeHtml(name)} en Uruguay</h1>
-<p>Las preguntas que suelen hacerse en una entrevista de ${escapeHtml(name)}, con una forma de responderlas, y las habilidades que conviene tener a mano.</p>
-<a class="cta" href="/?q=${encodeURIComponent(query)}">Ver las ofertas de ${escapeHtml(name)} en JobIt</a>
-${questions.length > 0 ? `<h2>Preguntas frecuentes</h2>${questions.map(block).join('')}` : ''}
-${topics.length > 0 ? `<h2>Habilidades y temas</h2>${topics.map(block).join('')}` : ''}
+<a class="back" href="/entrevista/${encodeURIComponent(category)}">${icon('back', 16)}Guía de entrevista de ${escapeHtml(rubro)}</a>
+${hero(
+  'Guía de entrevista',
+  `Preguntas de entrevista de ${escapeHtml(name)} en Uruguay`,
+  `Las preguntas que suelen hacerse en una entrevista de ${escapeHtml(name)}, con una forma de responderlas, y las habilidades que conviene tener a mano.`,
+  [
+    button(
+      `/?q=${encodeURIComponent(query)}`,
+      `Ver las ofertas de ${escapeHtml(name)} en JobIt`,
+    ),
+  ],
+)}
+${questions.length > 0 ? section('preguntas', 'Preguntas frecuentes', stack(questions.map(block))) : ''}
+${topics.length > 0 ? section('temas', 'Habilidades y temas', stack(topics.map(block))) : ''}
 ${
   jobs.length > 0
-    ? `<h2>Ofertas de ${escapeHtml(name)}</h2><ul class="jobs">${jobListHtml(jobs)}</ul><p class="muted">${jobs.length} ofertas${jobs.length > 100 ? ' (mostrando las primeras 100)' : ''}.</p>`
+    ? section(
+        'ofertas',
+        `Ofertas de ${escapeHtml(name)}`,
+        `<ul class="jobs">${jobListHtml(jobs)}</ul>`,
+        jobCountNote(jobs.length),
+      )
     : ''
 }`
 

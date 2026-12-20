@@ -1,4 +1,5 @@
 import type { Service } from '../services.ts'
+import { button, dataTable, hero, panel, section } from './components.ts'
 import { escapeHtml, publicOrigin } from './html.ts'
 import { paragraphs } from './job-text.ts'
 import { type PageMeta, layout } from './layout.ts'
@@ -162,34 +163,52 @@ export function servicePageHtml(service: Service): string {
 
   const body = `
 <article>
-<h1>${escapeHtml(service.title)}</h1>
-<p class="muted">${escapeHtml(service.owner_name)} · ${escapeHtml(where)}</p>
+${hero(
+  'Servicio',
+  escapeHtml(service.title),
+  `${escapeHtml(service.owner_name)} · ${escapeHtml(where)}`,
+  [button(`/?service=${encodeURIComponent(service.slug)}`, 'Ver en JobIt')],
+)}
 <div class="chips">${[kind, rating]
     .filter(Boolean)
     .map((label) => `<span class="chip">${escapeHtml(label)}</span>`)
     .join('')}</div>
-${service.summary ? `<p>${escapeHtml(service.summary)}</p>` : ''}
-<a class="cta" href="/?service=${encodeURIComponent(service.slug)}">Ver en JobIt</a>
+${service.summary ? `<p class="lede">${escapeHtml(service.summary)}</p>` : ''}
 ${
   base.length > 0
-    ? `<h2>Precios</h2><table><tbody>${priceRows(base)}</tbody></table>${
-        service.fixed_price
-          ? ''
-          : `<p class="muted">Los precios son de referencia: se terminan de acordar con la persona.</p>`
-      }`
+    ? section(
+        'precios',
+        'Precios',
+        `${dataTable(priceRows(base))}${
+          service.fixed_price
+            ? ''
+            : `<p class="muted">Los precios son de referencia: se terminan de acordar con la persona.</p>`
+        }`,
+      )
     : ''
 }
-${extras.length > 0 ? `<h2>Extras</h2><table><tbody>${priceRows(extras)}</tbody></table>` : ''}
+${extras.length > 0 ? section('extras', 'Extras', dataTable(priceRows(extras))) : ''}
 ${
   service.skills.length > 0
-    ? `<h2>Habilidades</h2><div class="chips">${service.skills
-        .map((skill) => `<span class="chip">${escapeHtml(skill)}</span>`)
-        .join('')}</div>`
+    ? section(
+        'habilidades',
+        'Habilidades',
+        `<div class="chips">${service.skills
+          .map((skill) => `<span class="chip">${escapeHtml(skill)}</span>`)
+          .join('')}</div>`,
+      )
     : ''
 }
-<h2>Qué hace</h2>
-${service.description ? paragraphs(service.description) : `<p>${escapeHtml(service.summary || service.title)}</p>`}
-${hours ? `<h2>Horarios</h2><table><tbody>${hours}</tbody></table>` : ''}
+${section(
+  'detalle',
+  'Qué hace',
+  panel(
+    service.description
+      ? paragraphs(service.description)
+      : `<p>${escapeHtml(service.summary || service.title)}</p>`,
+  ),
+)}
+${hours ? section('horarios', 'Horarios', dataTable(hours)) : ''}
 ${
   service.availability_note
     ? `<p class="muted">${escapeHtml(service.availability_note)}</p>`

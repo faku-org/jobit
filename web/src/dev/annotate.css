@@ -1,0 +1,145 @@
+/* Estilos de la herramienta dev de anotaciones montada fuera de la app
+   (`web/src/dev/annotate.tsx`): ficha SSR, listados, páginas de marca, panel,
+   empresas y legales. Como `islands/job.css`, no trae el reset completo de
+   Tailwind ni el `body`; solo tokens, utilidades y un reset mínimo acotado a
+   `#wefaber-annotate-root`, porque esas páginas ya traen su `pages.css` o el
+   suyo y no se pueden pisar. */
+@layer theme, base, components;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' source(none);
+@import '../theme.css';
+
+@source './annotate.tsx';
+@source '../components/dev/annotate/AnnotateOverlay.tsx';
+@source '../components/dev/annotate/AnnotateDock.tsx';
+@source '../components/dev/annotate/AnnotateEditor.tsx';
+@source '../components/dev/annotate/AnnotateHighlight.tsx';
+@source '../components/dev/annotate/AnnotatePanel.tsx';
+@source '../components/dev/annotate/AnnotationCard.tsx';
+@source '../lib/icons.tsx';
+@source '../lib/styles.ts';
+
+/* `theme.css` fija `color-scheme: light` en la raíz; las páginas del servidor
+   y las legales usan `light dark`. */
+:root {
+  color-scheme: light dark;
+}
+
+/* Copia acotada de las utilidades de `index.css` que usa el overlay: la app
+   las genera en su hoja, pero estas páginas no cargan `index.css`. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility surface-glass {
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: var(--glass-tint, var(--color-surface));
+    background: color-mix(
+      in srgb,
+      var(--glass-tint, var(--color-surface)) 80%,
+      transparent
+    );
+  }
+}
+
+@supports not
+((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .surface-glass::before {
+    background: var(--glass-tint, var(--color-surface));
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .surface-glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .surface-glass::before {
+    background: var(--glass-tint, var(--color-surface));
+  }
+}
+
+@media (forced-colors: active) {
+  .surface-glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .surface-glass::before {
+    background: Canvas;
+  }
+}
+
+/* Reset mínimo de `preflight` acotado al overlay: `pages.css` tiene reglas de
+   elemento (`p`, `h2`, `a`, `button`) que le meterían márgenes, subrayados y
+   fondos del navegador a los componentes de anotaciones. Los selectores
+   `:where()` tienen especificidad de elemento, así que las utilidades de
+   Tailwind (`.mt-*`, `.text-*`, `.bg-*`) siguen ganando. */
+:where(#wefaber-annotate-root) h1,
+:where(#wefaber-annotate-root) h2,
+:where(#wefaber-annotate-root) h3,
+:where(#wefaber-annotate-root) h4,
+:where(#wefaber-annotate-root) h5,
+:where(#wefaber-annotate-root) h6,
+:where(#wefaber-annotate-root) p,
+:where(#wefaber-annotate-root) figure,
+:where(#wefaber-annotate-root) blockquote,
+:where(#wefaber-annotate-root) dl,
+:where(#wefaber-annotate-root) dd {
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+}
+:where(#wefaber-annotate-root) ul,
+:where(#wefaber-annotate-root) ol,
+:where(#wefaber-annotate-root) menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+:where(#wefaber-annotate-root) a {
+  color: inherit;
+  text-decoration: inherit;
+}
+:where(#wefaber-annotate-root) svg {
+  display: block;
+  vertical-align: middle;
+}
+:where(#wefaber-annotate-root) button,
+:where(#wefaber-annotate-root) input,
+:where(#wefaber-annotate-root) select,
+:where(#wefaber-annotate-root) textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+}
+:where(#wefaber-annotate-root) button {
+  appearance: none;
+  background: transparent;
+  border: 0 solid;
+  padding: 0;
+  cursor: pointer;
+}
+:where(#wefaber-annotate-root) input,
+:where(#wefaber-annotate-root) select,
+:where(#wefaber-annotate-root) textarea {
+  background: transparent;
+  border: 0 solid;
+}

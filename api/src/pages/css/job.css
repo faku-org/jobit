@@ -40,10 +40,10 @@
 }
 .sheet .facts {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: 0.6rem;
-  margin: 1.1rem 0 0;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+  gap: 0.5rem;
+  margin: 1rem 0 0;
 }
 .fact {
   display: flex;
@@ -98,10 +98,6 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   column-gap: 0.7rem;
-}
-.fact.place:has(.place-map:not([hidden])),
-.fact.place:has(.place-commute:not([hidden])) {
-  grid-column: 1 / -1;
 }
 .fact.place dd.none {
   font-weight: 400;
