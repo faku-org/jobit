@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { EtherMood } from '../../lib/etherOnboarding.ts'
-import { EtherCompanion } from './EtherCompanion.tsx'
+import { ETHER_ORB, EtherCompanion } from './EtherCompanion.tsx'
 
 const MOODS: EtherMood[] = ['greet', 'think', 'point', 'celebrate', 'support']
 
@@ -10,27 +10,31 @@ describe('EtherCompanion', () => {
     const html = renderToStaticMarkup(<EtherCompanion mood="greet" />)
     expect(html).toContain('aria-hidden="true"')
     expect(html).toContain('pointer-events-none')
-    expect(html).toContain('focusable="false"')
     expect(html).not.toContain('tabindex')
+    expect(html).not.toContain('<button')
   })
 
-  test('cada estado se dibuja distinto aun sin movimiento', () => {
-    const faces = MOODS.map((mood) => {
-      const html = renderToStaticMarkup(<EtherCompanion mood={mood} still />)
-      expect(html).toContain(`data-mood="${mood}"`)
-      return /<g>.*<\/g>/.exec(html)?.[0]
+  test('usa el orbe de la casa (canvas de EtherStage) con un gesto por ánimo', () => {
+    const html = renderToStaticMarkup(<EtherCompanion mood="greet" still />)
+    expect(html).toContain('<canvas')
+    expect(html).toContain('data-mood="greet"')
+    for (const mood of MOODS) {
+      const orb = ETHER_ORB[mood]
+      expect(orb.state).toBeTruthy()
+      expect(orb.expression).toBeTruthy()
+    }
+    const signatures = MOODS.map((mood) => {
+      const orb = ETHER_ORB[mood]
+      return `${orb.state}|${orb.expression}|${orb.reaction ?? ''}`
     })
-    expect(faces.every((face) => face !== undefined)).toBe(true)
-    expect(new Set(faces).size).toBe(MOODS.length)
+    expect(new Set(signatures).size).toBe(MOODS.length)
   })
 
-  test('con movimiento reducido no lleva nada animado', () => {
+  test('con movimiento reducido queda quieto y sin intro', () => {
     for (const mood of MOODS) {
       const still = renderToStaticMarkup(<EtherCompanion mood={mood} still />)
       expect(still).toContain('data-still="true"')
-      // Sin estilos inline de animación: ni opacidad inicial ni transformaciones.
-      expect(still).not.toContain('opacity:0')
-      expect(still).not.toContain('transform:')
+      expect(still).toContain(`data-mood="${mood}"`)
     }
   })
 
@@ -39,18 +43,13 @@ describe('EtherCompanion', () => {
     expect(html).toContain('data-still="false"')
   })
 
-  test('solo usa colores de la paleta, nunca hex sueltos', () => {
-    const html = renderToStaticMarkup(<EtherCompanion mood="celebrate" still />)
-    expect(html).not.toMatch(/#[0-9a-fA-F]{3,8}\b/)
-    expect(html).toContain('var(--color-panel)')
-    expect(html).toContain('var(--color-brand)')
-  })
-
-  test('el lado y el tamaño se respetan', () => {
+  test('el lado y el tamaño se respetan: el layout ocupa size y el canvas lo rodea', () => {
     const html = renderToStaticMarkup(
       <EtherCompanion facing="left" mood="point" size={72} still />,
     )
     expect(html).toContain('width:72px')
     expect(html).toContain('height:72px')
+    expect(html).toContain('width:108px')
+    expect(html).toContain('height:108px')
   })
 })

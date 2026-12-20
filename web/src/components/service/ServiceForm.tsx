@@ -210,7 +210,7 @@ export function ServiceForm({ service, onSaved, onCancel }: ServiceFormProps) {
         experience.trim() === '' || !Number.isFinite(years) ? null : years,
       availability_note: availability.trim(),
       /** Lo que la API valida contra una lista cerrada viaja solo si se
-       * eligió: vacío no es una opción de la lista, es no haber elegido. */
+       * eligió: vacío indica que no se eligió ninguna opción de la lista. */
       ...(responseTime ? { response_time: responseTime } : {}),
       status,
       skills: skills

@@ -1,22 +1,10 @@
 import { useEffect, useState } from 'react'
-import {
-  directLinks,
-  SAMPLE_JOB_ID,
-  type DirectLinkGroup,
-} from '../../lib/directLinks.ts'
+import { useFirstJobId } from '../../hooks/useFirstJobId.ts'
+import { directLinks, type DirectLinkGroup } from '../../lib/directLinks.ts'
 import { ExternalLink, Link2, X } from '../../lib/icons.tsx'
 
 const FOCUS =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand'
-
-/** La respuesta de `/api/jobs?limit=1` trae la primera oferta actual; si no
- * hay nada válido se usa el id de ejemplo. */
-function firstJobId(body: unknown): string | null {
-  const jobs = (body as { jobs?: unknown } | null)?.jobs
-  if (!Array.isArray(jobs)) return null
-  const id = (jobs[0] as { id?: unknown } | undefined)?.id
-  return typeof id === 'string' && id !== '' ? id : null
-}
 
 interface DirectLinksPanelProps {
   groups: DirectLinkGroup[]
@@ -88,23 +76,7 @@ export function DirectLinksPanel({ groups, onClose }: DirectLinksPanelProps) {
  */
 export function DirectLinksOverlay() {
   const [open, setOpen] = useState(false)
-  const [jobId, setJobId] = useState(SAMPLE_JOB_ID)
-
-  useEffect(() => {
-    let alive = true
-    fetch('/api/jobs?limit=1')
-      .then((response) => (response.ok ? response.json() : null))
-      .then((body: unknown) => {
-        const id = firstJobId(body)
-        if (alive && id) setJobId(id)
-      })
-      .catch(() => {
-        /* Sin API o sin ofertas: queda el id de ejemplo. */
-      })
-    return () => {
-      alive = false
-    }
-  }, [])
+  const jobId = useFirstJobId()
 
   useEffect(() => {
     if (!open) return

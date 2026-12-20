@@ -53,23 +53,27 @@ export function EtherGuide({ cue, side, className = '' }: EtherGuideProps) {
         size={wide ? 72 : 44}
       />
 
-      <div className="relative min-h-[5.5rem] min-w-0 flex-1 xl:min-h-0 xl:w-full xl:flex-none">
-        <m.p
-          key={cue.id}
-          animate={{ opacity: 1, y: 0 }}
-          aria-hidden
-          className="relative rounded-2xl border border-sky/60 bg-surface px-3.5 py-2.5 text-xs leading-snug text-soft shadow-[var(--shadow-card)] xl:text-small"
-          initial={{ opacity: 0, y: 4 }}
-          transition={sectionTransition}
-        >
-          {cue.text}
-        </m.p>
-        <span
-          aria-hidden
-          className={`absolute top-4 -left-[5px] size-2.5 rotate-45 border-b border-l border-sky/60 bg-surface xl:top-[-5px] xl:border-b-0 xl:border-t ${
-            side === 'left' ? 'xl:right-6 xl:left-auto' : 'xl:left-6'
-          }`}
-        />
+      <div className="flex min-h-[5.5rem] min-w-0 flex-1 flex-col justify-end xl:min-h-0 xl:w-full xl:flex-none">
+        <div className="relative">
+          <m.p
+            key={cue.id}
+            animate={{ opacity: 1, y: 0 }}
+            aria-hidden
+            className="relative rounded-2xl border border-sky/60 bg-surface px-3.5 py-2.5 text-xs leading-snug text-soft shadow-[var(--shadow-card)] xl:text-small"
+            initial={{ opacity: 0, y: 4 }}
+            transition={sectionTransition}
+          >
+            {cue.text}
+          </m.p>
+          <span
+            aria-hidden
+            className={`absolute top-4 -left-[5px] size-2.5 rotate-45 border-b border-l border-sky/60 bg-surface xl:top-[-5px] xl:border-b-0 xl:border-t ${
+              side === 'left'
+                ? 'xl:right-[31px] xl:left-auto'
+                : 'xl:left-[31px]'
+            }`}
+          />
+        </div>
       </div>
 
       <div

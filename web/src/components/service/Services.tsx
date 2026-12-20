@@ -45,7 +45,7 @@ function Skeleton() {
     <div aria-label={t('svc.list.loading')} className="space-y-3" role="status">
       {Array.from({ length: 4 }, (_, index) => (
         <FadeUp key={index} delay={stagger(index)}>
-          <div className="animate-pulse rounded-2xl border border-sky/50 bg-surface p-5">
+          <div className="skeleton-pulse rounded-2xl border border-sky/50 bg-surface p-5">
             <div className="h-4 w-2/5 rounded-full bg-sky/60" />
             <div className="mt-3 h-3 w-3/5 rounded-full bg-mist" />
             <div className="mt-4 flex gap-2">

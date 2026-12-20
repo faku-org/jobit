@@ -377,8 +377,7 @@ export default function App() {
   const discardedIds = [...prefs.dismissed].sort()
   const isSavedView = view === 'saved'
   const isTrackingView = isSavedView && savedTab === 'tracking'
-  /** Estado ya no es una vista: es el filtro de Ofertas que deja los llamados
-   * de Uruguay Concursa. */
+  /** Estado es el filtro de Ofertas que deja los llamados de Uruguay Concursa. */
   const isStateView = effectiveFilters.stateOnly
   const isMarketView = view === 'market'
   const isServicesView = SERVICES_ENABLED && view === 'services'

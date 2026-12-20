@@ -189,7 +189,7 @@ export function News({
         {[0, 1].map((index) => (
           <div
             key={index}
-            className="h-28 animate-pulse rounded-2xl border border-sky/50 bg-surface"
+            className="h-28 skeleton-pulse rounded-2xl border border-sky/50 bg-surface"
           />
         ))}
       </div>
