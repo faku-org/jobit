@@ -484,18 +484,20 @@ describe('rubros con un resultado parcial', () => {
 
 describe('guardado en el dispositivo', () => {
   const store = new Map<string, string>()
-  const original = globalThis.localStorage
+  /* Se guarda el descriptor entero (puede no existir, o ser asignable): al
+     restaurar vuelve exactamente igual y los otros archivos de test, que
+     asignan `globalThis.localStorage`, no se rompen. */
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
   const install = (impl: Partial<Storage>) => {
     Object.defineProperty(globalThis, 'localStorage', {
       configurable: true,
+      writable: true,
       value: impl,
     })
   }
   const restore = () => {
-    Object.defineProperty(globalThis, 'localStorage', {
-      configurable: true,
-      value: original,
-    })
+    if (original) Object.defineProperty(globalThis, 'localStorage', original)
+    else delete (globalThis as { localStorage?: unknown }).localStorage
     store.clear()
   }
 
