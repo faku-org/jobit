@@ -129,6 +129,13 @@ ofertas), listados por puesto, rubro y departamento, `/mercado`, `/empresas` y
 las páginas de marca— en otra pestaña. La ficha también se puede abrir a mano
 con `/empleo/66f3f46c1b3f`.
 
+Todas las páginas del servidor (`layout()` en `api/src/pages/layout.ts`) suman
+en desarrollo la herramienta de anotaciones (`web/src/dev/annotate.tsx`), con
+el preámbulo de React Refresh si el cuerpo no lo trajo ya; `api/src/pages/dev.ts`
+decide según `ISLAND_SRC` (`/src/...` es desarrollo) y en producción no emite
+ningún script ni estilo de anotaciones. Las demás entradas HTML reciben la
+misma entrada por un plugin de Vite solo en `serve`.
+
 **Mapa y traslado.** El bloque "Dónde se trabaja" lee `job.geo` (`{lat, lng,
 label, source, place_id}`, opcional: `api/src/place.ts`). Con coordenadas y la
 isla, "Ver en el mapa" es un botón: su clic importa `islands/job-map.tsx`

@@ -146,6 +146,33 @@ function cliRoutes(): Plugin {
 }
 
 /**
+ * Herramienta dev de anotaciones fuera de la SPA: las demás entradas HTML
+ * (`admin`, `empresas`, `terminos`, `privacidad`) no pasan por `main.tsx`, así
+ * que en desarrollo se les inyecta la entrada de anotaciones. `index.html` ya
+ * la monta desde `main.tsx`. En build el plugin no corre y no queda rastro.
+ */
+function devAnnotateEntry(): Plugin {
+  return {
+    name: 'jobit-dev-annotate-entry',
+    apply: 'serve',
+    transformIndexHtml(html, ctx) {
+      const file = ctx.filename.replace(/\\/g, '/')
+      if (file.endsWith('/index.html')) return html
+      return {
+        html,
+        tags: [
+          {
+            tag: 'script',
+            attrs: { type: 'module', src: '/src/dev/annotate.tsx' },
+            injectTo: 'body',
+          },
+        ],
+      }
+    },
+  }
+}
+
+/**
  * Nivel de logs del dev server según `LOG_LEVEL`: el runner de dev pide
  * `warn` (solo errores, sin el banner de arranque ni las recargas del HMR) y
  * `bun run dev` directo en `web/` no cambia. En build no aplica.
@@ -164,6 +191,7 @@ export default defineConfig(({ command }) => ({
     tailwindcss(),
     pageRoutes(),
     cliRoutes(),
+    devAnnotateEntry(),
   ],
   /** El panel es su propia entrada: nadie que entra a buscar trabajo tiene por
    * qué bajarse el código de administrar empresas. Las dos legales son html y
