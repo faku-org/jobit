@@ -636,22 +636,6 @@ ul.brand-grid {
   padding: 1.25rem;
   margin: 0 0 1.75rem;
 }
-.dir-glow {
-  position: absolute;
-  inset: -4rem -2rem auto;
-  height: 14rem;
-  z-index: -1;
-  border-radius: 999px;
-  background:
-    radial-gradient(38rem 11rem at 22% 40%, var(--sky), transparent 70%),
-    radial-gradient(34rem 10rem at 78% 55%, var(--brand), transparent 70%);
-  opacity: 0.7;
-  filter: blur(46px);
-  pointer-events: none;
-}
-.dir-featured > :not(.dir-glow) {
-  position: relative;
-}
 .dir-featured-title {
   text-align: center;
   font-size: 1.375rem;
@@ -726,22 +710,16 @@ ul.brand-grid {
   height: 100%;
   object-fit: cover;
 }
-/* Sin banner: resplandor suave del color de marca (o del azul de JobIt) sobre
-   el token `wash`. Decorativo: nunca lleva texto encima. */
+/* Sin banner: lavado plano del color de marca (o del azul de JobIt), sin
+   gradientes. Decorativo: nunca lleva texto encima. */
 .dir-wash {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(
-      120% 150% at 18% 0%,
-      color-mix(in srgb, var(--dir-brand, var(--brand)) 60%, transparent),
-      transparent 62%
-    ),
-    radial-gradient(
-      100% 130% at 88% 100%,
-      color-mix(in srgb, var(--dir-brand, var(--brand)) 38%, transparent),
-      transparent 58%
-    );
+  background: color-mix(
+    in srgb,
+    var(--dir-brand, var(--brand)) 45%,
+    transparent
+  );
 }
 .dir-logotile {
   display: grid;
@@ -961,9 +939,6 @@ ul.brand-grid {
   }
   .dir-logotile {
     background: Canvas;
-  }
-  .dir-glow {
-    display: none;
   }
 }
 @media (max-width: 34rem) {

@@ -70,9 +70,11 @@
   --color-muted: color-mix(in srgb, var(--color-ink) 86%, #fff);
   --color-soft: color-mix(in srgb, var(--color-ink) 94%, #fff);
   --color-faint: color-mix(in srgb, var(--color-ink) 80%, #fff);
-  /* Brand como letra: el relleno (#2196f3) da 3:1 sobre blanco, no llega a AA.
-     Los enlaces y avisos en texto usan este; los íconos y rellenos, brand. */
-  --color-link: #1565c0;
+  /* Acento de texto: el relleno de brand (#2196f3) da 3:1 sobre blanco, no
+     llega a AA. Los enlaces y avisos en texto usan accent (link lo reexporta);
+     los íconos y rellenos, brand. */
+  --color-accent: #1565c0;
+  --color-link: var(--color-accent);
   --color-wash: #e3f2fd;
   --color-line: color-mix(in srgb, var(--color-ink) 10%, transparent);
   --color-onpanel-muted: color-mix(
@@ -204,7 +206,8 @@
   --color-muted: #c5ced8;
   --color-soft: #d8e0e8;
   --color-faint: #9aa6b4;
-  --color-link: #4c9ffe;
+  --color-accent: #4c9ffe;
+  --color-link: var(--color-accent);
   --color-wash: #133152;
   --color-line: color-mix(in srgb, var(--color-ink) 12%, transparent);
   --color-onpanel-muted: #d5dde6;

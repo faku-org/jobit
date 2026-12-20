@@ -8,10 +8,11 @@ permissions:
   contents: read
 
 jobs:
-  # `bun run check` + AI-slop gate (DESIGN.md > Slop check). The score adds each distinct tell once,
-  # so the cap is today's score: a new tell fails the build. Lower the cap when a tell goes away; never raise it.
+  # `bun run check` + AI-slop gate (DESIGN.md > Slop check). Whole-repo scan: the documented
+  # exceptions live in wefaber-slop.config.ts with reasons, so the remaining cap of 15 means a new
+  # tell fails the build. Lower the cap when a tell goes away; never raise it.
   check:
     uses: wefaber/.github/.github/workflows/ci.yml@main
     with:
       bun-version: 1.5.0
-      check-command: bun run check && bunx @wefaber/slop@0.5.2 web/src --max-slop 86
+      check-command: bun run check && bunx --bun @wefaber/slop@0.6.0 . --max-slop 15

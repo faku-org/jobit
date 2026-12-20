@@ -158,8 +158,6 @@
 }
 .rich h3 {
   margin: 1.25rem 0 0.4rem;
-  padding-left: 0.7rem;
-  border-left: 3px solid var(--brand);
   font-size: 0.9375rem;
   line-height: 1.35;
   letter-spacing: -0.005em;
