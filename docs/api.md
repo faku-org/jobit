@@ -383,6 +383,20 @@ JSearch (RapidAPI) no pasa por acá: su API abre CORS, así que el navegador la
 consulta directo con la clave de la persona. Ver
 [`integraciones.md`](integraciones.md).
 
+### Asistente Ether (cuentas premium)
+
+| Ruta                    | Descripción                                                                                                                                    |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/ether/status` | Estado para la sesión actual (o anónimo): `{ signedIn, premium, available, dailyLimit, used, remaining }`. `no-store`, sin datos de nadie más. |
+| `POST /api/ether/ask`   | Body `{ message }` (1 a 1000 letras, se recorta). Responde `{ answer, remaining }`. Efímero: no guarda mensaje ni respuesta.                   |
+
+Puerta: `503` sin proveedor de texto (`ANTHROPIC_API_KEY`); `401` sin sesión
+`jobit_session`; `403 { "error": "sin_plan_premium" }` si `userPlanActive` no
+está vigente; `422` por mensaje vacío o demasiado largo; `429` con `Retry-After`
+al agotar `AI_DAILY_ETHER` (default 20 por cuenta, ventana de 24 h en memoria);
+`502`/`504` con fallos del proveedor traducidos (nunca la clave ni la respuesta
+cruda). Ver [`ether.md`](ether.md) y [`ia-empresas.md`](ia-empresas.md).
+
 ### Test de autoconocimiento
 
 | Ruta                         | Descripción                                                                |

@@ -17,6 +17,7 @@ import { postulaciones } from './postulaciones.ts'
 import { ratings } from './ratings.ts'
 import { EmbedderError } from './embeddings.ts'
 import { empresas } from './empresas.ts'
+import { ether } from './ether.ts'
 import { encryptionEnabled } from './crypto.ts'
 import { db } from './db.ts'
 import { ensureSecretKeyOnStart, secretKeyReady } from './secret-key.ts'
@@ -538,6 +539,7 @@ export const app = new Elysia()
   .use(aiAdmin)
   .use(aiFaq)
   .use(aiVideo)
+  .use(ether)
   .get(
     '/api/jobs',
     async ({ query, request, status }) => {
