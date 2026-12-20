@@ -5,7 +5,7 @@ import { isHexColor } from './color.ts'
  * color de marca en vivo mientras se elige. Espeja en React la tarjeta real
  * de `api/src/employer-directory.ts` (`entryCard`) y su CSS en
  * `api/src/pages/css/brand.css` (`.dir-card`, `.dir-bannerslot`, `.dir-wash`,
- * `.dir-logotile`, `.dir-body`): recuadro de banner inserto con resplandor
+ * `.dir-logotile`, `.dir-body`): recuadro de banner inserto con lavado plano
  * del color (o del azul de JobIt si no hay), cuadrado de logo solapado con la
  * imagen o la inicial, y nombre/bajada/chips en tokens del sistema. La línea
  * de ofertas de la tarjeta real no va: el panel no conoce el conteo.
@@ -28,8 +28,7 @@ export function DirectoryCardPreview({
   brandColor: string
 }) {
   const brand = isHexColor(brandColor) ? brandColor.trim().toLowerCase() : ''
-  const wash = `color-mix(in srgb, ${brand || 'var(--color-brand)'} 60%, transparent)`
-  const washSoft = `color-mix(in srgb, ${brand || 'var(--color-brand)'} 38%, transparent)`
+  const wash = `color-mix(in srgb, ${brand || 'var(--color-brand)'} 45%, transparent)`
   const initial = ([...name.trim()][0] ?? '?').toUpperCase()
   const joinedHighlights = highlights.filter(Boolean).join(', ')
 
@@ -47,9 +46,7 @@ export function DirectoryCardPreview({
             <span
               aria-hidden
               className="absolute inset-0"
-              style={{
-                background: `radial-gradient(120% 150% at 18% 0%, ${wash}, transparent 62%), radial-gradient(100% 130% at 88% 100%, ${washSoft}, transparent 58%)`,
-              }}
+              style={{ background: wash }}
             />
           )}
         </span>

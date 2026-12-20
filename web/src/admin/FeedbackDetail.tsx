@@ -735,10 +735,13 @@ export function FeedbackDetail({
 
       {zoomed && item.screenshot_url
         ? createPortal(
-            <div
-              className="fixed inset-0 z-90 grid place-items-center bg-panel/85 p-4"
-              onClick={() => setZoomed(false)}
-            >
+            <div className="fixed inset-0 z-90 grid place-items-center bg-panel/85 p-4">
+              <button
+                type="button"
+                aria-label={t('admin.feedback.screenshotClose')}
+                className="absolute inset-0 cursor-default"
+                onClick={() => setZoomed(false)}
+              />
               <div
                 aria-label={t('admin.feedback.screenshotAlt')}
                 aria-modal="true"

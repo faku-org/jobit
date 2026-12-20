@@ -114,3 +114,7 @@ bun run scrape       # trae ofertas
 bun run scrape:push  # trae y sube a una API remota
 bun run egress       # proxy de salida para el scraper
 ```
+
+TypeScript está en `~7.1.2` (compilador nativo): `bun run typecheck` corre
+`tsc -b --noEmit` en `web` y `tsc --noEmit` en `api`, `worker` y `mcp`, y
+`audit`/`@wefaber/quality` 0.3.0 usa la API de TypeScript 7.

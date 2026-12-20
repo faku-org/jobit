@@ -35,16 +35,18 @@ export function AnnotateEditor({
   }
 
   return (
-    <div
-      className="pointer-events-auto fixed inset-0 z-30 flex items-center justify-center bg-[var(--scrim)] p-4"
-      onClick={onCancel}
-    >
+    <div className="pointer-events-auto fixed inset-0 z-30 flex items-center justify-center p-4">
+      <button
+        type="button"
+        aria-label="Cerrar"
+        className="absolute inset-0 cursor-default bg-[var(--scrim)]"
+        onClick={onCancel}
+      />
       <section
         aria-labelledby="annotate-editor-title"
         aria-modal="true"
-        className="w-full max-w-sm rounded-2xl border border-sky/50 bg-surface p-4 text-ink shadow-[var(--shadow-panel)]"
+        className="relative w-full max-w-sm rounded-2xl border border-sky/50 bg-surface p-4 text-ink shadow-[var(--shadow-panel)]"
         role="dialog"
-        onClick={(event) => event.stopPropagation()}
       >
         <h2
           className="text-sm font-semibold tracking-tight text-ink"

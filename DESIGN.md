@@ -367,27 +367,23 @@ una plantilla.
 
 ## Slop check
 
-CI corre `wefaber-slop web/src --max-slop 86` (`.github/workflows/checks.yml`).
-El puntaje suma cada señal distinta una vez, así que el tope es el puntaje de
-hoy: una señal nueva lo pasa y falla el check. Las que quedan son a propósito
-o falsos positivos del detector, y cada una está anotada acá:
+CI corre `bunx --bun @wefaber/slop@0.6.0 . --max-slop 15` sobre todo el repo
+(`.github/workflows/checks.yml`). Las señales intencionales o falsos positivos
+del detector están silenciadas en `wefaber-slop.config.ts`, cada una con su
+motivo, y anotadas acá:
 
 - `components/frosted-glass`: el vidrio es de la casa y se queda. Va solo en
   superficies flotantes (`surface-glass`), con la receta de arriba.
-- `motion/looping-attention`: son esqueletos de carga y los tres puntos que
-  laten mientras carga el mapa; una carga puede latir.
 - `color/gradient-surface`: el selector de color (el gradiente es el valor), los
-  degradados que esfuman el borde de un scroll y la máscara del pie.
-- `color/blob`: el lavado de marca del recuadro del directorio, decorativo y
-  sin texto encima.
-- `color/glow`: es el borde `inset` de 1 px del interruptor apagado, no un halo.
-- `components/card-grid`: grillas de métricas y de filtros, no la tríada de
-  tarjetas de una landing.
-- `copy/negation-flip` y `copy/invented-metric`: el detector lee comentarios del
-  código como si fueran texto de la interfaz.
-- `layout/viewport-height`: `100vh` es el respaldo antes de `100dvh`.
+  degradados que esfuman el borde de un scroll, la máscara del pie, y el anillo
+  y el cometa del aura.
+- `components/card-grid`: grillas funcionales (métricas, filtros, formularios
+  de admin), no la tríada de tarjetas de una landing.
 
-Bajar el tope cuando se saca una de estas; nunca subirlo para que pase algo nuevo.
+Las demás señales siguen activas; el puntaje suma cada señal distinta una vez,
+así que el tope es el puntaje de hoy con esas excepciones: una señal nueva lo
+pasa y falla el check. Bajar el tope cuando se saca una señal activa; nunca
+subirlo para que pase algo nuevo.
 
 ## Checklist antes de dar una pantalla por terminada
 
