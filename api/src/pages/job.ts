@@ -438,7 +438,7 @@ ${requirementsHtml(requirementsText)}
 <div class="apply">
 ${
   upcoming
-    ? `<span class="btn main" aria-disabled="true">${escapeHtml(upcoming)}</span>`
+    ? `<span class="apply-opens" aria-disabled="true">${icon('clock', 16)}${escapeHtml(upcoming)}</span>`
     : job.apply_url
       ? `<a class="btn main" href="${escapeHtml(job.apply_url)}" rel="noopener nofollow" target="_blank">Postularme en el aviso original${icon('out')}</a>`
       : `<a class="btn main" href="${inApp}">Abrir en JobIt y postularme${icon('out')}</a>`
