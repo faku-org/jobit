@@ -30,6 +30,9 @@ export const revealPresence = {
 /** El cambio de sección: 200 ms, solo opacidad (`ui/SectionTransition.tsx`). */
 export const sectionTransition: Transition = { duration: 0.2, ease: 'easeOut' }
 
+/** La paleta Ctrl+K: 180 ms, opacidad, desplazamiento y escala de entrada. */
+export const paletteTransition: Transition = { duration: 0.18, ease: 'easeOut' }
+
 /** El toque de un botón: la misma presión en toda la app (la de la casa). */
 export const press = { scale: 0.98 } as const
 

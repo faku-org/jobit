@@ -134,6 +134,8 @@ describe('qué se puede elegir', () => {
  * marca —"JobIt"— no se traduce y va en la lista de siempre.
  */
 const MIGRATED = [
+  'components/command/CommandPalette.tsx',
+  'components/command/EtherChat.tsx',
   'components/board/CategoryChips.tsx',
   'components/board/DynamicIsland.tsx',
   'components/board/FilterBar.tsx',

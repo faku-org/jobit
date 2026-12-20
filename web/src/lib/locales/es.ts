@@ -1029,6 +1029,112 @@ export const es = {
 
   'search.short.days': 'Publicadas en los últimos N días.',
 
+  /* Paleta Ctrl+K: comandos y búsqueda semántica. */
+  'command.open': 'Abrir búsqueda y comandos',
+  'command.trigger': 'Buscar',
+  'command.kbd': 'Ctrl K',
+  'command.kbd.esc': 'Esc',
+  'command.title': 'Buscar ofertas o ir a…',
+  'command.inputLabel': 'Buscar ofertas o comandos',
+  'command.placeholder': 'Buscá ofertas por significado o escribí un comando',
+  'command.results': 'Resultados y comandos',
+  'command.close': 'Cerrar',
+  'command.back': 'Volver a la búsqueda',
+  'command.premium': 'Premium',
+  'command.group.views': 'Ir a',
+  'command.group.actions': 'Acciones',
+  'command.group.settings': 'Configuración',
+  'command.group.offers': 'Ofertas',
+  'command.empty': 'No hay comandos para eso.',
+  'command.minChars':
+    'Escribí al menos 2 letras para buscar ofertas por significado.',
+  'command.search.loading': 'Buscando ofertas por significado…',
+  'command.search.empty': 'No encontramos ofertas para eso.',
+  'command.search.unavailable':
+    'La búsqueda semántica no está disponible en este momento. Los comandos siguen funcionando.',
+  'command.search.error': 'No se pudo buscar. Probá de nuevo.',
+  'command.search.viewAll': 'Ver todos los resultados',
+  'command.search.count': '{n} ofertas',
+  'command.hint.navigate': 'Navegar',
+  'command.hint.select': 'Elegir',
+  'command.hint.close': 'Cerrar',
+  'command.view.offers': 'Ofertas',
+  'command.view.saved': 'Guardadas',
+  'command.view.tracking': 'Seguimiento',
+  'command.view.applications': 'Mis postulaciones',
+  'command.view.services': 'Servicios',
+  'command.view.market': 'Mercado',
+  'command.view.news': 'Novedades',
+  'command.view.analyst': 'Analista de mercado',
+  'command.view.test': 'Test de autoconocimiento',
+  'command.view.salary': 'Calculadora de sueldo',
+  'command.view.help': 'Ayuda',
+  'command.view.changelog': 'Novedades de JobIt',
+  'command.action.ether': 'Preguntale a Ether',
+  'command.action.etherHint': 'Asistente con plan premium',
+  'command.action.replayOnboarding': 'Volver a ver el onboarding',
+  'command.action.replayOnboardingHint':
+    'Repetir las preguntas sin borrar tus datos',
+  'command.settings.profile': 'Perfil y datos básicos',
+  'command.settings.cv': 'Tu CV',
+  'command.settings.search': 'Preferencias de búsqueda',
+  'command.settings.sources': 'Fuentes de ofertas',
+  'command.settings.self': 'Autoconocimiento',
+  'command.settings.account': 'Cuenta y sincronización',
+  'command.settings.devices': 'Dispositivos',
+  'command.settings.privacy': 'Privacidad y borrado',
+  'command.settings.ai': 'Claves de IA',
+  'command.settings.appearance': 'Apariencia',
+  'command.settings.language': 'Idioma',
+  'command.settings.accessibility': 'Accesibilidad',
+
+  /* Ether en la paleta: chat efímero y aviso de proveedor externo. */
+  'ether.chat.title': 'Ether',
+  'ether.chat.subtitle': 'Asistente de JobIt',
+  'ether.chat.intro':
+    'Preguntame lo que quieras sobre búsqueda laboral, CV, entrevistas o cómo usar JobIt.',
+  'ether.chat.messages': 'Conversación con Ether',
+  'ether.chat.youLabel': 'Tu mensaje',
+  'ether.chat.etherLabel': 'Respuesta de Ether',
+  'ether.chat.loadingStatus': 'Consultando el estado de Ether…',
+  'ether.chat.statusError': 'No se pudo consultar el estado de Ether.',
+  'ether.chat.needSignIn':
+    'Entrá a tu cuenta para usar Ether. El asistente está incluido en el plan premium.',
+  'ether.chat.needPremium':
+    'Ether es un asistente para cuentas con plan premium. Podés seguir usando la búsqueda semántica y los comandos de la paleta.',
+  'ether.chat.unavailable':
+    'Ether no está disponible en este momento. Probá más tarde.',
+  'ether.chat.retry': 'Reintentar',
+  'ether.chat.limitReached':
+    'Llegaste al tope diario de Ether ({limit} preguntas). Probá mañana.',
+  'ether.chat.limitInline': 'Llegaste al tope diario. Esto se reinicia mañana.',
+  'ether.chat.remaining': 'Te quedan {remaining} de {limit} preguntas hoy',
+  'ether.chat.consentTitle': 'Antes de preguntar',
+  'ether.chat.consent':
+    'Anthropic procesa tu mensaje para generar la respuesta. No se guarda ni se suma a tus datos; no escribas datos sensibles.',
+  'ether.chat.accept': 'Entiendo que Anthropic procesa mi mensaje.',
+  'ether.chat.providerNote':
+    'Anthropic procesa tu mensaje. No se guarda la conversación.',
+  'ether.chat.placeholder':
+    'Preguntale a Ether sobre búsqueda, CV o entrevistas…',
+  'ether.chat.send': 'Enviar',
+  'ether.chat.sending': 'Ether está pensando…',
+  'ether.chat.keyHint': 'Enter envía · Shift+Enter hace una línea nueva',
+  'ether.chat.new': 'Nueva conversación',
+  'ether.chat.error.signedOut':
+    'Tu sesión no está activa. Volvé a entrar para usar Ether.',
+  'ether.chat.error.premium': 'Ether requiere un plan premium vigente.',
+  'ether.chat.error.limit': 'Llegaste al tope diario de Ether. Probá mañana.',
+  'ether.chat.error.invalid':
+    'El mensaje tiene que tener entre 1 y 1000 letras.',
+  'ether.chat.error.unavailable': 'Ether no está disponible en este momento.',
+  'ether.chat.error.provider':
+    'El proveedor de Ether no respondió. Probá de nuevo en un rato.',
+  'ether.chat.error.timeout':
+    'Ether tardó demasiado en responder. Probá de nuevo.',
+  'ether.chat.error.generic':
+    'No se pudo obtener la respuesta. Probá de nuevo.',
+
   'board.count.showing': 'mostrando {n}',
 
   'board.count.discarded': '{n} descartadas',

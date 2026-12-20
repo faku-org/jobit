@@ -3,6 +3,11 @@ import type { MarketReport } from './market.ts'
 import type { MapResponse } from './mapSearch.ts'
 import { type Ranking, isEmptyRanking } from './ranking.ts'
 import type { UsageEvent } from './events.ts'
+import {
+  type EtherAnswer,
+  EtherRequestError,
+  type EtherStatus,
+} from './ether.ts'
 import type { TestDuration } from './selfTestTime.ts'
 import { type Privacy, allows } from './privacy.ts'
 import type { AnonymousStats } from './stats.ts'
@@ -221,6 +226,72 @@ export function fetchJobsQuery(
 /** One offer by id, used by a shared link and by the embed. */
 export function fetchJob(id: string, signal?: AbortSignal): Promise<Job> {
   return getJson<Job>(`/api/jobs/${encodeURIComponent(id)}`, signal)
+}
+
+/** El error propio de la búsqueda por significado: 503 es embedder caído. */
+export class SemanticSearchError extends Error {
+  status: number
+
+  constructor(status: number) {
+    super(`La búsqueda semántica respondió ${status}`)
+    this.name = 'SemanticSearchError'
+    this.status = status
+  }
+}
+
+/**
+ * Búsqueda semántica de ofertas (`GET /api/search`). El texto viaja en la
+ * query, no se guarda y no pide cuenta; la paleta la usa con un límite chico.
+ */
+export async function fetchSemanticSearch(
+  q: string,
+  limit = 5,
+  signal?: AbortSignal,
+): Promise<JobsResponse> {
+  const params = new URLSearchParams({ q, limit: String(limit) })
+  const response = await fetch(`/api/search?${params.toString()}`, { signal })
+  if (!response.ok) throw new SemanticSearchError(response.status)
+  return (await response.json()) as JobsResponse
+}
+
+/** Estado del asistente Ether para la sesión actual (o anónimo). */
+export async function fetchEtherStatus(
+  signal?: AbortSignal,
+): Promise<EtherStatus> {
+  const response = await fetch('/api/ether/status', {
+    signal,
+    cache: 'no-store',
+  })
+  if (!response.ok) throw new EtherRequestError(response.status)
+  return (await response.json()) as EtherStatus
+}
+
+/** Un mensaje suelto a Ether. No hay historial: el servidor no lo recuerda. */
+export async function askEther(
+  message: string,
+  signal?: AbortSignal,
+): Promise<EtherAnswer> {
+  const response = await fetch('/api/ether/ask', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message }),
+    signal,
+  })
+  const body = (await response.json().catch(() => null)) as {
+    answer?: unknown
+    remaining?: unknown
+    error?: unknown
+  } | null
+  if (!response.ok) {
+    const code = typeof body?.error === 'string' ? body.error : ''
+    const header = Number(response.headers.get('retry-after'))
+    throw new EtherRequestError(
+      response.status,
+      code,
+      Number.isFinite(header) && header > 0 ? header : null,
+    )
+  }
+  return body as unknown as EtherAnswer
 }
 
 /** Puntos compactos del mapa para la misma consulta que la lista. */

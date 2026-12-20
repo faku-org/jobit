@@ -7,8 +7,8 @@ autoconocimiento), a armar o mejorar el CV, a preparar entrevistas y a encarar
 la búsqueda laboral. Responde en el idioma de la persona (español rioplatense,
 inglés o portugués).
 
-Esta es la **mitad servidor** (#270): la paleta Ctrl+K y la interfaz van en otro
-cambio. Las rutas viven en `api/src/ether.ts` y se registran en `api/src/index.ts`.
+El servidor vive en `api/src/ether.ts` (se registra en `api/src/index.ts`) y la
+interfaz en la paleta Ctrl+K (`web/src/components/command/`), ambos de #270.
 
 ## Rutas
 
@@ -30,6 +30,41 @@ Puerta de `POST /api/ether/ask`, en este orden:
 6. **Proveedor**: `Anthropic` con la clave de plataforma y `AI_MODEL`. Los
    fallos se traducen con `describeFailure` (`ai/service.ts`) y nunca salen la
    clave ni la respuesta cruda del proveedor.
+
+## Interfaz web: paleta Ctrl+K
+
+La paleta vive en `web/src/components/command/`:
+
+- `CommandPalette.tsx`: diálogo modal (`role="dialog"`, `aria-modal`, foco
+  atrapado, Esc y clic en el velo cierran, el scroll del body se bloquea y al
+  cerrar el foco vuelve al botón de la isla o a lo que estaba enfocado). Se
+  abre con Ctrl+K / Cmd+K (`App.tsx`, `isPaletteShortcut`) o con el botón
+  Buscar de la isla (`DynamicIsland.tsx`); el atajo no interfiere con la
+  herramienta de anotación de desarrollo cuando está capturando. Reutiliza el
+  velo y el panel de `SearchField` (`z-70`, `--scrim`, `bg-surface`,
+  `--shadow-panel`), con 180 ms (`paletteTransition`) y sin movimiento con
+  "Reducir movimiento".
+- `commands.ts`: comandos de navegación agrupados (vistas de `url.ts`,
+  acciones como repetir el onboarding y las tarjetas de Configuración por su
+  ancla `#id`) que se filtran sin distinguir mayúsculas ni acentos con `fold`.
+  Arriba/Abajo recorren comandos y ofertas con `moveSelection`; Enter ejecuta
+  la fila activa.
+- `paletteSearch.ts`: búsqueda semántica con `GET /api/search?q=…&limit=5`,
+  debounce de 300 ms, mínimo 2 letras y `AbortController` que cancela el pedido
+  anterior. Una respuesta 503 deja los comandos funcionando y muestra que la
+  búsqueda por significado no está disponible; "Ver todos los resultados"
+  lleva al tablero con `?q=`.
+- `EtherChat.tsx`: al abrir la paleta se consulta `GET /api/ether/status` (y se
+  repite después de cada pregunta). `etherGate` (`web/src/lib/ether.ts`)
+  decide entre cargando, error, anónimo, sin plan premium, sin proveedor, tope
+  diario agotado o chat listo. `POST /api/ether/ask` recibe el mensaje
+  recortado (1 a 1000 letras, contador visible); Enter envía y Shift+Enter
+  hace una línea nueva; los errores 401/403/422/429/502/503/504 se traducen a
+  mensajes propios. La conversación es efímera en memoria: al cerrar la paleta
+  el componente se desmonta y no queda nada en el navegador (ni
+  `localStorage` ni `sessionStorage`). Lo único local es el booleano
+  `jobit.ether.consent.v1` que recuerda la aceptación del aviso de Anthropic;
+  no se guarda la búsqueda de la paleta ni el texto de la conversación.
 
 ## Proveedor y configuración
 
@@ -60,11 +95,12 @@ un pago confirmado llamará a `grantUserPlan` y nada de lo de acá cambia.
   datos sensibles y aclarar cuando no se sabe.
 - El cupo diario es un contador en memoria por id de cuenta; reiniciar la API
   lo borra. No se persiste cuántas veces se usó.
-- **Aviso a la interfaz (pendiente del PR de UI)**: antes de enviar el primer
-  mensaje, la web tiene que mostrar que un proveedor externo (Anthropic)
-  procesa el texto, igual que el aviso de la FAQ, y actualizar
-  `web/privacidad.html` + `docs/legal.md` en ese mismo cambio. El servidor no
-  exige un campo `accepted` porque la ruta todavía no se usa desde la UI.
+- **Aviso en la interfaz**: antes de enviar, `EtherChat` muestra que un
+  proveedor externo (Anthropic) procesa el texto y exige marcar el checkbox de
+  aceptación; la aceptación se recuerda solo como booleano local
+  (`jobit.ether.consent.v1`) y se borra con "Borrar todos mis datos".
+  `web/privacidad.html` y `docs/legal.md` describen al proveedor externo. El
+  servidor no exige un campo `accepted`: la ruta recibe solo `message`.
 - Sin contenido de conversación en logs ni en errores: los fallos del
   proveedor se traducen a mensajes propios.
 

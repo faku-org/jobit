@@ -71,7 +71,7 @@
     <main class="legal">
       <div class="legal-head">
         <h1>Política de privacidad</h1>
-        <p>Última actualización: 9 de diciembre de 2026</p>
+        <p>Última actualización: 20 de diciembre de 2026</p>
       </div>
 
       <div class="legal-grid">
@@ -130,7 +130,10 @@
               guardadas y tus postulaciones viven en tu navegador. Lo único que
               sale de ahí son los envíos opcionales del punto 5, cada uno con su
               interruptor, y un <strong>modo ZDR</strong> los apaga todos de una
-              vez.
+              vez. Si usás <strong>Ether</strong> con plan premium y aceptás el
+              aviso, el mensaje puntual que le mandás sí viaja a
+              <strong>Anthropic</strong> para generar la respuesta (puntos 5 y
+              8).
             </p>
             <p>
               <strong
@@ -163,7 +166,7 @@
             <h2>2. Lo que queda en tu navegador</h2>
             <p>
               El sitio guarda esto en el almacenamiento local de tu navegador,
-              en tres claves: <code>jobit.prefs.v1</code> (casi todo),
+              en estas claves: <code>jobit.prefs.v1</code> (casi todo),
               <code>jobit.followup.v1</code> (notas y entrevistas) y
               <code>jobit.selftest.v1</code> (el test de autoconocimiento). Si
               vinculás un dispositivo con QR se suma <code>jobit.link.v1</code>,
@@ -172,8 +175,10 @@
               <code>jobit.postulaciones.local.v1</code>: un único bloque cifrado
               con una frase que elegís vos, que JobIt no guarda en ningún lado;
               sin esa frase la copia no se puede abrir, y no es la contraseña de
-              tu cuenta. Salvo las salvedades de los puntos 3 y 5, nada de esta
-              lista sale de tu dispositivo:
+              tu cuenta. Para el aviso de Ether se suma
+              <code>jobit.ether.consent.v1</code>: un sí o un no, nada más.
+              Salvo las salvedades de los puntos 3, 5 y 8, nada de esta lista
+              sale de tu dispositivo:
             </p>
             <ul>
               <li>
@@ -230,6 +235,11 @@
                 de privacidad prendiste y si el modo ZDR está prendido, si ya
                 viste la bienvenida, hasta qué versión de las novedades llegaste
                 y la fecha del último envío de estadísticas.
+              </li>
+              <li>
+                <strong>Tu aceptación del aviso de Ether:</strong> un sí o un no
+                en <code>jobit.ether.consent.v1</code>. No guarda mensajes ni
+                conversaciones.
               </li>
             </ul>
             <p>
@@ -597,6 +607,22 @@
               puesto que cargaste y la manda como cualquier otra.
             </p>
 
+            <h3>Preguntarle a Ether (plan premium)</h3>
+            <p>
+              Si tu cuenta tiene plan premium y usás Ether desde la paleta
+              Ctrl+K, el mensaje que escribís viaja al servidor y, después de
+              que aceptás el aviso en la interfaz, se manda a Anthropic para
+              generar la respuesta. Anthropic recibe solo ese mensaje y las
+              instrucciones fijas del asistente, y puede procesarlo fuera de
+              Uruguay. El servidor no guarda tu mensaje ni la respuesta, no arma
+              historial y no anota quién preguntó qué; el cupo diario es un
+              contador en memoria por cuenta que se pierde al reiniciar. No
+              escribas datos sensibles: el asistente pide no pedirlos ni
+              repetirlos. En tu navegador solo queda, como un sí o un no, si
+              aceptaste el aviso (<code>jobit.ether.consent.v1</code>). La
+              paleta no guarda tus búsquedas ni la conversación.
+            </p>
+
             <h3>Sincronizar con tu cuenta</h3>
             <p>
               Con una cuenta y su sync prendido, el navegador lee y escribe en
@@ -834,11 +860,20 @@
                 proveedor hagan con lo que reciben se rige por sus condiciones.
               </li>
               <li>
+                <strong>Anthropic (Ether)</strong>: si tu cuenta tiene plan
+                premium y usás el asistente Ether después de aceptar el aviso,
+                el mensaje de ese pedido viaja a Anthropic, que lo procesa para
+                devolver la respuesta y puede hacerlo fuera de Uruguay. Recibe
+                solo ese mensaje y las instrucciones fijas del asistente; JobIt
+                no guarda ni el mensaje ni la respuesta.
+              </li>
+              <li>
                 <strong>Dónde corre lo demás:</strong> la API, la base de datos,
                 la búsqueda por significado y el filtro de moderación corren en
                 un servidor bajo nuestro control. No mandamos a ningún servicio
                 de terceros lo que escribís ni lo que publicás para que lo
-                procese.
+                procese, salvo el mensaje puntual que le mandás a Ether después
+                de aceptar el aviso.
               </li>
             </ul>
           </section>
@@ -1056,11 +1091,15 @@
               <li>
                 <strong
                   >Lo que escribís o publicás no se manda a terceros para
-                  procesarlo.</strong
+                  procesarlo, salvo Ether con aceptación.</strong
                 >
                 La moderación y la búsqueda semántica corren en el servidor
                 propio: <code>api/src/moderation.ts</code> y
-                <code>api/src/embeddings.ts</code>.
+                <code>api/src/embeddings.ts</code>. El único envío a un
+                proveedor externo es el mensaje de Ether a Anthropic cuando
+                aceptás el aviso (<code>api/src/ether.ts</code> y
+                <code>web/src/components/command/EtherChat.tsx</code>); ni el
+                mensaje ni la respuesta se guardan.
               </li>
             </ul>
             <div class="legal-note">

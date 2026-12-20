@@ -153,6 +153,13 @@ configura—. En el mapa de búsqueda, «Cerca de mí» usa la ubicación solo e
 navegador, calcula la distancia en el cliente y no la envía, no la guarda y no
 la manda a la API; el filtro de sueldo también es local.
 
+Tampoco pasa por estos interruptores preguntarle a Ether (cuentas con plan
+premium): es una acción explícita que exige aceptar antes el aviso de que
+Anthropic procesa el mensaje, y el servidor no guarda ni el mensaje ni la
+respuesta (`api/src/ether.ts`, `web/src/lib/ether.ts`). En `localStorage` solo
+queda el booleano de esa aceptación (`jobit.ether.consent.v1`), fuera de
+`jobit.prefs.v1` y de la sincronización, y "Borrar todos mis datos" lo borra.
+
 ## Dónde se guarda
 
 En `localStorage`, dentro de `jobit.prefs.v1`, campo `privacy`. Es de este
