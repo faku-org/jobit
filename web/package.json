@@ -22,7 +22,7 @@
   },
   "dependencies": {
     "@jobit/worker": "workspace:*",
-    "@wefaber/orb": "^0.9.1",
+    "@wefaber/orb": "^0.9.2",
     "animejs": "^4.5.0",
     "maplibre-gl": "^6.21.0",
     "modern-screenshot": "^4.7.0",
