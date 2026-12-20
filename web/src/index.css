@@ -98,6 +98,70 @@
     outline-offset: 2px;
   }
 
+  /* Casillas (#307): un solo dibujo animado para todos los checkboxes de la
+     app, sin importar el componente donde vivan. Se pinta sobre el input
+     nativo (`appearance: none`), así conserva su label, `checked`, `onChange`,
+     teclado y lector de pantalla. El borde toma el color del texto que lo
+     rodea (sirve igual sobre tarjeta clara, isla oscura y paneles de empresa);
+     al marcarse pasa a `brand` y el tick aparece con la duración corta de la
+     casa (120 ms). El tick es blanco/oscuro según el tema con `surface`: se
+     lee en los dos temas y en alto contraste. */
+  input[type='checkbox'] {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    display: inline-grid;
+    place-content: center;
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    border: 1.5px solid color-mix(in srgb, currentColor 55%, transparent);
+    border-radius: 0.25rem;
+    background-color: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition:
+      background-color 120ms ease-out,
+      border-color 120ms ease-out;
+  }
+
+  input[type='checkbox']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 0.45rem;
+    height: 0.25rem;
+    border-right: 2px solid var(--color-surface);
+    border-bottom: 2px solid var(--color-surface);
+    opacity: 0;
+    transform: translateY(-0.06rem) rotate(45deg) scale(0.4);
+    transition:
+      opacity 120ms ease-out,
+      transform 120ms ease-out;
+  }
+
+  @media (hover: hover) {
+    input[type='checkbox']:not(:disabled):not(:checked):hover {
+      border-color: var(--color-brand);
+    }
+  }
+
+  input[type='checkbox']:checked {
+    border-color: var(--color-brand);
+    background-color: var(--color-brand);
+  }
+
+  input[type='checkbox']:checked::after {
+    opacity: 1;
+    transform: translateY(-0.06rem) rotate(45deg) scale(1);
+  }
+
+  input[type='checkbox']:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
   /* Sin rieles en ningún lado: la casa scrollea sin barra visible (rueda, dedo
      y teclado siguen scrolleando). La utilidad `no-scrollbar` queda para los
      lugares que la piden a propósito; esto cubre el resto. */
@@ -263,6 +327,29 @@ html[data-scale='130'] {
 @media (prefers-reduced-motion: reduce) {
   .skeleton-pulse {
     animation: none;
+  }
+
+  /* La casilla cambia de estado igual de claro, pero sin animar el tick. */
+  input[type='checkbox'],
+  input[type='checkbox']::after {
+    transition: none;
+  }
+}
+
+/* Con colores forzados el borde y el tick propios se pierden: se pintan con
+   los colores del sistema, como haría un control nativo. */
+@media (forced-colors: active) {
+  input[type='checkbox'] {
+    border-color: CanvasText;
+  }
+
+  input[type='checkbox']:checked {
+    border-color: Highlight;
+    background-color: Highlight;
+  }
+
+  input[type='checkbox']::after {
+    border-color: HighlightText;
   }
 }
 
