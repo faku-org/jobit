@@ -61,7 +61,7 @@ export const section = (
   }${inner}</section>`
 
 export const grid = (cards: string[], two = false): string =>
-  `<div class="grid${two ? ' two' : ''}">${cards.join('')}</div>`
+  `<div class="brand-grid${two ? ' two' : ''}">${cards.join('')}</div>`
 
 export const card = (
   name: keyof typeof ICON,

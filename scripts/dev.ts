@@ -109,6 +109,11 @@ async function main(): Promise<void> {
       env: {
         LOG_LEVEL: level,
         PORT: String(apiPort),
+        /* La ficha `/empleo/:id` se pide por Vite, que sirve la isla como
+         * entrada de su dev server: sin manifest, la API necesita esta pista
+         * para incluir el `<script>` y que JobFit, aura y mapa carguen en
+         * desarrollo. */
+        ISLAND_SRC: process.env.ISLAND_SRC ?? '/src/islands/job.ts',
         ...((process.env.CORS_ORIGIN ?? '') === ''
           ? { CORS_ORIGIN: `http://localhost:${webPort}` }
           : {}),
