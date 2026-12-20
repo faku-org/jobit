@@ -69,6 +69,25 @@ export function take(
   }
 }
 
+export interface Quota {
+  limit: number
+  /** Pedidos permitidos en la ventana vigente, sin pasar el tope. */
+  used: number
+  remaining: number
+}
+
+/** Lee la ventana sin gastar: para informar cupo en un endpoint de estado. */
+export function quotaOf(
+  key: string,
+  limit: Limit,
+  now: number = Date.now(),
+): Quota {
+  const bucket = buckets.get(key)
+  const raw = bucket && bucket.resetAt > now ? bucket.count : 0
+  const used = Math.min(raw, limit.max)
+  return { limit: limit.max, used, remaining: limit.max - used }
+}
+
 /** Only the tests need this: the windows expire on their own. */
 export function resetLimits(): void {
   buckets.clear()

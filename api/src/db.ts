@@ -573,6 +573,27 @@ CREATE TABLE IF NOT EXISTS feedback_comments (
 
 CREATE INDEX IF NOT EXISTS feedback_comments_feedback
   ON feedback_comments (feedback_id, created_at);
+
+/* Clave de Treg por defecto (#265). user_plans guarda hasta qué día vale el
+   plan premium de una cuenta de usuario (misma idea que company_ai.plan_until,
+   pero atada a la identidad de usuario, no a la del panel ni a la empresa).
+   treg_usage cuenta cuántas búsquedas con la clave compartida hizo una cuenta
+   en el día (YYYY-MM-DD): nunca guarda la hora ni el texto de la consulta.
+   Tablas nuevas: alcanza con CREATE TABLE IF NOT EXISTS. */
+CREATE TABLE IF NOT EXISTS user_plans (
+  user_id    TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  plan_until TEXT NOT NULL DEFAULT '',
+  updated_at TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS treg_usage (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  day     TEXT NOT NULL,
+  count   INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, day)
+);
+
+CREATE INDEX IF NOT EXISTS treg_usage_day ON treg_usage (day);
 `
 
 /**

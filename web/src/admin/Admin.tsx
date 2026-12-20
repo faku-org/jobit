@@ -18,6 +18,7 @@ import { Feedback } from './Feedback.tsx'
 import { Metrics } from './Metrics.tsx'
 import { Offers } from './Offers.tsx'
 import { Services } from './Services.tsx'
+import { TregPlans } from './TregPlans.tsx'
 import { Usage } from './Usage.tsx'
 
 const TABS = [
@@ -27,6 +28,7 @@ const TABS = [
   { id: 'featured', label: 'admin.tab.featured' },
   { id: 'feedback', label: 'admin.tab.feedback' },
   { id: 'metrics', label: 'admin.tab.metrics' },
+  { id: 'treg', label: 'admin.tab.treg' },
   { id: 'usage', label: 'admin.tab.usage' },
   { id: 'admins', label: 'admin.tab.admins' },
   { id: 'changelog', label: 'admin.tab.changelog' },
@@ -134,6 +136,8 @@ export function Admin({ onLeft }: { onLeft: () => void }) {
           <Feedback onFail={handle} />
         ) : tab === 'metrics' ? (
           <Metrics onFail={handle} />
+        ) : tab === 'treg' ? (
+          <TregPlans onFail={handle} />
         ) : tab === 'usage' ? (
           <Usage onFail={handle} />
         ) : tab === 'changelog' ? (

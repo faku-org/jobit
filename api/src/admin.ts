@@ -32,6 +32,8 @@ import { byId as servicesById, list as servicesList } from './services.ts'
 import { generateSecret, otpauthUrl, verifyTotp } from './totp.ts'
 import { loadAdminMetrics, metricsToCsv } from './admin-metrics.ts'
 import { loadAnalyticsExport, loadUsage } from './usage.ts'
+import * as userPlans from './user-plan.ts'
+import * as users from './users.ts'
 
 /**
  * Probar claves es lo único que se puede atacar sin estar adentro, así que
@@ -747,6 +749,41 @@ const adminRoutes = new Elysia({ prefix: '/api/admin' })
       revokeApiKey(params.id)
         ? { status: 'ok' }
         : status(404, { error: 'esa clave no existe' }),
+    { params: t.Object({ id: t.String({ maxLength: 64 }) }) },
+  )
+  /** Plan premium de cuentas de usuario (#265): cupo alto de la clave de Treg
+   * compartida. Hasta que exista cobro lo otorga el admin a mano, igual que el
+   * plan de IA de empresa (`ai/admin-routes.ts`). El `:id` puede ser el id o
+   * el handle de la cuenta. */
+  .get('/user-plans', () => ({
+    plans: userPlans.listUserPlans(),
+    max_days: userPlans.MAX_GRANT_DAYS,
+  }))
+  .post(
+    '/users/:id/plan',
+    ({ params, body, status }) => {
+      const user = users.byId(params.id) ?? users.byHandle(params.id)
+      if (!user) return status(404, { error: 'esa cuenta no existe' })
+      const granted = userPlans.grantUserPlan(user.id, body.days)
+      if (granted.ok) return granted.value
+      return status(422, { error: granted.error })
+    },
+    {
+      params: t.Object({ id: t.String({ maxLength: 64 }) }),
+      body: t.Object({
+        days: t.Integer({ minimum: 1, maximum: userPlans.MAX_GRANT_DAYS }),
+      }),
+    },
+  )
+  .delete(
+    '/users/:id/plan',
+    ({ params, status }) => {
+      const user = users.byId(params.id) ?? users.byHandle(params.id)
+      if (!user) return status(404, { error: 'esa cuenta no existe' })
+      return userPlans.revokeUserPlan(user.id)
+        ? { status: 'ok' }
+        : status(404, { error: 'esa cuenta no tiene plan premium' })
+    },
     { params: t.Object({ id: t.String({ maxLength: 64 }) }) },
   )
 

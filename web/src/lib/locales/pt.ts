@@ -906,9 +906,22 @@ export const pt: Partial<Messages> = {
   'apiSource.count': '{n} ofertas',
   'apiSource.private':
     'A chave fica neste navegador. As fontes que não podem ser consultadas diretamente passam pelo repasse do JobIt, que não a guarda nem registra a consulta.',
+  'apiSource.treg.ownKey':
+    'Você está usando sua própria chave: não gasta a cota compartilhada.',
+  'apiSource.treg.quota':
+    'Chave compartilhada: restam {remaining} de {limit} buscas hoje.',
+  'apiSource.treg.premium':
+    'Premium: {limit} buscas por dia com a chave compartilhada.',
+  'apiSource.treg.premiumHint': 'Com Premium você tem mais buscas por dia.',
+  'apiSource.treg.sharedSignedOut':
+    'Entre na sua conta para usar a chave compartilhada do JobIt, ou adicione sua própria chave.',
   'apiSource.error.sinClave': 'Falta a chave',
+  'apiSource.error.sinClaveCuenta':
+    'Entre na sua conta ou adicione sua própria chave',
   'apiSource.error.claveInvalida': 'A chave não serve ou venceu',
-  'apiSource.error.sinCupo': 'A fonte não tem saldo',
+  'apiSource.error.sinCupo': 'Sua chave não tem saldo',
+  'apiSource.error.sinCupoDiario':
+    'Sua cota de hoje acabou. Adicione sua chave ou mude para Premium.',
   'apiSource.error.sinRespuesta': 'Não respondeu',
   'apiSource.error.sinOfertas': 'Não devolveu ofertas',
   'apiSource.error.formatoRaro': 'A resposta não foi entendida',
@@ -1010,6 +1023,113 @@ export const pt: Partial<Messages> = {
   'search.short.noExperience': 'Que não peçam experiência.',
 
   'search.short.days': 'Publicadas nos últimos N dias.',
+
+  /* Paleta Ctrl+K: comandos e busca semântica. */
+  'command.open': 'Abrir busca e comandos',
+  'command.trigger': 'Buscar',
+  'command.kbd': 'Ctrl K',
+  'command.kbd.esc': 'Esc',
+  'command.title': 'Buscar vagas ou ir para…',
+  'command.inputLabel': 'Buscar vagas ou comandos',
+  'command.placeholder': 'Busque vagas por significado ou escreva um comando',
+  'command.results': 'Resultados e comandos',
+  'command.close': 'Fechar',
+  'command.back': 'Voltar à busca',
+  'command.premium': 'Premium',
+  'command.group.views': 'Ir para',
+  'command.group.actions': 'Ações',
+  'command.group.settings': 'Configurações',
+  'command.group.offers': 'Vagas',
+  'command.empty': 'Não há comandos para isso.',
+  'command.minChars':
+    'Escreva pelo menos 2 letras para buscar vagas por significado.',
+  'command.search.loading': 'Buscando vagas por significado…',
+  'command.search.empty': 'Não encontramos vagas para isso.',
+  'command.search.unavailable':
+    'A busca semântica não está disponível no momento. Os comandos continuam funcionando.',
+  'command.search.error': 'Não foi possível buscar. Tente de novo.',
+  'command.search.viewAll': 'Ver todos os resultados',
+  'command.search.count': '{n} vagas',
+  'command.hint.navigate': 'Navegar',
+  'command.hint.select': 'Escolher',
+  'command.hint.close': 'Fechar',
+  'command.view.offers': 'Vagas',
+  'command.view.saved': 'Salvas',
+  'command.view.tracking': 'Acompanhamento',
+  'command.view.applications': 'Minhas candidaturas',
+  'command.view.services': 'Serviços',
+  'command.view.market': 'Mercado',
+  'command.view.news': 'Novidades',
+  'command.view.analyst': 'Analista de mercado',
+  'command.view.test': 'Teste de autoconhecimento',
+  'command.view.salary': 'Calculadora de salário',
+  'command.view.help': 'Ajuda',
+  'command.view.changelog': 'Novidades do JobIt',
+  'command.action.ether': 'Pergunte ao Ether',
+  'command.action.etherHint': 'Assistente com plano premium',
+  'command.action.replayOnboarding': 'Ver o onboarding de novo',
+  'command.action.replayOnboardingHint':
+    'Refazer as perguntas sem apagar seus dados',
+  'command.settings.profile': 'Perfil e dados básicos',
+  'command.settings.cv': 'Seu currículo',
+  'command.settings.search': 'Preferências de busca',
+  'command.settings.sources': 'Fontes de vagas',
+  'command.settings.self': 'Autoconhecimento',
+  'command.settings.account': 'Conta e sincronização',
+  'command.settings.devices': 'Dispositivos',
+  'command.settings.privacy': 'Privacidade e exclusão',
+  'command.settings.ai': 'Chaves de IA',
+  'command.settings.appearance': 'Aparência',
+  'command.settings.language': 'Idioma',
+  'command.settings.accessibility': 'Acessibilidade',
+
+  /* Ether na paleta: chat efêmero e aviso de provedor externo. */
+  'ether.chat.title': 'Ether',
+  'ether.chat.subtitle': 'Assistente do JobIt',
+  'ether.chat.intro':
+    'Pergunte o que quiser sobre busca de emprego, currículo, entrevistas ou como usar o JobIt.',
+  'ether.chat.messages': 'Conversa com o Ether',
+  'ether.chat.youLabel': 'Sua mensagem',
+  'ether.chat.etherLabel': 'Resposta do Ether',
+  'ether.chat.loadingStatus': 'Consultando o status do Ether…',
+  'ether.chat.statusError': 'Não foi possível consultar o status do Ether.',
+  'ether.chat.needSignIn':
+    'Entre na sua conta para usar o Ether. O assistente está incluído no plano premium.',
+  'ether.chat.needPremium':
+    'O Ether é um assistente para contas com plano premium. Você pode continuar usando a busca semântica e os comandos da paleta.',
+  'ether.chat.unavailable':
+    'O Ether não está disponível no momento. Tente mais tarde.',
+  'ether.chat.retry': 'Tentar de novo',
+  'ether.chat.limitReached':
+    'Você atingiu o limite diário do Ether ({limit} perguntas). Tente amanhã.',
+  'ether.chat.limitInline':
+    'Você atingiu o limite diário. Isso reinicia amanhã.',
+  'ether.chat.remaining': 'Restam {remaining} de {limit} perguntas hoje',
+  'ether.chat.consentTitle': 'Antes de perguntar',
+  'ether.chat.consent':
+    'A Anthropic processa sua mensagem para gerar a resposta. Ela não é guardada nem somada aos seus dados; não escreva dados sensíveis.',
+  'ether.chat.accept': 'Entendo que a Anthropic processa minha mensagem.',
+  'ether.chat.providerNote':
+    'A Anthropic processa sua mensagem. A conversa não é guardada.',
+  'ether.chat.placeholder':
+    'Pergunte ao Ether sobre busca, currículo ou entrevistas…',
+  'ether.chat.send': 'Enviar',
+  'ether.chat.sending': 'O Ether está pensando…',
+  'ether.chat.keyHint': 'Enter envia · Shift+Enter cria uma nova linha',
+  'ether.chat.new': 'Nova conversa',
+  'ether.chat.error.signedOut':
+    'Sua sessão não está ativa. Entre de novo para usar o Ether.',
+  'ether.chat.error.premium': 'O Ether requer um plano premium vigente.',
+  'ether.chat.error.limit':
+    'Você atingiu o limite diário do Ether. Tente amanhã.',
+  'ether.chat.error.invalid': 'A mensagem deve ter entre 1 e 1000 caracteres.',
+  'ether.chat.error.unavailable': 'O Ether não está disponível no momento.',
+  'ether.chat.error.provider':
+    'O provedor do Ether não respondeu. Tente de novo em um pouco.',
+  'ether.chat.error.timeout':
+    'O Ether demorou demais para responder. Tente de novo.',
+  'ether.chat.error.generic':
+    'Não foi possível obter a resposta. Tente de novo.',
 
   'board.count.showing': 'mostrando {n}',
 
@@ -3704,6 +3824,21 @@ export const pt: Partial<Messages> = {
 
   'admin.boosts.revokeAria': 'Remover o destaque de {title}',
 
+  'admin.treg.lead':
+    'Plano premium de contas de usuário: cota maior para a chave compartilhada do Treg. Até existir cobrança ele é concedido à mão; vence sozinho por data.',
+  'admin.treg.handle': 'Handle da conta',
+  'admin.treg.handlePlaceholder': 'faku',
+  'admin.treg.days': 'Dias de plano',
+  'admin.treg.grant': 'Conceder plano',
+  'admin.treg.until': 'até {date}',
+  'admin.treg.activeTitle': 'Planos vigentes',
+  'admin.treg.activeEmpty': 'Nenhum agora.',
+  'admin.treg.expiredTitle': 'Planos vencidos',
+  'admin.treg.revoke': 'Remover',
+  'admin.treg.revokeAria': 'Remover o plano de {handle}',
+  'admin.treg.empty': 'Ainda não há planos concedidos.',
+  'admin.treg.invalid': 'Digite o handle de uma conta',
+
   'admin.setup.finish': 'Criar a conta',
   'admin.setup.hint':
     'Ainda não há administradores. Para reivindicar o painel é preciso provar que se tem acesso ao servidor.',
@@ -3735,6 +3870,8 @@ export const pt: Partial<Messages> = {
   'admin.tab.offers': 'Ofertas',
 
   'admin.tab.services': 'Serviços',
+
+  'admin.tab.treg': 'Treg',
 
   'admin.tab.usage': 'Uso',
   'admin.feedback.lead':

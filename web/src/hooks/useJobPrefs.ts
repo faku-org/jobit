@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { isCourseId, isDegreeId } from '../lib/catalog.ts'
 import { DEFAULT_DISPLAY, type Display, readDisplay } from '../lib/display.ts'
+import { ETHER_CONSENT_KEY } from '../lib/ether.ts'
 import { type CustomFeed, MAX_FEEDS, isFeedUrl } from '../lib/feed.ts'
 import { addedCourses, bridgeCourses } from '../lib/languages.ts'
 import {
@@ -578,6 +579,7 @@ export function useJobPrefs(): JobPrefs {
     clearSalarySettings()
     try {
       localStorage.removeItem(STORAGE_KEY)
+      localStorage.removeItem(ETHER_CONSENT_KEY)
     } catch {
       /** A browser that refuses storage has nothing to erase either. */
     }

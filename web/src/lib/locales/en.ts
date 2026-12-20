@@ -908,9 +908,21 @@ export const en: Partial<Messages> = {
   'apiSource.count': '{n} offers',
   'apiSource.private':
     'The key stays in this browser. Sources that cannot be queried directly go through the JobIt relay, which stores neither the key nor the query.',
+  'apiSource.treg.ownKey':
+    'You are using your own key: it does not use the shared quota.',
+  'apiSource.treg.quota':
+    'Shared key: {remaining} of {limit} searches left today.',
+  'apiSource.treg.premium':
+    'Premium: {limit} searches per day with the shared key.',
+  'apiSource.treg.premiumHint': 'Premium gives you more searches per day.',
+  'apiSource.treg.sharedSignedOut':
+    'Sign in to use JobIt’s shared key, or add your own key.',
   'apiSource.error.sinClave': 'The key is missing',
+  'apiSource.error.sinClaveCuenta': 'Sign in or add your own key',
   'apiSource.error.claveInvalida': 'The key is not valid or expired',
-  'apiSource.error.sinCupo': 'The source has no balance',
+  'apiSource.error.sinCupo': 'Your key has no balance',
+  'apiSource.error.sinCupoDiario':
+    'Your quota for today is used up. Add your own key or upgrade to Premium.',
   'apiSource.error.sinRespuesta': 'No answer',
   'apiSource.error.sinOfertas': 'It returned no offers',
   'apiSource.error.formatoRaro': 'The answer was not understood',
@@ -1012,6 +1024,108 @@ export const en: Partial<Messages> = {
   'search.short.noExperience': 'That ask for no experience.',
 
   'search.short.days': 'Posted in the last N days.',
+
+  /* Ctrl+K palette: commands and semantic search. */
+  'command.open': 'Open search and commands',
+  'command.trigger': 'Search',
+  'command.kbd': 'Ctrl K',
+  'command.kbd.esc': 'Esc',
+  'command.title': 'Search offers or go to…',
+  'command.inputLabel': 'Search offers or commands',
+  'command.placeholder': 'Search offers by meaning or type a command',
+  'command.results': 'Results and commands',
+  'command.close': 'Close',
+  'command.back': 'Back to search',
+  'command.premium': 'Premium',
+  'command.group.views': 'Go to',
+  'command.group.actions': 'Actions',
+  'command.group.settings': 'Settings',
+  'command.group.offers': 'Offers',
+  'command.empty': 'No commands for that.',
+  'command.minChars': 'Type at least 2 letters to search offers by meaning.',
+  'command.search.loading': 'Searching offers by meaning…',
+  'command.search.empty': 'We found no offers for that.',
+  'command.search.unavailable':
+    'Semantic search is unavailable right now. Commands still work.',
+  'command.search.error': 'Search failed. Try again.',
+  'command.search.viewAll': 'See all results',
+  'command.search.count': '{n} offers',
+  'command.hint.navigate': 'Navigate',
+  'command.hint.select': 'Select',
+  'command.hint.close': 'Close',
+  'command.view.offers': 'Offers',
+  'command.view.saved': 'Saved',
+  'command.view.tracking': 'Tracking',
+  'command.view.applications': 'My applications',
+  'command.view.services': 'Services',
+  'command.view.market': 'Market',
+  'command.view.news': 'News',
+  'command.view.analyst': 'Market analyst',
+  'command.view.test': 'Self-knowledge test',
+  'command.view.salary': 'Salary calculator',
+  'command.view.help': 'Help',
+  'command.view.changelog': 'JobIt news',
+  'command.action.ether': 'Ask Ether',
+  'command.action.etherHint': 'Assistant with premium plan',
+  'command.action.replayOnboarding': 'Replay onboarding',
+  'command.action.replayOnboardingHint':
+    'Go through the questions again without erasing your data',
+  'command.settings.profile': 'Profile and basic details',
+  'command.settings.cv': 'Your CV',
+  'command.settings.search': 'Search preferences',
+  'command.settings.sources': 'Offer sources',
+  'command.settings.self': 'Self-knowledge',
+  'command.settings.account': 'Account and sync',
+  'command.settings.devices': 'Devices',
+  'command.settings.privacy': 'Privacy and erasure',
+  'command.settings.ai': 'AI keys',
+  'command.settings.appearance': 'Appearance',
+  'command.settings.language': 'Language',
+  'command.settings.accessibility': 'Accessibility',
+
+  /* Ether in the palette: ephemeral chat and external provider notice. */
+  'ether.chat.title': 'Ether',
+  'ether.chat.subtitle': 'JobIt assistant',
+  'ether.chat.intro':
+    'Ask me anything about job searching, CVs, interviews or how to use JobIt.',
+  'ether.chat.messages': 'Conversation with Ether',
+  'ether.chat.youLabel': 'Your message',
+  'ether.chat.etherLabel': 'Ether’s reply',
+  'ether.chat.loadingStatus': 'Checking Ether status…',
+  'ether.chat.statusError': 'Could not check Ether status.',
+  'ether.chat.needSignIn':
+    'Sign in to your account to use Ether. The assistant is included in the premium plan.',
+  'ether.chat.needPremium':
+    'Ether is an assistant for premium-plan accounts. You can keep using semantic search and palette commands.',
+  'ether.chat.unavailable': 'Ether is unavailable right now. Try again later.',
+  'ether.chat.retry': 'Retry',
+  'ether.chat.limitReached':
+    'You reached Ether’s daily limit ({limit} questions). Try again tomorrow.',
+  'ether.chat.limitInline': 'You reached the daily limit. It resets tomorrow.',
+  'ether.chat.remaining': '{remaining} of {limit} questions left today',
+  'ether.chat.consentTitle': 'Before asking',
+  'ether.chat.consent':
+    'Anthropic processes your message to generate the reply. It is not stored or added to your data; do not type sensitive details.',
+  'ether.chat.accept': 'I understand Anthropic processes my message.',
+  'ether.chat.providerNote':
+    'Anthropic processes your message. The conversation is not stored.',
+  'ether.chat.placeholder': 'Ask Ether about job searching, CVs or interviews…',
+  'ether.chat.send': 'Send',
+  'ether.chat.sending': 'Ether is thinking…',
+  'ether.chat.keyHint': 'Enter sends · Shift+Enter adds a new line',
+  'ether.chat.new': 'New conversation',
+  'ether.chat.error.signedOut':
+    'Your session is not active. Sign in again to use Ether.',
+  'ether.chat.error.premium': 'Ether requires an active premium plan.',
+  'ether.chat.error.limit':
+    'You reached Ether’s daily limit. Try again tomorrow.',
+  'ether.chat.error.invalid':
+    'The message must be between 1 and 1000 characters.',
+  'ether.chat.error.unavailable': 'Ether is unavailable right now.',
+  'ether.chat.error.provider':
+    'Ether’s provider did not reply. Try again in a while.',
+  'ether.chat.error.timeout': 'Ether took too long to reply. Try again.',
+  'ether.chat.error.generic': 'Could not get a reply. Try again.',
 
   'board.count.showing': 'showing {n}',
 
@@ -3701,6 +3815,21 @@ export const en: Partial<Messages> = {
 
   'admin.boosts.revokeAria': 'Remove the feature from {title}',
 
+  'admin.treg.lead':
+    'Premium plan for user accounts: a higher quota for Treg’s shared key. Until payments exist it is granted by hand; it expires on its own by date.',
+  'admin.treg.handle': 'Account handle',
+  'admin.treg.handlePlaceholder': 'faku',
+  'admin.treg.days': 'Plan days',
+  'admin.treg.grant': 'Grant plan',
+  'admin.treg.until': 'until {date}',
+  'admin.treg.activeTitle': 'Active plans',
+  'admin.treg.activeEmpty': 'None right now.',
+  'admin.treg.expiredTitle': 'Expired plans',
+  'admin.treg.revoke': 'Remove',
+  'admin.treg.revokeAria': 'Remove the plan from {handle}',
+  'admin.treg.empty': 'No plans granted yet.',
+  'admin.treg.invalid': 'Type an account handle',
+
   'admin.setup.finish': 'Create the account',
   'admin.setup.hint':
     'There are no administrators yet. To claim the panel you have to prove you have access to the server.',
@@ -3732,6 +3861,8 @@ export const en: Partial<Messages> = {
   'admin.tab.offers': 'Offers',
 
   'admin.tab.services': 'Services',
+
+  'admin.tab.treg': 'Treg',
 
   'admin.tab.usage': 'Usage',
   'admin.feedback.lead':

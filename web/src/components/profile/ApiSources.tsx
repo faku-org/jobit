@@ -6,6 +6,7 @@ import {
   TriangleAlert,
 } from '../../lib/icons.tsx'
 import { useT } from '../../hooks/useLocale.ts'
+import { useTregStatus } from '../../hooks/useTregStatus.ts'
 import type { FeedResult } from '../../lib/feed.ts'
 import { API_SOURCES } from '../../lib/sources/index.ts'
 import type { MessageKey } from '../../lib/i18n.ts'
@@ -26,6 +27,7 @@ const ERROR_KEY: Record<SourceError, MessageKey> = {
   sin_clave: 'apiSource.error.sinClave',
   clave_invalida: 'apiSource.error.claveInvalida',
   sin_cupo: 'apiSource.error.sinCupo',
+  sin_cupo_diario: 'apiSource.error.sinCupoDiario',
   sin_respuesta: 'apiSource.error.sinRespuesta',
   sin_ofertas: 'apiSource.error.sinOfertas',
   formato_raro: 'apiSource.error.formatoRaro',
@@ -36,6 +38,10 @@ const ERROR_KEY: Record<SourceError, MessageKey> = {
  * que los feeds propios: acá la clave se pega una vez y queda en este
  * navegador; lo único que sale de él es la consulta hacia el proxy de JobIt,
  * que la reenvía al proveedor sin guardarla ni registrarla.
+ *
+ * Treg además puede usar la clave compartida de JobIt (#265) con sesión de
+ * usuario y cupo diario; la clave propia, si está, tiene prioridad y no gasta
+ * cupo.
  */
 export function ApiSources({
   sources,
@@ -44,6 +50,10 @@ export function ApiSources({
   onChange,
 }: ApiSourcesProps) {
   const t = useT()
+  const resultsKey = results
+    .map((item) => `${item.feedId}:${item.error ?? ''}:${item.jobs.length}`)
+    .join('|')
+  const tregStatus = useTregStatus(loading ? null : resultsKey)
 
   const update = (id: string, patch: Partial<SourceSettings>) =>
     onChange(
@@ -68,8 +78,20 @@ export function ApiSources({
           const settings = sources.find((source) => source.id === adapter.id)
           const enabled = settings?.enabled === true
           const key = settings?.key ?? ''
+          const hasOwnKey = key.trim() !== ''
+          const shared = adapter.sharedKey === true
+          const sharedUsable =
+            shared &&
+            tregStatus?.default_key === true &&
+            tregStatus.signed_in === true
           const result = results.find((item) => item.feedId === adapter.id)
           const name = adapter.name
+          const errorKey =
+            result?.error === 'sin_clave' && shared && !hasOwnKey
+              ? 'apiSource.error.sinClaveCuenta'
+              : result?.error
+                ? ERROR_KEY[result.error as SourceError]
+                : null
 
           return (
             <li
@@ -81,7 +103,7 @@ export function ApiSources({
                   aria-label={t('apiSource.enable', { name })}
                   checked={enabled}
                   className="size-3.5 shrink-0 accent-sky"
-                  disabled={!adapter.needsKey || key.trim() === ''}
+                  disabled={!adapter.needsKey || (!hasOwnKey && !sharedUsable)}
                   type="checkbox"
                   onChange={(event) =>
                     update(adapter.id, { enabled: event.target.checked })
@@ -124,6 +146,36 @@ export function ApiSources({
                 />
               </div>
 
+              {shared ? (
+                <div className="mt-1.5 pl-5.5 text-caption leading-relaxed">
+                  {hasOwnKey ? (
+                    <p className="text-onpanel/60">
+                      {t('apiSource.treg.ownKey')}
+                    </p>
+                  ) : tregStatus?.default_key && tregStatus.signed_in ? (
+                    <>
+                      <p className="text-onpanel/70 tabular-nums">
+                        {t('apiSource.treg.quota', {
+                          remaining: tregStatus.remaining,
+                          limit: tregStatus.daily_limit,
+                        })}
+                      </p>
+                      <p className="text-onpanel/60">
+                        {tregStatus.premium
+                          ? t('apiSource.treg.premium', {
+                              limit: tregStatus.daily_limit,
+                            })
+                          : t('apiSource.treg.premiumHint')}
+                      </p>
+                    </>
+                  ) : tregStatus?.default_key ? (
+                    <p className="text-onpanel/70">
+                      {t('apiSource.treg.sharedSignedOut')}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
+
               {enabled ? (
                 <p className="mt-1.5 flex items-center gap-1.5 pl-5.5 text-caption">
                   {loading && !result ? (
@@ -136,15 +188,13 @@ export function ApiSources({
                         {t('apiSource.loading')}
                       </span>
                     </>
-                  ) : result?.error ? (
+                  ) : result?.error && errorKey ? (
                     <>
                       <TriangleAlert
                         aria-hidden
                         className="size-3 shrink-0 text-sky"
                       />
-                      <span className="text-onpanel/70">
-                        {t(ERROR_KEY[result.error as SourceError])}
-                      </span>
+                      <span className="text-onpanel/70">{t(errorKey)}</span>
                     </>
                   ) : result ? (
                     <>

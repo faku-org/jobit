@@ -52,6 +52,20 @@ export async function textProviderFor(
 }
 
 /**
+ * Proveedor de texto de plataforma para funciones que no son de una empresa
+ * (el asistente Ether de cuentas de usuario): solo la clave de JobIt, sin BYOK
+ * de empresa. Respeta el override de los tests igual que el resto.
+ */
+export function platformTextProvider(): Resolved<TextProvider> | null {
+  if (override) {
+    return override.text ? { provider: override.text, byok: false } : null
+  }
+
+  const shared = platformTextKey()
+  return shared ? { provider: new AnthropicText(shared), byok: false } : null
+}
+
+/**
  * Proveedor de texto para la clave propia de quien visita: viaja en el pedido,
  * se usa para esa llamada y no se guarda ni se loguea. No toca la base ni la
  * clave de JobIt.
