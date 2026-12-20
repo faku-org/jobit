@@ -13,4 +13,5 @@ jobs:
   check:
     uses: wefaber/.github/.github/workflows/ci.yml@main
     with:
+      bun-version: 1.5.0
       check-command: bun run check && bunx @wefaber/slop@0.5.2 web/src --max-slop 86
