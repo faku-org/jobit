@@ -45,6 +45,13 @@ export interface ApiSource {
    * pide sesión de usuario y descuenta cupo diario (#265).
    */
   sharedKey?: boolean
-  /** Pide las ofertas. Sin clave propia puede ir sin encabezado si es compartida. */
-  search: (key: string, signal?: AbortSignal) => Promise<SourceResult>
+  /**
+   * Pide las ofertas. Sin clave propia puede ir sin encabezado si es compartida.
+   * El país sale del país activo de la instancia (`/api/meta`); UY por defecto.
+   */
+  search: (
+    key: string,
+    signal?: AbortSignal,
+    country?: string,
+  ) => Promise<SourceResult>
 }

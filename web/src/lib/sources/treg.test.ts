@@ -165,6 +165,20 @@ describe('search', () => {
     })
   })
 
+  test('manda el país activo que le pasan', async () => {
+    stub(
+      () =>
+        new Response(JSON.stringify(PAYLOAD), {
+          headers: { 'content-type': 'application/json' },
+        }),
+    )
+    await search('clave', undefined, 'ar')
+    expect(JSON.parse(String(seen?.init.body))).toEqual({
+      country: 'AR',
+      limit: 10,
+    })
+  })
+
   test('una respuesta sin ofertas lo dice en vez de mostrar una lista vacía', async () => {
     stub(
       () =>

@@ -3,6 +3,7 @@ import {
   jsearchEnabled,
   mapRow,
   parseDetail,
+  queryFor,
   readToken,
   rowsFromPayload,
 } from './jsearch.ts'
@@ -137,6 +138,29 @@ describe('mapRow', () => {
     })
     expect(mapped?.stub.source_id).toBe('https://example.com/venta')
   })
+
+  test('con otro país acepta filas de ese país y descarta Uruguay', () => {
+    const arg = {
+      job_id: 'ar-1',
+      job_title: 'Vendedor',
+      job_apply_link: 'https://example.com/ar',
+      job_country: 'AR',
+    }
+    expect(mapRow(PAYLOAD.data[0]!, undefined, 'AR')).toBeNull()
+    expect(mapRow(arg, undefined, 'AR')?.stub.source_id).toBe('ar-1')
+    expect(mapRow(arg, undefined, 'UY')).toBeNull()
+  })
+
+  test('la consulta se arma con el país configurado', () => {
+    expect(queryFor()).toEqual({
+      query: 'empleos en Uruguay',
+      country: 'uy',
+    })
+    expect(queryFor('ar')).toEqual({
+      query: 'empleos en Argentina',
+      country: 'ar',
+    })
+  })
 })
 
 describe('parseDetail', () => {
@@ -160,5 +184,14 @@ describe('parseDetail', () => {
   test('un crudo que no es objeto devuelve null', () => {
     expect(parseDetail(null)).toBeNull()
     expect(parseDetail([])).toBeNull()
+  })
+
+  test('sin moneda publicada usa la del país de la fila', () => {
+    expect(
+      parseDetail({
+        job_min_salary: 1000,
+        job_country: 'AR',
+      })?.salary,
+    ).toEqual({ min: 1000, max: null, currency: 'ARS' })
   })
 })

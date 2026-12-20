@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { DEFAULT_COUNTRY } from '@jobit/worker/countries'
+import { sourceCoversCountry } from '@jobit/worker/sources/capabilities'
 import { type Privacy, allows } from '../lib/privacy.ts'
 import { apiSource } from '../lib/sources/index.ts'
 import type { SourceSettings } from '../lib/sources/types.ts'
@@ -33,6 +35,7 @@ export const enabledSourcesKey = (sources: SourceSettings[]): string =>
 export function useApiSources(
   sources: SourceSettings[],
   privacy: Privacy,
+  country = DEFAULT_COUNTRY,
 ): ApiSourcesState {
   /** Pedir ofertas a un tercero es lo mismo que un feed: la privacidad manda. */
   const reading = allows(privacy, 'feeds')
@@ -41,7 +44,8 @@ export function useApiSources(
         (source) =>
           source.enabled &&
           (source.key.trim() !== '' ||
-            apiSource(source.id)?.sharedKey === true),
+            apiSource(source.id)?.sharedKey === true) &&
+          sourceCoversCountry(source.id, country),
       )
     : []
   /** Se vuelve a pedir solo cuando cambia la fuente, su clave o su interruptor. */
@@ -70,7 +74,11 @@ export function useApiSources(
         if (!adapter) {
           return { feedId: source.id, jobs: [], error: 'formato_raro' }
         }
-        const result = await adapter.search(source.key, controller.signal)
+        const result = await adapter.search(
+          source.key,
+          controller.signal,
+          country,
+        )
         return {
           feedId: source.id,
           jobs: result.jobs,
@@ -90,7 +98,7 @@ export function useApiSources(
       live = false
       controller.abort()
     }
-  }, [key, reading, privacy])
+  }, [key, reading, privacy, country])
 
   return state
 }

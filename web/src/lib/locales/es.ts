@@ -914,6 +914,8 @@ export const es = {
   'apiSource.count': '{n} ofertas',
   'apiSource.private':
     'La clave queda en este navegador. Las fuentes que no se pueden consultar directo pasan por el reenvío de JobIt, que no la guarda ni registra la consulta.',
+  'apiSource.countryNote':
+    'Mostrando las fuentes para {country}. Las fuentes exclusivas de Uruguay no aparecen cuando el país activo es otro.',
   'apiSource.treg.ownKey': 'Usás tu propia clave: no gasta el cupo compartido.',
   'apiSource.treg.quota':
     'Clave compartida: quedan {remaining} de {limit} búsquedas hoy.',

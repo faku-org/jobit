@@ -907,6 +907,8 @@ export const pt: Partial<Messages> = {
   'apiSource.count': '{n} ofertas',
   'apiSource.private':
     'A chave fica neste navegador. As fontes que não podem ser consultadas diretamente passam pelo repasse do JobIt, que não a guarda nem registra a consulta.',
+  'apiSource.countryNote':
+    'Mostrando as fontes para {country}. As fontes exclusivas do Uruguai não aparecem quando o país ativo é outro.',
   'apiSource.treg.ownKey':
     'Você está usando sua própria chave: não gasta a cota compartilhada.',
   'apiSource.treg.quota':

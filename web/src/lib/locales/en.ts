@@ -909,6 +909,8 @@ export const en: Partial<Messages> = {
   'apiSource.count': '{n} offers',
   'apiSource.private':
     'The key stays in this browser. Sources that cannot be queried directly go through the JobIt relay, which stores neither the key nor the query.',
+  'apiSource.countryNote':
+    'Showing sources for {country}. Uruguay-only sources are hidden when another country is active.',
   'apiSource.treg.ownKey':
     'You are using your own key: it does not use the shared quota.',
   'apiSource.treg.quota':

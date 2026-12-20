@@ -1,3 +1,9 @@
+import {
+  type CountryConfig,
+  isAllowedCountry,
+  parseCountry,
+  readCountryConfig,
+} from '@jobit/worker/countries'
 import { Elysia } from 'elysia'
 import { type CookieJar, sessionToken } from './session.ts'
 import {
@@ -49,13 +55,23 @@ const MAX_LIMIT = 50
 const KEY_PATTERN = /^[\w.:-]{8,512}$/
 
 interface Query {
-  country: 'UY'
+  country: string
   limit: number
   cursor?: string
 }
 
-/** El cuerpo aceptado, o null cuando no lo es. */
-export function readQuery(raw: string): Query | null {
+/**
+ * El cuerpo aceptado, o null cuando no lo es.
+ *
+ * El país por defecto es el configurado en la instancia (`JOBIT_COUNTRY`, UY
+ * si no hay variable). Se puede pedir otro país solo si está en la lista
+ * permitida (`JOBIT_COUNTRIES`), chica a propósito: el gateway no es un proxy
+ * abierto a cualquier país.
+ */
+export function readQuery(
+  raw: string,
+  config: CountryConfig = readCountryConfig(),
+): Query | null {
   let parsed: unknown
   try {
     parsed = JSON.parse(raw)
@@ -76,8 +92,13 @@ export function readQuery(raw: string): Query | null {
       ? body.cursor.trim().slice(0, 256)
       : undefined
 
-  /** El país es fijo: es el producto (ofertas de Uruguay), no un parámetro. */
-  return { country: 'UY', limit, ...(cursor ? { cursor } : {}) }
+  let country = config.country
+  if (body.country !== undefined) {
+    const requested = parseCountry(body.country)
+    if (!requested || !isAllowedCountry(config, requested)) return null
+    country = requested
+  }
+  return { country, limit, ...(cursor ? { cursor } : {}) }
 }
 
 export const isKey = (value: string | undefined): value is string =>

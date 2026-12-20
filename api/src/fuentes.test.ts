@@ -112,11 +112,26 @@ afterEach(() => {
 })
 
 describe('readQuery', () => {
-  test('el país es fijo: UY', () => {
-    expect(readQuery('{"country":"AR","limit":5}')).toEqual({
+  test('por defecto el país es UY y otro país fuera de la lista se rechaza', () => {
+    expect(readQuery('{"limit":5}')).toEqual({ country: 'UY', limit: 5 })
+    expect(readQuery('{"country":"UY","limit":5}')).toEqual({
       country: 'UY',
       limit: 5,
     })
+    expect(readQuery('{"country":"AR","limit":5}')).toBeNull()
+  })
+
+  test('acepta el país configurado y los de la lista permitida', () => {
+    const config = { country: 'UY', countries: ['UY', 'AR'] }
+    expect(readQuery('{"country":"AR","limit":5}', config)).toEqual({
+      country: 'AR',
+      limit: 5,
+    })
+    expect(
+      readQuery('{"country":"AR"}', { country: 'AR', countries: ['AR'] }),
+    ).toEqual({ country: 'AR', limit: 50 })
+    expect(readQuery('{"country":"CL"}', config)).toBeNull()
+    expect(readQuery('{"country":"uruguay"}', config)).toBeNull()
   })
 
   test('el límite se recorta a lo que el gateway cobra de una vez', () => {
@@ -225,6 +240,34 @@ describe('POST /api/fuentes/treg', () => {
     stubGateway(() => new Response('{}'))
     expect((await ask('no es json')).status).toBe(422)
     expect(seen).toHaveLength(0)
+  })
+
+  test('un país fuera de la lista permitida contesta 422 y no llega al gateway', async () => {
+    stubGateway(() => new Response('{}'))
+    const response = await ask('{"country":"AR"}')
+    expect(response.status).toBe(422)
+    expect(seen).toHaveLength(0)
+  })
+
+  test('la instancia configurada usa su país y acepta los de JOBIT_COUNTRIES', async () => {
+    const before = {
+      country: process.env.JOBIT_COUNTRY,
+      countries: process.env.JOBIT_COUNTRIES,
+    }
+    process.env.JOBIT_COUNTRY = 'UY'
+    process.env.JOBIT_COUNTRIES = 'UY,AR'
+    try {
+      stubGateway(() => new Response('{"output":{"jobs":[]}}'))
+      expect((await ask('{"country":"AR","limit":5}')).status).toBe(200)
+      const body = JSON.parse(String(seen[0]?.init.body))
+      expect(body.country).toBe('AR')
+      expect((await ask('{"country":"CL"}')).status).toBe(422)
+    } finally {
+      if (before.country === undefined) delete process.env.JOBIT_COUNTRY
+      else process.env.JOBIT_COUNTRY = before.country
+      if (before.countries === undefined) delete process.env.JOBIT_COUNTRIES
+      else process.env.JOBIT_COUNTRIES = before.countries
+    }
   })
 
   test('tiene su propio presupuesto: la séptima en un minuto pide esperar', async () => {
@@ -457,5 +500,77 @@ describe('clave de Treg por defecto (#265)', () => {
       used: 0,
       remaining: 0,
     })
+  })
+})
+
+describe('clave compartida con país configurado (#265 y #266)', () => {
+  const okPayload = () =>
+    new Response(JSON.stringify({ output: { jobs: [], next_cursor: null } }), {
+      headers: { 'content-type': 'application/json' },
+    })
+
+  test('la clave compartida usa el país activo y solo acepta los de la lista', async () => {
+    const before = {
+      country: process.env.JOBIT_COUNTRY,
+      countries: process.env.JOBIT_COUNTRIES,
+    }
+    process.env.JOBIT_COUNTRY = 'AR'
+    process.env.JOBIT_COUNTRIES = 'AR,UY'
+    process.env.TREG_DEFAULT_TOKEN = SHARED
+    try {
+      const { id, cookie } = await register()
+      stubGateway(okPayload)
+
+      expect((await ask('{"limit":5}', null, cookie)).status).toBe(200)
+      expect(JSON.parse(String(seen[0]?.init.body)).country).toBe('AR')
+      expect(new Headers(seen[0]?.init.headers).get('x-treg-token')).toBe(
+        SHARED,
+      )
+      expect(quota.quotaUsed(id)).toBe(1)
+
+      expect(
+        (await ask('{"country":"UY","limit":5}', null, cookie)).status,
+      ).toBe(200)
+      expect(JSON.parse(String(seen[1]?.init.body)).country).toBe('UY')
+      expect(quota.quotaUsed(id)).toBe(2)
+
+      const rejected = await ask('{"country":"CL"}', null, cookie)
+      expect(rejected.status).toBe(422)
+      expect(await rejected.json()).toEqual({ error: 'consulta_invalida' })
+      expect(seen).toHaveLength(2)
+      expect(quota.quotaUsed(id)).toBe(2)
+    } finally {
+      if (before.country === undefined) delete process.env.JOBIT_COUNTRY
+      else process.env.JOBIT_COUNTRY = before.country
+      if (before.countries === undefined) delete process.env.JOBIT_COUNTRIES
+      else process.env.JOBIT_COUNTRIES = before.countries
+    }
+  })
+
+  test('la clave propia también respeta el país permitido y no gasta cupo', async () => {
+    const before = {
+      country: process.env.JOBIT_COUNTRY,
+      countries: process.env.JOBIT_COUNTRIES,
+    }
+    process.env.JOBIT_COUNTRY = 'AR'
+    process.env.JOBIT_COUNTRIES = 'AR,UY'
+    process.env.TREG_DEFAULT_TOKEN = SHARED
+    try {
+      const { id } = await register()
+      stubGateway(okPayload)
+
+      expect((await ask('{"country":"CL"}', KEY)).status).toBe(422)
+      expect(seen).toHaveLength(0)
+
+      expect((await ask('{"country":"UY"}', KEY)).status).toBe(200)
+      expect(new Headers(seen[0]?.init.headers).get('x-treg-token')).toBe(KEY)
+      expect(JSON.parse(String(seen[0]?.init.body)).country).toBe('UY')
+      expect(quota.quotaUsed(id)).toBe(0)
+    } finally {
+      if (before.country === undefined) delete process.env.JOBIT_COUNTRY
+      else process.env.JOBIT_COUNTRY = before.country
+      if (before.countries === undefined) delete process.env.JOBIT_COUNTRIES
+      else process.env.JOBIT_COUNTRIES = before.countries
+    }
   })
 })

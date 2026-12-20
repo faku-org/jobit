@@ -78,6 +78,9 @@ bun run --cwd worker careers:scrape --only gupy           # una página puntual
 Para que las ofertas lleguen a `jobs.json` (y a la API) con el scrapeo normal,
 `JOBIT_CAREERS=1 bun run scrape`. Sin esa variable la fuente `sitio_propio` no
 entra al pipeline (como `treg`). En la UI se rotula "Sitio de la empresa".
+El descubrimiento y el filtro por departamento son de Uruguay: con
+`JOBIT_COUNTRY` distinto de `UY`, `sitio_propio` se omite aunque
+`JOBIT_CAREERS=1` (ver `worker/src/sources/capabilities.ts`).
 
 Cada página sigue una cascada, de lo barato a lo caro:
 
