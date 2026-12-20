@@ -42,7 +42,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@jobit/worker": "workspace:*",
-        "@wefaber/orb": "^0.9.1",
+        "@wefaber/orb": "^0.9.2",
         "animejs": "^4.5.0",
         "maplibre-gl": "^6.21.0",
         "modern-screenshot": "^4.7.0",
@@ -409,7 +409,7 @@
 
     "@webgpu/types": ["@webgpu/types@0.1.74", "", {}, "sha512-lgiI4hbuLcI9unnm2cL/tvCaQU45dp0xcLWJh5uB/9MBGvIA4F8XIk7nSiBeg+K4xWGYwgZKn80LmERI5CxoTA=="],
 
-    "@wefaber/orb": ["@wefaber/orb@0.9.1", "", { "peerDependencies": { "animejs": "^4.5.0", "react": "^19.0.0" } }, "sha512-3bwZz87pqBGBB0YK8VIr2TGSKTRAyeoXUHgr2EplA7DavFmtLuDjySvnrXw14bWEDfNJ6ES9o0Kwav+CYsMiZw=="],
+    "@wefaber/orb": ["@wefaber/orb@0.9.2", "", { "peerDependencies": { "animejs": "^4.5.0", "react": "^19.0.0" } }, "sha512-1tyYNWHldAJvJwC3fX0axFXVslxlkXIHnQvDMUunir6qLlA/L3vGgb4mC2qDsc9h/MN2fPX0AGsG8GhAr/0kaQ=="],
 
     "accepts": ["accepts@2.0.0", "", { "dependencies": { "mime-types": "^3.0.0", "negotiator": "^1.0.0" } }, "sha512-5cvg6CtKwfgdmVqY1WIiXKc3Q1bkRqGLi+2W/6ao+6Y7gu/RCwRuAhGEzh5B4KlszSuTLgZYuqFqo5bImjNKng=="],
 
