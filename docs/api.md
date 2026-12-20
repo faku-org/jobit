@@ -335,10 +335,11 @@ Errores: `422 invalid_url`, `422 blocked`, `502 unreachable`, `502 not_html`,
 | `POST /api/fuentes/treg` | Reenvía una búsqueda de treg.to con la clave de la persona (ver abajo). |
 
 Es un reenvío, no una integración: el navegador no puede hablar con el gateway
-porque no abre CORS. El cuerpo es `{ "country": "UY", "limit": 50 }` (el país
+porque no abre CORS. El cuerpo es `{ "country": "UY", "limit": 10 }` (el país
 es fijo) y la clave va en el encabezado `X-Treg-Token`. La API la reenvía a
-`treg.companies.jobs.search` con su propio tope de costo y devuelve el JSON
-del gateway tal cual.
+`treg.companies.jobs.search` con `title: "*"` (el gateway pide una identidad),
+su propio tope de costo y filtro estricto de país, y devuelve el JSON del
+gateway tal cual.
 
 - No guarda nada: ni la clave, ni la consulta, ni la respuesta. No hay escritura
   a disco.

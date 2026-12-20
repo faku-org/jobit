@@ -22,8 +22,9 @@ export const PROXY_PATH = '/api/fuentes/treg'
  */
 
 const TIMEOUT_MS = 15_000
-/** Una página por consulta: cada llamada del gateway se cobra. */
-const PAGE_LIMIT = 50
+/** Una página por consulta: cada llamada del gateway se cobra (10 filas
+ * entran en el tope de US$0.02 que pone el proxy). */
+const PAGE_LIMIT = 10
 
 type Row = Record<string, unknown>
 

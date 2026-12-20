@@ -19,7 +19,9 @@ import { buildMarketDay, historyFilePath, recordDay } from './history.ts'
 import { keepIfEmpty } from './keep.ts'
 import { toJob } from './normalize.ts'
 import { buscojobs } from './sources/buscojobs.ts'
+import { computrabajo } from './sources/computrabajo.ts'
 import { empleo } from './sources/empleo.ts'
+import { jsearch, jsearchEnabled } from './sources/jsearch.ts'
 import { sitioPropio, sitioPropioEnabled } from './sources/sitio-propio.ts'
 import { treg, tregEnabled } from './sources/treg.ts'
 import { uruguayconcursa } from './sources/uruguayconcursa.ts'
@@ -31,7 +33,10 @@ const SOURCES: Source[] = [
   buscojobs,
   uruguayconcursa,
   empleo,
+  computrabajo,
   ...(tregEnabled() ? [treg] : []),
+  /** JSearch (RapidAPI): solo con `JOBIT_RAPID_TOKEN` en el entorno. */
+  ...(jsearchEnabled() ? [jsearch] : []),
   /** Páginas de empleo propias de las empresas: solo con JOBIT_CAREERS=1. */
   ...(sitioPropioEnabled() ? [sitioPropio] : []),
 ]

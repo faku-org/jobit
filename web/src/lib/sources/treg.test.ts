@@ -143,7 +143,7 @@ describe('search', () => {
     expect(headers.get('x-treg-token')).toBe('clave_de_prueba')
     expect(JSON.parse(String(seen?.init.body))).toEqual({
       country: 'UY',
-      limit: 50,
+      limit: 10,
     })
   })
 

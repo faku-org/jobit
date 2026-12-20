@@ -41,6 +41,7 @@ export function islandFile(manifest: string): string | null {
 }
 
 interface Found {
+  root: string
   path: string
   mtimeMs: number
   src: string | null
@@ -51,7 +52,8 @@ let found: Found | null = null
 /** La dirección del script de la isla, o `null` si este servidor no tiene el
  * build. El resultado se reutiliza mientras el manifest no cambie. */
 export function islandSrc(): string | null {
-  if (found) {
+  const candidates = roots()
+  if (found && found.root === candidates[0]) {
     try {
       if (statSync(found.path).mtimeMs === found.mtimeMs) return found.src
     } catch {
@@ -60,13 +62,13 @@ export function islandSrc(): string | null {
     found = null
   }
 
-  for (const root of roots()) {
+  for (const root of candidates) {
     const path = join(root, '.vite', 'manifest.json')
     try {
       const mtimeMs = statSync(path).mtimeMs
       const src = islandFile(readFileSync(path, 'utf8'))
       if (src) {
-        found = { path, mtimeMs, src }
+        found = { root, path, mtimeMs, src }
         return src
       }
     } catch {

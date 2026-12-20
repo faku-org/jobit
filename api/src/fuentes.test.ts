@@ -118,7 +118,9 @@ describe('POST /api/fuentes/treg', () => {
     const headers = new Headers(call?.init.headers)
     expect(headers.get('x-treg-token')).toBe(KEY)
     expect(headers.get('x-treg-route-max-cost')).toBe('0.02')
+    expect(headers.get('x-treg-route-strict-filters')).toBe('1')
     expect(JSON.parse(String(call?.init.body))).toEqual({
+      title: '*',
       country: 'UY',
       limit: 10,
     })

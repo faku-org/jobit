@@ -251,14 +251,21 @@ export function mapSearchRow(
     'apply_url',
     'applyUrl',
     'hostedUrl',
+    'application_link',
     'url',
     'link',
   )
   const location = locationText(
-    row.location ?? row.job_location ?? row.city ?? row.formatted_location,
+    row.location ??
+      row.job_location ??
+      row.location_raw ??
+      row.city ??
+      row.formatted_location,
   )
-  const id = text(row, 'id', 'job_id', 'jobId', 'uuid') ?? url
+  const id =
+    text(row, 'id', 'job_id', 'jobId', 'uuid', '_id', 'platform_job_id') ?? url
   if (!id) return null
+  const workplace = text(row, 'location_type', 'workplace_type') ?? location
   return stubOf(
     {
       id: `search:${id}`,
@@ -286,7 +293,7 @@ export function mapSearchRow(
       remote:
         row.remote === true || row.is_remote === true || row.isRemote === true
           ? 'remote'
-          : isRemoteText(location),
+          : isRemoteText(workplace),
     },
     row,
     today,
@@ -319,7 +326,7 @@ export function parseDetail(raw: unknown): JobDetail | null {
   const description = plain ?? (html ? stripHtml(html) : '')
   const commitment = isRow(raw.categories)
     ? text(raw.categories, 'commitment')
-    : text(raw, 'employmentType', 'employment_type')
+    : text(raw, 'employmentType', 'employment_type', 'job_type')
   const kind = fold(commitment ?? '')
 
   return {

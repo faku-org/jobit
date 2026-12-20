@@ -95,10 +95,27 @@ describe('jobsFromPayload', () => {
 
   test('acepta las filas sueltas y una respuesta que no es la esperada', () => {
     expect(jobsFromPayload(PAYLOAD.data)).toHaveLength(2)
+    expect(
+      jobsFromPayload({ data: { jobs: PAYLOAD.data, cursor: null } }),
+    ).toHaveLength(2)
     expect(jobsFromPayload([])).toEqual([])
     expect(jobsFromPayload(null)).toEqual([])
     expect(jobsFromPayload('texto')).toEqual([])
     expect(jobsFromPayload({ data: 'no' })).toEqual([])
+  })
+
+  test('search-v2 trae data.jobs y el tipo de jornada localizado', () => {
+    const rows = PAYLOAD.data.map((row) => ({
+      ...row,
+      job_employment_type: 'Tiempo completo',
+      job_employment_types: ['FULLTIME'],
+    }))
+    const jobs = jobsFromPayload({
+      status: 'OK',
+      data: { jobs: rows, cursor: null },
+    })
+    expect(jobs).toHaveLength(2)
+    expect(jobs[0]?.job_type).toBe('full_time')
   })
 })
 
@@ -150,7 +167,7 @@ describe('search', () => {
 
     const url = new URL(seen?.url ?? '')
     expect(url.origin + url.pathname).toBe(
-      'https://jsearch.p.rapidapi.com/search',
+      'https://jsearch.p.rapidapi.com/search-v2',
     )
     expect(url.searchParams.get('query')).toBe('empleos en Uruguay')
     expect(url.searchParams.get('country')).toBe('uy')
