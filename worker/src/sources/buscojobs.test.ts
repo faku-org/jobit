@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { buscojobs } from './buscojobs.ts'
+import { buscojobs, toStub } from './buscojobs.ts'
 
 const parse = (raw: unknown) => buscojobs.parseDetail(raw)
 
@@ -183,5 +183,29 @@ describe('parseDetail: datos vacíos', () => {
     expect(detail?.description).toBe('')
     expect(detail?.contact_email).toBeNull()
     expect(detail?.external_apply_url).toBeNull()
+  })
+})
+
+describe('toStub: departamento', () => {
+  const item = (department: string | null) => ({
+    IdOferta: 1,
+    CargoVacante: 'Vendedor',
+    NombreEmpresa: 'Acme',
+    Confidencial: 0,
+    EsPasantia: 0,
+    PrimerEmpleo: 0,
+    PermiteTeletrabajo: 0,
+    PermiteTrabajoHibrido: 0,
+    FechaInicio: '2026-12-18',
+    Departamento: department === null ? null : { Nombre: department },
+    Ciudad: null,
+  })
+
+  test('un nombre con otra capitalización queda con el canónico', () => {
+    expect(toStub(item('Río negro'), 'ventas').department).toBe('Río Negro')
+  })
+
+  test('el país en el campo departamento queda sin departamento', () => {
+    expect(toStub(item('Uruguay'), 'ventas').department).toBeNull()
   })
 })

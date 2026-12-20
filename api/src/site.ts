@@ -45,6 +45,7 @@ import {
 } from './pages.ts'
 import * as services from './services.ts'
 import type { ContentItem, ContentKind } from '@jobit/worker/content/types'
+import { departmentOf } from '@jobit/worker/departments'
 import { loadContent, queryContent } from './content.ts'
 import {
   resourceCategories,
@@ -110,14 +111,26 @@ export const site = new Elysia()
       ? htmlResponse(categoryPageHtml(params.slug, jobs))
       : htmlResponse(notFoundPage(), 404)
   })
-  .get('/departamento/:slug', async ({ params, status }) => {
+  .get('/departamento/:slug', async ({ params, request, status }) => {
+    const canonical = departmentOf(params.slug)
+    if (!canonical) return htmlResponse(notFoundPage(), 404)
+    if (canonical !== params.slug) {
+      const url = new URL(request.url)
+      return new Response(null, {
+        status: 301,
+        headers: {
+          location: `/departamento/${encodeURIComponent(canonical)}${url.search}`,
+        },
+      })
+    }
+
     const feed = await loadFeed()
     if (!feed.ok)
       return status(503, { error: 'las ofertas no están disponibles' })
 
-    const jobs = jobsByDepartment(feed.value, params.slug)
+    const jobs = jobsByDepartment(feed.value, canonical)
     return jobs.length > 0
-      ? htmlResponse(departmentPageHtml(params.slug, jobs))
+      ? htmlResponse(departmentPageHtml(canonical, jobs))
       : htmlResponse(notFoundPage(), 404)
   })
   .get('/puesto/:slug', async ({ params, status }) => {
