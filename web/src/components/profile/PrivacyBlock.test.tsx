@@ -20,6 +20,7 @@ const render = (zdr: boolean): string => {
       }}
       onChangePrivacy={() => {}}
       onEraseEverything={() => {}}
+      onReplayOnboarding={() => {}}
     />,
   )
 }
@@ -36,6 +37,12 @@ describe('Configuración → Privacidad: leer los sitios enlazados', () => {
       )?.[0]
     expect(tag).toContain('aria-checked="true"')
     expect(tag).not.toContain('disabled')
+  })
+
+  test('permite volver a ver el onboarding sin borrar datos', () => {
+    const html = render(false)
+    expect(html).toContain('Volver a ver el onboarding')
+    expect(html).toContain('Empezar el recorrido')
   })
 
   test('con ZDR el interruptor queda apagado y bloqueado', () => {

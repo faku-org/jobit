@@ -98,10 +98,15 @@
   /* Tonos del aura: siempre más claros que ink, para que la luz se lea
      contra la tarjeta, la página y el panel. Es el mismo haz del Beam del
      design system de Ad Astra: un cometa que recorre el borde (200° de nada,
-     cola que sube y cabeza clara) en vez de un anillo entero, así el color
-     queda localizado y no baña el contenido. Gira con --aura-angle.
+     cola que sube y cabeza clara). Gira con --aura-angle.
      --aura-hair es el pelo quieto que mantiene el filo cuando el cometa está
      del otro lado.
+
+     En reposo el borde se ve entero: un anillo de 360° con los mismos tonos
+     del aura, sin hueco transparente. Antes en reposo solo se veía un arco y
+     los otros lados quedaban apagados, que es lo que se veía feo. Al
+     activarse el anillo se reemplaza por el cometa, que al girar va
+     "desmarcando" los otros bordes y dejando el resto a oscuras.
 
      `--aura-gradient` NO se declara acá: una custom property sin registrar
      resuelve su `var()` donde se declara, y en `:root` `--aura-angle` vale
@@ -115,14 +120,27 @@
   --aura-hair: color-mix(in srgb, var(--color-brand) 22%, transparent);
 }
 
-/* El cometa. Va en cada elemento que anima `--aura-angle` (y en sus
-   pseudo-elementos), así el ángulo se lee ya animado. Los hijos (`::before`,
-   `.aura-glass-light`) lo heredan resuelto desde la caja. */
+/* El anillo de reposo y el cometa activo. Van en cada elemento que anima
+   `--aura-angle` (y en sus pseudo-elementos), así el ángulo se lee ya animado.
+   Los hijos (`::before`, `.aura-glass-light`) heredan `--aura-gradient` ya
+   resuelto desde la caja. */
 .aura,
 .aura-edge,
 .aura-edge::before,
 .aura-edge::after {
-  --aura-gradient: conic-gradient(
+  /* Anillo completo: cubre los 360° con los tonos del aura, sin transparencia. */
+  --aura-ring: conic-gradient(
+    from var(--aura-angle),
+    var(--aura-1) 0deg,
+    var(--aura-4) 60deg,
+    var(--aura-2) 120deg,
+    var(--aura-3) 180deg,
+    var(--aura-4) 240deg,
+    var(--aura-2) 300deg,
+    var(--aura-1) 360deg
+  );
+  /* Cometa: 200° de nada y un arco de luz. Efímero, solo al activarse. */
+  --aura-comet: conic-gradient(
     from var(--aura-angle),
     transparent 0deg,
     transparent 200deg,
@@ -132,6 +150,7 @@
     var(--aura-3) 350deg,
     transparent 360deg
   );
+  --aura-gradient: var(--aura-ring);
 }
 
 [data-theme='dark'] {
@@ -371,12 +390,12 @@
   animation: aura-spin 8s linear infinite;
 }
 
-/* En calma el cometa queda quieto (de 290° a 90° desde las 12, el mismo
-   lugar que con movimiento reducido) y gira solo cuando pasa algo: mientras
-   el sitio trabaja (`.aura-busy`) o mientras alguien apunta o enfoca la caja.
-   Con cinco ofertas que calzan, girando todas, el ojo no sabía a cuál ir, y
-   la casa pide un solo elemento vivo por pantalla. El `animation-delay`
-   negativo arranca la vuelta en ese ángulo, así al soltar no salta. */
+/* En calma el aura no gira: muestra el anillo entero y quieto. Se activa
+   solo cuando pasa algo: mientras el sitio trabaja (`.aura-busy`) o mientras
+   alguien apunta o enfoca la caja. Ahí cambia el anillo por el cometa y gira,
+   desmarcando los otros bordes. Con cinco ofertas que calzan, girando todas,
+   el ojo no sabía a cuál ir, y la casa pide un solo elemento vivo por
+   pantalla. El `animation-delay` negativo arranca la vuelta sin salto. */
 .aura,
 .aura-edge::before,
 .aura-edge::after {
@@ -391,7 +410,19 @@
 .aura-edge:hover::after,
 .aura-edge:focus-within::before,
 .aura-edge:focus-within::after {
+  --aura-gradient: var(--aura-comet);
   animation-play-state: running;
+}
+
+/* En pantallas táctiles no hay hover: el aura se activa sola para que no
+   quede muerta en mobile. Se deja encendida y girando, con el cometa. */
+@media (hover: none) {
+  .aura,
+  .aura-edge::before,
+  .aura-edge::after {
+    --aura-gradient: var(--aura-comet);
+    animation-play-state: running;
+  }
 }
 
 @keyframes aura-spin {
@@ -416,8 +447,8 @@
     drop-shadow(0 0 0.8px var(--color-onpanel));
 }
 
-/* Quien pidió menos movimiento se queda con el gradiente quieto, que sigue
-   diciendo lo mismo. El orbe ya se congela solo. */
+/* Quien pidió menos movimiento se queda con el anillo entero y quieto, que
+   sigue diciendo lo mismo. El orbe ya se congela solo. */
 @media (prefers-reduced-motion: reduce) {
   .aura,
   .aura-edge::before,
@@ -425,13 +456,23 @@
     animation: none;
   }
 
-  /* Quieto, el cometa queda arriba (de 290° a 90° desde las 12) y el pelo
-     cubre el resto del perímetro. */
+  /* Quieto, el aura muestra el anillo completo (no el cometa) aunque esté
+     en hover, enfocado o trabajando. Se repiten los selectores activos acá
+     para ganarle a su misma especificidad por orden: si no, el hover dejaría
+     un cometa estático y los bordes otra vez apagados. */
   .aura,
   .aura-edge,
   .aura-edge::before,
-  .aura-edge::after {
+  .aura-edge::after,
+  .aura-busy,
+  .aura:hover,
+  .aura:focus-within,
+  .aura-edge:hover::before,
+  .aura-edge:hover::after,
+  .aura-edge:focus-within::before,
+  .aura-edge:focus-within::after {
     --aura-angle: 90deg;
+    --aura-gradient: var(--aura-ring);
   }
 
   .aura::before {
@@ -439,10 +480,25 @@
   }
 }
 
+/* Mismo criterio para el interruptor "Reducir movimiento" de Preferencias. */
 [data-motion='reduce'] .aura,
 [data-motion='reduce'] .aura-edge::before,
 [data-motion='reduce'] .aura-edge::after {
   animation: none;
+}
+
+[data-motion='reduce'] .aura,
+[data-motion='reduce'] .aura-edge,
+[data-motion='reduce'] .aura-edge::before,
+[data-motion='reduce'] .aura-edge::after,
+[data-motion='reduce'] .aura-busy,
+[data-motion='reduce'] .aura:hover,
+[data-motion='reduce'] .aura:focus-within,
+[data-motion='reduce'] .aura-edge:hover::before,
+[data-motion='reduce'] .aura-edge:hover::after,
+[data-motion='reduce'] .aura-edge:focus-within::before,
+[data-motion='reduce'] .aura-edge:focus-within::after {
+  --aura-gradient: var(--aura-ring);
 }
 
 [data-motion='reduce'] .aura::before {

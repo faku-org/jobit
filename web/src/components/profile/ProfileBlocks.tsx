@@ -1,4 +1,4 @@
-import { ChevronDown, Compass, Lock } from '../../lib/icons.tsx'
+import { ChevronDown, Compass, Lock, RotateCcw } from '../../lib/icons.tsx'
 import { AnimatePresence, m } from 'motion/react'
 import { lazy, Suspense, useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
@@ -81,6 +81,7 @@ interface PrivacyBlockProps {
   counts: { saved: number; applications: number; dismissed: number }
   onChangePrivacy: (privacy: Privacy) => void
   onEraseEverything: () => void
+  onReplayOnboarding: () => void
 }
 
 /** Un interruptor por categoría, con lo que manda y lo que se pierde al
@@ -294,6 +295,7 @@ export function PrivacyBlock({
   counts,
   onChangePrivacy,
   onEraseEverything,
+  onReplayOnboarding,
 }: PrivacyBlockProps) {
   const t = useT()
   const [showPayload, setShowPayload] = useState(false)
@@ -389,6 +391,25 @@ export function PrivacyBlock({
             </m.div>
           ) : null}
         </AnimatePresence>
+      </div>
+
+      <div className="space-y-3 border-t border-onpanel/10 pt-3">
+        <div>
+          <p className="text-sm font-semibold text-onpanel">
+            {t('settings.replay.title')}
+          </p>
+          <p className="mt-0.5 text-caption leading-relaxed text-onpanel/60">
+            {t('settings.replay.hint')}
+          </p>
+        </div>
+        <button
+          className="inline-flex min-h-10 w-full items-center gap-2 rounded-lg bg-onpanel-wash px-2.5 py-2 text-left text-caption font-medium text-onpanel/80 transition-colors pointer-coarse:min-h-11 hover:bg-onpanel/20 hover:text-onpanel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          type="button"
+          onClick={onReplayOnboarding}
+        >
+          <RotateCcw aria-hidden className="size-3.5 shrink-0" />
+          {t('settings.replay.action')}
+        </button>
       </div>
 
       <DangerZone counts={counts} onEraseEverything={onEraseEverything} />

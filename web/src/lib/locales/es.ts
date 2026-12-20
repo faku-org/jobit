@@ -72,6 +72,7 @@ export const es = {
   'settings.group.looking': 'Qué buscás',
   'settings.group.self': 'Autoconocimiento',
   'settings.group.account': 'Cuenta y privacidad',
+  'settings.group.app': 'Esta app',
   'settings.app.title': 'Esta app',
   'settings.app.hint': 'Cómo se ve y cómo se mueve JobIt en este dispositivo.',
   'settings.card.perfil': 'Datos básicos',
@@ -140,6 +141,10 @@ export const es = {
     'Apaga y bloquea los interruptores de abajo. La búsqueda, el perfil y las ofertas siguen funcionando igual: lo único que deja de viajar es lo opcional. Al salir del modo vuelve lo que habías elegido.',
   'settings.privacy.zdr.locked':
     'Los interruptores están bloqueados mientras el modo privado total esté prendido.',
+  'settings.replay.title': 'Volver a ver el onboarding',
+  'settings.replay.hint':
+    'Recorré otra vez las preguntas con tus datos actuales. No borra nada.',
+  'settings.replay.action': 'Empezar el recorrido',
   'settings.privacy.stats.label': 'Estadísticas anónimas de uso',
   'settings.privacy.stats.hint':
     'Una vez por día, tu nivel educativo y cuántos títulos, cursos, guardadas y postulaciones tenés. Mientras navegás, el puesto que buscás, los filtros que usás y a qué avisos les diste a “Postularme”. Sin nombre, sin identificador y sin el texto que escribís.',
@@ -449,6 +454,7 @@ export const es = {
   'language.level.advanced': 'Avanzado',
   'language.level.native': 'Nativo',
   'links.add': 'Agregar',
+  'links.blocked': 'Ese sitio no se puede cargar como enlace por seguridad.',
   'links.error.duplicate': 'Ese link ya está cargado.',
   'links.error.url':
     'Ese link no parece una dirección web. Ejemplo: github.com/tu-usuario',

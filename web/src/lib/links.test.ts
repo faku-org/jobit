@@ -6,6 +6,7 @@ import {
   cleanUsername,
   detectNetwork,
   hasUsername,
+  isBlockedLink,
   linkKindOf,
   looksLikeLink,
   normalizeLinkUrl,
@@ -256,5 +257,45 @@ describe('LINK_KINDS', () => {
       expect(LINK_KINDS).toContain(kind as LinkKind)
     }
     expect(new Set(LINK_KINDS).size).toBe(LINK_KINDS.length)
+  })
+})
+
+describe('isBlockedLink', () => {
+  test('deja pasar sitios normales y portfolios', () => {
+    expect(isBlockedLink('https://github.com/faku')).toBe(false)
+    expect(isBlockedLink('https://miweb.com')).toBe(false)
+    expect(isBlockedLink('miweb.com/portfolio')).toBe(false)
+    expect(isBlockedLink('https://ana.dev/porn')).toBe(false)
+  })
+
+  test('bloquea dominios para adultos y sus subdominios', () => {
+    expect(isBlockedLink('https://www.pornhub.com/view')).toBe(true)
+    expect(isBlockedLink('pornhub.com')).toBe(true)
+    expect(isBlockedLink('https://es.xvideos.com/video')).toBe(true)
+    expect(isBlockedLink('https://onlyfans.com/ana')).toBe(true)
+  })
+
+  test('bloquea los TLDs de adultos', () => {
+    expect(isBlockedLink('https://sitio.xxx')).toBe(true)
+    expect(isBlockedLink('https://sitio.porn')).toBe(true)
+    expect(isBlockedLink('https://sitio.sex')).toBe(true)
+    expect(isBlockedLink('https://sitio.adult/a')).toBe(true)
+  })
+
+  test('bloquea IPs literales, localhost y hosts locales', () => {
+    expect(isBlockedLink('http://127.0.0.1:3000')).toBe(true)
+    expect(isBlockedLink('https://192.168.1.10/admin')).toBe(true)
+    expect(isBlockedLink('http://[::1]:8080')).toBe(true)
+    expect(isBlockedLink('http://localhost:3000')).toBe(true)
+    expect(isBlockedLink('localhost')).toBe(true)
+    expect(isBlockedLink('http://server.local/x')).toBe(true)
+    expect(isBlockedLink('https://api.internal')).toBe(true)
+    expect(isBlockedLink('http://abc.onion')).toBe(true)
+  })
+
+  test('una URL inválida no se considera bloqueada', () => {
+    expect(isBlockedLink('')).toBe(false)
+    expect(isBlockedLink('mi portfolio')).toBe(false)
+    expect(isBlockedLink('javascript:alert(1)')).toBe(false)
   })
 })

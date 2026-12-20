@@ -2,6 +2,7 @@ import {
   type LinkKind,
   detectNetwork,
   hasUsername,
+  isBlockedLink,
   normalizeLinkUrl,
   usernameFromUrl,
 } from './links.ts'
@@ -212,6 +213,7 @@ export function foundFromSite(payload: unknown): Found | null {
 }
 
 async function readSite(url: string, fetcher: Fetcher): Promise<ReadResult> {
+  if (isBlockedLink(url)) return { ok: false, error: 'blocked' }
   try {
     const response = await fetcher('/api/link-read', {
       method: 'POST',
@@ -254,6 +256,7 @@ export async function readLink(
   if (!allows(privacy, 'links') || link.read !== true) {
     return { ok: false, error: 'off' }
   }
+  if (isBlockedLink(link.url)) return { ok: false, error: 'blocked' }
   const source = readSource(link)
   if (source === null) return { ok: false, error: 'unreadable' }
   if (source === 'github') {
@@ -313,7 +316,7 @@ const NOT_A_PROFILE = new Set([
 /** Un link de la página que parece el perfil de la persona en una red conocida. */
 function profileLink(raw: string): ResumeLink | null {
   const url = normalizeLinkUrl(raw)
-  if (url === '') return null
+  if (url === '' || isBlockedLink(url)) return null
   const kind = detectNetwork(url)
   if (kind === null) return null
   if (hasUsername(kind)) {
@@ -379,7 +382,12 @@ export function proposalsFor(
   })
   /* El sitio que GitHub declara como suyo no es una red conocida: es su web. */
   const blog = source === 'github' ? normalizeLinkUrl(found.links[0] ?? '') : ''
-  if (blog !== '' && !have.has(blog) && !seen.has(blog)) {
+  if (
+    blog !== '' &&
+    !isBlockedLink(blog) &&
+    !have.has(blog) &&
+    !seen.has(blog)
+  ) {
     candidates.unshift({ kind: detectNetwork(blog) ?? 'portfolio', url: blog })
   }
   if (room > 0) {

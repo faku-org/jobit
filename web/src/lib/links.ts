@@ -131,6 +131,108 @@ const matchesDomain = (hostname: string, domains: readonly string[]): boolean =>
     (domain) => hostname === domain || hostname.endsWith(`.${domain}`),
   )
 
+/**
+ * Dominios para adultos que no se aceptan en los links del CV. Es una lista
+ * fija de los sitios más conocidos; sus subdominios caen solos con
+ * `matchesDomain`. No pretende ser exhaustiva, sólo frenar lo más común.
+ */
+const ADULT_DOMAINS: readonly string[] = [
+  'beeg.com',
+  'bongacams.com',
+  'brazzers.com',
+  'cam4.com',
+  'camsoda.com',
+  'chaturbate.com',
+  'clips4sale.com',
+  'drtuber.com',
+  'empflix.com',
+  'eporner.com',
+  'extremetube.com',
+  'fansly.com',
+  'hqporner.com',
+  'keezmovies.com',
+  'livejasmin.com',
+  'manyvids.com',
+  'motherless.com',
+  'myfreecams.com',
+  'onlyfans.com',
+  'porn.com',
+  'porn300.com',
+  'pornhd.com',
+  'pornhub.com',
+  'porntrex.com',
+  'redtube.com',
+  'rule34.xxx',
+  'sex.com',
+  'spankbang.com',
+  'stripchat.com',
+  'thumbzilla.com',
+  'tnaflix.com',
+  'tube8.com',
+  'xhamster.com',
+  'xhamster.desi',
+  'xnxx.com',
+  'xvideos.com',
+  'xvideos.es',
+  'youjizz.com',
+  'youporn.com',
+]
+
+/**
+ * TLDs de adultos. Quedan afuera `.tube` y `.cam` porque también los usan
+ * sitios que no son para adultos; sólo los que son exclusivamente adultos.
+ */
+const ADULT_TLDS = new Set(['adult', 'porn', 'sex', 'xxx'])
+
+/** Hosts que no son públicos (red local, Tor) o que no se quieren en el CV. */
+const BLOCKED_HOST_SUFFIXES = [
+  '.home.arpa',
+  '.internal',
+  '.local',
+  '.onion',
+  '.localdomain',
+]
+
+const IPV4 = /^(?:\d{1,3}\.){3}\d{1,3}$/
+
+function isBlockedHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/\.$/, '')
+  if (host === '') return false
+  if (host === 'localhost') return true
+  /* IPv6 (con corchetes o sin) e IPv4 literales. */
+  if (host.startsWith('[') || host.includes(':') || IPV4.test(host)) return true
+  if (
+    BLOCKED_HOST_SUFFIXES.some(
+      (suffix) => host === suffix.slice(1) || host.endsWith(suffix),
+    )
+  ) {
+    return true
+  }
+  if (matchesDomain(host, ADULT_DOMAINS)) return true
+  const tld = host.slice(host.lastIndexOf('.') + 1)
+  return ADULT_TLDS.has(tld)
+}
+
+/**
+ * Si un link apunta a un sitio bloqueado: para adultos conocidos, TLDs de
+ * adultos, hosts locales/no públicos o una IP literal. Una URL inválida no se
+ * considera bloqueada (de eso se encarga la validación normal).
+ */
+export function isBlockedLink(input: string): boolean {
+  const text = input.trim()
+  if (text === '') return false
+  const url = webUrl(text)
+  if (url !== null) return isBlockedHost(url.hostname)
+  /* `webUrl` exige un punto en el host, así que localhost y los IPv6 con
+   * corchetes no llegan a URL; igual se bloquean cuando están escritos como
+   * dirección http(s) o solos. */
+  if (/^(?:https?:\/\/)?(?:www\.)?localhost(?::\d+)?(?:[/?#]|$)/i.test(text))
+    return true
+  if (/^(?:https?:\/\/)?\[[0-9a-f:.]+\](?::\d+)?(?:[/?#]|$)/i.test(text))
+    return true
+  return false
+}
+
 const safeDecode = (segment: string): string => {
   try {
     return decodeURIComponent(segment)
