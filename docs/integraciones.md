@@ -55,12 +55,15 @@ Técnicamente resuelta y cubierta con tests de parseo (sin red). Lo que **no se 
 
 ### Variables de entorno
 
-| Variable              | Qué hace                                                                                   |
-| --------------------- | ------------------------------------------------------------------------------------------ |
-| `JOBIT_TREG_BOARDS`   | `greenhouse:slug,lever:site,ashby:board`. Enciende la fuente con boards gratis.            |
-| `JOBIT_TREG_TOKEN`    | Token del gateway (`X-Treg-Token`). Solo la búsqueda paga. Va en el `.env` fuera del repo. |
-| `JOBIT_TREG_SEARCH`   | `1` enciende la búsqueda paga por país (requiere token).                                   |
-| `JOBIT_TREG_MAX_COST` | Tope por llamada (`X-Treg-Route-Max-Cost`). Default `0.05`.                                |
+| Variable                   | Qué hace                                                                                                                                            |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `JOBIT_TREG_BOARDS`        | `greenhouse:slug,lever:site,ashby:board`. Enciende la fuente con boards gratis.                                                                     |
+| `JOBIT_TREG_TOKEN`         | Token del gateway (`X-Treg-Token`). Solo la búsqueda paga. Va en el `.env` fuera del repo. En la API sirve de alias de `TREG_DEFAULT_TOKEN` (#265). |
+| `JOBIT_TREG_SEARCH`        | `1` enciende la búsqueda paga por país (requiere token).                                                                                            |
+| `JOBIT_TREG_MAX_COST`      | Tope por llamada (`X-Treg-Route-Max-Cost`). Default `0.05`.                                                                                         |
+| `TREG_DEFAULT_TOKEN`       | Clave de la búsqueda compartida desde el navegador (#265). En `api/.env`; gana sobre el alias.                                                      |
+| `TREG_DEFAULT_DAILY_LIMIT` | Cupo diario por cuenta con la clave compartida. Default `3`.                                                                                        |
+| `TREG_PREMIUM_DAILY_LIMIT` | Cupo diario con plan premium vigente. Default `50`.                                                                                                 |
 
 ### Qué falta
 
@@ -79,10 +82,13 @@ visible (el grupo "De tus fuentes" del tablero y `job.source` en la ficha).
 ### Qué fuente y cómo se autentica
 
 - **Treg** (`https://treg.to/jobs-api`). La clave se saca en treg.to y se pega
-  en el panel; el gateway la pide en el encabezado `X-Treg-Token`. Se usa la
-  búsqueda por país (`treg.companies.jobs.search`), que es la paga: una página
-  de 10 ofertas por consulta, sin paginar, para que el gasto por búsqueda sea
-  una llamada.
+  en el panel; el gateway la pide en el encabezado `X-Treg-Token`. También se
+  puede usar sin clave propia la **clave compartida de JobIt** (#265) con la
+  sesión de usuario iniciada: cupo diario por cuenta (`TREG_DEFAULT_DAILY_LIMIT`,
+  default 3; `TREG_PREMIUM_DAILY_LIMIT`, default 50 con plan premium). La clave
+  propia, si está, tiene prioridad y no gasta cupo. Se usa la búsqueda por país
+  (`treg.companies.jobs.search`), que es la paga: una página de 10 ofertas por
+  consulta, sin paginar, para que el gasto por búsqueda sea una llamada.
 - **JSearch** (`https://rapidapi.com/letscrape-6bRBa3QguO5/api/jsearch`). Es
   una API de ofertas de Google for Jobs en RapidAPI. En el worker también está
   como fuente `jsearch` con `JOBIT_RAPID_TOKEN` (una página de 10 ofertas por
@@ -99,10 +105,13 @@ Uruguay`, `country=uy`, una página de 10 ofertas (`num_pages=1`), sin paginar
 ### Qué se manda
 
 - **Treg**, del navegador al proxy propio: `POST /api/fuentes/treg` con
-  `X-Treg-Token: <clave>` y `{ "country": "UY", "limit": 10 }`. Del proxy a
-  treg: la misma consulta más `title: '*'`, con la clave, el tope de costo que
-  fija el servidor (`X-Treg-Route-Max-Cost: 0.02`) y
-  `X-Treg-Route-Strict-Filters: 1`. La persona no elige el tope.
+  `{ "country": "UY", "limit": 10 }`, con `X-Treg-Token: <clave>` si la persona
+  cargó su clave o sin ese encabezado para usar la clave compartida con la
+  cookie `jobit_session`. Del proxy a treg: la misma consulta más `title: '*'`,
+  con la clave que corresponda, el tope de costo que fija el servidor
+  (`X-Treg-Route-Max-Cost: 0.02`) y `X-Treg-Route-Strict-Filters: 1`. La persona
+  no elige el tope. El panel pide `GET /api/fuentes/treg/status` para mostrar
+  cupo restante y si hay sesión o plan premium.
 - **JSearch**, directo del navegador a RapidAPI:
   `GET https://jsearch.p.rapidapi.com/search-v2?query=empleos%20en%20Uruguay&country=uy&page=1&num_pages=1`
   con la clave en `x-rapidapi-key`. No pasa por la API de JobIt.
@@ -125,8 +134,9 @@ JSearch no necesita proxy: probado el 2026-12-18, el `OPTIONS` a
 `x-rapidapi-key` y `x-rapidapi-host`. Por eso su consulta sale directo del
 navegador y la clave no toca el servidor de JobIt.
 
-El proxy no es una integración: no tiene credenciales propias, no guarda ni
-registra nada, tiene presupuesto propio (6 por minuto por dirección) y solo
+El proxy no es una integración: la clave propia no se guarda ni se registra y
+la compartida solo deja un contador diario por cuenta en `treg_usage` (nunca
+hora ni consulta). Tiene presupuesto propio (6 por minuto por dirección) y solo
 reenvía esa búsqueda. Ver la ruta en [`api.md`](api.md).
 
 ### Qué queda en el navegador y qué pasa si no hay clave
@@ -135,10 +145,13 @@ reenvía esa búsqueda. Ver la ruta en [`api.md`](api.md).
   el resto de lo de la persona. **No entra en el sync de la cuenta**:
   `SyncedState` no la nombra, así que no viaja a otro navegador ni al servidor.
   Borrar todos mis datos la borra.
-- Sin clave, o con la fuente apagada, no hay consulta y el tablero queda como
-  antes: las ofertas de la fuente no aparecen y ningún otro lado se toca.
-- Si la fuente falla (clave vencida, sin saldo, sin respuesta) el panel lo dice
-  con una frase y el resto del tablero sigue igual.
+- Sin clave propia y sin sesión iniciada (o sin clave compartida configurada),
+  o con la fuente apagada, no hay consulta y el tablero queda como antes: las
+  ofertas de la fuente no aparecen y ningún otro lado se toca. El panel dice que
+  hay que iniciar sesión o cargar la clave propia.
+- Si la fuente falla (clave vencida, sin saldo, cupo diario agotado, sin
+  respuesta) el panel lo dice con una frase, distingue el cupo compartido del
+  saldo de la clave propia, y el resto del tablero sigue igual.
 - El mapeo de Treg es el mismo del worker (`worker/src/sources/treg-map.ts`), sin
   copia: las filas del gateway se leen en un solo lugar y el detalle
   (descripción, sueldo, jornada) sale del mismo crudo. El de JSearch vive en

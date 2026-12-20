@@ -37,7 +37,12 @@ export function useApiSources(
   /** Pedir ofertas a un tercero es lo mismo que un feed: la privacidad manda. */
   const reading = allows(privacy, 'feeds')
   const enabled = reading
-    ? sources.filter((source) => source.enabled && source.key.trim() !== '')
+    ? sources.filter(
+        (source) =>
+          source.enabled &&
+          (source.key.trim() !== '' ||
+            apiSource(source.id)?.sharedKey === true),
+      )
     : []
   /** Se vuelve a pedir solo cuando cambia la fuente, su clave o su interruptor. */
   const key = enabledSourcesKey(enabled)

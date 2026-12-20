@@ -908,9 +908,21 @@ export const en: Partial<Messages> = {
   'apiSource.count': '{n} offers',
   'apiSource.private':
     'The key stays in this browser. Sources that cannot be queried directly go through the JobIt relay, which stores neither the key nor the query.',
+  'apiSource.treg.ownKey':
+    'You are using your own key: it does not use the shared quota.',
+  'apiSource.treg.quota':
+    'Shared key: {remaining} of {limit} searches left today.',
+  'apiSource.treg.premium':
+    'Premium: {limit} searches per day with the shared key.',
+  'apiSource.treg.premiumHint': 'Premium gives you more searches per day.',
+  'apiSource.treg.sharedSignedOut':
+    'Sign in to use JobIt’s shared key, or add your own key.',
   'apiSource.error.sinClave': 'The key is missing',
+  'apiSource.error.sinClaveCuenta': 'Sign in or add your own key',
   'apiSource.error.claveInvalida': 'The key is not valid or expired',
-  'apiSource.error.sinCupo': 'The source has no balance',
+  'apiSource.error.sinCupo': 'Your key has no balance',
+  'apiSource.error.sinCupoDiario':
+    'Your quota for today is used up. Add your own key or upgrade to Premium.',
   'apiSource.error.sinRespuesta': 'No answer',
   'apiSource.error.sinOfertas': 'It returned no offers',
   'apiSource.error.formatoRaro': 'The answer was not understood',
@@ -3701,6 +3713,21 @@ export const en: Partial<Messages> = {
 
   'admin.boosts.revokeAria': 'Remove the feature from {title}',
 
+  'admin.treg.lead':
+    'Premium plan for user accounts: a higher quota for Treg’s shared key. Until payments exist it is granted by hand; it expires on its own by date.',
+  'admin.treg.handle': 'Account handle',
+  'admin.treg.handlePlaceholder': 'faku',
+  'admin.treg.days': 'Plan days',
+  'admin.treg.grant': 'Grant plan',
+  'admin.treg.until': 'until {date}',
+  'admin.treg.activeTitle': 'Active plans',
+  'admin.treg.activeEmpty': 'None right now.',
+  'admin.treg.expiredTitle': 'Expired plans',
+  'admin.treg.revoke': 'Remove',
+  'admin.treg.revokeAria': 'Remove the plan from {handle}',
+  'admin.treg.empty': 'No plans granted yet.',
+  'admin.treg.invalid': 'Type an account handle',
+
   'admin.setup.finish': 'Create the account',
   'admin.setup.hint':
     'There are no administrators yet. To claim the panel you have to prove you have access to the server.',
@@ -3732,6 +3759,8 @@ export const en: Partial<Messages> = {
   'admin.tab.offers': 'Offers',
 
   'admin.tab.services': 'Services',
+
+  'admin.tab.treg': 'Treg',
 
   'admin.tab.usage': 'Usage',
   'admin.feedback.lead':
