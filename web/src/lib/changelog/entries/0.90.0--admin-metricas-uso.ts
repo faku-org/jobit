@@ -1,7 +1,9 @@
-import type { ChangelogFragment } from '../changelog.ts'
+import type { ChangelogEntry } from '../changelog.ts'
 
 /** Áreas más vistas en el panel de uso y el vocabulario de secciones completo */
-export const entry: ChangelogFragment = {
+export const entry: ChangelogEntry = {
+  version: '0.90.0',
+  date: '2026-12-20',
   audience: 'internal',
   title: {
     es: 'El panel de uso muestra las áreas más vistas',
