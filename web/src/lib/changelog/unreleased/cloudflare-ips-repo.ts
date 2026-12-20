@@ -1,10 +1,8 @@
-import type { ChangelogEntry } from '../changelog.ts'
+import type { ChangelogFragment } from '../changelog.ts'
 
-/** v0.90.1 · El script de rangos de Cloudflare vive en el repo y corre en cada deploy */
-export const entry: ChangelogEntry = {
-  version: '0.90.1',
+/** El script de rangos de Cloudflare vive en el repo y corre en cada deploy */
+export const entry: ChangelogFragment = {
   audience: 'internal',
-  date: '2026-12-18',
   title: {
     es: 'El script que refresca los rangos de Cloudflare vive en el repo',
     en: 'The Cloudflare range refresh script lives in the repo',

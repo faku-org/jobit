@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { readdirSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { PROFILE_SECTIONS } from '../components/profile/profile-sections.ts'
 import {
   LATEST_PUBLIC,
@@ -13,6 +13,15 @@ import {
   releaseDay,
   whereHref,
 } from './changelog.ts'
+import {
+  NEXT_VERSION,
+  SEQUENTIAL_SINCE,
+  compareVersions,
+  isSequentialNext,
+  nextReleaseVersion,
+  parseVersion,
+  stampFragment,
+} from './changelog/version.ts'
 import { CHANGELOG, LATEST } from './changelog/index.ts'
 import { VIEWS } from './url.ts'
 
@@ -20,9 +29,13 @@ import { VIEWS } from './url.ts'
  * El changelog es la cara pública de cada versión, así que se revisa como
  * código: cada entrada vive en su archivo, el índice tiene que estar generado,
  * cada texto tiene que estar en los tres idiomas y cada destino tiene que
- * abrir algo. Lo que falla acá es un release sin nota o un enlace que no
- * existe.
+ * abrir algo. Lo que falla acá es un release sin nota, una versión escrita a
+ * mano en un PR o un salto de numeración.
  */
+
+const DIR = `${import.meta.dir}/changelog`
+const ENTRIES = `${DIR}/entries`
+const UNRELEASED = `${DIR}/unreleased`
 
 const manifest = (await Bun.file(
   `${import.meta.dir}/../../../package.json`,
@@ -30,10 +43,38 @@ const manifest = (await Bun.file(
   version: string
 }
 
-const files = readdirSync(`${import.meta.dir}/changelog/entries`)
+const releasedFiles = readdirSync(ENTRIES)
   .filter((file) => file.endsWith('.ts'))
-  .map((file) => file.replace(/\.ts$/, ''))
-  .sort((one, other) => (isNewer(one, other) ? -1 : 1))
+  .sort((one, other) => one.localeCompare(other))
+const fragmentFiles = existsSync(UNRELEASED)
+  ? readdirSync(UNRELEASED)
+      .filter((file) => file.endsWith('.ts'))
+      .sort((one, other) => one.localeCompare(other))
+  : []
+const knownFiles = [...releasedFiles, ...fragmentFiles]
+const releasedManifest = JSON.parse(
+  readFileSync(`${DIR}/released.json`, 'utf8'),
+) as string[]
+
+const sourceOf = (file: string, dir = ENTRIES): string =>
+  readFileSync(`${dir}/${file}`, 'utf8')
+
+const versionOf = (file: string): string => {
+  const raw = sourceOf(file)
+  const found = /^\s*version:\s*'([^']+)'/m.exec(raw)
+  if (!found) throw new Error(`Entrada sin version: ${file}`)
+  return found[1]!
+}
+
+const releasedVersions = [
+  ...new Set(
+    releasedFiles.map((file) => {
+      const version = versionOf(file)
+      expect(parseVersion(version)).not.toBeNull()
+      return version
+    }),
+  ),
+].sort(compareVersions)
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 
@@ -46,9 +87,13 @@ const texts = (entry: (typeof CHANGELOG)[number]) => [
 
 describe('changelog', () => {
   test('hay una entrada por archivo y el índice las tiene todas', () => {
-    const versions = CHANGELOG.map((entry) => entry.version)
-    expect(versions).toEqual(files)
-    expect(new Set(versions).size).toBe(versions.length)
+    expect(CHANGELOG.length).toBe(knownFiles.length)
+    expect(new Set(knownFiles).size).toBe(knownFiles.length)
+  })
+
+  test('entries/ y released.json tienen exactamente los archivos publicados', () => {
+    expect([...releasedManifest].sort()).toEqual(releasedFiles)
+    expect(new Set(releasedManifest).size).toBe(releasedManifest.length)
   })
 
   test('cada entrada elige audiencia pública o interna', () => {
@@ -110,15 +155,61 @@ describe('changelog', () => {
     expect(noteText(internal!, 'en').startsWith('Internal')).toBe(false)
   })
 
-  test('la versión del archivo es la de la entrada', () => {
-    for (const version of files) {
-      const found = CHANGELOG.find((entry) => entry.version === version)
-      expect(found?.version).toBe(version)
+  test('los publicados tienen versión numérica y los fragmentos no eligen número ni fecha', () => {
+    for (const file of releasedFiles) {
+      expect(parseVersion(versionOf(file))).not.toBeNull()
+    }
+    for (const file of fragmentFiles) {
+      const raw = sourceOf(file, UNRELEASED)
+      expect(raw).toContain('ChangelogFragment')
+      expect(raw).not.toMatch(/^\s*(version|date):/m)
     }
   })
 
-  test('la última entrada no es más vieja que la versión publicada', () => {
-    expect(isNewer(manifest.version, LATEST.version)).toBe(false)
+  test('cada publicado lleva su versión en el nombre del archivo', () => {
+    for (const file of releasedFiles) {
+      const version = versionOf(file)
+      if (file === `${version}.ts`) continue
+      expect(file.startsWith(`${version}--`)).toBe(true)
+      expect(file.slice(version.length + 2)).toMatch(
+        /^[a-z0-9]+(?:-[a-z0-9]+)*\.ts$/,
+      )
+    }
+  })
+
+  test('package.json coincide con la última versión publicada', () => {
+    expect(releasedVersions.at(-1) ?? '').toBe(manifest.version)
+  })
+
+  test('las versiones publicadas avanzan de a un paso desde 0.89.0, sin saltos', () => {
+    const start = releasedVersions.indexOf(SEQUENTIAL_SINCE)
+    expect(start).toBeGreaterThanOrEqual(0)
+    for (let index = start + 1; index < releasedVersions.length; index += 1) {
+      const previous = releasedVersions[index - 1]!
+      const current = releasedVersions[index]!
+      expect(isSequentialNext(previous, current)).toBe(true)
+    }
+  })
+
+  test('los fragmentos sin publicar toman la próxima versión provisional', () => {
+    const provisional = nextReleaseVersion(manifest.version)
+    if (fragmentFiles.length === 0) {
+      expect(CHANGELOG.every((entry) => entry.version !== provisional)).toBe(
+        true,
+      )
+      return
+    }
+    expect(CHANGELOG[0]?.version).toBe(provisional)
+    expect(
+      CHANGELOG.filter((entry) => entry.version === provisional).length,
+    ).toBe(fragmentFiles.length)
+  })
+
+  test('lo último del índice es la versión publicada o la próxima provisional', () => {
+    const expected = fragmentFiles.length
+      ? nextReleaseVersion(manifest.version)
+      : manifest.version
+    expect(LATEST.version).toBe(expected)
   })
 
   test('la fecha de cada entrada es un día real', () => {
@@ -175,6 +266,44 @@ describe('changelog', () => {
   })
 })
 
+describe('versionado por release', () => {
+  test('la próxima versión avanza un solo paso desde la última publicada', () => {
+    expect(nextReleaseVersion('0.89.0')).toBe('0.90.0')
+    expect(nextReleaseVersion('0.90.0')).toBe('0.91.0')
+    expect(nextReleaseVersion('0.90.2')).toBe('0.91.0')
+    expect(nextReleaseVersion('0.89.0', 'patch')).toBe('0.89.1')
+    expect(nextReleaseVersion('0.89.1', 'patch')).toBe('0.89.2')
+    expect(NEXT_VERSION).toBe('next')
+  })
+
+  test('solo acepta un paso posterior y rechaza saltos como 0.89.0 → 0.95.0', () => {
+    expect(isSequentialNext('0.89.0', '0.90.0')).toBe(true)
+    expect(isSequentialNext('0.89.0', '0.89.1')).toBe(true)
+    expect(isSequentialNext('0.90.0', '0.90.1')).toBe(true)
+    expect(isSequentialNext('0.90.1', '0.91.0')).toBe(true)
+    expect(isSequentialNext('0.89.0', '0.95.0')).toBe(false)
+    expect(isSequentialNext('0.89.0', '0.99.0')).toBe(false)
+    expect(isSequentialNext('0.89.0', '0.90.1')).toBe(false)
+    expect(isSequentialNext('0.90.0', '0.92.0')).toBe(false)
+    expect(isSequentialNext('0.89.0', '0.89.0')).toBe(false)
+  })
+
+  test('estampar un fragmento le pone versión y fecha y lo vuelve entrada publicada', () => {
+    const source = `import type { ChangelogFragment } from '../changelog.ts'\n\nexport const entry: ChangelogFragment = {\n  audience: 'internal',\n  title: { es: 'a', en: 'a', pt: 'a' },\n}\n`
+    const out = stampFragment(source, '0.90.0', '2026-12-20')
+    expect(out).toContain('ChangelogEntry')
+    expect(out).not.toContain('ChangelogFragment')
+    expect(out).toContain(
+      "= {\n  version: '0.90.0',\n  date: '2026-12-20',\n  audience: 'internal',",
+    )
+    expect(() => stampFragment(source, '0.90', '2026-12-20')).toThrow()
+    expect(() => stampFragment(source, '0.90.0', '20-12-2026')).toThrow()
+    expect(() => stampFragment(source, '0.90.0', '2026-12-20')).not.toThrow()
+    const already = `${source.replace("audience: 'internal',", "version: '0.99.0',\n  audience: 'internal',")}`
+    expect(() => stampFragment(already, '0.90.0', '2026-12-20')).toThrow()
+  })
+})
+
 describe('lo nuevo desde la última visita', () => {
   test('sin versión guardada no se anuncia nada', () => {
     expect(entriesSince(null, CHANGELOG)).toEqual([])
@@ -188,7 +317,7 @@ describe('lo nuevo desde la última visita', () => {
   test('una versión anterior trae lo que vino después, solo lo público', () => {
     const unseen = entriesSince('0.0.1', CHANGELOG)
     expect(unseen.length).toBe(PUBLIC_CHANGELOG.length)
-    expect(unseen[0]).toBe(LATEST_PUBLIC)
+    expect(unseen[0]).toEqual(LATEST_PUBLIC)
     for (const entry of unseen) {
       expect(entry.audience).toBe('public')
     }

@@ -22,7 +22,7 @@ export function Changelog() {
         {CHANGELOG.map((entry) => (
           <article
             className="rounded-2xl border border-sky/60 bg-surface p-4"
-            key={entry.version}
+            key={`${entry.version}-${entry.title.es}`}
           >
             <header className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
               <span className="rounded-full bg-wash px-2 py-0.5 font-mono text-caption font-medium text-soft">

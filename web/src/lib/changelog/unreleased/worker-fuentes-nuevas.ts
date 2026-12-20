@@ -1,10 +1,8 @@
-import type { ChangelogEntry } from '../changelog.ts'
+import type { ChangelogFragment } from '../changelog.ts'
 
-/** v0.98.0 · El worker suma JSearch y prende Treg y las páginas propias de las empresas */
-export const entry: ChangelogEntry = {
-  version: '0.98.0',
+/** El worker suma JSearch y prende Treg y las páginas propias de las empresas */
+export const entry: ChangelogFragment = {
   audience: 'public',
-  date: '2026-12-19',
   title: {
     es: 'Más ofertas de trabajo: Computrabajo, Treg, JSearch y sitios de empresas',
     en: 'More job offers: Computrabajo, Treg, JSearch and company sites',
