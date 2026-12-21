@@ -117,6 +117,11 @@ const SOURCES = new Set([
   'gallito',
   'uruguayconcursa',
   'empleo',
+  'computrabajo',
+  'randstad',
+  'treg',
+  'jsearch',
+  'sitio_propio',
 ])
 
 /** Los nombres de filtro que entiende /api/jobs, para contar cuáles se usan

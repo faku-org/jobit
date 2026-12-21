@@ -137,6 +137,10 @@ Prioridad de issues (2026-11-05): #15, #5, #3, #1, #26, #45, #48.
   `sitemap.xml` y lee cada `/anuncio/<slug>` (JSON-LD `JobPosting` +
   secciones). Cachea lo parseado en `worker/cache/gallito.json` y filtra los
   vencidos. Etiqueta en la UI: `Gallito`.
+- **Randstad Uruguay** (`worker/src/sources/randstad.ts`): fuente activa por
+  defecto. Lee `sitemap-jobdetails.xml` y cada detalle `/trabajos/<slug>_<id>`
+  (JSON-LD `JobPosting`), cachea en `worker/cache/randstad.json` y filtra los
+  vencidos. Etiqueta en la UI: `Randstad`.
 - **Configuración de país** (`worker/src/countries.ts`): `JOBIT_COUNTRY`
   (default `UY`) y `JOBIT_COUNTRIES` (lista permitida, default el país activo).
   `parseCountry`, `readCountryConfig`, `countryName`, `currencyOf` y
@@ -146,7 +150,7 @@ Prioridad de issues (2026-11-05): #15, #5, #3, #1, #26, #45, #48.
   elegir fuentes en el worker, filtrar el panel de Configuración y saltar
   fuentes que no cubren el país activo.
 - **Worker**: `selectSources` omite limpiamente BuscoJobs, Uruguay Concursa,
-  Empleo.com.uy, Computrabajo UY, Gallito y sitio propio si el país no es UY.
+  Empleo.com.uy, Computrabajo UY, Gallito, Randstad y sitio propio si el país no es UY.
   Treg (búsqueda y boards libres) y JSearch usan el país configurado.
 - **API**: el reenvío de Treg usa el país activo por defecto y acepta otro solo
   si está en `JOBIT_COUNTRIES` (fuera de la lista: 422). `/api/meta` expone

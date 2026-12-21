@@ -34,6 +34,7 @@ corre el worker). `worker/.env.example` tiene todo.
 | `JOBIT_COUNTRY`        | País activo (ISO alfa-2; `UY` por defecto).                                                                                     |
 | `JOBIT_COUNTRIES`      | Lista permitida separada por coma (default: el país activo).                                                                    |
 | `JOBIT_GALLITO_MAX`    | Avisos nuevos de Gallito a leer por corrida (900 por defecto).                                                                  |
+| `JOBIT_RANDSTAD_MAX`   | Avisos nuevos de Randstad a leer por corrida (200 por defecto).                                                                 |
 
 ## Fuentes
 
@@ -44,6 +45,7 @@ corre el worker). `worker/.env.example` tiene todo.
 | Empleo.com.uy       | Activa. API REST de WordPress: trae el aviso entero, sin clave.                                                                  |
 | Computrabajo        | Activa. Portada por departamento y detalle con su JSON-LD `JobPosting`; desde una IP residencial contesta directo.               |
 | Gallito Luis        | Activa. Lee el sitemap y el detalle de cada aviso (`/anuncio/<slug>`); no toca `/buscar/`, que el robots prohíbe.                |
+| Randstad Uruguay    | Activa. Sitemap de avisos vigentes y detalle con su JSON-LD `JobPosting`; cachea en `worker/cache/randstad.json`.                |
 | Treg                | Activa con `JOBIT_TREG_*` (boards o búsqueda paga por país).                                                                     |
 | JSearch             | Activa con `JOBIT_RAPID_TOKEN`: Google for Jobs vía RapidAPI, una página de 10 ofertas por corrida.                              |
 | Sitio de la empresa | Activa con `JOBIT_CAREERS=1`: páginas propias descubiertas con Exa (ver [descubrimiento-empleos.md](descubrimiento-empleos.md)). |
@@ -61,6 +63,18 @@ avisos nuevos, y los vencidos (`validThrough` pasado) se descartan.
 `JOBIT_GALLITO_MAX` limita cuántos avisos nuevos se leen por corrida (900 por
 defecto; el sitemap tiene unos 800).
 
+### Randstad Uruguay (`randstad.com.uy`)
+
+La consultora publica los avisos vigentes en
+`/sitemaps/jobs/sitemap-jobdetails.xml` y su `robots.txt` permite `/trabajos/`
+(solo prohíbe parámetros de búsqueda y `/apply/`). Se abre cada
+`/trabajos/<slug>_<ciudad>_<id>`, donde el JSON-LD `JobPosting` da título,
+empresa, ubicación, fechas, jornada y salario, y la descripción convertida a
+texto. El aviso parseado queda en `worker/cache/randstad.json` por URL; las
+corridas siguientes solo piden los nuevos y se descartan los vencidos.
+`JOBIT_RANDSTAD_MAX` limita cuántos avisos nuevos se leen por corrida (200 por
+defecto).
+
 ### País configurado y fuentes internacionales
 
 El país activo sale de `JOBIT_COUNTRY` (UY por defecto) y `JOBIT_COUNTRIES` es
@@ -69,7 +83,7 @@ Sin variables, todo funciona igual que antes. La tabla de cobertura vive en
 `worker/src/sources/capabilities.ts` y la usan el worker, la API y la web:
 
 - **Fuentes con scraper uruguayo** (BuscoJobs, Uruguay Concursa, Empleo.com.uy,
-  Computrabajo UY, Gallito, Sitio de la empresa): se omiten limpiamente cuando
+  Computrabajo UY, Gallito, Randstad, Sitio de la empresa): se omiten limpiamente cuando
   `JOBIT_COUNTRY` no es `UY`; la corrida lo informa en el log.
 - **Fuentes por país** (Treg y JSearch): leen el país configurado en la consulta
   y en el filtro de filas. Treg además filtra las boards libres por ese país.

@@ -197,3 +197,28 @@ export function gallitoCategory(area: string, title: string): string {
   const rule = GALLITO_AREA.find(([pattern]) => pattern.test(area))
   return rule ? rule[1] : 'otros'
 }
+
+/**
+ * Randstad expone la categoría de su breadcrumb ("administración y
+ * secretariado", "ventas"...). Igual que Gallito, el título decide primero y
+ * el área es el respaldo.
+ */
+const RANDSTAD_AREA: [RegExp, string][] = [
+  [/ventas/i, 'ventas'],
+  [/administraci[oó]n|secretariado/i, 'administracion'],
+  [/atenci[oó]n al cliente|call center/i, 'atencion-cliente'],
+  [/log[ií]stica|transporte|distribuci[oó]n/i, 'logistica'],
+  [/producci[oó]n|industria|manufactura/i, 'produccion'],
+  [/tecnolog[ií]a|inform[aá]tica|\bit\b/i, 'tecnologia'],
+  [/contabilidad|finanzas/i, 'contabilidad-finanzas'],
+  [/recursos humanos/i, 'rrhh'],
+  [/salud/i, 'salud'],
+  [/ingenier[ií]a/i, 'ingenieria'],
+  [/marketing|comunicaci[oó]n|publicidad/i, 'marketing'],
+  [/mantenimiento|construcci[oó]n|oficios|t[eé]cnic/i, 'oficios'],
+]
+export function randstadCategory(area: string, title: string): string {
+  if (titleCategory(title)) return titleCategory(title) ?? 'otros'
+  const rule = RANDSTAD_AREA.find(([pattern]) => pattern.test(area))
+  return rule ? rule[1] : 'otros'
+}

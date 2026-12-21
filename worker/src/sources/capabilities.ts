@@ -26,6 +26,7 @@ export const SOURCE_CAPABILITIES: Record<SourceId | 'jobit', SourceCapability> =
     uruguayconcursa: { countries: ['UY'], anyCountry: false, keyed: false },
     empleo: { countries: ['UY'], anyCountry: false, keyed: false },
     computrabajo: { countries: ['UY'], anyCountry: false, keyed: false },
+    randstad: { countries: ['UY'], anyCountry: false, keyed: false },
     treg: { countries: 'any', anyCountry: true, keyed: true },
     jsearch: { countries: 'any', anyCountry: true, keyed: true },
     /** El descubrimiento (Exa) y el filtro por departamento son de Uruguay. */
