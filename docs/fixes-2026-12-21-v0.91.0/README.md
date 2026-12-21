@@ -38,8 +38,10 @@ lo confundieron con otro producto; la portada no tenía texto en el HTML crudo y
       páginas de preguntas. Verificado por el test de SEO que parsea todos los
       bloques JSON-LD del sitemap.
 - [~] **7. Terceros ([#342](https://github.com/faku-org/jobit/issues/342)).**
-  Kit de outreach en `docs/aeo/outreach.md` con destinos citados por los motores
-  y texto corto correcto. **Pendiente el envío manual de Faku.**
+  Kit de outreach completo en `docs/aeo/outreach.md`: destinos citados por los
+  motores, contactos verificados (con lo dudoso marcado «verificar a mano»),
+  mensajes listos por destino y tabla de seguimiento. **Pendiente el envío
+  manual de Faku.**
 - [x] **8. Medición y repetición ([#339](https://github.com/faku-org/jobit/issues/339)).**
       Runbook en `docs/aeo/README.md`, audit guardado en `docs/aeo/2026-12-21/` y
       pasos para repetir las mismas preguntas con `score_answers.py`; guía de
