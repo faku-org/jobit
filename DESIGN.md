@@ -175,7 +175,11 @@ listado. Reglas:
 - Una URL vieja que cambió de lugar se lee como lo que es hoy y se reescribe sola
   (`LEGACY` en `web/src/lib/url.ts`); no se rompen enlaces compartidos.
   `?view=profile#cv` ahora abre `?view=settings#cv`.
-- Novedades de JobIt (`?view=changelog`) se abre desde el menú de Preferencias, no
+- La isla no acumula accesos sueltos: marca, búsqueda (Ctrl+K), publicar y, en
+  teléfono, filtros. Preferencias (tema e idioma), las páginas (Configuración,
+  Novedades, Ayuda y Novedades de JobIt) y las acciones (feedback, instalar) se
+  agrupan en un solo menú (`PreferencesMenu`) con grupos y roles `menu`/`menuitem`.
+- Novedades de JobIt (`?view=changelog`) se abre desde el menú de la isla, no
   lleva pestañas y lista tarjetas por versión: cada una dice qué cambió, dónde se
   prueba y a qué issues responde. En desarrollo suma el botón `Probar` que abre la
   vista y el ancla de la entrada; en producción marca con `Nuevo` lo que llegó
@@ -305,7 +309,8 @@ una plantilla.
     (hoja de superficie sólida con la navegación y el conteo; Esc cierra, el
     foco queda atrapado y vuelve al botón). Sin JS la isla muestra todo en dos
     filas.
-  - App: la isla suma el conteo (`meta.count`) donde estaba el lema.
+  - App: la isla suma el conteo (`meta.count`) donde estaba el lema y un solo
+    botón Menú (preferencias, novedades, ayuda y más) en lugar de accesos sueltos.
   - Panel de empresa (`empresas/PanelHeader.tsx`): marca, separador, logo +
     nombre de la empresa y debajo, como línea quieta (punto lleno si la página
     es pública, hueco si no), su estado real: Visible / Oculta: falta verificar

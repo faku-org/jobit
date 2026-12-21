@@ -99,9 +99,15 @@ El estado de la pantalla vive en la URL (`lib/url.ts`, `hooks/useViewLink.ts`).
 | `/?view=saved`       | Guardadas. Con `&tab=tracking`, Seguimiento.                                                                                         |
 | `/?view=market`      | Mercado.                                                                                                                             |
 | `/?view=settings#cv` | Configuración: cuatro grupos (Sobre vos, Qué buscás, Autoconocimiento, Cuenta y privacidad); el ancla nombra una tarjeta o un grupo. |
-| `/?view=news`        | Novedades (campana de la isla).                                                                                                      |
-| `/?view=help`        | Ayuda (signo de pregunta de la isla).                                                                                                |
+| `/?view=news`        | Novedades (en el menú de la isla).                                                                                                   |
+| `/?view=help`        | Ayuda (en el menú de la isla).                                                                                                       |
 | `/?view=test`        | Test de autoconocimiento (desde Perfil).                                                                                             |
+
+La isla del tablero no tiene un botón por acceso: marca, búsqueda (Ctrl+K),
+publicar y, en teléfono, filtros. Preferencias (tema e idioma), las páginas
+(Configuración, Novedades, Ayuda y Novedades de JobIt) y las acciones (feedback,
+instalar) viven en un solo menú (`PreferencesMenu`) con grupos y roles
+`menu`/`menuitem`. Esc y tocar afuera lo cierran.
 
 En el teléfono (debajo de `md`) las pestañas van en una barra fija abajo
 (`MobileTabBar`, la lista sale de `boardTabs.ts`): se esconde al bajar el scroll y
