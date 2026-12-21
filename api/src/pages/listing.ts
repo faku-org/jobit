@@ -1,7 +1,7 @@
 import { type MarketReport } from '../market.ts'
 import { type Job, type JobsFile } from '../types.ts'
-import { button, hero, section } from './components.ts'
-import { escapeHtml } from './html.ts'
+import { button, hero, section, webPage } from './components.ts'
+import { escapeHtml, publicOrigin } from './html.ts'
 import { icon } from './icons.ts'
 import { dateLabel } from './job.ts'
 import { layout } from './layout.ts'
@@ -28,6 +28,23 @@ export const jobListHtml = (jobs: Job[]): string =>
 export const jobCountNote = (count: number): string =>
   `${count} ${count === 1 ? 'oferta' : 'ofertas'}${count > 100 ? ' (mostrando las primeras 100)' : ''}`
 
+/** `ItemList` con las mismas ofertas visibles del listado, en orden. */
+export function jobItemListLd(jobs: Job[]): Record<string, unknown> | null {
+  if (jobs.length === 0) return null
+  const origin = publicOrigin()
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    numberOfItems: Math.min(jobs.length, 100),
+    itemListElement: jobs.slice(0, 100).map((job, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      url: `${origin}/empleo/${encodeURIComponent(job.id)}`,
+      name: job.title,
+    })),
+  }
+}
+
 export function listPageHtml(options: {
   title: string
   description: string
@@ -51,15 +68,17 @@ ${hero(
 )}
 ${section('ofertas', 'Ofertas abiertas', `<ul class="jobs">${jobListHtml(jobs)}</ul>`, jobCountNote(jobs.length))}`
 
-  return layout(
-    {
-      title: options.title,
-      description: options.description,
-      path: options.path,
-    },
-    body,
-    { wide: true },
-  )
+  const base = webPage(options.title, options.description, options.path)
+  const itemList = jobItemListLd(jobs)
+  const jsonLd = [
+    ...(Array.isArray(base.jsonLd)
+      ? base.jsonLd
+      : base.jsonLd
+        ? [base.jsonLd]
+        : []),
+    ...(itemList ? [itemList] : []),
+  ]
+  return layout({ ...base, jsonLd }, body, { wide: true })
 }
 
 /** Una fila del ranking del mercado: nombre, cantidad y una barra relativa al primero. */
