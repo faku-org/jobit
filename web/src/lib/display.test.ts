@@ -23,6 +23,7 @@ describe('readDisplay', () => {
         reduceMotion: true,
         highContrast: true,
         underlineLinks: true,
+        corners: 'apple',
         locale: 'pt',
       }),
     ).toEqual({
@@ -30,8 +31,16 @@ describe('readDisplay', () => {
       reduceMotion: true,
       highContrast: true,
       underlineLinks: true,
+      corners: 'apple',
       locale: 'pt',
     })
+  })
+
+  test('las esquinas por defecto son el redondeo común', () => {
+    expect(readDisplay({}).corners).toBe('round')
+    expect(readDisplay({ corners: 'round' }).corners).toBe('round')
+    expect(readDisplay({ corners: 'apple' }).corners).toBe('apple')
+    expect(readDisplay({ corners: 'squircle' }).corners).toBe('round')
   })
 
   test('un idioma que no existe vuelve al español', () => {
@@ -59,6 +68,7 @@ describe('displayAttributes', () => {
       motion: null,
       contrast: null,
       links: null,
+      corners: null,
     })
   })
 
@@ -90,6 +100,15 @@ describe('displayAttributes', () => {
       displayAttributes({ ...DEFAULT_DISPLAY, underlineLinks: true }, calm)
         .links,
     ).toBe('underline')
+  })
+
+  test('la curva de Apple escribe data-corners solo cuando está elegida', () => {
+    expect(
+      displayAttributes({ ...DEFAULT_DISPLAY, corners: 'apple' }, calm).corners,
+    ).toBe('apple')
+    expect(
+      displayAttributes({ ...DEFAULT_DISPLAY, corners: 'round' }, calm).corners,
+    ).toBe(null)
   })
 })
 

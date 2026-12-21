@@ -379,6 +379,25 @@ function AppCard({
               {t('settings.scale.hint')}
             </p>
           </div>
+          <div>
+            <PanelGroup title={t('settings.corners.group')}>
+              <PanelChip
+                active={display.corners === 'round'}
+                onClick={() => set('corners', 'round')}
+              >
+                {t('settings.corners.round')}
+              </PanelChip>
+              <PanelChip
+                active={display.corners === 'apple'}
+                onClick={() => set('corners', 'apple')}
+              >
+                {t('settings.corners.apple')}
+              </PanelChip>
+            </PanelGroup>
+            <p className="mt-2 text-xs leading-relaxed text-onpanel-muted">
+              {t('settings.corners.hint')}
+            </p>
+          </div>
         </ConfigPanel>
       )
     case 'idioma':

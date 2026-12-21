@@ -62,8 +62,16 @@ En **escritorio** los radios son los de Tailwind (tarjetas 16px, campos y
 botones 12px, chips 8px). En **teléfono** (debajo de `md` y con
 `pointer: coarse`) suben un escalón —tarjetas 24px, campos y botones 16px,
 chips 12px— para que no se lean tan cuadradas; se hace con los tokens
-`--radius-2xl`, `--radius-xl` y `--radius-lg` en `web/src/index.css`. La curva
-es circular, sin _squircle_, y el logo va redondo igual que en escritorio.
+`--radius-2xl`, `--radius-xl` y `--radius-lg` en `web/src/index.css`. Ese es el
+redondeo común, circular y por defecto.
+
+En Preferencias → Apariencia se puede elegir **Curva de Apple** (`display.corners`,
+`data-corners="apple"` en `<html>`). Es la esquina continua de iOS aproximada
+con `corner-shape: superellipse(1.6)` y radio ×1,4 sobre la base 20: tarjetas
+28px, campos y botones 19,6px, chips 14px, en cualquier dispositivo. Queda
+`rounded-full` como círculo y el logo toma la curva como ícono de app. Solo se
+aplica dentro de `@supports (corner-shape: superellipse(1.6))`; si el navegador
+no lo soporta, queda el redondeo común.
 
 Vidrio esmerilado solo a propósito (receta de la casa): una superficie flotante
 puede llevar la clase `surface-glass` — tinte translúcido de token al 80% +

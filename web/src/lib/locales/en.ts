@@ -209,6 +209,11 @@ export const en: Partial<Messages> = {
   'settings.scale.hint':
     'Makes text bigger or smaller, and everything sized by it: buttons, cards and spacing.',
   'settings.scale.group': 'Size',
+  'settings.corners.group': 'Corners',
+  'settings.corners.round': 'Standard rounding',
+  'settings.corners.apple': 'Apple curve',
+  'settings.corners.hint':
+    'How cards, buttons and fields are rounded. The Apple curve is softer, with continuous corners; browsers that do not support it keep the standard rounding.',
   'settings.a11y.hint':
     'They add to what your operating system already asks for, never remove it.',
   'settings.a11y.motion': 'Reduce motion',

@@ -193,6 +193,36 @@
       --radius-2xl: 1.5rem;
     }
   }
+
+  /* Opción «Curva de Apple» (Preferencias → Apariencia): la esquina continua
+     de iOS se aproxima con `superellipse(1.6)` y un radio ×1,4, con la base 20
+     de la escala: tarjetas 28px, campos y botones 19,6px, chips 14px. Solo se
+     activa con `data-corners="apple"` y donde el navegador soporta
+     `corner-shape`; si no, queda el redondeo común. `rounded-full` sigue
+     siendo círculo y el logo es un ícono de app, así que toma la curva. */
+  @supports (corner-shape: superellipse(1.6)) {
+    html[data-corners='apple'] {
+      --radius-lg: 0.875rem;
+      --radius-xl: 1.225rem;
+      --radius-2xl: 1.75rem;
+    }
+
+    html[data-corners='apple'] *,
+    html[data-corners='apple'] *::before,
+    html[data-corners='apple'] *::after {
+      corner-shape: superellipse(1.6);
+    }
+
+    html[data-corners='apple'] [class*='rounded-full'],
+    html[data-corners='apple'] [class*='rounded-full']::before,
+    html[data-corners='apple'] [class*='rounded-full']::after {
+      corner-shape: round;
+    }
+
+    html[data-corners='apple'] .brand-mark {
+      corner-shape: superellipse(1.6);
+    }
+  }
 }
 
 /* Preferencias del dispositivo (`lib/display.ts`, `hooks/useDisplay.ts`). Cada
