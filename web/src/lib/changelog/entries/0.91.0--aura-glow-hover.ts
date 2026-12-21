@@ -1,7 +1,9 @@
-import type { ChangelogFragment } from '../changelog.ts'
+import type { ChangelogEntry } from '../changelog.ts'
 
 /** El aura al hover: el borde se diluye y asoma el cometa; al salir vuelve con un glow (#296). */
-export const entry: ChangelogFragment = {
+export const entry: ChangelogEntry = {
+  version: '0.91.0',
+  date: '2026-12-21',
   audience: 'public',
   title: {
     es: 'El aura responde al puntero: el borde se diluye y vuelve con un glow',

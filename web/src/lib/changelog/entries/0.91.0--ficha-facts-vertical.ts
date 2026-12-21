@@ -1,7 +1,9 @@
-import type { ChangelogFragment } from '../changelog.ts'
+import type { ChangelogEntry } from '../changelog.ts'
 
 /** Ficha directa con las tarjetas en flujo vertical, compactas (#290). */
-export const entry: ChangelogFragment = {
+export const entry: ChangelogEntry = {
+  version: '0.91.0',
+  date: '2026-12-21',
   audience: 'public',
   title: {
     es: 'La ficha directa ordena sus tarjetas en vertical',

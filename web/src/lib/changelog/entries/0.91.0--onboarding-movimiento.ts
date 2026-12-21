@@ -1,7 +1,9 @@
-import type { ChangelogFragment } from '../changelog.ts'
+import type { ChangelogEntry } from '../changelog.ts'
 
 /** Onboarding: Ether más vivo, alturas animadas, mapa corto, aviso con blur y QR centrado. */
-export const entry: ChangelogFragment = {
+export const entry: ChangelogEntry = {
+  version: '0.91.0',
+  date: '2026-12-21',
   audience: 'public',
   title: {
     es: 'Onboarding más vivo y prolijo: Ether te sigue, alturas que acompañan y el QR centrado',
