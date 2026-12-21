@@ -14,7 +14,12 @@ import {
   sortEmployerDirectory,
   type DirectorySort,
 } from './employer-directory.ts'
-import { employerJobs, employerProfile } from './employers.ts'
+import {
+  employerJobsFromGroup,
+  employerProfileFromGroup,
+  findEmployerGroup,
+  groupEmployers,
+} from './employers.ts'
 import { loadFeed, lookupJob } from './feed.ts'
 import { islandSrc } from './island.ts'
 import { buildMarketReport } from './market.ts'
@@ -272,8 +277,14 @@ export const site = new Elysia()
     if (!feed.ok)
       return status(503, { error: 'las ofertas no están disponibles' })
 
-    const profile = employerProfile(feed.value.jobs, params.slug)
-    const jobs = employerJobs(feed.value.jobs, params.slug)
+    /** Un solo agrupado para la ficha y sus ofertas: antes cada una recorría
+     * todo el tablero por su cuenta. */
+    const group = findEmployerGroup(
+      groupEmployers(feed.value.jobs),
+      params.slug,
+    )
+    const profile = group ? employerProfileFromGroup(group) : null
+    const jobs = group ? employerJobsFromGroup(group) : []
     if (!profile || jobs.length === 0) return htmlResponse(notFoundPage(), 404)
 
     const account = companies

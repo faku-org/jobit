@@ -3,8 +3,12 @@ import {
   isBrandColor,
   isReservedCompanySlug,
 } from './companies.ts'
-import { employerFacets, employerKey, employerProfile } from './employers.ts'
-import { sameEmployerName } from './employer-page.ts'
+import {
+  employerDirectoryFacets,
+  employerKey,
+  employerSlug,
+  groupEmployers,
+} from './employers.ts'
 import { escapeHtml, layout, publicOrigin } from './pages.ts'
 import type { Job } from './types.ts'
 
@@ -78,17 +82,18 @@ export function buildEmployerDirectory(
   jobs: Job[],
   accounts: readonly DirectoryAccount[],
 ): DirectoryEntry[] {
+  const groups = groupEmployers(jobs)
+  /** La cuenta se busca por el slug de su nombre; si dos cuentas dan el mismo
+   * slug, manda la primera, igual que el `find` de antes. */
+  const accountBySlug = new Map<string, DirectoryAccount>()
+  for (const candidate of accounts) {
+    const slug = employerSlug(candidate.name)
+    if (!accountBySlug.has(slug)) accountBySlug.set(slug, candidate)
+  }
   const entries: DirectoryEntry[] = []
-  for (const facet of employerFacets(
-    jobs,
-    undefined,
-    Number.POSITIVE_INFINITY,
-  )) {
+  for (const facet of employerDirectoryFacets(groups)) {
     if (isReservedCompanySlug(facet.value)) continue
-    const account = accounts.find((candidate) =>
-      sameEmployerName(candidate.name, facet.value),
-    )
-    const profile = employerProfile(jobs, facet.value)
+    const account = accountBySlug.get(facet.value)
     /** Lista para aportar datos públicos: aprobada, sin desactivar, con el
      * segundo paso activo y —si cargó sitio— con el dominio verificado. Una
      * cuenta que no está lista no oculta a la empleadora (que sigue como
@@ -111,8 +116,8 @@ export function buildEmployerDirectory(
       slug: facet.value,
       label: facet.label,
       count: facet.count,
-      sector: profile?.categories[0]?.label ?? null,
-      department: profile?.departments[0]?.value ?? null,
+      sector: facet.sector,
+      department: facet.department,
       logo: shown ? logoUrl(shown.logo) : null,
       banner: shown?.banner ? logoUrl(shown.banner) : null,
       tagline: shown?.tagline ?? '',
