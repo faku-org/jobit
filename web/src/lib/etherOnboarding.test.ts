@@ -4,6 +4,7 @@ import {
   type EtherPhase,
   etherContext,
   etherCue,
+  etherWordReaction,
   isStepAnswered,
 } from './etherOnboarding.ts'
 import { LOCALES, type Locale, translate } from './i18n.ts'
@@ -209,6 +210,22 @@ describe('Ether: anima a quien pasa de largo', () => {
         name: 'Ana',
       }),
     ).toBe(true)
+  })
+})
+
+describe('Ether: palabras escritas', () => {
+  test('saluda, agradece, acompaña la duda y festeja', () => {
+    expect(etherWordReaction('Hola!')?.id).toBe('greet')
+    expect(etherWordReaction('hello there')?.reaction).toBe('hop')
+    expect(etherWordReaction('muchas gracias')?.reaction).toBe('wink')
+    expect(etherWordReaction('obrigado')?.id).toBe('thanks')
+    expect(etherWordReaction('no sé qué poner')?.reaction).toBe('ground')
+    expect(etherWordReaction('Buenísimo')?.reaction).toBe('excited')
+  })
+
+  test('texto común o vacío no dispara nada', () => {
+    expect(etherWordReaction('Cajero')).toBeNull()
+    expect(etherWordReaction('   ')).toBeNull()
   })
 })
 

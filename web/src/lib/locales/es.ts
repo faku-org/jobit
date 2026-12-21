@@ -485,6 +485,9 @@ export const es = {
   'onboarding.ether.done.empty':
     'Listo. Vas a ver todas las ofertas y ajustás cuando quieras.',
   'onboarding.map.label': 'Mapa del recorrido',
+  'onboarding.map.done': 'Ya vistos',
+  'onboarding.map.remainingOne': 'Falta 1 y estás listo',
+  'onboarding.map.remainingMany': 'Faltan {n} y estás listo',
   'onboarding.perfil.name': 'Tu nombre',
   'onboarding.perfil.nameHint':
     'Cómo te firmás en una postulación. Podés dejarlo vacío.',

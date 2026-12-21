@@ -16,8 +16,9 @@ import {
   UserRound,
   Wallet,
 } from '../../lib/icons.tsx'
-import { m } from 'motion/react'
+import { m, useReducedMotion } from 'motion/react'
 import {
+  type FormEvent,
   type ReactNode,
   useEffect,
   useEffectEvent,
@@ -25,6 +26,7 @@ import {
   useState,
 } from 'react'
 import type { DeviceSync } from '../../hooks/useDeviceSync.ts'
+import { useMotionReduced } from '../../hooks/useDisplay.ts'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { useEtherCue } from '../../hooks/useEtherCue.ts'
 import { useTestDuration } from '../../hooks/useTestDuration.ts'
@@ -36,6 +38,7 @@ import {
 } from '../../lib/detect.ts'
 import {
   fadeUpTransition,
+  heightTransition,
   islandTransition,
   press,
   stagger,
@@ -46,8 +49,10 @@ import {
   type EtherPhase,
   etherContext,
   etherCue,
+  etherWordReaction,
   isStepAnswered,
 } from '../../lib/etherOnboarding.ts'
+import type { EtherSignal } from '../ether/EtherCompanion.tsx'
 import { addedCourses, bridgeCourses } from '../../lib/languages.ts'
 import {
   EDUCATION_LEVELS,
@@ -259,62 +264,98 @@ function WaitingForBoard() {
 /**
  * The body of a step, which says so when it holds more than it can show. A
  * phone draws no scrollbar, so a control below this fold is a control nobody
- * knows is there: the fade and the line are the only thing that gives it away.
+ * knows is there: the blurred veil and the masked fade are the only thing that
+ * gives it away.
+ *
+ * The alto se mide del contenido y se limita con el viewport (`svh` en
+ * teléfono y escritorio), así el contenedor es responsive sin alturas fijas; al
+ * cambiar de paso o al aparecer una respuesta, la altura nueva se anima con
+ * `heightTransition` en vez de saltar en seco (con «Reducir movimiento»,
+ * directo).
  */
-function StepBody({ children, step }: { children: ReactNode; step: string }) {
+export function StepBody({
+  children,
+  step,
+}: {
+  children: ReactNode
+  step: string
+}) {
   const t = useT()
   const view = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
+  const checkRef = useRef<() => void>(() => {})
   const [more, setMore] = useState(false)
+  const [height, setHeight] = useState<number | undefined>(undefined)
+  const preferred = useMotionReduced()
+  const system = useReducedMotion()
+  const quiet = preferred || system === true
 
   useEffect(() => {
     const box = view.current
     const inner = content.current
     if (!box || !inner) return
 
-    const check = () =>
-      setMore(box.scrollHeight - box.scrollTop - box.clientHeight > 8)
+    const check = () => {
+      const raw = Number.parseFloat(window.getComputedStyle(box).maxHeight)
+      const limit = Number.isFinite(raw) ? raw : inner.offsetHeight
+      const next = Math.min(inner.offsetHeight, limit)
+      /* Se compara contra el alto final, no contra el que anima: si no, el
+         aviso «Seguí bajando» parpadearía mientras la tarjeta crece. */
+      setMore(inner.offsetHeight - box.scrollTop - next > 8)
+      setHeight(next)
+    }
+    checkRef.current = check
     check()
     box.addEventListener('scroll', check, { passive: true })
+    window.addEventListener('resize', check, { passive: true })
     /** Answers change the height as they are given, not only on arrival. */
     const observer = new ResizeObserver(check)
     observer.observe(inner)
 
     return () => {
       box.removeEventListener('scroll', check)
+      window.removeEventListener('resize', check)
       observer.disconnect()
     }
   }, [step])
 
   return (
     <div>
-      <div
+      <m.div
         ref={view}
-        className="max-h-[48svh] overflow-y-auto px-5 py-4 xl:max-h-[58svh]"
+        animate={height === undefined ? undefined : { height }}
+        className="max-h-[48svh] overflow-x-hidden overflow-y-auto xl:max-h-[58svh]"
+        initial={false}
+        transition={quiet ? { duration: 0 } : heightTransition}
+        onAnimationComplete={() => checkRef.current()}
       >
         <m.div
           key={step}
           ref={content}
           animate={{ opacity: 1, x: 0 }}
+          className="px-5 py-4"
           initial={{ opacity: 0, x: 12 }}
           transition={fadeUpTransition}
         >
           {children}
         </m.div>
-      </div>
+      </m.div>
 
-      {more ? (
-        <m.div
-          animate={{ opacity: 1 }}
-          className="flex justify-center pt-1 pb-2"
-          initial={{ opacity: 0 }}
-        >
-          <span className="flex items-center gap-1 rounded-full bg-onpanel-wash px-3 py-1 text-caption font-medium text-onpanel/75">
-            <ChevronDown aria-hidden className="size-3.5" />
-            {t('onboarding.step.more')}
-          </span>
-        </m.div>
-      ) : null}
+      <m.div
+        animate={{
+          gridTemplateRows: more ? '1fr' : '0fr',
+          opacity: more ? 1 : 0,
+        }}
+        aria-hidden={!more}
+        className="backdrop-glass scroll-hint grid overflow-hidden"
+        initial={false}
+        transition={quiet ? { duration: 0 } : heightTransition}
+      >
+        <div className="flex min-h-0 items-end justify-center gap-1 overflow-hidden px-3 pt-6 pb-2 text-caption font-medium text-onpanel/80">
+          <ChevronDown aria-hidden className="size-3.5 shrink-0" />
+          {t('onboarding.step.more')}
+        </div>
+      </m.div>
     </div>
   )
 }
@@ -363,6 +404,12 @@ export function Onboarding({
   /** El título de la pantalla que está a la vista: recibe el foco al cambiar. */
   const headingRef = useRef<HTMLHeadingElement>(null)
   const arrived = useRef(false)
+  /** Palabras escritas en el recorrido que disparan un gesto de Ether. */
+  const [wordSignal, setWordSignal] = useState<EtherSignal | null>(null)
+  const wordSeen = useRef<{ field: EventTarget | null; id: string }>({
+    field: null,
+    id: '',
+  })
   /**
    * Si la persona ya tocó los pasos de rubros o de zona (o ya traía una
    * elección guardada): la preselección de lo detectado es una sugerencia
@@ -724,7 +771,7 @@ export function Onboarding({
       hint: t('onboarding.devices.hint'),
       body: (
         <div className="space-y-5">
-          <DeviceSyncSection privacy={privacy} sync={deviceSync} />
+          <DeviceSyncSection centerQr privacy={privacy} sync={deviceSync} />
           <p className="text-caption leading-relaxed text-onpanel/60">
             {t('onboarding.devices.later')}
           </p>
@@ -849,12 +896,37 @@ export function Onboarding({
     headingRef.current?.focus({ preventScroll: true })
   }, [phase, step?.id])
 
+  /** Cualquier campo de texto del recorrido: una palabra conocida hace
+   * reaccionar a Ether una sola vez mientras siga escrita. */
+  const handleWords = (event: FormEvent<HTMLDivElement>) => {
+    const field = event.target
+    if (
+      !(field instanceof HTMLInputElement) &&
+      !(field instanceof HTMLTextAreaElement)
+    )
+      return
+    const reaction = etherWordReaction(field.value)
+    if (!reaction) {
+      wordSeen.current = { field, id: '' }
+      return
+    }
+    if (wordSeen.current.field === field && wordSeen.current.id === reaction.id)
+      return
+    wordSeen.current = { field, id: reaction.id }
+    setWordSignal((current) => ({
+      id: (current?.id ?? 0) + 1,
+      reaction: reaction.reaction,
+      intensity: reaction.intensity,
+    }))
+  }
+
   return (
     <m.div
       animate={{ opacity: leaving ? 0 : 1 }}
       className="fixed inset-0 z-[60] overflow-y-auto bg-mist"
       data-onboarding
       transition={{ duration: leaving ? FAREWELL_MS / 1000 : 0 }}
+      onInput={handleWords}
     >
       <div className="mx-auto grid min-h-svh w-full max-w-lg content-center gap-4 pt-[max(1.5rem,env(safe-area-inset-top))] pr-[max(1.25rem,env(safe-area-inset-right))] pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1.25rem,env(safe-area-inset-left))] sm:pt-10 sm:pb-10 xl:max-w-none xl:grid-cols-[16rem_32rem_16rem] xl:justify-center xl:gap-x-8">
         <EtherGuide
@@ -865,6 +937,7 @@ export function Onboarding({
           }`}
           cue={cue}
           side={side}
+          signal={wordSignal}
         />
 
         <div className="min-w-0 xl:col-start-2 xl:row-start-1 xl:self-center">
@@ -1164,7 +1237,7 @@ export function Onboarding({
 
         {phase === 'steps' ? (
           <StepMap
-            className="hidden xl:col-start-1 xl:row-start-1 xl:block xl:self-start"
+            className="no-scrollbar hidden xl:col-start-1 xl:row-start-1 xl:block xl:max-h-[min(32rem,calc(100svh-8rem))] xl:self-start xl:overflow-y-auto xl:pr-1"
             index={index}
             steps={steps}
             onSelect={jumpTo}

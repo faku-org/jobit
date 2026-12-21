@@ -5,7 +5,7 @@ import { DEFAULT_PRIVACY, privacyOf, withZdr } from '../../lib/privacy.ts'
 import { EMPTY_PROFILE } from '../../lib/profile.ts'
 import { EMPTY_RESUME } from '../../lib/resume.ts'
 import { EMPTY_PREFERENCES } from '../../lib/types.ts'
-import { Onboarding } from './Onboarding.tsx'
+import { Onboarding, StepBody } from './Onboarding.tsx'
 
 const noop = () => Promise.resolve()
 const sync: DeviceSync = {
@@ -88,5 +88,19 @@ describe('Onboarding con Ether', () => {
     expect(html).toContain('pb-[max(1.5rem,env(safe-area-inset-bottom))]')
     // Las tarjetas de bienvenida comparten el px-5 de la tarjeta de paso.
     expect(html).toContain('bg-surface px-5 py-3')
+  })
+
+  test('el cuerpo del paso mide el alto con el viewport y avisa con blur y máscara', () => {
+    const html = renderToStaticMarkup(
+      <StepBody step="studies">
+        <p>Contenido</p>
+      </StepBody>,
+    )
+    expect(html).toContain('max-h-[48svh]')
+    expect(html).toContain('xl:max-h-[58svh]')
+    expect(html).toContain('scroll-hint')
+    expect(html).toContain('backdrop-glass')
+    expect(html).not.toContain('rounded-full bg-onpanel-wash')
+    expect(html).toContain('Seguí bajando, hay más')
   })
 })

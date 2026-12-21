@@ -489,6 +489,56 @@ span {
   }
 }
 
+/* El aviso «Seguí bajando, hay más» del cuerpo de un paso: un velo del token
+   `panel` que se desvanece hacia arriba con `mask-image` y desenfoca lo que
+   queda detrás (con `backdrop-glass`), no una píldora sólida. Avisa que hay
+   más abajo sin tapar controles. Sin `backdrop-filter`, con transparencia
+   reducida o en colores forzados cae al degradado opaco del mismo token. */
+.scroll-hint {
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--color-panel) 78%, transparent) 62%,
+    color-mix(in srgb, var(--color-panel) 92%, transparent) 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 55%,
+    #000 100%
+  );
+  mask-image: linear-gradient(to bottom, transparent 0, #000 55%, #000 100%);
+}
+
+@supports not
+((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .scroll-hint {
+    background: linear-gradient(
+      to bottom,
+      transparent 0,
+      var(--color-panel) 58%
+    );
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .scroll-hint {
+    background: linear-gradient(
+      to bottom,
+      transparent 0,
+      var(--color-panel) 58%
+    );
+  }
+}
+
+@media (forced-colors: active) {
+  .scroll-hint {
+    background: Canvas;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
 /* Campos de texto en pantallas táctiles (#121). iOS hace zoom al enfocar un
    campo con letra menor a 16 px, y el zoom no se deshace solo. Esta regla va
    sin capa (`@layer`) a propósito: las utilidades de Tailwind (text-xs,
