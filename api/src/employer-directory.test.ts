@@ -17,6 +17,8 @@ const { resetLimits } = await import('./limit.ts')
 const { clearFeedCache } = await import('./feed.ts')
 const { app } = await import('./index.ts')
 const companies = await import('./companies.ts')
+const { employerFacets, employerProfile } = await import('./employers.ts')
+const { sameEmployerName } = await import('./employer-page.ts')
 const {
   buildEmployerDirectory,
   companiesDirectoryHtml,
@@ -469,5 +471,126 @@ describe('rutas', () => {
     expect(html).toContain('href="/empresas/acme-s-a"')
     expect(html).not.toContain('Bajada no pública')
     expect(html).not.toContain('Destacado secreto')
+  })
+})
+
+describe('rendimiento del directorio', () => {
+  test('con miles de ofertas y cientos de empresas: mismo resultado y una sola pasada', () => {
+    const EMPLOYERS = 300
+    const JOBS_COUNT = 3000
+    const categories = [
+      'ventas',
+      'tecnologia',
+      'administracion',
+      'logistica',
+      'atencion-cliente',
+    ]
+    const departments = [
+      'Montevideo',
+      'Canelones',
+      'Maldonado',
+      'Salto',
+      'Rivera',
+      null,
+    ]
+    const baseNames = Array.from(
+      { length: EMPLOYERS },
+      (_, i) => `Empresa ${String.fromCharCode(65 + (i % 26))}${i % 7} S.A.`,
+    )
+    let seed = 123456789
+    const next = (): number => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+      return seed / 4294967296
+    }
+    const jobs = Array.from({ length: JOBS_COUNT }, (_, i) => {
+      const name = baseNames[Math.floor(next() * EMPLOYERS)]!
+      const company =
+        i % 5 === 0
+          ? name.toUpperCase()
+          : i % 5 === 1
+            ? name.replace(' S.A.', '')
+            : name
+      const category = categories[Math.floor(next() * categories.length)]!
+      return job(`perf-${i}`, {
+        company,
+        category,
+        category_label: `Rubro ${category}`,
+        department:
+          departments[Math.floor(next() * departments.length)] ?? null,
+        date_posted: new Date(Date.UTC(2026, 0, 1) + i * 60000).toISOString(),
+        title: ['Vendedor', 'Cajero', 'Programador', 'Administrativo'][i % 4],
+        no_experience: i % 3 === 0,
+      })
+    })
+    const accounts = baseNames.slice(0, 60).map((name, i) => ({
+      name: name.toUpperCase(),
+      status: i % 3 === 0 ? 'approved' : 'pending',
+      logo: `/api/empresas/media/c${i}/logo.png`,
+      website: i % 2 === 0 ? '' : 'https://empresa.example',
+      website_verified: i % 4 === 0,
+      tagline: i % 2 === 0 ? `Bajada ${i}` : '',
+      size: i % 2 === 0 ? '2-10' : '',
+      brand_color: i % 5 === 0 ? '#A4DD00' : '',
+      highlights: i % 3 === 0 ? [`Producto ${i}`] : [],
+    }))
+
+    /** La cuenta vieja: una ficha completa por cada empresa, reagrupando todo
+     * el tablero cada vez. Se usa de referencia para comparar la salida. */
+    const reference = employerFacets(
+      jobs as never,
+      undefined,
+      Number.POSITIVE_INFINITY,
+    )
+      .filter((facet) => !companies.isReservedCompanySlug(facet.value))
+      .map((facet) => {
+        const profile = employerProfile(jobs as never, facet.value)
+        const account = accounts.find((candidate) =>
+          sameEmployerName(candidate.name, facet.value),
+        )
+        const shown =
+          account &&
+          account.status === 'approved' &&
+          (!account.website || account.website_verified)
+            ? account
+            : undefined
+        return {
+          slug: facet.value,
+          label: facet.label,
+          count: facet.count,
+          sector: profile?.categories[0]?.label ?? null,
+          department: profile?.departments[0]?.value ?? null,
+          tagline: shown?.tagline ?? '',
+          size: shown?.size ?? '',
+          logo: shown ? shown.logo : null,
+          brandColor:
+            shown?.brand_color && shown.brand_color === '#A4DD00'
+              ? '#a4dd00'
+              : '',
+          featured: Boolean(shown?.website_verified && facet.count > 0),
+        }
+      })
+
+    const started = performance.now()
+    const entries = buildEmployerDirectory(jobs as never, accounts)
+    const elapsed = performance.now() - started
+
+    expect(entries.length).toBeGreaterThan(200)
+    expect(
+      entries.map((entry) => ({
+        slug: entry.slug,
+        label: entry.label,
+        count: entry.count,
+        sector: entry.sector,
+        department: entry.department,
+        tagline: entry.tagline,
+        size: entry.size,
+        logo: entry.logo,
+        brandColor: entry.brandColor,
+        featured: entry.featured,
+      })),
+    ).toEqual(reference)
+    /** O(n) tarda milisegundos; O(n²) con este tamaño tardaba cerca de un
+     * segundo. El límite es holgado para que no sea frágil en CI. */
+    expect(elapsed).toBeLessThan(500)
   })
 })

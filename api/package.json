@@ -9,6 +9,7 @@
     "start": "bun run src/index.ts",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
+    "bench": "bun run scripts/bench.ts",
     "embed": "bun run src/embed-backfill.ts",
     "alerts": "bun run src/alerts-run.ts",
     "purge": "bun run src/purge-applications.ts",
