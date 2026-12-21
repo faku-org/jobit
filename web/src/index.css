@@ -179,36 +179,6 @@
   ::selection {
     @apply bg-sky/50 text-ink;
   }
-
-  /* Squircle solo en teléfono: ahí la esquina deja de ser un cuarto de círculo
-     y pasa a una superelipse, la curva de iOS. En escritorio no se toca nada:
-     el redondeo es el de Tailwind, como siempre. `corner-shape` no se hereda y
-     no toca el `border-radius`, así que va en todo (y en los pseudo-elementos,
-     que el aura usa para el filo). Donde el navegador no la soporta, queda el
-     redondeo de siempre. Lo que es círculo o píldora (`rounded-full`) se queda
-     redondo: un squircle con radio máximo deja de ser un círculo. El corte es
-     el mismo que el de la app (`md`, ver DESIGN.md) y `pointer: coarse` deja
-     afuera una ventana angosta de escritorio. */
-  @media (max-width: 767.98px) and (pointer: coarse) {
-    *,
-    ::before,
-    ::after {
-      corner-shape: squircle;
-    }
-
-    [class*='rounded-full'],
-    [class*='rounded-full']::before,
-    [class*='rounded-full']::after {
-      corner-shape: round;
-    }
-
-    /* El logo es un ícono de app, no un círculo: en teléfono toma la misma
-       superelipse que el resto aunque en escritorio sea redondo. Va después de
-       la excepción de arriba para ganarle con la misma especificidad. */
-    .brand-mark {
-      corner-shape: squircle;
-    }
-  }
 }
 
 /* Preferencias del dispositivo (`lib/display.ts`, `hooks/useDisplay.ts`). Cada

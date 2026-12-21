@@ -264,10 +264,8 @@
     var(--aura-base, var(--color-surface))
   );
   /* La forma: el radio de una esquina redonda llega en `--aura-radius` (nunca
-     como `border-radius`). Con squircle crece x1,6 para leerse del mismo
-     tamaño; sin `corner-shape` queda redonda con el radio tal cual. */
-  --aura-squircle: 1;
-  border-radius: calc(var(--aura-radius, 1rem) * var(--aura-squircle));
+     como `border-radius`) y se usa tal cual, en teléfono y en escritorio. */
+  border-radius: var(--aura-radius, 1rem);
   position: relative;
   isolation: isolate;
   overflow: visible;
@@ -316,19 +314,13 @@
   inset: -1.5px;
   z-index: -1;
   padding: 1.5px;
-  border-radius: calc(var(--aura-radius, 1rem) * var(--aura-squircle) + 1.5px);
+  border-radius: calc(var(--aura-radius, 1rem) + 1.5px);
   pointer-events: none;
   background:
     linear-gradient(var(--aura-fill), var(--aura-fill)) content-box,
     var(--aura-comet) border-box,
     var(--aura-ring) border-box,
     linear-gradient(var(--aura-hair), var(--aura-hair)) border-box;
-}
-
-@supports (corner-shape: squircle) {
-  .aura {
-    --aura-squircle: 1.6;
-  }
 }
 
 /* La luz de adentro: tres capas como en el Beam. `.aura-glass` recorta a la

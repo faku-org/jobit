@@ -58,12 +58,9 @@ dos excepciones a propósito: las celdas de los gráficos (`rounded-sm`, porque
 una celda redonda deja de leerse como grilla) y las marcas en línea dentro del
 texto, como un resaltado o un `code` (`rounded`, que acompaña al renglón).
 
-En **teléfono** (debajo de `md` y con `pointer: coarse`) las esquinas pasan a
-_squircle_, la superelipse de iOS (`corner-shape` en `web/src/index.css`), salvo
-lo que es círculo o píldora. El logo es la excepción a la excepción: es un
-ícono de app, así que lleva `brand-mark` y en teléfono también va en squircle
-aunque en escritorio sea redondo. En **escritorio** queda el radio de Tailwind
-tal cual: no es una diferencia de tema, es del dispositivo.
+Los radios son los de Tailwind en **todos** los dispositivos, teléfono y
+escritorio: cuarto de círculo, sin _squircle_. El logo va redondo en teléfono
+igual que en escritorio.
 
 Vidrio esmerilado solo a propósito (receta de la casa): una superficie flotante
 puede llevar la clase `surface-glass` — tinte translúcido de token al 80% +
