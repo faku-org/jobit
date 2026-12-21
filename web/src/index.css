@@ -179,6 +179,20 @@
   ::selection {
     @apply bg-sky/50 text-ink;
   }
+
+  /* En teléfono los radios suben un escalón para que las tarjetas no se lean
+     tan cuadradas: tarjetas 16→24px, campos y botones 12→16, chips 8→12. Se
+     tocan los tokens de Tailwind, así que alcanza a todo a la vez y las
+     píldoras y círculos (`rounded-full`) quedan igual. El corte es el mismo
+     que el de la app (`md`, ver DESIGN.md) y `pointer: coarse` deja afuera
+     una ventana angosta de escritorio. Sin squircle: la curva es circular. */
+  @media (max-width: 767.98px) and (pointer: coarse) {
+    :root {
+      --radius-lg: 0.75rem;
+      --radius-xl: 1rem;
+      --radius-2xl: 1.5rem;
+    }
+  }
 }
 
 /* Preferencias del dispositivo (`lib/display.ts`, `hooks/useDisplay.ts`). Cada

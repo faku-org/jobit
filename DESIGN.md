@@ -58,9 +58,12 @@ dos excepciones a propósito: las celdas de los gráficos (`rounded-sm`, porque
 una celda redonda deja de leerse como grilla) y las marcas en línea dentro del
 texto, como un resaltado o un `code` (`rounded`, que acompaña al renglón).
 
-Los radios son los de Tailwind en **todos** los dispositivos, teléfono y
-escritorio: cuarto de círculo, sin _squircle_. El logo va redondo en teléfono
-igual que en escritorio.
+En **escritorio** los radios son los de Tailwind (tarjetas 16px, campos y
+botones 12px, chips 8px). En **teléfono** (debajo de `md` y con
+`pointer: coarse`) suben un escalón —tarjetas 24px, campos y botones 16px,
+chips 12px— para que no se lean tan cuadradas; se hace con los tokens
+`--radius-2xl`, `--radius-xl` y `--radius-lg` en `web/src/index.css`. La curva
+es circular, sin _squircle_, y el logo va redondo igual que en escritorio.
 
 Vidrio esmerilado solo a propósito (receta de la casa): una superficie flotante
 puede llevar la clase `surface-glass` — tinte translúcido de token al 80% +
