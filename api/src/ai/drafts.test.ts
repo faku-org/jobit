@@ -14,8 +14,18 @@ const { resetProviders, useProviders } = await import('./providers.ts')
 const { describeFields, draftDescription, suggestRequirements } =
   await import('./drafts.ts')
 const { lexicalSimilar, similarJobs } = await import('./similar.ts')
+const { startFakeEmbedder } = await import('../test/fake-embedder.ts')
 
 let companyId = ''
+/** Un puerto que ya sabemos que no escucha: si no, sin EMBEDDER_URL el cliente
+ * llama al embedder por defecto (127.0.0.1:8891) y en un host que lo tiene
+ * levantado el test espera una respuesta real hasta colgarse. */
+const deadEmbedderUrl = (): string => {
+  const fake = startFakeEmbedder({})
+  fake.stop()
+  return fake.url
+}
+const DEAD_EMBEDDER = deadEmbedderUrl()
 
 beforeEach(() => {
   closeDb()
@@ -23,7 +33,10 @@ beforeEach(() => {
   resetSecretKey()
   resetCache()
   resetProviders()
-  delete process.env.EMBEDDER_URL
+  delete process.env.EMBEDDER_BATCH
+  delete process.env.EMBEDDER_MODEL
+  delete process.env.EMBEDDER_TIMEOUT_MS
+  process.env.EMBEDDER_URL = DEAD_EMBEDDER
   const created = companies.create({ name: 'Acme', status: 'approved' })
   if (!created.ok) throw new Error(created.error)
   companyId = created.value.id
