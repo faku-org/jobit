@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'bun:test'
 import { createPublicKey, createVerify, generateKeyPairSync } from 'node:crypto'
 import { resetCache } from './cache.ts'
 import {
+  parsePageRows,
   parseRows,
   rangeOf,
   searchConsoleConfigured,
@@ -109,6 +110,32 @@ describe('rangeOf y parseRows', () => {
     ])
     expect(parseRows(null)).toEqual([])
   })
+
+  it('lee las páginas con el mismo formato que las consultas', () => {
+    expect(
+      parsePageRows({
+        rows: [
+          {
+            keys: ['https://jobs.wefaber.net/departamento/Montevideo'],
+            clicks: 4,
+            impressions: 80,
+            ctr: 0.05,
+            position: 6.5,
+          },
+          { keys: [] },
+        ],
+      }),
+    ).toEqual([
+      {
+        page: 'https://jobs.wefaber.net/departamento/Montevideo',
+        clicks: 4,
+        impressions: 80,
+        ctr: 0.05,
+        position: 6.5,
+      },
+    ])
+    expect(parsePageRows(null)).toEqual([])
+  })
 })
 
 describe('searchReport', () => {
@@ -123,6 +150,22 @@ describe('searchReport', () => {
       }
       const headers = (init?.headers ?? {}) as Record<string, string>
       expect(headers.authorization).toBe('Bearer tok')
+      const body = JSON.parse(String(init?.body)) as {
+        dimensions: string[]
+      }
+      if (body.dimensions[0] === 'page') {
+        return Response.json({
+          rows: [
+            {
+              keys: ['https://jobs.wefaber.net/rubro/ventas'],
+              clicks: 1,
+              impressions: 30,
+              ctr: 0.033,
+              position: 9.1,
+            },
+          ],
+        })
+      }
       return Response.json({
         rows: [
           {
@@ -141,11 +184,15 @@ describe('searchReport', () => {
     if (first?.ok) {
       expect(first.value.totals).toEqual({ clicks: 2, impressions: 10 })
       expect(first.value.rows[0]?.query).toBe('empleo')
+      expect(first.value.pages[0]?.page).toBe(
+        'https://jobs.wefaber.net/rubro/ventas',
+      )
     }
     expect(seen[1]).toContain(encodeURIComponent('sc-domain:wefaber.net'))
+    expect(seen).toHaveLength(3)
 
     await searchReport(28, fetcher)
-    expect(seen).toHaveLength(2)
+    expect(seen).toHaveLength(3)
   })
 
   it('un 403 de Search Console se explica sin filtrar detalles', async () => {

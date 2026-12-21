@@ -15,7 +15,8 @@
     "purge": "bun run src/purge-applications.ts",
     "mail:preview": "bun run scripts/mail-preview.ts",
     "key:check": "bun run src/secret-key-check.ts",
-    "optimize-uploads": "bun run scripts/optimize-uploads.ts"
+    "optimize-uploads": "bun run scripts/optimize-uploads.ts",
+    "analytics:digest": "bun run src/analytics-digest-cli.ts"
   },
   "dependencies": {
     "@elysiajs/cors": "^1.4.0",
