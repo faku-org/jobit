@@ -299,6 +299,24 @@ La ingesta rechaza un archivo sin ofertas, uno que no tiene la forma de
 `jobs.json` y uno más viejo que el publicado: las tres cosas borrarían el
 tablero por accidente.
 
+Antes de subir, `bun run push` (o `scrape:push`) genera en la PC los embeddings
+que falten o hayan cambiado con su EmbeddingGemma 2 local —el de la GPU en
+`127.0.0.1:8891`; `EMBEDDER_URL`, `EMBEDDER_MODEL`, `EMBEDDER_BATCH` y
+`EMBEDDER_TIMEOUT_MS`— y los manda en el campo `embeddings` del mismo JSON:
+`{ model, dim: 768, vectors: { [id]: base64(float32 little-endian) } }`. La
+caché `worker/output/embeddings-cache.json` evita reembeber y re-subir lo ya
+confirmado: solo viajan las ofertas nuevas o modificadas. Si el embedder local
+no está, se sube solo `jobs.json` y la API los completa igual.
+
+La API valida modelo y dimensión, guarda los vectores recibidos en
+`offer_embeddings` y además completa en segundo plano los que falten (ofertas
+propias o scrapeos sin embeddings). Los textos se recortan a 1000 caracteres
+para que el embedder de 512 tokens del VPS no rechace descripciones largas. El
+scrapeo programado del VPS no pasa por la ingesta: escribe `jobs.json` directo
+en disco, así que la API revisa el tablero al arrancar y cada 15 minutos. Una
+corrida interrumpida se retoma sola y `bun run --cwd api embed` sigue sirviendo
+para forzar el backfill a mano (`--force` reembebe todo).
+
 ## Test
 
 ```bash

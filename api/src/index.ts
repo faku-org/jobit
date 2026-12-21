@@ -10,6 +10,7 @@ import { bootAdmins } from './admins.ts'
 import { cfAccessStartupLine } from './cf-access.ts'
 import { catalog } from './catalog.ts'
 import { ingest, ingestEnabled } from './ingest.ts'
+import { scheduleEmbeddingSync } from './embed-sync.ts'
 import { mailEnabled, mailProvider } from './mail.ts'
 import { linkReader } from './link-reader.ts'
 import { publish } from './publish.ts'
@@ -905,6 +906,15 @@ if (import.meta.main) {
   const retentionTimer = setInterval(prune, 24 * 60 * 60_000)
   retentionTimer.unref?.()
 
+  /** El timer del scrapeo del VPS escribe jobs.json directo en disco, sin
+   * pasar por /api/ingest: revisar el tablero cada tanto es lo que hace que
+   * esos scrapeos también queden con sus vectores al día. */
+  const embeddingTimer = setInterval(
+    () => void scheduleEmbeddingSync(),
+    15 * 60_000,
+  )
+  embeddingTimer.unref?.()
+
   /** Ctrl+C / SIGTERM: parar el servidor y salir. Sin handler, el proceso
    * queda vivo si quien lo spawneó (el runner de dev, systemd) solo le
    * reenvía la señal al padre. El segundo aviso fuerza la salida. */
@@ -913,6 +923,7 @@ if (import.meta.main) {
     if (stopping) process.exit(130)
     stopping = true
     clearInterval(retentionTimer)
+    clearInterval(embeddingTimer)
     try {
       app.stop()
     } catch {
@@ -967,4 +978,8 @@ if (import.meta.main) {
       console.log('empresas: habilitadas')
     }
   })
+
+  /** Al arrancar se pone al día lo que haya quedado sin vector: un deploy
+   * reinicia el proceso y una corrida grande puede haberse cortado. */
+  void scheduleEmbeddingSync()
 }
