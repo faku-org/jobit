@@ -70,11 +70,49 @@ lista). Con varias opciones esas siguen ordenando "Para vos" pero no recortan.
 
 ## Importar CV
 
-`readCv` ahora también devuelve `languages` y `links`. Un idioma sin nivel en
-el texto no se anota. La ubicación detectada completa `department` y `city`
-sólo si estaban vacíos. Todo se suma sin pisar lo que ya estaba
-(`mergeReading`). El onboarding no tiene dónde guardar esto todavía, así que
-ahí `CvImport` corre con `withResume={false}` y no ofrece idiomas ni links.
+`CvImport` (`components/profile/CvImport.tsx`) lee el archivo en el navegador
+y pasa por etapas: `uploading` → `analyzing` → `answered` → `review`. Mientras
+procesa, **Ether** (`components/ether/EtherCompanion.tsx`, orbe de la casa
+paleta ether, ánimo `think`) aparece en el bloque con el latido de la etapa, y
+van saliendo **burbujas** con lo que el lector encontró (foto, nivel
+educativo, títulos, cursos, experiencia, idiomas, links, zona y rubros). Las
+burbujas salen de `cvBubbles` (`lib/cvImport.ts`) y sólo muestran datos que
+`readCv` devolvió; con «Reducir movimiento» aparecen todas juntas. Hay una
+sola región viva (`role="status"`, `aria-live="polite"`) que anuncia cada
+burbuja una vez y el resultado final, no una por burbuja.
+
+En `review` se ve «Así quedaría tu perfil» (`cvPreviewRows`): lo que ya estaba
+más lo tildado, con la foto si la hay. Se recalcula al destildar chips o
+corregir con **Algo está mal**, y recién **Sumar a mi perfil** aplica
+(`applyCvReading`). La importación es una acción puntual, no autosave.
+
+### Foto del CV
+
+`extractPdf` (`lib/pdf.ts`) lee el texto y, además, las imágenes incrustadas
+del PDF en el mismo recorrido (primeras 2 páginas, sin servicios externos,
+todo en el navegador). `pickCvPhoto` ignora íconos y banners y elige la imagen
+más grande con forma de foto; `imageToRgba` convierte los píxeles que expone
+pdf.js (`ImageKind` 1, 2 y 3) o se dibuja el `ImageBitmap` si pdf.js lo
+decodificó, y `encodePhoto` (`lib/photo.ts`) la recorta cuadrada a 400 px y la
+comprime a JPEG 0,82, igual que el campo Foto. El resultado es un data URL que
+pasa la validación de `sanitizeResume` (`MAX_PHOTO_CHARS`, prefijo JPEG/WebP).
+
+En la revisión se previsualiza y se puede destildar («Usar la foto del CV»);
+al confirmar viaja en `ResumeFound.photo` y `mergeReading` la guarda sólo si
+`resume.photo` estaba vacío (no pisa la que ya tenías). Si el PDF ya traía foto
+y tenías una, se avisa; si el PDF no trae foto o la imagen no se puede
+decodificar, se avisa («No encontré una foto en este PDF») y el flujo sigue
+igual. Un PDF escaneado sin texto pero con foto se puede sumar por la foto; el
+error de lectura se muestra igual. Límite real: no se recorta la foto de un
+PDF vectorial o dibujado (no hay imagen incrustada que pdf.js exponga como
+`paintImageXObject`/inline) ni de páginas después de la segunda.
+
+`readCv` también devuelve `languages` y `links`. Un idioma sin nivel en el
+texto no se anota. La ubicación detectada completa `department` y `city` sólo
+si estaban vacíos. Todo se suma sin pisar lo que ya estaba (`mergeReading`).
+El onboarding no guarda idiomas ni links ahí todavía, así que `CvImport` corre
+con `withResume={false}` y no ofrece esas dos cosas; la foto sí se aplica al
+`draftResume` con `mergeReading`.
 
 ### Corregir lo que leyó ("Algo está mal")
 

@@ -621,6 +621,7 @@ export const en: Partial<Messages> = {
   'cv.addToProfile': 'Add to my profile',
   'cv.notLeft': 'The file does not leave your browser',
   'cv.found': 'I found {n} things',
+  'cv.foundOne': 'I found 1 thing',
   'cv.none': 'I found nothing from the list',
   'cv.discard': 'Discard the reading',
   'cv.tapHint':
@@ -631,9 +632,20 @@ export const en: Partial<Messages> = {
   'cv.fixAria.closed': 'Something is wrong with {title}',
   'cv.corrected': '· corrected',
   'cv.fixNote': 'What you leave here is what gets added to your profile.',
-  'cv.beat.uploading': 'Uploading file…',
-  'cv.beat.analyzing': 'Analyzing CV…',
-  'cv.beat.answered': 'CV analyzed',
+  'cv.ether.title': 'Ether is processing your CV',
+  'cv.ether.found': 'Ether found: {text}',
+  'cv.beat.uploading': 'Reading the file…',
+  'cv.beat.analyzing': 'Looking for studies, courses and experience…',
+  'cv.beat.answered': 'I have what I found',
+  'cv.bubble.photo': 'CV photo',
+  'cv.bubble.education': 'Education level: {value}',
+  'cv.bubble.degrees': 'Degrees: {value}',
+  'cv.bubble.courses': 'Courses: {value}',
+  'cv.bubble.experience': 'Experience: {value}',
+  'cv.bubble.languages': 'Languages: {value}',
+  'cv.bubble.links': 'Links: {value}',
+  'cv.bubble.places': 'Area: {value}',
+  'cv.bubble.categories': 'Fields: {value}',
   'cv.error.scanned':
     'Almost no text could be read. If the PDF is a scanned photo, export it again as a text PDF.',
   'cv.error.nothing':
@@ -641,6 +653,7 @@ export const en: Partial<Messages> = {
   'cv.error.open': 'The file could not be opened. Try a text PDF or a .txt.',
   'cv.error.size':
     'The file is over 8 MB. Try the CV alone, without attachments.',
+  'cv.group.photo': 'Photo',
   'cv.group.place': 'Location',
   'cv.group.education': 'Education level',
   'cv.group.degrees': 'Degrees',
@@ -649,6 +662,17 @@ export const en: Partial<Messages> = {
   'cv.group.languages': 'Languages',
   'cv.group.links': 'Web and networks',
   'cv.group.categories': 'Suggested fields',
+  'cv.photo.use': 'Use the CV photo',
+  'cv.photo.alt': 'CV photo',
+  'cv.photo.none':
+    'I did not find a photo in this PDF. You can upload it in Data.',
+  'cv.photo.existing':
+    'The PDF has a photo, but you already have one in your profile: yours is kept.',
+  'cv.preview.title': 'This is how your profile would look',
+  'cv.preview.hint':
+    'It is added to what you already have; untick anything you do not want.',
+  'cv.preview.photoValue': 'The one from the CV',
+  'cv.preview.photoExisting': 'The one you already have',
   'cv.degreesPlaceholder':
     'Search your degree: high school, UTU, bachelor degree…',
   'cv.coursesPlaceholder': 'Search: English, Excel, licence, first aid…',

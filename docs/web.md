@@ -219,6 +219,18 @@ no hay textos traducidos.
   `motion/react` por `MotionConfig` (`main.tsx`) y al orbe por `useMotionReduced`.
 - Alto contraste suma a `prefers-contrast: more`.
 
+## Importar CV
+
+`components/profile/CvImport.tsx` corre en Configuración → Sobre vos → CV y en
+el onboarding. El PDF se lee en el navegador con `pdfjs-dist` (chunk propio,
+importado recién al elegir un archivo): `lib/pdf.ts` saca el texto y también
+una foto incrustada si hay (`extractPdf`), que se recorta y comprime con
+`lib/photo.ts` antes de mostrarla en la revisión. Mientras procesa, Ether
+(`components/ether/EtherCompanion.tsx`) aparece con burbujas de lo encontrado
+(`lib/cvImport.ts`); al terminar se ve «Así quedaría tu perfil» y se confirma
+con un botón. Nada sale del navegador. Detalle en
+[`perfil.md`](perfil.md#importar-cv).
+
 ## Notas y entrevistas
 
 Cada postulación del seguimiento abre un panel con dos áreas: notas y
