@@ -219,6 +219,7 @@ export function CvBlock({
           <CvImport
             columns
             categories={categories}
+            existingPhoto={resume.photo}
             preferences={preferences}
             profile={profile}
             onApply={onImportCv}

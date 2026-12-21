@@ -62,7 +62,7 @@ import {
 } from '../../lib/profile.ts'
 import { SERVICES_ENABLED } from '../../lib/features.ts'
 import { type Privacy, withZdr } from '../../lib/privacy.ts'
-import type { Resume } from '../../lib/resume.ts'
+import { mergeReading, type Resume } from '../../lib/resume.ts'
 import {
   SECTION_COUNT,
   completedSections,
@@ -1055,13 +1055,17 @@ export function Onboarding({
               <div className="mt-5 rounded-[22px] bg-panel px-5 py-4 text-onpanel shadow-[var(--shadow-panel)] sm:mt-6">
                 <CvImport
                   categories={categories}
+                  existingPhoto={draftResume.photo}
                   preferences={draftPreferences}
                   profile={draftProfile}
                   title={t('onboarding.setup.cvTitle')}
                   withResume={false}
-                  onApply={(profile, preferences) => {
+                  onApply={(profile, preferences, found) => {
                     setDraftProfile(profile)
                     setDraftPreferences(preferences)
+                    if (found.photo) {
+                      setDraftResume((current) => mergeReading(current, found))
+                    }
                     setTouchedAreas(
                       preferences.categories.length > 0 ||
                         preferences.hiddenCategories.length > 0,

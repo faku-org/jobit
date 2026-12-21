@@ -628,6 +628,7 @@ export const pt: Partial<Messages> = {
   'cv.addToProfile': 'Adicionar ao meu perfil',
   'cv.notLeft': 'O arquivo não sai do seu navegador',
   'cv.found': 'Encontrei {n} coisas',
+  'cv.foundOne': 'Encontrei 1 coisa',
   'cv.none': 'Não encontrei nada da lista',
   'cv.discard': 'Descartar a leitura',
   'cv.tapHint':
@@ -638,9 +639,20 @@ export const pt: Partial<Messages> = {
   'cv.fixAria.closed': 'Algo está errado em {title}',
   'cv.corrected': '· corrigido',
   'cv.fixNote': 'O que você deixar aqui é o que se soma ao seu perfil.',
-  'cv.beat.uploading': 'Enviando arquivo…',
-  'cv.beat.analyzing': 'Analisando o currículo…',
-  'cv.beat.answered': 'Currículo analisado',
+  'cv.ether.title': 'A Ether está processando seu currículo',
+  'cv.ether.found': 'A Ether encontrou: {text}',
+  'cv.beat.uploading': 'Lendo o arquivo…',
+  'cv.beat.analyzing': 'Procurando estudos, cursos e experiência…',
+  'cv.beat.answered': 'Já tenho o que encontrei',
+  'cv.bubble.photo': 'Foto do currículo',
+  'cv.bubble.education': 'Nível de escolaridade: {value}',
+  'cv.bubble.degrees': 'Formações: {value}',
+  'cv.bubble.courses': 'Cursos: {value}',
+  'cv.bubble.experience': 'Experiência: {value}',
+  'cv.bubble.languages': 'Idiomas: {value}',
+  'cv.bubble.links': 'Links: {value}',
+  'cv.bubble.places': 'Região: {value}',
+  'cv.bubble.categories': 'Áreas: {value}',
   'cv.error.scanned':
     'Quase não foi possível ler texto. Se o PDF for uma foto digitalizada, exporte-o de novo como PDF de texto.',
   'cv.error.nothing':
@@ -649,6 +661,7 @@ export const pt: Partial<Messages> = {
     'Não foi possível abrir o arquivo. Tente um PDF de texto ou um .txt.',
   'cv.error.size':
     'O arquivo tem mais de 8 MB. Tente só o currículo, sem anexos.',
+  'cv.group.photo': 'Foto',
   'cv.group.place': 'Localização',
   'cv.group.education': 'Nível de escolaridade',
   'cv.group.degrees': 'Formações',
@@ -657,6 +670,16 @@ export const pt: Partial<Messages> = {
   'cv.group.languages': 'Idiomas',
   'cv.group.links': 'Web e redes',
   'cv.group.categories': 'Áreas sugeridas',
+  'cv.photo.use': 'Usar a foto do currículo',
+  'cv.photo.alt': 'Foto do currículo',
+  'cv.photo.none':
+    'Não encontrei uma foto neste PDF. Você pode carregá-la em Dados.',
+  'cv.photo.existing':
+    'O PDF tem uma foto, mas você já tem uma no seu perfil: a sua é mantida.',
+  'cv.preview.title': 'Assim ficaria seu perfil',
+  'cv.preview.hint': 'Soma-se ao que você já tem; desmarque o que não quiser.',
+  'cv.preview.photoValue': 'A do currículo',
+  'cv.preview.photoExisting': 'A que você já tem',
   'cv.degreesPlaceholder': 'Busque sua formação: ensino médio, UTU, graduação…',
   'cv.coursesPlaceholder':
     'Busque: inglês, Excel, habilitação, primeiros socorros…',
