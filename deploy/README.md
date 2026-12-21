@@ -284,13 +284,21 @@ general de `/api/` corta en 16k.
 
 ## nginx
 
-El vhost lo instala el deploy (`Install nginx vhost` en
+El vhost lo instala el deploy (`Install nginx vhost and Cloudflare snippets` en
 `.github/workflows/deploy.yml`): copia `deploy/nginx.conf` a
 `/home/hermes/deploy/nginx/jobs.wefaber.net`, que es a donde apunta
-`/etc/nginx/sites-available/jobs.wefaber.net`, corre `nginx -t`, recarga y pide
-`/sitemap.xml` al dominio. Si algo falla vuelve el archivo anterior
-(`jobs.wefaber.net.prev`). No se edita a mano en el server: el próximo deploy lo
-pisa.
+`/etc/nginx/sites-available/jobs.wefaber.net`, instala
+`deploy/refresh-cloudflare-ips.sh` en `/home/hermes/deploy/refresh-cloudflare-ips.sh`,
+lo corre para refrescar los rangos oficiales de Cloudflare, corre `nginx -t`,
+recarga y pide `/sitemap.xml` al dominio. Si el script, `nginx -t`, la recarga o
+el chequeo fallan, vuelven el script, el vhost y los snippets anteriores
+(`*.prev`). No se editan a mano en el server: el próximo deploy los pisa.
+
+El script escribe de forma atómica los dos snippets que dependen de los rangos:
+`/etc/nginx/snippets/cloudflare-realip.conf` (`set_real_ip_from` y
+`real_ip_header CF-Connecting-IP`) y
+`/etc/nginx/snippets/cloudflare-edge-gate.conf` (`$cf_edge_allowed`, con
+loopback y los rangos IPv4/IPv6 oficiales).
 
 Antes de esto el vhost de producción era un archivo manual sin las rutas
 indexables, y `/empleo/`, `/rubro/`, `/sitemap.xml` y el resto caían en la app.
@@ -300,6 +308,9 @@ Lo que el archivo asume del host:
 - `listen` en `167.114.2.210:443` y la IPv6 pública: todos los vhosts de 443 de
   este host escuchan con IP explícita, y uno sin IP pierde contra ellos.
 - `/etc/nginx/snippets/jobs-headers.conf` (headers de seguridad y CSP de JobIt).
+- `/etc/nginx/snippets/cloudflare-edge-gate.conf` y
+  `/etc/nginx/snippets/cloudflare-realip.conf`, generados por
+  `deploy/refresh-cloudflare-ips.sh`.
 - `/var/www/wellknown/jobs.wefaber.net/.well-known/security.txt`, que genera
   `~/deploy/wellknown/gen.py`. `llms.txt` sale del build, no de ahí.
 - `/var/www/wellknown/jobs.wefaber.net/.well-known/ai-catalog.json`: el catálogo
@@ -434,8 +445,9 @@ el comando es `bun run scrape:push`.
 Dos cosas del servicio de la API existen por esto: `ReadWritePaths` incluye
 `/srv/jobit/worker/output`, porque con `ProtectSystem=strict` la API no podría
 escribir ahí, y `MemoryMax` subió a 768M, que es el pico de descomprimir y
-parsear cinco megas de JSON. Y en nginx, `/api/ingest/jobs` tiene su propio
-`location` con `client_max_body_size 4m`: el bloque general corta en 16k.
+parsear el JSON de la ingesta (hasta ~diez megas con los embeddings en base64
+la primera vez). Y en nginx, `/api/ingest/jobs` tiene su propio `location` con
+`client_max_body_size 16m`: el bloque general corta en 16k.
 
 ## Comprobar
 

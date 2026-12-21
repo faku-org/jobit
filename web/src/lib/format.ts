@@ -117,6 +117,8 @@ export function formatScrapedAt(iso: string, locale: Locale = 'es'): string {
     month: 'long',
     hour: '2-digit',
     minute: '2-digit',
+    // Cada motor de Intl elige su reloj por defecto (1.4.x usa 12 h y 1.5 usa 24 h).
+    hour12: true,
   }).format(date)
 }
 

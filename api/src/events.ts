@@ -105,6 +105,7 @@ export const SECTION_VIEWS = [
   'help',
   'changelog',
   'salary',
+  'postulaciones',
 ] as const
 const SECTIONS = new Set<string>(SECTION_VIEWS)
 
@@ -116,6 +117,11 @@ const SOURCES = new Set([
   'gallito',
   'uruguayconcursa',
   'empleo',
+  'computrabajo',
+  'randstad',
+  'treg',
+  'jsearch',
+  'sitio_propio',
 ])
 
 /** Los nombres de filtro que entiende /api/jobs, para contar cuáles se usan

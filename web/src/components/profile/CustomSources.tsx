@@ -1,3 +1,4 @@
+import { useT } from '../../hooks/useLocale.ts'
 import {
   Check,
   Code2,
@@ -9,11 +10,22 @@ import {
 import { type FormEvent, useState } from 'react'
 import {
   type CustomFeed,
+  type FeedError,
   type FeedResult,
   MAX_FEEDS,
   isFeedUrl,
   newFeedId,
 } from '../../lib/feed.ts'
+import type { MessageKey } from '../../lib/i18n.ts'
+
+const ERROR_KEY: Record<FeedError, MessageKey> = {
+  url: 'profile.sources.error.url',
+  http: 'profile.sources.error.http',
+  shape: 'profile.sources.error.shape',
+  empty: 'profile.sources.error.empty',
+  timeout: 'profile.sources.error.timeout',
+  network: 'profile.sources.error.network',
+}
 
 interface CustomSourcesProps {
   feeds: CustomFeed[]
@@ -55,6 +67,7 @@ export function CustomSources({
   loading,
   onChange,
 }: CustomSourcesProps) {
+  const t = useT()
   const [url, setUrl] = useState('')
   const [label, setLabel] = useState('')
 
@@ -92,18 +105,16 @@ export function CustomSources({
     <div>
       <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-onpanel">
         <Code2 aria-hidden className="size-3" />
-        Fuentes propias
+        {t('profile.sources.title')}
         {feeds.length > 0 ? (
           <span className="tabular-nums">({feeds.length})</span>
         ) : null}
       </p>
 
       <p className="mt-2 text-caption leading-relaxed text-onpanel-muted">
-        Para quien pueda publicar un feed propio: una URL que devuelva JSON con
-        un array de ofertas, o un objeto con{' '}
-        <code className="text-onpanel/70">jobs</code>. Se lee desde tu
-        navegador, así que tiene que estar servida por https y con CORS abierto.
-        No pasa por la API de JobIt.
+        {t('profile.sources.hintBefore')}{' '}
+        <code className="text-onpanel/70">jobs</code>
+        {t('profile.sources.hintAfter')}
       </p>
 
       {feeds.length > 0 ? (
@@ -117,7 +128,7 @@ export function CustomSources({
               >
                 <div className="flex items-center gap-2">
                   <input
-                    aria-label={`Usar ${feed.label}`}
+                    aria-label={t('profile.sources.use', { label: feed.label })}
                     checked={feed.enabled}
                     className="size-3.5 shrink-0 accent-sky"
                     type="checkbox"
@@ -134,7 +145,9 @@ export function CustomSources({
                     </p>
                   </div>
                   <button
-                    aria-label={`Quitar ${feed.label}`}
+                    aria-label={t('profile.sources.remove', {
+                      label: feed.label,
+                    })}
                     className="shrink-0 rounded-lg p-1 text-onpanel-muted transition-colors hover:bg-onpanel/15 hover:text-onpanel"
                     type="button"
                     onClick={() =>
@@ -153,7 +166,9 @@ export function CustomSources({
                           aria-hidden
                           className="size-3 animate-spin text-onpanel-muted"
                         />
-                        <span className="text-onpanel-muted">Leyendo…</span>
+                        <span className="text-onpanel-muted">
+                          {t('profile.sources.loading')}
+                        </span>
                       </>
                     ) : result?.error ? (
                       <>
@@ -161,7 +176,11 @@ export function CustomSources({
                           aria-hidden
                           className="size-3 shrink-0 text-sky"
                         />
-                        <span className="text-onpanel/70">{result.error}</span>
+                        <span className="text-onpanel/70">
+                          {t(ERROR_KEY[result.error as FeedError], {
+                            status: result.status ?? '',
+                          })}
+                        </span>
                       </>
                     ) : result ? (
                       <>
@@ -170,7 +189,9 @@ export function CustomSources({
                           className="size-3 shrink-0 text-sky"
                         />
                         <span className="text-onpanel/60 tabular-nums">
-                          {result.jobs.length} ofertas
+                          {t('profile.sources.count', {
+                            n: result.jobs.length,
+                          })}
                         </span>
                       </>
                     ) : null}
@@ -184,24 +205,24 @@ export function CustomSources({
 
       {full ? (
         <p className="mt-3 text-caption text-onpanel-faint">
-          Llegaste al máximo de {MAX_FEEDS} fuentes propias.
+          {t('profile.sources.full', { max: MAX_FEEDS })}
         </p>
       ) : (
         <form className="mt-3 space-y-1.5" onSubmit={add}>
           <input
-            aria-label="URL del feed"
+            aria-label={t('profile.sources.urlLabel')}
             className={inputClass}
-            placeholder="https://mi-servidor/jobs.json"
+            placeholder={t('profile.sources.urlPlaceholder')}
             type="url"
             value={url}
             onChange={(event) => setUrl(event.target.value)}
           />
           <div className="flex gap-1.5">
             <input
-              aria-label="Nombre de la fuente"
+              aria-label={t('profile.sources.nameLabel')}
               className={inputClass}
               maxLength={40}
-              placeholder="Nombre (opcional)"
+              placeholder={t('profile.sources.namePlaceholder')}
               type="text"
               value={label}
               onChange={(event) => setLabel(event.target.value)}
@@ -212,7 +233,7 @@ export function CustomSources({
               type="submit"
             >
               <Plus aria-hidden className="size-3.5" />
-              Agregar
+              {t('profile.sources.add')}
             </button>
           </div>
         </form>
@@ -220,17 +241,19 @@ export function CustomSources({
 
       <details className="mt-3">
         <summary className="cursor-pointer text-caption font-medium text-onpanel-muted transition-colors hover:text-onpanel">
-          Ver el formato esperado
+          {t('profile.sources.formatToggle')}
         </summary>
         <pre className="mt-2 overflow-x-auto rounded-lg bg-onpanel-wash p-2.5 text-caption leading-relaxed text-onpanel/75">
           {EXAMPLE}
         </pre>
         <p className="mt-1.5 text-caption leading-relaxed text-onpanel-faint">
-          Solo <code>title</code> y <code>apply_url</code> son obligatorios. El
-          resto sigue los mismos valores que la API: <code>category</code> como
-          slug de rubro, <code>level</code> entry/mid/senior,{' '}
-          <code>remote</code> remote/hybrid, <code>job_type</code>{' '}
-          full_time/part_time/internship.
+          {t('profile.sources.formatOnly')} <code>title</code>{' '}
+          {t('profile.sources.formatAnd')} <code>apply_url</code>{' '}
+          {t('profile.sources.formatRequired')} <code>category</code>{' '}
+          {t('profile.sources.formatCategory')} <code>level</code>{' '}
+          {t('profile.sources.formatLevel')} <code>remote</code>{' '}
+          {t('profile.sources.formatRemote')} <code>job_type</code>{' '}
+          {t('profile.sources.formatJobType')}
         </p>
       </details>
     </div>

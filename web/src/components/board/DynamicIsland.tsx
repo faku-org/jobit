@@ -1,6 +1,6 @@
-import { Bell, Briefcase, HelpCircle, ListFilter } from '../../lib/icons.tsx'
+import { Briefcase, ListFilter, Search } from '../../lib/icons.tsx'
 import { AnimatePresence, m } from 'motion/react'
-import { useState } from 'react'
+import { type RefObject, useState } from 'react'
 import { useDismissable } from '../../hooks/useDismissable.ts'
 import { useInstallPrompt } from '../../hooks/useInstallPrompt.ts'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
@@ -16,7 +16,6 @@ import {
   ISLAND_ROW,
   ISLAND_SHELL,
   ISLAND_PILL,
-  islandIconButton,
 } from '../page/island-chrome.ts'
 import { PreferencesButton, PreferencesPopover } from './PreferencesMenu.tsx'
 
@@ -37,11 +36,15 @@ interface DynamicIslandProps {
   onOpenNews: () => void
   onOpenHelp: () => void
   onOpenSettings: () => void
-  /** El changelog vive en el menú de Preferencias, con su punto si hay algo
+  /** El changelog vive en el menú de la isla, con su punto si hay algo
    * que esta persona todavía no vio. */
   onOpenChangelog: () => void
   onOpenFeedback: () => void
   unseen: boolean
+  /** Abre la paleta Ctrl+K; el botón es también el destino del foco al cerrar. */
+  paletteTriggerRef?: RefObject<HTMLButtonElement | null>
+  onOpenPalette: () => void
+  onPrefetchPalette: () => void
   /** Dejan la página cargada antes del clic. */
   onPrefetchNews: () => void
   onPrefetchHelp: () => void
@@ -51,9 +54,9 @@ interface DynamicIslandProps {
 
 /**
  * Un encabezado flotante, despegado del borde de la página: ancho en reposo y
- * reducido a una píldora cuando el listado scrollea. Lleva la marca y tres
- * accesos: novedades y ayuda son páginas con su enlace; Preferencias abre un
- * menú con tema e idioma a mano y, de ahí, la página de Configuración.
+ * reducido a una píldora cuando el listado scrollea. Lleva la marca, la
+ * búsqueda y publicar; las preferencias, novedades y ayuda viven juntas en el
+ * menú, sin un botón por cada una.
  */
 export function DynamicIsland({
   view,
@@ -61,6 +64,9 @@ export function DynamicIsland({
   display,
   filters,
   offerCount,
+  paletteTriggerRef,
+  onOpenPalette,
+  onPrefetchPalette,
   onChangeTheme,
   onChangeDisplay,
   onOpenNews,
@@ -118,10 +124,15 @@ export function DynamicIsland({
               />
             </m.span>
 
-            <m.div layout className="min-w-0 flex-1">
+            {/* En teléfonos angostos el nombre no entra al lado del buscador,
+                los filtros y los tres accesos: queda el logo, que ya es marca. */}
+            <m.div layout className="hidden min-w-0 flex-1 min-[375px]:block">
               <p className={ISLAND_NAME}>
                 JobIt
-                <span className={ISLAND_BETA} title={t('island.beta')}>
+                <span
+                  className={`${ISLAND_BETA} hidden sm:inline`}
+                  title={t('island.beta')}
+                >
                   {t('menu.beta')}
                 </span>
               </p>
@@ -152,6 +163,25 @@ export function DynamicIsland({
               </AnimatePresence>
             </m.div>
 
+            <m.button
+              ref={paletteTriggerRef}
+              layout
+              aria-keyshortcuts="Control+K Meta+K"
+              aria-label={t('command.open')}
+              className="inline-flex h-8 pointer-coarse:h-11 pointer-coarse:min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-onpanel-wash px-2 text-xs font-medium text-onpanel transition-colors hover:bg-onpanel/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:h-auto sm:px-3 sm:py-1.5 sm:pointer-coarse:min-h-11"
+              type="button"
+              onClick={onOpenPalette}
+              onFocus={onPrefetchPalette}
+              onMouseEnter={onPrefetchPalette}
+              onPointerDown={onPrefetchPalette}
+            >
+              <Search aria-hidden className="size-3.5 shrink-0" />
+              <span className="hidden sm:inline">{t('command.trigger')}</span>
+              <kbd className="hidden rounded bg-onpanel/15 px-1.5 py-0.5 font-mono text-caption font-medium text-onpanel/75 sm:inline">
+                {t('command.kbd')}
+              </kbd>
+            </m.button>
+
             {/* En Novedades el acceso a publicar no viene al caso. */}
             {compact || view === 'changelog' ? null : (
               <m.a
@@ -175,12 +205,12 @@ export function DynamicIsland({
                     ? t('filters.openActive', { n: String(filters.count) })
                     : t('filters.open')
                 }
-                className="relative inline-flex h-10 shrink-0 items-center gap-1 rounded-full bg-onpanel-wash px-2.5 text-xs font-medium text-onpanel transition-colors hover:bg-onpanel/20 sm:gap-1.5 sm:px-3 sm:text-small md:hidden"
+                className="relative inline-flex size-11 shrink-0 items-center justify-center gap-1 rounded-full bg-onpanel-wash px-0 text-xs font-medium text-onpanel transition-colors hover:bg-onpanel/20 sm:h-10 sm:w-auto sm:justify-start sm:gap-1.5 sm:px-3 sm:text-small md:hidden"
                 type="button"
                 onClick={filters.onOpen}
               >
                 <ListFilter aria-hidden className="size-3.5 sm:size-4" />
-                <span>{t('island.filters')}</span>
+                <span className="hidden sm:inline">{t('island.filters')}</span>
                 {filters.count > 0 ? (
                   <span
                     aria-hidden
@@ -192,36 +222,13 @@ export function DynamicIsland({
               </m.button>
             ) : null}
 
-            <m.button
-              layout
-              aria-current={view === 'news' ? 'page' : undefined}
-              aria-label={t('island.news')}
-              className={islandIconButton(view === 'news')}
-              type="button"
-              onClick={onOpenNews}
-              onFocus={onPrefetchNews}
-              onMouseEnter={onPrefetchNews}
-              onPointerDown={onPrefetchNews}
-            >
-              <Bell aria-hidden className="size-4" />
-            </m.button>
-
-            <m.button
-              layout
-              aria-current={view === 'help' ? 'page' : undefined}
-              aria-label={t('island.help')}
-              className={islandIconButton(view === 'help')}
-              type="button"
-              onClick={onOpenHelp}
-              onFocus={onPrefetchHelp}
-              onMouseEnter={onPrefetchHelp}
-              onPointerDown={onPrefetchHelp}
-            >
-              <HelpCircle aria-hidden className="size-4" />
-            </m.button>
-
             <PreferencesButton
-              active={view === 'settings' || view === 'changelog'}
+              active={
+                view === 'settings' ||
+                view === 'changelog' ||
+                view === 'news' ||
+                view === 'help'
+              }
               open={menuOpen}
               unseen={unseen}
               onPrefetch={onPrefetchSettings}
@@ -239,10 +246,14 @@ export function DynamicIsland({
           onChangeTheme={onChangeTheme}
           onClose={() => setMenuOpen(false)}
           onOpenSettings={onOpenSettings}
+          onOpenNews={onOpenNews}
+          onOpenHelp={onOpenHelp}
           onOpenChangelog={onOpenChangelog}
           onOpenFeedback={onOpenFeedback}
           onPrefetchChangelog={onPrefetchChangelog}
           onPrefetchSettings={onPrefetchSettings}
+          onPrefetchNews={onPrefetchNews}
+          onPrefetchHelp={onPrefetchHelp}
           unseen={unseen}
         />
       </div>

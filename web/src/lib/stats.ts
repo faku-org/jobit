@@ -36,6 +36,11 @@ const KNOWN_SOURCES = [
   'gallito',
   'uruguayconcursa',
   'empleo',
+  'computrabajo',
+  'randstad',
+  'treg',
+  'jsearch',
+  'sitio_propio',
 ]
 
 const cap = (value: number, max: number): number =>

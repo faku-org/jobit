@@ -9,6 +9,7 @@ import {
   readConfig,
   tregEnabled,
 } from './treg.ts'
+import { isInCountry } from './treg-map.ts'
 
 const TODAY = '2026-11-23T00:00:00.000Z'
 
@@ -44,6 +45,20 @@ describe('config', () => {
     expect(readConfig({ ...env, JOBIT_TREG_MAX_COST: 'abc' }).maxCost).toBe(
       '0.05',
     )
+  })
+
+  test('el país sale de JOBIT_COUNTRY y por defecto es UY', () => {
+    expect(readConfig({}).country).toBe('UY')
+    expect(readConfig({ JOBIT_COUNTRY: 'ar' }).country).toBe('AR')
+  })
+})
+
+describe('isInCountry', () => {
+  test('Uruguay usa la regla de siempre y otro país busca su nombre o código', () => {
+    expect(isInCountry('Montevideo, Uruguay', 'UY')).toBe(true)
+    expect(isInCountry('Buenos Aires, Argentina', 'AR')).toBe(true)
+    expect(isInCountry('Remote - AR', 'AR')).toBe(true)
+    expect(isInCountry('Montevideo, Uruguay', 'AR')).toBe(false)
   })
 })
 
@@ -113,6 +128,15 @@ describe('greenhouse', () => {
     ).toBeNull()
     expect(mapBoardRow(board, { ...row, id: undefined }, TODAY)).toBeNull()
   })
+
+  test('con otro país acepta esa ubicación y descarta Uruguay', () => {
+    const abroad = { ...row, location: { name: 'Buenos Aires, Argentina' } }
+    expect(mapBoardRow(board, row, TODAY, 'AR')).toBeNull()
+    expect(mapBoardRow(board, abroad, TODAY, 'UY')).toBeNull()
+    expect(mapBoardRow(board, abroad, TODAY, 'AR')?.stub.title).toBe(
+      'Backend Engineer',
+    )
+  })
 })
 
 describe('lever y ashby', () => {
@@ -181,6 +205,33 @@ describe('búsqueda paga', () => {
     expect(mapSearchRow({}, TODAY)).toBeNull()
     expect(mapSearchRow({ title: 'Sin URL', id: 1 }, TODAY)).toBeNull()
     expect(mapSearchRow({ url: 'https://x.test', id: 1 }, TODAY)).toBeNull()
+  })
+
+  test('lee las filas actuales de Hirebase (application_link, location_raw, _id)', () => {
+    const row = {
+      _id: '6b2643db66b77d6161b673ed',
+      job_title: 'Asesor/a de Ventas Senior',
+      company_name: 'Forvis Mazars',
+      application_link: 'https://www.linkedin.com/jobs/view/4504316811',
+      location_raw: 'Montevideo, Montevideo, Uruguay',
+      location_type: 'In-Person',
+      date_posted: '2026-12-19',
+      job_type: 'Full Time',
+      description: '<p>Ventas premium.</p>',
+    }
+    expect(mapSearchRow(row, TODAY)?.stub).toMatchObject({
+      source_id: 'search:6b2643db66b77d6161b673ed',
+      title: 'Asesor/a de Ventas Senior',
+      company: 'Forvis Mazars',
+      department: 'Montevideo',
+      date_posted: '2026-12-19T00:00:00.000Z',
+      remote: null,
+      apply_url: 'https://www.linkedin.com/jobs/view/4504316811',
+    })
+    expect(parseDetail(row)).toMatchObject({
+      description: 'Ventas premium.',
+      job_type: 'full_time',
+    })
   })
 })
 

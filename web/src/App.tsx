@@ -1,4 +1,4 @@
-import { GitCompareArrows } from './lib/icons.tsx'
+import { GitCompareArrows, LayoutList, MapPin } from './lib/icons.tsx'
 import { m } from 'motion/react'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { CategoryChips } from './components/board/CategoryChips.tsx'
@@ -7,6 +7,7 @@ import { SiteFooter } from './components/page/SiteFooter.tsx'
 import { BackToTop } from './components/ui/BackToTop.tsx'
 import { FadeUp } from './components/ui/FadeUp.tsx'
 import { SectionTransition } from './components/ui/SectionTransition.tsx'
+import { Tabs } from './components/ui/Tabs.tsx'
 import { FilterBar } from './components/board/FilterBar.tsx'
 import { RubroPrep } from './components/board/RubroPrep.tsx'
 import { RubroResources } from './components/board/RubroResources.tsx'
@@ -60,6 +61,8 @@ import {
   useTracking,
 } from './hooks/useTracking.ts'
 import { useTheme } from './hooks/useTheme.ts'
+import { isPaletteShortcut } from './components/command/commands.ts'
+import type { PaletteDestination } from './components/command/commands.ts'
 import { type Translate, useLocale, useT } from './hooks/useLocale.ts'
 import { takePendingCode } from './lib/deviceSync.ts'
 import { isAbortError, jobsQueryKey } from './lib/api.ts'
@@ -121,6 +124,10 @@ const loadMarket = () =>
   import('./components/market/Market.tsx').then((module) => ({
     default: module.Market,
   }))
+const loadSearchPanel = () =>
+  import('./components/map/SearchPanel.tsx').then((module) => ({
+    default: module.SearchPanel,
+  }))
 const loadJobModal = () =>
   import('./components/job/JobModal.tsx').then((module) => ({
     default: module.JobModal,
@@ -161,6 +168,10 @@ const loadFeedbackTool = () =>
   import('./components/feedback/FeedbackTool.tsx').then((module) => ({
     default: module.FeedbackTool,
   }))
+const loadCommandPalette = () =>
+  import('./components/command/CommandPalette.tsx').then((module) => ({
+    default: module.CommandPalette,
+  }))
 
 const loadMyApplications = () =>
   import('./components/postulaciones/MyApplicationsPage.tsx').then(
@@ -170,6 +181,7 @@ const loadMyApplications = () =>
 const Onboarding = lazy(loadOnboarding)
 const MyApplicationsPage = lazy(loadMyApplications)
 const Market = lazy(loadMarket)
+const SearchPanel = lazy(loadSearchPanel)
 const JobModal = lazy(loadJobModal)
 const Tracking = lazy(loadTracking)
 const News = lazy(loadNews)
@@ -180,6 +192,7 @@ const SettingsPage = lazy(loadSettings)
 const SalaryPage = lazy(loadSalary)
 const ChangelogPage = lazy(loadChangelog)
 const FeedbackTool = lazy(loadFeedbackTool)
+const CommandPalette = lazy(loadCommandPalette)
 
 /**
  * One line under the tabs saying what each list is for. The shortlist and the
@@ -218,6 +231,11 @@ export default function App() {
   const [reviewingDiscarded, setReviewingDiscarded] = useState(false)
   /** La hoja de filtros del teléfono (debajo de `md`). */
   const [filtersOpen, setFiltersOpen] = useState(false)
+  /** La paleta Ctrl+K: se abre desde cualquier lugar y no guarda estado. */
+  const [paletteOpen, setPaletteOpen] = useState(false)
+  const paletteTriggerRef = useRef<HTMLButtonElement>(null)
+  /** Ofertas: ver la lista o el mapa con la misma consulta. */
+  const [mapMode, setMapMode] = useState(false)
   const [onlySimilar, setOnlySimilar] = useState(false)
   /** El feedback se abre desde Preferencias: sin botón flotante sobre las ofertas. */
   const [feedbackOpen, setFeedbackOpen] = useState(false)
@@ -304,6 +322,26 @@ export default function App() {
    */
   const showIntro =
     (!isOnboarded(prefs.profile) || replayingIntro) && !arrivedByLink
+
+  /** Ctrl+K / Cmd+K abre la paleta en toda la app. La herramienta de anotación
+   * de desarrollo usa su propio teclado: si está capturando, se respeta. */
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!isPaletteShortcut(event)) return
+      const target = event.target
+      if (target instanceof Element && target.closest('[data-annotate-tool]'))
+        return
+      if (document.documentElement.style.cursor === 'crosshair') return
+      if (showIntro) return
+      event.preventDefault()
+      if (paletteOpen) return
+      void loadCommandPalette()
+      setPaletteOpen(true)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [paletteOpen, showIntro])
+
   useTheme(prefs.theme)
   useDisplay(prefs.display)
   useJobLink(openJob, setOpenJob)
@@ -339,8 +377,7 @@ export default function App() {
   const discardedIds = [...prefs.dismissed].sort()
   const isSavedView = view === 'saved'
   const isTrackingView = isSavedView && savedTab === 'tracking'
-  /** Estado ya no es una vista: es el filtro de Ofertas que deja los llamados
-   * de Uruguay Concursa. */
+  /** Estado es el filtro de Ofertas que deja los llamados de Uruguay Concursa. */
   const isStateView = effectiveFilters.stateOnly
   const isMarketView = view === 'market'
   const isServicesView = SERVICES_ENABLED && view === 'services'
@@ -377,10 +414,15 @@ export default function App() {
   const canReviewDiscarded = view === 'all'
   const reviewing =
     reviewingDiscarded && canReviewDiscarded && discardedIds.length > 0
+  const isMapMode = mapMode && view === 'all' && !reviewing
   const market = useMarket(isMarketView || isNewsView || isAnalystView)
   const analyst = useAnalyst(isAnalystView)
   const customFeeds = useCustomFeeds(prefs.feeds, prefs.privacy)
-  const apiSources = useApiSources(prefs.apiSources, prefs.privacy)
+  const apiSources = useApiSources(
+    prefs.apiSources,
+    prefs.privacy,
+    meta?.country,
+  )
   const hasPreferences = preferenceCount(prefs.preferences) > 0
   const similarOnly = onlySimilar && hasPreferences
 
@@ -421,7 +463,6 @@ export default function App() {
     jobs,
     total,
     status,
-    error,
     hasMore,
     moreFailed,
     loadMore,
@@ -663,6 +704,17 @@ export default function App() {
     }
   }
 
+  const openMapJob = (id: string) => {
+    const cached = readJob(id)
+    if (cached) {
+      setOpenJob(cached)
+      return
+    }
+    loadJob(id)
+      .then((job) => setOpenJob(job))
+      .catch(() => {})
+  }
+
   const openTracked = (application: Application) => {
     const cached = readJob(application.id)
     if (cached) {
@@ -680,7 +732,16 @@ export default function App() {
       .finally(() => setOpeningId(null))
   }
 
+  const beforeTest = useRef<{ view: View; hash: string }>({
+    view: 'all',
+    hash: '',
+  })
+
   const changeView = (next: View) => {
+    /* El test se abre desde varias vistas y "Pausar y seguir después" vuelve
+       a la que se estaba mirando, con su ancla si era Configuración. */
+    if (next === 'test' && view !== 'test')
+      beforeTest.current = { view, hash: window.location.hash }
     /* Se anota lo visto al salir del changelog, no al entrar. */
     if (view === 'changelog' && next !== 'changelog')
       markChangelogSeen(latestPublicVersion)
@@ -695,6 +756,42 @@ export default function App() {
     setSavedTab('saved')
     setSavedCategory('')
     setReviewingDiscarded(false)
+    setMapMode(false)
+  }
+
+  /** Lo que pide la paleta Ctrl+K: una vista, una tarjeta de Configuración o
+   * una búsqueda en el tablero. Las secciones se abren por su ancla, que es
+   * la misma vía que usa el resto de la app. */
+  const navigateFromPalette = (destination: PaletteDestination) => {
+    if (destination.section) {
+      const url = new URL(window.location.href)
+      url.hash = destination.section
+      window.history.replaceState(window.history.state, '', url)
+      if (view === 'settings') window.dispatchEvent(new Event('hashchange'))
+      else changeView('settings')
+      return
+    }
+    changeView(destination.view)
+    if (destination.view === 'saved' && destination.tab === 'tracking')
+      setSavedTab('tracking')
+    if (destination.view === 'all' && destination.query !== undefined)
+      setFilters({ ...EMPTY_FILTERS, q: destination.query })
+  }
+
+  /* "Pausar y seguir después" del test: vuelve a la vista anterior y, si
+     venía de una tarjeta de Configuración, la reabre en esa misma tarjeta. */
+  const leaveTest = () => {
+    const previous = beforeTest.current
+    if (previous.view === 'test') {
+      changeView('all')
+      return
+    }
+    if (previous.view === 'settings' && previous.hash) {
+      const url = new URL(window.location.href)
+      url.hash = previous.hash
+      window.history.replaceState(window.history.state, '', url)
+    }
+    changeView(previous.view)
   }
 
   const toggleCompare = (id: string) =>
@@ -755,8 +852,14 @@ export default function App() {
             : undefined
         }
         view={view}
+        paletteTriggerRef={paletteTriggerRef}
         onChangeDisplay={prefs.setDisplay}
         onChangeTheme={prefs.setTheme}
+        onOpenPalette={() => {
+          void loadCommandPalette()
+          setPaletteOpen(true)
+        }}
+        onPrefetchPalette={() => void loadCommandPalette()}
         onOpenHelp={() => changeView('help')}
         onOpenNews={() => changeView('news')}
         onOpenSettings={() => changeView('settings')}
@@ -781,7 +884,11 @@ export default function App() {
         className={`mx-auto w-full flex-1 pt-[calc(6rem+env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] sm:pt-[calc(7rem+env(safe-area-inset-top))] ${
           /* Configuración lleva un índice a la izquierda y una columna de
              tarjetas de 45rem al lado: necesita más ancho que el resto. */
-          isSettingsView ? 'max-w-5xl pb-16' : 'max-w-3xl pb-16'
+          isSettingsView
+            ? 'max-w-5xl pb-16'
+            : isMapMode
+              ? 'max-w-6xl pb-16'
+              : 'max-w-3xl pb-16'
         } ${
           /* Debajo de md, la barra inferior va fija y su alto (4rem más el safe
               area) queda reservado siempre: esconderla no mueve el contenido. */
@@ -837,7 +944,7 @@ export default function App() {
 
         <SectionTransition id={view}>
           {isSettingsView ? (
-            <Suspense fallback={<JobListSkeleton />}>
+            <Suspense fallback={<JobListSkeleton className="mt-2" />}>
               <SettingsPage
                 categories={meta?.categories ?? []}
                 counts={{
@@ -881,6 +988,10 @@ export default function App() {
                 }}
                 onOpenTest={() => changeView('test')}
                 onPrefetchTest={() => void loadSelfTest()}
+                onReplayOnboarding={() => {
+                  setReplayingIntro(true)
+                  changeView('all')
+                }}
                 onSearchBoard={() => {
                   changeView('all')
                   setFilters(filtersFromSearch(prefs.resume, prefs.preferences))
@@ -893,7 +1004,7 @@ export default function App() {
               />
             </Suspense>
           ) : isChangelogView ? (
-            <Suspense fallback={<JobListSkeleton />}>
+            <Suspense fallback={<JobListSkeleton className="mt-6" />}>
               <ChangelogPage
                 onBack={() => changeView('all')}
                 onTry={tryChangelogWhere}
@@ -901,7 +1012,7 @@ export default function App() {
               />
             </Suspense>
           ) : isSalaryView ? (
-            <Suspense fallback={<JobListSkeleton />}>
+            <Suspense fallback={<JobListSkeleton className="mt-6" />}>
               <SalaryPage
                 initialArea={compareIds ? 'compare' : 'calc'}
                 savedIds={compareIds ?? savedIds}
@@ -910,11 +1021,11 @@ export default function App() {
               />
             </Suspense>
           ) : isHelpView ? (
-            <Suspense fallback={<JobListSkeleton />}>
+            <Suspense fallback={<JobListSkeleton className="mt-6" />}>
               <HelpPage onBack={() => changeView('all')} />
             </Suspense>
           ) : isApplicationsView ? (
-            <Suspense fallback={<JobListSkeleton />}>
+            <Suspense fallback={<JobListSkeleton className="mt-6" />}>
               <MyApplicationsPage onBack={() => changeView('all')} />
             </Suspense>
           ) : isTrackingView ? (
@@ -946,10 +1057,10 @@ export default function App() {
               </FadeUp>
             </div>
           ) : isTestView ? (
-            <Suspense fallback={<JobListSkeleton />}>
+            <Suspense fallback={<JobListSkeleton className="mt-2" />}>
               <SelfTest
                 categories={meta?.categories ?? []}
-                onBack={() => changeView('all')}
+                onBack={leaveTest}
                 onExploreCategory={(category) => {
                   changeView('all')
                   setFilters({ ...EMPTY_FILTERS, category })
@@ -1095,175 +1206,219 @@ export default function App() {
                 </div>
               ) : null}
 
-              <div className="mt-6 mb-3 flex h-5 items-center px-1 text-xs text-muted">
-                {status === 'ready' || status === 'loadingMore' ? (
-                  <m.span
-                    key={`${total}-${visible.length}-${discardedHere}-${sort}`}
-                    animate={{ opacity: 1 }}
-                    initial={{ opacity: 0 }}
-                    transition={fadeUpTransition}
-                  >
-                    {pluralOffers(total, locale)}
-                    {visible.length < total
-                      ? ` · ${t('board.count.showing', { n: visible.length })}`
-                      : ''}
-                    {discardedHere > 0
-                      ? ` · ${t('board.count.discarded', { n: discardedHere })}`
-                      : ''}
-                    {sort === 'match' ? ` · ${t('board.count.match')}` : ''}
-                    {sort === 'closing' ? ` · ${t('board.count.closing')}` : ''}
-                  </m.span>
-                ) : null}
-              </div>
-
-              {isSavedView &&
-              savedTab === 'saved' &&
-              !compareMode &&
-              savedIds.length >= 2 ? (
-                <div className="mb-3 flex justify-end">
-                  <button
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-sky/60 bg-surface px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-brand hover:text-ink"
-                    type="button"
-                    onClick={() => setCompareMode(true)}
-                  >
-                    <GitCompareArrows aria-hidden className="size-3.5" />
-                    {t('board.compare.start')}
-                  </button>
+              {view === 'all' && !reviewing ? (
+                <div className="mt-6 flex items-center justify-between gap-3">
+                  <Tabs
+                    fill={false}
+                    label={t('map.view')}
+                    layoutId="board-map-mode"
+                    options={[
+                      { value: 'list', label: t('map.list'), icon: LayoutList },
+                      { value: 'map', label: t('map.map'), icon: MapPin },
+                    ]}
+                    value={isMapMode ? 'map' : 'list'}
+                    onChange={(value) => setMapMode(value === 'map')}
+                  />
                 </div>
               ) : null}
 
-              {reviewing ? (
-                <FadeUp>
-                  <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-sky/60 bg-mist px-3.5 py-2.5">
-                    <p className="text-xs leading-relaxed text-soft">
-                      {prefs.dismissed.size === 1
-                        ? t('board.discarded.one')
-                        : t('board.discarded.other', {
-                            n: prefs.dismissed.size,
-                          })}{' '}
-                      {t('board.discarded.hint')}
-                    </p>
-                    <button
-                      className="ml-auto shrink-0 rounded-lg px-2 py-1 text-xs font-medium text-muted transition-colors hover:bg-surface hover:text-ink"
-                      type="button"
-                      onClick={() => setReviewingDiscarded(false)}
-                    >
-                      {t('board.discarded.back')}
-                    </button>
-                  </div>
-                </FadeUp>
-              ) : null}
-
-              {feedJobs.length > 0 ? (
-                <FadeUp>
-                  <section className="mb-6">
-                    <h2 className="mb-3 flex items-baseline gap-2 px-1">
-                      <span className="text-sm font-semibold tracking-tight text-ink">
-                        {t('board.feed')}
-                      </span>
-                      <span className="text-xs text-muted tabular-nums">
-                        {feedJobs.length}
-                      </span>
-                    </h2>
-                    <div className="isolate space-y-3">
-                      {feedJobs.map((job) => (
-                        <JobCard
-                          key={job.id}
-                          isApplied={prefs.appliedIds.has(job.id)}
-                          isDismissed={prefs.dismissed.has(job.id)}
-                          isMatch={highlights.has(job.id)}
-                          isSaved={prefs.saved.has(job.id)}
-                          job={job}
-                          reasons={cardReasons(recommend(job))}
-                          tagActions={tagActions}
-                          onApplied={handleApplied}
-                          onCompose={openComposer}
-                          onOpen={setOpenJob}
-                          onOpenEmployer={() => openEmployerFor(job)}
-                          onToggleDismissed={prefs.toggleDismissed}
-                          onToggleSaved={prefs.toggleSaved}
-                          worked={workedAt(job)}
-                        />
-                      ))}
-                    </div>
-                  </section>
-                </FadeUp>
-              ) : null}
-
-              {status === 'loading' ? <JobListSkeleton /> : null}
-              {status === 'error' && error ? (
-                <ErrorState message={error} onRetry={retryJobs} />
-              ) : null}
-
-              {status !== 'loading' && status !== 'error' ? (
-                visible.length === 0 && feedJobs.length === 0 ? (
-                  <FadeUp>
-                    <EmptyState
-                      canReset={isDirty}
-                      hidden={hiddenCount(prefs.preferences)}
-                      similar={similarOnly}
-                      stateOnly={isStateView}
-                      view={view}
-                      onReset={reset}
-                    />
-                  </FadeUp>
-                ) : (
-                  <>
-                    <JobList
-                      key={listView}
-                      byCategory={isSavedView && savedCategory === ''}
-                      autoLoad={!moreFailed}
-                      hasMore={hasMore}
-                      jobs={visible}
-                      loadingMore={status === 'loadingMore'}
-                      loadingMoreLabel={t('board.loadingMore')}
-                      moreLabel={t('board.more')}
-                      onLoadMore={loadMore}
-                      renderJob={(job) => (
-                        <JobCard
-                          isApplied={prefs.appliedIds.has(job.id)}
-                          isDismissed={prefs.dismissed.has(job.id)}
-                          isMatch={highlights.has(job.id)}
-                          isSaved={prefs.saved.has(job.id)}
-                          job={job}
-                          reasons={cardReasons(recommend(job))}
-                          tagActions={tagActions}
-                          onApplied={handleApplied}
-                          onCompose={openComposer}
-                          onOpen={setOpenJob}
-                          onOpenEmployer={() => openEmployerFor(job)}
-                          onToggleDismissed={prefs.toggleDismissed}
-                          onToggleSaved={prefs.toggleSaved}
-                          compare={
-                            comparing
-                              ? {
-                                  selected: compareSelection.includes(job.id),
-                                  disabled:
-                                    !compareSelection.includes(job.id) &&
-                                    isCompareLimitReached(compareSelection),
-                                  onToggle: () => toggleCompare(job.id),
-                                }
-                              : undefined
-                          }
-                          worked={workedAt(job)}
-                        />
-                      )}
-                    />
-
-                    {comparing ? (
-                      <CompareBar
-                        limit={MAX_COLUMNS}
-                        selected={compareChosen}
-                        onCancel={() => {
-                          setCompareMode(false)
-                          setCompareSelection([])
-                        }}
-                        onCompare={openCompare}
-                      />
+              {isMapMode ? (
+                <Suspense fallback={<JobListSkeleton className="mt-4" />}>
+                  <SearchPanel
+                    applied={prefs.appliedIds}
+                    dismissed={prefs.dismissed}
+                    openJobId={openJob?.id ?? null}
+                    query={query}
+                    saved={prefs.saved}
+                    onFilterCompany={(slug) =>
+                      setFilters((current) => ({
+                        ...current,
+                        company: slug,
+                        myCompanies: false,
+                      }))
+                    }
+                    onOpenJob={openMapJob}
+                    onToggleDismissed={prefs.toggleDismissed}
+                    onToggleSaved={prefs.toggleSaved}
+                  />
+                </Suspense>
+              ) : (
+                <>
+                  <div className="mt-6 mb-3 flex h-5 items-center px-1 text-xs text-muted">
+                    {status === 'ready' || status === 'loadingMore' ? (
+                      <m.span
+                        key={`${total}-${visible.length}-${discardedHere}-${sort}`}
+                        animate={{ opacity: 1 }}
+                        initial={{ opacity: 0 }}
+                        transition={fadeUpTransition}
+                      >
+                        {pluralOffers(total, locale)}
+                        {visible.length < total
+                          ? ` · ${t('board.count.showing', { n: visible.length })}`
+                          : ''}
+                        {discardedHere > 0
+                          ? ` · ${t('board.count.discarded', { n: discardedHere })}`
+                          : ''}
+                        {sort === 'match' ? ` · ${t('board.count.match')}` : ''}
+                        {sort === 'closing'
+                          ? ` · ${t('board.count.closing')}`
+                          : ''}
+                      </m.span>
                     ) : null}
-                  </>
-                )
-              ) : null}
+                  </div>
+
+                  {isSavedView &&
+                  savedTab === 'saved' &&
+                  !compareMode &&
+                  savedIds.length >= 2 ? (
+                    <div className="mb-3 flex justify-end">
+                      <button
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-sky/60 bg-surface px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-brand hover:text-ink"
+                        type="button"
+                        onClick={() => setCompareMode(true)}
+                      >
+                        <GitCompareArrows aria-hidden className="size-3.5" />
+                        {t('board.compare.start')}
+                      </button>
+                    </div>
+                  ) : null}
+
+                  {reviewing ? (
+                    <FadeUp>
+                      <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-sky/60 bg-mist px-3.5 py-2.5">
+                        <p className="text-xs leading-relaxed text-soft">
+                          {prefs.dismissed.size === 1
+                            ? t('board.discarded.one')
+                            : t('board.discarded.other', {
+                                n: prefs.dismissed.size,
+                              })}{' '}
+                          {t('board.discarded.hint')}
+                        </p>
+                        <button
+                          className="ml-auto shrink-0 rounded-lg px-2 py-1 text-xs font-medium text-muted transition-colors hover:bg-surface hover:text-ink"
+                          type="button"
+                          onClick={() => setReviewingDiscarded(false)}
+                        >
+                          {t('board.discarded.back')}
+                        </button>
+                      </div>
+                    </FadeUp>
+                  ) : null}
+
+                  {feedJobs.length > 0 ? (
+                    <FadeUp>
+                      <section className="mb-6">
+                        <h2 className="mb-3 flex items-baseline gap-2 px-1">
+                          <span className="text-sm font-semibold tracking-tight text-ink">
+                            {t('board.feed')}
+                          </span>
+                          <span className="text-xs text-muted tabular-nums">
+                            {feedJobs.length}
+                          </span>
+                        </h2>
+                        <div className="isolate space-y-3">
+                          {feedJobs.map((job) => (
+                            <JobCard
+                              key={job.id}
+                              isApplied={prefs.appliedIds.has(job.id)}
+                              isDismissed={prefs.dismissed.has(job.id)}
+                              isMatch={highlights.has(job.id)}
+                              isSaved={prefs.saved.has(job.id)}
+                              job={job}
+                              reasons={cardReasons(recommend(job))}
+                              tagActions={tagActions}
+                              onApplied={handleApplied}
+                              onCompose={openComposer}
+                              onOpen={setOpenJob}
+                              onOpenEmployer={() => openEmployerFor(job)}
+                              onToggleDismissed={prefs.toggleDismissed}
+                              onToggleSaved={prefs.toggleSaved}
+                              worked={workedAt(job)}
+                            />
+                          ))}
+                        </div>
+                      </section>
+                    </FadeUp>
+                  ) : null}
+
+                  {status === 'loading' ? <JobListSkeleton /> : null}
+                  {status === 'error' ? (
+                    <ErrorState onRetry={retryJobs} />
+                  ) : null}
+
+                  {status !== 'loading' && status !== 'error' ? (
+                    visible.length === 0 && feedJobs.length === 0 ? (
+                      <FadeUp>
+                        <EmptyState
+                          canReset={isDirty}
+                          hidden={hiddenCount(prefs.preferences)}
+                          similar={similarOnly}
+                          stateOnly={isStateView}
+                          view={view}
+                          onReset={reset}
+                        />
+                      </FadeUp>
+                    ) : (
+                      <>
+                        <JobList
+                          key={listView}
+                          byCategory={isSavedView && savedCategory === ''}
+                          autoLoad={!moreFailed}
+                          hasMore={hasMore}
+                          jobs={visible}
+                          loadingMore={status === 'loadingMore'}
+                          loadingMoreLabel={t('board.loadingMore')}
+                          moreLabel={t('board.more')}
+                          onLoadMore={loadMore}
+                          renderJob={(job) => (
+                            <JobCard
+                              isApplied={prefs.appliedIds.has(job.id)}
+                              isDismissed={prefs.dismissed.has(job.id)}
+                              isMatch={highlights.has(job.id)}
+                              isSaved={prefs.saved.has(job.id)}
+                              job={job}
+                              reasons={cardReasons(recommend(job))}
+                              tagActions={tagActions}
+                              onApplied={handleApplied}
+                              onCompose={openComposer}
+                              onOpen={setOpenJob}
+                              onOpenEmployer={() => openEmployerFor(job)}
+                              onToggleDismissed={prefs.toggleDismissed}
+                              onToggleSaved={prefs.toggleSaved}
+                              compare={
+                                comparing
+                                  ? {
+                                      selected: compareSelection.includes(
+                                        job.id,
+                                      ),
+                                      disabled:
+                                        !compareSelection.includes(job.id) &&
+                                        isCompareLimitReached(compareSelection),
+                                      onToggle: () => toggleCompare(job.id),
+                                    }
+                                  : undefined
+                              }
+                              worked={workedAt(job)}
+                            />
+                          )}
+                        />
+
+                        {comparing ? (
+                          <CompareBar
+                            limit={MAX_COLUMNS}
+                            selected={compareChosen}
+                            onCancel={() => {
+                              setCompareMode(false)
+                              setCompareSelection([])
+                            }}
+                            onCompare={openCompare}
+                          />
+                        ) : null}
+                      </>
+                    )
+                  ) : null}
+                </>
+              )}
             </>
           )}
         </SectionTransition>
@@ -1395,6 +1550,23 @@ export default function App() {
       {feedbackOpen ? (
         <Suspense fallback={null}>
           <FeedbackTool onClose={() => setFeedbackOpen(false)} />
+        </Suspense>
+      ) : null}
+
+      {/* La paleta Ctrl+K: búsqueda semántica, comandos y Ether en cuentas
+          premium. Se desmonta al cerrar, así el chat y la consulta se borran. */}
+      {paletteOpen && !showIntro ? (
+        <Suspense fallback={null}>
+          <CommandPalette
+            returnFocusTo={paletteTriggerRef}
+            onClose={() => setPaletteOpen(false)}
+            onNavigate={navigateFromPalette}
+            onOpenJob={(job) => setOpenJob(job)}
+            onReplayOnboarding={() => {
+              setReplayingIntro(true)
+              changeView('all')
+            }}
+          />
         </Suspense>
       ) : null}
     </div>

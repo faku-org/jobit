@@ -6,6 +6,7 @@ página que se recorre entera con un **Probar** por entrada; en producción, lo
 nuevo desde la última visita.
 
 - [Cómo está hecho](#cómo-está-hecho)
+- [Versiones por release](#versiones-por-release)
 - [Público o interno](#público-o-interno)
 - [Cada PR agrega su entrada](#cada-pr-agrega-su-entrada)
 - [Por qué no choca con otros PR](#por-qué-no-choca-con-otros-pr)
@@ -14,16 +15,14 @@ nuevo desde la última visita.
 
 ## Cómo está hecho
 
-**Una entrada por archivo**: `web/src/lib/changelog/entries/<versión>.ts`. El
-texto va adentro, en los tres idiomas, así una versión no toca los diccionarios.
+**Un fragmento por PR**: `web/src/lib/changelog/unreleased/<slug>.ts`. El texto
+va adentro, en los tres idiomas, sin número ni fecha: no elige versión.
 
 ```ts
-import type { ChangelogEntry } from '../changelog.ts'
+import type { ChangelogFragment } from '../changelog.ts'
 
-export const entry: ChangelogEntry = {
-  version: '0.42.0', // la misma del nombre del archivo
+export const entry: ChangelogFragment = {
   audience: 'public', // 'public' o 'internal', obligatorio (ver abajo)
-  date: '2026-12-05', // AAAA-MM-DD, el día del release
   title: { es: '…', en: '…', pt: '…' },
   summary: { es: '…', en: '…', pt: '…' },
   notes: [{ es: '…', en: '…', pt: '…' }], // el detalle técnico
@@ -37,6 +36,14 @@ export const entry: ChangelogEntry = {
 }
 ```
 
+Las entradas ya publicadas viven en `web/src/lib/changelog/entries/` como
+`ChangelogEntry` (con `version` y `date`) y están listadas en
+`web/src/lib/changelog/released.json`. `bun run release` mueve los fragmentos a
+`entries/<versión>--<slug>.ts`, les agrega `version` y `date` y los anota en
+`released.json`. Mientras tanto, el índice les asigna la próxima versión
+provisional (un paso desde `package.json`) para que en desarrollo se vean como
+lo que van a ser.
+
 El generador emite dos índices, porque el de la app no puede filtrar en tiempo
 de ejecución: si importara todas y descartara las internas al renderizar, el
 texto interno igual viajaría en el JS que recibe cualquier visitante.
@@ -48,10 +55,33 @@ texto interno igual viajaría en el JS que recibe cualquier visitante.
 
 Ambos los genera `bun run changelog`, **no se editan a mano** y **no se
 versionan**: los arma solo `bun run dev`, `build`, `typecheck`, `test` y
-`release`, así dos PR nunca chocan en ese archivo. Los tipos y las
-ayudas (`entriesSince`, `isNewer`, `whereHref`, `publicNotes`) viven en
-`web/src/lib/changelog/changelog.ts`, y `web/src/lib/changelog.ts` es el punto de
+`release`, así dos PR nunca chocan en ese archivo. Los tipos y las ayudas
+(`entriesSince`, `isNewer`, `whereHref`, `publicNotes`) viven en
+`web/src/lib/changelog/changelog.ts`, las reglas de versión en
+`web/src/lib/changelog/version.ts`, y `web/src/lib/changelog.ts` es el punto de
 entrada que importa la app.
+
+## Versiones por release
+
+El número de versión es de cada **release**, no de cada PR.
+
+- `package.json` guarda la última versión publicada (`0.89.0` al adoptar este
+  esquema) y tiene que coincidir con la última entrada de `entries/`. Un PR no
+  lo toca ni escribe versiones.
+- Los PR agregan fragmentos sin número en `unreleased/<slug>.ts`. Varios PR
+  pueden quedar pendientes a la vez y todos se publican juntos.
+- Al cerrar un release, `bun run release` calcula la próxima versión en un
+  solo paso desde `package.json`: **minor** por defecto (`0.89.0` → `0.90.0`) o
+  `--patch` para un hotfix (`0.89.0` → `0.89.1`). No acepta una versión escrita
+  a mano. Estampa todos los fragmentos con esa versión y la fecha de hoy, los
+  mueve a `entries/` y actualiza `released.json` y `package.json`. Si no hay
+  fragmentos pendientes, no hace nada.
+- El commit del release se hace en `develop` antes de promoverlo a `main`, así
+  `develop` y `main` quedan con la misma versión publicada y no hay saltos de
+  un `0.89.0` a un `0.99.0`.
+- Desde `0.89.0` las versiones publicadas avanzan de a un paso (minor+1 con
+  patch en cero, o patch+1). No se salta de `0.89.0` a `0.95.0`, no hay huecos
+  y una versión no puede mergear fuera de orden.
 
 ## Público o interno
 
@@ -88,13 +118,15 @@ en la app y en `/admin`.
 
 ## Cada PR agrega su entrada
 
-1. Creamos el archivo `web/src/lib/changelog/entries/<versión>.ts` con la
-   entrada, en **un solo commit** ("chore(release): v0.42.0" o similar).
+1. Corré `bun run changelog:new <slug>` (minúsculas, números y guiones) y
+   completá el archivo que crea en `web/src/lib/changelog/unreleased/<slug>.ts`:
+   `es`, `en`, `pt`, `audience`, `issues` y `where`. No lleva `version` ni
+   `date`.
 2. Nada más: el índice se genera solo al correr `dev`, `build`, `typecheck`,
-   `test` o `changelog`.
-3. **No se toca `package.json`**: la versión de la app sale de la entrada más
-   nueva. Cuando cierra la tanda, `bun run release` pone esa versión en el
-   `package.json`.
+   `test` o `changelog`. Los fragmentos aparecen en desarrollo con la próxima
+   versión provisional.
+3. **No se toca `package.json`** ni se escribe un número de versión: eso lo hace
+   `bun run release` cuando se publica.
 
 Escribí para quien usa la app, no para quien la programa: el `notes` es el único
 lugar donde el detalle técnico tiene sentido. Si el cambio no se nota desde la
@@ -110,11 +142,12 @@ línea de `package.json`: tres conflictos garantizados en cada tanda paralela.
 
 Ahora:
 
-- **la entrada** es un archivo nuevo por versión → no hay línea compartida;
+- **la entrada** es un archivo nuevo con slug propio → no hay línea compartida
+  ni número reservado;
 - **el texto** vive en ese archivo, no en `locales/*.ts` → los diccionarios no
   crecen con cada release;
-- **la versión** sale de la entrada, no de `package.json` → ninguna rama edita
-  ese archivo;
+- **la versión** la asigna solo el release al final → ninguna rama elige número
+  ni edita `package.json`;
 - **el índice** no está en el repo: lo escribe `bun run changelog` antes de cada
   `dev`, `build`, `typecheck`, `test` y `release`, así que no hay archivo
   compartido que resolver.
@@ -150,19 +183,22 @@ ningún lado (Zero Data Policy). Ver "Privacidad" en `Architecture.md`.
 `web/src/lib/changelog.test.ts` corre con el resto de `bun run check` y falla
 si:
 
-- hay un archivo de entrada que el índice no tiene, o al revés (el índice se
-  regenera antes de la prueba, así que un archivo suelto es un archivo que no
-  entró al `bun run changelog`);
-- el nombre del archivo no coincide con la `version` de la entrada;
-- una versión se repite o el índice no está ordenado de la más nueva a la más
-  vieja (pasá `bun run changelog`);
+- `entries/` y `released.json` no tienen exactamente los mismos archivos o un
+  archivo de entrada quedó fuera del índice (el índice se regenera antes de la
+  prueba, así que un archivo suelto es un archivo que no entró al
+  `bun run changelog`);
+- una entrada publicada no tiene una versión numérica o su nombre de archivo no
+  lleva esa versión (`<versión>.ts` o `<versión>--<slug>.ts`), o un fragmento de
+  `unreleased/` trae `version` o `date` propios;
+- `package.json` no coincide con la última versión publicada;
+- las versiones publicadas desde `0.89.0` no avanzan de a un paso, o hay un
+  salto como `0.89.0` → `0.95.0` (también cubierto en `changelog.test.ts` con
+  `isSequentialNext`, `nextReleaseVersion` y `stampFragment`);
 - una fecha no es un día real;
 - un `view` no existe en `lib/url.ts`, o un `section` no es una sección de
   Configuración (`view` tiene que ser `settings` en ese caso);
 - falta el texto en español, inglés o portugués;
 - una entrada no nombra ningún issue o PR;
-- el `package.json` va por delante de la última entrada, que sería un release
-  sin notas;
 - una entrada no declara `audience`, o declara algo distinto de `'public'` e
   `'internal'`;
 - el índice público (`public.ts`) tiene una entrada que no es pública, o le

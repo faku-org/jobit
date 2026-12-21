@@ -110,6 +110,8 @@ export interface Facet {
 export interface Meta {
   count: number
   scraped_at: string
+  /** País activo de la instancia (ISO 3166-1 alfa-2, UY por defecto). */
+  country: string
   sources: string[]
   categories: Facet[]
   departments: Facet[]
@@ -206,6 +208,14 @@ export type Sort = 'recent' | 'match' | 'closing' | 'first-job'
 
 /** The job board that publishes the public-sector calls. */
 export const STATE_SOURCE = 'uruguayconcursa'
+
+/** Rectángulo del mapa: oeste, sur, este y norte. */
+export interface MapBounds {
+  west: number
+  south: number
+  east: number
+  north: number
+}
 
 export interface Filters {
   q: string

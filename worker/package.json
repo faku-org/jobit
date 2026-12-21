@@ -20,6 +20,7 @@
   },
   "exports": {
     "./categories": "./src/categories.ts",
+    "./countries": "./src/countries.ts",
     "./departments": "./src/departments.ts",
     "./footer-art": "./src/footer-art.ts",
     "./content/types": "./src/content/types.ts",
@@ -30,8 +31,11 @@
     "./content/adapters": "./src/content/adapters.ts",
     "./labels": "./src/labels.ts",
     "./description-text": "./src/description-text.ts",
+    "./company": "./src/company.ts",
     "./sources/treg-map": "./src/sources/treg-map.ts",
+    "./sources/capabilities": "./src/sources/capabilities.ts",
     "./history": "./src/history.ts",
+    "./commute": "./src/commute.ts",
     "./roles": "./src/roles.ts",
     "./salary": "./src/salary.ts",
     "./skills": "./src/skills.ts"

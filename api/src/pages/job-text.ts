@@ -153,7 +153,7 @@ export const richText = (text: string): string =>
 /** Los requisitos son una lista de cosas que se tienen o no: cada línea es un
  * ítem con su tilde, no un párrafo más. */
 export function requirementsHtml(text: string): string {
-  const tick = `<span class="tick">${icon('check', 12)}</span>`
+  const tick = `<span class="tick">${icon('check', 16, 3)}</span>`
   const items = (list: string[]): string =>
     `<ul class="checks">${list.map((item) => `<li>${tick}<span>${item}</span></li>`).join('')}</ul>`
 

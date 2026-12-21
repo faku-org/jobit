@@ -26,12 +26,12 @@ const base: DeviceSync = {
   unlink: noop,
 }
 
-const render = (sync: DeviceSync, privacy = open) => {
+const render = (sync: DeviceSync, privacy = open, centerQr = false) => {
   Object.assign(globalThis, {
     window: { location: { origin: 'https://jobit.example', hash: '' } },
   })
   return renderToStaticMarkup(
-    <DeviceSyncSection privacy={privacy} sync={sync} />,
+    <DeviceSyncSection centerQr={centerQr} privacy={privacy} sync={sync} />,
   )
 }
 
@@ -45,8 +45,9 @@ describe('DeviceSyncSection', () => {
     expect(html).toContain('Mostrar código y QR')
     expect(html).toContain('Vincular')
     expect(html).not.toContain('Desenlazar')
-    /* Solo el botón de Vincular, mientras el campo está vacío. */
-    expect(html.match(/disabled=""/g)).toHaveLength(1)
+    /* El botón de Vincular no se deshabilita por estar vacío: valida al
+       intentar y enfoca el campo. */
+    expect(html.match(/disabled=""/g)).toBeNull()
   })
 
   test('con un código a la vista: QR, código con guion y cuenta regresiva', () => {
@@ -59,6 +60,19 @@ describe('DeviceSyncSection', () => {
     expect(html).toContain('ABCD-2345')
     expect(html).toContain('Vence en')
     expect(html).toContain('Desenlazar este navegador')
+  })
+
+  test('el QR se centra solo cuando lo pide el onboarding', () => {
+    const linked: DeviceSync = {
+      ...base,
+      linked: true,
+      pairing: { code: 'ABCD2345', expiresAt: Date.now() + 120_000 },
+    }
+    const centered = render(linked, open, true)
+    expect(centered).toContain('mx-auto w-fit rounded-xl bg-white p-2.5')
+    const settings = render(linked)
+    expect(settings).not.toContain('mx-auto w-fit rounded-xl bg-white p-2.5')
+    expect(settings).toContain('w-fit rounded-xl bg-white p-2.5')
   })
 
   test('con ZDR: bloqueado, sin acciones de red y diciéndolo', () => {

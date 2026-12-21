@@ -40,9 +40,10 @@
 }
 .sheet .facts {
   display: grid;
-  gap: 0.6rem;
-  margin: 1.1rem 0 0;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
 }
 .fact {
   display: flex;
@@ -98,9 +99,6 @@
   grid-template-columns: auto minmax(0, 1fr);
   column-gap: 0.7rem;
 }
-.fact.place:has(.place-map:not([hidden])) {
-  grid-column: 1 / -1;
-}
 .fact.place dd.none {
   font-weight: 400;
   color: var(--muted);
@@ -131,13 +129,18 @@
 .act:hover {
   border-color: var(--brand);
 }
-.place-map {
+.place-map,
+.place-commute {
   grid-column: 1 / -1;
   min-width: 0;
   margin-top: 0.6rem;
 }
-.place-map[hidden] {
+.place-map[hidden],
+.place-commute[hidden] {
   display: none;
+}
+.fact.place dd small.commute-fares {
+  margin-top: 0.45rem;
 }
 .fact dd small[hidden] {
   display: none;
@@ -155,8 +158,6 @@
 }
 .rich h3 {
   margin: 1.25rem 0 0.4rem;
-  padding-left: 0.7rem;
-  border-left: 3px solid var(--brand);
   font-size: 0.9375rem;
   line-height: 1.35;
   letter-spacing: -0.005em;
@@ -431,17 +432,24 @@ ul.checks .tick {
 .apply .btn.main {
   flex: 2 1 12rem;
 }
-/* Inscripciones que todavía no abrieron: aviso, no botón. */
-.apply .btn[aria-disabled='true'] {
-  background: var(--surface);
+/* Inscripciones que todavía no abrieron: aviso plano dentro de la barra, sin
+   borde ni caja propios para no mostrar un rectángulo dentro de otro. */
+.apply .apply-opens {
+  flex: 1 1 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.6rem;
+  padding: 0.7rem 1.1rem;
   color: var(--muted);
-  border-color: var(--edge);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
   cursor: default;
 }
-.apply .btn[aria-disabled='true']:hover {
-  background: var(--surface);
-  border-color: var(--edge);
-  color: var(--muted);
+.apply .apply-opens .i {
+  color: var(--ink);
 }
 .keep {
   margin-top: 1.75rem;
@@ -469,6 +477,9 @@ ul.checks .tick {
   color: var(--panel);
   border-color: var(--onpanel);
   margin: 0.25rem 0.5rem 0.25rem 0;
+  /* Los dos botones son `inline-flex` y uno lleva ícono: al alinearse por
+     línea base quedaban corridos ~2,5 px. */
+  vertical-align: top;
 }
 .keep .btn:hover {
   background: var(--sky);

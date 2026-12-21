@@ -88,8 +88,8 @@ export function ServiceCard({ service, onOpen }: ServiceCardProps) {
           {price ? (
             <span className={`${chipClass} bg-wash text-ink`}>
               <Wallet aria-hidden className="size-3.5" />
-              {/* Un precio que no es cerrado es una referencia, y "desde" lo
-                  dice sin contradecir al número que está al lado. */}
+              {/* Un precio abierto es una referencia, y "desde" lo dice sin
+                  contradecir al número que está al lado. */}
               {service.fixed_price
                 ? formatPrice(price, locale)
                 : t('svc.price.from', { price: formatPrice(price, locale) })}

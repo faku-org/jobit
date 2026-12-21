@@ -290,12 +290,19 @@ describe('recolección', () => {
 
   test('deja pasar lo vigente y descarta lo cerrado y los re-posts', async () => {
     const original = globalThis.fetch
+    const day = (offset: number) => {
+      const date = new Date()
+      date.setDate(date.getDate() + offset)
+      const dd = String(date.getDate()).padStart(2, '0')
+      const mm = String(date.getMonth() + 1).padStart(2, '0')
+      return `${dd}/${mm}/${date.getFullYear()}`
+    }
     globalThis.fetch = (async (input: string | URL | Request) => {
       const body = String(input).includes('/categories')
         ? [{ id: 7, slug: 'atencion-cliente' }]
         : [
-            post(1, '<p>Postulación del 20/10/2026 al 3/11/2026.</p>'),
-            post(2, '<p>Postulación del 1/12/2026 al 20/12/2026.</p>'),
+            post(1, `<p>Postulación del ${day(-40)} al ${day(-20)}.</p>`),
+            post(2, `<p>Postulación del ${day(-5)} al ${day(5)}.</p>`),
             post(
               3,
               '<p><a href="https://www.buscojobs.com.uy/x-en-montevideo-ID-9">Click aquí para ir al sitio de postulaciones</a></p>',

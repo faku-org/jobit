@@ -55,18 +55,36 @@ export function decodeVector(blob: Uint8Array): Float32Array {
 }
 
 /**
+ * Techo de caracteres por texto que va al embedder. El servidor del VPS corre
+ * llama.cpp con lote físico de 512 tokens (`-ub 512`) y un texto más largo lo
+ * rechaza con 500 ("input ... is too large to process"). Las descripciones
+ * largas pasaban ese techo (638 tokens en un caso del tablero actual); con
+ * 1000 caracteres el máximo medido contra el modelo real es 407 tokens, con
+ * margen para los avisos que entren después.
+ */
+export const MAX_EMBED_CHARS = 1000
+
+export function clipForEmbedder(text: string): string {
+  return text.length > MAX_EMBED_CHARS ? text.slice(0, MAX_EMBED_CHARS) : text
+}
+
+/**
  * El texto que representa a la oferta para el embedder. Solo el título, la
  * descripción y los requisitos: es lo que un aviso tiene de sustancia y lo que
  * alguien describe con palabras cuando busca ("diseño de producto sin
- * experiencia"), aunque esas palabras no estén escritas en ningún lado.
+ * experiencia"), aunque esas palabras no estén escritas en ningún lado. Se
+ * recorta al techo del embedder para que una descripción larga no haga fallar
+ * la tanda entera.
  */
 export function offerText(parts: {
   title?: string | null
   description?: string | null
   requirements?: string | null
 }): string {
-  return [parts.title, parts.description, parts.requirements]
-    .map((part) => (part ?? '').trim())
-    .filter((part) => part.length > 0)
-    .join('\n')
+  return clipForEmbedder(
+    [parts.title, parts.description, parts.requirements]
+      .map((part) => (part ?? '').trim())
+      .filter((part) => part.length > 0)
+      .join('\n'),
+  )
 }

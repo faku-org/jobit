@@ -687,7 +687,7 @@ export function Market({
         <p className="px-1 pb-2 text-center text-caption leading-relaxed text-faint">
           <Sparkles
             aria-hidden
-            className="mr-1 inline size-3 align-[-1px] text-brand"
+            className="mr-1 inline-block size-3 align-[-1px] text-brand"
           />
           Calculado sobre {view.count.toLocaleString('es-UY')} avisos de{' '}
           {view.sources

@@ -1,5 +1,5 @@
 import { Plus } from '../lib/icons.tsx'
-import { useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import type { MessageKey } from '../lib/i18n.ts'
 import { type Question, cleaned } from '../lib/questions.ts'
@@ -71,7 +71,8 @@ const amount = (value: string): number | null => {
 }
 
 const field =
-  'w-full rounded-lg border border-sky/70 bg-mist px-2.5 py-2 text-sm text-ink focus:border-brand'
+  'mt-1.5 w-full rounded-lg border border-sky/70 bg-mist px-2.5 py-2 text-sm text-ink focus:border-brand aria-invalid:border-danger'
+const labelClass = 'block text-xs font-medium text-soft'
 
 interface Props {
   onSubmit: (input: OfferInput, questions: Question[]) => Promise<void>
@@ -142,6 +143,9 @@ export function OfferForm({ onSubmit, initial, onClose }: Props) {
   const [open, setOpen] = useState(editing)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
+  const [titleMissing, setTitleMissing] = useState(false)
+  const titleRef = useRef<HTMLInputElement>(null)
+  const titleErrorId = useId()
 
   const set = <K extends keyof typeof EMPTY>(
     key: K,
@@ -161,11 +165,14 @@ export function OfferForm({ onSubmit, initial, onClose }: Props) {
       set(key, event.target.value as never),
   })
 
-  const ready = form.title.trim() !== ''
-
   const submit = (event: React.FormEvent) => {
     event.preventDefault()
-    if (sending || !ready) return
+    if (sending) return
+    if (form.title.trim() === '') {
+      setTitleMissing(true)
+      titleRef.current?.focus()
+      return
+    }
 
     setSending(true)
     setError('')
@@ -191,6 +198,7 @@ export function OfferForm({ onSubmit, initial, onClose }: Props) {
     )
       .then(() => {
         offerDraft.clear()
+        setTitleMissing(false)
         if (editing) {
           onClose?.()
           return
@@ -221,72 +229,137 @@ export function OfferForm({ onSubmit, initial, onClose }: Props) {
   return (
     <form
       className="rounded-xl border border-sky/60 bg-surface p-4 shadow-[var(--shadow-hairline)]"
+      noValidate
       onSubmit={submit}
     >
       <div className="grid gap-2.5 sm:grid-cols-2">
-        <input
-          autoFocus
-          className={`${field} sm:col-span-2`}
-          placeholder={t('panel.form.title')}
-          required
-          {...text('title')}
-        />
+        <div className="sm:col-span-2">
+          <label className={labelClass} htmlFor="panel-offer-title">
+            {t('panel.form.title')}
+          </label>
+          <input
+            ref={titleRef}
+            aria-describedby={titleMissing ? titleErrorId : undefined}
+            aria-invalid={titleMissing ? true : undefined}
+            autoFocus
+            className={field}
+            id="panel-offer-title"
+            {...text('title')}
+            onChange={(event) => {
+              set('title', event.target.value)
+              if (event.target.value.trim() !== '') setTitleMissing(false)
+            }}
+          />
+          {titleMissing ? (
+            <p className="mt-1 text-xs text-danger" id={titleErrorId}>
+              {t('panel.form.titleMissing')}
+            </p>
+          ) : null}
+        </div>
 
-        <select className={field} {...choice('category')}>
-          {CATEGORIES.map((category) => (
-            <option key={category.slug} value={category.slug}>
-              {rubroLabel(category.slug, category.label, t)}
-            </option>
-          ))}
-        </select>
-        <select className={field} {...choice('job_type')}>
-          {JOB_TYPES.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        <div>
+          <label className={labelClass} htmlFor="panel-offer-category">
+            {t('filters.category')}
+          </label>
+          <select
+            className={field}
+            id="panel-offer-category"
+            {...choice('category')}
+          >
+            {CATEGORIES.map((category) => (
+              <option key={category.slug} value={category.slug}>
+                {rubroLabel(category.slug, category.label, t)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className={labelClass} htmlFor="panel-offer-job-type">
+            {t('filters.jobType')}
+          </label>
+          <select
+            className={field}
+            id="panel-offer-job-type"
+            {...choice('job_type')}
+          >
+            {JOB_TYPES.map((option) => (
+              <option key={option.value} value={option.value}>
+                {t(option.label)}
+              </option>
+            ))}
+          </select>
+        </div>
 
-        <input
-          className={field}
-          placeholder={t('panel.form.department')}
-          {...text('department')}
-        />
-        <input
-          className={field}
-          placeholder={t('panel.form.city')}
-          {...text('city')}
-        />
+        <div>
+          <label className={labelClass} htmlFor="panel-offer-department">
+            {t('panel.form.department')}
+          </label>
+          <input
+            className={field}
+            id="panel-offer-department"
+            {...text('department')}
+          />
+        </div>
+        <div>
+          <label className={labelClass} htmlFor="panel-offer-city">
+            {t('panel.form.city')}
+          </label>
+          <input className={field} id="panel-offer-city" {...text('city')} />
+        </div>
 
-        <select className={field} {...choice('level')}>
-          {LEVELS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-        <select className={field} {...choice('remote')}>
-          {REMOTES.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        <div>
+          <label className={labelClass} htmlFor="panel-offer-level">
+            {t('filters.level')}
+          </label>
+          <select className={field} id="panel-offer-level" {...choice('level')}>
+            {LEVELS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {t(option.label)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className={labelClass} htmlFor="panel-offer-remote">
+            {t('filters.mode')}
+          </label>
+          <select
+            className={field}
+            id="panel-offer-remote"
+            {...choice('remote')}
+          >
+            {REMOTES.map((option) => (
+              <option key={option.value} value={option.value}>
+                {t(option.label)}
+              </option>
+            ))}
+          </select>
+        </div>
 
-        <input
-          className={field}
-          inputMode="numeric"
-          placeholder={t('panel.form.salaryMin')}
-          {...text('salary_min')}
-        />
-        <input
-          className={field}
-          inputMode="numeric"
-          placeholder={t('panel.form.salaryMax')}
-          {...text('salary_max')}
-        />
+        <div>
+          <label className={labelClass} htmlFor="panel-offer-salary-min">
+            {t('panel.form.salaryMin')}
+          </label>
+          <input
+            className={field}
+            id="panel-offer-salary-min"
+            inputMode="numeric"
+            {...text('salary_min')}
+          />
+        </div>
+        <div>
+          <label className={labelClass} htmlFor="panel-offer-salary-max">
+            {t('panel.form.salaryMax')}
+          </label>
+          <input
+            className={field}
+            id="panel-offer-salary-max"
+            inputMode="numeric"
+            {...text('salary_max')}
+          />
+        </div>
 
-        <label className="flex items-center gap-2 text-xs text-soft">
+        <label className="mt-5 flex items-center gap-2 text-xs text-soft">
           <input
             checked={form.no_experience}
             className="size-4 accent-[var(--color-brand)]"
@@ -295,16 +368,28 @@ export function OfferForm({ onSubmit, initial, onClose }: Props) {
           />
           {t('panel.form.noExperience')}
         </label>
-        <label className="flex items-center gap-2 text-xs text-muted">
-          {t('panel.form.closes')}
-          <input className={field} type="date" {...text('closes_at')} />
-        </label>
+        <div>
+          <label className={labelClass} htmlFor="panel-offer-closes">
+            {t('panel.form.closes')}
+          </label>
+          <input
+            className={field}
+            id="panel-offer-closes"
+            type="date"
+            {...text('closes_at')}
+          />
+        </div>
 
-        <input
-          className={`${field} sm:col-span-2`}
-          placeholder={t('panel.form.applyUrl')}
-          {...text('apply_url')}
-        />
+        <div className="sm:col-span-2">
+          <label className={labelClass} htmlFor="panel-offer-apply-url">
+            {t('panel.form.applyUrl')}
+          </label>
+          <input
+            className={field}
+            id="panel-offer-apply-url"
+            {...text('apply_url')}
+          />
+        </div>
         <DescriptionField
           className={field}
           label={t('panel.form.description')}
@@ -341,13 +426,18 @@ export function OfferForm({ onSubmit, initial, onClose }: Props) {
         ) : null}
       </div>
 
-      {error ? <p className="mt-2.5 text-xs text-danger">{error}</p> : null}
+      {error ? (
+        <p className="mt-2.5 text-xs text-danger" role="alert">
+          {error}
+        </p>
+      ) : null}
 
       <div className="mt-3 flex items-center gap-2">
         <button
           className="rounded-lg bg-panel px-3 py-1.5 text-xs font-medium text-onpanel disabled:opacity-60"
-          disabled={sending || !ready}
+          disabled={sending}
           type="submit"
+          onMouseDown={(event) => event.preventDefault()}
         >
           {editing ? t('panel.form.save') : t('panel.form.create')}
         </button>

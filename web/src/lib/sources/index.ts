@@ -1,3 +1,6 @@
+import { sourceCoversCountry } from '@jobit/worker/sources/capabilities'
+import { DEFAULT_COUNTRY } from '@jobit/worker/countries'
+import { jsearch } from './jsearch.ts'
 import { treg } from './treg.ts'
 import type { ApiSource, ApiSourceId, SourceSettings } from './types.ts'
 
@@ -9,10 +12,17 @@ export type {
 } from './types.ts'
 
 /** Las fuentes por API que la web sabe consultar, en el orden del panel. */
-export const API_SOURCES: ApiSource[] = [treg]
+export const API_SOURCES: ApiSource[] = [treg, jsearch]
 
 export const apiSource = (id: ApiSourceId): ApiSource | undefined =>
   API_SOURCES.find((source) => source.id === id)
+
+/** Las fuentes por API que cubren el país activo, en el orden del panel. */
+export const sourcesForCountry = (
+  country = DEFAULT_COUNTRY,
+  sources: ApiSource[] = API_SOURCES,
+): ApiSource[] =>
+  sources.filter((source) => sourceCoversCountry(source.id, country))
 
 /** Lo que hay cuando nadie configuró nada: cada fuente apagada y sin clave. */
 export const EMPTY_SOURCE_SETTINGS: SourceSettings[] = API_SOURCES.map(

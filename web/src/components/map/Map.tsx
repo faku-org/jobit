@@ -39,8 +39,12 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { useT } from '../../hooks/useLocale.ts'
-
-type MapLibreModule = typeof MapLibreGL
+import {
+  MapContext,
+  type MapLibreModule,
+  useMap,
+  useMapLib,
+} from './map-context.ts'
 
 const cn = (...parts: (string | false | null | undefined)[]): string =>
   parts.filter(Boolean).join(' ')
@@ -66,26 +70,7 @@ const defaultStyles = {
 }
 
 type Theme = 'light' | 'dark'
-
-type MapContextValue = {
-  map: MapLibreGL.Map | null
-  mapLib: MapLibreModule | null
-  isLoaded: boolean
-}
-
-const MapContext = createContext<MapContextValue | null>(null)
-
-function useMap(): MapContextValue {
-  const context = useContext(MapContext)
-  if (!context) throw new Error('useMap must be used within a Map component')
-  return context
-}
-
-function useMapLib(): MapLibreModule {
-  const { mapLib } = useMap()
-  if (!mapLib) throw new Error('useMapLib must be used within a Map component')
-  return mapLib
-}
+type MapStyle = NonNullable<Parameters<MapLibreGL.Map['setStyle']>[0]>
 
 type MapRef = MapLibreGL.Map
 
@@ -95,22 +80,24 @@ type MapProps = {
   className?: string
   /** Claro u oscuro: cambia el estilo de los tiles. */
   theme: Theme
+  /** Estilos propios (mapcn los llama `styles`); sin ellos, CARTO/OSM. */
+  styles?: Partial<Record<Theme, MapStyle>>
 } & Omit<MapLibreGL.MapOptions, 'container' | 'style'>
 
 function DefaultLoader() {
   return (
     <div className="absolute inset-0 z-10 flex items-center justify-center bg-surface/60">
       <div className="flex gap-1">
-        <span className="size-1.5 animate-pulse rounded-full bg-muted/60" />
-        <span className="size-1.5 animate-pulse rounded-full bg-muted/60 [animation-delay:150ms]" />
-        <span className="size-1.5 animate-pulse rounded-full bg-muted/60 [animation-delay:300ms]" />
+        <span className="size-1.5 skeleton-pulse rounded-full bg-muted/60" />
+        <span className="size-1.5 skeleton-pulse rounded-full bg-muted/60 [animation-delay:150ms]" />
+        <span className="size-1.5 skeleton-pulse rounded-full bg-muted/60 [animation-delay:300ms]" />
       </div>
     </div>
   )
 }
 
 const Map = forwardRef<MapRef, MapProps>(function Map(
-  { children, className, theme, ...props },
+  { children, className, theme, styles, ...props },
   ref,
 ) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -118,10 +105,10 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
   const [mapInstance, setMapInstance] = useState<MapLibreGL.Map | null>(null)
   const [isLoaded, setIsLoaded] = useState(false)
   const [isStyleLoaded, setIsStyleLoaded] = useState(false)
-  const currentStyleRef = useRef<string | null>(null)
+  const currentStyleRef = useRef<MapStyle | null>(null)
 
-  const initRef = useRef({ props, theme })
-  initRef.current = { props, theme }
+  const initRef = useRef({ props, theme, styles })
+  initRef.current = { props, theme, styles }
 
   useImperativeHandle(ref, () => mapInstance as MapLibreGL.Map, [mapInstance])
 
@@ -132,8 +119,8 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
     loadMapLibre()
       .then((lib) => {
         if (cancelled || !containerRef.current) return
-        const { props, theme } = initRef.current
-        const style = defaultStyles[theme]
+        const { props, theme, styles: initialStyles } = initRef.current
+        const style = initialStyles?.[theme] ?? defaultStyles[theme]
         currentStyleRef.current = style
 
         const instance = new lib.Map({
@@ -175,12 +162,12 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
    * `style.load` dispare siempre. */
   useEffect(() => {
     if (!mapInstance) return
-    const next = defaultStyles[theme]
+    const next = styles?.[theme] ?? defaultStyles[theme]
     if (currentStyleRef.current === next) return
     currentStyleRef.current = next
     setIsStyleLoaded(false)
     mapInstance.setStyle(next, { diff: false })
-  }, [mapInstance, theme])
+  }, [mapInstance, theme, styles])
 
   const contextValue = useMemo(
     () => ({ map: mapInstance, mapLib, isLoaded: isLoaded && isStyleLoaded }),

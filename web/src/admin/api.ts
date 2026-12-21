@@ -321,6 +321,7 @@ export interface UsageReport {
   roles: UsageLabelled[]
   emptyRoles: UsageLabelled[]
   filters: UsageCount[]
+  sections: UsageCount[]
   categories: UsageLabelled[]
   jobs: UsageJob[]
   daily: UsageDay[]
@@ -726,6 +727,35 @@ export const grantBoost = (
 
 export const revokeBoost = (id: string): Promise<{ status: string }> =>
   send(`/services/${id}/boost`, { method: 'DELETE' })
+
+/** Plan premium de una cuenta de usuario (#265): cupo alto de la clave de
+ * Treg compartida. Se otorga a mano hasta que exista cobro. */
+export interface TregPlan {
+  user_id: string
+  handle: string
+  display_name: string
+  until: string
+  active: boolean
+}
+
+export interface TregPlansReport {
+  plans: TregPlan[]
+  max_days: number
+}
+
+export const listTregPlans = (): Promise<TregPlansReport> => send('/user-plans')
+
+export const grantTregPlan = (
+  user: string,
+  days: number,
+): Promise<{ user_id: string; until: string }> =>
+  send(`/users/${encodeURIComponent(user)}/plan`, {
+    method: 'POST',
+    body: JSON.stringify({ days }),
+  })
+
+export const revokeTregPlan = (user: string): Promise<{ status: string }> =>
+  send(`/users/${encodeURIComponent(user)}/plan`, { method: 'DELETE' })
 
 /** Bajar la calificación o dejarla: en las dos la denuncia queda atendida. */
 export const decideReview = (

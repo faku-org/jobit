@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './theme.css';
+@source '../node_modules/@wefaber/orb';
 
 /* Al imprimir (o «guardar como PDF») solo sale la vista de la exportación
    de una postulación propia (`.jobit-print-area`): el resto de la pantalla
@@ -95,6 +96,70 @@
   ):focus-visible {
     outline: 2px solid var(--color-brand);
     outline-offset: 2px;
+  }
+
+  /* Casillas (#307): un solo dibujo animado para todos los checkboxes de la
+     app, sin importar el componente donde vivan. Se pinta sobre el input
+     nativo (`appearance: none`), así conserva su label, `checked`, `onChange`,
+     teclado y lector de pantalla. El borde toma el color del texto que lo
+     rodea (sirve igual sobre tarjeta clara, isla oscura y paneles de empresa);
+     al marcarse pasa a `brand` y el tick aparece con la duración corta de la
+     casa (120 ms). El tick es blanco/oscuro según el tema con `surface`: se
+     lee en los dos temas y en alto contraste. */
+  input[type='checkbox'] {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    display: inline-grid;
+    place-content: center;
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    border: 1.5px solid color-mix(in srgb, currentColor 55%, transparent);
+    border-radius: 0.25rem;
+    background-color: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition:
+      background-color 120ms ease-out,
+      border-color 120ms ease-out;
+  }
+
+  input[type='checkbox']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 0.45rem;
+    height: 0.25rem;
+    border-right: 2px solid var(--color-surface);
+    border-bottom: 2px solid var(--color-surface);
+    opacity: 0;
+    transform: translateY(-0.06rem) rotate(45deg) scale(0.4);
+    transition:
+      opacity 120ms ease-out,
+      transform 120ms ease-out;
+  }
+
+  @media (hover: hover) {
+    input[type='checkbox']:not(:disabled):not(:checked):hover {
+      border-color: var(--color-brand);
+    }
+  }
+
+  input[type='checkbox']:checked {
+    border-color: var(--color-brand);
+    background-color: var(--color-brand);
+  }
+
+  input[type='checkbox']:checked::after {
+    opacity: 1;
+    transform: translateY(-0.06rem) rotate(45deg) scale(1);
+  }
+
+  input[type='checkbox']:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
   }
 
   /* Sin rieles en ningún lado: la casa scrollea sin barra visible (rueda, dedo
@@ -242,6 +307,52 @@ html[data-scale='130'] {
   scroll-behavior: auto !important;
 }
 
+/* Esqueleto de carga: el pulso lento de siempre, con nombre propio para que se
+   apague también con "Reducir movimiento" de Preferencias (`data-motion`), no
+   solo con el del sistema. */
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.skeleton-pulse {
+  animation: skeleton-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+[data-motion='reduce'] .skeleton-pulse {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-pulse {
+    animation: none;
+  }
+
+  /* La casilla cambia de estado igual de claro, pero sin animar el tick. */
+  input[type='checkbox'],
+  input[type='checkbox']::after {
+    transition: none;
+  }
+}
+
+/* Con colores forzados el borde y el tick propios se pierden: se pintan con
+   los colores del sistema, como haría un control nativo. */
+@media (forced-colors: active) {
+  input[type='checkbox'] {
+    border-color: CanvasText;
+  }
+
+  input[type='checkbox']:checked {
+    border-color: Highlight;
+    background-color: Highlight;
+  }
+
+  input[type='checkbox']::after {
+    border-color: HighlightText;
+  }
+}
+
 /* The embed sits inside somebody else's page, so it brings no background of
    its own and stays as tall as its card. */
 [data-embed] body {
@@ -347,8 +458,8 @@ span {
 /* Un interruptor apagado es un lavado de 8 % sobre blanco: sin borde no se ve
    dónde termina. En la isla oscura el lavado ya se lee solo. */
 .on-card [role='switch'] {
-  box-shadow: inset 0 0 0 1px
-    color-mix(in srgb, var(--color-onpanel) 35%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--color-onpanel) 35%, transparent);
+  outline-offset: -1px;
 }
 
 /* Pastilla flotante de la ficha y de armar mensaje (SendBar, pie de la oferta).
@@ -465,6 +576,56 @@ span {
   }
 }
 
+/* El aviso «Seguí bajando, hay más» del cuerpo de un paso: un velo del token
+   `panel` que se desvanece hacia arriba con `mask-image` y desenfoca lo que
+   queda detrás (con `backdrop-glass`), no una píldora sólida. Avisa que hay
+   más abajo sin tapar controles. Sin `backdrop-filter`, con transparencia
+   reducida o en colores forzados cae al degradado opaco del mismo token. */
+.scroll-hint {
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--color-panel) 78%, transparent) 62%,
+    color-mix(in srgb, var(--color-panel) 92%, transparent) 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 55%,
+    #000 100%
+  );
+  mask-image: linear-gradient(to bottom, transparent 0, #000 55%, #000 100%);
+}
+
+@supports not
+((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .scroll-hint {
+    background: linear-gradient(
+      to bottom,
+      transparent 0,
+      var(--color-panel) 58%
+    );
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .scroll-hint {
+    background: linear-gradient(
+      to bottom,
+      transparent 0,
+      var(--color-panel) 58%
+    );
+  }
+}
+
+@media (forced-colors: active) {
+  .scroll-hint {
+    background: Canvas;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
 /* Campos de texto en pantallas táctiles (#121). iOS hace zoom al enfocar un
    campo con letra menor a 16 px, y el zoom no se deshace solo. Esta regla va
    sin capa (`@layer`) a propósito: las utilidades de Tailwind (text-xs,
@@ -473,6 +634,12 @@ span {
    puntero grueso es el criterio de "celular o tablet"; con mouse el tamaño no
    cambia. No usar maximum-scale=1 en el viewport: bloquea el zoom a propósito
    de quien ve mal. */
+/* La píldora de desarrollo «Páginas» no tiene nada que hacer sobre el
+   onboarding y en el teléfono tapa sus botones. */
+body:has([data-onboarding]) [data-dev-links] {
+  display: none;
+}
+
 @media (pointer: coarse) {
   input,
   textarea,
@@ -509,12 +676,25 @@ span {
   }
 }
 
-/* El cascarón de cada pantalla: alto de la ventana como mínimo y en columna, con
-   el contenido creciendo (`flex-1`) y el pie último, así nunca sube cuando hay
-   poco contenido. `100vh` de respaldo para quien no conoce `dvh`. */
+/* El documento y el montaje de React ocupan la ventana entera como mínimo: el
+   fondo y el cascarón nunca terminan antes que la pantalla. */
+html,
+body,
+#root {
+  min-height: 100dvh;
+}
+
+/* El cascarón de cada pantalla: en columna, con el contenido primero y el pie
+   último. El área de contenido mide al menos una pantalla completa (`main`),
+   así con poco contenido el pie queda debajo del pliegue y no se sube a la
+   vista al cambiar de vista ni al terminar una carga; con contenido largo
+   crece y el pie sigue al final. */
 .app-shell {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.app-shell > main {
   min-height: 100dvh;
 }

@@ -16,27 +16,100 @@ bun run --cwd worker start   # equivalente a scrape
 La configuración va en **`worker/.env`** (Bun carga el de ese directorio cuando
 corre el worker). `worker/.env.example` tiene todo.
 
-| Variable               | Para qué                                                |
-| ---------------------- | ------------------------------------------------------- |
-| `JOBIT_INGEST_URL`     | URL de `POST /api/ingest/jobs`.                         |
-| `JOBIT_INGEST_TOKEN`   | El mismo token que `INGEST_TOKEN_FILE` en el servidor.  |
-| `JOBIT_SCRAPE_PROXY`   | Proxy de salida (`http://usuario:clave@host:puerto`).   |
-| `JOBIT_HEARTBEAT_URL`  | Se pinguea solo cuando BuscoJobs vino fresco.           |
-| `GOOGLE_MAPS_API_KEY`  | Ubicación de las ofertas (ver "Ubicación"). Opcional.   |
-| `SERPER_API_KEY`       | Proveedor de respaldo para la ubicación. Opcional.      |
-| `GEO_PROVIDER`         | `google-places` o `serper`; sin él, el que tenga clave. |
-| `JOBIT_GEO_MAX`        | Consultas a Google por corrida (400 por defecto).       |
-| `JOBIT_CONTACT_MAX`    | Sitios nuevos a revisar por el correo de contacto (80). |
-| `JOBIT_CONTACT_PYTHON` | Python del sidecar de correos, si no está el `.venv`.   |
+| Variable               | Para qué                                                                                                                        |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `JOBIT_INGEST_URL`     | URL de `POST /api/ingest/jobs`.                                                                                                 |
+| `JOBIT_INGEST_TOKEN`   | El mismo token que `INGEST_TOKEN_FILE` en el servidor.                                                                          |
+| `JOBIT_SCRAPE_PROXY`   | Proxy de salida (`http://usuario:clave@host:puerto`).                                                                           |
+| `JOBIT_HEARTBEAT_URL`  | Se pinguea solo cuando BuscoJobs vino fresco.                                                                                   |
+| `GOOGLE_MAPS_API_KEY`  | Ubicación de las ofertas (ver "Ubicación"). Opcional.                                                                           |
+| `SERPER_API_KEY`       | Proveedor de respaldo para la ubicación. Opcional.                                                                              |
+| `GEO_PROVIDER`         | `google-places` o `serper`; sin él, el que tenga clave.                                                                         |
+| `JOBIT_GEO_MAX`        | Consultas a Google por corrida (400 por defecto).                                                                               |
+| `JOBIT_CONTACT_MAX`    | Sitios nuevos a revisar por el correo de contacto (80).                                                                         |
+| `JOBIT_CONTACT_PYTHON` | Python del sidecar de correos, si no está el `.venv`.                                                                           |
+| `JOBIT_TREG_TOKEN`     | Clave de treg.to (y `JOBIT_TREG_SEARCH=1` para búsqueda paga). También sirve de alias de `TREG_DEFAULT_TOKEN` en la API (#265). |
+| `JOBIT_RAPID_TOKEN`    | Clave de RapidAPI para la fuente JSearch.                                                                                       |
+| `JOBIT_CAREERS`        | `1` suma las páginas de empleo propias ya descubiertas.                                                                         |
+| `JOBIT_COUNTRY`        | País activo (ISO alfa-2; `UY` por defecto).                                                                                     |
+| `JOBIT_COUNTRIES`      | Lista permitida separada por coma (default: el país activo).                                                                    |
+| `JOBIT_GALLITO_MAX`    | Avisos nuevos de Gallito a leer por corrida (900 por defecto).                                                                  |
+| `JOBIT_RANDSTAD_MAX`   | Avisos nuevos de Randstad a leer por corrida (200 por defecto).                                                                 |
 
 ## Fuentes
 
-| Fuente            | Estado                                                          |
-| ----------------- | --------------------------------------------------------------- |
-| BuscoJobs Uruguay | Activa. Necesita salir por una IP limpia (ver abajo).           |
-| Uruguay Concursa  | Activa. Llamados del Estado, con fechas de apertura y cierre.   |
-| Empleo.com.uy     | Activa. API REST de WordPress: trae el aviso entero, sin clave. |
-| Gallito           | Pendiente (403 de Cloudflare; necesitaría navegador headless).  |
+| Fuente              | Estado                                                                                                                           |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| BuscoJobs Uruguay   | Activa. Necesita salir por una IP limpia (ver abajo).                                                                            |
+| Uruguay Concursa    | Activa. Llamados del Estado, con fechas de apertura y cierre.                                                                    |
+| Empleo.com.uy       | Activa. API REST de WordPress: trae el aviso entero, sin clave.                                                                  |
+| Computrabajo        | Activa. Portada por departamento y detalle con su JSON-LD `JobPosting`; desde una IP residencial contesta directo.               |
+| Gallito Luis        | Activa. Lee el sitemap y el detalle de cada aviso (`/anuncio/<slug>`); no toca `/buscar/`, que el robots prohíbe.                |
+| Randstad Uruguay    | Activa. Sitemap de avisos vigentes y detalle con su JSON-LD `JobPosting`; cachea en `worker/cache/randstad.json`.                |
+| Treg                | Activa con `JOBIT_TREG_*` (boards o búsqueda paga por país).                                                                     |
+| JSearch             | Activa con `JOBIT_RAPID_TOKEN`: Google for Jobs vía RapidAPI, una página de 10 ofertas por corrida.                              |
+| Sitio de la empresa | Activa con `JOBIT_CAREERS=1`: páginas propias descubiertas con Exa (ver [descubrimiento-empleos.md](descubrimiento-empleos.md)). |
+
+### Gallito Luis (`trabajo.gallito.com.uy`)
+
+El portal de trabajo de El País no se lista por `/buscar/` porque su
+`robots.txt` lo prohíbe. En su lugar se lee el `sitemap.xml` público, que trae
+los avisos vigentes ordenados de más nuevo a más viejo, y se abre cada
+`/anuncio/<slug>` (permitido), donde el JSON-LD `JobPosting` da título, empresa,
+fechas y ubicación, y las secciones `Responsabilidades`, `Funciones` y
+`Requisitos` dan el texto. El aviso parseado queda en
+`worker/cache/gallito.json` por URL: las corridas siguientes solo piden los
+avisos nuevos, y los vencidos (`validThrough` pasado) se descartan.
+`JOBIT_GALLITO_MAX` limita cuántos avisos nuevos se leen por corrida (900 por
+defecto; el sitemap tiene unos 800).
+
+### Randstad Uruguay (`randstad.com.uy`)
+
+La consultora publica los avisos vigentes en
+`/sitemaps/jobs/sitemap-jobdetails.xml` y su `robots.txt` permite `/trabajos/`
+(solo prohíbe parámetros de búsqueda y `/apply/`). Se abre cada
+`/trabajos/<slug>_<ciudad>_<id>`, donde el JSON-LD `JobPosting` da título,
+empresa, ubicación, fechas, jornada y salario, y la descripción convertida a
+texto. El aviso parseado queda en `worker/cache/randstad.json` por URL; las
+corridas siguientes solo piden los nuevos y se descartan los vencidos.
+`JOBIT_RANDSTAD_MAX` limita cuántos avisos nuevos se leen por corrida (200 por
+defecto).
+
+### País configurado y fuentes internacionales
+
+El país activo sale de `JOBIT_COUNTRY` (UY por defecto) y `JOBIT_COUNTRIES` es
+la lista permitida (separada por coma; el país activo siempre queda incluido).
+Sin variables, todo funciona igual que antes. La tabla de cobertura vive en
+`worker/src/sources/capabilities.ts` y la usan el worker, la API y la web:
+
+- **Fuentes con scraper uruguayo** (BuscoJobs, Uruguay Concursa, Empleo.com.uy,
+  Computrabajo UY, Gallito, Randstad, Sitio de la empresa): se omiten limpiamente cuando
+  `JOBIT_COUNTRY` no es `UY`; la corrida lo informa en el log.
+- **Fuentes por país** (Treg y JSearch): leen el país configurado en la consulta
+  y en el filtro de filas. Treg además filtra las boards libres por ese país.
+  El reenvío de Treg en la API acepta el país pedido solo si está en
+  `JOBIT_COUNTRIES`.
+- `/api/meta` expone `country` y la web filtra/anota la lista de fuentes y
+  manda ese país a Treg y JSearch.
+
+### Proveedores evaluados que no entran
+
+- **LinkedIn Jobs**: la búsqueda pública responde, pero su `robots.txt` y sus
+  términos prohíben el acceso automatizado sin permiso expreso; no hay API
+  pública sin acuerdo de partner. Queda documentado como pendiente.
+- **Indeed Uruguay**: el listado a veces responde con UA de navegador, pero
+  `/viewjob` (el detalle) está prohibido por robots, devuelve 401/Authenticating
+  y la paginación dispara un Security Check 403. No es confiable ni verificable
+  con los patrones del worker.
+- **Glassdoor**: 403 y términos que prohíben el scraping; su API es paga/partner.
+- **Opcionempleo**: `robots.txt` prohíbe `/job/`, `/jobview/` y los parámetros
+  de paginación; no queda un camino permitido para el detalle.
+- **Gallito / El País**: `www.gallito.com.uy` hoy es un portal inmobiliario y
+  `empleos.elpais.com.uy` no resuelve; el clasificado de trabajo sigue en
+  `trabajo.gallito.com.uy`, que es el que se integró arriba.
+- **Jooble / Careerjet / agregadores**: requieren una clave de partner o pagan
+  por uso y no hay clave de prueba verificable; JSearch (Google for Jobs) ya
+  cubre parte de esos avisos con la clave de la persona.
 
 Empleo.com.uy publica cada aviso como un post de WordPress, así que se lee por
 `/wp-json/wp/v2/posts` (cien por página, con fecha, rubro y cuerpo) y no hay
@@ -239,6 +312,24 @@ gzip -c worker/output/jobs.json | curl -sS -X POST --data-binary @- \
 La ingesta rechaza un archivo sin ofertas, uno que no tiene la forma de
 `jobs.json` y uno más viejo que el publicado: las tres cosas borrarían el
 tablero por accidente.
+
+Antes de subir, `bun run push` (o `scrape:push`) genera en la PC los embeddings
+que falten o hayan cambiado con su EmbeddingGemma 2 local —el de la GPU en
+`127.0.0.1:8891`; `EMBEDDER_URL`, `EMBEDDER_MODEL`, `EMBEDDER_BATCH` y
+`EMBEDDER_TIMEOUT_MS`— y los manda en el campo `embeddings` del mismo JSON:
+`{ model, dim: 768, vectors: { [id]: base64(float32 little-endian) } }`. La
+caché `worker/output/embeddings-cache.json` evita reembeber y re-subir lo ya
+confirmado: solo viajan las ofertas nuevas o modificadas. Si el embedder local
+no está, se sube solo `jobs.json` y la API los completa igual.
+
+La API valida modelo y dimensión, guarda los vectores recibidos en
+`offer_embeddings` y además completa en segundo plano los que falten (ofertas
+propias o scrapeos sin embeddings). Los textos se recortan a 1000 caracteres
+para que el embedder de 512 tokens del VPS no rechace descripciones largas. El
+scrapeo programado del VPS no pasa por la ingesta: escribe `jobs.json` directo
+en disco, así que la API revisa el tablero al arrancar y cada 15 minutos. Una
+corrida interrumpida se retoma sola y `bun run --cwd api embed` sigue sirviendo
+para forzar el backfill a mano (`--force` reembebe todo).
 
 ## Test
 

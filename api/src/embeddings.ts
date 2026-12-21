@@ -1,5 +1,5 @@
 import { db } from './db.ts'
-import { decodeVector, encodeVector } from './vectors.ts'
+import { clipForEmbedder, decodeVector, encodeVector } from './vectors.ts'
 
 /**
  * Cliente del embedder propio (EmbeddingGemma 2, servido en el VPS) y las
@@ -16,9 +16,10 @@ import { decodeVector, encodeVector } from './vectors.ts'
 export const DEFAULT_EMBEDDER_URL = 'http://127.0.0.1:8891/v1/embeddings'
 export const DEFAULT_EMBEDDER_MODEL = 'embeddinggemma-2'
 
-/** 16 por pedido: medido contra el VPS, un batch de tres tarda ~40 ms y de ahí
- * para arriba manda el tamaño del lote, no la latencia por texto. */
-const DEFAULT_BATCH = 16
+/** 8 por pedido: en el VPS un lote de 16 textos largos tarda ~18 s contra un
+ * timeout de 30 s; con 8 queda en ~7 s, rinde más por texto y deja aire si la
+ * máquina está ocupada. Ajustable con EMBEDDER_BATCH. */
+const DEFAULT_BATCH = 8
 const DEFAULT_TIMEOUT_MS = 30_000
 const MAX_TIMEOUT_MS = 120_000
 
@@ -195,9 +196,10 @@ export async function embedTexts(texts: string[]): Promise<Float32Array[]> {
   if (texts.length === 0) return []
 
   const size = embedderBatch()
+  const clipped = texts.map(clipForEmbedder)
   const vectors: Float32Array[] = []
-  for (let start = 0; start < texts.length; start += size) {
-    vectors.push(...(await embedBatch(texts.slice(start, start + size))))
+  for (let start = 0; start < clipped.length; start += size) {
+    vectors.push(...(await embedBatch(clipped.slice(start, start + size))))
   }
   return vectors
 }

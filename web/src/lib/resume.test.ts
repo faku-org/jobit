@@ -197,6 +197,16 @@ describe('mergeReading', () => {
     expect(merged.department).toBe('Canelones')
     expect(merged.city).toBe('Pando')
   })
+
+  test('suma la foto del PDF solo si el perfil no tenía una', () => {
+    const photo = 'data:image/jpeg;base64,/9j/4AAQSkZJRg=='
+    expect(mergeReading(EMPTY_RESUME, { ...found, photo }).photo).toBe(photo)
+    const existing = 'data:image/jpeg;base64,/9j/4EXISTENTE=='
+    expect(
+      mergeReading({ ...EMPTY_RESUME, photo: existing }, { ...found, photo })
+        .photo,
+    ).toBe(existing)
+  })
 })
 
 describe('levelFromText', () => {

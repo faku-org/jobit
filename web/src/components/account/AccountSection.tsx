@@ -328,7 +328,7 @@ function SignedIn({
         <a
           className="underline underline-offset-2 transition-colors hover:text-onpanel"
           href="/privacidad"
-          rel="noopener"
+          rel="noopener noreferrer"
           target="_blank"
         >
           {t('account.policy')}

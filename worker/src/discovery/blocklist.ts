@@ -14,6 +14,8 @@ export const BLOCKED_DOMAINS: readonly string[] = [
   'trabajo.org',
   'trabajosdiarios.com.uy',
   'uruguayconcursa.gub.uy',
+  'randstad.com.uy',
+  'randstad.com',
   'bumeran.com',
   'zonajobs.com',
   'jobomas.com',

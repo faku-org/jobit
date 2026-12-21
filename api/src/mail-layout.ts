@@ -209,7 +209,7 @@ export function renderMail(input: MailInput): RenderedMail {
 </style>
 </head>
 <body style="margin:0;padding:0;background-color:${MIST};">
-${preheader !== '' ? `<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">${escapeHtml(preheader)}${'&zwnj;&nbsp;'.repeat(12)}</div>` : ''}
+${preheader !== '' ? `<div style="display:none;font-size:11px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">${escapeHtml(preheader)}${'&zwnj;&nbsp;'.repeat(12)}</div>` : ''}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${MIST}" style="background-color:${MIST};">
 <tr><td align="center" style="padding:32px 16px 40px;">
   <table class="mail-container" role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" align="center" style="width:600px;max-width:600px;">

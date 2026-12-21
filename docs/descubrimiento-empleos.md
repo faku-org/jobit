@@ -8,14 +8,14 @@ está enganchado al deploy ni a ninguna agenda; se corre a mano.
 ## Correrlo
 
 ```bash
-$env:EXA_API_KEY = "..."          # PowerShell; nunca va al repo
+$env:JOBIT_EXA_TOKEN = "..."      # PowerShell; nunca va al repo
 bun run --cwd worker discover:careers
 bun run --cwd worker discover:careers --max-searches 15 --max-usd 0.5
 ```
 
 | Variable / flag                       | Default                     | Qué hace                                            |
 | ------------------------------------- | --------------------------- | --------------------------------------------------- |
-| `EXA_API_KEY`                         | obligatoria                 | Clave de Exa (header `x-api-key`).                  |
+| `JOBIT_EXA_TOKEN`                     | obligatoria                 | Clave de Exa (header `x-api-key`).                  |
 | `--max-searches` / `EXA_MAX_SEARCHES` | `120`                       | Tope duro de búsquedas por corrida.                 |
 | `--max-usd` / `EXA_MAX_USD`           | `1`                         | Corta cuando el `costDollars` acumulado lo alcanza. |
 | `--out`                               | `output/careers-pages.json` | Archivo de salida (relativo a `worker/`).           |
@@ -78,6 +78,9 @@ bun run --cwd worker careers:scrape --only gupy           # una página puntual
 Para que las ofertas lleguen a `jobs.json` (y a la API) con el scrapeo normal,
 `JOBIT_CAREERS=1 bun run scrape`. Sin esa variable la fuente `sitio_propio` no
 entra al pipeline (como `treg`). En la UI se rotula "Sitio de la empresa".
+El descubrimiento y el filtro por departamento son de Uruguay: con
+`JOBIT_COUNTRY` distinto de `UY`, `sitio_propio` se omite aunque
+`JOBIT_CAREERS=1` (ver `worker/src/sources/capabilities.ts`).
 
 Cada página sigue una cascada, de lo barato a lo caro:
 
@@ -87,14 +90,14 @@ Cada página sigue una cascada, de lo barato a lo caro:
 2. **HTML propio** (`fetch`, respetando `robots.txt`, UA `JobItBot/1.0`): ofertas
    marcadas como JSON-LD `JobPosting`, descartando las vencidas (`validThrough`).
 3. **Firecrawl**, solo si el HTML no trae ofertas: extracción con esquema. Sin
-   `FIRECRAWL_API_KEY` esta etapa no corre y la página queda marcada
+   `JOBIT_FIRECRAWL_TOKEN` esta etapa no corre y la página queda marcada
    `unstructured` (HTML estático) o `needs-render` (la arma JavaScript). Nunca se
    inventan ofertas.
 
 | Variable / flag                                   | Default | Qué hace                                                                                       |
 | ------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------- |
 | `--max-pages` / `JOBIT_CAREERS_MAX_PAGES`         | `60`    | Páginas leídas por corrida (primero las nunca leídas, después las más viejas).                 |
-| `FIRECRAWL_API_KEY`                               | vacía   | Enciende Firecrawl.                                                                            |
+| `JOBIT_FIRECRAWL_TOKEN`                           | vacía   | Enciende Firecrawl.                                                                            |
 | `--max-firecrawl-usd` / `JOBIT_FIRECRAWL_MAX_USD` | `0.5`   | Tope de gasto de Firecrawl por corrida.                                                        |
 | `JOBIT_FIRECRAWL_USD_PER_CREDIT`                  | `0.005` | USD por crédito de Firecrawl (la API informa créditos, no dólares; una extracción JSON son 5). |
 

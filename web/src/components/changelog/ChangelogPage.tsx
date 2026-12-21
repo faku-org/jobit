@@ -162,7 +162,7 @@ function Entry({
             <a
               className="inline-flex items-center gap-0.5 rounded-full bg-mist px-2 py-0.5 text-caption font-medium text-link hover:underline"
               href={issueHref(issue)}
-              rel="noreferrer"
+              rel="noopener noreferrer"
               target="_blank"
             >
               #{issue}
@@ -364,7 +364,7 @@ export function ChangelogPage({
             <Entry
               entry={entry}
               fresh={fresh.has(entry.version)}
-              key={entry.version}
+              key={`${entry.version}-${entry.title.es}`}
               onTry={onTry}
             />
           ))}
@@ -396,7 +396,7 @@ export function ChangelogPage({
           <a
             className="inline-flex items-center gap-1.5 rounded-xl border border-sky/60 px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-brand"
             href={CLAUDE_CONNECTORS_URL}
-            rel="noreferrer"
+            rel="noopener noreferrer"
             target="_blank"
           >
             Claude

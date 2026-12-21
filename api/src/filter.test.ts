@@ -281,6 +281,53 @@ describe('salary range', () => {
   })
 })
 
+describe('bbox', () => {
+  const located: Job[] = [
+    job({
+      id: 'center',
+      geo: {
+        lat: -34.9,
+        lng: -56.18,
+        label: 'Montevideo',
+        source: 'places',
+        place_id: 'a',
+      },
+    }),
+    job({
+      id: 'east',
+      geo: {
+        lat: -34.9,
+        lng: -54.95,
+        label: 'Maldonado',
+        source: 'places',
+        place_id: 'b',
+      },
+    }),
+    job({ id: 'nowhere', geo: null }),
+  ]
+
+  test('solo las ofertas con coordenadas dentro del rectángulo', () => {
+    const result = filterJobs(
+      located,
+      {
+        ...base,
+        bbox: { west: -56.4, south: -35.2, east: -55.8, north: -34.5 },
+      },
+      NOW,
+    )
+    expect(result.jobs.map((entry) => entry.id)).toEqual(['center'])
+  })
+
+  test('sin rectángulo las ofertas sin coordenadas siguen apareciendo', () => {
+    const result = filterJobs(located, base, NOW)
+    expect(result.jobs.map((entry) => entry.id)).toEqual([
+      'center',
+      'east',
+      'nowhere',
+    ])
+  })
+})
+
 describe('match sort', () => {
   test('the preferred rubro comes first, and the head of the list wins', () => {
     const ranking = {

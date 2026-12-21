@@ -10,6 +10,20 @@ persona**. No hay sesión, ni IP, ni user agent, ni hora —solo el día— en
 ningún registro de uso, y los eventos de servicios no llevan identidad
 aunque la sesión exista.
 
+## Por qué no PostHog
+
+PostHog no es compatible con esa regla: su modelo estándar asocia eventos a
+personas (`distinct_id`, perfiles, autocapture, session replay), guarda la hora
+exacta de cada acción y propiedades de texto libre, y por defecto manda datos
+(IP y user agent incluidos) a un servicio de terceros. Aun apagando perfiles y
+cookies, los eventos siguen llevando marca de tiempo y el vocabulario no lo
+controla JobIt. Por eso se descartó (decisión cerrada, ver
+`plan-implementacion.md` §#8) y la analítica es propia: eventos anónimos por
+día, recortados contra vocabularios en el servidor y guardados en la misma caja.
+Lo que la analítica propia no puede ver —las búsquedas en Google que no
+terminaron en una visita— se cubre con Search Console, aparte
+(`search-console.md`).
+
 ## Qué se guarda
 
 | Dónde                    | Qué es                                                                                        | Granularidad                     |
@@ -36,8 +50,8 @@ está prendida, igual que el resto.
   servicio en el momento de recibirlo y no deja id en el archivo.
 - `section_view`: `section`, el nombre de la vista principal abierta
   (`all`, `saved`, `services`, `market`, `news`, `analyst`, `test`,
-  `settings`, `help`, `changelog`, `salary`; la misma lista `VIEWS` de
-  `web/src/lib/url.ts`). Nunca la URL, la query ni texto libre.
+  `settings`, `help`, `changelog`, `salary`, `postulaciones`; la misma lista
+  `VIEWS` de `web/src/lib/url.ts`). Nunca la URL, la query ni texto libre.
 - `test_done`: nada, o `minutes` enteros (1..60) si se midió cuánto llevó el
   test de autoconocimiento.
 
@@ -128,8 +142,8 @@ Es el mismo corte que muestra el panel sobre los mismos archivos
 título y empresa a un id de oferta) y con `service_daily` (para servicios).
 El resultado es el `UsageReport` que dibuja la pestaña Uso del panel
 (`web/src/admin/Usage.tsx`): resúmenes, búsquedas (y las vacías), postulaciones,
-roles, filtros, rubros, educación, fuentes, serie diaria y el corte de
-servicios.
+roles, filtros, áreas más vistas (`sections`), rubros, educación, fuentes, serie
+diaria y el corte de servicios.
 
 Lo de empresa (`/api/empresas/<slug>/metrics`) y lo de quien publica un
 servicio (`/api/services/mine/<id>/metrics`) salen de `offer_daily` y

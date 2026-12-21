@@ -1,5 +1,5 @@
 import { LazyMotion } from 'motion/react'
-import { StrictMode } from 'react'
+import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
@@ -13,6 +13,26 @@ import { embedRequest, embedServiceRequest } from './lib/share.ts'
  * queda en su estado final, que es exactamente lo que hay que mostrar. */
 const features = () =>
   import('./lib/motionFeatures.ts').then((module) => module.default)
+
+/** Herramienta de anotación de UI: solo existe en desarrollo; en el build la
+ * condición constante se elimina junto con el import dinámico. */
+const DevAnnotate = import.meta.env.DEV
+  ? lazy(() =>
+      import('./components/dev/annotate/AnnotateOverlay.tsx').then(
+        (module) => ({ default: module.AnnotateOverlay }),
+      ),
+    )
+  : null
+
+/** Panel de links a las páginas públicas SSR (ficha directa, listados y
+ * páginas de marca): solo existe en desarrollo, igual que el de anotaciones. */
+const DevDirectLinks = import.meta.env.DEV
+  ? lazy(() =>
+      import('./components/dev/DirectLinksOverlay.tsx').then((module) => ({
+        default: module.DirectLinksOverlay,
+      })),
+    )
+  : null
 
 /** `?embed=<id>` renders one offer for somebody else's page, nothing else.
  * `?embed_service=<slug>` hace lo mismo con un servicio. */
@@ -36,7 +56,19 @@ createRoot(document.getElementById('root')!).render(
         ) : embedService ? (
           <ServiceEmbed slug={embedService.slug} theme={embedService.theme} />
         ) : (
-          <App />
+          <>
+            <App />
+            {DevAnnotate ? (
+              <Suspense fallback={null}>
+                <DevAnnotate />
+              </Suspense>
+            ) : null}
+            {DevDirectLinks ? (
+              <Suspense fallback={null}>
+                <DevDirectLinks />
+              </Suspense>
+            ) : null}
+          </>
         )}
       </MotionPreference>
     </LazyMotion>

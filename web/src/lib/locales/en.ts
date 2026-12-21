@@ -7,13 +7,19 @@ export const en: Partial<Messages> = {
   'island.help': 'Help',
   'island.filters': 'Filters',
   'island.preferences': 'Preferences',
+  'island.menu': 'Menu',
+  'island.menuLabel': 'Menu: preferences, news and help',
   'island.beta': 'JobIt is in beta: what you see may change.',
   'island.publish': 'Hiring? Post for free',
 
   'menu.theme': 'Theme',
   'menu.language': 'Language',
+  'menu.pages': 'Pages',
+  'menu.more': 'More',
   'menu.settings': 'Settings',
   'menu.settingsHint': 'Scale, accessibility and more',
+  'menu.newsHint': "What fits you and what's coming up",
+  'menu.helpHint': 'How to search, shortcuts and what each section does',
   'menu.beta': 'Beta',
   'menu.feedback': 'Send feedback',
   'menu.feedbackHint': 'Problems, ideas or comments',
@@ -66,6 +72,7 @@ export const en: Partial<Messages> = {
   'settings.group.looking': 'What you look for',
   'settings.group.self': 'Self-knowledge',
   'settings.group.account': 'Account and privacy',
+  'settings.group.app': 'This app',
   'settings.app.title': 'This app',
   'settings.app.hint': 'How JobIt looks and moves on this device.',
   'settings.card.perfil': 'Basics',
@@ -82,6 +89,9 @@ export const en: Partial<Messages> = {
     'Links are read only if you tick them, and only when you want.',
   'settings.card.cvExtra': 'References and more',
   'settings.card.cvExtraHint': 'References and, if you want, disability.',
+  'settings.card.buscojobs': 'Copy for BuscoJobs',
+  'settings.card.buscojobsHint':
+    'Your profile in the order of their forms, ready to paste field by field.',
   'settings.card.cvRole': 'The role you want',
   'settings.card.cvRoleHint': 'The board uses this to filter and sort offers.',
   'settings.card.search': 'Search preferences',
@@ -101,8 +111,26 @@ export const en: Partial<Messages> = {
   'settings.card.privacy': 'Privacy and deletion',
   'settings.card.privacyHint':
     'What is stored, what is shared and how to delete everything.',
+  'settings.card.ai': 'AI keys',
+  'settings.card.aiHint':
+    'Use your own key for AI features instead of JobIt’s. It stays only in this browser.',
   'settings.privacyNote':
     'Nothing you write here leaves your browser unless you turn on account sync.',
+  'settings.ai.localOnly':
+    'Keys live only in this browser: they are not synced or stored on the server. They travel with each request for that call and are not written to logs.',
+  'settings.ai.anthropic': 'Anthropic (text)',
+  'settings.ai.anthropicHint': 'Used by the offer question assistant.',
+  'settings.ai.elevenlabs': 'ElevenLabs (voice)',
+  'settings.ai.elevenlabsHint': 'Used by voice features when you request them.',
+  'settings.ai.placeholder': 'Paste your key here',
+  'settings.ai.stored': 'Saved in this browser.',
+  'settings.ai.notStored': 'No key: the offer’s provider is used.',
+  'settings.ai.saving': 'Saving…',
+  'settings.ai.saved': 'Saved.',
+  'settings.ai.invalid': 'The key does not have a valid format.',
+  'settings.ai.storageError': 'It could not be saved in this browser.',
+  'settings.ai.retry': 'Retry',
+  'settings.ai.remove': 'Remove key',
 
   'settings.privacy.zdr.label':
     'Full private mode: nothing optional leaves this browser',
@@ -110,6 +138,10 @@ export const en: Partial<Messages> = {
     'Turns off and locks the switches below. Search, your profile and the offers keep working the same: only the optional part stops travelling. Leaving the mode brings back what you had chosen.',
   'settings.privacy.zdr.locked':
     'The switches are locked while full private mode is on.',
+  'settings.replay.title': 'Replay onboarding',
+  'settings.replay.hint':
+    'Walk through the questions again with your current data. Nothing is erased.',
+  'settings.replay.action': 'Start the walkthrough',
   'settings.privacy.stats.label': 'Anonymous usage statistics',
   'settings.privacy.stats.hint':
     'Once a day, your education level and how many degrees, courses, saved jobs and applications you have. While you browse, the role you are looking for, the filters you use and which offers got an “Apply” from you. No name, no identifier and none of the text you type.',
@@ -205,15 +237,53 @@ export const en: Partial<Messages> = {
   'map.label': 'Map of the workplace',
   'map.zoomIn': 'Zoom in',
   'map.zoomOut': 'Zoom out',
+  'map.view': 'How to view offers',
+  'map.list': 'List',
+  'map.map': 'Map',
+  'map.a11y': 'Map of offers and companies',
+  'map.area.search': 'Search this area',
+  'map.area.active': 'Map area',
+  'map.area.clear': 'Clear area',
+  'map.near': 'Near me',
+  'map.near.locating': 'Finding your location…',
+  'map.near.clear': 'Clear location',
+  'map.near.radius': 'Radius',
+  'map.near.km': 'within {km} km',
+  'map.near.using':
+    'We use your location only in this browser, without sending or saving it.',
+  'map.near.denied':
+    'You did not allow location access. You can enable it in your browser or search by moving the map.',
+  'map.near.error':
+    'We could not get your location. Try again or search by moving the map.',
+  'map.near.unavailable':
+    'This browser does not offer location. Search by moving the map.',
+  'map.km': '{km} km',
+  'map.salary': 'Pay',
+  'map.salary.clear': 'Clear pay range',
+  'map.onMap': 'on the map',
+  'map.empty.title': 'No offers with a location in this area',
+  'map.empty.hint':
+    'Try moving the map, widening the area or clearing a range.',
+  'map.distance': '{km} km away',
+  'map.center': 'View on the map: {title}',
+  'map.company.count': '{n} offers',
+  'map.company.countOne': '1 offer',
+  'map.company.close': 'Close',
+  'map.company.view': 'View {name} offers',
+  'map.error.title': 'Could not load the offers map',
+  'map.notice.tiles':
+    'The map loads tiles from CARTO and OpenStreetMap only when you open it: your IP address goes to that service. Your location, if you use it, is calculated only in this browser and is not sent or saved.',
+  'map.notice.own':
+    'The map loads tiles from this same site. Your location, if you use it, is calculated only in this browser and is not sent or saved.',
 
   /* Interfaz: el resto del CV, el perfil y el onboarding. */
   'selftest.time.measured': 'About {min} min (average of {n} people)',
   'selftest.time.estimated': 'About {min} min, approximate',
   'selftest.intro.lead':
-    '{count} statements. {time}. You rate how much each one describes you, and at the end you see five traits with a plain-language reading and the board categories that tend to fit.',
+    '{sections} short sections ({count} statements). {time}. You choose which to do and in what order.',
   'selftest.entry.title': 'Work self-assessment test',
   'selftest.entry.lead':
-    '{count} statements. {time}. Answers stay in this browser and are not uploaded anywhere.',
+    '{count} statements in {sections} sections of your choice. {time}. Answers stay in this browser and are not uploaded anywhere.',
   'onboarding.welcome.title': 'Welcome to JobIt',
   'onboarding.welcome.lead':
     'We gather the job offers in Uruguay in one place, from every field and every job site, with and without experience.',
@@ -306,9 +376,10 @@ export const en: Partial<Messages> = {
   'onboarding.test.hint':
     'Improves your recommendations. You can do it now or later.',
   'onboarding.test.body':
-    '{count} statements. {time}. Your answers tune your recommendations.',
+    '{count} statements in {sections} sections of your choice. {time}. Your answers tune your recommendations.',
   'onboarding.test.done':
     'You already took the self-assessment test. Its results already sort your recommendations.',
+  'onboarding.test.progress': 'You have done {done} of {total} sections.',
   'onboarding.test.now': 'Take it now',
   'onboarding.test.later': 'Later',
   'onboarding.devices.title': 'Bring your data from another device',
@@ -347,6 +418,76 @@ export const en: Partial<Messages> = {
     'Your CV already answered {questions}, so we skipped them. What it loaded stays editable in Profile and Preferences.',
   'onboarding.cv.one': 'one question',
   'onboarding.cv.many': '{n} questions',
+  'onboarding.ether.label': 'Ether, your guide through the setup',
+  'onboarding.ether.welcome.hello':
+    'Hi, I am Ether and I will guide you. What I say is written in advance: I do not read your answers.',
+  'onboarding.ether.welcome.zdr':
+    'Total privacy mode is on: I keep to it all the way through. You can change it any time in Settings.',
+  'onboarding.ether.setup.ask':
+    'Pick how to start: with your CV I fill in the basics in one go, or you answer one question at a time.',
+  'onboarding.ether.lead.skipped': 'No problem about the last one.',
+  'onboarding.ether.cv.answered':
+    'Your CV already answered {questions}. Let us look only at what it could not know.',
+  'onboarding.ether.cv.missed':
+    'Nothing came out of the file and that is fine: we go on with the questions, one by one.',
+  'onboarding.ether.studies.ask':
+    'I start with studies: every offer asks for a level, and this lets me show the ones that suit you first.',
+  'onboarding.ether.studies.level':
+    'Noted: {level} level. If you have a specific degree, add it below and I will sharpen the list.',
+  'onboarding.ether.studies.degrees':
+    'Degree noted. Later I use it to suggest fields.',
+  'onboarding.ether.skills.ask':
+    'Courses, certifications and years of practice show which jobs are within reach. Nothing is required.',
+  'onboarding.ether.skills.courses':
+    'Courses added: {n}. Each one opens offers that ask for it.',
+  'onboarding.ether.skills.experience':
+    'That practice counts: I take it into account when I sort your list.',
+  'onboarding.ether.skills.noExperience':
+    'No experience is fine: JobIt is made for a first job and puts offers that do not ask for it first.',
+  'onboarding.ether.perfil.ask':
+    'Name, area, role and languages go into your applications and the title filter. All optional.',
+  'onboarding.ether.perfil.role':
+    'You are looking for “{role}”. I use it to filter the board by title.',
+  'onboarding.ether.areas.ask':
+    'Fields change your list the most. Mark the ones you want to see and rule out the ones you do not.',
+  'onboarding.ether.areas.one':
+    'You have one field. Add more if you want more variety.',
+  'onboarding.ether.areas.many':
+    '{n} fields marked: your list is taking shape. Next you put them in order of preference.',
+  'onboarding.ether.order.ask':
+    'Put them from most to least important: what is on top shows first in your list.',
+  'onboarding.ether.where.ask':
+    'Tell me where you can work and I put what is close to you first.',
+  'onboarding.ether.where.some':
+    'Areas noted: {n}. Offers from there come first.',
+  'onboarding.ether.pay.ask':
+    'A salary floor saves you from offers that do not fit. It is optional and stays in your browser.',
+  'onboarding.ether.pay.set':
+    'Noted. I use it as a floor when I sort your list.',
+  'onboarding.ether.shape.ask':
+    'Work mode, hours and level fine-tune the last bit. If you are unsure, leave it empty and see everything.',
+  'onboarding.ether.shape.some':
+    'That fine-tunes the list. You can change everything later in Settings.',
+  'onboarding.ether.test.ask':
+    'Optional step: {total} short sections you do one at a time, in any order.',
+  'onboarding.ether.test.partial':
+    'You are at {done} of {total} sections. Pick it up whenever you like, where you left off.',
+  'onboarding.ether.test.done':
+    'Test complete. Your result and the fields that tend to fit are in Settings.',
+  'onboarding.ether.devices.ask':
+    'If you already use JobIt on another device, bring your data with a QR or a code. If not, just move on.',
+  'onboarding.ether.summary.some':
+    'This is what we put together ({n} things). If something is off, go back: nothing is applied until you finish.',
+  'onboarding.ether.summary.empty':
+    'You filled in nothing and that is fine: you see all offers. Reopen this walkthrough from Settings → Privacy.',
+  'onboarding.ether.done.answered':
+    'Done, your list is set up with {n} choices of yours. Here it is.',
+  'onboarding.ether.done.empty':
+    'Done. You will see all the offers and you can adjust whenever you like.',
+  'onboarding.map.label': 'Walkthrough map',
+  'onboarding.map.done': 'Already seen',
+  'onboarding.map.remainingOne': 'One left and you’re set',
+  'onboarding.map.remainingMany': '{n} left and you’re set',
   'onboarding.perfil.name': 'Your name',
   'onboarding.perfil.nameHint':
     'How you sign a job application. You can leave it empty.',
@@ -384,6 +525,7 @@ export const en: Partial<Messages> = {
   'language.level.advanced': 'Advanced',
   'language.level.native': 'Native',
   'links.add': 'Add',
+  'links.blocked': 'That site cannot be added as a link for safety.',
   'links.error.duplicate': 'That link is already added.',
   'links.error.url':
     'That link does not look like a web address. Example: github.com/your-username',
@@ -488,6 +630,7 @@ export const en: Partial<Messages> = {
   'cv.addToProfile': 'Add to my profile',
   'cv.notLeft': 'The file does not leave your browser',
   'cv.found': 'I found {n} things',
+  'cv.foundOne': 'I found 1 thing',
   'cv.none': 'I found nothing from the list',
   'cv.discard': 'Discard the reading',
   'cv.tapHint':
@@ -498,9 +641,20 @@ export const en: Partial<Messages> = {
   'cv.fixAria.closed': 'Something is wrong with {title}',
   'cv.corrected': '· corrected',
   'cv.fixNote': 'What you leave here is what gets added to your profile.',
-  'cv.beat.uploading': 'Uploading file…',
-  'cv.beat.analyzing': 'Analyzing CV…',
-  'cv.beat.answered': 'CV analyzed',
+  'cv.ether.title': 'Ether is processing your CV',
+  'cv.ether.found': 'Ether found: {text}',
+  'cv.beat.uploading': 'Reading the file…',
+  'cv.beat.analyzing': 'Looking for studies, courses and experience…',
+  'cv.beat.answered': 'I have what I found',
+  'cv.bubble.photo': 'CV photo',
+  'cv.bubble.education': 'Education level: {value}',
+  'cv.bubble.degrees': 'Degrees: {value}',
+  'cv.bubble.courses': 'Courses: {value}',
+  'cv.bubble.experience': 'Experience: {value}',
+  'cv.bubble.languages': 'Languages: {value}',
+  'cv.bubble.links': 'Links: {value}',
+  'cv.bubble.places': 'Area: {value}',
+  'cv.bubble.categories': 'Fields: {value}',
   'cv.error.scanned':
     'Almost no text could be read. If the PDF is a scanned photo, export it again as a text PDF.',
   'cv.error.nothing':
@@ -508,6 +662,7 @@ export const en: Partial<Messages> = {
   'cv.error.open': 'The file could not be opened. Try a text PDF or a .txt.',
   'cv.error.size':
     'The file is over 8 MB. Try the CV alone, without attachments.',
+  'cv.group.photo': 'Photo',
   'cv.group.place': 'Location',
   'cv.group.education': 'Education level',
   'cv.group.degrees': 'Degrees',
@@ -516,10 +671,55 @@ export const en: Partial<Messages> = {
   'cv.group.languages': 'Languages',
   'cv.group.links': 'Web and networks',
   'cv.group.categories': 'Suggested fields',
+  'cv.photo.use': 'Use the CV photo',
+  'cv.photo.alt': 'CV photo',
+  'cv.photo.none':
+    'I did not find a photo in this PDF. You can upload it in Data.',
+  'cv.photo.existing':
+    'The PDF has a photo, but you already have one in your profile: yours is kept.',
+  'cv.preview.title': 'This is how your profile would look',
+  'cv.preview.hint':
+    'It is added to what you already have; untick anything you do not want.',
+  'cv.preview.photoValue': 'The one from the CV',
+  'cv.preview.photoExisting': 'The one you already have',
   'cv.degreesPlaceholder':
     'Search your degree: high school, UTU, bachelor degree…',
   'cv.coursesPlaceholder': 'Search: English, Excel, licence, first aid…',
   'cv.noExperience': 'No experience',
+  /* Copy for BuscoJobs: the profile ordered like their forms. */
+  'buscojobs.intro':
+    'Your profile ordered like BuscoJobs forms. Copy field by field what it asks for; nothing leaves this browser.',
+  'buscojobs.nameHint': 'Saved in this browser and used as your signature.',
+  'buscojobs.leadership': 'Leadership',
+  'buscojobs.declaredYes': 'Yes',
+  'buscojobs.copyAll': 'Copy all',
+  'buscojobs.copied': 'Copied.',
+  'buscojobs.copy': 'Copy',
+  'buscojobs.copyAria': 'Copy {field}',
+  'buscojobs.copyMessageAria': 'Copy presentation message',
+  'buscojobs.local': 'Does not leave this browser',
+  'buscojobs.copyFailed':
+    'I could not copy it: select the text and copy it by hand.',
+  'buscojobs.empty': 'No data: fill it in your profile and it shows up here.',
+  'buscojobs.missingContact':
+    'BuscoJobs also asks for email and phone: JobIt does not store them, so you enter them there.',
+  'buscojobs.messageTitle': 'Presentation message',
+  'buscojobs.messageHint':
+    'For the presentation field or a spontaneous application.',
+  'buscojobs.messageOffers':
+    'For a specific offer, “Build message” on the offer fills it with the role and company and copies it in one tap.',
+  'buscojobs.field.name': 'Name',
+  'buscojobs.field.location': 'Location',
+  'buscojobs.field.education': 'Education level',
+  'buscojobs.field.degrees': 'Degrees',
+  'buscojobs.field.courses': 'Courses and certifications',
+  'buscojobs.field.experience': 'Years of experience',
+  'buscojobs.field.skills': 'Skills',
+  'buscojobs.field.languages': 'Languages',
+  'buscojobs.field.links': 'Web and social',
+  'buscojobs.field.role': 'Desired role',
+  'buscojobs.field.references': 'References',
+  'buscojobs.field.disability': 'Disability (optional)',
   /* Take-home pay: from an offer's nominal salary to what is left each month. */
   'net.title': 'Take-home pay',
   'net.lead':
@@ -621,6 +821,8 @@ export const en: Partial<Messages> = {
     "Scan the QR with your phone's camera or type the 8-character code.",
   'deviceSync.enter.label': 'Link code',
   'deviceSync.enter.action': 'Link',
+
+  'deviceSync.enter.missing': 'Enter the code shown on the other device.',
   'deviceSync.unlink.action': 'Unlink this browser',
   'deviceSync.unlink.hint':
     "Deletes this browser's key and the encrypted copy on the server. Your data here is not touched.",
@@ -743,6 +945,59 @@ export const en: Partial<Messages> = {
 
   'tabs.savedGroup': 'Saved and follow-up',
 
+  /* Profile: photo and custom sources for the board. */
+  'profile.photo.title': 'Photo',
+  'profile.photo.pick': 'Choose a photo',
+  'profile.photo.preview': 'Photo preview',
+  'profile.photo.zoom': 'Zoom in',
+  'profile.photo.moveX': 'Move left and right',
+  'profile.photo.moveY': 'Move up and down',
+  'profile.photo.use': 'Use this photo',
+  'profile.photo.change': 'Change photo',
+  'profile.photo.upload': 'Upload photo',
+  'profile.photo.remove': 'Remove',
+  'profile.photo.alt': 'Your photo',
+  'profile.photo.note':
+    'You crop and resize it right here. The original is not saved and nothing is uploaded.',
+  'profile.photo.errorType': 'Use a JPG, PNG or WebP photo.',
+  'profile.photo.errorSize': 'That photo is too large. Try another one.',
+  'profile.photo.errorOpen': 'I could not open that photo. Try another one.',
+  'profile.photo.errorProcess':
+    'I could not process the photo in this browser.',
+
+  'profile.sources.title': 'Custom sources',
+  'profile.sources.hintBefore':
+    'For anyone who can publish their own feed: a URL that returns JSON with an array of offers, or an object with',
+  'profile.sources.hintAfter':
+    '. It is read from your browser, so it has to be served over https with CORS open. It does not go through the JobIt API.',
+  'profile.sources.use': 'Use {label}',
+  'profile.sources.remove': 'Remove {label}',
+  'profile.sources.loading': 'Reading…',
+  'profile.sources.count': '{n} offers',
+  'profile.sources.error.url': 'The address has to start with https://',
+  'profile.sources.error.http': 'It answered {status}',
+  'profile.sources.error.shape':
+    'Expected an array of offers or an object with "jobs"',
+  'profile.sources.error.empty': 'No entry had title and apply_url',
+  'profile.sources.error.timeout': 'It took too long to answer',
+  'profile.sources.error.network':
+    'Could not read it. Is it published with CORS open?',
+  'profile.sources.full': 'You reached the maximum of {max} custom sources.',
+  'profile.sources.urlLabel': 'Feed URL',
+  'profile.sources.urlPlaceholder': 'https://my-server/jobs.json',
+  'profile.sources.nameLabel': 'Source name',
+  'profile.sources.namePlaceholder': 'Name (optional)',
+  'profile.sources.add': 'Add',
+  'profile.sources.formatToggle': 'See the expected format',
+  'profile.sources.formatOnly': 'Only',
+  'profile.sources.formatAnd': 'and',
+  'profile.sources.formatRequired':
+    'are required. The rest follows the same values as the API:',
+  'profile.sources.formatCategory': 'as the sector slug,',
+  'profile.sources.formatLevel': 'entry/mid/senior,',
+  'profile.sources.formatRemote': 'remote/hybrid,',
+  'profile.sources.formatJobType': 'full_time/part_time/internship.',
+
   'apiSource.title': 'Sources by API',
   'apiSource.hint':
     'With a source key, its offers join your board like any other. The key stays in this browser: it does not travel with the account and is not stored on the server.',
@@ -753,10 +1008,24 @@ export const en: Partial<Messages> = {
   'apiSource.loading': 'Reading…',
   'apiSource.count': '{n} offers',
   'apiSource.private':
-    'The key never leaves this browser except toward JobIt’s relay, which stores neither it nor the query.',
+    'The key stays in this browser. Sources that cannot be queried directly go through the JobIt relay, which stores neither the key nor the query.',
+  'apiSource.countryNote':
+    'Showing sources for {country}. Uruguay-only sources are hidden when another country is active.',
+  'apiSource.treg.ownKey':
+    'You are using your own key: it does not use the shared quota.',
+  'apiSource.treg.quota':
+    'Shared key: {remaining} of {limit} searches left today.',
+  'apiSource.treg.premium':
+    'Premium: {limit} searches per day with the shared key.',
+  'apiSource.treg.premiumHint': 'Premium gives you more searches per day.',
+  'apiSource.treg.sharedSignedOut':
+    'Sign in to use JobIt’s shared key, or add your own key.',
   'apiSource.error.sinClave': 'The key is missing',
+  'apiSource.error.sinClaveCuenta': 'Sign in or add your own key',
   'apiSource.error.claveInvalida': 'The key is not valid or expired',
-  'apiSource.error.sinCupo': 'The source has no balance',
+  'apiSource.error.sinCupo': 'Your key has no balance',
+  'apiSource.error.sinCupoDiario':
+    'Your quota for today is used up. Add your own key or upgrade to Premium.',
   'apiSource.error.sinRespuesta': 'No answer',
   'apiSource.error.sinOfertas': 'It returned no offers',
   'apiSource.error.formatoRaro': 'The answer was not understood',
@@ -858,6 +1127,108 @@ export const en: Partial<Messages> = {
   'search.short.noExperience': 'That ask for no experience.',
 
   'search.short.days': 'Posted in the last N days.',
+
+  /* Ctrl+K palette: commands and semantic search. */
+  'command.open': 'Open search and commands',
+  'command.trigger': 'Search',
+  'command.kbd': 'Ctrl K',
+  'command.kbd.esc': 'Esc',
+  'command.title': 'Search offers or go to…',
+  'command.inputLabel': 'Search offers or commands',
+  'command.placeholder': 'Search offers by meaning or type a command',
+  'command.results': 'Results and commands',
+  'command.close': 'Close',
+  'command.back': 'Back to search',
+  'command.premium': 'Premium',
+  'command.group.views': 'Go to',
+  'command.group.actions': 'Actions',
+  'command.group.settings': 'Settings',
+  'command.group.offers': 'Offers',
+  'command.empty': 'No commands for that.',
+  'command.minChars': 'Type at least 2 letters to search offers by meaning.',
+  'command.search.loading': 'Searching offers by meaning…',
+  'command.search.empty': 'We found no offers for that.',
+  'command.search.unavailable':
+    'Semantic search is unavailable right now. Commands still work.',
+  'command.search.error': 'Search failed. Try again.',
+  'command.search.viewAll': 'See all results',
+  'command.search.count': '{n} offers',
+  'command.hint.navigate': 'Navigate',
+  'command.hint.select': 'Select',
+  'command.hint.close': 'Close',
+  'command.view.offers': 'Offers',
+  'command.view.saved': 'Saved',
+  'command.view.tracking': 'Tracking',
+  'command.view.applications': 'My applications',
+  'command.view.services': 'Services',
+  'command.view.market': 'Market',
+  'command.view.news': 'News',
+  'command.view.analyst': 'Market analyst',
+  'command.view.test': 'Self-knowledge test',
+  'command.view.salary': 'Salary calculator',
+  'command.view.help': 'Help',
+  'command.view.changelog': 'JobIt news',
+  'command.action.ether': 'Ask Ether',
+  'command.action.etherHint': 'Assistant with premium plan',
+  'command.action.replayOnboarding': 'Replay onboarding',
+  'command.action.replayOnboardingHint':
+    'Go through the questions again without erasing your data',
+  'command.settings.profile': 'Profile and basic details',
+  'command.settings.cv': 'Your CV',
+  'command.settings.search': 'Search preferences',
+  'command.settings.sources': 'Offer sources',
+  'command.settings.self': 'Self-knowledge',
+  'command.settings.account': 'Account and sync',
+  'command.settings.devices': 'Devices',
+  'command.settings.privacy': 'Privacy and erasure',
+  'command.settings.ai': 'AI keys',
+  'command.settings.appearance': 'Appearance',
+  'command.settings.language': 'Language',
+  'command.settings.accessibility': 'Accessibility',
+
+  /* Ether in the palette: ephemeral chat and external provider notice. */
+  'ether.chat.title': 'Ether',
+  'ether.chat.subtitle': 'JobIt assistant',
+  'ether.chat.intro':
+    'Ask me anything about job searching, CVs, interviews or how to use JobIt.',
+  'ether.chat.messages': 'Conversation with Ether',
+  'ether.chat.youLabel': 'Your message',
+  'ether.chat.etherLabel': 'Ether’s reply',
+  'ether.chat.loadingStatus': 'Checking Ether status…',
+  'ether.chat.statusError': 'Could not check Ether status.',
+  'ether.chat.needSignIn':
+    'Sign in to your account to use Ether. The assistant is included in the premium plan.',
+  'ether.chat.needPremium':
+    'Ether is an assistant for premium-plan accounts. You can keep using semantic search and palette commands.',
+  'ether.chat.unavailable': 'Ether is unavailable right now. Try again later.',
+  'ether.chat.retry': 'Retry',
+  'ether.chat.limitReached':
+    'You reached Ether’s daily limit ({limit} questions). Try again tomorrow.',
+  'ether.chat.limitInline': 'You reached the daily limit. It resets tomorrow.',
+  'ether.chat.remaining': '{remaining} of {limit} questions left today',
+  'ether.chat.consentTitle': 'Before asking',
+  'ether.chat.consent':
+    'Anthropic processes your message to generate the reply. It is not stored or added to your data; do not type sensitive details.',
+  'ether.chat.accept': 'I understand Anthropic processes my message.',
+  'ether.chat.providerNote':
+    'Anthropic processes your message. The conversation is not stored.',
+  'ether.chat.placeholder': 'Ask Ether about job searching, CVs or interviews…',
+  'ether.chat.send': 'Send',
+  'ether.chat.sending': 'Ether is thinking…',
+  'ether.chat.keyHint': 'Enter sends · Shift+Enter adds a new line',
+  'ether.chat.new': 'New conversation',
+  'ether.chat.error.signedOut':
+    'Your session is not active. Sign in again to use Ether.',
+  'ether.chat.error.premium': 'Ether requires an active premium plan.',
+  'ether.chat.error.limit':
+    'You reached Ether’s daily limit. Try again tomorrow.',
+  'ether.chat.error.invalid':
+    'The message must be between 1 and 1000 characters.',
+  'ether.chat.error.unavailable': 'Ether is unavailable right now.',
+  'ether.chat.error.provider':
+    'Ether’s provider did not reply. Try again in a while.',
+  'ether.chat.error.timeout': 'Ether took too long to reply. Try again.',
+  'ether.chat.error.generic': 'Could not get a reply. Try again.',
 
   'board.count.showing': 'showing {n}',
 
@@ -1003,6 +1374,25 @@ export const en: Partial<Messages> = {
 
   'card.noExperience': 'No experience',
 
+  'employer.offersOne': '1 published offer',
+  'employer.offersMany': '{count} published offers',
+  'employer.loading': 'Loading…',
+  'employer.close': 'Close',
+  'employer.salaryTitle': 'Published salary',
+  'employer.median': 'median',
+  'employer.salaryRange': '{min} to {max}',
+  'employer.noticeOne': '1 posting',
+  'employer.notices': '{count} postings',
+  'employer.rolesTitle': 'Most requested roles',
+  'employer.categoriesTitle': 'Sectors',
+  'employer.note':
+    'That is what JobIt sees in its offers; there is no data about employees or the company outside the board.',
+  'employer.publicPage': 'Company public page',
+  'employer.searching': "Looking for this company's offers…",
+  'employer.worked': 'I have worked here',
+  'employer.workedAsk': 'Did you work here?',
+  'employer.onlyOffers': 'See only its offers',
+
   'tracking.empty.title': "You're not following any application yet",
 
   'tracking.empty.hint':
@@ -1104,6 +1494,56 @@ export const en: Partial<Messages> = {
   'followup.calendar.error': 'The event could not be created.',
   'followup.interview.edit': 'Edit the interview',
   'followup.interview.delete': 'Delete the interview',
+  'followup.interview.editTitle': 'Edit interview',
+  'followup.interview.newTitle': 'New interview',
+  'followup.interview.add': 'Schedule interview',
+  'followup.interview.dateLabel': 'Day',
+  'followup.interview.timeLabel': 'Time',
+  'followup.interview.placeLabel': 'Place',
+  'followup.interview.placeHelp':
+    'Address or room. If it is remote, leave it empty.',
+  'followup.interview.linkLabel': 'Video call link',
+  'followup.interview.linkPlaceholder': 'https://',
+  'followup.interview.linkHelp':
+    'Meet, Zoom, Teams. If it is in person, leave it empty.',
+  'followup.interview.contactLabel': 'With whom',
+  'followup.interview.contactHelp':
+    'The name and role of the person interviewing you, to have at hand.',
+  'followup.interview.pickDate': 'Choose the day.',
+  'followup.interview.pickTime': 'Choose the time.',
+  'followup.interview.invalidLink': 'The link has to start with https://.',
+  'followup.interview.invalidValue': 'That is not a valid value.',
+  'followup.interview.field.date': 'the day',
+  'followup.interview.field.time': 'the time',
+  'followup.interview.field.link': 'the link',
+  'followup.interview.and': 'and',
+  'followup.interview.missing': 'Missing {fields}.',
+  'followup.interview.invalid': 'Check {fields}.',
+  'followup.interview.goTo': 'Go to {field}',
+  'followup.interview.save': 'Save interview',
+  'followup.interview.joinCall': 'Join the video call',
+  'followup.interview.addCalendar': 'Add to calendar',
+  'followup.interview.downloaded':
+    'The file was downloaded. Open it and it joins your calendar.',
+  'followup.interview.icsHelp':
+    'Downloads an .ics file, with a reminder the day before.',
+  'followup.interview.deleteQuestion':
+    'Delete this interview? This cannot be undone.',
+  'followup.interview.empty':
+    'No interviews yet. When they call, note the day and time here and take it to your calendar with a reminder the day before.',
+
+  'followup.notes.emptyError': 'Write something before saving.',
+  'followup.notes.save': 'Save note',
+  'followup.notes.label': 'New note',
+  'followup.notes.help': 'What they asked, who you spoke with, next steps.',
+  'followup.notes.empty':
+    'You have not written anything about this application yet. What you write stays here, to review before the next interview.',
+  'followup.notes.saveEdit': 'Save changes',
+  'followup.notes.editLabel': 'Edit note',
+  'followup.notes.editAria': 'Edit the note',
+  'followup.notes.deleteAria': 'Delete the note',
+  'followup.notes.edited': '· edited on {date}',
+  'followup.notes.deleteQuestion': 'Delete this note? This cannot be undone.',
 
   'followup.mail.tab': 'Replies',
   'followup.mail.title': 'Paste a reply',
@@ -1115,6 +1555,8 @@ export const en: Partial<Messages> = {
   'followup.mail.kind.interview': 'Looks like an interview invitation',
   'followup.mail.kind.other': 'Unclassified',
   'followup.mail.summaryLabel': 'Summary (you can edit it)',
+
+  'followup.mail.summaryMissing': 'Write a summary to save the reply.',
   'followup.mail.suggested': 'Suggested date: {when}',
   'followup.mail.save': 'Save reply',
   'followup.mail.createInterview': 'Create an interview with this date',
@@ -1275,6 +1717,48 @@ export const en: Partial<Messages> = {
   'offer.tips.openResource': 'Open the resource',
 
   'offer.tips.faq': 'Frequently asked questions',
+
+  'offer.commute.title': 'Getting there',
+
+  'offer.commute.privacy':
+    'Your location is only used in this browser to estimate distance, time and cost. It is not stored or sent to JobIt.',
+
+  'offer.commute.fromHere': 'Calculate from my location',
+
+  'offer.commute.locating': 'Finding your location…',
+
+  'offer.commute.errorDenied':
+    'The browser did not give permission to use your location. You can still open the directions from the links below.',
+
+  'offer.commute.errorUnavailable':
+    'We could not get your location right now. Try again or open the directions below.',
+
+  'offer.commute.noGeo':
+    "We don't have the exact point for this offer. Open the directions from the links below.",
+
+  'offer.commute.bus': 'Bus',
+
+  'offer.commute.car': 'Car',
+
+  'offer.commute.taxi': 'Taxi',
+
+  'offer.commute.bus.one': '~{minutes} min · 1 STM ticket · {cost}',
+
+  'offer.commute.bus.other': '~{minutes} min · {n} STM tickets · {cost}',
+
+  'offer.commute.carMeta': '~{minutes} min · {cost} in fuel',
+
+  'offer.commute.taxiMeta': '~{minutes} min · {cost} (daytime fare)',
+
+  'offer.commute.transitLink': 'Bus lines and schedule',
+
+  'offer.commute.drivingLink': 'By car',
+
+  'offer.commute.uberLink': 'Request an Uber',
+
+  'offer.commute.fares':
+    'Reference: STM ticket (1 hour) {bus} · daytime taxi {taxiFlag} flag drop + {taxiFicha} every 100 m · fuel {fuel}/L (8 L/100 km). Estimate for Montevideo; times are approximate.',
+
   'questions.title': "The company's questions",
   'questions.lead':
     'Read them before you apply. Searching offers and opening the original posting never ask for an account.',
@@ -1950,6 +2434,8 @@ export const en: Partial<Messages> = {
   'ai.faq.intro':
     'An assistant answers with what {company} published, without making things up. Your question goes to {who} to build the answer. It is not stored or added to your data.',
   'ai.faq.accept': 'I understand {provider} processes my question.',
+  'ai.faq.ownKey':
+    'You are using your own {provider} key, kept only in this browser.',
   'ai.faq.placeholder': 'What do you want to know about the job?',
   'ai.faq.send': 'Ask',
   'ai.faq.sources': 'From: {sources}',
@@ -2571,6 +3057,8 @@ export const en: Partial<Messages> = {
 
   'panel.form.title': 'Role',
 
+  'panel.form.titleMissing': 'The offer needs a role.',
+
   'panel.identity.description':
     'The name, the phone with its country and the site. The site is verified by DNS so it is really yours.',
 
@@ -3075,6 +3563,14 @@ export const en: Partial<Messages> = {
 
   'panel.save': 'Save',
 
+  'panel.save.error': "Couldn't save.",
+
+  'panel.save.pending': 'Offline. It will save when the connection returns.',
+
+  'panel.save.retry': 'Retry',
+
+  'panel.save.saving': 'Saving…',
+
   'panel.saved': 'Saved.',
 
   'panel.security.noTotpBody':
@@ -3223,6 +3719,8 @@ export const en: Partial<Messages> = {
 
   'panel.verifyDomain.check': 'Verify now',
 
+  'panel.verifyDomain.copy': 'Copy the value',
+
   'panel.verifyDomain.name': 'Name',
 
   'panel.verifyDomain.notFound': "We didn't find the record.",
@@ -3274,6 +3772,8 @@ export const en: Partial<Messages> = {
   'admin.company.site': 'Site',
 
   'admin.company.website': 'https://company.com',
+
+  'admin.company.websiteLabel': 'Website',
 
   'admin.company.suspend': 'Suspend',
 
@@ -3418,6 +3918,21 @@ export const en: Partial<Messages> = {
 
   'admin.boosts.revokeAria': 'Remove the feature from {title}',
 
+  'admin.treg.lead':
+    'Premium plan for user accounts: a higher quota for Treg’s shared key. Until payments exist it is granted by hand; it expires on its own by date.',
+  'admin.treg.handle': 'Account handle',
+  'admin.treg.handlePlaceholder': 'faku',
+  'admin.treg.days': 'Plan days',
+  'admin.treg.grant': 'Grant plan',
+  'admin.treg.until': 'until {date}',
+  'admin.treg.activeTitle': 'Active plans',
+  'admin.treg.activeEmpty': 'None right now.',
+  'admin.treg.expiredTitle': 'Expired plans',
+  'admin.treg.revoke': 'Remove',
+  'admin.treg.revokeAria': 'Remove the plan from {handle}',
+  'admin.treg.empty': 'No plans granted yet.',
+  'admin.treg.invalid': 'Type an account handle',
+
   'admin.setup.finish': 'Create the account',
   'admin.setup.hint':
     'There are no administrators yet. To claim the panel you have to prove you have access to the server.',
@@ -3449,6 +3964,8 @@ export const en: Partial<Messages> = {
   'admin.tab.offers': 'Offers',
 
   'admin.tab.services': 'Services',
+
+  'admin.tab.treg': 'Treg',
 
   'admin.tab.usage': 'Usage',
   'admin.feedback.lead':
@@ -3651,6 +4168,13 @@ export const en: Partial<Messages> = {
   'admin.usage.saved': 'Saved',
 
   'admin.usage.searches': 'Searches',
+
+  'admin.usage.sections': 'Most viewed sections',
+
+  'admin.usage.sectionsEmpty': 'Nobody opened sections yet.',
+
+  'admin.usage.sectionsNote':
+    'Which main section was opened, no URL or filters.',
 
   'admin.usage.serviceContacted': 'Contacted',
 
@@ -3974,10 +4498,133 @@ export const en: Partial<Messages> = {
 
   'selftest.seeResult': 'See my result',
 
-  'selftest.pause': 'Pause and continue later',
-
   'selftest.pauseHint':
     'When you pause, what you answered stays saved on this device.',
+
+  'selftest.section.gente.title': 'Around people',
+
+  'selftest.section.gente.hint':
+    'How comfortable you feel among people: talking, serving them, being noticed.',
+
+  'selftest.section.equipo.title': 'In a team',
+
+  'selftest.section.equipo.hint':
+    'How you get along with others: cooperating, listening, putting yourself in their shoes.',
+
+  'selftest.section.orden.title': 'Order and follow-through',
+
+  'selftest.section.orden.hint':
+    'How you organize yourself: doing what you have to do, watching the details, keeping things tidy.',
+
+  'selftest.section.presion.title': 'Under pressure',
+
+  'selftest.section.presion.hint':
+    'How stress, rushes and mood swings affect you.',
+
+  'selftest.section.ideas.title': 'Ideas and learning',
+
+  'selftest.section.ideas.hint':
+    'Your curiosity: imagining, grasping new things and trying other ways of doing things.',
+
+  'selftest.section.nav': 'Test sections',
+
+  'selftest.section.home': 'Start',
+
+  'selftest.section.result': 'Your result',
+
+  'selftest.section.of': 'Section {n} of {total}',
+
+  'selftest.section.status.empty': 'Not started',
+
+  'selftest.section.status.partial': '{n} of {total} answered',
+
+  'selftest.section.status.complete': 'Complete',
+
+  'selftest.section.time': 'About {min} min · {total} statements',
+
+  'selftest.section.start': 'Start',
+
+  'selftest.section.continue': 'Continue',
+
+  'selftest.section.redo': 'Redo',
+
+  'selftest.section.pause': 'Pause and pick another',
+
+  'selftest.section.finish': 'Finish section',
+
+  'selftest.section.back': 'All sections',
+
+  'selftest.section.next': 'Continue with “{title}”',
+
+  'selftest.section.done.title': 'You completed “{title}”',
+
+  'selftest.section.done.lead': 'This trait now shows up in your result.',
+
+  'selftest.section.done.left':
+    'You have done {done} of {total} sections. The more you do, the fuller your result.',
+
+  'selftest.section.done.all':
+    'You did all five sections: your profile is complete.',
+
+  'selftest.hub.more.strong': 'The more sections you do, the better.',
+
+  'selftest.hub.more.body':
+    'Each section adds a trait to your profile and sharpens the categories we suggest.',
+
+  'selftest.hub.overall': '{done} of {total} sections complete',
+
+  'selftest.hub.seePartial': 'See my partial result',
+
+  'selftest.hub.list': 'Pick a section',
+
+  'selftest.hub.listHint':
+    'In any order and at your own pace. Each one is ten statements and takes about {min} min.',
+
+  'selftest.save.idle': 'It saves by itself, on this device.',
+
+  'selftest.save.saved': 'Saved on this device.',
+
+  'selftest.save.error':
+    'I could not save in this browser: your answers stay here as long as you do not close the tab.',
+
+  'selftest.redo.title': 'Redo “{title}”?',
+
+  'selftest.redo.body':
+    'The {n} answers of this section are deleted and its trait stays out of your result until you complete it again. The other sections do not change.',
+
+  'selftest.redo.confirm': 'Yes, redo it',
+
+  'selftest.restart.title': 'Start from scratch?',
+
+  'selftest.restart.body':
+    'The {n} answers and the result, from every section, are deleted. No copy is kept.',
+
+  'selftest.restart.confirm': 'Yes, start from scratch',
+
+  'selftest.result.partialTitle': 'Your partial result',
+
+  'selftest.result.partialLead':
+    'It comes from the {done} of {total} sections you completed: only the traits that could be measured, without making up the rest. The more sections you do, the fuller and fairer it gets.',
+
+  'selftest.result.pending.title': 'To complete your profile',
+
+  'selftest.result.pending.hint':
+    'Each missing section adds a trait to the chart and sharpens the category suggestions.',
+
+  'selftest.result.pending.trait': 'Measures: {trait}',
+
+  'selftest.chart.pending': 'Not completed',
+
+  'selftest.chart.partialHint':
+    'Traits from missing sections have no dot: they are not calculated until you complete them.',
+
+  'selftest.rubros.partialHint': 'They sharpen with more sections.',
+
+  'selftest.rubros.partialEmpty':
+    'What you answered is not enough yet to suggest categories. Complete another section and the list builds up.',
+
+  'selftest.badge.locked':
+    'The badge is built once you complete all five sections.',
 
   'selftest.result.title': 'Your result',
 

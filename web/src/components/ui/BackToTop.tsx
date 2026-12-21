@@ -32,9 +32,10 @@ function reducedMotion(): boolean {
 /**
  * Volver arriba en las listas largas (Ofertas, Guardadas): con "Cargar más"
  * crecen sin fin y los filtros quedan muy lejos. Aparece pasada la primera
- * pantalla; en el teléfono va arriba de la barra de pestañas.
+ * pantalla; en el teléfono va arriba de la barra de pestañas. `right`
+ * opcional la corre para que no la tape un panel acoplado.
  */
-export function BackToTop() {
+export function BackToTop({ right }: { right?: number }) {
   const t = useT()
   const visible = useScrolledPast(THRESHOLD)
 
@@ -47,6 +48,7 @@ export function BackToTop() {
           className="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[calc(6rem+env(safe-area-inset-bottom))] z-30 grid size-11 place-items-center rounded-full bg-panel text-onpanel shadow-[var(--shadow-panel)] transition-colors hover:bg-panel/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand md:right-6 md:bottom-6"
           exit={{ opacity: 0 }}
           initial={{ opacity: 0 }}
+          style={right === undefined ? undefined : { right }}
           transition={{ duration: 0.2 }}
           type="button"
           whileTap={press}

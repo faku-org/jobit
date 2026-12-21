@@ -7,6 +7,8 @@ import {
   Shuffle,
   Target,
 } from '../../lib/icons.tsx'
+import { DEFAULT_COUNTRY, countryName } from '@jobit/worker/countries'
+import { sourceCoversCountry } from '@jobit/worker/sources/capabilities'
 import type { CustomFeed, FeedResult } from '../../lib/feed.ts'
 import type { SourceSettings } from '../../lib/sources/types.ts'
 import {
@@ -349,7 +351,11 @@ export function SourcesPanel({
   onChangeFeeds,
   onChangeApiSources,
 }: SourcesPanelProps) {
-  const allSources = meta?.sources ?? []
+  const t = useT()
+  const country = meta?.country ?? DEFAULT_COUNTRY
+  const allSources = (meta?.sources ?? []).filter((source) =>
+    sourceCoversCountry(source, country),
+  )
 
   return (
     <>
@@ -373,6 +379,12 @@ export function SourcesPanel({
         </p>
       )}
 
+      {country !== DEFAULT_COUNTRY ? (
+        <p className="text-caption leading-relaxed text-onpanel-faint">
+          {t('apiSource.countryNote', { country: countryName(country) })}
+        </p>
+      ) : null}
+
       {/* Pide poder publicar un feed: es de otra liga que los portales. */}
       <CustomSources
         feeds={feeds}
@@ -382,6 +394,7 @@ export function SourcesPanel({
       />
 
       <ApiSources
+        country={country}
         loading={apiLoading}
         results={apiResults}
         sources={apiSources}

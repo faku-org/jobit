@@ -21,13 +21,19 @@ const COLUMN: Record<KeyKind, string> = {
 const MIN_KEY = 8
 const MAX_KEY = 300
 
+/** Mismo formato que las claves de empresa: sin espacios y de largo acotado. */
+export function isValidKey(raw: string): boolean {
+  const key = raw.trim()
+  return key.length >= MIN_KEY && key.length <= MAX_KEY && !/\s/.test(key)
+}
+
 export async function saveKey(
   companyId: string,
   kind: KeyKind,
   raw: string,
 ): Promise<Result<true>> {
   const key = raw.trim()
-  if (key.length < MIN_KEY || key.length > MAX_KEY || /\s/.test(key)) {
+  if (!isValidKey(key)) {
     return { ok: false, error: 'la clave no tiene un formato válido' }
   }
 

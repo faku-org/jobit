@@ -102,6 +102,10 @@ tampoco abre (503).
 - Las imágenes subidas (logo y banner de empresa, y el logo que se baja solo de
   su sitio) pierden todos los metadatos al recodificarse: nada de EXIF, GPS ni
   datos de cámara sale publicado; ver [`docs/imagenes.md`](docs/imagenes.md).
+- La clave propia de IA de quien busca trabajo (BYOK) vive solo en el
+  navegador y viaja en un header por pedido para esa llamada; la API no la
+  guarda ni la registra en logs. Las claves de empresa van cifradas en la base.
+  Ver «BYOK» en [`docs/ia-empresas.md`](docs/ia-empresas.md).
 
 ## Correo
 

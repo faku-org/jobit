@@ -7,6 +7,7 @@ import {
   GROUPS,
   type Place,
   SECTIONS,
+  activeSectionAt,
   groupOfSection,
   hashOf,
   placeFromHash,
@@ -14,12 +15,13 @@ import {
 } from './settings-groups.ts'
 
 describe('grupos de Configuración', () => {
-  test('son cuatro, en el orden de la página', () => {
+  test('son cinco, en el orden de la página', () => {
     expect(GROUPS.map((group) => group.id)).toEqual([
       'sobre-vos',
       'que-buscas',
       'autoconocimiento',
       'cuenta-y-privacidad',
+      'esta-app',
     ])
   })
 
@@ -36,6 +38,7 @@ describe('grupos de Configuración', () => {
       'cv-datos',
       'cv-redes',
       'cv-extra',
+      'cv-buscojobs',
     ])
     expect(sectionsOfGroup('que-buscas')).toEqual([
       'cv-puesto',
@@ -48,6 +51,9 @@ describe('grupos de Configuración', () => {
       'dispositivos',
       'agentes',
       'privacidad',
+      'ia',
+    ])
+    expect(sectionsOfGroup('esta-app')).toEqual([
       'apariencia',
       'idioma',
       'accesibilidad',
@@ -60,7 +66,7 @@ describe('grupos de Configuración', () => {
     }
     expect(groupOfSection('cv-puesto')).toBe('que-buscas')
     expect(groupOfSection('dispositivos')).toBe('cuenta-y-privacidad')
-    expect(groupOfSection('accesibilidad')).toBe('cuenta-y-privacidad')
+    expect(groupOfSection('accesibilidad')).toBe('esta-app')
   })
 
   test('los títulos y las ayudas existen en el diccionario', () => {
@@ -97,6 +103,10 @@ describe('placeFromHash', () => {
       group: 'cuenta-y-privacidad',
       section: null,
     })
+    expect(placeFromHash('#esta-app')).toEqual({
+      group: 'esta-app',
+      section: null,
+    })
   })
 
   test('funciona con y sin el numeral', () => {
@@ -105,7 +115,7 @@ describe('placeFromHash', () => {
 
   test('las anclas de antes siguen abriendo donde quedó lo que nombran', () => {
     const apariencia: Place = {
-      group: 'cuenta-y-privacidad',
+      group: 'esta-app',
       section: 'apariencia',
     }
     expect(placeFromHash('#tema')).toEqual(apariencia)
@@ -148,5 +158,80 @@ describe('placeFromHash', () => {
       expect(placeFromHash(`#${hashOf(place)}`)).toEqual(place)
     }
     expect(hashOf(DEFAULT_PLACE)).toBe('sobre-vos')
+  })
+})
+
+describe('activeSectionAt: la tarjeta marcada sigue el scroll', () => {
+  test('gana la última tarjeta que ya cruzó su línea de anclaje', () => {
+    expect(
+      activeSectionAt(
+        [
+          { id: 'perfil', top: 180, anchor: 200 },
+          { id: 'cv', top: 500, anchor: 200 },
+          { id: 'cv-datos', top: 900, anchor: 200 },
+        ],
+        false,
+      ),
+    ).toBe('perfil')
+    expect(
+      activeSectionAt(
+        [
+          { id: 'perfil', top: -300, anchor: 200 },
+          { id: 'cv', top: 120, anchor: 200 },
+          { id: 'cv-datos', top: 500, anchor: 200 },
+        ],
+        false,
+      ),
+    ).toBe('cv')
+  })
+
+  test('entrar por un ancla deja marcada la tarjeta destino, no la anterior', () => {
+    /* `scrollIntoView` deja el borde de la tarjeta en la línea de anclaje. */
+    expect(
+      activeSectionAt(
+        [
+          { id: 'perfil', top: -1200, anchor: 200 },
+          { id: 'cv', top: -600, anchor: 200 },
+          { id: 'cv-redes', top: 200, anchor: 200 },
+        ],
+        false,
+      ),
+    ).toBe('cv-redes')
+    expect(
+      activeSectionAt(
+        [
+          { id: 'perfil', top: -1200, anchor: 200 },
+          { id: 'cv', top: -600, anchor: 200 },
+          { id: 'cv-redes', top: 202, anchor: 200 },
+        ],
+        false,
+      ),
+    ).toBe('cv')
+  })
+
+  test('al final de la página manda la última y sin tarjetas no hay ninguna', () => {
+    expect(
+      activeSectionAt(
+        [
+          { id: 'perfil', top: -900, anchor: 200 },
+          { id: 'cv', top: -100, anchor: 200 },
+        ],
+        true,
+      ),
+    ).toBe('cv')
+    expect(activeSectionAt([], false)).toBeNull()
+    expect(activeSectionAt([], true)).toBeNull()
+  })
+
+  test('arriba de todo, si ninguna cruzó su línea, manda la primera', () => {
+    expect(
+      activeSectionAt(
+        [
+          { id: 'perfil', top: 260, anchor: 200 },
+          { id: 'cv', top: 700, anchor: 200 },
+        ],
+        false,
+      ),
+    ).toBe('perfil')
   })
 })

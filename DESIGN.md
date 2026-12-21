@@ -118,8 +118,20 @@ La política vive en `web/src/lib/motion.ts` y `motionFeatures.ts`:
 - Cambiar de sección (las vistas de `App.tsx` y los grupos de Configuración) es
   un fundido corto con `SectionTransition`, nunca un corte en seco ni un
   deslizamiento.
+- Las casillas (`input[type='checkbox']`) tienen un solo dibujo compartido en
+  `web/src/index.css`: borde que toma el color del texto que las rodea, relleno
+  `brand` y tick en `surface` al marcarse, con 120 ms de transición; con
+  «Reducir movimiento» (sistema o Preferencias) el estado cambia sin animarse.
 - El aura cónica queda quieta en reposo y gira solo mientras algo trabaja
   (`aura-busy`) o con el puntero o el foco encima: un giro constante es ruido.
+  La secuencia es siempre la misma, en `.aura` y `.aura-edge`: al entrar, el
+  borde en reposo se diluye (260 ms) y asoma el cometa con su cola mientras el
+  halo sube; al salir, el borde reaparece con un fundido largo (640 ms) y el
+  halo baja más despacio (1,2 s), un glow que se apaga. Lo hacen las
+  propiedades registradas `--aura-rest` y `--aura-glow` de `theme.css`: nada
+  salta entre dos gradientes. En táctil el cometa queda activo solo; con
+  «Reducir movimiento» (sistema o Preferencias) el anillo queda entero, quieto
+  y sin transición.
 
 ## Iconografía
 
@@ -129,9 +141,11 @@ La política vive en `web/src/lib/motion.ts` y `motionFeatures.ts`:
   se envuelve en un `<span aria-hidden>` que recibe `className` (Rune solo
   acepta `size`), y ahí queda anotado el dibujo más cercano cuando Rune no
   tiene el que se busca. Un ícono nuevo se agrega en ese archivo.
-- **Marcas**: la interfaz no usa los logos de RuneIcons. Los de redes sociales están incrustados en
-  `web/src/empresas/SocialIcons.tsx` (SVG de Simple Icons, CC0). No se cargan de
-  un CDN.
+- **Marcas**: la interfaz no usa los logos de RuneIcons. Los de redes sociales están incrustados
+  en `web/src/empresas/SocialIcons.tsx` (SVG de Simple Icons, CC0) y en
+  `web/src/lib/brandIcons.tsx` (los que usa el perfil). Van monocromáticas, con
+  `currentColor`, sin fondo ni ficha blanca: toman el color del texto del botón
+  que las hospeda. No se cargan de un CDN.
 
 ## Patrones de interfaz
 
@@ -161,7 +175,11 @@ listado. Reglas:
 - Una URL vieja que cambió de lugar se lee como lo que es hoy y se reescribe sola
   (`LEGACY` en `web/src/lib/url.ts`); no se rompen enlaces compartidos.
   `?view=profile#cv` ahora abre `?view=settings#cv`.
-- Novedades de JobIt (`?view=changelog`) se abre desde el menú de Preferencias, no
+- La isla no acumula accesos sueltos: marca, búsqueda (Ctrl+K), publicar y, en
+  teléfono, filtros. Preferencias (tema e idioma), las páginas (Configuración,
+  Novedades, Ayuda y Novedades de JobIt) y las acciones (feedback, instalar) se
+  agrupan en un solo menú (`PreferencesMenu`) con grupos y roles `menu`/`menuitem`.
+- Novedades de JobIt (`?view=changelog`) se abre desde el menú de la isla, no
   lleva pestañas y lista tarjetas por versión: cada una dice qué cambió, dónde se
   prueba y a qué issues responde. En desarrollo suma el botón `Probar` que abre la
   vista y el ancla de la entrada; en producción marca con `Nuevo` lo que llegó
@@ -291,7 +309,8 @@ una plantilla.
     (hoja de superficie sólida con la navegación y el conteo; Esc cierra, el
     foco queda atrapado y vuelve al botón). Sin JS la isla muestra todo en dos
     filas.
-  - App: la isla suma el conteo (`meta.count`) donde estaba el lema.
+  - App: la isla suma el conteo (`meta.count`) donde estaba el lema y un solo
+    botón Menú (preferencias, novedades, ayuda y más) en lugar de accesos sueltos.
   - Panel de empresa (`empresas/PanelHeader.tsx`): marca, separador, logo +
     nombre de la empresa y debajo, como línea quieta (punto lleno si la página
     es pública, hueco si no), su estado real: Visible / Oculta: falta verificar
@@ -323,9 +342,12 @@ una plantilla.
   - En React: `SiteFooter` y `FooterArt` (`web/src/components/page/`); en el
     servidor: `footer.ts`. Mismo cuerpo, texto del diccionario en la app.
 - **El cascarón no se mueve**: la página es una columna de alto mínimo `100dvh`
-  (`100vh` de respaldo) con el contenido creciendo y el pie último; con poco
-  contenido el pie queda abajo, nunca arriba. En el servidor es el `body`
-  (`css/base.css`); en la app y el panel, `.app-shell` (`index.css`).
+  (`100vh` de respaldo) con el contenido creciendo y el pie último; el área de
+  contenido (`main`) mide al menos una pantalla completa, así con poco
+  contenido el pie queda debajo del pliegue y no se sube a la vista al cambiar
+  de vista ni al terminar una carga. En el servidor es el `body`
+  (`css/base.css`); en la app y el panel, `.app-shell` y su `main`
+  (`index.css`).
 - Los enlaces de navegación van **relativos** siempre: en local no se salta
   nunca a producción. Absolutos solo canonical, og:, sitemap, JSON-LD y
   correos.
@@ -359,27 +381,23 @@ una plantilla.
 
 ## Slop check
 
-CI corre `wefaber-slop web/src --max-slop 86` (`.github/workflows/checks.yml`).
-El puntaje suma cada señal distinta una vez, así que el tope es el puntaje de
-hoy: una señal nueva lo pasa y falla el check. Las que quedan son a propósito
-o falsos positivos del detector, y cada una está anotada acá:
+CI corre `bunx --bun @wefaber/slop@0.6.0 . --max-slop 15` sobre todo el repo
+(`.github/workflows/checks.yml`). Las señales intencionales o falsos positivos
+del detector están silenciadas en `wefaber-slop.config.ts`, cada una con su
+motivo, y anotadas acá:
 
 - `components/frosted-glass`: el vidrio es de la casa y se queda. Va solo en
   superficies flotantes (`surface-glass`), con la receta de arriba.
-- `motion/looping-attention`: son esqueletos de carga y los tres puntos que
-  laten mientras carga el mapa; una carga puede latir.
 - `color/gradient-surface`: el selector de color (el gradiente es el valor), los
-  degradados que esfuman el borde de un scroll y la máscara del pie.
-- `color/blob`: el lavado de marca del recuadro del directorio, decorativo y
-  sin texto encima.
-- `color/glow`: es el borde `inset` de 1 px del interruptor apagado, no un halo.
-- `components/card-grid`: grillas de métricas y de filtros, no la tríada de
-  tarjetas de una landing.
-- `copy/negation-flip` y `copy/invented-metric`: el detector lee comentarios del
-  código como si fueran texto de la interfaz.
-- `layout/viewport-height`: `100vh` es el respaldo antes de `100dvh`.
+  degradados que esfuman el borde de un scroll, la máscara del pie, y el anillo
+  y el cometa del aura.
+- `components/card-grid`: grillas funcionales (métricas, filtros, formularios
+  de admin), no la tríada de tarjetas de una landing.
 
-Bajar el tope cuando se saca una de estas; nunca subirlo para que pase algo nuevo.
+Las demás señales siguen activas; el puntaje suma cada señal distinta una vez,
+así que el tope es el puntaje de hoy con esas excepciones: una señal nueva lo
+pasa y falla el check. Bajar el tope cuando se saca una señal activa; nunca
+subirlo para que pase algo nuevo.
 
 ## Checklist antes de dar una pantalla por terminada
 

@@ -13,6 +13,24 @@ bun run --cwd web typecheck
 cd web && bun test
 ```
 
+En desarrollo el tablero muestra dos herramientas flotantes que el build no
+incluye (`import.meta.env.DEV`): «Anotar» y, en la esquina inferior izquierda,
+«Páginas» (`components/dev/DirectLinksOverlay.tsx`), un panel con los links
+directos que no están en la navegación —la ficha de oferta `/empleo/:id` con un
+id real o el de ejemplo, los listados de puesto/rubro/departamento, Mercado,
+Empresas y las páginas de marca— para abrirlos en otra pestaña y comprobar que
+funcionen. Los links salen de `lib/directLinks.ts`.
+
+La herramienta de anotaciones también está en todas las páginas fuera del
+tablero: `web/src/dev/annotate.tsx` monta `AnnotateOverlay` en su propio
+contenedor (`#wefaber-annotate-root`) con `web/src/dev/annotate.css` (Tailwind
+acotado y reset mínimo, como `islands/job.css`). En las páginas del servidor la
+inyecta `api/src/pages/layout.ts` solo cuando `ISLAND_SRC` apunta a `/src/...`
+(desarrollo), con el preámbulo de React Refresh; en las demás entradas HTML
+(`admin`, `empresas`, `terminos`, `privacidad`) la inyecta un plugin de Vite
+solo en `serve`. En producción no aparece ni el script ni el estilo. Comparte
+la key `wefaber:annotate:v1` con el tablero.
+
 En desarrollo, `web/vite.config.ts` proxea `/api`, `/empleo`, `/mercado`,
 `/rubro`, `/departamento` y `/puesto` hacia la API, y resuelve
 `/empresas/entrar` y `/empresas/<slug>/admin` (el panel de la empresa, antes
@@ -39,6 +57,7 @@ src/
   index.css           tokens de Tailwind (@theme) y base
   components/
     board/            isla, filtros, pestañas, guardadas/seguimiento
+    command/          paleta Ctrl+K: comandos, búsqueda semántica y Ether (docs/ether.md)
     page/             PageHeader y PanelSection de las views propias
     help/             la página de ayuda
     news/             la página de novedades
@@ -57,6 +76,18 @@ src/
   legal.ts            el JS mínimo de las legales
 ```
 
+## Cascarón y carga
+
+- `html`, `body`, `#root` y `.app-shell` miden como mínimo el viewport
+  (`100dvh`). El área de contenido (`main`) mide al menos una pantalla completa
+  y el pie va después: con poco contenido el pie queda debajo del pliegue (no
+  se mueve al cambiar de vista ni al terminar una carga) y con contenido largo
+  crece con la página.
+- Los esqueletos de Suspense de las vistas propias conservan el margen superior
+  de su página para no pegarse al contenedor: `mt-2` en Configuración y Test,
+  `mt-6` en Changelog, Sueldo, Ayuda y Postulaciones, `mt-4` en el Mapa;
+  Noticias, Mercado y Seguimiento ya van dentro de un `mt-6`.
+
 ## Navegación
 
 El estado de la pantalla vive en la URL (`lib/url.ts`, `hooks/useViewLink.ts`).
@@ -68,9 +99,15 @@ El estado de la pantalla vive en la URL (`lib/url.ts`, `hooks/useViewLink.ts`).
 | `/?view=saved`       | Guardadas. Con `&tab=tracking`, Seguimiento.                                                                                         |
 | `/?view=market`      | Mercado.                                                                                                                             |
 | `/?view=settings#cv` | Configuración: cuatro grupos (Sobre vos, Qué buscás, Autoconocimiento, Cuenta y privacidad); el ancla nombra una tarjeta o un grupo. |
-| `/?view=news`        | Novedades (campana de la isla).                                                                                                      |
-| `/?view=help`        | Ayuda (signo de pregunta de la isla).                                                                                                |
+| `/?view=news`        | Novedades (en el menú de la isla).                                                                                                   |
+| `/?view=help`        | Ayuda (en el menú de la isla).                                                                                                       |
 | `/?view=test`        | Test de autoconocimiento (desde Perfil).                                                                                             |
+
+La isla del tablero no tiene un botón por acceso: marca, búsqueda (Ctrl+K),
+publicar y, en teléfono, filtros. Preferencias (tema e idioma), las páginas
+(Configuración, Novedades, Ayuda y Novedades de JobIt) y las acciones (feedback,
+instalar) viven en un solo menú (`PreferencesMenu`) con grupos y roles
+`menu`/`menuitem`. Esc y tocar afuera lo cierran.
 
 En el teléfono (debajo de `md`) las pestañas van en una barra fija abajo
 (`MobileTabBar`, la lista sale de `boardTabs.ts`): se esconde al bajar el scroll y
@@ -95,6 +132,28 @@ pasó a ser Configuración) se lee como `?view=settings` y conserva
 el ancla. La barra se reescribe con
 `replaceState` al cargar. La regla de diseño está en `DESIGN.md` ("Navegación").
 
+### Paleta Ctrl+K
+
+`Ctrl+K` / `Cmd+K` en cualquier pantalla (o el botón Buscar de la isla) abre
+`components/command/CommandPalette.tsx`: un diálogo modal con foco atrapado,
+Esc y clic afuera para cerrar, scroll bloqueado y foco devuelto al botón de la
+isla. Arranca con los comandos agrupados (`commands.ts`): vistas, acciones
+(repetir el onboarding, Ether) y tarjetas de Configuración por su ancla
+(`#id`), filtrados sin mayúsculas ni acentos. Al escribir dos letras o más,
+`paletteSearch.ts` pide `GET /api/search?q=…&limit=5` con 300 ms de debounce y
+`AbortController`; muestra cargando, sin resultados, error o 503 (sin embedder,
+los comandos siguen funcionando) y una fila "Ver todos los resultados" que
+navega a Ofertas con `?q=`. Elegir una oferta abre la ficha de siempre.
+
+En cuentas premium, "Preguntale a Ether" cambia el panel al chat de
+`EtherChat.tsx`: consulta `GET /api/ether/status` al abrir y después de cada
+pregunta, exige aceptar el aviso de Anthropic antes de enviar, manda con
+`POST /api/ether/ask` (Enter envía, Shift+Enter hace una línea nueva, tope de
+1000 letras) y mapea cada error a un texto propio. La conversación vive solo en
+memoria y se pierde al cerrar la paleta; el único dato local es el booleano
+`jobit.ether.consent.v1`, que "Borrar todos mis datos" también limpia. Detalle
+completo en [`ether.md`](ether.md).
+
 ## La lista de ofertas
 
 - **Filtros en escritorio** (`FilterBar`, desde `md`): a la vista quedan solo
@@ -117,6 +176,34 @@ el ancla. La barra se reescribe con
   topadas en las primeras 12.
 - **Sin perfil**, la lista se ordena de primer empleo primero
   (`sort=first-job`); ver `docs/recomendador.md`.
+
+## Mapa de búsqueda (Ofertas)
+
+Ofertas tiene un selector **Lista | Mapa** (estado local de la pantalla; se
+vuelve a Lista al cambiar de pestaña). En modo mapa el tablero se ensancha y
+muestra a un lado el mapa de MapLibre (mismo componente con forma de mapcn que
+`components/map/Map.tsx`) y al otro una lista compacta sincronizada.
+
+- `GET /api/jobs/map` (ver `docs/api.md`) manda los puntos compactos de las
+  ofertas filtradas con `job.geo`, hasta 5000. El cliente arma el GeoJSON:
+  capa `heatmap` de ofertas y capa de clusters de empresas (`aggregateCompanies`
+  en `lib/mapSearch.ts` agrupa por slug y promedia sus puntos).
+- **Buscar en esta zona**: al mover el mapa aparece el botón; aplica `bbox` a la
+  consulta y la lista y los puntos se recargan con la zona elegida. El chip
+  «Zona del mapa» la quita.
+- **Cerca de mí**: pide la ubicación al navegador, calcula la distancia
+  haversine en el cliente y filtra por radio (5/10/25/50 km) sin mandar ni
+  guardar el origen. **Sueldo** abre `SalaryRange` sobre los mismos puntos
+  (rango local, sin viaje a la API).
+- Click en un punto de oferta o en una tarjeta resalta y acerca el punto; la
+  ficha completa se pide al abrir (`loadJob`). Click en una empresa muestra su
+  nombre, cuántas ofertas tiene y un acceso para filtrar el tablero por ella.
+- **Mosaicos**: sin configurar `VITE_MAP_STYLE_LIGHT` y `VITE_MAP_STYLE_DARK`
+  (style JSON claro y oscuro servidos desde el mismo sitio; ver
+  `web/.env.example`), MapLibre usa los mosaicos de CARTO/OpenStreetMap. El
+  mapa solo se monta al elegir Mapa, con aviso de privacidad al lado, y el
+  worker de MapLibre sale del propio build. El estilo propio (Protomaps/PMTiles
+  en el VPS) queda para cuando exista el extracto y el servidor de mosaicos.
 
 ## Servicios (apagado por defecto)
 
@@ -149,6 +236,18 @@ no hay textos traducidos.
 - Reducir movimiento suma a `prefers-reduced-motion`, nunca lo quita. Llega a
   `motion/react` por `MotionConfig` (`main.tsx`) y al orbe por `useMotionReduced`.
 - Alto contraste suma a `prefers-contrast: more`.
+
+## Importar CV
+
+`components/profile/CvImport.tsx` corre en Configuración → Sobre vos → CV y en
+el onboarding. El PDF se lee en el navegador con `pdfjs-dist` (chunk propio,
+importado recién al elegir un archivo): `lib/pdf.ts` saca el texto y también
+una foto incrustada si hay (`extractPdf`), que se recorta y comprime con
+`lib/photo.ts` antes de mostrarla en la revisión. Mientras procesa, Ether
+(`components/ether/EtherCompanion.tsx`) aparece con burbujas de lo encontrado
+(`lib/cvImport.ts`); al terminar se ve «Así quedaría tu perfil» y se confirma
+con un botón. Nada sale del navegador. Detalle en
+[`perfil.md`](perfil.md#importar-cv).
 
 ## Notas y entrevistas
 
@@ -187,6 +286,15 @@ por nombre (`bg-panel`, `text-ink`, `border-sky`). El tema oscuro redefine los
 valores bajo `[data-theme="dark"]`; el tema se pinta antes del primer render
 desde cada `*.html`. Las convenciones completas están en
 [`../DESIGN.md`](../DESIGN.md).
+
+Las casillas de toda la app (`input[type='checkbox']`) comparten un único
+dibujo animado en `index.css` sobre el input nativo: borde con el color del
+texto que las rodea, relleno `brand` y tick en `surface`, y una transición de
+120 ms al marcar y desmarcar. Así conservan label, `checked`, `onChange`,
+teclado y lector de pantalla sin un componente por uso. Con
+`prefers-reduced-motion` o `data-motion="reduce"` el estado cambia sin
+transición; en colores forzados usa los colores del sistema. La prueba está en
+`web/src/lib/checkbox.test.ts`.
 
 ## Rutas y CLI
 

@@ -94,4 +94,16 @@ describe('LinksField: opt-in al agregar', () => {
   test('sin escribir un link no ofrece la lectura', () => {
     expect(html).not.toContain('Que JobIt lea este sitio')
   })
+
+  test('las marcas de las redes son monocromáticas y sin fondo blanco', () => {
+    expect(html).not.toContain('bg-onpanel p-px')
+    expect(html).not.toContain('rounded-xs bg-onpanel')
+    expect(html).not.toMatch(/#[0-9a-fA-F]{3,6}/)
+    expect(html.match(/fill="currentColor"/g)?.length).toBeGreaterThan(1)
+    expect(
+      html.match(
+        /focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand/g,
+      )?.length,
+    ).toBeGreaterThan(0)
+  })
 })

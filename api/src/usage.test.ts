@@ -247,6 +247,26 @@ describe('buildUsageReport', () => {
     expect(report.categories).toEqual([])
   })
 
+  test('cuenta las áreas más vistas, solo las de la ventana y la lista cerrada', () => {
+    const report = buildUsageReport(
+      [],
+      [
+        { day: '2026-09-04', kind: 'section_view', section: 'services' },
+        { day: '2026-09-04', kind: 'section_view', section: 'services' },
+        { day: '2026-09-03', kind: 'section_view', section: 'all' },
+        { day: '2026-09-04', kind: 'section_view', section: 'no-es-una-vista' },
+        { day: '2026-08-01', kind: 'section_view', section: 'news' },
+      ],
+      [],
+      { days: 7, today: TODAY },
+    )
+
+    expect(report.sections).toEqual([
+      { value: 'services', count: 2 },
+      { value: 'all', count: 1 },
+    ])
+  })
+
   test('los rubros y los filtros salen ordenados por uso, sin las claves vacías', () => {
     const report = buildUsageReport(
       [],

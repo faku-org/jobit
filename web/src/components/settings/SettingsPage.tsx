@@ -3,6 +3,7 @@ import {
   Brain,
   Compass,
   Lock,
+  Palette,
   ShieldCheck,
   UserRound,
 } from '../../lib/icons.tsx'
@@ -36,8 +37,10 @@ import {
   type AppSectionId,
   type GroupId,
   type Place,
+  type SectionEdge,
   type SectionId,
   SECTIONS,
+  activeSectionAt,
   groupOfSection,
   hashOf,
   placeFromHash,
@@ -57,17 +60,19 @@ const GROUP_ICONS: Record<GroupId, IconComponent> = {
   'que-buscas': Compass,
   autoconocimiento: Brain,
   'cuenta-y-privacidad': Lock,
+  'esta-app': Palette,
 }
 
 const isAppSection = (id: SectionId): id is AppSectionId =>
   APP_SECTION_IDS.includes(id)
 
 /**
- * Configuración: cuatro grupos (Sobre vos, Qué buscás, Autoconocimiento,
- * Cuenta y privacidad) en lugar de dos filas de pestañas. Cada grupo es una
- * columna de tarjetas sobre fondo claro y la página scrollea normal. En
+ * Configuración: cinco grupos (Sobre vos, Qué buscás, Autoconocimiento,
+ * Cuenta y privacidad, Esta app) en lugar de dos filas de pestañas. Cada grupo
+ * es una columna de tarjetas sobre fondo claro y la página scrollea normal. En
  * escritorio, un índice fijo a la izquierda lista los grupos y, bajo el
- * abierto, sus tarjetas; en el teléfono, una fila de cuatro pestañas.
+ * abierto, sus tarjetas; la tarjeta marcada sigue el scroll. En el teléfono,
+ * una fila de cinco pestañas.
  *
  * Dónde se está va en el ancla (`?view=settings#cv`, `#que-buscas`) con
  * `replaceState`, para que Atrás siga volviendo al listado. Un ancla de tarjeta
@@ -91,6 +96,9 @@ export function SettingsPage({
     takePendingCode() !== null
       ? { group: 'cuenta-y-privacidad', section: 'dispositivos' }
       : (placeFromHash(window.location.hash) ?? DEFAULT_PLACE),
+  )
+  const [activeSection, setActiveSection] = useState<SectionId>(
+    () => place.section ?? sectionsOfGroup(place.group)[0] ?? 'perfil',
   )
   const opened = useRef(place)
   const handled = useRef<Place | null>(null)
@@ -123,6 +131,57 @@ export function SettingsPage({
   }, [place])
 
   useEffect(() => {
+    setActiveSection(
+      place.section ?? sectionsOfGroup(place.group)[0] ?? 'perfil',
+    )
+  }, [place])
+
+  /* La tarjeta marcada en el índice sigue el scroll: la última cuyo borde ya
+     cruzó su línea de anclaje (donde la deja `scrollIntoView`). Al final de
+     la página manda la última. */
+  useEffect(() => {
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const ids = sectionsOfGroup(place.group)
+      if (ids.length === 0) return
+      const root = getComputedStyle(document.documentElement)
+      const scrollPadding = parseFloat(root.scrollPaddingTop) || 0
+      const edges: SectionEdge[] = []
+      for (const id of ids) {
+        const element = document.getElementById(id)
+        if (!element) continue
+        const scrollMargin =
+          parseFloat(getComputedStyle(element).scrollMarginTop) || 0
+        edges.push({
+          id,
+          top: element.getBoundingClientRect().top,
+          anchor: scrollPadding + scrollMargin,
+        })
+      }
+      if (edges.length === 0) return
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 2
+      const next = activeSectionAt(edges, atBottom)
+      if (next === null) return
+      setActiveSection((previous) => (previous === next ? previous : next))
+    }
+    const onScroll = () => {
+      if (frame) return
+      frame = window.requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (frame) window.cancelAnimationFrame(frame)
+    }
+  }, [place.group])
+
+  useEffect(() => {
     const onHashChange = () =>
       setPlace((current) => placeFromHash(window.location.hash) ?? current)
     window.addEventListener('hashchange', onHashChange)
@@ -153,8 +212,6 @@ export function SettingsPage({
     )
 
   const sections = sectionsOfGroup(place.group)
-  const own = sections.filter((id) => !isAppSection(id))
-  const app = sections.filter(isAppSection)
   const titleOf = (id: SectionId): string => {
     const entry = SECTIONS.find((section) => section.id === id)
     return entry ? t(entry.title) : id
@@ -215,17 +272,12 @@ export function SettingsPage({
                     >
                       {group.sections.map((id) => (
                         <li key={id}>
-                          {id === 'apariencia' ? (
-                            <p className="mt-2 mb-0.5 text-xs font-medium text-faint">
-                              {t('settings.app.title')}
-                            </p>
-                          ) : null}
                           <a
                             aria-current={
-                              place.section === id ? 'location' : undefined
+                              activeSection === id ? 'location' : undefined
                             }
                             className={`block rounded-lg py-1.5 text-xs transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
-                              place.section === id
+                              activeSection === id
                                 ? 'font-medium text-ink'
                                 : 'text-muted'
                             }`}
@@ -267,27 +319,7 @@ export function SettingsPage({
           </div>
 
           <SectionTransition className="flex flex-col gap-5" id={place.group}>
-            {own.map(renderSection)}
-            {app.length > 0 ? (
-              <div
-                aria-labelledby="settings-app-title"
-                className="mt-3 flex flex-col gap-5"
-                role="group"
-              >
-                <div>
-                  <p
-                    className="text-sm font-semibold tracking-tight text-ink"
-                    id="settings-app-title"
-                  >
-                    {t('settings.app.title')}
-                  </p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-muted">
-                    {t('settings.app.hint')}
-                  </p>
-                </div>
-                {app.map(renderSection)}
-              </div>
-            ) : null}
+            {sections.map(renderSection)}
           </SectionTransition>
         </div>
       </div>

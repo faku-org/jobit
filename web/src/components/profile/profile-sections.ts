@@ -31,6 +31,11 @@ export const PROFILE_SECTIONS = [
     hint: 'settings.card.cvExtraHint',
   },
   {
+    id: 'cv-buscojobs',
+    title: 'settings.card.buscojobs',
+    hint: 'settings.card.buscojobsHint',
+  },
+  {
     id: 'busqueda',
     title: 'settings.card.search',
     hint: 'settings.card.searchHint',
@@ -60,6 +65,11 @@ export const PROFILE_SECTIONS = [
     id: 'privacidad',
     title: 'settings.card.privacy',
     hint: 'settings.card.privacyHint',
+  },
+  {
+    id: 'ia',
+    title: 'settings.card.ai',
+    hint: 'settings.card.aiHint',
   },
 ] as const satisfies readonly {
   id: string

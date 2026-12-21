@@ -6,7 +6,10 @@ export type SourceId =
   | 'gallito'
   | 'uruguayconcursa'
   | 'empleo'
+  | 'computrabajo'
+  | 'randstad'
   | 'treg'
+  | 'jsearch'
   | 'sitio_propio'
 
 export interface Salary {

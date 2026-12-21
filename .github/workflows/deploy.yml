@@ -15,10 +15,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
 
       - name: Install deps
         run: bun install --frozen-lockfile
@@ -110,21 +112,48 @@ jobs:
       # El vhost sale del repo y no a mano: las páginas indexables (/empleo/,
       # /rubro/, /sitemap.xml...) las sirve la API y sin estos location nginx
       # devuelve la app. Va después de la API porque sus rutas le apuntan.
-      # Si nginx -t falla, o el sitemap no sale como XML desde el dominio, vuelve
-      # el vhost anterior y el job falla.
-      - name: Install nginx vhost
+      # También se instala el generador de los snippets de Cloudflare y se corre
+      # antes de nginx -t para refrescar los rangos oficiales en cada deploy.
+      # Si el script, nginx -t, la recarga o el sitemap fallan, vuelven el vhost
+      # y los snippets anteriores y el job falla.
+      - name: Install nginx vhost and Cloudflare snippets
         run: |
           dst=/home/hermes/deploy/nginx/jobs.wefaber.net
-          sudo cp "$dst" "$dst.prev"
+          script=/home/hermes/deploy/refresh-cloudflare-ips.sh
+          realip=/etc/nginx/snippets/cloudflare-realip.conf
+          gate=/etc/nginx/snippets/cloudflare-edge-gate.conf
+          backup() {
+            if [ -f "$1" ]; then
+              sudo cp "$1" "$1.prev"
+            else
+              sudo rm -f "$1.prev"
+            fi
+          }
+          restore() {
+            if [ -f "$1.prev" ]; then
+              sudo cp "$1.prev" "$1"
+            else
+              sudo rm -f "$1"
+            fi
+          }
+          backup "$dst"
+          backup "$script"
+          backup "$realip"
+          backup "$gate"
+          sudo install -m 755 deploy/refresh-cloudflare-ips.sh "$script"
           sudo install -m 664 deploy/nginx.conf "$dst"
           rollback() {
-            echo "$1: vuelve el vhost anterior"
-            sudo cp "$dst.prev" "$dst"
+            echo "$1: vuelven el script, el vhost y los snippets anteriores"
+            restore "$script"
+            restore "$dst"
+            restore "$realip"
+            restore "$gate"
             sudo nginx -t && sudo systemctl reload nginx
             exit 1
           }
+          sudo "$script" || rollback "refresh-cloudflare-ips.sh falló"
           sudo nginx -t || rollback "nginx -t falló"
-          sudo systemctl reload nginx
+          sudo systemctl reload nginx || rollback "recarga de nginx falló"
           sleep 2
           check() {
             curl -fsS --resolve jobs.wefaber.net:443:127.0.0.1 \

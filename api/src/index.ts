@@ -10,6 +10,7 @@ import { bootAdmins } from './admins.ts'
 import { cfAccessStartupLine } from './cf-access.ts'
 import { catalog } from './catalog.ts'
 import { ingest, ingestEnabled } from './ingest.ts'
+import { scheduleEmbeddingSync } from './embed-sync.ts'
 import { mailEnabled, mailProvider } from './mail.ts'
 import { linkReader } from './link-reader.ts'
 import { publish } from './publish.ts'
@@ -17,6 +18,7 @@ import { postulaciones } from './postulaciones.ts'
 import { ratings } from './ratings.ts'
 import { EmbedderError } from './embeddings.ts'
 import { empresas } from './empresas.ts'
+import { ether } from './ether.ts'
 import { encryptionEnabled } from './crypto.ts'
 import { db } from './db.ts'
 import { ensureSecretKeyOnStart, secretKeyReady } from './secret-key.ts'
@@ -28,6 +30,7 @@ import {
 } from './content.ts'
 import { marketCsv, marketSheets } from './export.ts'
 import { categoryFacets, departmentFacets, filterJobs } from './filter.ts'
+import { mapJobs, parseBounds } from './map.ts'
 import { type Limit, clientKey, take } from './limit.ts'
 import { link } from './link.ts'
 import {
@@ -74,6 +77,7 @@ import type {
   WorkMode,
 } from './types.ts'
 import type { ContentKind } from '@jobit/worker/content/types'
+import { readCountryConfig } from '@jobit/worker/countries'
 
 const PORT = Number(process.env.PORT ?? 3000)
 /**
@@ -252,6 +256,8 @@ const jobsQuerySchema = t.Object({
   company: t.Optional(t.String()),
   title: t.Optional(t.String()),
   place: t.Optional(t.String()),
+  /** Rectángulo del mapa: `west,south,east,north`. */
+  bbox: t.Optional(t.String()),
   job_type: t.Optional(t.String()),
   hide_category: t.Optional(t.String()),
   hide_department: t.Optional(t.String()),
@@ -317,7 +323,10 @@ function jobsQueryFrom(query: JobsQueryParams): Result<JobsQuery> {
   const levels = parseSet('level', query.level, LEVELS)
   const workModes = parseSet('remote', query.remote, WORK_MODES)
   const jobTypes = parseSet('job_type', query.job_type, JOB_TYPES)
-  const invalid = [levels, workModes, jobTypes].find((result) => !result.ok)
+  const bounds = parseBounds(query.bbox)
+  const invalid = [levels, workModes, jobTypes, bounds].find(
+    (result) => !result.ok,
+  )
   if (invalid && !invalid.ok) return invalid
 
   return {
@@ -341,6 +350,7 @@ function jobsQueryFrom(query: JobsQueryParams): Result<JobsQuery> {
         query.salary_max,
         query.salary_unknown,
       ),
+      bbox: bounds.ok ? bounds.value : undefined,
       noExperience: query.no_experience || undefined,
       days: query.days,
       sort: query.sort,
@@ -531,6 +541,7 @@ export const app = new Elysia()
   .use(aiAdmin)
   .use(aiFaq)
   .use(aiVideo)
+  .use(ether)
   .get(
     '/api/jobs',
     async ({ query, request, status }) => {
@@ -585,6 +596,25 @@ export const app = new Elysia()
         }
         throw cause
       }
+    },
+    { query: jobsQuerySchema },
+  )
+  /**
+   * Puntos del mapa de búsqueda: las ofertas filtradas que tienen coordenadas,
+   * en formato compacto. El cliente arma el GeoJSON (heat map y clusters) y
+   * filtra por cercanía y sueldo sin mandar su ubicación. `bbox` recorta a la
+   * zona visible del mapa.
+   */
+  .get(
+    '/api/jobs/map',
+    async ({ query, status }) => {
+      const file = await loadFeed()
+      if (!file.ok) return status(503, { error: unavailable(file.error) })
+
+      const params = jobsQueryFrom(query)
+      if (!params.ok) return status(422, { error: params.error })
+
+      return mapJobs(file.value.jobs, params.value)
     },
     { query: jobsQuerySchema },
   )
@@ -694,6 +724,7 @@ export const app = new Elysia()
     return {
       count,
       scraped_at,
+      country: readCountryConfig().country,
       sources,
       categories: categoryFacets(jobs),
       departments: departmentFacets(jobs),
@@ -875,6 +906,15 @@ if (import.meta.main) {
   const retentionTimer = setInterval(prune, 24 * 60 * 60_000)
   retentionTimer.unref?.()
 
+  /** El timer del scrapeo del VPS escribe jobs.json directo en disco, sin
+   * pasar por /api/ingest: revisar el tablero cada tanto es lo que hace que
+   * esos scrapeos también queden con sus vectores al día. */
+  const embeddingTimer = setInterval(
+    () => void scheduleEmbeddingSync(),
+    15 * 60_000,
+  )
+  embeddingTimer.unref?.()
+
   /** Ctrl+C / SIGTERM: parar el servidor y salir. Sin handler, el proceso
    * queda vivo si quien lo spawneó (el runner de dev, systemd) solo le
    * reenvía la señal al padre. El segundo aviso fuerza la salida. */
@@ -883,6 +923,7 @@ if (import.meta.main) {
     if (stopping) process.exit(130)
     stopping = true
     clearInterval(retentionTimer)
+    clearInterval(embeddingTimer)
     try {
       app.stop()
     } catch {
@@ -937,4 +978,8 @@ if (import.meta.main) {
       console.log('empresas: habilitadas')
     }
   })
+
+  /** Al arrancar se pone al día lo que haya quedado sin vector: un deploy
+   * reinicia el proceso y una corrida grande puede haberse cortado. */
+  void scheduleEmbeddingSync()
 }

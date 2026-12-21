@@ -26,7 +26,7 @@ import {
 const RANGES = [7, 30, 90, 0] as const
 
 /** Formato de números del idioma activo: miles, decimales y % localizados
- * (es: 1.234 y 33,3 %; en: 1,234 and 33.3%). El CSV baja crudo, a propósito. */
+ * (miles y decimales con el separador del idioma). El CSV baja crudo, a propósito. */
 type Num = (value: number) => string
 type Pct = (points: number | null) => string
 

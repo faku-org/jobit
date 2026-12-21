@@ -31,9 +31,10 @@ function ShortcutHelp({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-70 flex items-end justify-center sm:items-center sm:p-6">
-      <div
-        aria-hidden
-        className="absolute inset-0 bg-[var(--scrim)]"
+      <button
+        type="button"
+        aria-label={t('search.close')}
+        className="absolute inset-0 cursor-default bg-[var(--scrim)]"
         onClick={onClose}
       />
       <m.div

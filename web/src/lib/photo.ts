@@ -45,12 +45,14 @@ export function cropRect(
   }
 }
 
-/** Lo que se le muestra a quien sube algo que no es una imagen que sirva. */
-export const photoError = (file: File): string | null => {
-  if (!/^image\/(?:jpeg|png|webp)$/.test(file.type))
-    return 'Usá una foto JPG, PNG o WebP.'
-  if (file.size > MAX_SOURCE_BYTES)
-    return 'Esa foto pesa demasiado. Probá con otra.'
+/** Lo que puede fallar al elegir una foto, como código: el texto lo pone el
+ * diccionario. */
+export type PhotoError = 'type' | 'size'
+
+/** Código de lo que falla al elegir una foto; el texto lo pone el diccionario. */
+export const photoError = (file: File): PhotoError | null => {
+  if (!/^image\/(?:jpeg|png|webp)$/.test(file.type)) return 'type'
+  if (file.size > MAX_SOURCE_BYTES) return 'size'
   return null
 }
 

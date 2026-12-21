@@ -70,6 +70,14 @@ describe('embedTexts', () => {
     )
   })
 
+  test('recorta cada texto al techo que acepta el embedder', async () => {
+    const { MAX_EMBED_CHARS } = await import('./vectors.ts')
+    await withEmbedder({}, async (fake) => {
+      await embedTexts(['x'.repeat(MAX_EMBED_CHARS + 500)])
+      expect(fake.requests[0]?.input[0]?.length).toBe(MAX_EMBED_CHARS)
+    })
+  })
+
   test('sin textos no le pega al embedder', async () => {
     await withEmbedder({}, async (fake) => {
       expect(await embedTexts([])).toEqual([])

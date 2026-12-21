@@ -125,13 +125,6 @@ export const ITEMS: Item[] = [
 
 export const ITEM_COUNT = ITEMS.length
 
-/** Cuántas frases por pantalla. Diez es una parte: cinco partes en total. */
-export const PAGE_SIZE = 10
-export const PAGE_COUNT = Math.ceil(ITEM_COUNT / PAGE_SIZE)
-
-export const pageItems = (page: number): Item[] =>
-  ITEMS.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
-
 export type Answers = Record<string, Answer>
 
 export const TRAITS: {
@@ -187,15 +180,6 @@ export const answeredCount = (answers: Answers): number =>
 export const isComplete = (answers: Answers): boolean =>
   answeredCount(answers) === ITEM_COUNT
 
-/** La primera parte con alguna frase sin responder, o la última si no queda. */
-export function firstOpenPage(answers: Answers): number {
-  const page = Array.from({ length: PAGE_COUNT }, (_, index) => index).find(
-    (index) =>
-      pageItems(index).some((entry) => answers[entry.id] === undefined),
-  )
-  return page ?? PAGE_COUNT - 1
-}
-
 export type Level = 'low' | 'mid' | 'high'
 
 export interface TraitScore {
@@ -239,24 +223,233 @@ export const phraseText = (
   })
 }
 
+/* ---------------------------------------------------------------------------
+ * Secciones: el test se puede hacer de a una
+ * ------------------------------------------------------------------------ */
+
+export type SectionId = 'gente' | 'equipo' | 'orden' | 'presion' | 'ideas'
+
+export interface Section {
+  id: SectionId
+  /** Cada sección es un rasgo entero: sus diez frases y nada más. Un rasgo
+   * solo tiene sentido con todas las suyas (los ítems directos e invertidos se
+   * compensan entre sí), así que una sección es la unidad mínima con puntaje. */
+  trait: TraitKey
+  title: MessageKey
+  hint: MessageKey
+}
+
 /**
- * Puntaje de los cinco rasgos. Devuelve `null` si falta alguna respuesta: un
- * resultado a medias sería una lectura inventada.
+ * Las cinco secciones, en el orden de `TRAITS`. El nombre habla de dónde se
+ * nota el rasgo en un trabajo, no de la psicología: "Con la gente" y no
+ * "Extroversión". Partir un rasgo en dos secciones (o juntar dos rasgos) no se
+ * hace: el puntaje parcial de un rasgo no es un puntaje.
+ */
+export const SECTIONS: Section[] = [
+  {
+    id: 'gente',
+    trait: 'extroversion',
+    title: 'selftest.section.gente.title',
+    hint: 'selftest.section.gente.hint',
+  },
+  {
+    id: 'equipo',
+    trait: 'amabilidad',
+    title: 'selftest.section.equipo.title',
+    hint: 'selftest.section.equipo.hint',
+  },
+  {
+    id: 'orden',
+    trait: 'responsabilidad',
+    title: 'selftest.section.orden.title',
+    hint: 'selftest.section.orden.hint',
+  },
+  {
+    id: 'presion',
+    trait: 'estabilidad',
+    title: 'selftest.section.presion.title',
+    hint: 'selftest.section.presion.hint',
+  },
+  {
+    id: 'ideas',
+    trait: 'apertura',
+    title: 'selftest.section.ideas.title',
+    hint: 'selftest.section.ideas.hint',
+  },
+]
+
+export const SECTION_COUNT = SECTIONS.length
+
+/** Frases de cada sección (diez, las del rasgo). */
+export const SECTION_ITEM_COUNT = PER_TRAIT
+
+/** Cuántas frases por pantalla dentro de una sección: dos pantallas de cinco. */
+export const SECTION_PAGE_SIZE = 5
+export const SECTION_PAGE_COUNT = Math.ceil(
+  SECTION_ITEM_COUNT / SECTION_PAGE_SIZE,
+)
+
+export const sectionOf = (id: SectionId): Section => {
+  const found = SECTIONS.find((entry) => entry.id === id)
+  if (!found) throw new Error(`Sección desconocida: ${id}`)
+  return found
+}
+
+export const isSectionId = (value: unknown): value is SectionId =>
+  SECTIONS.some((entry) => entry.id === value)
+
+/** Las frases de una sección, en el orden del cuestionario. */
+export const sectionItems = (id: SectionId): Item[] => {
+  const { trait } = sectionOf(id)
+  return ITEMS.filter((entry) => entry.trait === trait)
+}
+
+/** Las frases de una pantalla de la sección (0 es la primera). */
+export const sectionPageItems = (id: SectionId, page: number): Item[] =>
+  sectionItems(id).slice(
+    page * SECTION_PAGE_SIZE,
+    (page + 1) * SECTION_PAGE_SIZE,
+  )
+
+export type SectionState = 'empty' | 'partial' | 'complete'
+
+export interface SectionProgress {
+  id: SectionId
+  answered: number
+  total: number
+  state: SectionState
+}
+
+export function sectionProgress(
+  answers: Answers,
+  id: SectionId,
+): SectionProgress {
+  const items = sectionItems(id)
+  const answered = items.filter(
+    (entry) => answers[entry.id] !== undefined,
+  ).length
+  return {
+    id,
+    answered,
+    total: items.length,
+    state:
+      answered === 0
+        ? 'empty'
+        : answered === items.length
+          ? 'complete'
+          : 'partial',
+  }
+}
+
+export const allSectionProgress = (answers: Answers): SectionProgress[] =>
+  SECTIONS.map((entry) => sectionProgress(answers, entry.id))
+
+export const completedSections = (answers: Answers): SectionId[] =>
+  allSectionProgress(answers)
+    .filter((entry) => entry.state === 'complete')
+    .map((entry) => entry.id)
+
+export const pendingSections = (answers: Answers): SectionId[] =>
+  allSectionProgress(answers)
+    .filter((entry) => entry.state !== 'complete')
+    .map((entry) => entry.id)
+
+/** La pantalla de la sección donde queda la primera frase sin responder; si no
+ * queda ninguna, la última. */
+export function firstOpenSectionPage(answers: Answers, id: SectionId): number {
+  const page = Array.from(
+    { length: SECTION_PAGE_COUNT },
+    (_, index) => index,
+  ).find((index) =>
+    sectionPageItems(id, index).some(
+      (entry) => answers[entry.id] === undefined,
+    ),
+  )
+  return page ?? SECTION_PAGE_COUNT - 1
+}
+
+/**
+ * A qué sección lleva "Empezar" / "Seguir donde dejé": la que quedó a medias
+ * (la primera, si hay varias) y si no la primera sin empezar. `null` con las
+ * cinco completas.
+ */
+export function resumeSection(answers: Answers): SectionId | null {
+  const progress = allSectionProgress(answers)
+  return (
+    progress.find((entry) => entry.state === 'partial')?.id ??
+    progress.find((entry) => entry.state === 'empty')?.id ??
+    null
+  )
+}
+
+/**
+ * La sección que sigue después de `after`: la próxima incompleta en el orden
+ * del test y, si ya no queda ninguna adelante, la primera incompleta de las de
+ * antes. `null` si no falta ninguna.
+ */
+export function nextSection(
+  answers: Answers,
+  after: SectionId,
+): SectionId | null {
+  const start = SECTIONS.findIndex((entry) => entry.id === after)
+  for (let step = 1; step < SECTIONS.length; step += 1) {
+    const candidate = SECTIONS[(start + step) % SECTIONS.length]
+    if (
+      candidate &&
+      sectionProgress(answers, candidate.id).state !== 'complete'
+    ) {
+      return candidate.id
+    }
+  }
+  return null
+}
+
+/** Las respuestas sin las de esa sección: "rehacer" empieza desde cero ese rasgo
+ * y no toca los demás. */
+export function clearSection(answers: Answers, id: SectionId): Answers {
+  const drop = new Set(sectionItems(id).map((entry) => entry.id))
+  return Object.fromEntries(
+    Object.entries(answers).filter(([itemId]) => !drop.has(itemId)),
+  )
+}
+
+/** El puntaje de un rasgo con sus diez frases respondidas; `null` si falta
+ * alguna: una lectura a medias sería inventada. */
+export function scoreSection(
+  answers: Answers,
+  id: SectionId,
+): TraitScore | null {
+  const section = sectionOf(id)
+  const items = sectionItems(id)
+  let sum = 0
+  for (const entry of items) {
+    const answer = answers[entry.id]
+    if (answer === undefined) return null
+    sum += scoreOf(entry, answer)
+  }
+  const percent = Math.round(((sum - MIN_SUM) / (MAX_SUM - MIN_SUM)) * 100)
+  return { key: section.trait, percent, level: levelOf(percent) }
+}
+
+/**
+ * Los puntajes de las secciones completas, en el orden de `TRAITS`. Las que
+ * no están completas no aparecen: ni con cero ni con el medio.
+ */
+export function scoreSections(answers: Answers): TraitScore[] {
+  return SECTIONS.flatMap((entry) => {
+    const score = scoreSection(answers, entry.id)
+    return score ? [score] : []
+  })
+}
+
+/**
+ * Puntaje de los cinco rasgos. Devuelve `null` si falta alguna sección: el
+ * resultado completo exige las 50 respuestas. Para lo parcial está
+ * `scoreSections`.
  */
 export function scoreTest(answers: Answers): TraitScore[] | null {
-  if (!isComplete(answers)) return null
-
-  return TRAITS.map(({ key }) => {
-    const sum = ITEMS.filter((entry) => entry.trait === key).reduce(
-      (total, entry) => {
-        const answer = answers[entry.id]
-        return total + (answer === undefined ? 0 : scoreOf(entry, answer))
-      },
-      0,
-    )
-    const percent = Math.round(((sum - MIN_SUM) / (MAX_SUM - MIN_SUM)) * 100)
-    return { key, percent, level: levelOf(percent) }
-  })
+  const scores = scoreSections(answers)
+  return scores.length === SECTION_COUNT ? scores : null
 }
 
 /**
@@ -332,9 +525,19 @@ export interface RubroSuggestion {
 }
 
 /**
+ * Cuánto del peso de un rubro tiene que estar respaldado por rasgos medidos
+ * para sugerirlo. Con los cinco rasgos es siempre 1; con un resultado parcial,
+ * un rubro que depende sobre todo de un rasgo que falta no se sugiere (en vez de
+ * suponerle el punto medio).
+ */
+export const MIN_RUBRO_COVERAGE = 0.6
+
+/**
  * Los rubros que más se parecen al perfil: la media de los rasgos del rubro,
- * cada uno medido contra el punto medio de la escala y ponderado por su peso.
- * Solo se sugiere lo que queda por encima del medio.
+ * cada uno ponderado por su peso. Solo cuentan los rasgos que se midieron: lo
+ * que no se respondió no se rellena. Solo se sugiere lo que queda por encima
+ * del medio y con rasgos medidos que cubran al menos `MIN_RUBRO_COVERAGE` del
+ * peso del rubro.
  */
 export function suggestRubros(
   scores: TraitScore[],
@@ -343,15 +546,19 @@ export function suggestRubros(
   const byKey = new Map(scores.map((score) => [score.key, score.percent]))
 
   return Object.entries(RUBRO_WEIGHTS)
-    .map(([slug, weights]) => {
+    .flatMap(([slug, weights]) => {
       let weighted = 0
+      let measured = 0
       let total = 0
       for (const [key, weight] of Object.entries(weights)) {
-        const percent = byKey.get(key as TraitKey) ?? 50
-        weighted += weight * percent
         total += weight
+        const percent = byKey.get(key as TraitKey)
+        if (percent === undefined) continue
+        weighted += weight * percent
+        measured += weight
       }
-      return { slug, affinity: total === 0 ? 0 : Math.round(weighted / total) }
+      if (measured === 0 || measured / total < MIN_RUBRO_COVERAGE) return []
+      return [{ slug, affinity: Math.round(weighted / measured) }]
     })
     .filter((entry) => entry.affinity > 50)
     .sort(
@@ -682,7 +889,10 @@ export function readTest(): StoredTest {
   }
 }
 
-export function writeTest(test: StoredTest): void {
+/** Guarda en el dispositivo. Devuelve `false` si el navegador no dejó (modo
+ * privado, cuota, storage bloqueado): el test sigue andando en memoria, pero la
+ * pantalla tiene que avisar que no se va a poder retomar. */
+export function writeTest(test: StoredTest): boolean {
   try {
     if (
       answeredCount(test.answers) === 0 &&
@@ -690,11 +900,13 @@ export function writeTest(test: StoredTest): void {
       !test.scores?.length
     ) {
       localStorage.removeItem(SELF_TEST_KEY)
-      return
+      return true
     }
     localStorage.setItem(SELF_TEST_KEY, JSON.stringify(test))
+    return true
   } catch {
     /** Sin storage el test sigue andando; solo no se puede pausar. */
+    return false
   }
 }
 

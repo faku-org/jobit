@@ -268,7 +268,7 @@ export function companiesDirectoryHtml(
 
   const featuredPanel =
     featured.length > 0
-      ? `<section class="dir-featured" aria-labelledby="dir-featured-title"><span class="dir-glow" aria-hidden="true"></span><h2 class="dir-featured-title" id="dir-featured-title">Destacadas</h2><div class="dir-featured-grid">${featured.map((entry) => entryCard(entry, 'featured')).join('')}</div></section>`
+      ? `<section class="dir-featured" aria-labelledby="dir-featured-title"><h2 class="dir-featured-title" id="dir-featured-title">Destacadas</h2><div class="dir-featured-grid">${featured.map((entry) => entryCard(entry, 'featured')).join('')}</div></section>`
       : ''
 
   const body =

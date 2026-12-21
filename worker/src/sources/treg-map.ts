@@ -1,3 +1,4 @@
+import { DEFAULT_COUNTRY, mentionsCountry } from '../countries.ts'
 import { DEPARTMENTS, fold, singleDepartment } from '../departments.ts'
 import type { JobDetail, JobStub, Remote } from '../types.ts'
 
@@ -79,6 +80,16 @@ export function isUruguay(location: string): boolean {
       !AMBIGUOUS.has(fold(name)) &&
       new RegExp(`\\b${fold(name)}\\b`).test(haystack),
   )
+}
+
+/** ¿La ubicación cae en el país pedido? Uruguay conserva su regla de siempre. */
+export function isInCountry(
+  location: string,
+  country = DEFAULT_COUNTRY,
+): boolean {
+  const code = country.trim().toUpperCase()
+  if (code === DEFAULT_COUNTRY) return isUruguay(location)
+  return mentionsCountry(location, code)
 }
 
 function isRemoteText(value: string): Remote | null {
@@ -173,11 +184,12 @@ function stubOf(
   }
 }
 
-/** Boards gratis: solo se queda lo que la ubicación ubica en Uruguay. */
+/** Boards gratis: solo se queda lo que la ubicación ubica en el país pedido. */
 export function mapBoardRow(
   board: Board,
   row: Row,
   today = new Date().toISOString(),
+  country = DEFAULT_COUNTRY,
 ): Mapped | null {
   const key = `${board.provider}:${board.id}:`
   let fields: Parameters<typeof stubOf>[0]
@@ -233,7 +245,7 @@ export function mapBoardRow(
     }
   }
 
-  if (!isUruguay(location)) return null
+  if (!isInCountry(location, country)) return null
   return stubOf(fields, row, today)
 }
 
@@ -251,14 +263,21 @@ export function mapSearchRow(
     'apply_url',
     'applyUrl',
     'hostedUrl',
+    'application_link',
     'url',
     'link',
   )
   const location = locationText(
-    row.location ?? row.job_location ?? row.city ?? row.formatted_location,
+    row.location ??
+      row.job_location ??
+      row.location_raw ??
+      row.city ??
+      row.formatted_location,
   )
-  const id = text(row, 'id', 'job_id', 'jobId', 'uuid') ?? url
+  const id =
+    text(row, 'id', 'job_id', 'jobId', 'uuid', '_id', 'platform_job_id') ?? url
   if (!id) return null
+  const workplace = text(row, 'location_type', 'workplace_type') ?? location
   return stubOf(
     {
       id: `search:${id}`,
@@ -286,7 +305,7 @@ export function mapSearchRow(
       remote:
         row.remote === true || row.is_remote === true || row.isRemote === true
           ? 'remote'
-          : isRemoteText(location),
+          : isRemoteText(workplace),
     },
     row,
     today,
@@ -319,7 +338,7 @@ export function parseDetail(raw: unknown): JobDetail | null {
   const description = plain ?? (html ? stripHtml(html) : '')
   const commitment = isRow(raw.categories)
     ? text(raw.categories, 'commitment')
-    : text(raw, 'employmentType', 'employment_type')
+    : text(raw, 'employmentType', 'employment_type', 'job_type')
   const kind = fold(commitment ?? '')
 
   return {

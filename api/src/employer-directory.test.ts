@@ -332,7 +332,7 @@ describe('companiesDirectoryHtml', () => {
   })
 
   test('tarjeta completa: link único, bajada, tamaño y chip de destacados', () => {
-    // Sin banner, el color de marca va solo como resplandor del recuadro.
+    // Sin banner, el color de marca va solo como lavado plano del recuadro.
     const entries = buildEmployerDirectory(JOBS as never, [
       fullAccount({ banner: '' }),
     ])
@@ -367,7 +367,8 @@ describe('companiesDirectoryHtml', () => {
     expect(html).toContain('dir-bannerslot--img')
     expect(html).toContain('dir-bannerimg')
     expect(html).not.toContain('dir-band--')
-    expect(html).toContain('class="dir-glow" aria-hidden="true"')
+    expect(html).toContain('class="dir-featured"')
+    expect(html).not.toContain('dir-glow')
   })
 
   test('sin destacados el chip muestra las ofertas; sin bajada, rubro y departamento', () => {

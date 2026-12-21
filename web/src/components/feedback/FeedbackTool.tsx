@@ -359,17 +359,21 @@ export function FeedbackTool({ onClose }: { onClose: () => void }) {
 
       {!picking ? (
         <div
-          className="fixed inset-0 z-[80] flex items-end justify-center bg-[var(--scrim)] p-4 sm:items-center"
+          className="fixed inset-0 z-[80] flex items-end justify-center p-4 sm:items-center"
           data-feedback-tool
-          onClick={close}
         >
+          <button
+            type="button"
+            aria-label={t('feedback.close')}
+            className="absolute inset-0 cursor-default bg-[var(--scrim)]"
+            onClick={close}
+          />
           <section
             ref={dialogRef}
             aria-label={t('feedback.title')}
             aria-modal="true"
             className="relative max-h-[min(36rem,calc(100svh-2rem))] w-full max-w-md overflow-y-auto overscroll-contain rounded-3xl border border-sky/50 bg-surface p-4 text-ink shadow-[var(--shadow-panel)]"
             role="dialog"
-            onClick={(event) => event.stopPropagation()}
           >
             {sent ? (
               <div className="space-y-3">

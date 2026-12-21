@@ -6,7 +6,7 @@ import {
   Smartphone,
   Unlink,
 } from '../../lib/icons.tsx'
-import { type FormEvent, useEffect, useState } from 'react'
+import { type FormEvent, useEffect, useId, useRef, useState } from 'react'
 import { encode } from 'uqr'
 import type { DeviceSync } from '../../hooks/useDeviceSync.ts'
 import { useT } from '../../hooks/useLocale.ts'
@@ -26,7 +26,15 @@ import {
 /** El azul de la marca sobre blanco, como el QR del segundo paso. */
 const DARK = '#0d47a1'
 
-function LinkQr({ value, label }: { value: string; label: string }) {
+function LinkQr({
+  value,
+  label,
+  center = false,
+}: {
+  value: string
+  label: string
+  center?: boolean
+}) {
   const qr = encode(value, { ecc: 'M', border: 2 })
   const path = qr.data
     .map((row, y) =>
@@ -35,7 +43,9 @@ function LinkQr({ value, label }: { value: string; label: string }) {
     .join('')
 
   return (
-    <div className="w-fit rounded-xl bg-white p-2.5">
+    <div
+      className={`${center ? 'mx-auto ' : ''}w-fit rounded-xl bg-white p-2.5`}
+    >
       <svg
         aria-label={label}
         className="block size-44"
@@ -74,21 +84,33 @@ const noteClass = 'text-caption leading-relaxed text-onpanel/70'
 export function DeviceSyncSection({
   sync,
   privacy,
+  centerQr = false,
 }: {
   sync: DeviceSync
   privacy: Privacy
+  /** Centra el QR en el recorrido de bienvenida; en Configuración va alineado. */
+  centerQr?: boolean
 }) {
   const t = useT()
+  const errorId = useId()
   const [typed, setTyped] = useState(() => takePendingCode() ?? '')
+  const [missing, setMissing] = useState(false)
+  const typedRef = useRef<HTMLInputElement>(null)
   const frozen = locked(privacy)
   const stuck = sync.blocked || sync.busy
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
+    if (typed.trim() === '') {
+      setMissing(true)
+      typedRef.current?.focus()
+      return
+    }
     void sync.claim(typed).then((ok) => {
       if (!ok) return
       clearPendingCode()
       setTyped('')
+      setMissing(false)
     })
   }
 
@@ -142,6 +164,7 @@ export function DeviceSyncSection({
         {sync.pairing ? (
           <div className="space-y-2.5">
             <LinkQr
+              center={centerQr}
               label={t('deviceSync.code.qrLabel')}
               value={pairingUrl(window.location.origin, sync.pairing.code)}
             />
@@ -188,6 +211,9 @@ export function DeviceSyncSection({
           </p>
           <p className={noteClass}>{t('deviceSync.enter.hint')}</p>
           <input
+            ref={typedRef}
+            aria-describedby={missing ? errorId : undefined}
+            aria-invalid={missing ? true : undefined}
             aria-label={t('deviceSync.enter.label')}
             autoCapitalize="characters"
             autoComplete="off"
@@ -201,11 +227,22 @@ export function DeviceSyncSection({
             translate="no"
             type="text"
             value={typed}
-            onChange={(event) => setTyped(event.target.value)}
+            onChange={(event) => {
+              setTyped(event.target.value)
+              if (event.target.value.trim() !== '') setMissing(false)
+            }}
           />
+          {missing ? (
+            <p
+              className="text-xs leading-relaxed text-danger-onpanel"
+              id={errorId}
+            >
+              {t('deviceSync.enter.missing')}
+            </p>
+          ) : null}
           <button
             className={accountPrimaryClass}
-            disabled={stuck || typed.trim() === ''}
+            disabled={stuck}
             type="submit"
           >
             <Link2 aria-hidden className="size-4" />
