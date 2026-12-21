@@ -26,7 +26,15 @@ import {
 /** El azul de la marca sobre blanco, como el QR del segundo paso. */
 const DARK = '#0d47a1'
 
-function LinkQr({ value, label }: { value: string; label: string }) {
+function LinkQr({
+  value,
+  label,
+  centered,
+}: {
+  value: string
+  label: string
+  centered?: boolean
+}) {
   const qr = encode(value, { ecc: 'M', border: 2 })
   const path = qr.data
     .map((row, y) =>
@@ -35,7 +43,9 @@ function LinkQr({ value, label }: { value: string; label: string }) {
     .join('')
 
   return (
-    <div className="w-fit rounded-xl bg-white p-2.5">
+    <div
+      className={`w-fit rounded-xl bg-white p-2.5 ${centered ? 'mx-auto' : ''}`.trim()}
+    >
       <svg
         aria-label={label}
         className="block size-44"
@@ -74,9 +84,14 @@ const noteClass = 'text-caption leading-relaxed text-onpanel/70'
 export function DeviceSyncSection({
   sync,
   privacy,
+  centered = false,
 }: {
   sync: DeviceSync
   privacy: Privacy
+  /** El bloque del QR (el QR, el código y lo que viene con él) va centrado:
+   * lo pide el onboarding, donde la tarjeta es una sola columna angosta.
+   * Configuración lo deja alineado a la izquierda, como está. */
+  centered?: boolean
 }) {
   const t = useT()
   const errorId = useId()
@@ -149,8 +164,12 @@ export function DeviceSyncSection({
         <p className={noteClass}>{t('deviceSync.show.hint')}</p>
 
         {sync.pairing ? (
-          <div className="space-y-2.5">
+          <div
+            className={`space-y-2.5 ${centered ? 'text-center' : ''}`.trim()}
+            data-centered={centered ? 'true' : undefined}
+          >
             <LinkQr
+              centered={centered}
               label={t('deviceSync.code.qrLabel')}
               value={pairingUrl(window.location.origin, sync.pairing.code)}
             />

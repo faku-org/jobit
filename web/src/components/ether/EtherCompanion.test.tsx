@@ -49,7 +49,32 @@ describe('EtherCompanion', () => {
     )
     expect(html).toContain('width:72px')
     expect(html).toContain('height:72px')
-    expect(html).toContain('width:108px')
-    expect(html).toContain('height:108px')
+    expect(html).toContain('width:144px')
+    expect(html).toContain('height:144px')
+  })
+
+  test('interactive: escucha el documento, sin tomar eventos ni foco', () => {
+    const html = renderToStaticMarkup(
+      <EtherCompanion interactive mood="greet" />,
+    )
+    expect(html).toContain('data-interactive="true"')
+    expect(html).toContain('pointer-events-none')
+    expect(html).not.toContain('tabindex')
+    expect(html).not.toContain('<button')
+  })
+
+  test('sin interactive, o con movimiento reducido, no sigue ni reacciona', () => {
+    expect(renderToStaticMarkup(<EtherCompanion mood="greet" />)).toContain(
+      'data-interactive="false"',
+    )
+    expect(
+      renderToStaticMarkup(<EtherCompanion interactive mood="greet" still />),
+    ).toContain('data-interactive="false"')
+  })
+
+  test('el canvas rodea al cuerpo con aire de sobra para el encendido', () => {
+    const html = renderToStaticMarkup(<EtherCompanion mood="greet" size={44} />)
+    expect(html).toContain('width:88px')
+    expect(html).toContain('height:88px')
   })
 })

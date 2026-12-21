@@ -261,7 +261,7 @@ ventana de 5 minutos es inviable aunque se repartan en miles de direcciones.
 
 - **Configuración → Dispositivos** (`?view=settings#dispositivos`): mostrar el
   código y el QR, tipear un código, ver si el navegador está vinculado y
-  desenlazar. Es `DeviceSyncSection`, con el estado de `useDeviceSync`.
+  desenlazar. Es `DeviceSyncSection`, con el estado de `useDeviceSync`. En el onboarding se usa con `centered`: el QR, el código y lo que lo acompaña van centrados; en Configuración quedan a la izquierda.
 - **Onboarding**: un paso opcional ("Traé tus datos de otro dispositivo") antes
   del resumen, con los mismos controles. Se saltea con Siguiente o con Saltear
   sin consecuencias: no cambia nada hasta que alguien vincula.

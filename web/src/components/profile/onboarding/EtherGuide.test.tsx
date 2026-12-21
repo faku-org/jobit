@@ -42,4 +42,9 @@ describe('EtherGuide', () => {
     // vertical no cambia según los renglones de la frase.
     expect(html).toContain('flex-col justify-end')
   })
+
+  test('el orbe es interactivo y la columna ya no usa layout recto', () => {
+    expect(html).toContain('data-interactive="true"')
+    expect(html).not.toContain('data-projection-id')
+  })
 })

@@ -85,4 +85,26 @@ describe('DeviceSyncSection', () => {
     expect(html).toContain('en pausa')
     expect(html).toContain('no se toca')
   })
+
+  test('centered: el QR y su código van centrados; sin la opción, como siempre', () => {
+    Object.assign(globalThis, {
+      window: { location: { origin: 'https://jobit.example', hash: '' } },
+    })
+    const sync = {
+      ...base,
+      pairing: { code: 'ABCD2345', expiresAt: Date.now() + 120_000 },
+    }
+    const centered = renderToStaticMarkup(
+      <DeviceSyncSection centered privacy={open} sync={sync} />,
+    )
+    expect(centered).toContain('data-centered="true"')
+    expect(centered).toContain('mx-auto')
+    expect(centered).toContain('text-center')
+    const plain = renderToStaticMarkup(
+      <DeviceSyncSection privacy={open} sync={sync} />,
+    )
+    expect(plain).not.toContain('data-centered')
+    expect(plain).not.toContain('mx-auto')
+    expect(plain).not.toContain('text-center')
+  })
 })

@@ -23,12 +23,24 @@ punto de partida. Saltear no cambia lo guardado.
 | `done`    | El cierre de un segundo que entrega la pantalla a la app.                                                                    |
 
 - **Una pregunta por pantalla.** El cuerpo del paso scrollea dentro de la
-  tarjeta (`StepBody`) y avisa si hay más abajo.
+  tarjeta (`StepBody`) y avisa si hay más abajo con un velo de desenfoque que
+  se desvanece (`.scroll-more` en `index.css`: `backdrop-filter` + `mask-image`,
+  sin píldora sólida; sin transparencia reducida el tinte queda sólido y con
+  colores forzados la leyenda va sobre `Canvas`). No captura eventos.
+- **Alto responsive y animado.** El cuerpo del paso no tiene alto fijo: pide el
+  de su contenido (medido con `ResizeObserver`), con tope `48svh` (`58svh` en
+  `xl`), y al cambiar de paso o al contestar pasa de un alto al otro con
+  `stepHeightTransition` (`lib/motion.ts`), nunca de golpe. Con «Reducir
+  movimiento» cambia sin transición (`useQuietMotion`).
 - **Mapa y avance.** En cada tarjeta, el contador «Paso N de M» y una barra de
   segmentos. En escritorio ancho (`xl`, 80 rem) el mapa (`onboarding/StepMap.tsx`)
-  ocupa la columna izquierda: todos los pasos que quedan, el actual marcado
-  (`aria-current="step"`) y los vistos con un tilde. Son botones: se salta a
-  cualquiera con mouse o teclado y lo contestado no se toca.
+  ocupa la columna izquierda: no lista todo, muestra el paso anterior (con su
+  tilde), el actual marcado (`aria-current="step"`) y los tres que siguen
+  (`MAP_AHEAD`, `mapWindow`), y debajo cuenta cuántos faltan: «Faltan 4 y estás
+  listo.» (`onboarding.map.left.*`, `onboarding.map.last` en el último). Así
+  la columna nunca pasa de unos 270 px y queda por debajo de la tarjeta. Son
+  botones: se salta a cualquiera de los que se ven con mouse o teclado y lo
+  contestado no se toca.
 - **Foco.** Al cambiar de fase o de paso el foco va al título (`tabIndex=-1`),
   no al abrir la primera vez.
 - **El test** (paso opcional): ofrece hacerlo ahora (guarda lo contestado y abre
@@ -89,19 +101,41 @@ habla de memoria.
   un estado del orbe (`idle`, `thinking`, `attention`, `resting`), una expresión
   (`happy`, `curious`, `neutral`) y un gesto puntual (`nod`, `excited`); el lado
   de la tarjeta se pasa como mirada (`lookAt`). El canvas tiene margen para el
-  glow y los satélites, pero el layout conserva el cuadrado de 72 px (`xl`) o
-  44 px para no mover la burbuja.
+  glow, el encendido y los satélites (`STAGE_FACTOR` = 2 veces el cuerpo; con
+  1,5 el encendido se recortaba en el borde), pero el layout conserva el
+  cuadrado de 72 px (`xl`) o 44 px para no mover la burbuja.
+- **Sigue al mouse y reacciona** (`interactive` en `EtherCompanion`, que
+  `EtherGuide` activa). Escucha a nivel de documento, sin foco, sin
+  `preventDefault` y sin tomar eventos:
+  - _Mouse_: mira hacia el cursor (`lookAt`) y se inclina hacia él hasta el
+    10 % del canvas (`moveTo`). La inclinación persigue al cursor con un
+    suavizado por cuadro y el resorte del rig la lleva detrás: una curva, no una
+    traslación. Sin mover el mouse 3,2 s, o al salir de la ventana, vuelve a
+    mirar la tarjeta. El toque en pantallas táctiles no sigue.
+  - _Clics_: sobre el orbe encadena `hop`, `wink`, `laugh`, `surprise`,
+    `excited`; sobre un control (botón, enlace, chip, interruptor) hace un
+    `nod` suave. 700 ms entre gestos.
+  - _Palabras_ (`lib/etherWords.ts`, es/en/pt): 450 ms después de la última
+    tecla se lee el campo de texto (no claves, correos ni teléfonos) y, si
+    aparece una palabra nueva, hace un gesto: saludos → `nod`, gracias →
+    `shy`, risa (`jaja`, `kkk`, `rsrs`) → `laugh`, «primer empleo» →
+    `excited`, sueldo/Ether → `surprise`, «no sé» → `think`, nervios/miedo →
+    `sigh`, «listo/vamos» → `hop`. Lo leído no se guarda ni se manda.
 - **Movimiento**: lo anima `@wefaber/orb` (respira, piensa, mira, reacciona);
   los cambios de interfaz usan las duraciones de `lib/motion.ts`. La
   introducción del orbe corre una vez al montar el recorrido.
 - **Reducir movimiento** (sistema o Preferencias): el orbe queda quieto
-  (`paused`, sin ambiente ni intro, `data-still="true"`); el estado, la
+  (`paused`, sin ambiente ni intro, `data-still="true"`), no sigue el mouse ni
+  reacciona a clics o palabras (`data-interactive="false"`) y no viaja de una
+  columna a la otra; el estado, la
   expresión y el gesto de cada ánimo siguen cambiando la pose, así el
   significado no depende de la animación.
 - **Lugar**: no tapa nada ni mueve la tarjeta.
   - `xl` y más: su propia columna de 16 rem. Izquierda en bienvenida, alta y
     cierre; derecha en las preguntas (la izquierda es del mapa). Pasa de una
-    a otra con `layout="position"` (solo `transform`). Mira hacia la tarjeta.
+    a otra por un arco (`arcOffset` y `orbPathTransition` de `lib/motion.ts`,
+    solo `transform`): se mide de dónde venía y se lo trae abombándose hacia
+    arriba, no en línea recta. Mira hacia la tarjeta.
   - Debajo de `xl`: una fila sobre la tarjeta (orbe de 44 px y burbuja) con
     `min-h-[5.5rem]` reservado, que es lo que ocupan cuatro renglones de
     teléfono, así que cambiar de frase no mueve la tarjeta. El cuerpo del

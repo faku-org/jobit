@@ -16,7 +16,7 @@ import {
   UserRound,
   Wallet,
 } from '../../lib/icons.tsx'
-import { m } from 'motion/react'
+import { AnimatePresence, m } from 'motion/react'
 import {
   type ReactNode,
   useEffect,
@@ -26,6 +26,7 @@ import {
 } from 'react'
 import type { DeviceSync } from '../../hooks/useDeviceSync.ts'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
+import { useQuietMotion } from '../../hooks/useQuietMotion.ts'
 import { useEtherCue } from '../../hooks/useEtherCue.ts'
 import { useTestDuration } from '../../hooks/useTestDuration.ts'
 import { COURSES, DEGREES } from '../../lib/catalog.ts'
@@ -38,7 +39,9 @@ import {
   fadeUpTransition,
   islandTransition,
   press,
+  sectionTransition,
   stagger,
+  stepHeightTransition,
 } from '../../lib/motion.ts'
 import { htmlLang, type MessageKey } from '../../lib/i18n.ts'
 import { EDUCATION_KEY } from '../../lib/education.ts'
@@ -263,17 +266,28 @@ function WaitingForBoard() {
  */
 function StepBody({ children, step }: { children: ReactNode; step: string }) {
   const t = useT()
+  const quiet = useQuietMotion()
   const view = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
   const [more, setMore] = useState(false)
+  /** El alto que pide el contenido del paso (con el relleno), medido. Hasta
+   * la primera medición el área es `auto`, así el primer cuadro no salta. */
+  const [wanted, setWanted] = useState<number | null>(null)
 
   useEffect(() => {
     const box = view.current
     const inner = content.current
     if (!box || !inner) return
 
-    const check = () =>
+    const check = () => {
       setMore(box.scrollHeight - box.scrollTop - box.clientHeight > 8)
+      const style = getComputedStyle(box)
+      setWanted(
+        inner.offsetHeight +
+          parseFloat(style.paddingTop) +
+          parseFloat(style.paddingBottom),
+      )
+    }
     check()
     box.addEventListener('scroll', check, { passive: true })
     /** Answers change the height as they are given, not only on arrival. */
@@ -287,10 +301,13 @@ function StepBody({ children, step }: { children: ReactNode; step: string }) {
   }, [step])
 
   return (
-    <div>
-      <div
+    <div className="relative">
+      <m.div
         ref={view}
+        animate={wanted === null ? undefined : { height: wanted }}
         className="max-h-[48svh] overflow-y-auto px-5 py-4 xl:max-h-[58svh]"
+        initial={false}
+        transition={quiet ? { duration: 0 } : stepHeightTransition}
       >
         <m.div
           key={step}
@@ -301,20 +318,25 @@ function StepBody({ children, step }: { children: ReactNode; step: string }) {
         >
           {children}
         </m.div>
-      </div>
+      </m.div>
 
-      {more ? (
-        <m.div
-          animate={{ opacity: 1 }}
-          className="flex justify-center pt-1 pb-2"
-          initial={{ opacity: 0 }}
-        >
-          <span className="flex items-center gap-1 rounded-full bg-onpanel-wash px-3 py-1 text-caption font-medium text-onpanel/75">
-            <ChevronDown aria-hidden className="size-3.5" />
-            {t('onboarding.step.more')}
-          </span>
-        </m.div>
-      ) : null}
+      <AnimatePresence>
+        {more ? (
+          <m.div
+            animate={{ opacity: 1 }}
+            className="scroll-more"
+            exit={{ opacity: 0 }}
+            initial={{ opacity: 0 }}
+            transition={sectionTransition}
+          >
+            <span aria-hidden className="scroll-more__veil" />
+            <span className="scroll-more__label flex items-center gap-1 text-caption font-medium text-onpanel/80">
+              <ChevronDown aria-hidden className="size-3.5" />
+              {t('onboarding.step.more')}
+            </span>
+          </m.div>
+        ) : null}
+      </AnimatePresence>
     </div>
   )
 }
@@ -724,7 +746,7 @@ export function Onboarding({
       hint: t('onboarding.devices.hint'),
       body: (
         <div className="space-y-5">
-          <DeviceSyncSection privacy={privacy} sync={deviceSync} />
+          <DeviceSyncSection centered privacy={privacy} sync={deviceSync} />
           <p className="text-caption leading-relaxed text-onpanel/60">
             {t('onboarding.devices.later')}
           </p>

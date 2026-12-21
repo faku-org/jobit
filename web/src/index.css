@@ -497,6 +497,65 @@ span {
    puntero grueso es el criterio de "celular o tablet"; con mouse el tamaño no
    cambia. No usar maximum-scale=1 en el viewport: bloquea el zoom a propósito
    de quien ve mal. */
+/* El aviso «Seguí bajando» del onboarding (`StepBody`): en vez de una píldora
+   sólida, un velo con desenfoque que se desvanece hacia arriba (`mask-image`)
+   sobre el borde de abajo del área que scrollea, con la leyenda encima. Da la
+   sensación de que el contenido sigue. No captura eventos, así que no tapa
+   ningún control. El tinte es el token `panel` (lo que hay detrás del texto en
+   claro y en oscuro) y se queda en 92% abajo, así la leyenda pasa AA sobre
+   cualquier cosa difusa. Con transparencia reducida no desenfoca y el tinte
+   queda sólido; con colores forzados no hay velo y la leyenda va sobre
+   `Canvas`. La máscara va en el velo y no en el contenedor para no recortar el
+   texto. */
+.scroll-more {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: 3.75rem;
+  padding-bottom: 0.5rem;
+  pointer-events: none;
+}
+
+.scroll-more__veil {
+  position: absolute;
+  inset: 0;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  background: var(--color-panel);
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--color-panel) 92%, transparent),
+    color-mix(in srgb, var(--color-panel) 40%, transparent)
+  );
+  -webkit-mask-image: linear-gradient(to top, #000 30%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 30%, transparent 100%);
+}
+
+.scroll-more__label {
+  position: relative;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .scroll-more__veil {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--color-panel);
+  }
+}
+
+@media (forced-colors: active) {
+  .scroll-more__veil {
+    display: none;
+  }
+
+  .scroll-more__label {
+    background: Canvas;
+  }
+}
+
 /* La píldora de desarrollo «Páginas» no tiene nada que hacer sobre el
    onboarding y en el teléfono tapa sus botones. */
 body:has([data-onboarding]) [data-dev-links] {

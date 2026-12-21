@@ -1,8 +1,14 @@
-import { m } from 'motion/react'
+import { animate, m, useMotionValue } from 'motion/react'
+import { useLayoutEffect, useRef } from 'react'
 import { useAboveXl } from '../../../hooks/useAboveXl.ts'
 import { useT } from '../../../hooks/useLocale.ts'
 import type { EtherCue } from '../../../lib/etherOnboarding.ts'
-import { islandTransition, sectionTransition } from '../../../lib/motion.ts'
+import { useQuietMotion } from '../../../hooks/useQuietMotion.ts'
+import {
+  arcOffset,
+  orbPathTransition,
+  sectionTransition,
+} from '../../../lib/motion.ts'
 import {
   EtherCompanion,
   type EtherFacing,
@@ -23,12 +29,60 @@ interface EtherGuideProps {
  * una sola vez por cambio y sin mover el foco.
  *
  * No tapa nada: ocupa su propia columna en escritorio y su propia fila sobre
- * la tarjeta en pantallas chicas. `layout="position"` lo lleva de una columna
- * a la otra con `transform`, sin mover nada más.
+ * la tarjeta en pantallas chicas. Al cambiar de columna no se traslada en
+ * recta: el layout ya cambió, así que se mide desde dónde venía y se lo trae
+ * con un arco (`arcOffset`) usando solo `transform`, sin mover nada más. Con
+ * "Reducir movimiento" cambia de columna sin viaje.
  */
 export function EtherGuide({ cue, side, className = '' }: EtherGuideProps) {
   const t = useT()
   const wide = useAboveXl()
+  const quiet = useQuietMotion()
+  const node = useRef<HTMLElement>(null)
+  const x = useMotionValue(0)
+  const y = useMotionValue(0)
+  /** Dónde estaba en el layout (sin el `transform`) y de qué lado, la última vez. */
+  const previous = useRef<{ left: number; top: number; side: string } | null>(
+    null,
+  )
+
+  /** El viaje en curso: un render a mitad de camino no lo corta. */
+  const travel = useRef<{ stop: () => void } | null>(null)
+  useLayoutEffect(() => () => travel.current?.stop(), [])
+
+  useLayoutEffect(() => {
+    const el = node.current
+    if (!el) return
+    /* `offsetLeft`/`offsetTop` ignoran el transform y el scroll del contenedor. */
+    const here = { left: el.offsetLeft, top: el.offsetTop, side }
+    const before = previous.current
+    previous.current = here
+    if (before?.side === side && !quiet) return
+    travel.current?.stop()
+    if (!before || quiet) {
+      x.set(0)
+      y.set(0)
+      return
+    }
+    /* Está dibujado donde estaba más el desfase que aún le quedaba. */
+    const fromX = before.left + x.get() - here.left
+    const fromY = before.top + y.get() - here.top
+    x.set(fromX)
+    y.set(fromY)
+    travel.current = animate(0, 1, {
+      ...orbPathTransition,
+      onUpdate: (progress) => {
+        const at = arcOffset(fromX, fromY, progress)
+        x.set(at.x)
+        y.set(at.y)
+      },
+      onComplete: () => {
+        x.set(0)
+        y.set(0)
+      },
+    })
+  })
+
   const facing: EtherFacing = wide
     ? side === 'left'
       ? 'right'
@@ -43,12 +97,13 @@ export function EtherGuide({ cue, side, className = '' }: EtherGuideProps) {
       aria-label={t('onboarding.ether.label')}
       className={`flex min-w-0 items-start gap-3 xl:flex-col xl:gap-3 ${align} ${className}`.trim()}
       data-side={side}
-      layout="position"
-      transition={{ layout: islandTransition }}
+      ref={node}
+      style={{ x, y }}
     >
       <EtherCompanion
         className="mt-0.5 xl:mt-0"
         facing={facing}
+        interactive
         mood={cue.mood}
         size={wide ? 72 : 44}
       />
