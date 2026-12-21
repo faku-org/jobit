@@ -88,6 +88,68 @@ Orden de merge probado sin conflictos: #285, #284, #287, #286, #288.
       [#296](https://github.com/faku-org/jobit/issues/296),
       PR [#300](https://github.com/faku-org/jobit/pull/300). Verificado en
       Chromium real con hover medido (reposo, hover y vuelta + reduced motion).
-- [~] Kit: error WebGPU del orbe (`Canvas not configured`) en proyectos de
-  Ether — [#73 (comentario)](https://github.com/wefaber/kit/issues/73#issuecomment-7894138638);
-  fix en PR abierto [wefaber/kit#75](https://github.com/wefaber/kit/pull/75).
+- [x] Kit: error WebGPU del orbe (`Canvas not configured`) en proyectos de
+      Ether — [#73 (comentario)](https://github.com/wefaber/kit/issues/73#issuecomment-7894138638);
+      fix en [wefaber/kit#75](https://github.com/wefaber/kit/pull/75) y bump a
+      `@wefaber/orb` 0.9.2 en JobIt
+      ([#302](https://github.com/faku-org/jobit/issues/302),
+      PR [#303](https://github.com/faku-org/jobit/pull/303)). Verificado en
+      Chromium real con `?dev=onboarding` sin `Canvas not configured`.
+
+## Lote 3 · feedback de onboarding, carga y anotaciones (2026-12-20)
+
+Los 7 PRs se probaron apilados en este orden sin conflictos: #318 → #319 → #320
+→ #321 → #323 → #324 → #325. El stack completo pasa `bun run check` (API 1590,
+web 1212, worker 299, MCP 12; 0 fallos) y `bun run build`; cada PR pasa también
+su CI y fue verificado en Chromium real (escritorio 1440×900 y móvil 390×844)
+con capturas antes/después en su PR.
+
+### Fixes
+
+- [x] Onboarding: Ether sigue al mouse, reacciona a clics y palabras con paths
+      curvos, y el canvas no corta la animación al iniciar —
+      [#304](https://github.com/faku-org/jobit/issues/304),
+      PR [#324](https://github.com/faku-org/jobit/pull/324)
+- [x] Importar PDF/CV: Ether aparece procesando, burbujas de lo extraído,
+      resultado con perfil y se importa la foto —
+      [#305](https://github.com/faku-org/jobit/issues/305),
+      PR [#325](https://github.com/faku-org/jobit/pull/325)
+- [x] Onboarding: el alto es responsive y anima el cambio entre pasos en vez de
+      cambiar en seco — [#306](https://github.com/faku-org/jobit/issues/306),
+      PR [#324](https://github.com/faku-org/jobit/pull/324)
+- [x] Checkboxes con animación al marcarse —
+      [#307](https://github.com/faku-org/jobit/issues/307),
+      PR [#319](https://github.com/faku-org/jobit/pull/319)
+- [x] Skeleton de carga con margen respecto del contenedor, sin pegarse al div —
+      [#308](https://github.com/faku-org/jobit/issues/308),
+      PR [#321](https://github.com/faku-org/jobit/pull/321)
+- [x] La página mantiene alto fijo y el footer no sube de la nada —
+      [#309](https://github.com/faku-org/jobit/issues/309),
+      PR [#321](https://github.com/faku-org/jobit/pull/321)
+
+### Anotaciones 2026-12-20 22:35
+
+- [x] Onboarding: mostrar los siguientes 3 pasos y «Faltan N y estás listo»;
+      altura del modal levemente menor —
+      [#310](https://github.com/faku-org/jobit/issues/310),
+      PR [#324](https://github.com/faku-org/jobit/pull/324)
+- [x] Desplegable: aire para el primer y último ítem al abrir —
+      [#311](https://github.com/faku-org/jobit/issues/311),
+      PR [#320](https://github.com/faku-org/jobit/pull/320)
+- [x] Aviso «Seguí bajando, hay más»: blur con mask en vez de recuadro sólido —
+      [#312](https://github.com/faku-org/jobit/issues/312),
+      PR [#324](https://github.com/faku-org/jobit/pull/324)
+- [x] Marcas del formulario monocromáticas y sin fondo blanco según el design
+      system — [#313](https://github.com/faku-org/jobit/issues/313),
+      PR [#320](https://github.com/faku-org/jobit/pull/320)
+- [x] Onboarding: QR centrado — [#314](https://github.com/faku-org/jobit/issues/314),
+      PR [#324](https://github.com/faku-org/jobit/pull/324)
+- [x] Header más liviano: unificar Preferencias, notificaciones y ayuda —
+      [#315](https://github.com/faku-org/jobit/issues/315),
+      PR [#323](https://github.com/faku-org/jobit/pull/323)
+- [x] Checkmark del artículo más visible (hoy demasiado fino) —
+      [#316](https://github.com/faku-org/jobit/issues/316),
+      PR [#318](https://github.com/faku-org/jobit/pull/318)
+- [x] Botón «Abre el 3 de febrero de 2027»: quitar el rectángulo dentro de otro —
+      [#317](https://github.com/faku-org/jobit/issues/317),
+      PR [#318](https://github.com/faku-org/jobit/pull/318)
