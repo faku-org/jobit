@@ -1,16 +1,25 @@
 # JobIt
 
-> Buscador de ofertas de trabajo de Uruguay. Junta avisos de portales y llamados del Estado, se filtra por rubro, departamento y jornada, y marca los puestos que no piden experiencia previa. No hay cuenta: preferencias y seguimiento viven en el navegador.
+> JobIt Uruguay (jobs.wefaber.net) es un buscador de ofertas de trabajo de Uruguay, gratuito y sin cuenta, hecho por WeFaber. Junta avisos de portales uruguayos y llamados del Estado, se filtra por rubro, departamento y jornada, y marca los puestos que no piden experiencia previa. No es usejobit.com (herramienta de CV con IA), ni jobitt.com (empleo en tecnología), ni jobit.com.ar, ni una app de gestión de trabajos.
 
 ## Sitio
 
+- [Qué es JobIt Uruguay](https://jobs.wefaber.net/que-es-jobit): definición, qué hace y qué otros productos con el mismo nombre no son JobIt
+- [Precios](https://jobs.wefaber.net/precios): buscar es gratis y sin cuenta; publicar ofertas es gratis hoy
 - [Tablero de ofertas](https://jobs.wefaber.net/): filtros, guardadas y seguimiento
+- [Trabajo sin experiencia](https://jobs.wefaber.net/trabajo-sin-experiencia): ofertas que no piden experiencia previa
+- [Primer empleo](https://jobs.wefaber.net/primer-empleo): cómo empezar a buscar el primer trabajo en Uruguay
+- [Trabajo para estudiantes](https://jobs.wefaber.net/trabajo-para-estudiantes): part time y pasantías
+- [Trabajo part time](https://jobs.wefaber.net/trabajo-part-time): ofertas de medio horario
+- [Llamados públicos](https://jobs.wefaber.net/llamados-publicos): llamados del Estado vía Uruguay Concursa
+- [Comparativas](https://jobs.wefaber.net/comparativas): JobIt vs BuscoJobs, Computrabajo y Gallito, y alternativas a BuscoJobs
 - [Mercado laboral](https://jobs.wefaber.net/mercado): cuántas ofertas hay, sueldos publicados, rubros y departamentos, del último scrapeo
 - [Ofertas por departamento](https://jobs.wefaber.net/departamento/Montevideo): `/departamento/<departamento>`, por ejemplo Montevideo, Canelones, Maldonado
 - [Ofertas por rubro](https://jobs.wefaber.net/rubro/ventas): `/rubro/<rubro>`
 - [Guías de entrevista por rubro](https://jobs.wefaber.net/entrevista/ventas): `/entrevista/<rubro>`
 - Cada oferta tiene su ficha en `/empleo/<id>`; la lista completa está en el [sitemap](https://jobs.wefaber.net/sitemap.xml)
 - [Publicar ofertas (empresas)](https://jobs.wefaber.net/publicar): qué hace el panel de empresa
+- [Prensa](https://jobs.wefaber.net/press): JobIt en una línea y un párrafo, datos del producto y marca
 - [Términos del servicio](https://jobs.wefaber.net/terminos)
 - [Política de privacidad](https://jobs.wefaber.net/privacidad)
 
@@ -43,4 +52,8 @@ Apache License 2.0. El código se puede usar y redistribuir mencionando JobIt co
 JobIt no republica avisos: enlaza al original.
 
 - [BuscoJobs Uruguay](https://www.buscojobs.com.uy/)
+- [Computrabajo Uruguay](https://uy.computrabajo.com/)
+- [Gallito](https://trabajo.gallito.com.uy/)
+- [Empleo.com.uy](https://empleo.com.uy/)
+- [Randstad Uruguay](https://www.randstad.com.uy/)
 - [Uruguay Concursa](https://www.uruguayconcursa.gub.uy/)

@@ -155,6 +155,31 @@ describe('auditoría SEO del sitemap', () => {
     expect(problems).toEqual([])
   })
 
+  test('/pricing redirige a /precios y /precios responde en HTML', async () => {
+    const redirect = await call('/pricing')
+    expect(redirect.status).toBe(301)
+    expect(redirect.headers.get('location')).toBe('/precios')
+    const page = await call('/precios')
+    expect(page.status).toBe(200)
+    expect(page.headers.get('content-type')).toContain('text/html')
+  })
+
+  test('las preguntas del comprador y comparativas están en el sitemap', async () => {
+    const paths = await sitemapPaths()
+    for (const path of [
+      '/que-es-jobit',
+      '/precios',
+      '/comparativas',
+      '/comparativas/jobit-vs-buscojobs',
+      '/trabajo-sin-experiencia',
+      '/primer-empleo',
+      '/trabajo-para-estudiantes',
+      '/trabajo-part-time',
+      '/llamados-publicos',
+    ])
+      expect(paths).toContain(path)
+  })
+
   test('robots deja pasar a los rastreadores de IA y apunta al sitemap', async () => {
     const robots = await Bun.file(
       join(import.meta.dir, '../../web/public/robots.txt'),

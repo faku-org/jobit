@@ -7,19 +7,23 @@ documentos HTML sueltos (un archivo por página en `api/src/pages/`, rutas en
 los pone delante de la app (`deploy/nginx.conf`, y `web/vite.config.ts` en
 desarrollo).
 
-| Ruta                                                   | Para quién                                              | JSON-LD                                                  |
-| ------------------------------------------------------ | ------------------------------------------------------- | -------------------------------------------------------- |
-| `/empleo/<id>`                                         | Quien busca: ficha de una oferta                        | `JobPosting`, solo en ofertas propias sin enlace externo |
-| `/rubro/<slug>`, `/departamento/<d>`, `/puesto/<slug>` | Quien busca: listados                                   | —                                                        |
-| `/mercado`                                             | Quien busca                                             | —                                                        |
-| `/entrevista/<rubro>`                                  | Quien busca: guía de entrevista                         | `FAQPage`                                                |
-| `/servicios/<slug>`                                    | Quien busca un servicio                                 | `Service`, `ProfilePage`                                 |
-| `/publicar`                                            | **Quien quiere publicar**: qué hace el panel de empresa | `WebPage`                                                |
-| `/design`                                              | Diseño, marca y prensa: cómo está hecha la interfaz     | `WebPage`                                                |
-| `/press`                                               | Prensa: qué es JobIt, en una línea y en un párrafo      | `WebPage`                                                |
-| `/investors`                                           | Inversores y alianzas: tesis, producto y modelo         | `WebPage`                                                |
-| `/contacto`                                            | Quien necesita escribirnos                              | `WebPage`                                                |
-| `/sitemap.xml`                                         | Buscadores                                              | —                                                        |
+| Ruta                                                                                                                  | Para quién                                              | JSON-LD                                                  |
+| --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------- |
+| `/empleo/<id>`                                                                                                        | Quien busca: ficha de una oferta                        | `JobPosting`, solo en ofertas propias sin enlace externo |
+| `/rubro/<slug>`, `/departamento/<d>`, `/puesto/<slug>`                                                                | Quien busca: listados                                   | `WebPage`, `ItemList`                                    |
+| `/mercado`                                                                                                            | Quien busca                                             | —                                                        |
+| `/entrevista/<rubro>`                                                                                                 | Quien busca: guía de entrevista                         | `FAQPage`                                                |
+| `/trabajo-sin-experiencia`, `/primer-empleo`, `/trabajo-para-estudiantes`, `/trabajo-part-time`, `/llamados-publicos` | Quien busca su primer empleo o medio horario            | `WebPage`, `FAQPage`, `ItemList`                         |
+| `/comparativas` y `/comparativas/<slug>`                                                                              | Quien compara portales de empleo                        | `WebPage`, `FAQPage`                                     |
+| `/que-es-jobit`                                                                                                       | Quien busca saber qué es JobIt (y desambiguar la marca) | `Organization`, `WebPage`, `FAQPage`                     |
+| `/precios` (y `/pricing` → 301)                                                                                       | Quien quiere saber si es gratis                         | `WebPage`, `FAQPage`                                     |
+| `/servicios/<slug>`                                                                                                   | Quien busca un servicio                                 | `Service`, `ProfilePage`                                 |
+| `/publicar`                                                                                                           | **Quien quiere publicar**: qué hace el panel de empresa | `WebPage`                                                |
+| `/design`                                                                                                             | Diseño, marca y prensa: cómo está hecha la interfaz     | `WebPage`                                                |
+| `/press`                                                                                                              | Prensa: qué es JobIt, en una línea y en un párrafo      | `WebPage`                                                |
+| `/investors`                                                                                                          | Inversores y alianzas: tesis, producto y modelo         | `WebPage`                                                |
+| `/contacto`                                                                                                           | Quien necesita escribirnos                              | `WebPage`                                                |
+| `/sitemap.xml`                                                                                                        | Buscadores                                              | —                                                        |
 
 Los listados por departamento (`/departamento/<d>`) y `/mercado` usan los
 diecinueve departamentos oficiales con su nombre canónico
@@ -35,6 +39,16 @@ puerta indexable de empresas y emprendimientos: dice qué hace el panel y manda 
 hace hoy; si el panel cambia, cambia esta página.
 
 Todas las páginas llevan en el pie un enlace a `/publicar`.
+
+## Páginas AEO (audit OpenAEO, issue #332)
+
+Las páginas de `api/src/pages/aeo.ts` responden lo que un asistente de IA o un
+buscador pregunta sobre trabajo en Uruguay. La portada (`web/index.html`) trae
+contenido inicial dentro de `#root` visible sin JavaScript, con la definición de
+JobIt Uruguay, enlaces a estas páginas y `Organization` con `alternateName` y
+`disambiguatingDescription` para no mezclarla con otros homónimos. `llms.txt`
+desambigua igual. El runbook del audit y el kit de outreach viven en
+[`docs/aeo/`](aeo/README.md).
 
 ## Las páginas de marca
 

@@ -20,12 +20,21 @@ import { islandSrc } from './island.ts'
 import { buildMarketReport } from './market.ts'
 import {
   type SitemapEntry,
+  BUYER_GUIDES,
+  COMPARISONS,
+  aboutPageHtml,
+  buyerGuide,
+  buyerGuidePageHtml,
   categoryPageHtml,
   categorySlugs,
+  comparison,
+  comparisonPageHtml,
+  comparisonsIndexHtml,
   contactPageHtml,
   departmentPageHtml,
   designPageHtml,
   htmlResponse,
+  pricingPageHtml,
   interviewPageHtml,
   jobPageHtml,
   jobsByCategory,
@@ -60,6 +69,14 @@ import { roleGuides, roleInterviewPageHtml } from './interview.ts'
  * delante de la app por nginx. Son documentos HTML sueltos: el navegador que
  * entra a una los lee, y desde ahí salta a la app para la experiencia completa.
  */
+async function renderBuyerGuide(slug: string): Promise<Response> {
+  const guide = buyerGuide(slug)
+  if (!guide) return htmlResponse(notFoundPage(), 404)
+  const feed = await loadFeed()
+  const jobs = feed.ok ? feed.value.jobs.filter(guide.filter) : []
+  return htmlResponse(buyerGuidePageHtml(guide, jobs))
+}
+
 export const site = new Elysia()
   // La cabecera (conteo) y el pie (arte) salen de las ofertas de hoy: el
   // tablero se carga antes de cada página, también las que no lo usan.
@@ -101,6 +118,29 @@ export const site = new Elysia()
   .get('/press', () => htmlResponse(pressPageHtml()))
   .get('/investors', () => htmlResponse(investorsPageHtml()))
   .get('/contacto', () => htmlResponse(contactPageHtml()))
+  .get('/que-es-jobit', () => htmlResponse(aboutPageHtml()))
+  .get('/precios', () => htmlResponse(pricingPageHtml()))
+  .get(
+    '/pricing',
+    () =>
+      new Response(null, { status: 301, headers: { location: '/precios' } }),
+  )
+  .get('/comparativas', () => htmlResponse(comparisonsIndexHtml()))
+  .get('/comparativas/:slug', ({ params }) => {
+    const item = comparison(params.slug)
+    return item
+      ? htmlResponse(comparisonPageHtml(item))
+      : htmlResponse(notFoundPage(), 404)
+  })
+  .get('/trabajo-sin-experiencia', () =>
+    renderBuyerGuide('trabajo-sin-experiencia'),
+  )
+  .get('/primer-empleo', () => renderBuyerGuide('primer-empleo'))
+  .get('/trabajo-para-estudiantes', () =>
+    renderBuyerGuide('trabajo-para-estudiantes'),
+  )
+  .get('/trabajo-part-time', () => renderBuyerGuide('trabajo-part-time'))
+  .get('/llamados-publicos', () => renderBuyerGuide('llamados-publicos'))
   .get('/rubro/:slug', async ({ params, status }) => {
     const feed = await loadFeed()
     if (!feed.ok)
@@ -273,6 +313,19 @@ export const site = new Elysia()
       { path: '/press', changefreq: 'monthly', priority: 0.5 },
       { path: '/investors', changefreq: 'monthly', priority: 0.6 },
       { path: '/contacto', changefreq: 'yearly', priority: 0.4 },
+      { path: '/que-es-jobit', changefreq: 'monthly', priority: 0.7 },
+      { path: '/precios', changefreq: 'monthly', priority: 0.6 },
+      { path: '/comparativas', changefreq: 'monthly', priority: 0.6 },
+      ...COMPARISONS.map((item) => ({
+        path: `/comparativas/${item.slug}`,
+        changefreq: 'monthly' as const,
+        priority: 0.6,
+      })),
+      ...BUYER_GUIDES.map((guide) => ({
+        path: `/${guide.slug}`,
+        changefreq: 'weekly' as const,
+        priority: 0.7,
+      })),
       { path: '/terminos', changefreq: 'yearly', priority: 0.2 },
       { path: '/privacidad', changefreq: 'yearly', priority: 0.2 },
       ...services.list({ status: 'published' }).map((service) => ({
