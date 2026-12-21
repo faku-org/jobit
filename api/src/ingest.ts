@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { rename } from 'node:fs/promises'
 import { timingSafeEqual } from 'node:crypto'
 import { Elysia } from 'elysia'
+import { scheduleEmbeddingSync } from './embed-sync.ts'
 import { clearFeedCache } from './feed.ts'
 import { clearCache, jobsFilePath, loadJobs, parseJobsFile } from './store.ts'
 
@@ -170,6 +171,11 @@ export const ingest = new Elysia({ prefix: '/api/ingest' })
         `[jobit] ingesta: ${written.count} ofertas (antes ${written.previous_count})` +
           ` scrapeadas ${written.scraped_at || 'sin fecha'}`,
       )
+      /** Los vectores de la búsqueda semántica se generan solos al subir el
+       * scrapeo. No se esperan en el request: el embedder del VPS va en CPU y
+       * una tanda grande puede tardar minutos; el backfill corre en segundo
+       * plano, es idempotente y se retoma si el proceso se reinicia. */
+      void scheduleEmbeddingSync()
       return written
     },
     { parse: 'arrayBuffer' },

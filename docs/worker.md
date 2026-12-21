@@ -299,6 +299,14 @@ La ingesta rechaza un archivo sin ofertas, uno que no tiene la forma de
 `jobs.json` y uno más viejo que el publicado: las tres cosas borrarían el
 tablero por accidente.
 
+Al aceptar el archivo, la API genera en segundo plano los embeddings que falten
+para la búsqueda semántica (los textos se recortan a 1000 caracteres para que
+el embedder de 512 tokens no rechace descripciones largas). El scrapeo
+programado del VPS no pasa por la ingesta: escribe `jobs.json` directo en disco,
+así que la API además revisa el tablero al arrancar y cada 15 minutos. Una
+corrida interrumpida se retoma sola y `bun run --cwd api embed` sigue sirviendo
+para forzar el backfill a mano (`--force` reembebe todo).
+
 ## Test
 
 ```bash
