@@ -52,7 +52,9 @@ cada deploy; para aplicarlos sin esperar al próximo, correr
 
 `/api/empresas/media/` tiene su propio `location` con `client_max_body_size 16m`
 (margen sobre los 15 MB de entrada que acepta el banner): el bloque general de
-`/api/` corta en 16k y no dejaría subir el banner.
+`/api/` corta en 16k y no dejaría subir el banner. `/api/ingest/jobs` tiene el
+mismo tope de 16m para el `jobs.json` con los embeddings locales (~diez megas
+la primera vez).
 
 `/empresas` se sirve desde `empresas.html` con su propio `location =`, igual que
 `/admin` y las legales: el catch-all devolvería la app del tablero.

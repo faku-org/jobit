@@ -4,6 +4,10 @@ import { timingSafeEqual } from 'node:crypto'
 import { Elysia } from 'elysia'
 import { scheduleEmbeddingSync } from './embed-sync.ts'
 import { clearFeedCache } from './feed.ts'
+import {
+  parseUploadedEmbeddings,
+  storeUploadedEmbeddings,
+} from './ingest-embeddings.ts'
 import { clearCache, jobsFilePath, loadJobs, parseJobsFile } from './store.ts'
 
 /**
@@ -56,7 +60,8 @@ const bearer = (header: string | null): string => {
     : ''
 }
 
-/** El worker manda el JSON comprimido, que son cinco megas contra medio. Un
+/** El worker manda el JSON comprimido: cinco megas de ofertas, o hasta diez
+ * la primera vez que adjunta los embeddings de todo el tablero en base64. Un
  * `curl` a mano manda el JSON pelado, y las dos cosas entran: la firma de gzip
  * dice cuál es cuál. Descomprimir pasa después de validar el token, así que un
  * cuerpo inflado no es algo que pueda mandar cualquiera. */
@@ -133,6 +138,9 @@ export const ingest = new Elysia({ prefix: '/api/ingest' })
         return status(422, { error: 'el archivo no trae ofertas' })
       }
 
+      const uploaded = parseUploadedEmbeddings(raw, parsed.value.jobs)
+      if (!uploaded.ok) return status(422, { error: uploaded.error })
+
       const current = await loadJobs()
       const previous = current.ok ? current.value : null
 
@@ -162,6 +170,13 @@ export const ingest = new Elysia({ prefix: '/api/ingest' })
         })
       }
 
+      if (uploaded.value) {
+        storeUploadedEmbeddings(uploaded.value)
+        console.log(
+          `[jobit] ingesta: ${uploaded.value.vectors.size} embeddings guardados (${uploaded.value.model})`,
+        )
+      }
+
       const written: Written = {
         count: parsed.value.jobs.length,
         scraped_at: parsed.value.scraped_at,
@@ -171,10 +186,10 @@ export const ingest = new Elysia({ prefix: '/api/ingest' })
         `[jobit] ingesta: ${written.count} ofertas (antes ${written.previous_count})` +
           ` scrapeadas ${written.scraped_at || 'sin fecha'}`,
       )
-      /** Los vectores de la búsqueda semántica se generan solos al subir el
-       * scrapeo. No se esperan en el request: el embedder del VPS va en CPU y
-       * una tanda grande puede tardar minutos; el backfill corre en segundo
-       * plano, es idempotente y se retoma si el proceso se reinicia. */
+      /** Si el worker no mandó los embeddings (o faltan ofertas propias), el
+       * backfill los completa en segundo plano: el embedder del VPS va en CPU
+       * y una tanda grande puede tardar minutos. Es idempotente y se retoma
+       * si el proceso se reinicia. */
       void scheduleEmbeddingSync()
       return written
     },

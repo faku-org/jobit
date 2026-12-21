@@ -321,11 +321,11 @@ ingresos.
 
 ### Ingesta y estadísticas
 
-| Ruta                    | Descripción                                                                                         |
-| ----------------------- | --------------------------------------------------------------------------------------------------- |
-| `POST /api/ingest/jobs` | Recibe el `jobs.json` (pide token) y dispara en segundo plano los embeddings faltantes del tablero. |
-| `POST /api/stats`       | Resumen anónimo de uso.                                                                             |
-| `POST /api/events`      | Lote de hasta 20 eventos anónimos.                                                                  |
+| Ruta                    | Descripción                                                                                                                                       |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/ingest/jobs` | Recibe el `jobs.json` (pide token), acepta el campo opcional `embeddings` del worker y guarda o completa en segundo plano los vectores faltantes. |
+| `POST /api/stats`       | Resumen anónimo de uso.                                                                                                                           |
+| `POST /api/events`      | Lote de hasta 20 eventos anónimos.                                                                                                                |
 
 ### Lectura de un sitio enlazado
 

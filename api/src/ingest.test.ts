@@ -18,6 +18,7 @@ const { clearCache, loadJobs } = await import('./store.ts')
 const { clearFeedCache } = await import('./feed.ts')
 const { app } = await import('./index.ts')
 const { startFakeEmbedder } = await import('./test/fake-embedder.ts')
+const { EMBEDDING_DIM, encodeVector } = await import('./vectors.ts')
 
 const TOKEN = 'un-token-largo-y-aleatorio-de-verdad'
 
@@ -258,5 +259,64 @@ describe('cuerpo', () => {
 
     const file = await loadJobs()
     expect(file.ok && file.value.jobs.map((entry) => entry.id)).toEqual(['a'])
+  })
+
+  test('guarda los embeddings que vienen con el scrapeo sin ir al embedder', async () => {
+    const vector = new Float32Array(EMBEDDING_DIM)
+    vector[0] = 1
+    const encoded = Buffer.from(encodeVector(vector)).toString('base64')
+    const body = {
+      ...payload('2026-09-05T00:00:00.000Z', ['a', 'b']),
+      embeddings: {
+        model: 'embeddinggemma-2',
+        dim: EMBEDDING_DIM,
+        vectors: { a: encoded, b: encoded },
+      },
+    }
+
+    const response = await post(gzipped(body))
+    expect(response.status).toBe(200)
+    await waitForEmbeddingSync()
+
+    expect(embeddingOf('a')?.model).toBe('embeddinggemma-2')
+    expect(embeddingOf('a')?.dim).toBe(EMBEDDING_DIM)
+    expect(embeddingOf('a')?.vec[0]).toBeCloseTo(1, 5)
+    expect(embeddingOf('b')).not.toBeNull()
+    expect(embedder.requests).toHaveLength(0)
+  })
+
+  test('un embedding con dimensión inválida rechaza la subida sin tocar el archivo', async () => {
+    const body = {
+      ...payload('2026-09-05T00:00:00.000Z', ['a']),
+      embeddings: {
+        model: 'embeddinggemma-2',
+        dim: EMBEDDING_DIM,
+        vectors: { a: 'AAAA' },
+      },
+    }
+
+    const response = await post(gzipped(body))
+    expect(response.status).toBe(422)
+
+    const file = await loadJobs()
+    expect(file.ok && file.value.jobs.map((entry) => entry.id)).toEqual([
+      'viejo',
+    ])
+  })
+
+  test('un embedding de modelo ajeno rechaza la subida', async () => {
+    const vector = new Float32Array(EMBEDDING_DIM)
+    const body = {
+      ...payload('2026-09-05T00:00:00.000Z', ['a']),
+      embeddings: {
+        model: 'otro-modelo',
+        dim: EMBEDDING_DIM,
+        vectors: {
+          a: Buffer.from(encodeVector(vector)).toString('base64'),
+        },
+      },
+    }
+
+    expect((await post(gzipped(body))).status).toBe(422)
   })
 })

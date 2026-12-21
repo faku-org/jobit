@@ -445,8 +445,9 @@ el comando es `bun run scrape:push`.
 Dos cosas del servicio de la API existen por esto: `ReadWritePaths` incluye
 `/srv/jobit/worker/output`, porque con `ProtectSystem=strict` la API no podría
 escribir ahí, y `MemoryMax` subió a 768M, que es el pico de descomprimir y
-parsear cinco megas de JSON. Y en nginx, `/api/ingest/jobs` tiene su propio
-`location` con `client_max_body_size 4m`: el bloque general corta en 16k.
+parsear el JSON de la ingesta (hasta ~diez megas con los embeddings en base64
+la primera vez). Y en nginx, `/api/ingest/jobs` tiene su propio `location` con
+`client_max_body_size 16m`: el bloque general corta en 16k.
 
 ## Comprobar
 
