@@ -22,7 +22,6 @@ interface JobsState {
   jobs: Job[]
   total: number
   status: Status
-  error: string | null
   hasMore: boolean
   /** La última página de más falló. El tablero deja de traerla sola al llegar
    * al final (si no, con el final a la vista, la pediría sin parar) y queda el
@@ -40,7 +39,7 @@ interface Pending {
   append: boolean
 }
 
-interface State {
+export interface BoardState {
   key: string
   options: JobsQueryOptions
   /** La tanda de ofertas que estas filas describen. */
@@ -49,7 +48,6 @@ interface State {
   total: number
   pending: Pending | null
   status: Status
-  error: string | null
   moreFailed: boolean
 }
 
@@ -59,7 +57,11 @@ interface State {
  * esqueleto; si quedó vieja se revalida atrás, pidiendo la misma profundidad
  * que tenía para no perder las páginas que se habían cargado.
  */
-function begin(key: string, options: JobsQueryOptions, version: string): State {
+function begin(
+  key: string,
+  options: JobsQueryOptions,
+  version: string,
+): BoardState {
   const hit = readJobs(key)
 
   if (hit === undefined) {
@@ -71,7 +73,6 @@ function begin(key: string, options: JobsQueryOptions, version: string): State {
       total: 0,
       pending: { offset: 0, limit: PAGE_SIZE, append: false },
       status: 'loading',
-      error: null,
       moreFailed: false,
     }
   }
@@ -86,9 +87,33 @@ function begin(key: string, options: JobsQueryOptions, version: string): State {
       ? { offset: 0, limit: Math.min(hit.jobs.length, MAX_PAGE), append: false }
       : null,
     status: 'ready',
-    error: null,
     moreFailed: false,
   }
+}
+
+/**
+ * Lo que hay que cambiar cuando cambió la consulta o la tanda del tablero.
+ * `null` significa que el estado ya describe las dos cosas.
+ *
+ * La primera respuesta de `/api/meta` estrena la versión (`''` -> `scraped_at`)
+ * apenas se monta la app, y suele llegar antes que `/api/jobs`. Si el pedido
+ * de ofertas todavía está en vuelo, ya trae la tanda que se está sirviendo:
+ * se anota la versión sin reemplazar el `pending` ni dejar que el efecto
+ * limpie el `AbortController` y aborte el primer pedido. Abortarlo hacía que
+ * el cliente cerrara la conexión (Nginx lo registra como 499) y volviera a
+ * pedir lo mismo, justo en el render de un buscador.
+ */
+export function resync(
+  state: BoardState,
+  key: string,
+  options: JobsQueryOptions,
+  version: string,
+): BoardState | null {
+  if (state.key !== key) return begin(key, options, version)
+  if (state.version === version) return null
+  if (state.version === '' && state.pending !== null)
+    return { ...state, version }
+  return begin(key, options, version)
 }
 
 /**
@@ -106,11 +131,12 @@ export function useJobs(options: JobsQueryOptions, enabled = true): JobsState {
    * vuelve a arrancar la consulta que se esté mirando: es lo que hace que una
    * oferta nueva aparezca sin recargar la página. */
   const version = useSyncExternalStore(subscribeBoard, boardVersion)
-  const [state, setState] = useState<State>(() => begin(key, options, version))
+  const [state, setState] = useState<BoardState>(() =>
+    begin(key, options, version),
+  )
 
-  if (state.key !== key || state.version !== version) {
-    setState(begin(key, options, version))
-  }
+  const next = resync(state, key, options, version)
+  if (next !== null) setState(next)
 
   const { key: asked, options: sent, pending } = state
 
@@ -139,7 +165,6 @@ export function useJobs(options: JobsQueryOptions, enabled = true): JobsState {
               total: response.total,
               pending: null,
               status: 'ready',
-              error: null,
               moreFailed: false,
             }
           })
@@ -162,7 +187,6 @@ export function useJobs(options: JobsQueryOptions, enabled = true): JobsState {
             ...current,
             pending: null,
             status: 'error',
-            error: cause instanceof Error ? cause.message : 'Error desconocido',
           }
         })
       })
@@ -174,7 +198,6 @@ export function useJobs(options: JobsQueryOptions, enabled = true): JobsState {
     jobs: state.jobs,
     total: state.total,
     status: state.status,
-    error: state.error,
     hasMore: state.jobs.length < state.total,
     moreFailed: state.moreFailed,
     loadMore: () =>
@@ -199,7 +222,6 @@ export function useJobs(options: JobsQueryOptions, enabled = true): JobsState {
           : {
               ...current,
               status: 'loading',
-              error: null,
               pending: { offset: 0, limit: PAGE_SIZE, append: false },
             },
       ),
