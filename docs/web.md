@@ -257,6 +257,15 @@ valores bajo `[data-theme="dark"]`; el tema se pinta antes del primer render
 desde cada `*.html`. Las convenciones completas están en
 [`../DESIGN.md`](../DESIGN.md).
 
+Las casillas de toda la app (`input[type='checkbox']`) comparten un único
+dibujo animado en `index.css` sobre el input nativo: borde con el color del
+texto que las rodea, relleno `brand` y tick en `surface`, y una transición de
+120 ms al marcar y desmarcar. Así conservan label, `checked`, `onChange`,
+teclado y lector de pantalla sin un componente por uso. Con
+`prefers-reduced-motion` o `data-motion="reduce"` el estado cambia sin
+transición; en colores forzados usa los colores del sistema. La prueba está en
+`web/src/lib/checkbox.test.ts`.
+
 ## Rutas y CLI
 
 `curl` de una URL del tablero devuelve el listado en texto: nginx (y el dev

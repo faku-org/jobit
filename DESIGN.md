@@ -118,6 +118,10 @@ La política vive en `web/src/lib/motion.ts` y `motionFeatures.ts`:
 - Cambiar de sección (las vistas de `App.tsx` y los grupos de Configuración) es
   un fundido corto con `SectionTransition`, nunca un corte en seco ni un
   deslizamiento.
+- Las casillas (`input[type='checkbox']`) tienen un solo dibujo compartido en
+  `web/src/index.css`: borde que toma el color del texto que las rodea, relleno
+  `brand` y tick en `surface` al marcarse, con 120 ms de transición; con
+  «Reducir movimiento» (sistema o Preferencias) el estado cambia sin animarse.
 - El aura cónica queda quieta en reposo y gira solo mientras algo trabaja
   (`aura-busy`) o con el puntero o el foco encima: un giro constante es ruido.
   La secuencia es siempre la misma, en `.aura` y `.aura-edge`: al entrar, el
