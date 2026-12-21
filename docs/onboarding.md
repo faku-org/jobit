@@ -23,12 +23,23 @@ punto de partida. Saltear no cambia lo guardado.
 | `done`    | El cierre de un segundo que entrega la pantalla a la app.                                                                    |
 
 - **Una pregunta por pantalla.** El cuerpo del paso scrollea dentro de la
-  tarjeta (`StepBody`) y avisa si hay más abajo.
+  tarjeta (`StepBody`), mide su contenido y se limita al alto del viewport
+  (`48svh` en teléfono, `58svh` en escritorio): no hay alturas fijas. Al cambiar
+  de paso o al aparecer una respuesta el alto nuevo se anima con
+  `heightTransition` (motion, 240 ms; con «Reducir movimiento», directo). Si
+  hay más abajo, avisa con un velo desenfocado y una máscara que se desvanece
+  (`scroll-hint` + `backdrop-glass`, con respaldo opaco sin transparencia).
 - **Mapa y avance.** En cada tarjeta, el contador «Paso N de M» y una barra de
   segmentos. En escritorio ancho (`xl`, 80 rem) el mapa (`onboarding/StepMap.tsx`)
-  ocupa la columna izquierda: todos los pasos que quedan, el actual marcado
-  (`aria-current="step"`) y los vistos con un tilde. Son botones: se salta a
-  cualquiera con mouse o teclado y lo contestado no se toca.
+  ocupa la columna izquierda: muestra los próximos tres pasos desde el actual
+  (el actual marcado con `aria-current="step"`), los ya vistos como botones
+  compactos con tilde y un contador «Faltan N y estás listo» (singular «Falta
+  1…»). Son botones: se salta a cualquiera con mouse o teclado y lo contestado
+  no se toca. La columna se limita a `min(32rem, 100svh - 8rem)` y queda por
+  debajo del alto de la tarjeta, sin estirarla.
+- **Dispositivos.** El QR del paso de vincular dispositivo va centrado
+  (`DeviceSyncSection` con `centerQr`), con su marco blanco y padding; en
+  Configuración queda alineado como antes.
 - **Foco.** Al cambiar de fase o de paso el foco va al título (`tabIndex=-1`),
   no al abrir la primera vez.
 - **El test** (paso opcional): ofrece hacerlo ahora (guarda lo contestado y abre
@@ -46,15 +57,15 @@ nuevo. Cuando exista el asistente real, la costura es `etherCue()`.
 
 ### Dónde vive
 
-| Pieza                                                     | Qué hace                                                                                                                                               |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `web/src/lib/etherOnboarding.ts`                          | `etherContext` arma lo que Ether necesita saber (cantidades y banderas, no datos); `etherCue` elige la frase. Con tests en `etherOnboarding.test.ts`.  |
-| `web/src/components/ether/EtherCompanion.tsx`             | El orbe de la casa (`@wefaber/orb`, `EtherStage` variante `mesh`, paleta `ether`): traduce los cinco ánimos a estado, expresión y gesto. Reutilizable. |
-| `web/src/components/profile/onboarding/EtherGuide.tsx`    | El orbe con la burbuja y la región de lectores de pantalla; su posición.                                                                               |
-| `web/src/components/profile/onboarding/StepMap.tsx`       | El mapa de pasos.                                                                                                                                      |
-| `web/src/hooks/useEtherCue.ts`                            | Entrega el mensaje: enseguida al cambiar de pantalla o paso, con espera (`SETTLE_MS`, 0,7 s) al contestar.                                             |
-| `web/src/hooks/useAboveXl.ts`                             | Si hay columna propia para Ether.                                                                                                                      |
-| `onboarding.ether.*`, `onboarding.map.*` (`locales/*.ts`) | Las frases, junto al resto de `onboarding.*`.                                                                                                          |
+| Pieza                                                     | Qué hace                                                                                                                                                                                                                                             |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `web/src/lib/etherOnboarding.ts`                          | `etherContext` arma lo que Ether necesita saber (cantidades y banderas, no datos); `etherCue` elige la frase. Con tests en `etherOnboarding.test.ts`.                                                                                                |
+| `web/src/components/ether/EtherCompanion.tsx`             | El orbe de la casa (`@wefaber/orb`, `EtherStage` variante `mesh`, paleta `ether`): traduce los cinco ánimos a estado, expresión y gesto; con `interactive` sigue el puntero, reacciona a clics y palabras y mueve el cuerpo por arcos. Reutilizable. |
+| `web/src/components/profile/onboarding/EtherGuide.tsx`    | El orbe con la burbuja y la región de lectores de pantalla; su posición y el viaje curvo entre columnas.                                                                                                                                             |
+| `web/src/components/profile/onboarding/StepMap.tsx`       | El mapa de pasos.                                                                                                                                                                                                                                    |
+| `web/src/hooks/useEtherCue.ts`                            | Entrega el mensaje: enseguida al cambiar de pantalla o paso, con espera (`SETTLE_MS`, 0,7 s) al contestar.                                                                                                                                           |
+| `web/src/hooks/useAboveXl.ts`                             | Si hay columna propia para Ether.                                                                                                                                                                                                                    |
+| `onboarding.ether.*`, `onboarding.map.*` (`locales/*.ts`) | Las frases, junto al resto de `onboarding.*`.                                                                                                                                                                                                        |
 
 ### Qué dice
 
@@ -74,6 +85,14 @@ nuevo. Cuando exista el asistente real, la costura es `etherCue()`.
   (`isStepAnswered`), el mensaje del paso siguiente empieza con
   `onboarding.ether.lead.skipped`. Solo cuenta «Siguiente»; «Atrás» y el mapa no.
 - Los estados (`mood`): `greet`, `think`, `point`, `celebrate`, `support`.
+- **Palabras escritas**: `etherWordReaction` (misma función pura, con tests)
+  mira el texto de cualquier campo del recorrido y, con una lista corta de
+  disparadores en es/en/pt, devuelve una reacción del orbe una sola vez mientras
+  la palabra siga escrita: saludo («hola», «hello», «oi») → `hop`; agradecer
+  («gracias», «thanks», «obrigado») → `wink`; duda («no sé», «ni idea», «no
+  tengo», «dunno») → `ground`; entusiasmo («genial», «buenísimo», «me encanta»,
+  «great», «ótimo») → `excited`. `Onboarding` la escucha con `onInput` y se la
+  pasa a `EtherGuide` como `signal`.
 
 Reglas de las frases: cortas (hasta 112 caracteres el cuerpo y 40 la línea de
 ánimo, para que entren en tres renglones de teléfono; las prueba
@@ -88,20 +107,35 @@ habla de memoria.
   SVG propio. `ETHER_ORB` (`EtherCompanion.tsx`) traduce cada ánimo del guion a
   un estado del orbe (`idle`, `thinking`, `attention`, `resting`), una expresión
   (`happy`, `curious`, `neutral`) y un gesto puntual (`nod`, `excited`); el lado
-  de la tarjeta se pasa como mirada (`lookAt`). El canvas tiene margen para el
-  glow y los satélites, pero el layout conserva el cuadrado de 72 px (`xl`) o
+  de la tarjeta se pasa como mirada (`lookAt`). El canvas mide 2,3× el cuadrado
+  del layout para que el anillo, el glow, los satélites y la onda de `ignition`
+  no se recorten al arrancar; el layout conserva el cuadrado de 72 px (`xl`) o
   44 px para no mover la burbuja.
 - **Movimiento**: lo anima `@wefaber/orb` (respira, piensa, mira, reacciona);
   los cambios de interfaz usan las duraciones de `lib/motion.ts`. La
   introducción del orbe corre una vez al montar el recorrido.
+  - **Seguimiento del mouse**: con `interactive`, `EtherCompanion` escucha
+    `pointermove`, `pointerdown` y `pointerout` en `window` con listeners
+    pasivos (no frena clics, teclado ni touch; ignora `pointerType === 'touch'`
+    y se apaga con «Reducir movimiento»). La mirada apunta al puntero con los
+    resortes del rig y vuelve al lado de la tarjeta al salir. Un clic cerca del
+    orbe alterna `hop`, `wink`, `laugh` y `spin`; un clic en cualquier otro
+    lado asiente (`nod`) y lo ladea hacia ese punto.
+  - **Caminos curvos**: el cuerpo del orbe se mueve con `moveTo` siguiendo una
+    curva de Bézier quadratica (`followArc`, arco perpendicular al tramo) y
+    vuelve al centro por otra curva; nunca hay traslaciones en seco. `EtherGuide`
+    tampoco usa `layout`: al cambiar de columna en `xl` anima el `transform` por
+    una curva con `travelTransition` (450 ms, curva de entrada), y con «Reducir
+    movimiento» cambia de lugar sin animación.
 - **Reducir movimiento** (sistema o Preferencias): el orbe queda quieto
-  (`paused`, sin ambiente ni intro, `data-still="true"`); el estado, la
-  expresión y el gesto de cada ánimo siguen cambiando la pose, así el
-  significado no depende de la animación.
+  (`paused`, sin ambiente ni intro, `data-still="true"`), sin seguimiento,
+  clics ni gestos; el estado, la expresión y el gesto de cada ánimo siguen
+  cambiando la pose, así el significado no depende de la animación.
 - **Lugar**: no tapa nada ni mueve la tarjeta.
   - `xl` y más: su propia columna de 16 rem. Izquierda en bienvenida, alta y
     cierre; derecha en las preguntas (la izquierda es del mapa). Pasa de una
-    a otra con `layout="position"` (solo `transform`). Mira hacia la tarjeta.
+    a otra viajando por un arco (`EtherGuide`, Web Animations API). Mira hacia
+    la tarjeta. Es `pointer-events-none`: el aside no roba clics.
   - Debajo de `xl`: una fila sobre la tarjeta (orbe de 44 px y burbuja) con
     `min-h-[5.5rem]` reservado, que es lo que ocupan cuatro renglones de
     teléfono, así que cambiar de frase no mueve la tarjeta. El cuerpo del

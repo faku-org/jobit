@@ -26,7 +26,15 @@ import {
 /** El azul de la marca sobre blanco, como el QR del segundo paso. */
 const DARK = '#0d47a1'
 
-function LinkQr({ value, label }: { value: string; label: string }) {
+function LinkQr({
+  value,
+  label,
+  center = false,
+}: {
+  value: string
+  label: string
+  center?: boolean
+}) {
   const qr = encode(value, { ecc: 'M', border: 2 })
   const path = qr.data
     .map((row, y) =>
@@ -35,7 +43,9 @@ function LinkQr({ value, label }: { value: string; label: string }) {
     .join('')
 
   return (
-    <div className="w-fit rounded-xl bg-white p-2.5">
+    <div
+      className={`${center ? 'mx-auto ' : ''}w-fit rounded-xl bg-white p-2.5`}
+    >
       <svg
         aria-label={label}
         className="block size-44"
@@ -74,9 +84,12 @@ const noteClass = 'text-caption leading-relaxed text-onpanel/70'
 export function DeviceSyncSection({
   sync,
   privacy,
+  centerQr = false,
 }: {
   sync: DeviceSync
   privacy: Privacy
+  /** Centra el QR en el recorrido de bienvenida; en Configuración va alineado. */
+  centerQr?: boolean
 }) {
   const t = useT()
   const errorId = useId()
@@ -151,6 +164,7 @@ export function DeviceSyncSection({
         {sync.pairing ? (
           <div className="space-y-2.5">
             <LinkQr
+              center={centerQr}
               label={t('deviceSync.code.qrLabel')}
               value={pairingUrl(window.location.origin, sync.pairing.code)}
             />

@@ -49,7 +49,22 @@ describe('EtherCompanion', () => {
     )
     expect(html).toContain('width:72px')
     expect(html).toContain('height:72px')
-    expect(html).toContain('width:108px')
-    expect(html).toContain('height:108px')
+    /* El stage tiene margen de sobra (2,3×) para que el anillo, el glow y la
+       onda de ignition no se recorten al arrancar. */
+    expect(html).toContain('width:166px')
+    expect(html).toContain('height:166px')
+  })
+
+  test('interactivo y con señal se renderiza igual, sin controles ni foco', () => {
+    const html = renderToStaticMarkup(
+      <EtherCompanion
+        interactive
+        mood="greet"
+        signal={{ id: 1, reaction: 'hop' }}
+      />,
+    )
+    expect(html).toContain('<canvas')
+    expect(html).not.toContain('<button')
+    expect(html).not.toContain('tabindex')
   })
 })

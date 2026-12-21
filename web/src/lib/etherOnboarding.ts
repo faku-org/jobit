@@ -1,3 +1,4 @@
+import type { Reaction } from '@wefaber/orb/rig'
 import { EDUCATION_KEY } from './education.ts'
 import type { MessageKey } from './i18n.ts'
 import type { Profile } from './profile.ts'
@@ -336,3 +337,67 @@ export const isStepAnswered = (
   preferences: Preferences,
   resume: Resume,
 ): boolean => ANSWERED_BY_STEP[step]?.(profile, preferences, resume) ?? true
+
+/** Lo que el orbe contesta cuando la persona escribe una palabra conocida. */
+export interface EtherWordReaction {
+  /** Identifica el disparador: mientras siga escrito no se repite. */
+  id: string
+  reaction: Reaction
+  intensity: number
+}
+
+/** Lista corta y deliberada: saludos, gracias, duda y entusiasmo, en los tres
+ * idiomas del recorrido. Se compara sin mayúsculas ni acentos. */
+const WORD_TRIGGERS: {
+  id: string
+  reaction: Reaction
+  intensity: number
+  pattern: RegExp
+}[] = [
+  {
+    id: 'greet',
+    reaction: 'hop',
+    intensity: 0.75,
+    pattern: /\b(hola|buenas|buen dia|hello|hi|hey|ola|oi)\b/,
+  },
+  {
+    id: 'thanks',
+    reaction: 'wink',
+    intensity: 0.8,
+    pattern: /\b(gracias|thanks|thank you|obrigado|obrigada|valeu)\b/,
+  },
+  {
+    id: 'doubt',
+    reaction: 'ground',
+    intensity: 0.9,
+    pattern: /\b(no se|ni idea|no tengo|dunno|no idea|nao sei|nem ideia)\b/,
+  },
+  {
+    id: 'delight',
+    reaction: 'excited',
+    intensity: 0.85,
+    pattern:
+      /\b(genial|buenisimo|me encanta|excelente|great|awesome|love it|otimo|adorei|incrivel|wow)\b/,
+  },
+]
+
+const foldText = (text: string): string =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+
+/** Si lo escrito contiene un disparador, devuelve la reacción coherente con el
+ * guion (saluda, agradece, acompaña la duda o festeja) y si no, `null`. */
+export function etherWordReaction(text: string): EtherWordReaction | null {
+  const folded = foldText(text)
+  if (folded.trim() === '') return null
+  const match = WORD_TRIGGERS.find((trigger) => trigger.pattern.test(folded))
+  return match
+    ? {
+        id: match.id,
+        reaction: match.reaction,
+        intensity: match.intensity,
+      }
+    : null
+}

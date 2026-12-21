@@ -479,6 +479,9 @@ export const en: Partial<Messages> = {
   'onboarding.ether.done.empty':
     'Done. You will see all the offers and you can adjust whenever you like.',
   'onboarding.map.label': 'Walkthrough map',
+  'onboarding.map.done': 'Already seen',
+  'onboarding.map.remainingOne': 'One left and you’re set',
+  'onboarding.map.remainingMany': '{n} left and you’re set',
   'onboarding.perfil.name': 'Your name',
   'onboarding.perfil.nameHint':
     'How you sign a job application. You can leave it empty.',
