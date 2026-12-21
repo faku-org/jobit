@@ -4,15 +4,18 @@
  * en `jobit.prefs.v1`, no entra en `SyncedState` ni viaja a la API.
  *
  * Todo se aplica como atributos de `<html>` (`data-scale`, `data-motion`,
- * `data-contrast`, `data-links`) y el CSS de `index.css` hace el resto, así que
- * ningún componente tiene que enterarse. El script de `index.html` pone los
- * mismos atributos antes del primer pintado.
+ * `data-contrast`, `data-links`, `data-corners`) y el CSS de `index.css` hace
+ * el resto, así que ningún componente tiene que enterarse. El script de
+ * `index.html` pone los mismos atributos antes del primer pintado.
  */
 
 import { DEFAULT_LOCALE, type Locale, isLocale } from './i18n.ts'
 
 export const SCALES = [90, 100, 115, 130] as const
 export type Scale = (typeof SCALES)[number]
+
+export const CORNERS = ['round', 'apple'] as const
+export type Corners = (typeof CORNERS)[number]
 
 export interface Display {
   /** Tamaño de texto y de interfaz, en porcentaje. */
@@ -23,6 +26,8 @@ export interface Display {
   highContrast: boolean
   /** Subraya todos los enlaces, no solo los que están dentro de un párrafo. */
   underlineLinks: boolean
+  /** La forma de las esquinas: el redondeo común o la curva de Apple. */
+  corners: Corners
   /** El idioma de la interfaz (`lib/i18n.ts`). Es del dispositivo, como el
    * tema: no viaja a la cuenta. */
   locale: Locale
@@ -33,6 +38,7 @@ export const DEFAULT_DISPLAY: Display = {
   reduceMotion: false,
   highContrast: false,
   underlineLinks: false,
+  corners: 'round',
   locale: DEFAULT_LOCALE,
 }
 
@@ -49,6 +55,7 @@ export function readDisplay(value: unknown): Display {
     reduceMotion: raw.reduceMotion === true,
     highContrast: raw.highContrast === true,
     underlineLinks: raw.underlineLinks === true,
+    corners: raw.corners === 'apple' ? 'apple' : 'round',
     locale: isLocale(raw.locale) ? raw.locale : DEFAULT_LOCALE,
   }
 }
@@ -64,12 +71,16 @@ export interface SystemDisplay {
 export function displayAttributes(
   display: Omit<Display, 'locale'>,
   system: SystemDisplay,
-): Record<'scale' | 'motion' | 'contrast' | 'links', string | null> {
+): Record<
+  'scale' | 'motion' | 'contrast' | 'links' | 'corners',
+  string | null
+> {
   return {
     scale: display.scale === 100 ? null : String(display.scale),
     motion: display.reduceMotion || system.reduceMotion ? 'reduce' : null,
     contrast: display.highContrast || system.highContrast ? 'more' : null,
     links: display.underlineLinks ? 'underline' : null,
+    corners: display.corners === 'apple' ? 'apple' : null,
   }
 }
 

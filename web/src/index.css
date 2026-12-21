@@ -180,33 +180,47 @@
     @apply bg-sky/50 text-ink;
   }
 
-  /* Squircle solo en teléfono: ahí la esquina deja de ser un cuarto de círculo
-     y pasa a una superelipse, la curva de iOS. En escritorio no se toca nada:
-     el redondeo es el de Tailwind, como siempre. `corner-shape` no se hereda y
-     no toca el `border-radius`, así que va en todo (y en los pseudo-elementos,
-     que el aura usa para el filo). Donde el navegador no la soporta, queda el
-     redondeo de siempre. Lo que es círculo o píldora (`rounded-full`) se queda
-     redondo: un squircle con radio máximo deja de ser un círculo. El corte es
-     el mismo que el de la app (`md`, ver DESIGN.md) y `pointer: coarse` deja
-     afuera una ventana angosta de escritorio. */
+  /* En teléfono los radios suben un escalón para que las tarjetas no se lean
+     tan cuadradas: tarjetas 16→24px, campos y botones 12→16, chips 8→12. Se
+     tocan los tokens de Tailwind, así que alcanza a todo a la vez y las
+     píldoras y círculos (`rounded-full`) quedan igual. El corte es el mismo
+     que el de la app (`md`, ver DESIGN.md) y `pointer: coarse` deja afuera
+     una ventana angosta de escritorio. Sin squircle: la curva es circular. */
   @media (max-width: 767.98px) and (pointer: coarse) {
-    *,
-    ::before,
-    ::after {
-      corner-shape: squircle;
+    :root {
+      --radius-lg: 0.75rem;
+      --radius-xl: 1rem;
+      --radius-2xl: 1.5rem;
+    }
+  }
+
+  /* Opción «Curva de Apple» (Preferencias → Apariencia): la esquina continua
+     de iOS se aproxima con `superellipse(1.6)` y un radio ×1,4, con la base 20
+     de la escala: tarjetas 28px, campos y botones 19,6px, chips 14px. Solo se
+     activa con `data-corners="apple"` y donde el navegador soporta
+     `corner-shape`; si no, queda el redondeo común. `rounded-full` sigue
+     siendo círculo y el logo es un ícono de app, así que toma la curva. */
+  @supports (corner-shape: superellipse(1.6)) {
+    html[data-corners='apple'] {
+      --radius-lg: 0.875rem;
+      --radius-xl: 1.225rem;
+      --radius-2xl: 1.75rem;
     }
 
-    [class*='rounded-full'],
-    [class*='rounded-full']::before,
-    [class*='rounded-full']::after {
+    html[data-corners='apple'] *,
+    html[data-corners='apple'] *::before,
+    html[data-corners='apple'] *::after {
+      corner-shape: superellipse(1.6);
+    }
+
+    html[data-corners='apple'] [class*='rounded-full'],
+    html[data-corners='apple'] [class*='rounded-full']::before,
+    html[data-corners='apple'] [class*='rounded-full']::after {
       corner-shape: round;
     }
 
-    /* El logo es un ícono de app, no un círculo: en teléfono toma la misma
-       superelipse que el resto aunque en escritorio sea redondo. Va después de
-       la excepción de arriba para ganarle con la misma especificidad. */
-    .brand-mark {
-      corner-shape: squircle;
+    html[data-corners='apple'] .brand-mark {
+      corner-shape: superellipse(1.6);
     }
   }
 }

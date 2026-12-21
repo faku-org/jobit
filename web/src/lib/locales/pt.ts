@@ -209,6 +209,11 @@ export const pt: Partial<Messages> = {
   'settings.scale.hint':
     'Aumenta ou diminui o texto e tudo o que se mede por ele: botões, cartões e espaços.',
   'settings.scale.group': 'Tamanho',
+  'settings.corners.group': 'Cantos',
+  'settings.corners.round': 'Arredondamento comum',
+  'settings.corners.apple': 'Curva da Apple',
+  'settings.corners.hint':
+    'Como cartões, botões e campos são arredondados. A curva da Apple é mais suave, com seus raios contínuos; navegadores que não a suportam mantêm o arredondamento comum.',
   'settings.a11y.hint':
     'Somam ao que o seu sistema operacional já pede, nunca tiram.',
   'settings.a11y.motion': 'Reduzir movimento',

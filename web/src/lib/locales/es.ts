@@ -218,6 +218,11 @@ export const es = {
   'settings.scale.hint':
     'Agranda o achica el texto y todo lo que se mide con él: botones, tarjetas y espacios.',
   'settings.scale.group': 'Tamaño',
+  'settings.corners.group': 'Esquinas',
+  'settings.corners.round': 'Redondeo común',
+  'settings.corners.apple': 'Curva de Apple',
+  'settings.corners.hint':
+    'Cómo se curvan tarjetas, botones y campos. La curva de Apple es más suave, con sus radios continuos; en navegadores que no la soportan queda el redondeo común.',
   'settings.a11y.hint':
     'Suman a lo que ya pide tu sistema operativo: nunca lo quitan.',
   'settings.a11y.motion': 'Reducir movimiento',
