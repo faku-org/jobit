@@ -11,6 +11,7 @@ const UY_SOURCES: SourceId[] = [
   'empleo',
   'computrabajo',
   'gallito',
+  'randstad',
 ]
 
 describe('selectSources', () => {

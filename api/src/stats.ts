@@ -34,8 +34,13 @@ export const statsSchema = t.Object({
       t.Literal('gallito'),
       t.Literal('uruguayconcursa'),
       t.Literal('empleo'),
+      t.Literal('computrabajo'),
+      t.Literal('randstad'),
+      t.Literal('treg'),
+      t.Literal('jsearch'),
+      t.Literal('sitio_propio'),
     ]),
-    { maxItems: 5 },
+    { maxItems: 10 },
   ),
 })
 

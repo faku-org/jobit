@@ -15,7 +15,7 @@ function nodesOf(payload: unknown): Row[] {
 /** El bloque JSON-LD `JobPosting` del detalle, o null. */
 export function jobPostingFromHtml(html: string): Row | null {
   const scripts = html.matchAll(
-    /<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g,
+    /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/g,
   )
   for (const script of scripts) {
     try {

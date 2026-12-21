@@ -7,6 +7,7 @@ export type SourceId =
   | 'uruguayconcursa'
   | 'empleo'
   | 'computrabajo'
+  | 'randstad'
   | 'treg'
   | 'jsearch'
   | 'sitio_propio'

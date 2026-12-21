@@ -6,6 +6,7 @@ import { computrabajo } from './computrabajo.ts'
 import { empleo } from './empleo.ts'
 import { gallito } from './gallito.ts'
 import { jsearch, jsearchEnabled } from './jsearch.ts'
+import { randstad } from './randstad.ts'
 import { sitioPropio, sitioPropioEnabled } from './sitio-propio.ts'
 import { treg, tregEnabled } from './treg.ts'
 import { uruguayconcursa } from './uruguayconcursa.ts'
@@ -34,6 +35,7 @@ export function selectSources(
     empleo,
     computrabajo,
     gallito,
+    randstad,
     ...(tregEnabled(env) ? [treg] : []),
     ...(jsearchEnabled(env) ? [jsearch] : []),
     ...(sitioPropioEnabled(env) ? [sitioPropio] : []),
