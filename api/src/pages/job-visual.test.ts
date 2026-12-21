@@ -105,6 +105,35 @@ describe('tarjetas de `.facts` sin estirarse', () => {
   })
 })
 
+describe('ficha: tilde visible y aviso de apertura sin caja anidada', () => {
+  test('el tick usa un check grande y grueso, no el trazo fino de 12 px', async () => {
+    const css = await readText('./css/job.css')
+    const tick = css.match(/ul\.checks \.tick\s*\{([^}]*)\}/)
+    expect(tick).not.toBeNull()
+    expect(tick?.[1]).toMatch(/width:\s*1\.35rem;/)
+    expect(tick?.[1]).toMatch(/height:\s*1\.35rem;/)
+    expect(tick?.[1]).toMatch(/background:\s*var\(--panel\);/)
+    expect(tick?.[1]).toMatch(/color:\s*var\(--onpanel\);/)
+    const check = await readText('./icons.ts')
+    expect(check).toContain('check: \'<path d="M20 6 9 17l-5-5"/>\'')
+    expect(check).toContain('stroke-width="${strokeWidth}"')
+    const text = await readText('./job-text.ts')
+    expect(text).toContain("icon('check', 16, 3)")
+  })
+
+  test('el aviso de apertura va plano dentro de .apply, sin borde ni caja propios', async () => {
+    const css = await readText('./css/job.css')
+    const opens = css.match(/\.apply \.apply-opens\s*\{([^}]*)\}/)
+    expect(opens).not.toBeNull()
+    expect(opens?.[1]).not.toMatch(/\bborder(?:-color|-width|-style)?\s*:/)
+    expect(opens?.[1]).not.toMatch(/\bbackground(?:-color)?\s*:/)
+    expect(opens?.[1]).not.toMatch(/box-shadow\s*:/)
+    expect(STYLESHEET).not.toContain(".apply .btn[aria-disabled='true']")
+    // El CTA habilitado conserva la caja del botón y .apply sigue siendo el único contenedor.
+    expect(STYLESHEET).toMatch(/\.apply \.btn\s*\{[^}]*flex:\s*1 1 9rem;/)
+  })
+})
+
 describe('botones de `.keep` alineados', () => {
   test('los dos botones se alinean por arriba y no por línea base', async () => {
     const css = await readText('./css/job.css')

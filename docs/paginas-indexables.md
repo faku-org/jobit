@@ -107,7 +107,9 @@ modal de la app: cabecera (título, empresa, lugar, fecha), chips (`JobChips`),
 sueldo y cierre destacados, **Descripción** con sus viñetas y títulos
 (`parseBlocks`, versión corta de `web/src/lib/description.ts`), una sección
 **Requisitos** aparte (un ítem con tilde por línea) y el botón de postularse
-fijo abajo. Los íconos son SVG de Lucide en línea.
+fijo abajo: si las inscripciones todavía no abrieron, esa barra muestra un aviso
+plano con reloj en vez del botón, sin borde ni caja propios. Los íconos son SVG
+de Lucide en línea.
 
 Debajo, el bloque **Seguí buscando en JobIt**: "Buscar en JobIt" lleva a
 `/?category=<rubro>&department=<depto>`, y enlaces a `/puesto/`, `/rubro/` y

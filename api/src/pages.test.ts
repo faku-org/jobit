@@ -519,6 +519,9 @@ describe('jobPageHtml', () => {
     expect(html).toContain('class="sec req"')
     expect(html).toContain('>Requisitos<')
     expect(html.match(/class="tick"/g)?.length).toBe(2)
+    expect(html).toMatch(
+      /<span class="tick"><svg[^>]*width="16"[^>]*stroke-width="3"/,
+    )
     expect(html).toContain('Atención al cliente')
   })
 
@@ -844,7 +847,8 @@ describe('opensLabel', () => {
       }),
     )
     expect(html).toContain('Abre el 26 de enero de 2999')
-    expect(html).toContain('aria-disabled="true"')
+    expect(html).toContain('class="apply-opens" aria-disabled="true"')
+    expect(html).not.toContain('<span class="btn main" aria-disabled="true"')
     expect(html).not.toContain('Postularme en el aviso original')
     expect(html).not.toContain(
       'href="https://www.uruguayconcursa.gub.uy/llamado/44219"',
