@@ -23,7 +23,7 @@ export function PanelChip({
     <button
       aria-pressed={active}
       disabled={disabled}
-      className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium transition-colors sm:min-h-0 sm:px-3 sm:py-1.5 sm:text-xs ${
+      className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:min-h-0 sm:px-3 sm:py-1.5 sm:text-xs sm:pointer-coarse:min-h-11 ${
         active
           ? 'bg-sky text-ink'
           : 'bg-onpanel-wash text-onpanel/75 hover:bg-onpanel/20 hover:text-onpanel'

@@ -141,9 +141,11 @@ La política vive en `web/src/lib/motion.ts` y `motionFeatures.ts`:
   se envuelve en un `<span aria-hidden>` que recibe `className` (Rune solo
   acepta `size`), y ahí queda anotado el dibujo más cercano cuando Rune no
   tiene el que se busca. Un ícono nuevo se agrega en ese archivo.
-- **Marcas**: la interfaz no usa los logos de RuneIcons. Los de redes sociales están incrustados en
-  `web/src/empresas/SocialIcons.tsx` (SVG de Simple Icons, CC0). No se cargan de
-  un CDN.
+- **Marcas**: la interfaz no usa los logos de RuneIcons. Los de redes sociales están incrustados
+  en `web/src/empresas/SocialIcons.tsx` (SVG de Simple Icons, CC0) y en
+  `web/src/lib/brandIcons.tsx` (los que usa el perfil). Van monocromáticas, con
+  `currentColor`, sin fondo ni ficha blanca: toman el color del texto del botón
+  que las hospeda. No se cargan de un CDN.
 
 ## Patrones de interfaz
 
