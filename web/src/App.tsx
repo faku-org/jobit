@@ -463,7 +463,6 @@ export default function App() {
     jobs,
     total,
     status,
-    error,
     hasMore,
     moreFailed,
     loadMore,
@@ -1343,8 +1342,8 @@ export default function App() {
                   ) : null}
 
                   {status === 'loading' ? <JobListSkeleton /> : null}
-                  {status === 'error' && error ? (
-                    <ErrorState message={error} onRetry={retryJobs} />
+                  {status === 'error' ? (
+                    <ErrorState onRetry={retryJobs} />
                   ) : null}
 
                   {status !== 'loading' && status !== 'error' ? (
