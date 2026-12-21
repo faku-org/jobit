@@ -345,6 +345,12 @@ async function main(): Promise<void> {
     { pattern: '/empresas', path: '/empresas', budget: 'heavy', expect: [200] },
     { pattern: '/mercado', path: '/mercado', budget: 'mercado', expect: [200] },
     {
+      pattern: '/emprendedores',
+      path: '/emprendedores',
+      budget: 'html',
+      expect: [200],
+    },
+    {
       pattern: '/sitemap.xml',
       path: '/sitemap.xml',
       budget: 'heavy',

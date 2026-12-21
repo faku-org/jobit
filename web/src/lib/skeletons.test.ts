@@ -25,6 +25,7 @@ describe('esqueletos de carga', () => {
       ['SelfTest', 'components/test/SelfTest.tsx', 'mt-2'],
       ['ChangelogPage', 'components/changelog/ChangelogPage.tsx', 'mt-6'],
       ['SalaryPage', 'components/salary/SalaryPage.tsx', 'mt-6'],
+      ['BusinessPage', 'components/business/BusinessPage.tsx', 'mt-6'],
       ['HelpPage', 'components/help/HelpPage.tsx', 'mt-6'],
       [
         'MyApplicationsPage',

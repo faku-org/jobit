@@ -52,6 +52,7 @@ const VIEW_LABEL: Record<ChangelogWhere['view'], MessageKey> = {
   changelog: 'changelog.title',
   salary: 'salary.title',
   postulaciones: 'changelog.type.applications',
+  business: 'business.title',
 }
 
 const YEARS = [

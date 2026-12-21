@@ -36,8 +36,10 @@ import { link } from './link.ts'
 import {
   type MarketReport,
   buildMarketReport,
-  jobsOfCategory,
+  type MarketScope,
+  jobsInScope,
 } from './market.ts'
+import { exchangeRates } from './bcu.ts'
 import { marketHistory } from './market-history.ts'
 import { type ApiKeyPlan, presentedApiKey, resolveApiKey } from './api-keys.ts'
 import {
@@ -373,15 +375,24 @@ const TEXT_TYPE = 'text/plain; charset=utf-8'
 const asText = (body: string): Response =>
   new Response(body, { headers: { 'content-type': TEXT_TYPE } })
 
+/** El recorte del informe: por rubro, por departamento o los dos. */
+const MARKET_QUERY = t.Object({
+  category: t.Optional(t.String()),
+  department: t.Optional(t.String()),
+})
+
 /** El informe del mercado, o el motivo por el que no se pudo armar. Lo piden
  * tres rutas: la que lo sirve como JSON y las dos que lo bajan como archivo. */
-async function marketReport(category?: string): Promise<Result<MarketReport>> {
+async function marketReport({
+  category,
+  department,
+}: MarketScope): Promise<Result<MarketReport>> {
   const file = await loadFeed()
   if (!file.ok) return { ok: false, error: unavailable(file.error) }
   return {
     ok: true,
     value: buildMarketReport(
-      jobsOfCategory(file.value.jobs, category),
+      jobsInScope(file.value.jobs, { category, department }),
       file.value.scraped_at,
     ),
   }
@@ -807,10 +818,10 @@ export const app = new Elysia()
   .get(
     '/api/market',
     async ({ query, status }) => {
-      const report = await marketReport(query.category)
+      const report = await marketReport(query)
       return report.ok ? report.value : status(503, { error: report.error })
     },
-    { query: t.Object({ category: t.Optional(t.String()) }) },
+    { query: MARKET_QUERY },
   )
   /** La serie diaria del tablero (agregados, nunca una oferta ni una persona):
    * lo que mira la vista del analista para ver tendencia. Sin histórico es
@@ -821,21 +832,26 @@ export const app = new Elysia()
       marketHistory(clamp(Math.floor(query.days ?? 180), 1, 180)),
     { query: t.Object({ days: t.Optional(t.Numeric()) }) },
   )
+  /** Dólar, euro, real, peso argentino y UI, del BCU: ver `bcu.ts`. */
+  .get('/api/indicators/rates', async ({ status }) => {
+    const rates = await exchangeRates()
+    return rates.ok ? rates.value : status(503, { error: rates.error })
+  })
   /** El mismo informe para bajar: CSV para procesarlo, XLSX para abrirlo. */
   .get(
     '/api/market.csv',
     async ({ query, status }) => {
-      const report = await marketReport(query.category)
+      const report = await marketReport(query)
       if (!report.ok) return status(503, { error: report.error })
       const body = `${BOM}${marketCsv(report.value)}`
       return download(body, 'csv', 'text/csv; charset=utf-8', report.value)
     },
-    { query: t.Object({ category: t.Optional(t.String()) }) },
+    { query: MARKET_QUERY },
   )
   .get(
     '/api/market.xlsx',
     async ({ query, status }) => {
-      const report = await marketReport(query.category)
+      const report = await marketReport(query)
       if (!report.ok) return status(503, { error: report.error })
       return download(
         toXlsx(marketSheets(report.value)),
@@ -844,7 +860,7 @@ export const app = new Elysia()
         report.value,
       )
     },
-    { query: t.Object({ category: t.Optional(t.String()) }) },
+    { query: MARKET_QUERY },
   )
   .post(
     '/api/stats',

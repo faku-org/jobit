@@ -169,6 +169,7 @@ describe('auditoría SEO del sitemap', () => {
     for (const path of [
       '/que-es-jobit',
       '/precios',
+      '/emprendedores',
       '/comparativas',
       '/comparativas/jobit-vs-buscojobs',
       '/trabajo-sin-experiencia',

@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'bun:test'
-import { buildMarketReport, jobsOfCategory, summarize } from './market.ts'
+import {
+  buildMarketReport,
+  jobsInScope,
+  jobsOfCategory,
+  summarize,
+} from './market.ts'
 import { ROLES, roleOf } from '@jobit/worker/roles'
 import type { Job } from './types.ts'
 
@@ -161,5 +166,26 @@ describe('jobsOfCategory', () => {
     const report = buildMarketReport(jobsOfCategory(jobs, 'logistica'), 'x')
     expect(report.count).toBe(1)
     expect(report.categories.map((entry) => entry.value)).toEqual(['logistica'])
+  })
+})
+
+describe('jobsInScope', () => {
+  const jobs: Job[] = [
+    job({ id: 'a', category: 'ventas', department: 'Paysandú' }),
+    job({ id: 'b', category: 'logistica', department: 'Paysandú' }),
+    job({ id: 'c', category: 'ventas', department: 'Salto' }),
+    job({ id: 'd', category: 'ventas', department: null }),
+  ]
+  const ids = (scope: Parameters<typeof jobsInScope>[1]) =>
+    jobsInScope(jobs, scope).map((entry) => entry.id)
+
+  test('cruza rubro y departamento, con o sin tilde', () => {
+    expect(ids({})).toEqual(['a', 'b', 'c', 'd'])
+    expect(ids({ department: 'paysandu' })).toEqual(['a', 'b'])
+    expect(ids({ category: 'ventas', department: 'Paysandú' })).toEqual(['a'])
+  })
+
+  test('un departamento que no existe no trae el país entero', () => {
+    expect(ids({ department: 'Atlántida' })).toEqual([])
   })
 })

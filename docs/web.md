@@ -32,7 +32,7 @@ solo en `serve`. En producción no aparece ni el script ni el estilo. Comparte
 la key `wefaber:annotate:v1` con el tablero.
 
 En desarrollo, `web/vite.config.ts` proxea `/api`, `/empleo`, `/mercado`,
-`/rubro`, `/departamento` y `/puesto` hacia la API, y resuelve
+`/emprendedores`, `/rubro`, `/departamento` y `/puesto` hacia la API, y resuelve
 `/empresas/entrar` y `/empresas/<slug>/admin` (el panel de la empresa, antes
 del proxy de `/empresas`), `/admin`, `/terminos` y `/privacidad` igual que
 nginx en producción. `/empresas` (el directorio) y `/empresa/` (el 301 a la
@@ -64,6 +64,7 @@ src/
     followup/         notas y entrevistas de una postulación (ver abajo)
     job/              tarjeta y ficha de una oferta
     market/           el informe del mercado
+    business/         Emprendedores: secciones, indicadores y mercado (docs/emprendedores.md)
     profile/          onboarding, perfil, CV y preferencias de búsqueda (ver docs/perfil.md)
     settings/         Configuración: grupos y anclas (settings-groups.ts), la página con su índice, ConfigPanel (tarjeta clara)
     test/             el test de autoconocimiento (ver docs/autoconocimiento.md)
@@ -85,27 +86,28 @@ src/
   crece con la página.
 - Los esqueletos de Suspense de las vistas propias conservan el margen superior
   de su página para no pegarse al contenedor: `mt-2` en Configuración y Test,
-  `mt-6` en Changelog, Sueldo, Ayuda y Postulaciones, `mt-4` en el Mapa;
+  `mt-6` en Changelog, Sueldo, Emprendedores, Ayuda y Postulaciones, `mt-4` en el Mapa;
   Noticias, Mercado y Seguimiento ya van dentro de un `mt-6`.
 
 ## Navegación
 
 El estado de la pantalla vive en la URL (`lib/url.ts`, `hooks/useViewLink.ts`).
 
-| URL                  | Qué abre                                                                                                                             |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `/`                  | Ofertas. Con `?source=uruguayconcursa`, el filtro Estado.                                                                            |
-| `/?view=services`    | Servicios (solo con `VITE_SERVICES_ENABLED=true`; si no, cae en Ofertas).                                                            |
-| `/?view=saved`       | Guardadas. Con `&tab=tracking`, Seguimiento.                                                                                         |
-| `/?view=market`      | Mercado.                                                                                                                             |
-| `/?view=settings#cv` | Configuración: cuatro grupos (Sobre vos, Qué buscás, Autoconocimiento, Cuenta y privacidad); el ancla nombra una tarjeta o un grupo. |
-| `/?view=news`        | Novedades (en el menú de la isla).                                                                                                   |
-| `/?view=help`        | Ayuda (en el menú de la isla).                                                                                                       |
-| `/?view=test`        | Test de autoconocimiento (desde Perfil).                                                                                             |
+| URL                           | Qué abre                                                                                                                             |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `/`                           | Ofertas. Con `?source=uruguayconcursa`, el filtro Estado.                                                                            |
+| `/?view=services`             | Servicios (solo con `VITE_SERVICES_ENABLED=true`; si no, cae en Ofertas).                                                            |
+| `/?view=saved`                | Guardadas. Con `&tab=tracking`, Seguimiento.                                                                                         |
+| `/?view=market`               | Mercado.                                                                                                                             |
+| `/?view=business#monotributo` | Emprendedores (en el menú de la isla); el ancla nombra la sección. Ver `emprendedores.md`.                                           |
+| `/?view=settings#cv`          | Configuración: cuatro grupos (Sobre vos, Qué buscás, Autoconocimiento, Cuenta y privacidad); el ancla nombra una tarjeta o un grupo. |
+| `/?view=news`                 | Novedades (en el menú de la isla).                                                                                                   |
+| `/?view=help`                 | Ayuda (en el menú de la isla).                                                                                                       |
+| `/?view=test`                 | Test de autoconocimiento (desde Perfil).                                                                                             |
 
 La isla del tablero no tiene un botón por acceso: marca, búsqueda (Ctrl+K),
 publicar y, en teléfono, filtros. Preferencias (tema e idioma), las páginas
-(Configuración, Novedades, Ayuda y Novedades de JobIt) y las acciones (feedback,
+(Configuración, Novedades, Emprendedores, Ayuda y Novedades de JobIt) y las acciones (feedback,
 instalar) viven en un solo menú (`PreferencesMenu`) con grupos y roles
 `menu`/`menuitem`. Esc y tocar afuera lo cierran.
 

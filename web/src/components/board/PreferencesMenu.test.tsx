@@ -27,10 +27,12 @@ const render = (open = true) =>
       onClose={noop}
       onOpenChangelog={noop}
       onOpenFeedback={noop}
+      onOpenBusiness={noop}
       onOpenHelp={noop}
       onOpenNews={noop}
       onOpenSettings={noop}
       onPrefetchChangelog={prefetch}
+      onPrefetchBusiness={prefetch}
       onPrefetchHelp={prefetch}
       onPrefetchNews={prefetch}
       onPrefetchSettings={prefetch}
@@ -64,11 +66,12 @@ describe('PreferencesMenu', () => {
     }
   })
 
-  test('conserva todos los accesos: configuración, novedades, ayuda, changelog, feedback e instalar', () => {
+  test('conserva todos los accesos: configuración, novedades, emprendedores, ayuda, changelog, feedback e instalar', () => {
     const html = render()
     for (const label of [
       'Configuración',
       'Novedades',
+      'Emprendedores',
       'Ayuda',
       'Novedades de JobIt',
       'Enviar feedback',
@@ -87,7 +90,7 @@ describe('PreferencesMenu', () => {
   test('cada acción es un botón nativo para llegar con Tab y activar con Enter', () => {
     const html = render()
     const items = html.match(/role="menuitem"/g) ?? []
-    expect(items).toHaveLength(6)
+    expect(items).toHaveLength(7)
     expect(html.match(/type="button"/g)?.length).toBeGreaterThanOrEqual(12)
     expect(html).not.toMatch(/<a [^>]*role="menuitem"/)
   })

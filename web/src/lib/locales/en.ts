@@ -20,6 +20,8 @@ export const en: Partial<Messages> = {
   'menu.settingsHint': 'Scale, accessibility and more',
   'menu.newsHint': "What fits you and what's coming up",
   'menu.helpHint': 'How to search, shortcuts and what each section does',
+  'menu.business': 'Entrepreneurs',
+  'menu.businessHint': 'Taxes, dollar and pay by field',
   'menu.beta': 'Beta',
   'menu.feedback': 'Send feedback',
   'menu.feedbackHint': 'Problems, ideas or comments',
@@ -49,6 +51,7 @@ export const en: Partial<Messages> = {
   'footer.col.companies': 'Companies',
   'footer.companies.directory': 'Directory',
   'footer.companies.publish': 'Post a job',
+  'footer.companies.business': 'Entrepreneurs',
   'footer.companies.panel': 'Open the panel',
   'footer.companies.services': 'Services and trades',
   'footer.col.jobit': 'JobIt',
@@ -954,6 +957,155 @@ export const en: Partial<Messages> = {
   'market.trend.help':
     'Use the arrow keys to move between days. Hover or tap to see a day.',
 
+  /* Entrepreneurs (?view=business). */
+  'business.title': 'Entrepreneurs',
+  'business.lead':
+    'The numbers a business in Uruguay looks at: prices, wages, taxes and what your field pays. No account needed.',
+  'business.nav': 'Entrepreneurs sections',
+  'business.disclaimer':
+    'General information taken from official sources. It does not replace your accountant or what BPS or DGI say about your case.',
+  'business.group.indicators': 'Indicators',
+  'business.group.market': 'Your market',
+  'business.group.advisory': 'Advice',
+  'business.prices': 'Prices and dollar',
+  'business.prices.lead':
+    'How much prices rose, and what currencies and the UI are worth.',
+  'business.wages': 'Wages and contributions',
+  'business.wages.lead': 'The legal minimum to hire and pension contributions.',
+  'business.taxes': 'Taxes',
+  'business.taxes.lead':
+    'The general VAT and IRAE rates, and the fixed fee for small companies.',
+  'business.mono': 'Monotributo',
+  'business.mono.lead': 'What you pay each month and how much you can bill.',
+  'business.meta.from': 'In force since {date}',
+  'business.meta.period': 'Data for {date}',
+  'business.meta.verified': 'Checked on {date}',
+  'business.meta.stale': 'There may be a newer value: check the source.',
+  'business.card.inflation': 'Inflation (CPI)',
+  'business.card.inflation.hint': 'Change in the Consumer Price Index.',
+  'business.card.wage': 'National minimum wage',
+  'business.card.wage.hint':
+    'This is the general floor. Your field may have a higher one set by its Wage Council.',
+  'business.card.contributions': 'BPC and pension contribution',
+  'business.card.contributions.hint':
+    'Industry and Commerce rates, on gross pay.',
+  'business.card.iva': 'VAT (IVA)',
+  'business.card.iva.hint':
+    'The minimum rate only covers the goods and services listed in the law.',
+  'business.card.irae': 'IRAE (business income tax)',
+  'business.card.irae.hint':
+    'Tax on company income, applied to net taxable income.',
+  'business.card.literalE': 'Minimum VAT (literal E)',
+  'business.card.literalE.hint':
+    'Fixed monthly fee for companies under the income cap. The reduced fee does not apply to restarts or to every type of company.',
+  'business.card.monotributoCaps': 'Annual caps',
+  'business.card.monotributoCaps.hint':
+    'Above the cap, monotributo no longer applies.',
+  'business.ind.ipcMonth': 'In the month',
+  'business.ind.ipcYear': 'Year to date',
+  'business.ind.ipc12': 'Last 12 months',
+  'business.ind.wageMonth': 'Per month',
+  'business.ind.wageDay': 'Per day',
+  'business.ind.wageHour': 'Per hour',
+  'business.ind.bpc': 'BPC (base unit for contributions and IRPF)',
+  'business.ind.pensionWorker': 'Pension, paid by the worker',
+  'business.ind.pensionEmployer': 'Pension, paid by the company',
+  'business.ind.ivaBasic': 'Basic rate',
+  'business.ind.ivaMinimum': 'Minimum rate',
+  'business.ind.irae': 'Rate',
+  'business.ind.literalE': 'Monthly fee',
+  'business.ind.literalEFirst': 'First 12 months (25%)',
+  'business.ind.literalESecond': 'Second 12 months (50%)',
+  'business.ind.literalEInvoice':
+    'If you only use e-invoices: maximum on the month’s income',
+  'business.ind.literalECap': 'Annual income cap',
+  'business.ind.monotributoSolo': 'Income, sole proprietorship',
+  'business.ind.monotributoPartners': 'Income, de facto partnership',
+  'business.ind.monotributoAssets': 'Assets',
+  'business.rates.title': 'Exchange rate',
+  'business.rates.hint':
+    'Uruguayan pesos per unit, from the Central Bank. It is the official reference, not an exchange house price.',
+  'business.rates.loading': 'Loading exchange rates…',
+  'business.rates.error':
+    'The Central Bank did not respond. Try again or check its website.',
+  'business.rate.USD': 'US dollar',
+  'business.rate.EUR': 'Euro',
+  'business.rate.BRL': 'Brazilian real',
+  'business.rate.ARS': 'Argentine peso',
+  'business.rate.UI': 'Indexed Unit (UI)',
+  'business.irpf': 'IRPF (income tax)',
+  'business.irpf.lead':
+    'What is withheld each month from people on your payroll.',
+  'business.irpf.title': 'IRPF for employees',
+  'business.irpf.hint':
+    'Monthly scale: each rate applies only to the part of the pay within its band, and deductions are subtracted afterwards.',
+  'business.irpf.band': 'Monthly band',
+  'business.irpf.rate': 'Rate',
+  'business.irpf.upTo': 'Up to {to}',
+  'business.irpf.between': '{from} to {to}',
+  'business.irpf.above': 'Over {from}',
+  'business.irpf.calc': 'Work out take-home pay',
+  'business.pay.title': 'What you pay each month',
+  'business.pay.hint':
+    'Sole proprietorship with no employees, general regime, started since 2021. The first two years cost less.',
+  'business.pay.cover': 'Health cover',
+  'business.pay.first': 'Months 1 to 12',
+  'business.pay.second': 'Months 13 to 24',
+  'business.pay.third': 'From month 25',
+  'business.cover.none': 'No Fonasa',
+  'business.cover.alone': 'Fonasa, no spouse or children',
+  'business.cover.aloneChildren': 'Fonasa, with children',
+  'business.cover.couple': 'Fonasa, with spouse',
+  'business.cover.coupleChildren': 'Fonasa, with spouse and children',
+  'business.pending.title': 'Not verified yet',
+  'business.pending.hint':
+    'We have not confirmed this against the official source yet, so we show no number.',
+  'business.pending.employerRest':
+    'Fonasa, FRL and Guarantee Fund paid by the company',
+  'business.pending.monotributoPartnerPayments':
+    'Monotributo payments for de facto partnerships',
+  'business.market': 'Field and area',
+  'business.market.lead':
+    'What is being offered and how many people are wanted, from the jobs published today.',
+  'business.market.department': 'Department',
+  'business.market.allCategories': 'All fields',
+  'business.market.country': 'Whole country',
+  'business.market.empty': 'No jobs match both',
+  'business.market.emptyHint': 'Try another department or all fields.',
+  'business.market.fig.offers': 'Published jobs',
+  'business.market.fig.fresh': '{n} in 30 days',
+  'business.market.fig.band': 'Half, {min} to {max}',
+  'business.market.fig.noSalary': 'Too few published salaries',
+  'business.market.fig.publish': 'State the salary',
+  'business.market.fig.entry': 'Ask for no experience',
+  'business.market.fig.of': '{n} of {total}',
+  'business.market.chart': 'Who you compete with for people',
+  'business.market.cut.pay': 'Pay by role',
+  'business.market.cut.roles': 'Roles',
+  'business.market.cut.departments': 'Departments',
+  'business.market.cut.categories': 'Fields',
+  'business.market.payHint':
+    'Median salary published by each role’s jobs, when there are at least five. Tap one to see them.',
+  'business.market.countHint':
+    'Number of published jobs. Tap a row to see them.',
+  'business.market.payNote': '{median} · {n} jobs',
+  'business.market.noPay':
+    'No role has five published salaries with this selection.',
+  'business.market.source':
+    'Taken from the jobs JobIt gathers, the same ones as Market. It is not a salary survey.',
+  'business.advisory': 'AI advice',
+  'business.advisory.lead':
+    'Questions about your business, answered with these same numbers.',
+  'business.advisory.soon': 'In the works',
+  'business.advisory.soonHint':
+    'It does not work yet and nothing is charged. The plan is for it to be a paid service; the price is not set.',
+  'business.advisory.what': 'What it would do',
+  'business.advisory.whatHint':
+    'Answer using this section’s indicators and market, citing the source of each number. It would not replace an accountant.',
+  'business.advisory.data': 'What it would store',
+  'business.advisory.dataHint':
+    'The proposal: the plan and how many queries were used per day, never the question or the answer. Today we ask for and store nothing.',
+
   'tabs.savedGroup': 'Saved and follow-up',
 
   /* Profile: photo and custom sources for the board. */
@@ -1173,6 +1325,7 @@ export const en: Partial<Messages> = {
   'command.view.applications': 'My applications',
   'command.view.services': 'Services',
   'command.view.market': 'Market',
+  'command.view.business': 'Entrepreneurs',
   'command.view.news': 'News',
   'command.view.analyst': 'Market analyst',
   'command.view.test': 'Self-knowledge test',
