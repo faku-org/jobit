@@ -33,6 +33,9 @@ const COLUMNS: {
   {
     label: 'JobIt',
     links: [
+      { path: '/que-es-jobit', label: 'Qué es JobIt' },
+      { path: '/precios', label: 'Precios' },
+      { path: '/comparativas', label: 'Comparativas' },
       { path: '/privacidad', label: 'Privacidad' },
       { path: '/terminos', label: 'Términos' },
       { path: '/contacto', label: 'Contacto' },
