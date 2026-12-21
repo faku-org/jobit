@@ -1,6 +1,8 @@
-import type { ChangelogFragment } from '../changelog.ts'
+import type { ChangelogEntry } from '../changelog.ts'
 /** La prueba de requisitos sugeridos ya no llama al embedder real si está levantado. */
-export const entry: ChangelogFragment = {
+export const entry: ChangelogEntry = {
+  version: '0.91.0',
+  date: '2026-12-21',
   audience: 'internal',
   title: {
     es: 'Prueba de sugerencia de requisitos aislada del embedder del host',

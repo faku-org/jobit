@@ -1,7 +1,9 @@
-import type { ChangelogFragment } from '../changelog.ts'
+import type { ChangelogEntry } from '../changelog.ts'
 
 /** La prueba de recolección de Empleo.com.uy ya no depende del día en que se corre. */
-export const entry: ChangelogFragment = {
+export const entry: ChangelogEntry = {
+  version: '0.91.0',
+  date: '2026-12-21',
   audience: 'internal',
   title: {
     es: 'Prueba de recolección de Empleo.com.uy sin fechas fijas',

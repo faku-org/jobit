@@ -1,7 +1,9 @@
-import type { ChangelogFragment } from '../changelog.ts'
+import type { ChangelogEntry } from '../changelog.ts'
 
 /** Ficha directa: tilde de requisitos más legible y aviso de apertura sin caja (#316, #317). */
-export const entry: ChangelogFragment = {
+export const entry: ChangelogEntry = {
+  version: '0.91.0',
+  date: '2026-12-21',
   audience: 'public',
   title: {
     es: 'La ficha directa se lee mejor: tilde de requisitos y aviso de apertura',

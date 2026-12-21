@@ -1,7 +1,9 @@
-import type { ChangelogFragment } from '../changelog.ts'
+import type { ChangelogEntry } from '../changelog.ts'
 
 /** Auditoría de calidad y slop en limpio, paridad con kit y TypeScript 7.1 (#247). */
-export const entry: ChangelogFragment = {
+export const entry: ChangelogEntry = {
+  version: '0.91.0',
+  date: '2026-12-21',
   audience: 'internal',
   title: {
     es: 'Auditoría en limpio, componentes de kit al día y TypeScript 7.1',

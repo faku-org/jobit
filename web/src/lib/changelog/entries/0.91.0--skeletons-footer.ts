@@ -1,7 +1,9 @@
-import type { ChangelogFragment } from '../changelog.ts'
+import type { ChangelogEntry } from '../changelog.ts'
 
 /** Los esqueletos conservan su margen y el pie deja de subirse al cargar (#308, #309). */
-export const entry: ChangelogFragment = {
+export const entry: ChangelogEntry = {
+  version: '0.91.0',
+  date: '2026-12-21',
   audience: 'public',
   title: {
     es: 'Los esqueletos de carga ya respetan su margen y el pie queda firme abajo',

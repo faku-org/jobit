@@ -1,7 +1,9 @@
-import type { ChangelogFragment } from '../changelog.ts'
+import type { ChangelogEntry } from '../changelog.ts'
 
 /** Paleta Ctrl+K con búsqueda semántica de ofertas, comandos y Ether premium (#270). */
-export const entry: ChangelogFragment = {
+export const entry: ChangelogEntry = {
+  version: '0.91.0',
+  date: '2026-12-21',
   audience: 'public',
   title: {
     es: 'Ctrl+K abre la paleta: buscá ofertas por significado, movete por JobIt o preguntale a Ether',

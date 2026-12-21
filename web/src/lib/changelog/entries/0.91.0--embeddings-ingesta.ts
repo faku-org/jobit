@@ -1,7 +1,9 @@
-import type { ChangelogFragment } from '../changelog.ts'
+import type { ChangelogEntry } from '../changelog.ts'
 
 /** Los scrapeos generan sus embeddings en la PC con GPU y los suben; la API completa lo que falte (#329). */
-export const entry: ChangelogFragment = {
+export const entry: ChangelogEntry = {
+  version: '0.91.0',
+  date: '2026-12-21',
   audience: 'internal',
   title: {
     es: 'La búsqueda semántica vuelve a tener el tablero entero indexado',

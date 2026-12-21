@@ -1,7 +1,9 @@
-import type { ChangelogFragment } from '../changelog.ts'
+import type { ChangelogEntry } from '../changelog.ts'
 
 /** Importar CV con Ether procesando, burbujas de lo leído, vista previa del perfil y foto del PDF (#305). */
-export const entry: ChangelogFragment = {
+export const entry: ChangelogEntry = {
+  version: '0.91.0',
+  date: '2026-12-21',
   audience: 'public',
   title: {
     es: 'Importar tu CV con Ether: burbujas de lo que encuentra, vista previa y foto',
