@@ -3826,6 +3826,10 @@ export const es = {
 
   'admin.gsc.query': 'Consulta',
 
+  'admin.gsc.pagesTitle': 'Páginas',
+
+  'admin.gsc.page': 'Página',
+
   'admin.gsc.title': 'Búsquedas en Google',
 
   'admin.gsc.totals':

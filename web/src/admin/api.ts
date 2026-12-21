@@ -543,6 +543,14 @@ export interface SearchConsoleRow {
   position: number
 }
 
+export interface SearchConsolePageRow {
+  page: string
+  clicks: number
+  impressions: number
+  ctr: number
+  position: number
+}
+
 export type SearchConsoleReport =
   | { enabled: false }
   | {
@@ -552,6 +560,7 @@ export type SearchConsoleReport =
       to: string
       totals: { clicks: number; impressions: number }
       rows: SearchConsoleRow[]
+      pages: SearchConsolePageRow[]
     }
 
 export const getSearchConsole = (days: number): Promise<SearchConsoleReport> =>

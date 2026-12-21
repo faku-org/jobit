@@ -3810,6 +3810,10 @@ export const en: Partial<Messages> = {
 
   'admin.gsc.query': 'Query',
 
+  'admin.gsc.pagesTitle': 'Pages',
+
+  'admin.gsc.page': 'Page',
+
   'admin.gsc.title': 'Google searches',
 
   'admin.gsc.totals':

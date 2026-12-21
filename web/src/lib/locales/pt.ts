@@ -3817,6 +3817,10 @@ export const pt: Partial<Messages> = {
 
   'admin.gsc.query': 'Consulta',
 
+  'admin.gsc.pagesTitle': 'Páginas',
+
+  'admin.gsc.page': 'Página',
+
   'admin.gsc.title': 'Buscas no Google',
 
   'admin.gsc.totals':

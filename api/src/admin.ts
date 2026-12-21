@@ -28,6 +28,7 @@ import * as queue from './queue.ts'
 import { DECISIONS } from './queue.ts'
 import { REVIEW_STATUSES, byId as reviewsById } from './reviews.ts'
 import { searchReport } from './searchconsole.ts'
+import { loadAnalyticsDigest } from './analytics-digest.ts'
 import { byId as servicesById, list as servicesList } from './services.ts'
 import { generateSecret, otpauthUrl, verifyTotp } from './totp.ts'
 import { loadAdminMetrics, metricsToCsv } from './admin-metrics.ts'
@@ -563,6 +564,17 @@ const adminRoutes = new Elysia({ prefix: '/api/admin' })
         `attachment; filename="jobit-analytics-${report.from}-${report.to}.json"`
       return report
     },
+    {
+      query: t.Object({
+        days: t.Optional(t.Numeric({ minimum: 1, maximum: 395 })),
+      }),
+    },
+  )
+  /** El corte anterior + Search Console en un solo JSON para agentes o
+   * herramientas externas. Mismos datos agregados, sin eventos crudos. */
+  .get(
+    '/analytics/digest',
+    ({ query }) => loadAnalyticsDigest(query.days ?? 30),
     {
       query: t.Object({
         days: t.Optional(t.Numeric({ minimum: 1, maximum: 395 })),
