@@ -32,7 +32,13 @@ jobs:
         run: bun test
 
       # El build vive en web/dist: el script de la raíz corre --cwd web.
+      # Las VITE_* se leen al compilar. Servicios se enciende sin tocar código
+      # con la variable de repositorio (Settings → Secrets and variables →
+      # Actions → Variables): VITE_SERVICES_ENABLED=true. Ausente o cualquier
+      # otro valor = apagado (ver docs/servicios.md y web/.env.example).
       - name: Build
+        env:
+          VITE_SERVICES_ENABLED: ${{ vars.VITE_SERVICES_ENABLED }}
         run: bun run build
 
       - name: Deploy web to /var/www/jobs.wefaber.net/

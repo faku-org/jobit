@@ -214,9 +214,16 @@ entrada en Ayuda y en el changelog) se enciende con la variable de build
 - `web/src/lib/features.ts` exporta `SERVICES_ENABLED`; es la única lectura.
 - Apagado, `readViewState` cae en Ofertas (`all`) para `?view=services`, para
   `?service=…` y para los enlaces viejos. `useServiceLink` no abre fichas.
-- La API sigue sirviendo `/api/services`: el flag es solo de la interfaz.
+- La API sigue sirviendo `/api/services`, la página `/servicios/:slug` y el
+  sitemap aunque el flag esté apagado: el flag es solo de la interfaz.
 - Para probarla en local: copiar `web/.env.example` a `web/.env.local` y poner
-  `VITE_SERVICES_ENABLED=true`, después `bun run dev`.
+  `VITE_SERVICES_ENABLED=true`, después `bun run dev` (o
+  `VITE_SERVICES_ENABLED=true bun run build`).
+- En producción, `.github/workflows/deploy.yml` pasa al build la variable de
+  repositorio `VITE_SERVICES_ENABLED` (`Settings → Secrets and variables →
+Actions → Variables`). Ausente o distinta de `true` deja Servicios apagado;
+  con `true`, el próximo deploy lo enciende. Pasos, verificación y decisiones
+  pendientes en [`servicios.md`](servicios.md).
 
 ## Preferencias del dispositivo
 
