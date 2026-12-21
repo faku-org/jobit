@@ -1,6 +1,8 @@
-import type { ChangelogFragment } from '../changelog.ts'
+import type { ChangelogEntry } from '../changelog.ts'
 
-export const entry: ChangelogFragment = {
+export const entry: ChangelogEntry = {
+  version: '0.92.0',
+  date: '2026-12-21',
   audience: 'public',
   title: {
     es: 'JobIt ahora se entiende mejor: qué es, precios, preguntas y comparativas',
