@@ -337,9 +337,12 @@ una plantilla.
   - En React: `SiteFooter` y `FooterArt` (`web/src/components/page/`); en el
     servidor: `footer.ts`. Mismo cuerpo, texto del diccionario en la app.
 - **El cascarón no se mueve**: la página es una columna de alto mínimo `100dvh`
-  (`100vh` de respaldo) con el contenido creciendo y el pie último; con poco
-  contenido el pie queda abajo, nunca arriba. En el servidor es el `body`
-  (`css/base.css`); en la app y el panel, `.app-shell` (`index.css`).
+  (`100vh` de respaldo) con el contenido creciendo y el pie último; el área de
+  contenido (`main`) mide al menos una pantalla completa, así con poco
+  contenido el pie queda debajo del pliegue y no se sube a la vista al cambiar
+  de vista ni al terminar una carga. En el servidor es el `body`
+  (`css/base.css`); en la app y el panel, `.app-shell` y su `main`
+  (`index.css`).
 - Los enlaces de navegación van **relativos** siempre: en local no se salta
   nunca a producción. Absolutos solo canonical, og:, sitemap, JSON-LD y
   correos.
