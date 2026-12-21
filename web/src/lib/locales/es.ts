@@ -306,6 +306,12 @@ export const es = {
   'onboarding.welcome.zdrHint':
     'Deja apagado y bloqueado todo lo opcional: nada de estadísticas, sincronización ni datos del perfil en la consulta. Se cambia cuando quieras en Configuración → Privacidad.',
   'onboarding.welcome.cta': 'Entendido, seguimos',
+  'onboarding.reminder.label': 'Ether te cuenta los beneficios de tu perfil',
+  'onboarding.reminder.title': '¿Armamos tu perfil?',
+  'onboarding.reminder.body':
+    'Un minuto de preguntas y las ofertas se ordenan para vos: recomendaciones, «Solo similares» y el test de autoconocimiento. Todo queda en este navegador y lo podés cambiar cuando quieras.',
+  'onboarding.reminder.start': 'Armar mi perfil',
+  'onboarding.reminder.later': 'Ahora no',
   'onboarding.setup.title': 'Armemos tu lista',
   'onboarding.setup.lead':
     'Un minuto de preguntas y la lista sale ordenada para vos desde la primera vez. Si tenés el CV a mano, lo leo y te salteo la mitad.',

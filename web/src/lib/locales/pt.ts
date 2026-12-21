@@ -296,6 +296,12 @@ export const pt: Partial<Messages> = {
   'onboarding.welcome.zdrHint':
     'Deixa tudo o que é opcional desligado e bloqueado: sem estatísticas, sem sincronização e sem dados do perfil na consulta. Muda quando quiser em Configurações → Privacidade.',
   'onboarding.welcome.cta': 'Entendi, vamos lá',
+  'onboarding.reminder.label': 'Ether te conta os benefícios do seu perfil',
+  'onboarding.reminder.title': 'Vamos montar seu perfil?',
+  'onboarding.reminder.body':
+    'Um minuto de perguntas e as vagas se ordenam para você: recomendações, «Só similares» e o teste de autoconhecimento. Tudo fica neste navegador e você pode mudar quando quiser.',
+  'onboarding.reminder.start': 'Montar meu perfil',
+  'onboarding.reminder.later': 'Agora não',
   'onboarding.setup.title': 'Vamos montar sua lista',
   'onboarding.setup.lead':
     'Um minuto de perguntas e a lista sai ordenada para você já na primeira vez. Se você tiver o currículo à mão, a gente lê e pula metade das perguntas.',

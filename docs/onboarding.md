@@ -13,6 +13,50 @@ Configuración → Privacidad → «Volver a ver el onboarding» (`settings.repl
 borrar nada**: arranca otra vez desde la bienvenida con lo ya guardado como
 punto de partida. Saltear no cambia lo guardado.
 
+## Cuándo aparece
+
+No se abre en la primera visita: primero se ve el tablero. La decisión vive en
+`web/src/lib/onboardingGate.ts` y se apoya en `onboardingVisits` (una visita
+por sesión de navegador) y `onboardingSnoozedUntil`, los dos en `Stored`
+(`useJobPrefs.ts`), así que no salen del navegador.
+
+- **1ª visita:** solo el tablero. Si guarda una oferta o marca una postulación
+  aparece el recordatorio de Ether (`OnboardingReminder.tsx`).
+- **2ª visita:** recordatorio de Ether en el tablero, con «Armar mi perfil» y
+  «Ahora no». «Ahora no» pospone todo siete días y reinicia el conteo.
+- **3ª visita:** el onboarding se abre solo, salvo que esté pospuesto o hecho.
+- **«Solo similares»** sin preferencias abre el onboarding.
+- `?dev=onboarding` y «Volver a ver el onboarding» siguen reproduciéndolo.
+- Al terminar o saltear, `onboardedAt` queda marcado y el conteo vuelve a cero.
+
+## Cuándo aparece
+
+El onboarding no se abre en la primera visita: quien entra ve el tablero y
+puede mirar ofertas, buscar y filtrar sin llenar nada. Los umbrales viven en
+`web/src/lib/onboardingGate.ts` (con tests en `onboardingGate.test.ts`):
+
+- **Visitas:** se cuenta una por sesión del navegador (`sessionStorage`,
+  `SESSION_VISIT_KEY`) en `Stored.onboardingVisits`, solo mientras
+  `profile.onboardedAt` está vacío y no se llegó por QR de vinculación
+  (`arrivedByLink`). En la **segunda visita** aparece el recordatorio de Ether
+  en el tablero; en la **tercera** el recorrido se abre solo.
+- **Recordatorio de Ether** (`components/profile/OnboardingReminder.tsx`,
+  carga perezosa): una tarjeta con el orbe, los beneficios (orden por perfil,
+  «Solo similares», test) y los botones «Armar mi perfil» y «Ahora no».
+  «Ahora no» llama a `snoozeOnboarding()`: guarda `onboardingSnoozedUntil` siete
+  días y reinicia las visitas, así no vuelve a insistir hasta que venza.
+- **Funciones concretas:** guardar una oferta (`toggleSaved`) o marcar una
+  postulación (`handleApplied`) muestran el recordatorio aunque sea la primera
+  visita. «Solo similares» queda visible para quien no hizo el onboarding y,
+  sin preferencias, abre el recorrido directo (`onToggleSimilar`).
+- **Forzarlo:** `?dev=onboarding` (`replayingIntro`) y «Volver a ver el
+  onboarding» siguen abriéndolo siempre, tenga la visita que tenga.
+  `showIntro = (introOpen || replayingIntro) && !arrivedByLink` en `App.tsx`;
+  al terminar o saltear (`onFinish`) se cierran las dos banderas y
+  `completeOnboarding` marca `onboardedAt` y limpia visitas y posposición.
+- **Borrar todo** (`eraseEverything`) también borra la marca de visita de la
+  sesión (`clearSessionVisit`).
+
 ## Pantallas
 
 | Fase      | Qué es                                                                                                                       |
