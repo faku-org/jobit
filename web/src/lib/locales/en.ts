@@ -297,6 +297,12 @@ export const en: Partial<Messages> = {
   'onboarding.welcome.zdrHint':
     'Leaves everything optional off and locked: no statistics, no sync and no profile data in the query. Change it anytime in Settings → Privacy.',
   'onboarding.welcome.cta': 'Got it, continue',
+  'onboarding.reminder.label': 'Ether tells you the benefits of your profile',
+  'onboarding.reminder.title': 'Set up your profile?',
+  'onboarding.reminder.body':
+    'A minute of questions and offers sort themselves for you: recommendations, "Only similar" and the self-assessment test. Everything stays in this browser and you can change it anytime.',
+  'onboarding.reminder.start': 'Set up my profile',
+  'onboarding.reminder.later': 'Not now',
   'onboarding.setup.title': 'Set up your list',
   'onboarding.setup.lead':
     'A minute of questions and the list comes out sorted for you the first time. If you have your CV at hand, we read it and skip half of the questions.',
