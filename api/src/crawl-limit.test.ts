@@ -48,6 +48,20 @@ describe('presupuesto de lectura', () => {
     expect(await refused(GOOGLEBOT, '10.0.0.2', 300)).toBe(0)
   })
 
+  test('los rastreadores de asistentes de IA tampoco se cortan', async () => {
+    const agents = [
+      'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)',
+      'Mozilla/5.0 (compatible; OAI-SearchBot/1.0; +https://openai.com/searchbot)',
+      'Mozilla/5.0 (compatible; ChatGPT-User/1.0; +https://openai.com/bot)',
+      'Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)',
+      'Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)',
+      'Mozilla/5.0 (compatible; GoogleOther)',
+      'CCBot/2.0 (https://commoncrawl.org/faq/)',
+    ]
+    for (const [index, agent] of agents.entries())
+      expect(await refused(agent, `10.0.1.${index}`, 130)).toBe(0)
+  })
+
   test('el balde del rastreador también tiene techo', async () => {
     expect(await refused(GOOGLEBOT, '10.0.0.3', 1300)).toBe(100)
   })

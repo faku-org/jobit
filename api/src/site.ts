@@ -27,6 +27,7 @@ import {
   type SitemapEntry,
   BUYER_GUIDES,
   COMPARISONS,
+  PORTALS_PATH,
   aboutPageHtml,
   buyerGuide,
   buyerGuidePageHtml,
@@ -39,6 +40,7 @@ import {
   departmentPageHtml,
   designPageHtml,
   htmlResponse,
+  portalsPageHtml,
   pricingPageHtml,
   interviewPageHtml,
   jobPageHtml,
@@ -130,6 +132,11 @@ export const site = new Elysia()
     () =>
       new Response(null, { status: 301, headers: { location: '/precios' } }),
   )
+  /** Dónde buscar trabajo: con cuántas ofertas enlaza JobIt de cada fuente. */
+  .get(PORTALS_PATH, async () => {
+    const feed = await loadFeed()
+    return htmlResponse(portalsPageHtml(feed.ok ? feed.value : null))
+  })
   .get('/comparativas', () => htmlResponse(comparisonsIndexHtml()))
   .get('/comparativas/:slug', ({ params }) => {
     const item = comparison(params.slug)
@@ -326,6 +333,7 @@ export const site = new Elysia()
       { path: '/contacto', changefreq: 'yearly', priority: 0.4 },
       { path: '/que-es-jobit', changefreq: 'monthly', priority: 0.7 },
       { path: '/precios', changefreq: 'monthly', priority: 0.6 },
+      { path: PORTALS_PATH, changefreq: 'daily', priority: 0.8 },
       { path: '/comparativas', changefreq: 'monthly', priority: 0.6 },
       ...COMPARISONS.map((item) => ({
         path: `/comparativas/${item.slug}`,

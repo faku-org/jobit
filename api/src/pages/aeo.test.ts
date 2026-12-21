@@ -99,6 +99,20 @@ describe('páginas AEO', () => {
     expect(comparisonsIndexHtml()).toContain('/comparativas/jobit-vs-buscojobs')
   })
 
+  test('las alternativas a BuscoJobs no ponen a cada portal bajo la columna de JobIt', () => {
+    const item = COMPARISONS.find((c) => c.slug === 'alternativas-a-buscojobs')!
+    const html = comparisonPageHtml(item)
+    expect(html).toContain('<th scope="col">Qué es</th>')
+    expect(html).not.toContain('<th scope="col">JobIt</th>')
+  })
+
+  test('todas las guías enlazan a la de portales', () => {
+    for (const guide of BUYER_GUIDES)
+      expect(buyerGuidePageHtml(guide, [])).toMatch(
+        /<section class="sec" id="seguir">.*donde-buscar-trabajo-en-uruguay/s,
+      )
+  })
+
   test('la portada tiene texto visible sin JS y Organization con desambiguación', () => {
     const html = readFileSync(
       join(import.meta.dir, '../../../web/index.html'),

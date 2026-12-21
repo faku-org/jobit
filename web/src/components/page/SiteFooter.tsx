@@ -11,6 +11,10 @@ const COLUMNS: {
     label: 'footer.col.search',
     links: [
       { href: '/', label: 'footer.search.offers' },
+      {
+        href: '/donde-buscar-trabajo-en-uruguay',
+        label: 'footer.search.where',
+      },
       { href: '/mercado', label: 'footer.search.market' },
       { href: '/?view=news', label: 'footer.search.news' },
     ],
@@ -27,6 +31,7 @@ const COLUMNS: {
   {
     label: 'footer.col.jobit',
     links: [
+      { href: '/que-es-jobit', label: 'footer.jobit.about' },
       { href: '/privacidad', label: 'footer.jobit.privacy' },
       { href: '/terminos', label: 'footer.jobit.terms' },
       { href: '/contacto', label: 'footer.jobit.contact' },

@@ -17,6 +17,11 @@ const COLUMNS: {
     label: 'Buscar trabajo',
     links: [
       { path: '/', label: 'Buscar ofertas' },
+      {
+        path: '/donde-buscar-trabajo-en-uruguay',
+        label: 'Dónde buscar trabajo',
+      },
+      { path: '/primer-empleo', label: 'Primer empleo' },
       { path: '/mercado', label: 'Mercado' },
       { path: '/?view=news', label: 'Novedades' },
     ],

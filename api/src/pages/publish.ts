@@ -1,5 +1,21 @@
-import { button, card, grid, hero, section, webPage } from './components.ts'
+import { faqLd, faqSection, metaWith, type QA } from './aeo.ts'
+import { button, card, grid, hero, section } from './components.ts'
 import { layout } from './layout.ts'
+
+/** Lo de otros sitios se leyó en sus páginas el 21/12/2026: buscojobs.com.uy/tarifas,
+ * uy.computrabajo.com y gub.uy/tramites/servicio-publico-apoyo-empleo. */
+const PUBLISH_FAQ: QA[] = [
+  {
+    question: '¿Dónde publico una oferta de trabajo gratis en Uruguay?',
+    answer:
+      'En JobIt publicar ofertas es gratis hoy, con una cuenta de empresa que se revisa antes de que los avisos salgan. Computrabajo también ofrece publicar gratis, y Vía Trabajo, del Ministerio de Trabajo, no tiene costo para empresas inscriptas en BPS, DGI y MTSS.',
+  },
+  {
+    question: '¿Cuánto cuesta publicar una oferta de empleo en Uruguay?',
+    answer:
+      'Depende del sitio. En JobIt hoy no cuesta nada. En BuscoJobs, la publicación común de 15 días figuraba a $ 2.399 + IVA el 21 de diciembre de 2026, y las destacadas cuestan más. Confirmá siempre la tarifa en el sitio de cada portal.',
+  },
+]
 
 /**
  * `/publicar`: la puerta indexable para quien quiere publicar. Quien busca trabajo
@@ -67,7 +83,12 @@ ${section(
     ),
   ]),
 )}
+${faqSection(PUBLISH_FAQ)}
 <p class="muted">Más sobre qué se guarda y qué no en la <a href="/privacidad">política de privacidad</a>.</p>`
 
-  return layout(webPage(title, description, '/publicar'), body, { wide: true })
+  return layout(
+    metaWith(title, description, '/publicar', [faqLd(PUBLISH_FAQ)!]),
+    body,
+    { wide: true },
+  )
 }

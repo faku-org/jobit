@@ -395,6 +395,12 @@ async function main(): Promise<void> {
     },
     { pattern: '/precios', path: '/precios', budget: 'html', expect: [200] },
     {
+      pattern: '/donde-buscar-trabajo-en-uruguay',
+      path: '/donde-buscar-trabajo-en-uruguay',
+      budget: 'html',
+      expect: [200],
+    },
+    {
       pattern: '/comparativas',
       path: '/comparativas',
       budget: 'html',

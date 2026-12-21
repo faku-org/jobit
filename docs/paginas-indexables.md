@@ -14,11 +14,12 @@ desarrollo).
 | `/mercado`                                                                                                            | Quien busca                                             | —                                                        |
 | `/entrevista/<rubro>`                                                                                                 | Quien busca: guía de entrevista                         | `FAQPage`                                                |
 | `/trabajo-sin-experiencia`, `/primer-empleo`, `/trabajo-para-estudiantes`, `/trabajo-part-time`, `/llamados-publicos` | Quien busca su primer empleo o medio horario            | `WebPage`, `FAQPage`, `ItemList`                         |
+| `/donde-buscar-trabajo-en-uruguay`                                                                                    | Quien pregunta en qué páginas buscar trabajo            | `WebPage`, `ItemList`, `FAQPage`                         |
 | `/comparativas` y `/comparativas/<slug>`                                                                              | Quien compara portales de empleo                        | `WebPage`, `FAQPage`                                     |
 | `/que-es-jobit`                                                                                                       | Quien busca saber qué es JobIt (y desambiguar la marca) | `Organization`, `WebPage`, `FAQPage`                     |
 | `/precios` (y `/pricing` → 301)                                                                                       | Quien quiere saber si es gratis                         | `WebPage`, `FAQPage`                                     |
 | `/servicios/<slug>`                                                                                                   | Quien busca un servicio                                 | `Service`, `ProfilePage`                                 |
-| `/publicar`                                                                                                           | **Quien quiere publicar**: qué hace el panel de empresa | `WebPage`                                                |
+| `/publicar`                                                                                                           | **Quien quiere publicar**: qué hace el panel de empresa | `WebPage`, `FAQPage`                                     |
 | `/design`                                                                                                             | Diseño, marca y prensa: cómo está hecha la interfaz     | `WebPage`                                                |
 | `/press`                                                                                                              | Prensa: qué es JobIt, en una línea y en un párrafo      | `WebPage`                                                |
 | `/investors`                                                                                                          | Inversores y alianzas: tesis, producto y modelo         | `WebPage`                                                |
@@ -49,6 +50,15 @@ JobIt Uruguay, enlaces a estas páginas y `Organization` con `alternateName` y
 `disambiguatingDescription` para no mezclarla con otros homónimos. `llms.txt`
 desambigua igual. El runbook del audit y el kit de outreach viven en
 [`docs/aeo/`](aeo/README.md).
+
+`/donde-buscar-trabajo-en-uruguay` (`api/src/pages/portals.ts`) lista los portales por
+orden alfabético, con JobIt primero y declarado como propio. Lo que dice de cada
+sitio se leyó en su propia página el día de `PORTALS_CHECKED`; las cantidades son
+las ofertas del feed por fuente y sin feed no se muestran.
+
+Los rastreadores declarados, incluidos los de asistentes de IA, tienen su propio
+límite de lectura (`CRAWLER_UA` en `api/src/index.ts`). La portada en texto plano
+sale solo para clientes de consola o para quien no acepta HTML.
 
 ## Las páginas de marca
 

@@ -58,7 +58,7 @@ en su `.env.example`.
 | [`fixes-2026-12-12-v0.65.0/`](fixes-2026-12-12-v0.65.0/README.md) | Lote del 12/12: sin blur, enlaces a empresas, filtros, llamados sin abrir, Configuración en 4 grupos, Mercado, login de empresa, `bun dev`.                                                |
 | [`fixes-2026-12-20-v0.90.0/`](fixes-2026-12-20-v0.90.0/README.md) | Lote de anotaciones del 16/12 que quedaba pendiente: Treg con clave por defecto y cupo, fuentes e internacional, test por secciones, Ctrl+K semántico con Ether y onboarding v2 con Ether. |
 | [`fixes-2026-12-21-v0.91.0/`](fixes-2026-12-21-v0.91.0/README.md) | Audit OpenAEO: portada con texto sin JS, qué es JobIt, precios, preguntas del comprador, comparativas, JSON-LD y runbook AEO.                                                              |
-| [`aeo/`](aeo/README.md)                                           | Visibilidad en asistentes de IA: audit OpenAEO, runbook para repetirlo y outreach a listas de terceros.                                                                                    |
+| [`aeo/`](aeo/README.md)                                           | Visibilidad en asistentes de IA: audit OpenAEO, runbook para repetirlo, plan para Gemini y outreach a listas de terceros.                                                                  |
 
 Para el panorama general ver [`../Architecture.md`](../Architecture.md) y para
 las convenciones de interfaz [`../DESIGN.md`](../DESIGN.md).
