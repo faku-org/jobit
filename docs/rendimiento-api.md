@@ -65,7 +65,8 @@ Una fila por patrón de ruta:
 
 - **Páginas HTML**: `/emprendedores`, `/empleo/:id`, `/rubro/:slug`, `/departamento/:slug`,
   `/puesto/:slug`, `/empresas/:slug`, `/publicar`, `/design`, `/press`,
-  `/investors`, `/contacto`, `/que-es-jobit`, `/precios`, `/comparativas`,
+  `/investors`, `/contacto`, `/que-es-jobit`, `/precios`,
+  `/donde-buscar-trabajo-en-uruguay`, `/comparativas`,
   `/comparativas/:slug`, las cinco guías (`/trabajo-sin-experiencia`,
   `/primer-empleo`, `/trabajo-para-estudiantes`, `/trabajo-part-time`,
   `/llamados-publicos`), `/entrevista/:slug`, `/entrevista/:slug/:role`,

@@ -49,6 +49,7 @@ const PROXY = {
       '/que-es-jobit',
       '/precios',
       '/pricing',
+      '/donde-buscar-trabajo-en-uruguay',
       '/comparativas',
       '/trabajo-sin-experiencia',
       '/primer-empleo',

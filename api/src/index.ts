@@ -102,12 +102,14 @@ const READ_LIMIT: Limit = { windowMs: MINUTE, max: 120 }
  * Un buscador recorre el sitemap de corrido: cientos de avisos en un par de
  * minutos y desde unas pocas direcciones. Con el presupuesto de una persona se
  * corta a la mitad y el resto del tablero queda sin indexar, así que el
- * rastreador declarado tiene su propio balde. Es más ancho, no infinito: el
+ * rastreador declarado tiene su propio balde. Los de los asistentes de IA
+ * entran igual: un 429 los deja sin leer la página que iban a citar (#332).
+ * Es más ancho, no infinito: el
  * user-agent lo escribe cualquiera.
  */
 const CRAWLER_LIMIT: Limit = { windowMs: MINUTE, max: 1200 }
 const CRAWLER_UA =
-  /(googlebot|bingbot|yandexbot|duckduckbot|applebot|baiduspider|petalbot)\//i
+  /(googlebot|bingbot|yandexbot|duckduckbot|applebot|baiduspider|petalbot|gptbot|oai-searchbot|chatgpt-user|claudebot|claude-user|claude-searchbot|perplexitybot|perplexity-user|ccbot|meta-externalagent|amazonbot|duckassistbot|mistralai-user)\/|\bgoogleother\b|\bgemini-deep-research\b/i
 /**
  * The browser sends this once a day. The ceiling is for the whole carrier NAT
  * behind one address, not for one person, and a refused row costs nothing:

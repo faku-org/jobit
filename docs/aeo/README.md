@@ -12,6 +12,12 @@ skill open source [OpenAEO](https://github.com/wespreadjam/openaeo) (MIT).
   [`accuracy.md`](2026-12-21/accuracy.md), [`competitors.md`](2026-12-21/competitors.md),
   [`prompts.md`](2026-12-21/prompts.md) y [`site-check.json`](2026-12-21/site-check.json).
 
+## Plan vigente
+
+- [`geo-gemini.md`](geo-gemini.md): por qué Gemini no nombra a JobIt, qué se cambió
+  en el sitio, qué acciones externas necesitan a Faku y cómo se mide.
+- [`outreach.md`](outreach.md): textos y destinos para entrar en listas de terceros.
+
 ## Outreach a listas de terceros
 
 Kit listo para enviar (contactos verificados, mensajes por destino y tabla de
@@ -85,6 +91,8 @@ historial en el servidor. Para medir tráfico desde asistentes de IA sin romperl
 
 ## Páginas que sostienen el AEO
 
+- `/donde-buscar-trabajo-en-uruguay`: qué portales hay, qué pide cada uno y por
+  dónde empezar. Es la página canónica para «páginas para buscar trabajo en Uruguay».
 - `/que-es-jobit`: definición y desambiguación contra otros JobIt.
 - `/precios` (y `/pricing` → 301): buscar gratis, publicar gratis hoy.
 - `/trabajo-sin-experiencia`, `/primer-empleo`, `/trabajo-para-estudiantes`,

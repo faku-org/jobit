@@ -323,6 +323,8 @@ export interface BuyerGuide {
   related: { href: string; label: string }[]
 }
 
+const WHERE_LABEL = 'Dónde buscar trabajo en Uruguay'
+
 const GUIDE_NO_EXPERIENCE: BuyerGuide = {
   slug: 'trabajo-sin-experiencia',
   eyebrow: 'Sin experiencia',
@@ -362,6 +364,7 @@ const GUIDE_NO_EXPERIENCE: BuyerGuide = {
     },
   ],
   related: [
+    { href: '/donde-buscar-trabajo-en-uruguay', label: WHERE_LABEL },
     { href: '/primer-empleo', label: 'Primer empleo en Uruguay' },
     { href: '/trabajo-para-estudiantes', label: 'Trabajo para estudiantes' },
     { href: '/rubro/ventas', label: 'Ofertas en ventas' },
@@ -391,6 +394,11 @@ const GUIDE_FIRST_JOB: BuyerGuide = {
         'Filtrá ofertas que no pidan experiencia, prepará un currículum breve y claro, postulá a un número acotado de avisos por día y hacé seguimiento. JobIt reúne ofertas de varios portales y llamados del Estado para no buscar en cinco sitios distintos.',
     },
     {
+      question: '¿Hay programas públicos para el primer empleo en Uruguay?',
+      answer:
+        'Sí. Yo Estudio y Trabajo, coordinado por el Ministerio de Trabajo, da una primera experiencia laboral formal a jóvenes de 15 a 24 años que estudian; se entra por sorteo, en convocatorias con fecha. Vía Trabajo, del mismo ministerio, ofrece ofertas y orientación laboral gratis desde los 15 años.',
+    },
+    {
       question: '¿Qué pongo en el currículum si nunca trabajé?',
       answer:
         'Estudios, cursos, habilidades, voluntariados, trabajos de cuidado o proyectos personales. Podés incluir una línea sobre por qué te interesa el puesto.',
@@ -407,6 +415,7 @@ const GUIDE_FIRST_JOB: BuyerGuide = {
     },
   ],
   related: [
+    { href: '/donde-buscar-trabajo-en-uruguay', label: WHERE_LABEL },
     { href: '/trabajo-sin-experiencia', label: 'Trabajo sin experiencia' },
     { href: '/trabajo-para-estudiantes', label: 'Trabajo para estudiantes' },
     { href: '/que-es-jobit', label: 'Qué es JobIt' },
@@ -453,6 +462,7 @@ const GUIDE_STUDENTS: BuyerGuide = {
     },
   ],
   related: [
+    { href: '/donde-buscar-trabajo-en-uruguay', label: WHERE_LABEL },
     { href: '/trabajo-part-time', label: 'Trabajo part time' },
     { href: '/primer-empleo', label: 'Primer empleo' },
     { href: '/trabajo-sin-experiencia', label: 'Trabajo sin experiencia' },
@@ -541,6 +551,7 @@ const GUIDE_STATE: BuyerGuide = {
     },
   ],
   related: [
+    { href: '/donde-buscar-trabajo-en-uruguay', label: WHERE_LABEL },
     { href: '/', label: 'Ver todas las ofertas' },
     { href: '/mercado', label: 'Mercado laboral' },
     { href: '/que-es-jobit', label: 'Qué es JobIt' },
@@ -617,6 +628,8 @@ export interface Comparison {
   intro: string
   otherName: string
   otherUrl: string
+  /** Encabezados y título de la tabla, si no es «aspecto, JobIt, el otro». */
+  table?: { title: string; head: [string, string, string] }
   rows: [string, string, string][]
   whenJobit: string[]
   whenOther: string[]
@@ -659,12 +672,12 @@ const COMPARISONS_DATA: Comparison[] = [
       [
         'Puestos sin experiencia',
         'Los marca y tiene un filtro específico.',
-        'Se busca por rubro, departamento y palabras clave.',
+        'Su portada tiene una pestaña «Primer empleo».',
       ],
       [
         'Publicar ofertas',
         'Gratis hoy, desde el panel de empresa de JobIt.',
-        'Según las condiciones que publica BuscoJobs en su sitio.',
+        'Con tarifa: la publicación común de 15 días figura a $ 2.399 + IVA (leído el 21/12/2026).',
       ],
     ],
     whenJobit: [
@@ -690,7 +703,7 @@ const COMPARISONS_DATA: Comparison[] = [
       {
         question: '¿Cuánto cuesta publicar en BuscoJobs?',
         answer:
-          'Las condiciones y precios de publicación los define BuscoJobs en su sitio. En JobIt publicar es gratis hoy.',
+          'Su página de tarifas muestra la publicación común de 15 días a $ 2.399 + IVA y opciones destacadas más caras (leído el 21/12/2026; puede cambiar). En JobIt publicar es gratis hoy.',
       },
     ],
     related: [
@@ -744,7 +757,7 @@ const COMPARISONS_DATA: Comparison[] = [
       [
         'Publicar ofertas',
         'Gratis hoy, desde el panel de empresa.',
-        'Según las condiciones que publica Computrabajo.',
+        'Su portada ofrece publicar ofertas gratis (leído el 21/12/2026).',
       ],
     ],
     whenJobit: [
@@ -866,12 +879,16 @@ const COMPARISONS_DATA: Comparison[] = [
     slug: 'alternativas-a-buscojobs',
     title: 'Alternativas a BuscoJobs para buscar trabajo en Uruguay',
     description:
-      'Alternativas a BuscoJobs en Uruguay: JobIt, Computrabajo, Gallito, LinkedIn, Indeed y Uruguay Concursa, qué ofrece cada una y cómo combinarlas.',
+      'Alternativas a BuscoJobs en Uruguay: JobIt, Computrabajo, Gallito, LinkedIn, Uruguay Concursa y Vía Trabajo: qué ofrece cada una y cómo combinarlas.',
     h1: 'Alternativas a BuscoJobs en Uruguay',
     intro:
       'Si buscás alternativas a BuscoJobs para encontrar trabajo en Uruguay, estas son las opciones más usadas y para qué sirve cada una. No son excluyentes: muchas personas combinan un buscador como JobIt con los portales donde quieren postular.',
     otherName: 'BuscoJobs',
     otherUrl: 'https://www.buscojobs.com.uy/',
+    table: {
+      title: 'Las alternativas, una por una',
+      head: ['Sitio', 'Qué es', 'Para qué sirve'],
+    },
     rows: [
       [
         'JobIt',
@@ -902,6 +919,11 @@ const COMPARISONS_DATA: Comparison[] = [
         'Uruguay Concursa',
         'Portal oficial de llamados del sector público.',
         'Concursos y llamados del Estado.',
+      ],
+      [
+        'Vía Trabajo',
+        'Plataforma gratuita del Ministerio de Trabajo, desde los 15 años.',
+        'Ofertas, orientación laboral y capacitación.',
       ],
     ],
     whenJobit: [
@@ -957,8 +979,8 @@ ${hero('Comparativa', escapeHtml(item.h1), escapeHtml(item.intro), [
 ])}
 ${section(
   'tabla',
-  `JobIt y ${escapeHtml(item.otherName)} lado a lado`,
-  `<div class="table-wrap fit"><table><thead><tr><th></th><th>JobIt</th><th>${escapeHtml(item.otherName)}</th></tr></thead><tbody>${item.rows
+  escapeHtml(item.table?.title ?? `JobIt y ${item.otherName} lado a lado`),
+  `<div class="table-wrap fit"><table><thead><tr>${(item.table?.head ?? ['Aspecto', 'JobIt', item.otherName]).map((label) => `<th scope="col">${escapeHtml(label)}</th>`).join('')}</tr></thead><tbody>${item.rows
     .map(
       ([aspect, jobit, other]) =>
         `<tr><td><strong>${escapeHtml(aspect)}</strong></td><td>${escapeHtml(jobit)}</td><td>${escapeHtml(other)}</td></tr>`,
@@ -998,7 +1020,10 @@ ${hero(
   'Comparativas',
   'JobIt frente a otros portales de empleo',
   'Comparativas claras para elegir dónde buscar trabajo en Uruguay. JobIt reúne ofertas de varios portales y llamados del Estado; estos son los otros sitios que conviene conocer.',
-  [button('/', 'Buscar ofertas en JobIt')],
+  [
+    button('/', 'Buscar ofertas en JobIt'),
+    button('/donde-buscar-trabajo-en-uruguay', 'Dónde buscar trabajo', 'ghost'),
+  ],
 )}
 ${section(
   'paginas',
