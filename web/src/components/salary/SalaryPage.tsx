@@ -407,7 +407,7 @@ export function SalaryPage({
 
       {area === 'calc' ? (
         <div className="space-y-5">
-          <section className="rounded-2xl border border-sky/50 bg-surface p-5 shadow-[var(--shadow-card)]">
+          <section className="rounded-2xl border border-sky/50 bg-surface p-6 shadow-[var(--shadow-card)]">
             <h2 className="text-sm font-semibold tracking-tight text-ink">
               {t('net.form.title')}
             </h2>
@@ -515,7 +515,7 @@ export function SalaryPage({
             ) : null}
           </section>
 
-          <section className="rounded-2xl border border-sky/50 bg-surface p-5 shadow-[var(--shadow-card)]">
+          <section className="rounded-2xl border border-sky/50 bg-surface p-6 shadow-[var(--shadow-card)]">
             <h2 className="text-sm font-semibold tracking-tight text-ink">
               {t('net.result.title')}
             </h2>

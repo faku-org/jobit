@@ -250,7 +250,7 @@ ul.jobs li {
   border: 1px solid var(--edge);
   border-radius: 1rem;
   box-shadow: var(--sh-card);
-  padding: 0.9rem 1rem;
+  padding: 1.1rem 1.3rem;
 }
 ul.jobs li:hover,
 ul.jobs li:has(a:focus-visible) {

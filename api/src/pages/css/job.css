@@ -11,7 +11,7 @@
   border: 1px solid var(--edge);
   border-radius: 1.5rem;
   box-shadow: var(--sh-card);
-  padding: 1.25rem 1.1rem 1.5rem;
+  padding: 1.35rem 1.5rem 1.6rem;
   margin-top: 0.75rem;
 }
 .sheet h1 {
@@ -52,7 +52,7 @@
   border: 1px solid var(--edge);
   background: var(--mist);
   border-radius: 1rem;
-  padding: 0.7rem 0.85rem;
+  padding: 0.85rem 1.05rem;
 }
 .fact .i {
   margin-top: 0.15rem;
@@ -194,7 +194,7 @@
 }
 .rich dl.fields {
   margin: 0.7rem 0 0;
-  padding: 0.7rem 0.85rem;
+  padding: 0.85rem 1.05rem;
   border-radius: 0.75rem;
   background: var(--mist);
   display: grid;
@@ -229,7 +229,7 @@
   border: 1px solid var(--brand);
   background: color-mix(in srgb, var(--brand) 6%, var(--surface));
   border-radius: 1rem;
-  padding: 1rem 1rem 1.1rem;
+  padding: 1.2rem 1.3rem 1.3rem;
 }
 .req > h2 {
   color: var(--ink);
@@ -278,8 +278,8 @@ ul.checks .tick {
   position: sticky;
   bottom: 0;
   z-index: 5;
-  margin: 1.25rem -1.1rem -1.5rem;
-  padding: 3.5rem 1.1rem 0.75rem;
+  margin: 1.25rem -1.5rem -1.6rem;
+  padding: 3.5rem 1.5rem 0.75rem;
   pointer-events: none;
   border-radius: 0 0 1.5rem 1.5rem;
   background: linear-gradient(
@@ -457,7 +457,7 @@ ul.checks .tick {
   color: var(--onpanel);
   border: 1px solid var(--edge);
   border-radius: 1.5rem;
-  padding: 1.25rem 1.1rem;
+  padding: 1.4rem 1.5rem;
   box-shadow: var(--sh-panel);
 }
 .keep h2 {
@@ -538,7 +538,7 @@ ul.checks .tick {
   background: var(--surface);
   border: 1px solid var(--edge);
   border-radius: 1rem;
-  padding: 0.75rem 0.9rem;
+  padding: 0.9rem 1.1rem;
   box-shadow: var(--sh-card);
 }
 .similar li a:hover {

@@ -91,7 +91,7 @@ export function BusinessCard({
   footer?: ReactNode
 }) {
   return (
-    <section className="rounded-2xl border border-sky/50 bg-surface p-5">
+    <section className="rounded-2xl border border-sky/50 bg-surface p-6">
       <h3 className="text-sm font-semibold tracking-tight text-ink">{title}</h3>
       {hint ? (
         <p className="mt-1 text-xs leading-relaxed text-muted">{hint}</p>

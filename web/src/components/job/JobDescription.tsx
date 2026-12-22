@@ -106,7 +106,7 @@ function BlockView({ block, profile }: { block: Block; profile: Profile }) {
 
   if (block.kind === 'fields') {
     return (
-      <dl className="mt-3 grid gap-x-3 gap-y-1.5 rounded-xl bg-mist px-3.5 py-3 sm:grid-cols-[auto_1fr]">
+      <dl className="mt-3 grid gap-x-3 gap-y-1.5 rounded-xl bg-mist px-4 py-3.5 sm:grid-cols-[auto_1fr]">
         {block.rows.map((row) => {
           const hours =
             fold(row.label) === 'horario' ? weeklyHours(row.value) : null
@@ -151,7 +151,7 @@ function BlockView({ block, profile }: { block: Block; profile: Profile }) {
 
   if (block.kind === 'contact') {
     return (
-      <div className="mt-4 rounded-xl border border-brand/30 bg-brand/5 px-3.5 py-3">
+      <div className="mt-4 rounded-xl border border-brand/30 bg-brand/5 px-4 py-3.5">
         <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
           <Phone aria-hidden className="size-3.5" />
           {t('offer.contact')}
@@ -200,7 +200,7 @@ export function JobDescription({ text, profile }: JobDescriptionProps) {
   return (
     <div>
       {perks.length > 0 || matches.length > 0 ? (
-        <div className="mb-4 rounded-xl border border-brand/30 bg-brand/5 px-3.5 py-3">
+        <div className="mb-4 rounded-xl border border-brand/30 bg-brand/5 px-4 py-3.5">
           <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
             <AuraSpark intro={false} />
             {t('offer.perks')}

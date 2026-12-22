@@ -148,7 +148,7 @@ export function Tracking({
                   key={entry.id}
                   layout
                   animate={{ opacity: 1, y: 0 }}
-                  className="rounded-2xl border border-sky/50 bg-surface p-4"
+                  className="rounded-2xl border border-sky/50 bg-surface p-5"
                   exit={{ opacity: 0, y: -8, scale: 0.98 }}
                   initial={{ opacity: 0, y: 16 }}
                   transition={{

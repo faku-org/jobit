@@ -171,7 +171,7 @@ export function SectionQuestions({
           <fieldset
             key={entry.id}
             aria-invalid={isMissing || undefined}
-            className={`rounded-2xl border bg-surface p-4 ${
+            className={`rounded-2xl border bg-surface p-5 ${
               isMissing ? 'border-danger/70' : 'border-sky/50'
             }`}
           >

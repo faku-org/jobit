@@ -111,7 +111,7 @@ function OfferHeader({
   const t = useT()
 
   return (
-    <header className="flex flex-col gap-2.5 border-b border-sky/40 px-4 py-3 sm:flex-row sm:items-start sm:gap-3 sm:px-5 sm:py-4">
+    <header className="flex flex-col gap-2.5 border-b border-sky/40 px-5 py-4 sm:flex-row sm:items-start sm:gap-3 sm:px-6 sm:py-5">
       <div className="min-w-0 flex-1">
         {isMatch ? (
           <span className={`${chipClass} mb-2 bg-panel text-onpanel`}>
@@ -219,7 +219,7 @@ function PrepSection({ job }: { job: Job }) {
 
   return (
     <details className="group rounded-2xl border border-sky/50 bg-surface">
-      <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-4 [&::-webkit-details-marker]:hidden">
         <GraduationCap aria-hidden className="size-4 shrink-0 text-brand" />
         <span className="text-sm font-semibold text-ink">
           {t('offer.prepare')}
@@ -229,7 +229,7 @@ function PrepSection({ job }: { job: Job }) {
           className="ml-auto size-4 shrink-0 text-muted transition-transform group-open:rotate-180"
         />
       </summary>
-      <div className="border-t border-sky/40 px-4 py-3">
+      <div className="border-t border-sky/40 px-5 py-4">
         <PrepTips items={items} />
         {roleGuide ? (
           <a
@@ -368,7 +368,7 @@ export function JobOfferPage({
           su alto (`--apply-pill`), el borde inferior que la separa del fondo
           (0,75rem + safe-area en el teléfono, 1rem desde `sm`) y un respiro. */}
       <div
-        className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4 sm:px-5 sm:pt-5"
+        className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-5 sm:px-6 sm:pt-6"
         style={{ '--apply-pill': `${pillHeight}px` } as CSSProperties}
       >
         <div className="space-y-5 pb-[calc(var(--apply-pill,5rem)+1.5rem+env(safe-area-inset-bottom))] sm:space-y-6 sm:pb-[calc(var(--apply-pill,5rem)+1.75rem)]">

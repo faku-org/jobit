@@ -51,7 +51,7 @@ function Block({
   children: ReactNode
 }) {
   return (
-    <section className="rounded-2xl border border-sky/50 bg-surface p-5">
+    <section className="rounded-2xl border border-sky/50 bg-surface p-6">
       <div className="flex items-start gap-2.5">
         <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg bg-mist text-brand">
           <Icon aria-hidden className="size-4" />

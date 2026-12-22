@@ -12,7 +12,7 @@
   color: var(--onpanel);
   border-radius: 1rem;
   box-shadow: var(--sh-panel);
-  padding: 1.5rem 1.25rem 1.75rem;
+  padding: 1.85rem 1.6rem 2rem;
   margin-top: 1rem;
 }
 .island h1 {
@@ -117,7 +117,7 @@
   border: 1px solid var(--edge);
   border-radius: 1rem;
   box-shadow: var(--sh-card);
-  padding: 1rem 1.1rem;
+  padding: 1.3rem 1.5rem;
   margin: 0;
 }
 .card h3 {
@@ -183,7 +183,7 @@
 }
 .pull {
   margin: 1.25rem 0 0;
-  padding: 0.9rem 1.1rem;
+  padding: 1.05rem 1.35rem;
   border-radius: 1rem;
   background: color-mix(in srgb, var(--onpanel) 10%, transparent);
 }
@@ -196,7 +196,7 @@
   color: var(--ink);
 }
 .quote {
-  padding: 0.8rem 1rem;
+  padding: 0.95rem 1.25rem;
   margin: 1rem 0;
   color: var(--soft);
   background: var(--wash);
@@ -212,7 +212,7 @@ dl.facts > div {
   background: var(--surface);
   border: 1px solid var(--edge);
   border-radius: 1rem;
-  padding: 0.9rem 1rem;
+  padding: 1.1rem 1.3rem;
   box-shadow: var(--sh-card);
 }
 dl.facts dt {
@@ -446,7 +446,7 @@ dl.facts dd {
 .do-dont .yes,
 .do-dont .no {
   border-radius: 1rem;
-  padding: 0.85rem 1rem;
+  padding: 1rem 1.25rem;
   background: var(--surface);
   border: 1px solid var(--edge);
 }
@@ -600,7 +600,7 @@ ul.brand-grid {
 @media (max-width: 47.99rem) {
   .island {
     border-radius: 1rem;
-    padding: 1.25rem 1rem 1.5rem;
+    padding: 1.5rem 1.3rem 1.75rem;
   }
 }
 @media (min-width: 48rem) {
@@ -633,7 +633,7 @@ ul.brand-grid {
   background: var(--wash);
   border: 1px solid var(--edge);
   border-radius: 1.5rem;
-  padding: 1.25rem;
+  padding: 1.5rem;
   margin: 0 0 1.75rem;
 }
 .dir-featured-title {
@@ -674,7 +674,7 @@ ul.brand-grid {
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 0.5rem;
+  padding: 0.65rem;
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--edge);
@@ -765,7 +765,7 @@ ul.brand-grid {
   /* Crece hasta el alto de la tarjeta (el de la fila): el contenido arranca
      siempre a la misma Y, el alto del recuadro y el solape son fijos. */
   flex: 1 1 auto;
-  padding: 0.55rem 0.5rem 0.4rem;
+  padding: 0.65rem 0.65rem 0.5rem;
   min-width: 0;
   color: var(--ink);
 }

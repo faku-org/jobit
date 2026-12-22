@@ -125,7 +125,7 @@ export function AccountPanel({ reason, onReady, onCancel }: AccountPanelProps) {
 
   if (mode === 'codes') {
     return (
-      <div className="rounded-2xl border border-sky/50 bg-surface p-5 shadow-[var(--shadow-hairline)]">
+      <div className="rounded-2xl border border-sky/50 bg-surface p-6 shadow-[var(--shadow-hairline)]">
         <h2 className="flex items-center gap-2 text-lead font-semibold text-ink">
           <KeyRound aria-hidden className="size-4 text-brand" />
           {t('account.panel.codesTitle')}
@@ -151,7 +151,7 @@ export function AccountPanel({ reason, onReady, onCancel }: AccountPanelProps) {
 
   return (
     <form
-      className="rounded-2xl border border-sky/50 bg-surface p-5 shadow-[var(--shadow-hairline)]"
+      className="rounded-2xl border border-sky/50 bg-surface p-6 shadow-[var(--shadow-hairline)]"
       onSubmit={submit}
     >
       <h2 className="flex items-center gap-2 text-lead font-semibold text-ink">

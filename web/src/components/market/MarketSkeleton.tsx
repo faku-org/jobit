@@ -34,7 +34,7 @@ export function MarketPanelSkeleton() {
         ))}
       </div>
 
-      <section className="skeleton-pulse rounded-2xl border border-sky/50 bg-surface p-5">
+      <section className="skeleton-pulse rounded-2xl border border-sky/50 bg-surface p-6">
         <div className="h-4 w-44 rounded-full bg-sky/60" />
         <div className="mt-2 h-3 w-64 max-w-full rounded-full bg-mist" />
         <div className="mt-5 space-y-4">
