@@ -56,7 +56,7 @@ export function organizationLd(): Record<string, unknown> {
   }
 }
 
-function metaWith(
+export function metaWith(
   title: string,
   description: string,
   path: string,
@@ -74,7 +74,7 @@ function metaWith(
   return { ...base, jsonLd: blocks }
 }
 
-const faqSection = (
+export const faqSection = (
   items: QA[],
   id = 'preguntas',
   title = 'Preguntas frecuentes',
@@ -945,7 +945,7 @@ export const COMPARISONS = COMPARISONS_DATA
 export const comparison = (slug: string): Comparison | null =>
   COMPARISONS.find((item) => item.slug === slug) ?? null
 
-const externalLink = (url: string, label: string): string =>
+export const externalLink = (url: string, label: string): string =>
   `<a href="${escapeHtml(url)}" rel="nofollow noopener" target="_blank">${escapeHtml(label)}</a>`
 
 export function comparisonPageHtml(item: Comparison): string {

@@ -24,6 +24,7 @@ describe('paletteCommands', () => {
         'saved',
         'postulaciones',
         'market',
+        'business',
         'news',
         'test',
         'salary',

@@ -45,6 +45,7 @@ export function directLinks(jobId: string = SAMPLE_JOB_ID): DirectLinkGroup[] {
           href: '/departamento/Montevideo',
         },
         { label: 'Mercado', href: '/mercado' },
+        { label: 'Emprendedores', href: '/emprendedores' },
         { label: 'Directorio de empresas', href: '/empresas' },
       ],
     },

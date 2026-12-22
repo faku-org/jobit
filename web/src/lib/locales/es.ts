@@ -26,6 +26,8 @@ export const es = {
   'menu.settingsHint': 'Escala, accesibilidad y más',
   'menu.newsHint': 'Lo que encaja con vos y lo que se viene',
   'menu.helpHint': 'Cómo buscar, atajos y qué hay en cada sección',
+  'menu.business': 'Emprendedores',
+  'menu.businessHint': 'Impuestos, dólar y sueldos por rubro',
   'menu.beta': 'Beta',
   'menu.feedback': 'Enviar feedback',
   'menu.feedbackHint': 'Problemas, ideas o comentarios',
@@ -55,6 +57,7 @@ export const es = {
   'footer.col.companies': 'Empresas',
   'footer.companies.directory': 'Directorio',
   'footer.companies.publish': 'Publicar ofertas',
+  'footer.companies.business': 'Emprendedores',
   'footer.companies.panel': 'Entrar al panel',
   'footer.companies.services': 'Servicios y oficios',
   'footer.col.jobit': 'JobIt',
@@ -957,6 +960,159 @@ export const es = {
   'market.trend.help':
     'Usá las flechas para recorrer los días. Pasá el puntero o tocá para ver un día.',
 
+  /* Emprendedores (?view=business). */
+  'business.title': 'Emprendedores',
+  'business.lead':
+    'Los números que mira un negocio en Uruguay: precios, sueldos, impuestos y cuánto se paga en tu rubro. Sin cuenta.',
+  'business.nav': 'Secciones de Emprendedores',
+  'business.disclaimer':
+    'Información general tomada de fuentes oficiales. No reemplaza a tu contador ni lo que diga BPS o DGI sobre tu caso.',
+  'business.group.indicators': 'Indicadores',
+  'business.group.market': 'Tu mercado',
+  'business.group.advisory': 'Asesoría',
+  'business.prices': 'Precios y dólar',
+  'business.prices.lead':
+    'Cuánto subieron los precios y a cuánto cotizan las monedas y la UI.',
+  'business.wages': 'Sueldos y aportes',
+  'business.wages.lead':
+    'El piso legal para contratar y los aportes jubilatorios.',
+  'business.taxes': 'Impuestos',
+  'business.taxes.lead':
+    'Las tasas generales de IVA e IRAE, y la cuota fija para empresas chicas.',
+  'business.mono': 'Monotributo',
+  'business.mono.lead':
+    'Cuánto se paga por mes y hasta cuánto se puede facturar.',
+  'business.meta.from': 'Vigente desde el {date}',
+  'business.meta.period': 'Dato de {date}',
+  'business.meta.verified': 'Verificado el {date}',
+  'business.meta.stale': 'Puede haber un valor más nuevo: miralo en la fuente.',
+  'business.card.inflation': 'Inflación (IPC)',
+  'business.card.inflation.hint':
+    'Variación del Índice de Precios del Consumo.',
+  'business.card.wage': 'Salario mínimo nacional',
+  'business.card.wage.hint':
+    'Es el piso general. Tu rubro puede tener uno más alto en su Consejo de Salarios.',
+  'business.card.contributions': 'BPC y aporte jubilatorio',
+  'business.card.contributions.hint':
+    'Tasas de Industria y Comercio, sobre el sueldo nominal.',
+  'business.card.iva': 'IVA',
+  'business.card.iva.hint':
+    'La tasa mínima alcanza solo a los bienes y servicios que lista la ley.',
+  'business.card.irae': 'IRAE',
+  'business.card.irae.hint':
+    'Impuesto a la renta de las empresas, sobre la renta neta fiscal.',
+  'business.card.literalE': 'IVA mínimo (literal E)',
+  'business.card.literalE.hint':
+    'Cuota mensual fija para empresas que no pasan el tope de ingresos. La cuota reducida no corre para reinicios ni para todas las formas de empresa.',
+  'business.card.monotributoCaps': 'Topes anuales',
+  'business.card.monotributoCaps.hint':
+    'Pasado el tope, ya no corresponde monotributo.',
+  'business.ind.ipcMonth': 'En el mes',
+  'business.ind.ipcYear': 'Acumulado del año',
+  'business.ind.ipc12': 'Últimos 12 meses',
+  'business.ind.wageMonth': 'Por mes',
+  'business.ind.wageDay': 'Por jornal',
+  'business.ind.wageHour': 'Por hora',
+  'business.ind.bpc': 'BPC (base de cálculo de aportes e IRPF)',
+  'business.ind.pensionWorker': 'Jubilatorio, a cargo de quien trabaja',
+  'business.ind.pensionEmployer': 'Jubilatorio, a cargo de la empresa',
+  'business.ind.ivaBasic': 'Tasa básica',
+  'business.ind.ivaMinimum': 'Tasa mínima',
+  'business.ind.irae': 'Tasa',
+  'business.ind.literalE': 'Cuota mensual',
+  'business.ind.literalEFirst': 'Primeros 12 meses (25 %)',
+  'business.ind.literalESecond': 'Segundos 12 meses (50 %)',
+  'business.ind.literalEInvoice':
+    'Si facturás solo con e-factura: máximo sobre los ingresos del mes',
+  'business.ind.literalECap': 'Tope de ingresos por año',
+  'business.ind.monotributoSolo': 'Ingresos, empresa unipersonal',
+  'business.ind.monotributoPartners': 'Ingresos, sociedad de hecho',
+  'business.ind.monotributoAssets': 'Activos',
+  'business.rates.title': 'Tipo de cambio',
+  'business.rates.hint':
+    'Pesos uruguayos por unidad, según el Banco Central. Es la referencia oficial, no el precio de una casa de cambio.',
+  'business.rates.loading': 'Cargando las cotizaciones…',
+  'business.rates.error':
+    'El Banco Central no respondió. Probá de nuevo o miralo en su página.',
+  'business.rate.USD': 'Dólar',
+  'business.rate.EUR': 'Euro',
+  'business.rate.BRL': 'Real',
+  'business.rate.ARS': 'Peso argentino',
+  'business.rate.UI': 'Unidad Indexada (UI)',
+  'business.irpf': 'IRPF',
+  'business.irpf.lead':
+    'Cuánto se le retiene por mes a quien tenés en planilla.',
+  'business.irpf.title': 'IRPF de quien trabaja en relación de dependencia',
+  'business.irpf.hint':
+    'Escala mensual: cada tasa se aplica solo a la parte del sueldo que cae en su franja, y después se restan las deducciones.',
+  'business.irpf.band': 'Franja mensual',
+  'business.irpf.rate': 'Tasa',
+  'business.irpf.upTo': 'Hasta {to}',
+  'business.irpf.between': '{from} a {to}',
+  'business.irpf.above': 'Más de {from}',
+  'business.irpf.calc': 'Calcular un sueldo líquido',
+  'business.pay.title': 'Cuánto se paga por mes',
+  'business.pay.hint':
+    'Empresa unipersonal sin empleados, régimen general, empezada desde 2021. Los primeros dos años se paga menos.',
+  'business.pay.cover': 'Cobertura de salud',
+  'business.pay.first': 'Meses 1 a 12',
+  'business.pay.second': 'Meses 13 a 24',
+  'business.pay.third': 'Desde el mes 25',
+  'business.cover.none': 'Sin Fonasa',
+  'business.cover.alone': 'Fonasa, sin cónyuge ni hijos',
+  'business.cover.aloneChildren': 'Fonasa, con hijos',
+  'business.cover.couple': 'Fonasa, con cónyuge',
+  'business.cover.coupleChildren': 'Fonasa, con cónyuge e hijos',
+  'business.pending.title': 'Pendiente de verificar',
+  'business.pending.hint':
+    'Todavía no lo confirmamos contra la fuente oficial, así que no ponemos un número.',
+  'business.pending.employerRest':
+    'Fonasa, FRL y Fondo de Garantía a cargo de la empresa',
+  'business.pending.monotributoPartnerPayments':
+    'Aportes de monotributo para sociedades de hecho',
+  'business.market': 'Rubro y zona',
+  'business.market.lead':
+    'Cuánto se ofrece y cuánta gente se busca, según las ofertas publicadas hoy.',
+  'business.market.department': 'Departamento',
+  'business.market.allCategories': 'Todos los rubros',
+  'business.market.country': 'Todo el país',
+  'business.market.empty': 'No hay ofertas con ese cruce',
+  'business.market.emptyHint':
+    'Probá con otro departamento o con todos los rubros.',
+  'business.market.fig.offers': 'Ofertas publicadas',
+  'business.market.fig.fresh': '{n} en 30 días',
+  'business.market.fig.band': 'La mitad, de {min} a {max}',
+  'business.market.fig.noSalary': 'Muy pocos sueldos publicados',
+  'business.market.fig.publish': 'Dicen el sueldo',
+  'business.market.fig.entry': 'No piden experiencia',
+  'business.market.fig.of': '{n} de {total}',
+  'business.market.chart': 'Contra quién competís por gente',
+  'business.market.cut.pay': 'Sueldo por puesto',
+  'business.market.cut.roles': 'Puestos',
+  'business.market.cut.departments': 'Departamentos',
+  'business.market.cut.categories': 'Rubros',
+  'business.market.payHint':
+    'Sueldo mediano que publican las ofertas de cada puesto, si hay al menos cinco. Tocá uno para verlas.',
+  'business.market.countHint':
+    'Cantidad de ofertas publicadas. Tocá una fila para verlas.',
+  'business.market.payNote': '{median} · {n} ofertas',
+  'business.market.noPay':
+    'Ningún puesto tiene cinco sueldos publicados con este cruce.',
+  'business.market.source':
+    'Sale de las ofertas que reúne JobIt, las mismas de Mercado. No es una encuesta de sueldos.',
+  'business.advisory': 'Asesoría con IA',
+  'business.advisory.lead':
+    'Preguntas sobre tu negocio, respondidas con estos mismos números.',
+  'business.advisory.soon': 'En preparación',
+  'business.advisory.soonHint':
+    'Todavía no funciona y no se cobra nada. La idea es que sea un servicio pago; el precio no está definido.',
+  'business.advisory.what': 'Qué haría',
+  'business.advisory.whatHint':
+    'Contestar con los indicadores y el mercado de esta sección, citando la fuente de cada número. No reemplazaría a un contador.',
+  'business.advisory.data': 'Qué guardaría',
+  'business.advisory.dataHint':
+    'La propuesta: el plan y cuántas consultas se usaron por día, nunca la pregunta ni la respuesta. Hoy no pedimos ni guardamos nada.',
+
   'tabs.savedGroup': 'Guardadas y seguimiento',
 
   /* Perfil: foto y fuentes propias del tablero. */
@@ -1175,6 +1331,7 @@ export const es = {
   'command.view.applications': 'Mis postulaciones',
   'command.view.services': 'Servicios',
   'command.view.market': 'Mercado',
+  'command.view.business': 'Emprendedores',
   'command.view.news': 'Novedades',
   'command.view.analyst': 'Analista de mercado',
   'command.view.test': 'Test de autoconocimiento',

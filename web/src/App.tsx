@@ -170,6 +170,10 @@ const loadSalary = () =>
   import('./components/salary/SalaryPage.tsx').then((module) => ({
     default: module.SalaryPage,
   }))
+const loadBusiness = () =>
+  import('./components/business/BusinessPage.tsx').then((module) => ({
+    default: module.BusinessPage,
+  }))
 const loadChangelog = () =>
   import('./components/changelog/ChangelogPage.tsx').then((module) => ({
     default: module.ChangelogPage,
@@ -201,6 +205,7 @@ const SelfTest = lazy(loadSelfTest)
 const HelpPage = lazy(loadHelp)
 const SettingsPage = lazy(loadSettings)
 const SalaryPage = lazy(loadSalary)
+const BusinessPage = lazy(loadBusiness)
 const ChangelogPage = lazy(loadChangelog)
 const FeedbackTool = lazy(loadFeedbackTool)
 const CommandPalette = lazy(loadCommandPalette)
@@ -420,6 +425,7 @@ export default function App() {
   const isTestView = view === 'test'
   const isHelpView = view === 'help'
   const isSalaryView = view === 'salary'
+  const isBusinessView = view === 'business'
   const isSettingsView = view === 'settings'
   const isChangelogView = view === 'changelog'
   /** Páginas propias: sin pestañas, con su botón para volver al listado. */
@@ -429,6 +435,7 @@ export default function App() {
     isAnalystView ||
     isTestView ||
     isHelpView ||
+    isBusinessView ||
     isSettingsView ||
     isChangelogView ||
     isApplicationsView
@@ -449,7 +456,9 @@ export default function App() {
   const reviewing =
     reviewingDiscarded && canReviewDiscarded && discardedIds.length > 0
   const isMapMode = mapMode && view === 'all' && !reviewing
-  const market = useMarket(isMarketView || isNewsView || isAnalystView)
+  const market = useMarket(
+    isMarketView || isNewsView || isAnalystView || isBusinessView,
+  )
   const analyst = useAnalyst(isAnalystView)
   const customFeeds = useCustomFeeds(prefs.feeds, prefs.privacy)
   const apiSources = useApiSources(
@@ -569,7 +578,10 @@ export default function App() {
       prefetchMarket()
       prefetchJobs(jobsQueryKey(newsQuery))
     } else if (next === 'market') prefetchMarket()
-    else if (next === 'changelog') void loadChangelog()
+    else if (next === 'business') {
+      void loadBusiness()
+      prefetchMarket()
+    } else if (next === 'changelog') void loadChangelog()
     else if (next === 'all' || next === 'saved') {
       if (worthPrefetching(next))
         prefetchJobs(jobsQueryKey(jobsQuery(next, board)))
@@ -917,6 +929,7 @@ export default function App() {
           setPaletteOpen(true)
         }}
         onPrefetchPalette={() => void loadCommandPalette()}
+        onOpenBusiness={() => changeView('business')}
         onOpenHelp={() => changeView('help')}
         onOpenNews={() => changeView('news')}
         onOpenSettings={() => changeView('settings')}
@@ -925,6 +938,7 @@ export default function App() {
           changeView('changelog')
         }}
         onOpenFeedback={() => setFeedbackOpen(true)}
+        onPrefetchBusiness={() => prefetchView('business')}
         onPrefetchHelp={() => void loadHelp()}
         onPrefetchNews={() => prefetchView('news')}
         onPrefetchSettings={() => void loadSettings()}
@@ -939,9 +953,9 @@ export default function App() {
             arriba suma el safe area para no quedar bajo la isla; los costados
             respetan el notch en landscape. Sin inset es lo de siempre. */
         className={`mx-auto w-full flex-1 pt-[calc(6rem+env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] sm:pt-[calc(7rem+env(safe-area-inset-top))] ${
-          /* Configuración lleva un índice a la izquierda y una columna de
-             tarjetas de 45rem al lado: necesita más ancho que el resto. */
-          isSettingsView
+          /* Configuración y Emprendedores llevan un índice a la izquierda y una
+             columna de tarjetas al lado: necesitan más ancho que el resto. */
+          isSettingsView || isBusinessView
             ? 'max-w-5xl pb-16'
             : isMapMode
               ? 'max-w-6xl pb-16'
@@ -1075,6 +1089,18 @@ export default function App() {
                 savedIds={compareIds ?? savedIds}
                 seed={salarySeed}
                 onBack={() => changeView(compareIds ? 'saved' : 'all')}
+              />
+            </Suspense>
+          ) : isBusinessView ? (
+            <Suspense fallback={<JobListSkeleton className="mt-6" />}>
+              <BusinessPage
+                market={market}
+                onBack={() => changeView('all')}
+                onExplore={(filters) => {
+                  setView('all')
+                  setFilters({ ...EMPTY_FILTERS, ...filters })
+                }}
+                onOpenSalary={() => openSalary(null)}
               />
             </Suspense>
           ) : isHelpView ? (

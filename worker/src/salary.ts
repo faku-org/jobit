@@ -13,6 +13,11 @@ import type { Salary } from './types.ts'
 const MIN_CREDIBLE_SALARY = 8_000
 const MAX_CREDIBLE_SALARY = 900_000
 
+/** 11.111 y 111.111 son el relleno de un formulario que obliga a poner un
+ * sueldo: Computrabajo trae más de cien avisos así, y alcanzan para que la
+ * mediana de un puesto sea esa cifra. */
+const isPlaceholder = (value: number): boolean => /^1+$/.test(String(value))
+
 /** A distribution said with quartiles: an average would be dragged by the tail. */
 export interface SalarySummary {
   /** How many offers this was computed from; the rest publish no pay. */
@@ -31,6 +36,7 @@ export function monthlyPayOf(job: { salary: Salary | null }): number | null {
   const value = job.salary.min ?? job.salary.max
   if (value === null) return null
   if (value < MIN_CREDIBLE_SALARY || value > MAX_CREDIBLE_SALARY) return null
+  if (isPlaceholder(value)) return null
   return value
 }
 
