@@ -194,7 +194,7 @@ ${section(
     card(
       'bookOpen',
       'Preguntas para empezar',
-      'Trabajo sin experiencia, primer empleo, part time, estudiantes y llamados públicos.',
+      'Trabajo sin experiencia, primer empleo, medio tiempo (part time), estudiantes y llamados públicos.',
       { href: '/primer-empleo', label: 'Primer empleo' },
     ),
     card(
@@ -463,7 +463,10 @@ const GUIDE_STUDENTS: BuyerGuide = {
   ],
   related: [
     { href: '/donde-buscar-trabajo-en-uruguay', label: WHERE_LABEL },
-    { href: '/trabajo-part-time', label: 'Trabajo part time' },
+    {
+      href: '/trabajo-part-time',
+      label: 'Trabajo de medio tiempo (part time)',
+    },
     { href: '/primer-empleo', label: 'Primer empleo' },
     { href: '/trabajo-sin-experiencia', label: 'Trabajo sin experiencia' },
   ],
@@ -472,11 +475,11 @@ const GUIDE_STUDENTS: BuyerGuide = {
 const GUIDE_PART_TIME: BuyerGuide = {
   slug: 'trabajo-part-time',
   eyebrow: 'Medio horario',
-  title: 'Trabajo part time en Uruguay',
+  title: 'Trabajo de medio tiempo en Uruguay (part time)',
   description:
-    'Ofertas de trabajo part time en Uruguay: cómo filtrar por medio horario en JobIt, qué revisar en el aviso y cómo postular sin cuenta.',
+    'Ofertas de trabajo de medio tiempo (part time) en Uruguay: cómo filtrar por medio horario en JobIt, qué revisar en el aviso y cómo postular sin cuenta.',
   intro:
-    'El trabajo part time sirve para combinar con estudios, cuidados o emprendimientos. En JobIt podés mirar solo las ofertas de medio horario.',
+    'El trabajo de medio tiempo (part time) sirve para combinar con estudios, cuidados o emprendimientos. En JobIt podés mirar solo las ofertas de medio horario.',
   appQuery: '/?job_type=part_time',
   filter: (job) => job.job_type === 'part_time',
   tips: [
@@ -487,7 +490,7 @@ const GUIDE_PART_TIME: BuyerGuide = {
   ],
   faq: [
     {
-      question: '¿Dónde encontrar trabajo part time en Uruguay?',
+      question: '¿Dónde encontrar trabajo de medio tiempo en Uruguay?',
       answer:
         'JobIt reúne ofertas de portales uruguayos y llamados del Estado y permite filtrar por jornada de medio horario (part time).',
     },
@@ -497,12 +500,12 @@ const GUIDE_PART_TIME: BuyerGuide = {
         'Es un trabajo con menos horas que una jornada completa, generalmente organizado en turnos o medios días. La cantidad exacta de horas la indica cada aviso.',
     },
     {
-      question: '¿Hay trabajos part time sin experiencia en Uruguay?',
+      question: '¿Hay trabajos de medio tiempo sin experiencia en Uruguay?',
       answer:
         'Sí, suelen aparecer en atención al público, gastronomía, comercios y logística. En JobIt podés combinar el filtro de jornada con el de sin experiencia.',
     },
     {
-      question: '¿Buscar trabajo part time en JobIt es gratis?',
+      question: '¿Buscar trabajo de medio tiempo en JobIt es gratis?',
       answer: 'Sí, es gratis y no pide cuenta.',
     },
   ],
