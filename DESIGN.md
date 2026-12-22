@@ -113,6 +113,13 @@ Los tokens viven en `@theme` de `web/src/theme.css` y no fijan interlineado:
 lo hereda, como hacían los valores sueltos. Nada baja de 11 px. Los números
 tabulares llevan `tabular-nums`.
 
+El texto que se lee dentro de tarjetas y contenedores (descripciones de
+ofertas, tarjetas, ayuda, legales y páginas SSR) va **justificado**
+(`text-align: justify; text-justify: inter-word; hyphens: auto`), en la base de
+`web/src/index.css` y en `api/src/pages/css/base.css`. Los títulos (`h1`–`h6`),
+etiquetas y controles quedan alineados a la izquierda para que una palabra
+larga no estire el renglón.
+
 ## Movimiento
 
 La política vive en `web/src/lib/motion.ts` y `motionFeatures.ts`:

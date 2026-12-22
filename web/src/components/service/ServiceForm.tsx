@@ -240,7 +240,7 @@ export function ServiceForm({ service, onSaved, onCancel }: ServiceFormProps) {
 
   return (
     <form
-      className="rounded-2xl border border-sky/50 bg-surface p-5 shadow-[var(--shadow-hairline)]"
+      className="rounded-2xl border border-sky/50 bg-surface p-6 shadow-[var(--shadow-hairline)]"
       onSubmit={(event) => {
         event.preventDefault()
         save('pending')

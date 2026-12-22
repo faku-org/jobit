@@ -26,7 +26,7 @@ export function OnboardingReminder({
   return (
     <m.section
       aria-label={t('onboarding.reminder.label')}
-      className="rounded-2xl border border-sky/50 bg-surface p-4 shadow-[var(--shadow-hairline)]"
+      className="rounded-2xl border border-sky/50 bg-surface p-5 shadow-[var(--shadow-hairline)]"
       data-onboarding-reminder
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}

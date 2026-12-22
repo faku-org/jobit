@@ -28,7 +28,7 @@ export function Card({
   return (
     <section
       aria-label={label}
-      className="rounded-2xl border border-sky/50 bg-surface p-5 shadow-[var(--shadow-card)]"
+      className="rounded-2xl border border-sky/50 bg-surface p-6 shadow-[var(--shadow-card)]"
     >
       {children}
     </section>
