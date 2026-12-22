@@ -111,7 +111,7 @@ export function Admin({ onLeft }: { onLeft: () => void }) {
       </nav>
 
       <main
-        className="mx-auto max-w-3xl px-5 py-6"
+        className={`mx-auto px-5 py-6 ${tab === 'metrics' ? 'max-w-5xl' : 'max-w-3xl'}`}
         id="contenido"
         tabIndex={-1}
       >

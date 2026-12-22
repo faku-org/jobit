@@ -18,6 +18,11 @@ import {
 import * as boosts from './boosts.ts'
 import { verifyCfAccess } from './cf-access.ts'
 import * as companies from './companies.ts'
+import {
+  ASSUMPTION_LIMITS,
+  economicsReport,
+  saveAssumptions,
+} from './economics.ts'
 import * as feedback from './feedback.ts'
 import { COMPANY_STATUSES } from './companies.ts'
 import { keyConfigured, sign, verifySignature } from './crypto.ts'
@@ -536,6 +541,19 @@ const adminRoutes = new Elysia({ prefix: '/api/admin' })
     query: t.Object({
       days: t.Optional(t.Numeric({ minimum: 0, maximum: 395 })),
     }),
+  })
+  /** Mercado y economía unitaria (`economics.ts`). El PUT es el autoguardado
+   * de los supuestos y devuelve el cálculo ya rehecho. */
+  .get('/economics', () => economicsReport())
+  .put('/economics', ({ body }) => economicsReport(saveAssumptions(body)), {
+    body: t.Object(
+      Object.fromEntries(
+        Object.entries(ASSUMPTION_LIMITS).map(([key, { min, max }]) => [
+          key,
+          t.Number({ minimum: min, maximum: max }),
+        ]),
+      ),
+    ),
   })
   /** El mismo corte en CSV, una fila por dato con su sección. */
   .get(
