@@ -218,6 +218,18 @@ describe('sitemap', () => {
     expect(xml).not.toContain('/empresas/solita')
   })
 
+  test('los avisos anónimos no van al sitemap ni al índice', () => {
+    const anonymous = ['x1', 'x2'].map((id) =>
+      job(id, { company: 'Importante empresa' }),
+    )
+    expect(employerSitemapEntries(anonymous as never)).toEqual([])
+    const profile = employerProfile(anonymous as never, 'importante-empresa')
+    if (!profile) throw new Error('sin ficha')
+    expect(employerPageHtml(profile, anonymous as never)).toContain(
+      '<meta name="robots" content="noindex, follow"/>',
+    )
+  })
+
   test('employerSitemapEntries respeta el mínimo', () => {
     const entries = employerSitemapEntries(JOBS as never)
     expect(entries.map((entry) => entry.path)).toEqual([
