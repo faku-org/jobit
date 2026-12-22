@@ -80,6 +80,19 @@
 
   body {
     @apply bg-mist text-ink antialiased;
+    /* Texto justificado (#367): lo que se lee dentro de tarjetas y
+       contenedores (ofertas, paneles, descripciones, ayuda y legales) alinea
+       los dos bordes; las palabras largas se cortan con guion antes que
+       abrir huecos. Los títulos quedan a la izquierda para que una palabra
+       larga no estire el renglón. */
+    text-align: justify;
+    text-justify: inter-word;
+    hyphens: auto;
+  }
+
+  :where(h1, h2, h3, h4, h5, h6) {
+    text-align: start;
+    hyphens: manual;
   }
 
   /* Foco visible de la casa en todo control interactivo: anillo sólido de
