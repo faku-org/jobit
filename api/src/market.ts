@@ -247,6 +247,29 @@ export function jobsOfCategory(jobs: Job[], category?: string): Job[] {
   return jobs.filter((job) => job.category === category)
 }
 
+export interface MarketScope {
+  category?: string | undefined
+  department?: string | undefined
+}
+
+/**
+ * Las ofertas de un rubro, de un departamento o de los dos cruzados. Un
+ * departamento que no existe no trae ninguna: devolver el tablero entero haría
+ * pasar los números de todo el país por los de un lugar.
+ */
+export function jobsInScope(
+  jobs: Job[],
+  { category, department }: MarketScope,
+): Job[] {
+  const inCategory = jobsOfCategory(jobs, category)
+  if (!department) return inCategory
+  const place = departmentOf(department)
+  if (place === null) return []
+  return inCategory.filter(
+    (job) => departmentOf(job.department ?? undefined) === place,
+  )
+}
+
 export function buildMarketReport(
   jobs: Job[],
   scrapedAt: string,

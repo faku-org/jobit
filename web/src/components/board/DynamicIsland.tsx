@@ -34,6 +34,7 @@ interface DynamicIslandProps {
   onChangeTheme: (theme: Theme) => void
   onChangeDisplay: (display: Display) => void
   onOpenNews: () => void
+  onOpenBusiness: () => void
   onOpenHelp: () => void
   onOpenSettings: () => void
   /** El changelog vive en el menú de la isla, con su punto si hay algo
@@ -47,6 +48,7 @@ interface DynamicIslandProps {
   onPrefetchPalette: () => void
   /** Dejan la página cargada antes del clic. */
   onPrefetchNews: () => void
+  onPrefetchBusiness: () => void
   onPrefetchHelp: () => void
   onPrefetchSettings: () => void
   onPrefetchChangelog: () => void
@@ -70,12 +72,14 @@ export function DynamicIsland({
   onChangeTheme,
   onChangeDisplay,
   onOpenNews,
+  onOpenBusiness,
   onOpenHelp,
   onOpenSettings,
   onOpenChangelog,
   onOpenFeedback,
   unseen,
   onPrefetchNews,
+  onPrefetchBusiness,
   onPrefetchHelp,
   onPrefetchSettings,
   onPrefetchChangelog,
@@ -227,6 +231,7 @@ export function DynamicIsland({
                 view === 'settings' ||
                 view === 'changelog' ||
                 view === 'news' ||
+                view === 'business' ||
                 view === 'help'
               }
               open={menuOpen}
@@ -247,12 +252,14 @@ export function DynamicIsland({
           onClose={() => setMenuOpen(false)}
           onOpenSettings={onOpenSettings}
           onOpenNews={onOpenNews}
+          onOpenBusiness={onOpenBusiness}
           onOpenHelp={onOpenHelp}
           onOpenChangelog={onOpenChangelog}
           onOpenFeedback={onOpenFeedback}
           onPrefetchChangelog={onPrefetchChangelog}
           onPrefetchSettings={onPrefetchSettings}
           onPrefetchNews={onPrefetchNews}
+          onPrefetchBusiness={onPrefetchBusiness}
           onPrefetchHelp={onPrefetchHelp}
           unseen={unseen}
         />

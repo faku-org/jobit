@@ -31,6 +31,7 @@ const COLUMNS: {
     links: [
       { path: '/empresas', label: 'Directorio' },
       { path: '/publicar', label: 'Publicar ofertas' },
+      { path: '/emprendedores', label: 'Emprendedores' },
       { path: '/empresas/entrar', label: 'Entrar al panel' },
       { path: '/?view=services', label: 'Servicios y oficios' },
     ],

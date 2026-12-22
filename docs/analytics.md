@@ -50,7 +50,7 @@ está prendida, igual que el resto.
   servicio en el momento de recibirlo y no deja id en el archivo.
 - `section_view`: `section`, el nombre de la vista principal abierta
   (`all`, `saved`, `services`, `market`, `news`, `analyst`, `test`,
-  `settings`, `help`, `changelog`, `salary`, `postulaciones`; la misma lista
+  `settings`, `help`, `changelog`, `salary`, `postulaciones`, `business`; la misma lista
   `VIEWS` de `web/src/lib/url.ts`). Nunca la URL, la query ni texto libre.
 - `test_done`: nada, o `minutes` enteros (1..60) si se midió cuánto llevó el
   test de autoconocimiento.

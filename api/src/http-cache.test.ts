@@ -60,6 +60,7 @@ describe('isCacheable', () => {
       '/api/jobs/abc',
       '/api/meta',
       '/api/market',
+      '/api/indicators/rates',
       '/api/empresas',
       '/api/empresas/acme',
     ])

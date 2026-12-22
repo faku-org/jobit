@@ -33,6 +33,7 @@ import {
   buyerGuidePageHtml,
   categoryPageHtml,
   categorySlugs,
+  businessPageHtml,
   comparison,
   comparisonPageHtml,
   comparisonsIndexHtml,
@@ -118,6 +119,8 @@ export const site = new Elysia()
       marketPageHtml(buildMarketReport(feed.value.jobs, feed.value.scraped_at)),
     )
   })
+  /** Indicadores para emprendedores; el dólar y el mercado viven en la app. */
+  .get('/emprendedores', () => htmlResponse(businessPageHtml()))
   /** La puerta indexable para quien publica; el ingreso al panel vive en /empresas/entrar. */
   .get('/publicar', () => htmlResponse(publishPageHtml()))
   /** Las páginas de marca: diseño, prensa, inversores y contacto. */
@@ -325,6 +328,7 @@ export const site = new Elysia()
     const entries: SitemapEntry[] = [
       { path: '/', changefreq: 'daily', priority: 1 },
       { path: '/mercado', changefreq: 'daily', priority: 0.8 },
+      { path: '/emprendedores', changefreq: 'monthly', priority: 0.7 },
       { path: '/publicar', changefreq: 'monthly', priority: 0.6 },
       { path: '/empresas', changefreq: 'daily', priority: 0.7 },
       { path: '/design', changefreq: 'monthly', priority: 0.5 },

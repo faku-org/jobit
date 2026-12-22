@@ -57,6 +57,7 @@ const ZONES = [
   'reason.',
   'offer.',
   'fit.',
+  'business.',
   'tips.',
   'message.',
   'perk.',
@@ -136,6 +137,9 @@ describe('qué se puede elegir', () => {
  * marca —"JobIt"— no se traduce y va en la lista de siempre.
  */
 const MIGRATED = [
+  'components/business/BusinessMarket.tsx',
+  'components/business/BusinessPage.tsx',
+  'components/business/Indicators.tsx',
   'components/command/CommandPalette.tsx',
   'components/command/EtherChat.tsx',
   'components/board/CategoryChips.tsx',

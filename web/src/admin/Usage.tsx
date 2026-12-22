@@ -47,6 +47,7 @@ const SECTION_LABEL: Record<string, MessageKey> = {
   changelog: 'changelog.title',
   salary: 'salary.title',
   postulaciones: 'changelog.type.applications',
+  business: 'business.title',
 }
 
 const SOURCE_LABEL: Record<string, string> = {

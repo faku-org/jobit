@@ -63,7 +63,7 @@ calentamiento y 20 muestras:
 
 Una fila por patrón de ruta:
 
-- **Páginas HTML**: `/empleo/:id`, `/rubro/:slug`, `/departamento/:slug`,
+- **Páginas HTML**: `/emprendedores`, `/empleo/:id`, `/rubro/:slug`, `/departamento/:slug`,
   `/puesto/:slug`, `/empresas/:slug`, `/publicar`, `/design`, `/press`,
   `/investors`, `/contacto`, `/que-es-jobit`, `/precios`,
   `/donde-buscar-trabajo-en-uruguay`, `/comparativas`,

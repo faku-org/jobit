@@ -170,6 +170,7 @@ describe('auditoría SEO del sitemap', () => {
       '/que-es-jobit',
       '/precios',
       '/donde-buscar-trabajo-en-uruguay',
+      '/emprendedores',
       '/comparativas',
       '/comparativas/jobit-vs-buscojobs',
       '/trabajo-sin-experiencia',

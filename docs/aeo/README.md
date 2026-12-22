@@ -17,6 +17,7 @@ skill open source [OpenAEO](https://github.com/wespreadjam/openaeo) (MIT).
 - [`geo-gemini.md`](geo-gemini.md): por qué Gemini no nombra a JobIt, qué se cambió
   en el sitio, qué acciones externas necesitan a Faku y cómo se mide.
 - [`outreach.md`](outreach.md): textos y destinos para entrar en listas de terceros.
+
 ## Outreach a listas de terceros
 
 Kit listo para enviar (contactos verificados, mensajes por destino y tabla de

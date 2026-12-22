@@ -15,6 +15,7 @@
 - [Llamados públicos](https://jobs.wefaber.net/llamados-publicos): llamados del Estado vía Uruguay Concursa
 - [Comparativas](https://jobs.wefaber.net/comparativas): JobIt vs BuscoJobs, Computrabajo y Gallito, y alternativas a BuscoJobs
 - [Mercado laboral](https://jobs.wefaber.net/mercado): cuántas ofertas hay, sueldos publicados, rubros y departamentos, del último scrapeo
+- [Indicadores para emprendedores](https://jobs.wefaber.net/emprendedores): salario mínimo, IPC, IVA, IRAE, IVA mínimo y monotributo, con la fuente oficial de cada valor
 - [Ofertas por departamento](https://jobs.wefaber.net/departamento/Montevideo): `/departamento/<departamento>`, por ejemplo Montevideo, Canelones, Maldonado
 - [Ofertas por rubro](https://jobs.wefaber.net/rubro/ventas): `/rubro/<rubro>`
 - [Guías de entrevista por rubro](https://jobs.wefaber.net/entrevista/ventas): `/entrevista/<rubro>`
@@ -30,6 +31,7 @@
 - [Ofertas en texto](https://jobs.wefaber.net/api/jobs.txt): la misma lista, para leerla o grepearla
 - [Meta del tablero](https://jobs.wefaber.net/api/meta): conteo, fecha de scrape y facetas
 - [Informe de mercado](https://jobs.wefaber.net/api/market)
+- [Cotizaciones del BCU](https://jobs.wefaber.net/api/indicators/rates): dólar, euro, real, peso argentino y UI
 - [Mercado en CSV](https://jobs.wefaber.net/api/market.csv)
 - [Mercado en XLSX](https://jobs.wefaber.net/api/market.xlsx)
 

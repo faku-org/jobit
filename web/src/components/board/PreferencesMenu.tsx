@@ -4,6 +4,7 @@ import {
   ChevronRight,
   CircleHelp,
   Download,
+  Landmark,
   Menu,
   MessageSquarePlus,
   SlidersHorizontal,
@@ -78,12 +79,14 @@ interface PreferencesPopoverProps {
   onChangeDisplay: (display: Display) => void
   onOpenSettings: () => void
   onOpenNews: () => void
+  onOpenBusiness: () => void
   onOpenHelp: () => void
   onOpenChangelog: () => void
   onOpenFeedback: () => void
   unseen: boolean
   onPrefetchSettings: () => void
   onPrefetchNews: () => void
+  onPrefetchBusiness: () => void
   onPrefetchHelp: () => void
   onPrefetchChangelog: () => void
   /** Instalar la app web, cuando el navegador la ofrece. */
@@ -95,7 +98,7 @@ const groupLabelClass = 'px-2.5 pt-1.5 pb-1 text-xs font-semibold text-ink'
 
 /**
  * El menú de la isla: tema e idioma se eligen ahí mismo; Configuración,
- * Novedades, Ayuda y Novedades de JobIt son páginas con su enlace, y feedback
+ * Novedades, Emprendedores, Ayuda y Novedades de JobIt son páginas con su enlace, y feedback
  * e instalar son acciones. Lo dibuja la isla fuera del `header` (que recorta
  * lo que se sale), colgado del borde derecho.
  */
@@ -107,12 +110,14 @@ export function PreferencesPopover({
   onChangeDisplay,
   onOpenSettings,
   onOpenNews,
+  onOpenBusiness,
   onOpenHelp,
   onOpenChangelog,
   onOpenFeedback,
   unseen,
   onPrefetchSettings,
   onPrefetchNews,
+  onPrefetchBusiness,
   onPrefetchHelp,
   onPrefetchChangelog,
   install,
@@ -248,6 +253,28 @@ export function PreferencesPopover({
                 <span>{t('island.news')}</span>
                 <span className="truncate text-caption font-normal text-muted">
                   {t('menu.newsHint')}
+                </span>
+              </span>
+              <ChevronRight aria-hidden className="size-3.5 text-muted" />
+            </button>
+
+            <button
+              className={menuItemClass}
+              role="menuitem"
+              type="button"
+              onClick={() => {
+                onClose()
+                onOpenBusiness()
+              }}
+              onFocus={onPrefetchBusiness}
+              onMouseEnter={onPrefetchBusiness}
+              onPointerDown={onPrefetchBusiness}
+            >
+              <Landmark aria-hidden className="size-3.5 shrink-0 text-brand" />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span>{t('menu.business')}</span>
+                <span className="truncate text-caption font-normal text-muted">
+                  {t('menu.businessHint')}
                 </span>
               </span>
               <ChevronRight aria-hidden className="size-3.5 text-muted" />
