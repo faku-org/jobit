@@ -4453,6 +4453,88 @@ export const es = {
   'admin.metrics.printNote':
     'JobIt no identifica personas: las cifras de uso son eventos por día. Este resumen no incluye correos ni datos de empresas.',
   'admin.metrics.generatedAt': 'Corte del',
+  'admin.econ.nav': 'Secciones de métricas',
+  'admin.econ.summary': 'Resumen',
+  'admin.econ.health': 'Servicios y salud',
+  'admin.econ.market': 'Mercado',
+  'admin.econ.unit': 'Economía unitaria',
+  'admin.econ.market.note':
+    'Solo el lado que paga: buscar trabajo es gratis. Ingreso anual si las empresas de cada nivel pagaran el plan.',
+  'admin.econ.market.tam': 'TAM: todas las empresas',
+  'admin.econ.market.sam': 'SAM: las que contratan',
+  'admin.econ.market.som': 'SOM: alcanzables en 3 años',
+  'admin.econ.market.companies': '{n} empresas',
+  'admin.econ.market.source': 'Empresas activas: {n}. {label}.',
+  'admin.econ.market.registered': 'Cuentas de empresa hoy: {n}.',
+  'admin.econ.unit.note':
+    'Lo marcado como dato real sale de tus pagos; el resto son supuestos.',
+  'admin.econ.unit.ltv': 'LTV',
+  'admin.econ.unit.cac': 'CAC',
+  'admin.econ.unit.ratio': 'LTV / CAC',
+  'admin.econ.unit.payback': 'Recupero',
+  'admin.econ.unit.months': '{n} meses',
+  'admin.econ.unit.noData': 'Falta gasto y altas',
+  'admin.econ.assumptions': 'Supuestos',
+  'admin.econ.field.monthlyPriceUsd': 'Precio mensual (US$)',
+  'admin.econ.field.hiringSharePct': 'Empresas que contratan (%)',
+  'admin.econ.field.reachSharePct': 'Alcance en 3 años (%)',
+  'admin.econ.field.grossMarginPct': 'Margen bruto (%)',
+  'admin.econ.field.monthlyChurnPct': 'Bajas por mes (%)',
+  'admin.econ.field.acquisitionSpendUsd': 'Gasto en captación del mes (US$)',
+  'admin.econ.field.newPayingCompanies': 'Altas pagas del mes',
+  'admin.econ.improve': 'Qué mejorar',
+  'admin.econ.improve.note':
+    'Lo que hay hoy, contado en vivo, y qué conviene hacer.',
+  'admin.econ.glossary': 'Glosario',
+  'admin.econ.glossary.note': 'Qué es cada término y cuánto da hoy.',
+  'admin.econ.assumed': 'Supuesto',
+  'admin.econ.measured': 'Dato real',
+  'admin.econ.now.companies': 'Cuentas de empresa',
+  'admin.econ.now.pro': 'Empresas con plan Pro',
+  'admin.econ.now.premium': 'Usuarios premium',
+  'admin.econ.now.paying': 'Pagaron en 30 días',
+  'admin.econ.now.revenue': 'Ingresos en 30 días',
+  'admin.econ.tip.noPayments':
+    'Todavía no entró ningún pago: lo primero es cobrarle a una empresa y validar el precio.',
+  'admin.econ.tip.cacCap':
+    'Cargá gasto y altas para ver el CAC. Conviene que no pase de {n} por cliente.',
+  'admin.econ.tip.ratioLow':
+    'Cada cliente cuesta demasiado: LTV / CAC está por debajo de 3.',
+  'admin.econ.tip.paybackLong':
+    'Tardás más de un año en recuperar lo que cuesta un cliente.',
+  'admin.econ.tip.churnHigh':
+    'Las bajas pasan de 5 % por mes: preguntá por qué se van antes de captar más.',
+  'admin.econ.tip.somGap':
+    'Tenés {n} empresas registradas de las {total} que plantea el SOM.',
+  'admin.econ.term.tam': 'TAM',
+  'admin.econ.term.tam.def':
+    'Mercado total: lo que entraría por año si todas las empresas del país pagaran el plan.',
+  'admin.econ.term.sam': 'SAM',
+  'admin.econ.term.sam.def':
+    'La parte del TAM a la que le sirve el producto: las empresas que contratan.',
+  'admin.econ.term.som': 'SOM',
+  'admin.econ.term.som.def':
+    'La parte del SAM que es realista conseguir en 3 años. Es la meta.',
+  'admin.econ.term.ltv': 'LTV',
+  'admin.econ.term.ltv.def':
+    'Ganancia que deja un cliente en todo el tiempo que se queda.',
+  'admin.econ.term.cac': 'CAC',
+  'admin.econ.term.cac.def':
+    'Lo que cuesta conseguir un cliente nuevo: gasto de captación dividido altas.',
+  'admin.econ.term.ratio': 'LTV / CAC',
+  'admin.econ.term.ratio.def':
+    'Cuánto devuelve cada peso puesto en captar. Bien: 3 o más.',
+  'admin.econ.term.payback': 'Recupero',
+  'admin.econ.term.payback.def':
+    'Meses hasta recuperar el CAC. Bien: menos de 12.',
+  'admin.econ.term.churn': 'Churn (bajas)',
+  'admin.econ.term.churn.def':
+    'Porcentaje de clientes que deja de pagar cada mes. Bien: menos de 5 %.',
+  'admin.econ.term.margin': 'Margen bruto',
+  'admin.econ.term.margin.def':
+    'Lo que queda de cada venta después del costo de dar el servicio.',
+  'admin.econ.term.mrr': 'MRR (ingreso mensual)',
+  'admin.econ.term.mrr.def': 'Plata que entró en los últimos 30 días.',
 
   'admin.usage.unmetNote': 'Se buscaron y no hay ni un servicio publicado.',
 

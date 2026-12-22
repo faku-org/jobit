@@ -531,6 +531,54 @@ export interface AdminMetricsReport {
 export const getAdminMetrics = (days: number): Promise<AdminMetricsReport> =>
   send(`/metrics?days=${days}`)
 
+export interface AdminAssumptions {
+  monthlyPriceUsd: number
+  hiringSharePct: number
+  reachSharePct: number
+  grossMarginPct: number
+  monthlyChurnPct: number
+  acquisitionSpendUsd: number
+  newPayingCompanies: number
+}
+
+export interface AdminMarketTier {
+  companies: number
+  annualUsd: number
+}
+
+export interface AdminEconomics {
+  source: { companies: number; label: string; asOf: string; url: string }
+  assumptions: AdminAssumptions
+  /** Supuestos que hoy salen de la base y le ganan al valor guardado. */
+  fromData: Partial<AdminAssumptions>
+  measured: {
+    registeredCompanies: number
+    proCompanies: number
+    premiumUsers: number
+    hasPayments: boolean
+    payingCustomers: number
+    newPayingCustomers: number
+    revenueUyu: number
+    revenueUsd: number
+    churnPct: number | null
+  }
+  tam: AdminMarketTier
+  sam: AdminMarketTier
+  som: AdminMarketTier
+  ltvUsd: number | null
+  cacUsd: number | null
+  ltvToCac: number | null
+  paybackMonths: number | null
+}
+
+export const getAdminEconomics = (): Promise<AdminEconomics> =>
+  send('/economics')
+
+export const saveAdminEconomics = (
+  assumptions: AdminAssumptions,
+): Promise<AdminEconomics> =>
+  send('/economics', { method: 'PUT', body: JSON.stringify(assumptions) })
+
 /** La URL del CSV del mismo corte; el navegador descarga con la cookie. */
 export const adminMetricsCsvUrl = (days: number): string =>
   `/api/admin/metrics.csv?days=${days}`

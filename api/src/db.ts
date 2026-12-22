@@ -594,6 +594,12 @@ CREATE TABLE IF NOT EXISTS treg_usage (
 );
 
 CREATE INDEX IF NOT EXISTS treg_usage_day ON treg_usage (day);
+
+/* Supuestos de la economía unitaria del admin (#374): una sola fila JSON. */
+CREATE TABLE IF NOT EXISTS economics_assumptions (
+  id   INTEGER PRIMARY KEY CHECK (id = 1),
+  data TEXT NOT NULL
+);
 `
 
 /**
