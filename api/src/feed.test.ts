@@ -90,6 +90,25 @@ describe('loadFeed', () => {
     expect(file.sources).toEqual(['buscojobs'])
   })
 
+  test('deja afuera lo que cerró antes del día de hoy en Uruguay', async () => {
+    const offer = offers.create({
+      company_id: approvedCompany(),
+      title: 'Cierra el 10',
+      status: 'published',
+      closes_at: '2030-03-10',
+    })
+    if (!offer.ok) throw new Error('no se creó')
+    const titles = async (instant: string) => {
+      const result = await loadFeed(new Date(instant))
+      if (!result.ok) throw new Error(result.error)
+      return result.value.jobs.map((job) => job.title)
+    }
+
+    // 02:00 UTC del 11 todavía es 10 en Montevideo.
+    expect(await titles('2030-03-11T02:00:00Z')).toContain('Cierra el 10')
+    expect(await titles('2030-03-11T04:00:00Z')).not.toContain('Cierra el 10')
+  })
+
   test('intercala las propias por fecha, no las pega al final', async () => {
     const id = approvedCompany()
     const created = offers.create({

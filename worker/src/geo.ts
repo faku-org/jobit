@@ -1,4 +1,5 @@
 import { resolve } from 'node:path'
+import { isAnonymousCompany } from './company.ts'
 import { departmentOf, fold } from './departments.ts'
 import { FIXTURE_GEO_WARNING, fixtureProvider } from './fixtures.ts'
 import type { Geo, Job } from './types.ts'
@@ -40,32 +41,7 @@ const CACHE_PATH = resolve(import.meta.dir, '../cache/geo.json')
 /** Tope de consultas a Google por corrida, para repartir la primera carga. */
 export const DEFAULT_GEO_BUDGET = 400
 
-// --- empresas sin nombre -----------------------------------------------------
-
-/**
- * Avisos que ocultan a la empresa. Se compara sin tildes ni mayúsculas. Es una
- * lista cerrada a propósito: una empresa real que se llame "Reservado" es mucho
- * menos probable que un aviso anónimo.
- */
-const ANONYMOUS = [
-  /^confidencial$/,
-  /^(empresa|importante empresa|reconocida empresa|prestigiosa empresa|multinacional|importante multinacional|empresa multinacional|empresa lider|empresa del medio|empresa del rubro|empresa de servicios|importante organizacion|importante grupo|importante cadena|importante firma)(\b|$)/,
-  /^(reservado|reservada|anonimo|anonima|no informada?|no especificad[ao]|sin (nombre|especificar)|a confirmar|a definir|n\/?a)$/,
-  /\bconfidencial\b/,
-  /^(se )?reserva(n)? (el )?nombre/,
-  /^(importante|reconocid[ao]|prestigios[ao]|destacad[ao]|lider)\s+(empresa|firma|compania|institucion|organizacion|grupo|cadena|multinacional)/,
-]
-
-export function isAnonymousCompany(
-  company: string | null | undefined,
-): boolean {
-  const name = fold(company ?? '')
-    .replace(/[^a-z0-9/ ]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-  if (name.length < 2) return true
-  return ANONYMOUS.some((rule) => rule.test(name))
-}
+export { isAnonymousCompany }
 
 // --- consulta ---------------------------------------------------------------
 
