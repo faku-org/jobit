@@ -90,6 +90,12 @@
     hyphens: auto;
   }
 
+  /* El rótulo de un campo no es texto de lectura: con el campo en la línea de
+     abajo, justificarlo separa las palabras de punta a punta (#375). */
+  :where(label) {
+    text-align: start;
+  }
+
   :where(h1, h2, h3, h4, h5, h6) {
     text-align: start;
     hyphens: manual;
