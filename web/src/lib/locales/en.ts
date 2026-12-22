@@ -4432,6 +4432,87 @@ export const en: Partial<Messages> = {
   'admin.metrics.printNote':
     'JobIt does not identify people: usage figures are events per day. This summary includes no emails or company data.',
   'admin.metrics.generatedAt': 'Snapshot as of',
+  'admin.econ.nav': 'Metrics sections',
+  'admin.econ.summary': 'Summary',
+  'admin.econ.health': 'Services and health',
+  'admin.econ.market': 'Market',
+  'admin.econ.unit': 'Unit economics',
+  'admin.econ.market.note':
+    'Paying side only: job searching is free. Yearly revenue if every company in each tier paid the plan.',
+  'admin.econ.market.tam': 'TAM: all companies',
+  'admin.econ.market.sam': 'SAM: companies that hire',
+  'admin.econ.market.som': 'SOM: reachable in 3 years',
+  'admin.econ.market.companies': '{n} companies',
+  'admin.econ.market.source': 'Active companies: {n}. {label}.',
+  'admin.econ.market.registered': 'Company accounts today: {n}.',
+  'admin.econ.unit.note':
+    'Values marked as real data come from your payments; the rest are assumptions.',
+  'admin.econ.unit.ltv': 'LTV',
+  'admin.econ.unit.cac': 'CAC',
+  'admin.econ.unit.ratio': 'LTV / CAC',
+  'admin.econ.unit.payback': 'Payback',
+  'admin.econ.unit.months': '{n} months',
+  'admin.econ.unit.noData': 'Needs spend and sign-ups',
+  'admin.econ.assumptions': 'Assumptions',
+  'admin.econ.field.monthlyPriceUsd': 'Monthly price (US$)',
+  'admin.econ.field.hiringSharePct': 'Companies that hire (%)',
+  'admin.econ.field.reachSharePct': 'Reach in 3 years (%)',
+  'admin.econ.field.grossMarginPct': 'Gross margin (%)',
+  'admin.econ.field.monthlyChurnPct': 'Monthly churn (%)',
+  'admin.econ.field.acquisitionSpendUsd': 'Acquisition spend this month (US$)',
+  'admin.econ.field.newPayingCompanies': 'New paying companies this month',
+  'admin.econ.improve': 'What to improve',
+  'admin.econ.improve.note':
+    'What exists today, counted live, and what to do next.',
+  'admin.econ.glossary': 'Glossary',
+  'admin.econ.glossary.note': 'What each term means and what it is today.',
+  'admin.econ.assumed': 'Assumption',
+  'admin.econ.measured': 'Real data',
+  'admin.econ.now.companies': 'Company accounts',
+  'admin.econ.now.pro': 'Companies on Pro',
+  'admin.econ.now.premium': 'Premium users',
+  'admin.econ.now.paying': 'Paid in 30 days',
+  'admin.econ.now.revenue': 'Revenue in 30 days',
+  'admin.econ.tip.noPayments':
+    'No payment has come in yet: charge a first company and validate the price.',
+  'admin.econ.tip.cacCap':
+    'Enter spend and new customers to see CAC. Keep it under {n} per customer.',
+  'admin.econ.tip.ratioLow':
+    'Each customer costs too much: LTV / CAC is below 3.',
+  'admin.econ.tip.paybackLong':
+    'It takes more than a year to recover the cost of a customer.',
+  'admin.econ.tip.churnHigh':
+    'Churn is above 5 % a month: ask why they leave before acquiring more.',
+  'admin.econ.tip.somGap':
+    'You have {n} registered companies out of the {total} the SOM targets.',
+  'admin.econ.term.tam': 'TAM',
+  'admin.econ.term.tam.def':
+    'Total market: yearly revenue if every company in the country paid the plan.',
+  'admin.econ.term.sam': 'SAM',
+  'admin.econ.term.sam.def':
+    'The part of TAM the product serves: companies that hire.',
+  'admin.econ.term.som': 'SOM',
+  'admin.econ.term.som.def':
+    'The part of SAM you can realistically win in 3 years. This is the goal.',
+  'admin.econ.term.ltv': 'LTV',
+  'admin.econ.term.ltv.def':
+    'Profit one customer brings for as long as they stay.',
+  'admin.econ.term.cac': 'CAC',
+  'admin.econ.term.cac.def':
+    'Cost of getting a new customer: acquisition spend divided by new customers.',
+  'admin.econ.term.ratio': 'LTV / CAC',
+  'admin.econ.term.ratio.def':
+    'Return on each unit spent on acquisition. Good: 3 or more.',
+  'admin.econ.term.payback': 'Payback',
+  'admin.econ.term.payback.def': 'Months to recover CAC. Good: under 12.',
+  'admin.econ.term.churn': 'Churn',
+  'admin.econ.term.churn.def':
+    'Share of customers who stop paying each month. Good: under 5 %.',
+  'admin.econ.term.margin': 'Gross margin',
+  'admin.econ.term.margin.def':
+    'What is left of each sale after the cost of delivering the service.',
+  'admin.econ.term.mrr': 'MRR (monthly revenue)',
+  'admin.econ.term.mrr.def': 'Money that came in over the last 30 days.',
 
   'admin.usage.unmetNote':
     'They were searched and there is not one published service.',
