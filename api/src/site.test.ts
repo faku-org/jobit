@@ -163,7 +163,7 @@ describe('páginas indexables', () => {
     expect(response.headers.get('content-type')).toContain('text/html')
 
     const html = await response.text()
-    expect(html).toContain('Publicá tus ofertas de trabajo en Uruguay')
+    expect(html).toContain('Publicá tu oferta de empleo gratis en Uruguay')
     expect(html).toContain('rel="canonical" href="https://jobs.test/publicar"')
   })
 

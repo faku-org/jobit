@@ -38,7 +38,12 @@ capitalización responde 301 a la canónica y un valor que no es departamento
 Quien busca trabajo y quien contrata buscan cosas distintas. `/publicar` es la
 puerta indexable de empresas y emprendimientos: dice qué hace el panel y manda a
 `/empresas/entrar`, que es una app sin texto que leer. Solo promete lo que el panel
-hace hoy; si el panel cambia, cambia esta página.
+hace hoy; si el panel cambia, cambia esta página. El título y el H1 apuntan a
+«publicar oferta de empleo gratis en Uruguay» y una sección responde «Dónde
+publicar una oferta de empleo en Uruguay» con lo que ofrecen JobIt, Computrabajo y
+Vía Trabajo (datos leídos el 21/12/2026 en `PUBLISH_FAQ`). La guía
+`/trabajo-part-time` usa «Trabajo de medio tiempo en Uruguay (part time)» en title
+y H1, con el slug histórico.
 
 Todas las páginas llevan en el pie un enlace a `/publicar`.
 
@@ -109,7 +114,10 @@ servicios y el 404.
 
 - **Listados.** `listPageHtml` pone la isla con "Ver y filtrar en JobIt" y "Ver el
   mercado laboral", y una sección "Ofertas abiertas" con la cantidad (y "mostrando
-  las primeras 100" si hay más). Cada oferta es un `<li>` de `ul.jobs`: una
+  las primeras 100" si hay más). Si el departamento tiene ofertas sin experiencia,
+  el título y el H1 pasan a `Trabajo sin experiencia en <departamento>`, sale una
+  sección `Ofertas sin experiencia en <departamento>` antes que `Todas las ofertas
+en <departamento>`, y el botón del tablero filtra por `no_experience=true`. Cada oferta es un `<li>` de `ul.jobs`: una
   tarjeta con el enlace estirado sobre toda ella (`a::after`), empresa y lugar con
   íconos de Lucide, borde de marca al pasar el mouse y foco visible en la tarjeta
   entera. El HTML sigue siendo `<li><a href="/empleo/<id>">…</a><div

@@ -5,6 +5,7 @@ import {
   BUYER_GUIDES,
   COMPARISONS,
   aboutPageHtml,
+  buyerGuide,
   comparisonsIndexHtml,
   pricingPageHtml,
   comparisonPageHtml,
@@ -84,6 +85,18 @@ describe('páginas AEO', () => {
         `rel="canonical" href="https://jobs.test/${guide.slug}"`,
       )
     }
+  })
+
+  test('la guía de medio horario usa el término de búsqueda en title y H1', () => {
+    const guide = buyerGuide('trabajo-part-time')!
+    expect(guide.title).toBe('Trabajo de medio tiempo en Uruguay (part time)')
+    const html = buyerGuidePageHtml(guide, [job()])
+    expect(html).toContain(
+      '<h1>Trabajo de medio tiempo en Uruguay (part time)</h1>',
+    )
+    expect(html).toContain(
+      '<title>Trabajo de medio tiempo en Uruguay (part time)</title>',
+    )
   })
 
   test('las comparativas enlazan al sitio del competidor con nofollow y traen FAQPage', () => {

@@ -53,8 +53,21 @@ export function listPageHtml(options: {
   intro: string
   jobs: Job[]
   appQuery: string
+  /** Ofertas destacadas antes del listado completo (p. ej. sin experiencia). */
+  featured?: { id: string; title: string; jobs: Job[] }
+  /** Rótulo de la sección con todas las ofertas; por defecto «Ofertas abiertas». */
+  jobsTitle?: string
 }): string {
   const { jobs } = options
+  const featured = options.featured
+  const featuredHtml = featured?.jobs.length
+    ? section(
+        featured.id,
+        featured.title,
+        `<ul class="jobs">${jobListHtml(featured.jobs)}</ul>`,
+        jobCountNote(featured.jobs.length),
+      )
+    : ''
 
   const body = `
 ${hero(
@@ -66,7 +79,7 @@ ${hero(
     button('/mercado', 'Ver el mercado laboral', 'ghost'),
   ],
 )}
-${section('ofertas', 'Ofertas abiertas', `<ul class="jobs">${jobListHtml(jobs)}</ul>`, jobCountNote(jobs.length))}`
+${featuredHtml}${section('ofertas', options.jobsTitle ?? 'Ofertas abiertas', `<ul class="jobs">${jobListHtml(jobs)}</ul>`, jobCountNote(jobs.length))}`
 
   const base = webPage(options.title, options.description, options.path)
   const itemList = jobItemListLd(jobs)
@@ -207,16 +220,37 @@ export const categoryPageHtml = (slug: string, jobs: Job[]): string =>
     appQuery: `?category=${encodeURIComponent(slug)}`,
   })
 
-export const departmentPageHtml = (department: string, jobs: Job[]): string =>
-  listPageHtml({
-    title: `Ofertas de trabajo en ${department}`,
+export const departmentPageHtml = (department: string, jobs: Job[]): string => {
+  const noExperience = jobs.filter((job) => job.no_experience)
+  const path = `/departamento/${encodeURIComponent(department)}`
+  if (noExperience.length === 0)
+    return listPageHtml({
+      title: `Ofertas de trabajo en ${department}`,
+      eyebrow: 'Departamento',
+      description: `Ofertas de trabajo en ${department}, Uruguay, reunidas en JobIt y actualizadas con cada scrapeo.`,
+      path,
+      intro: `Estas son las ofertas publicadas para ${department}.`,
+      jobs,
+      appQuery: `?department=${encodeURIComponent(department)}`,
+    })
+
+  const count = noExperience.length
+  return listPageHtml({
+    title: `Trabajo sin experiencia en ${department}`,
     eyebrow: 'Departamento',
-    description: `Ofertas de trabajo en ${department}, Uruguay, reunidas en JobIt y actualizadas con cada scrapeo.`,
-    path: `/departamento/${encodeURIComponent(department)}`,
-    intro: `Estas son las ofertas publicadas para ${department}.`,
+    description: `Ofertas de trabajo sin experiencia en ${department}, Uruguay: ${count} ${count === 1 ? 'oferta que no pide' : 'ofertas que no piden'} experiencia previa y el resto de las ofertas del departamento, actualizadas en JobIt.`,
+    path,
+    intro: `En ${department} hay ${count} ${count === 1 ? 'oferta que no pide' : 'ofertas que no piden'} experiencia previa. Abajo están primero esas ofertas y después todas las del departamento.`,
     jobs,
-    appQuery: `?department=${encodeURIComponent(department)}`,
+    jobsTitle: `Todas las ofertas en ${department}`,
+    appQuery: `?department=${encodeURIComponent(department)}&no_experience=true`,
+    featured: {
+      id: 'sin-experiencia',
+      title: `Ofertas sin experiencia en ${department}`,
+      jobs: noExperience,
+    },
   })
+}
 
 export const rolePageHtml = (slug: string, jobs: Job[]): string => {
   const label = ROLES.find((role) => role.slug === slug)?.label ?? slug

@@ -1,5 +1,5 @@
 import { faqLd, faqSection, metaWith, type QA } from './aeo.ts'
-import { button, card, grid, hero, section } from './components.ts'
+import { button, card, grid, hero, panel, section } from './components.ts'
 import { layout } from './layout.ts'
 
 /** Lo de otros sitios se leyó en sus páginas el 21/12/2026: buscojobs.com.uy/tarifas,
@@ -27,19 +27,26 @@ const PUBLISH_FAQ: QA[] = [
  * Solo promete lo que el panel hace hoy.
  */
 export function publishPageHtml(): string {
-  const title = 'Publicá ofertas de trabajo en Uruguay · JobIt'
+  const title = 'Publicar oferta de empleo gratis en Uruguay · JobIt'
   const description =
-    'Publicá las ofertas de tu empresa en JobIt, un buscador de trabajo de Uruguay pensado para quien busca su primer empleo. Sin costo y sin datos de quien mira.'
+    'Publicá gratis las ofertas de tu empresa en JobIt, un buscador de trabajo de Uruguay pensado para quien busca su primer empleo. Sin costo y sin datos de quien mira.'
 
   const body = `
 ${hero(
   'Para empresas',
-  'Publicá tus ofertas de trabajo en Uruguay',
-  'JobIt es un buscador de ofertas pensado para quien busca su primer empleo o un puesto que no pide experiencia previa. Si tu empresa contrata, podés publicar acá tus ofertas, sin costo, y llegar a esas personas.',
+  'Publicá tu oferta de empleo gratis en Uruguay',
+  'JobIt es un buscador de ofertas pensado para quien busca su primer empleo o un puesto que no pide experiencia previa. Si tu empresa contrata, publicá tu oferta de empleo acá sin costo y llegá a esas personas.',
   [
     button('/empresas/entrar', 'Crear la cuenta de empresa'),
     button('/', 'Ver cómo se ve el tablero', 'ghost'),
   ],
+)}
+${section(
+  'donde',
+  'Dónde publicar una oferta de empleo en Uruguay',
+  panel(
+    '<p>En JobIt publicar una oferta de empleo es gratis hoy: creás la cuenta de empresa, revisamos la cuenta y la oferta sale en el tablero con su propia página. En Uruguay también podés publicar en Computrabajo, que ofrece avisos gratuitos, o en Vía Trabajo, del Ministerio de Trabajo, sin costo para empresas inscriptas en BPS, DGI y MTSS.</p>',
+  ),
 )}
 ${section(
   'panel',
