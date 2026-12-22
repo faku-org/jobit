@@ -12,6 +12,12 @@ skill open source [OpenAEO](https://github.com/wespreadjam/openaeo) (MIT).
   [`accuracy.md`](2026-12-21/accuracy.md), [`competitors.md`](2026-12-21/competitors.md),
   [`prompts.md`](2026-12-21/prompts.md) y [`site-check.json`](2026-12-21/site-check.json).
 
+## Outreach a listas de terceros
+
+Kit listo para enviar (contactos verificados, mensajes por destino y tabla de
+seguimiento): [`outreach.md`](outreach.md). El envío es manual de Faku (issue
+[#342](https://github.com/faku-org/jobit/issues/342)).
+
 ## Cómo repetirlo
 
 Después de que los fixes estén en producción hay que esperar 2 a 4 semanas y
