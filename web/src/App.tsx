@@ -362,15 +362,10 @@ export default function App() {
     // Solo en el arranque: las visitas siguientes son otra sesión.
   }, [])
 
-  /** Ctrl+K / Cmd+K abre la paleta en toda la app. La herramienta de anotación
-   * de desarrollo usa su propio teclado: si está capturando, se respeta. */
+  /** Ctrl+K / Cmd+K abre la paleta en toda la app. */
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!isPaletteShortcut(event)) return
-      const target = event.target
-      if (target instanceof Element && target.closest('[data-annotate-tool]'))
-        return
-      if (document.documentElement.style.cursor === 'crosshair') return
       if (showIntro) return
       event.preventDefault()
       if (paletteOpen) return
