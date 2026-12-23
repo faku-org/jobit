@@ -120,6 +120,7 @@
   "0.93.0--analytics-digest.ts",
   "0.93.0--annotate-kit.ts",
   "0.93.0--avisos-vencidos.ts",
+  "0.93.0--carga-con-esqueleto.ts",
   "0.93.0--emprendedores.ts",
   "0.93.0--geo-donde-buscar.ts",
   "0.93.0--graficas-del-ds.ts",
