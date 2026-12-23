@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import { resolve } from 'node:path'
 import babel from '@rolldown/plugin-babel'
 import tailwindcss from '@tailwindcss/vite'
+import { annotate } from '@wefaber/annotate'
 import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import { type Plugin, defineConfig } from 'vite'
 
@@ -157,33 +158,6 @@ function cliRoutes(): Plugin {
 }
 
 /**
- * Herramienta dev de anotaciones fuera de la SPA: las demás entradas HTML
- * (`admin`, `empresas`, `terminos`, `privacidad`) no pasan por `main.tsx`, así
- * que en desarrollo se les inyecta la entrada de anotaciones. `index.html` ya
- * la monta desde `main.tsx`. En build el plugin no corre y no queda rastro.
- */
-function devAnnotateEntry(): Plugin {
-  return {
-    name: 'jobit-dev-annotate-entry',
-    apply: 'serve',
-    transformIndexHtml(html, ctx) {
-      const file = ctx.filename.replace(/\\/g, '/')
-      if (file.endsWith('/index.html')) return html
-      return {
-        html,
-        tags: [
-          {
-            tag: 'script',
-            attrs: { type: 'module', src: '/src/dev/annotate.tsx' },
-            injectTo: 'body',
-          },
-        ],
-      }
-    },
-  }
-}
-
-/**
  * Nivel de logs del dev server según `LOG_LEVEL`: el runner de dev pide
  * `warn` (solo errores, sin el banner de arranque ni las recargas del HMR) y
  * `bun run dev` directo en `web/` no cambia. En build no aplica.
@@ -202,7 +176,22 @@ export default defineConfig(({ command }) => ({
     tailwindcss(),
     pageRoutes(),
     cliRoutes(),
-    devAnnotateEntry(),
+    /** Anotaciones de UI (solo dev), con los tokens de JobIt. */
+    annotate({
+      tokens: {
+        bg: '--color-mist',
+        surface: '--color-surface',
+        'surface-2': '--color-wash',
+        border: '--color-line',
+        text: '--color-ink',
+        'text-muted': '--color-muted',
+        accent: '--color-accent',
+        ring: '--color-brand',
+        danger: '--color-danger',
+        'font-ui': '--font-sans',
+        'elev-float': '--shadow-panel',
+      },
+    }),
   ],
   /** El panel es su propia entrada: nadie que entra a buscar trabajo tiene por
    * qué bajarse el código de administrar empresas. Las dos legales son html y
