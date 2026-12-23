@@ -6,6 +6,7 @@ import {
   useMemo,
   useState,
 } from 'react'
+import { Chart } from '../components/market/Chart.tsx'
 import { type Translate, useLocale, useT } from '../hooks/useLocale.ts'
 import { htmlLang } from '../lib/i18n.ts'
 import {
@@ -110,6 +111,13 @@ function GrowthLine({
     </p>
   )
 }
+
+const toDonut = (rows: AdminMetricCount[]) =>
+  rows.map((row) => ({
+    key: row.value,
+    label: row.label || row.value,
+    value: row.count,
+  }))
 
 function Bars({ rows, num }: { rows: AdminMetricCount[]; num: Num }) {
   if (rows.length === 0)
@@ -528,7 +536,10 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
                       <h3 className="mb-2 text-caption font-medium text-soft">
                         {t('admin.metrics.bySource')}
                       </h3>
-                      <Bars num={num} rows={report.offers.bySource} />
+                      <Chart
+                        kind="donut"
+                        rows={toDonut(report.offers.bySource)}
+                      />
                     </div>
                     <div>
                       <h3 className="mb-2 text-caption font-medium text-soft">
@@ -714,7 +725,10 @@ export function Metrics({ onFail }: { onFail: (cause: unknown) => void }) {
                       </div>
                     </dl>
                     <div className="mt-3">
-                      <Bars num={num} rows={report.health.sources} />
+                      <Chart
+                        kind="donut"
+                        rows={toDonut(report.health.sources)}
+                      />
                     </div>
                   </Card>
                 </div>

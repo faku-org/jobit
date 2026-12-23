@@ -1,5 +1,7 @@
+import { FlowChart, seriesColor } from '@wefaber/ui'
 import { RefreshCw } from '../lib/icons.tsx'
 import { type ReactNode, useCallback, useEffect, useState } from 'react'
+import { Chart } from '../components/market/Chart.tsx'
 import { type Translate, useT } from '../hooks/useLocale.ts'
 import { EDUCATION_KEY, type EducationLevel } from '../lib/education.ts'
 import type { MessageKey } from '../lib/i18n.ts'
@@ -110,6 +112,18 @@ interface Row {
   note?: string
 }
 
+/** Dona para un total repartido en pocas partes; vacía, el mismo aviso que las
+ * listas de al lado. */
+function Split({ rows, empty }: { rows: Row[]; empty: string }) {
+  if (rows.length === 0) return <Bars empty={empty} rows={rows} />
+  return (
+    <Chart
+      kind="donut"
+      rows={rows.map(({ key, label, count }) => ({ key, label, value: count }))}
+    />
+  )
+}
+
 function Bars({ rows, empty }: { rows: Row[]; empty: string }) {
   if (rows.length === 0)
     return <p className="py-2 text-caption text-muted">{empty}</p>
@@ -151,64 +165,61 @@ function Bars({ rows, empty }: { rows: Row[]; empty: string }) {
   )
 }
 
-/** La actividad día por día, apilada: un día sin nada se dibuja igual, porque
- * el hueco también dice algo. */
+/** La actividad día por día, como flujo: el ancho de cada franja es su parte del
+ * día. Encima, una columna invisible por día guarda los números exactos. */
 function Daily({ report }: { report: UsageReport }) {
   const t = useT()
-  const max = Math.max(
-    ...report.daily.map((day) => day.summaries + day.searches + day.applies),
-    1,
-  )
+  const series = [
+    {
+      name: t('admin.usage.searches'),
+      values: report.daily.map((day) => day.searches),
+    },
+    {
+      name: t('admin.usage.applies'),
+      values: report.daily.map((day) => day.applies),
+    },
+    {
+      name: t('admin.usage.summaries'),
+      values: report.daily.map((day) => day.summaries),
+    },
+  ]
 
   return (
     <>
-      <ol className="flex h-24 items-end gap-px">
-        {report.daily.map((day) => {
-          const total = day.summaries + day.searches + day.applies
-          const height = (total / max) * 100
-          return (
+      <div className="relative">
+        <FlowChart
+          height={140}
+          label={t('admin.usage.activity')}
+          series={series}
+          width={640}
+        />
+        <ol className="absolute inset-0 flex">
+          {report.daily.map((day) => (
             <li
               key={day.day}
-              className="flex h-full flex-1 flex-col justify-end"
+              className="flex-1 hover:bg-ink/10"
               title={t('admin.usage.dayTitle', {
                 day: dayLabel(day.day),
                 summaries: day.summaries,
                 searches: day.searches,
                 applies: day.applies,
               })}
-            >
-              <div
-                className="flex w-full flex-col-reverse overflow-hidden rounded-sm"
-                style={{ height: `${height}%` }}
-              >
-                <div className="bg-brand" style={{ flexGrow: day.searches }} />
-                <div
-                  className="bg-brand/45"
-                  style={{ flexGrow: day.applies }}
-                />
-                <div
-                  className="bg-ink/20"
-                  style={{ flexGrow: day.summaries }}
-                />
-              </div>
-            </li>
-          )
-        })}
-      </ol>
+            />
+          ))}
+        </ol>
+      </div>
 
       <div className="mt-2 flex flex-wrap items-center gap-3 text-caption text-muted">
-        <span className="flex items-center gap-1.5">
-          <i className="size-2 rounded-[2px] bg-brand" />{' '}
-          {t('admin.usage.searches')}
-        </span>
-        <span className="flex items-center gap-1.5">
-          <i className="size-2 rounded-[2px] bg-brand/45" />{' '}
-          {t('admin.usage.tracking.apply')}
-        </span>
-        <span className="flex items-center gap-1.5">
-          <i className="size-2 rounded-[2px] bg-ink/20" />{' '}
-          {t('admin.usage.summaries')}
-        </span>
+        {series.map((entry, index) => (
+          <span key={entry.name} className="flex items-center gap-1.5">
+            <span
+              aria-hidden
+              className="size-2 rounded-sm"
+              style={{ background: seriesColor(index) }}
+            />
+            {entry.name}
+          </span>
+        ))}
         <span className="ml-auto tabular-nums">
           {dayLabel(report.from)} — {dayLabel(report.to)}
         </span>
@@ -410,7 +421,7 @@ export function Usage({ onFail }: { onFail: (cause: unknown) => void }) {
           note={t('admin.usage.educationNote')}
           title={t('admin.usage.education')}
         >
-          <Bars
+          <Split
             empty={t('admin.usage.educationEmpty')}
             rows={toRows(report.education, (value) => educationLabel(t, value))}
           />
@@ -420,7 +431,7 @@ export function Usage({ onFail }: { onFail: (cause: unknown) => void }) {
           note={t('admin.usage.sourcesNote')}
           title={t('admin.usage.sources')}
         >
-          <Bars
+          <Split
             empty={t('admin.usage.sourcesEmpty')}
             rows={toRows(
               report.sources,
@@ -495,7 +506,7 @@ export function Usage({ onFail }: { onFail: (cause: unknown) => void }) {
           note={t('admin.usage.channelsNote')}
           title={t('admin.usage.channels')}
         >
-          <Bars
+          <Split
             empty={t('admin.usage.channelsEmpty')}
             rows={toRows(report.services.channels, (value) => value)}
           />

@@ -937,6 +937,8 @@ export const pt: Partial<Messages> = {
   'chart.donut': 'Rosca',
   'chart.table': 'Tabela',
   'chart.others': 'Outros {n}',
+  'chart.total': 'Total',
+  'chart.donutLabel': 'Distribuição por categoria',
   'chart.name': 'Nome',
   'chart.part': 'Parte',
   'chart.unit.offers': 'Vagas',
@@ -4246,7 +4248,8 @@ export const pt: Partial<Messages> = {
 
   'admin.usage.activity': 'Atividade',
 
-  'admin.usage.activityNote': 'Cada barra é um dia do intervalo.',
+  'admin.usage.activityNote':
+    'Uma faixa por contagem; passe por um dia para ver os números.',
 
   'admin.usage.applications': 'Candidaturas',
 
