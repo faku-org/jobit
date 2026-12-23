@@ -52,6 +52,7 @@ src/
   main.tsx            entrada del tablero
   App.tsx             el tablero
   index.css           tokens de Tailwind (@theme) y base
+  charts.css          gráficas de @wefaber/ui: sus variables apuntadas a los tokens
   components/
     board/            isla, filtros, pestañas, guardadas/seguimiento
     command/          paleta Ctrl+K: comandos, búsqueda semántica y Ether (docs/ether.md)

@@ -2,7 +2,7 @@
 
 ## Interfaz
 
-- [ ] Usar las gráficas del design system (`@wefaber/ui`) en lugar de las propias — #379
+- [x] Usar las gráficas del design system (`@wefaber/ui`) en lugar de las propias — #379
 
 ### Sin equivalente en el kit (quedan como estaban)
 
