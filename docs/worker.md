@@ -300,12 +300,24 @@ la PC deja de hacer falta.
 
 ## Agenda
 
-`deploy/jobit-scrape.timer` corre `jobit-scrape.service` cada seis horas. Con
-cron sería:
+Hoy el scrapeo corre en la PC y sube con `scrape:push`, así que en el VPS no
+tiene que haber ninguna agenda: ni `jobit-scrape.timer` ni una línea en el
+crontab del usuario `jobit`. Una corrida en el VPS escribe el mismo
+`/srv/jobit/worker/output/jobs.json` que la ingesta y, sin
+`GOOGLE_MAPS_API_KEY` en el `worker/.env` del servidor, deja el tablero sin las
+ubicaciones que subió la PC (pasó el 23 de diciembre de 2026 con
+`15 */6 * * *` en el crontab de `jobit`). Desde esta versión conserva la `geo`
+anterior hasta 28 días, pero lo correcto es no correrla. Para revisar:
 
+```bash
+systemctl list-timers --all | grep jobit
+sudo crontab -u jobit -l
 ```
-15 */6 * * * cd /srv/jobit/worker && PATH=/opt/bun:$PATH /opt/bun/bun run src/index.ts
-```
+
+Cuando el scrapeo se mude al VPS, `deploy/jobit-scrape.timer` corre
+`jobit-scrape.service` cada seis horas; antes hay que poner la clave en el
+`worker/.env` del servidor, que tiene su propia caché de geo y gasta la misma
+cuota diaria de Google.
 
 ## Cargar a mano
 
