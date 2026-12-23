@@ -2,7 +2,6 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import type { Job } from '../types.ts'
 import {
   DEV_ANNOTATE_SRC,
-  DEV_REFRESH_PREAMBLE,
   devAnnotateScripts,
   isDevEntry,
   isDevPages,
@@ -66,17 +65,11 @@ describe('dev annotate helpers', () => {
     expect(isDevPages()).toBe(false)
   })
 
-  test('devAnnotateScripts no repite el preámbulo si el cuerpo ya lo trae', () => {
+  test('en desarrollo carga el cliente de @wefaber/annotate', () => {
     process.env.ISLAND_SRC = '/src/islands/job.ts'
-    const full = devAnnotateScripts()
-    expect(full).toContain(DEV_REFRESH_PREAMBLE)
-    expect(full).toContain(
-      `<script type="module" src="${DEV_ANNOTATE_SRC}"></script>`,
+    expect(devAnnotateScripts()).toBe(
+      `<script src="${DEV_ANNOTATE_SRC}"></script>`,
     )
-
-    const onlyEntry = devAnnotateScripts(true)
-    expect(onlyEntry).not.toContain('@react-refresh')
-    expect(onlyEntry).toContain(DEV_ANNOTATE_SRC)
   })
 
   test('en producción no devuelve nada', () => {
@@ -91,16 +84,11 @@ describe('páginas SSR: anotaciones solo en desarrollo', () => {
   test('en desarrollo la ficha y el listado cargan la entrada de anotaciones', () => {
     process.env.ISLAND_SRC = '/src/islands/job.ts'
     const ficha = jobPageHtml(job(), [], '/src/islands/job.ts')
-    expect(ficha).toContain(
-      `<script type="module" src="${DEV_ANNOTATE_SRC}"></script>`,
-    )
+    expect(ficha).toContain(`<script src="${DEV_ANNOTATE_SRC}"></script>`)
     expect(ficha.split('@react-refresh').length - 1).toBe(1)
 
     const listado = categoryPageHtml('ventas', [job()])
-    expect(listado).toContain(
-      `<script type="module" src="${DEV_ANNOTATE_SRC}"></script>`,
-    )
-    expect(listado).toContain(DEV_REFRESH_PREAMBLE)
+    expect(listado).toContain(`<script src="${DEV_ANNOTATE_SRC}"></script>`)
 
     const page = layout(
       { title: 'Prensa', description: 'Marca', path: '/press' },
@@ -119,7 +107,7 @@ describe('páginas SSR: anotaciones solo en desarrollo', () => {
     )
     for (const html of [ficha, listado, page]) {
       expect(html).not.toContain(DEV_ANNOTATE_SRC)
-      expect(html).not.toContain('dev/annotate')
+      expect(html).not.toContain('wefaber-annotate')
       expect(html).not.toContain('@react-refresh')
     }
   })

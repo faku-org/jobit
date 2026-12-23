@@ -10,3 +10,7 @@
 - Barras por día: admin Métricas y «Mis servicios».
 - Líneas: Analista y panel de empresa (métricas).
 - Banda salarial, radar del test y mapa de calor por departamento.
+
+## Herramientas de desarrollo
+
+- [x] Anotaciones: usar `@wefaber/annotate` 0.5.0 en lugar de la copia local (#378)

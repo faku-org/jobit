@@ -14,16 +14,6 @@ import { embedRequest, embedServiceRequest } from './lib/share.ts'
 const features = () =>
   import('./lib/motionFeatures.ts').then((module) => module.default)
 
-/** Herramienta de anotación de UI: solo existe en desarrollo; en el build la
- * condición constante se elimina junto con el import dinámico. */
-const DevAnnotate = import.meta.env.DEV
-  ? lazy(() =>
-      import('./components/dev/annotate/AnnotateOverlay.tsx').then(
-        (module) => ({ default: module.AnnotateOverlay }),
-      ),
-    )
-  : null
-
 /** Panel de links a las páginas públicas SSR (ficha directa, listados y
  * páginas de marca): solo existe en desarrollo, igual que el de anotaciones. */
 const DevDirectLinks = import.meta.env.DEV
@@ -58,11 +48,6 @@ createRoot(document.getElementById('root')!).render(
         ) : (
           <>
             <App />
-            {DevAnnotate ? (
-              <Suspense fallback={null}>
-                <DevAnnotate />
-              </Suspense>
-            ) : null}
             {DevDirectLinks ? (
               <Suspense fallback={null}>
                 <DevDirectLinks />

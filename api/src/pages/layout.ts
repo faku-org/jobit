@@ -1,4 +1,4 @@
-import { DEV_REFRESH_PREAMBLE, devAnnotateScripts } from './dev.ts'
+import { devAnnotateScripts } from './dev.ts'
 import { footer } from './footer.ts'
 import { HEADER_SCRIPT, siteHeader } from './header.ts'
 import { STYLESHEET_PATH } from './stylesheet.ts'
@@ -49,7 +49,7 @@ export function layout(
     )
     .join('')
 
-  const devScripts = devAnnotateScripts(body.includes(DEV_REFRESH_PREAMBLE))
+  const devScripts = devAnnotateScripts()
 
   return `<!doctype html>
 <html lang="es-UY">
