@@ -14,3 +14,7 @@
 ## Herramientas de desarrollo
 
 - [x] Anotaciones: usar `@wefaber/annotate` 0.5.0 en lugar de la copia local (#378)
+
+## Carga inicial
+
+- [x] Cambiar el bloque de texto que se ve al abrir por un esqueleto de la app, sin perder el SEO — #385
