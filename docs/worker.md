@@ -341,6 +341,13 @@ caché `worker/output/embeddings-cache.json` evita reembeber y re-subir lo ya
 confirmado: solo viajan las ofertas nuevas o modificadas. Si el embedder local
 no está, se sube solo `jobs.json` y la API los completa igual.
 
+En producción la API no usa un embedder propio: lo que se calcula en vivo (la
+consulta de búsqueda, los similares y las ofertas que publica una empresa) va a
+Workers AI, `@cf/google/embeddinggemma-2`, con `EMBEDDER_URL` y
+`EMBEDDER_TOKEN` en `/srv/jobit/api/.env`. Es el mismo modelo que el de la PC:
+coseno 0,9999 sobre los mismos textos y 99 de 100 en el top 10 sobre 4615
+ofertas (2026-12-23), así que los vectores conviven sin reembeber.
+
 La API valida modelo y dimensión, guarda los vectores recibidos en
 `offer_embeddings` y además completa en segundo plano los que falten (ofertas
 propias o scrapeos sin embeddings). Los textos se recortan a 1000 caracteres

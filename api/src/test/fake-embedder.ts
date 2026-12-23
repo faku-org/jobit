@@ -5,6 +5,7 @@
 export interface FakeEmbedderRequest {
   input: string[]
   model?: string
+  authorization: string | null
 }
 
 export interface FakeEmbedder {
@@ -21,6 +22,8 @@ export interface FakeEmbedderOptions {
   shuffle?: boolean
   /** Fuerza una respuesta con ese status en vez del JSON. */
   status?: number
+  /** Envuelve la respuesta en `result`, como Workers AI. */
+  wrapped?: boolean
   /** Tarda esto antes de contestar (para probar el timeout). */
   delayMs?: number
 }
@@ -38,7 +41,8 @@ export function startFakeEmbedder(
       const input = Array.isArray(body.input)
         ? body.input.map((text) => String(text))
         : []
-      requests.push({ input, model: body.model })
+      const authorization = request.headers.get('authorization')
+      requests.push({ input, model: body.model, authorization })
 
       if (options.delayMs) await Bun.sleep(options.delayMs)
       if (options.status && options.status !== 200) {
@@ -51,11 +55,12 @@ export function startFakeEmbedder(
         embedding: vectorFor(text, index),
       }))
 
-      return Response.json({
+      const list = {
         object: 'list',
         model: options.model ?? body.model ?? 'fake',
         data: options.shuffle ? [...data].reverse() : data,
-      })
+      }
+      return Response.json(options.wrapped ? { result: list } : list)
     },
   })
 

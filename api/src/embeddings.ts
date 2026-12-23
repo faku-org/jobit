@@ -2,10 +2,11 @@ import { db } from './db.ts'
 import { clipForEmbedder, decodeVector, encodeVector } from './vectors.ts'
 
 /**
- * Cliente del embedder propio (EmbeddingGemma 2, servido en el VPS) y las
- * operaciones sobre la tabla `offer_embeddings`. El cliente habla el dialecto
- * OpenAI (`POST /v1/embeddings`) y no depende de nada más que `fetch`, así que
- * en los tests se lo puede apuntar a un servidor falso con EMBEDDER_URL.
+ * Cliente del embedder (EmbeddingGemma 2) y las operaciones sobre la tabla
+ * `offer_embeddings`. Habla el dialecto OpenAI (`POST /v1/embeddings`, para
+ * llama.cpp) y también la respuesta de Workers AI, que trae lo mismo dentro de
+ * `result`. No depende de nada más que `fetch`, así que en los tests se lo
+ * puede apuntar a un servidor falso con EMBEDDER_URL.
  *
  * Si el embedder no está, esto tira `EmbedderError`. Las rutas que ya existían
  * no lo usan, así que siguen funcionando exactamente igual: la búsqueda
@@ -82,7 +83,9 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
  * guardaría el vector de una oferta en otra.
  */
 function parseVectors(payload: unknown, expected: number): Float32Array[] {
-  const data = isObject(payload) ? payload.data : undefined
+  const body =
+    isObject(payload) && isObject(payload.result) ? payload.result : payload
+  const data = isObject(body) ? body.data : undefined
   if (!Array.isArray(data) || data.length !== expected) {
     throw new EmbedderError(
       'malformed',
@@ -147,12 +150,16 @@ function parseVectors(payload: unknown, expected: number): Float32Array[] {
 
 async function embedBatch(batch: string[]): Promise<Float32Array[]> {
   const timeout = embedderTimeout()
+  const token = envString('EMBEDDER_TOKEN')
 
   let response: Response
   try {
     response = await fetch(embedderUrl(), {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: {
+        'content-type': 'application/json',
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
+      },
       body: JSON.stringify({ input: batch, model: embedderModel() }),
       signal: AbortSignal.timeout(timeout),
     })

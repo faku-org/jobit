@@ -20,6 +20,7 @@ beforeEach(() => {
   delete process.env.EMBEDDER_URL
   delete process.env.EMBEDDER_BATCH
   delete process.env.EMBEDDER_TIMEOUT_MS
+  delete process.env.EMBEDDER_TOKEN
 })
 
 /** Corre el cuerpo con el embedder falso apuntado y lo apaga al salir. */
@@ -49,6 +50,20 @@ describe('embedTexts', () => {
         expect(fake.requests[0]?.model).toBe('embeddinggemma-2')
       },
     )
+  })
+
+  test('manda el token solo si está y lee la respuesta de Workers AI', async () => {
+    await withEmbedder({ wrapped: true }, async (fake) => {
+      await embedTexts(['sin'])
+      process.env.EMBEDDER_TOKEN = 'secreto'
+      const [vector] = await embedTexts(['con'])
+
+      expect([...(vector as Float32Array)]).toEqual([3, 1, 0])
+      expect(fake.requests.map((request) => request.authorization)).toEqual([
+        null,
+        'Bearer secreto',
+      ])
+    })
   })
 
   test('parte en lotes del tamaño configurado y respeta el orden', async () => {

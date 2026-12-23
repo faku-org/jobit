@@ -191,7 +191,7 @@ export const en: Partial<Messages> = {
     'If you turn it off, no calendar can be connected: the .ics file to download stays.',
   'settings.privacy.search.label': 'What you type in the search box',
   'settings.privacy.search.hint':
-    'The text you type travels as the search itself, without an account and without saving any history: there is no switch because it is the search. For semantic search, the server turns your text into a vector with a model on its own server and remembers it for an hour, indexed by a hash of the text, with nothing linking it to whoever asked. The same goes for “See offers with this” in your CV.',
+    'The text you type travels as the search itself, without an account and without saving any history: there is no switch because it is the search. For semantic search, the server asks Cloudflare Workers AI to turn your text into a vector (only the text is sent, nothing about you) and remembers it for an hour, indexed by a hash of the text, with nothing linking it to whoever asked. The same goes for “See offers with this” in your CV.',
   'settings.privacy.showPayload': 'See exactly what is sent',
   'settings.privacy.syncBlocked':
     'Privacy turns it off in this browser: turn it on in Settings → Privacy.',
