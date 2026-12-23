@@ -191,7 +191,7 @@ export const pt: Partial<Messages> = {
     'Se desligar, nenhum calendário pode ser conectado: fica o arquivo .ics para baixar.',
   'settings.privacy.search.label': 'O que você escreve na busca',
   'settings.privacy.search.hint':
-    'O texto que você escreve viaja como a própria busca, sem conta e sem guardar histórico: não há interruptor porque é a busca. Para a busca semântica, o servidor converte seu texto em um vetor com um modelo próprio e o guarda por uma hora, indexado por um hash do texto, sem nada que o ligue a quem pediu. O mesmo vale para “Ver ofertas com isso” no seu currículo.',
+    'O texto que você escreve viaja como a própria busca, sem conta e sem guardar histórico: não há interruptor porque é a busca. Para a busca semântica, o servidor pede ao Cloudflare Workers AI que converta seu texto em um vetor (só o texto é enviado, nenhum dado seu) e o guarda por uma hora, indexado por um hash do texto, sem nada que o ligue a quem pediu. O mesmo vale para “Ver ofertas com isso” no seu currículo.',
   'settings.privacy.showPayload': 'Ver exatamente o que é enviado',
   'settings.privacy.syncBlocked':
     'A privacidade desliga isso neste navegador: ative em Configurações → Privacidade.',
