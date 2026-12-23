@@ -1,5 +1,6 @@
 import { resolve } from 'node:path'
 import { isAnonymousCompany } from './company.ts'
+import { insideDepartment } from './department-bounds.ts'
 import { departmentOf, fold } from './departments.ts'
 import { FIXTURE_GEO_WARNING, fixtureProvider } from './fixtures.ts'
 import type { Geo, Job } from './types.ts'
@@ -419,6 +420,8 @@ export class Geocoder {
   private stopped = false
   requests = 0
   deferred = 0
+  /** Lugares descartados por caer fuera del departamento de la oferta. */
+  outside = 0
 
   constructor(options: GeocoderOptions) {
     this.provider = options.provider
@@ -452,7 +455,7 @@ export class Geocoder {
 
     const key = cacheKey(plan.query)
     const cached = this.cache.fresh(key, this.now())
-    if (cached) return this.toGeo(cached, plan)
+    if (cached) return this.toGeo(cached, plan, job)
 
     if (this.stopped || this.left <= 0) {
       this.deferred++
@@ -469,12 +472,22 @@ export class Geocoder {
       lng: found?.lng ?? null,
       provider: this.provider.name,
     })
-    return this.toGeo(this.cache.peek(key), plan)
+    return this.toGeo(this.cache.peek(key), plan, job)
   }
 
-  private toGeo(entry: Entry | undefined, plan: GeoQuery): Geo | null {
+  private toGeo(
+    entry: Entry | undefined,
+    plan: GeoQuery,
+    job: Job,
+  ): Geo | null {
     if (!entry?.place_id || entry.lat === null || entry.lng === null)
       return null
+    // Google encontró la empresa, pero en otro departamento (la oficina de una
+    // agencia en Montevideo para un trabajo del interior): mejor sin pin.
+    if (!insideDepartment(job.department, entry.lat, entry.lng)) {
+      this.outside++
+      return null
+    }
     return {
       lat: entry.lat,
       lng: entry.lng,
@@ -538,6 +551,7 @@ export function carriedGeo(
   const plan = buildQuery(job)
   if (!plan || plan.label !== before.label || plan.source !== before.source)
     return null
+  if (!insideDepartment(job.department, before.lat, before.lng)) return null
   return before
 }
 
@@ -554,6 +568,7 @@ export async function attachGeo(
   requests: number
   deferred: number
   kept: number
+  outside: number
 }> {
   const cache = options.cache ?? (await GeoCache.load())
   const geocoder = new Geocoder({ ...options, cache })
@@ -579,5 +594,6 @@ export async function attachGeo(
     requests: geocoder.requests,
     deferred: geocoder.deferred,
     kept,
+    outside: geocoder.outside,
   }
 }
