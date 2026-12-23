@@ -61,6 +61,7 @@ en su `.env.example`.
 | [`fixes-2026-12-20-v0.90.0/`](fixes-2026-12-20-v0.90.0/README.md) | Lote de anotaciones del 16/12 que quedaba pendiente: Treg con clave por defecto y cupo, fuentes e internacional, test por secciones, Ctrl+K semántico con Ether y onboarding v2 con Ether. |
 | [`fixes-2026-12-21-v0.91.0/`](fixes-2026-12-21-v0.91.0/README.md) | Audit OpenAEO: portada con texto sin JS, qué es JobIt, precios, preguntas del comprador, comparativas, JSON-LD y runbook AEO.                                                              |
 | [`fixes-2026-12-22-v0.91.0/`](fixes-2026-12-22-v0.91.0/README.md) | Contenido de usuarios, retención y mercado/economía unitaria en el admin.                                                                                                                  |
+| [`fixes-2026-12-23-v0.91.0/`](fixes-2026-12-23-v0.91.0/README.md) | Gráficas del design system (`@wefaber/ui`) en Mercado y en el admin, y anotaciones con `@wefaber/annotate`.                                                                                |
 | [`aeo/`](aeo/README.md)                                           | Visibilidad en asistentes de IA: audit OpenAEO, runbook para repetirlo, plan para Gemini y outreach a listas de terceros.                                                                  |
 
 Para el panorama general ver [`../Architecture.md`](../Architecture.md) y para

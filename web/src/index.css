@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './theme.css';
+@import './charts.css';
 @source '../node_modules/@wefaber/orb';
 
 /* Al imprimir (o «guardar como PDF») solo sale la vista de la exportación

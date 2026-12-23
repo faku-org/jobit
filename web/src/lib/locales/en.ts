@@ -940,6 +940,8 @@ export const en: Partial<Messages> = {
   'chart.donut': 'Pie',
   'chart.table': 'Table',
   'chart.others': 'Others {n}',
+  'chart.total': 'Total',
+  'chart.donutLabel': 'Breakdown by category',
   'chart.name': 'Name',
   'chart.part': 'Share',
   'chart.unit.offers': 'Offers',
@@ -4239,7 +4241,8 @@ export const en: Partial<Messages> = {
 
   'admin.usage.activity': 'Activity',
 
-  'admin.usage.activityNote': 'Each bar is a day in the range.',
+  'admin.usage.activityNote':
+    'One band per count; hover a day to see its numbers.',
 
   'admin.usage.applications': 'Applications',
 

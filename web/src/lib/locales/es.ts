@@ -944,6 +944,8 @@ export const es = {
   'chart.donut': 'Torta',
   'chart.table': 'Tabla',
   'chart.others': 'Otros {n}',
+  'chart.total': 'Total',
+  'chart.donutLabel': 'Distribución por categoría',
   'chart.name': 'Nombre',
   'chart.part': 'Parte',
   'chart.unit.offers': 'Ofertas',
@@ -4260,7 +4262,8 @@ export const es = {
 
   'admin.usage.activity': 'Actividad',
 
-  'admin.usage.activityNote': 'Cada barra es un día del rango.',
+  'admin.usage.activityNote':
+    'Una franja por conteo; pasá por un día para ver sus números.',
 
   'admin.usage.applications': 'Postulaciones',
 
