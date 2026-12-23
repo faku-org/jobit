@@ -114,5 +114,6 @@
   "0.91.0--skeletons-footer.ts",
   "0.91.0--test-empleo-fechas-relativas.ts",
   "0.91.0--test-por-secciones.ts",
-  "0.91.0--treg-clave-por-defecto.ts"
+  "0.91.0--treg-clave-por-defecto.ts",
+  "0.92.0--aeo-paginas.ts"
 ]
