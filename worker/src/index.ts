@@ -155,12 +155,13 @@ enlaces externos: ${checked} revisados, ${closed.length} ofertas cerradas en la 
 }
 
 /** Ubicación de cada oferta (Google Places). Es un extra: si falla, el feed sale igual. */
-async function withGeo(jobs: Job[]): Promise<void> {
+async function withGeo(jobs: Job[], previous?: Job[]): Promise<void> {
   const budget = Number(process.env.JOBIT_GEO_MAX ?? DEFAULT_GEO_BUDGET)
   try {
     const provider = chooseProvider(process.env)
-    const { resolved, requests, deferred } = await attachGeo(jobs, {
+    const { resolved, requests, deferred, kept } = await attachGeo(jobs, {
       provider,
+      previous,
       // Las coordenadas de prueba son inventadas: no se guardan en la caché
       // que después leería una corrida real.
       cache: provider?.name === 'fixture' ? GeoCache.memory() : undefined,
@@ -170,7 +171,8 @@ async function withGeo(jobs: Job[]): Promise<void> {
     log(
       `
 ubicaciones: ${resolved}/${jobs.length} ofertas, ${requests} consultas ${who}` +
-        (deferred > 0 ? `, ${deferred} quedan para la próxima corrida` : ''),
+        (deferred > 0 ? `, ${deferred} quedan para la próxima corrida` : '') +
+        (kept > 0 ? `, ${kept} conservadas de la corrida anterior` : ''),
     )
   } catch (cause) {
     console.warn(`no se pudo resolver la ubicación: ${String(cause)}`)
@@ -243,7 +245,7 @@ async function run(): Promise<void> {
     b.date_posted.localeCompare(a.date_posted),
   )
 
-  await withGeo(merged)
+  await withGeo(merged, previous)
   await withContact(merged)
 
   const payload: JobsFile = {

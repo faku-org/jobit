@@ -48,6 +48,9 @@ export interface Geo {
   source: 'places' | 'address'
   /** Identificador de Google Places (se puede guardar sin límite). */
   place_id: string
+  /** Cuándo se consultaron las coordenadas. Con esto una corrida que no puede
+   * consultar conserva las de la anterior sin pasarse de los 28 días. */
+  checked_at?: string
 }
 
 export interface Job {
