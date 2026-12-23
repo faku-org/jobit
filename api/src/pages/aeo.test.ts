@@ -140,6 +140,9 @@ describe('páginas AEO', () => {
     expect(text.length).toBeGreaterThan(400)
     expect(text).toContain('JobIt Uruguay')
     expect(text).toContain('Trabajo sin experiencia')
+    // Con JavaScript se ve el esqueleto; sin él, el texto queda visible.
+    expect(root?.[1]).toContain('class="boot-text"')
+    expect(html).toContain('html:not([data-js]) .boot,')
     expect(html).toContain('"@type": "Organization"')
     expect(html).toContain('"disambiguatingDescription"')
     expect(html).toContain('usejobit.com')
