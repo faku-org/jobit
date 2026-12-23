@@ -207,6 +207,14 @@ devuelve no se llama parecido a ella.
 GOOGLE_MAPS_API_KEY ni SERPER_API_KEY, solo se conservan las ubicaciones de la
 corrida anterior`. Las claves nunca se loguean ni se escriben en archivos;
   restringí la de Google a Places API (New).
+- **Departamento:** si la oferta dice su departamento y el lugar que devolvió
+  Google cae en otro, queda sin pin. Pasa con las agencias (Randstad,
+  ManpowerGroup): para un trabajo en Artigas devuelven su oficina de
+  Montevideo. Los rectángulos de `worker/src/department-bounds.ts` son
+  aproximados y tienen unos 15 km de holgura, así que separan el interior de
+  Montevideo pero no siempre dos departamentos vecinos. Se aplica también a lo
+  que ya estaba en la caché, sin gastar consultas. El log suma
+  `N descartadas por caer en otro departamento`.
 - **Conservar la anterior:** cuando una corrida no puede consultar una oferta
   (sin clave, sin presupuesto o una falla transitoria), conserva la `geo` que esa
   misma oferta tenía en el `jobs.json` anterior, si el lugar buscado es el mismo

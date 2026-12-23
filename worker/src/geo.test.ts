@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import {
   attachGeo,
   buildQuery,
+  cacheKey,
   carriedGeo,
   extractAddress,
   GeoCache,
@@ -16,6 +17,7 @@ import {
   nameMatches,
   type Fetcher,
 } from './geo.ts'
+import { insideDepartment } from './department-bounds.ts'
 import type { Job } from './types.ts'
 
 const job = (over: Partial<Job> = {}): Job => ({
@@ -423,7 +425,13 @@ describe('conservar la ubicación de la corrida anterior', () => {
       }),
     )
     expect(jobs[0]?.geo?.place_id).toBe('ChIJabc')
-    expect(result).toEqual({ resolved: 1, requests: 0, deferred: 0, kept: 1 })
+    expect(result).toEqual({
+      resolved: 1,
+      requests: 0,
+      deferred: 0,
+      kept: 1,
+      outside: 0,
+    })
   })
 
   test('sin presupuesto también conserva', async () => {
@@ -469,5 +477,67 @@ describe('conservar la ubicación de la corrida anterior', () => {
     const map = before('2026-12-22T04:30:00Z')
     expect(carriedGeo(job({ company: 'Farmashop' }), map, now)).toBeNull()
     expect(carriedGeo(job({ city: 'Carrasco' }), map, now)).toBeNull()
+  })
+})
+
+describe('lugar fuera del departamento de la oferta', () => {
+  // La oficina de Randstad en Montevideo, la que Google devuelve para
+  // "Randstad, Maldonado".
+  const OFFICE = places('Randstad', -34.8890861, -56.1658774)
+
+  test('una agencia del interior ubicada en Montevideo queda sin pin', async () => {
+    const jobs = [job({ company: 'Randstad', department: 'Maldonado' })]
+    const result = await attachGeo(jobs, {
+      provider: googlePlaces('k', OFFICE),
+      cache: GeoCache.memory(),
+    })
+    expect(jobs[0]?.geo).toBeNull()
+    expect(result.outside).toBe(1)
+    expect(result.resolved).toBe(0)
+  })
+
+  test('la misma oficina sirve para una oferta de Montevideo', async () => {
+    const jobs = [job({ company: 'Randstad', department: 'Montevideo' })]
+    await attachGeo(jobs, {
+      provider: googlePlaces('k', OFFICE),
+      cache: GeoCache.memory(),
+    })
+    expect(jobs[0]?.geo?.lat).toBeCloseTo(-34.889)
+  })
+
+  test('sin departamento no se compara', async () => {
+    const jobs = [job({ company: 'Randstad', department: null })]
+    await attachGeo(jobs, {
+      provider: googlePlaces('k', OFFICE),
+      cache: GeoCache.memory(),
+    })
+    expect(jobs[0]?.geo).not.toBeNull()
+  })
+
+  test('una caché vieja con el pin equivocado tampoco se usa', async () => {
+    const cache = GeoCache.memory()
+    const target = job({ company: 'Randstad', department: 'Artigas' })
+    const plan = buildQuery(target)!
+    cache.set(cacheKey(plan.query), {
+      checked_at: new Date().toISOString(),
+      place_id: 'ChIJoficina',
+      lat: -34.8890861,
+      lng: -56.1658774,
+    })
+    const result = await attachGeo([target], {
+      provider: googlePlaces('k', OFFICE),
+      cache,
+    })
+    expect(target.geo).toBeNull()
+    expect(result.requests).toBe(0)
+  })
+
+  test('un pin en su departamento se acepta', () => {
+    expect(insideDepartment('Salto', -31.3934754, -57.946722799999996)).toBe(
+      true,
+    )
+    expect(insideDepartment('Flores', -32.3182046, -58.0838828)).toBe(false)
+    expect(insideDepartment('Maldonado', -34.96, -54.95)).toBe(true)
+    expect(insideDepartment('Montevideo', -34.96, -54.95)).toBe(false)
   })
 })
