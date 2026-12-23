@@ -60,7 +60,7 @@ const cardShell =
   'rounded-2xl [contain-intrinsic-size:auto_260px] [content-visibility:auto]'
 
 const cardBody =
-  'relative z-[1] rounded-2xl border bg-surface p-5 transition-[border-color,box-shadow,opacity]'
+  'relative z-[1] rounded-2xl border bg-surface p-6 transition-[border-color,box-shadow,opacity]'
 
 function bodyClass(isDismissed: boolean, isMatch: boolean): string {
   if (isDismissed) return 'border-sky/40 opacity-55'

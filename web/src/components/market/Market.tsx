@@ -123,7 +123,7 @@ function Panel({
   children: ReactNode
 }) {
   return (
-    <section className="rounded-2xl border border-sky/50 bg-surface p-5">
+    <section className="rounded-2xl border border-sky/50 bg-surface p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-sm font-semibold tracking-tight text-ink">

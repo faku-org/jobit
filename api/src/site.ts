@@ -14,7 +14,12 @@ import {
   sortEmployerDirectory,
   type DirectorySort,
 } from './employer-directory.ts'
-import { employerJobs, employerProfile } from './employers.ts'
+import {
+  employerJobsFromGroup,
+  employerProfileFromGroup,
+  findEmployerGroup,
+  groupEmployers,
+} from './employers.ts'
 import { loadFeed, lookupJob } from './feed.ts'
 import { islandSrc } from './island.ts'
 import { buildMarketReport } from './market.ts'
@@ -22,11 +27,13 @@ import {
   type SitemapEntry,
   BUYER_GUIDES,
   COMPARISONS,
+  PORTALS_PATH,
   aboutPageHtml,
   buyerGuide,
   buyerGuidePageHtml,
   categoryPageHtml,
   categorySlugs,
+  businessPageHtml,
   comparison,
   comparisonPageHtml,
   comparisonsIndexHtml,
@@ -34,6 +41,7 @@ import {
   departmentPageHtml,
   designPageHtml,
   htmlResponse,
+  portalsPageHtml,
   pricingPageHtml,
   interviewPageHtml,
   jobPageHtml,
@@ -111,6 +119,8 @@ export const site = new Elysia()
       marketPageHtml(buildMarketReport(feed.value.jobs, feed.value.scraped_at)),
     )
   })
+  /** Indicadores para emprendedores; el dólar y el mercado viven en la app. */
+  .get('/emprendedores', () => htmlResponse(businessPageHtml()))
   /** La puerta indexable para quien publica; el ingreso al panel vive en /empresas/entrar. */
   .get('/publicar', () => htmlResponse(publishPageHtml()))
   /** Las páginas de marca: diseño, prensa, inversores y contacto. */
@@ -125,6 +135,11 @@ export const site = new Elysia()
     () =>
       new Response(null, { status: 301, headers: { location: '/precios' } }),
   )
+  /** Dónde buscar trabajo: con cuántas ofertas enlaza JobIt de cada fuente. */
+  .get(PORTALS_PATH, async () => {
+    const feed = await loadFeed()
+    return htmlResponse(portalsPageHtml(feed.ok ? feed.value : null))
+  })
   .get('/comparativas', () => htmlResponse(comparisonsIndexHtml()))
   .get('/comparativas/:slug', ({ params }) => {
     const item = comparison(params.slug)
@@ -272,8 +287,14 @@ export const site = new Elysia()
     if (!feed.ok)
       return status(503, { error: 'las ofertas no están disponibles' })
 
-    const profile = employerProfile(feed.value.jobs, params.slug)
-    const jobs = employerJobs(feed.value.jobs, params.slug)
+    /** Un solo agrupado para la ficha y sus ofertas: antes cada una recorría
+     * todo el tablero por su cuenta. */
+    const group = findEmployerGroup(
+      groupEmployers(feed.value.jobs),
+      params.slug,
+    )
+    const profile = group ? employerProfileFromGroup(group) : null
+    const jobs = group ? employerJobsFromGroup(group) : []
     if (!profile || jobs.length === 0) return htmlResponse(notFoundPage(), 404)
 
     const account = companies
@@ -307,6 +328,7 @@ export const site = new Elysia()
     const entries: SitemapEntry[] = [
       { path: '/', changefreq: 'daily', priority: 1 },
       { path: '/mercado', changefreq: 'daily', priority: 0.8 },
+      { path: '/emprendedores', changefreq: 'monthly', priority: 0.7 },
       { path: '/publicar', changefreq: 'monthly', priority: 0.6 },
       { path: '/empresas', changefreq: 'daily', priority: 0.7 },
       { path: '/design', changefreq: 'monthly', priority: 0.5 },
@@ -315,6 +337,7 @@ export const site = new Elysia()
       { path: '/contacto', changefreq: 'yearly', priority: 0.4 },
       { path: '/que-es-jobit', changefreq: 'monthly', priority: 0.7 },
       { path: '/precios', changefreq: 'monthly', priority: 0.6 },
+      { path: PORTALS_PATH, changefreq: 'daily', priority: 0.8 },
       { path: '/comparativas', changefreq: 'monthly', priority: 0.6 },
       ...COMPARISONS.map((item) => ({
         path: `/comparativas/${item.slug}`,

@@ -50,7 +50,7 @@ está prendida, igual que el resto.
   servicio en el momento de recibirlo y no deja id en el archivo.
 - `section_view`: `section`, el nombre de la vista principal abierta
   (`all`, `saved`, `services`, `market`, `news`, `analyst`, `test`,
-  `settings`, `help`, `changelog`, `salary`, `postulaciones`; la misma lista
+  `settings`, `help`, `changelog`, `salary`, `postulaciones`, `business`; la misma lista
   `VIEWS` de `web/src/lib/url.ts`). Nunca la URL, la query ni texto libre.
 - `test_done`: nada, o `minutes` enteros (1..60) si se midió cuánto llevó el
   test de autoconocimiento.
@@ -135,6 +135,38 @@ Es el mismo corte que muestra el panel sobre los mismos archivos
 (`loadAnalyticsExport` comparte lectura y armado con `loadUsage` en
 `api/src/usage.ts`): exportar no lee nada nuevo ni agrega campos.
 
+## Digest para agentes: `GET /api/admin/analytics/digest`
+
+El mismo corte anterior + Search Console en un solo JSON, pensado para que lo
+lea un agente o una herramienta externa sin tener que combinar dos endpoints.
+Detrás de la misma sesión de admin (401 sin sesión, 404 sin credenciales del
+panel).
+
+```http
+GET /api/admin/analytics/digest?days=30
+```
+
+- `days`: 1..395, por defecto 30. Search Console se consulta con la misma
+  ventana recortada a 7..90 días, que es su límite.
+- Respuesta: `{ schema_version: 1, days, from, to, analytics, search_console }`.
+  `analytics` es exactamente el `AnalyticsExport` de arriba.
+- `search_console`: `{ enabled: false }` si no está configurado;
+  `{ enabled: true, error }` si Google falla (el digest sigue respondiendo 200);
+  o `{ enabled: true, site, from, to, totals, queries, pages, quick_wins }`.
+  `quick_wins.queries` y `quick_wins.pages` son hasta 5 filas con impresiones,
+  posición entre 4 y 20, ordenadas por impresiones.
+
+También se corre desde la consola del servidor:
+
+```bash
+bun run --cwd api analytics:digest --days 30
+bun run --cwd api analytics:digest --days 30 --format json --out digest.json
+```
+
+El formato Markdown (default) sirve para pegar en el brief de un agente; JSON
+es el mismo objeto del endpoint. No agrega datos, identificadores ni scripts al
+navegador: solo lee los agregados que ya existen.
+
 ## Cómo se arman los cortes del panel
 
 `GET /api/admin/usage?days=` (`loadUsage` en `api/src/usage.ts`) lee los dos
@@ -153,7 +185,7 @@ mostrarse a quien publica sin saber quién miró.
 ## Search Console va aparte
 
 `GET /api/admin/search-console` y la pestaña correspondiente muestran las
-consultas de Google que llevaron a JobIt (ver `search-console.md`). Esos
-datos no son eventos propios: vienen de la API de Google, llegan solo si está
-configurada (`enabled: false` si no) y no se mezclan con estos cortes ni
-entran en el export.
+consultas y las páginas de Google que llevaron a JobIt (ver `search-console.md`).
+Esos datos no son eventos propios: vienen de la API de Google, llegan solo si
+está configurada (`enabled: false` si no) y no entran en el export; el digest
+sí los suma como sección aparte, sin mezclarlos con los conteos propios.

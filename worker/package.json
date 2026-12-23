@@ -19,6 +19,7 @@
     "@types/bun": "^1.3.0"
   },
   "exports": {
+    "./business-indicators": "./src/business-indicators.ts",
     "./categories": "./src/categories.ts",
     "./countries": "./src/countries.ts",
     "./departments": "./src/departments.ts",

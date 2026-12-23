@@ -161,6 +161,13 @@ describe('enlaces de la estructura anterior', () => {
     expect(list.hash).toBe('')
   })
 
+  test('Emprendedores conserva su sección', () => {
+    const url = new URL('https://jobs.wefaber.net/?view=business#monotributo')
+    applyViewState(url, readViewState(url.search))
+    expect(url.searchParams.get('view')).toBe('business')
+    expect(url.hash).toBe('#monotributo')
+  })
+
   test('un enlace viejo al perfil conserva su ancla en Configuración', () => {
     const url = new URL('https://jobs.wefaber.net/?view=profile#cv')
     applyViewState(url, readViewState(url.search))

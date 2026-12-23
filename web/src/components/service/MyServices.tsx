@@ -165,7 +165,7 @@ export function MyServices({ reload, onEdit, onNew }: MyServicesProps) {
   const full = data !== null && services.length >= data.max
 
   return (
-    <div className="rounded-2xl border border-sky/50 bg-surface p-5 shadow-[var(--shadow-hairline)]">
+    <div className="rounded-2xl border border-sky/50 bg-surface p-6 shadow-[var(--shadow-hairline)]">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 className="text-lead font-semibold text-ink">
           {t('svc.mine.title')}

@@ -44,7 +44,7 @@ export function MessagePreview({
 
       <article className="mt-4">
         {/* El destino y el asunto no son el mensaje: van en su bloque aparte,
-            blando y con radio de píldora (squircle en el teléfono). */}
+            blando y con radio de píldora. */}
         <div className="rounded-3xl bg-mist px-4 py-2.5">
           <dl className="space-y-1">
             <Row label={t('message.to')}>

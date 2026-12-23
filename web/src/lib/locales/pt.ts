@@ -20,6 +20,8 @@ export const pt: Partial<Messages> = {
   'menu.settingsHint': 'Escala, acessibilidade e mais',
   'menu.newsHint': 'O que combina com você e o que vem aí',
   'menu.helpHint': 'Como buscar, atalhos e o que há em cada seção',
+  'menu.business': 'Empreendedores',
+  'menu.businessHint': 'Impostos, dólar e salários por área',
   'menu.beta': 'Beta',
   'menu.feedback': 'Enviar feedback',
   'menu.feedbackHint': 'Problemas, ideias ou comentários',
@@ -44,14 +46,17 @@ export const pt: Partial<Messages> = {
   'footer.credit': '© {year} JobIt · um produto da WeFaber',
   'footer.col.search': 'Buscar trabalho',
   'footer.search.offers': 'Buscar vagas',
+  'footer.search.where': 'Onde procurar trabalho',
   'footer.search.market': 'Mercado',
   'footer.search.news': 'Novidades',
   'footer.col.companies': 'Empresas',
   'footer.companies.directory': 'Diretório',
   'footer.companies.publish': 'Publicar vagas',
+  'footer.companies.business': 'Empreendedores',
   'footer.companies.panel': 'Entrar no painel',
   'footer.companies.services': 'Serviços e ofícios',
   'footer.col.jobit': 'JobIt',
+  'footer.jobit.about': 'O que é o JobIt',
   'footer.jobit.privacy': 'Privacidade',
   'footer.jobit.terms': 'Termos',
   'footer.jobit.contact': 'Contato',
@@ -186,7 +191,7 @@ export const pt: Partial<Messages> = {
     'Se desligar, nenhum calendário pode ser conectado: fica o arquivo .ics para baixar.',
   'settings.privacy.search.label': 'O que você escreve na busca',
   'settings.privacy.search.hint':
-    'O texto que você escreve viaja como a própria busca, sem conta e sem guardar histórico: não há interruptor porque é a busca. Para a busca semântica, o servidor converte seu texto em um vetor com um modelo próprio e o guarda por uma hora, indexado por um hash do texto, sem nada que o ligue a quem pediu. O mesmo vale para “Ver ofertas com isso” no seu currículo.',
+    'O texto que você escreve viaja como a própria busca, sem conta e sem guardar histórico: não há interruptor porque é a busca. Para a busca semântica, o servidor pede ao Cloudflare Workers AI que converta seu texto em um vetor (só o texto é enviado, nenhum dado seu) e o guarda por uma hora, indexado por um hash do texto, sem nada que o ligue a quem pediu. O mesmo vale para “Ver ofertas com isso” no seu currículo.',
   'settings.privacy.showPayload': 'Ver exatamente o que é enviado',
   'settings.privacy.syncBlocked':
     'A privacidade desliga isso neste navegador: ative em Configurações → Privacidade.',
@@ -209,6 +214,11 @@ export const pt: Partial<Messages> = {
   'settings.scale.hint':
     'Aumenta ou diminui o texto e tudo o que se mede por ele: botões, cartões e espaços.',
   'settings.scale.group': 'Tamanho',
+  'settings.corners.group': 'Cantos',
+  'settings.corners.round': 'Arredondamento comum',
+  'settings.corners.apple': 'Curva da Apple',
+  'settings.corners.hint':
+    'Como cartões, botões e campos são arredondados. A curva da Apple é mais suave, com seus raios contínuos; navegadores que não a suportam mantêm o arredondamento comum.',
   'settings.a11y.hint':
     'Somam ao que o seu sistema operacional já pede, nunca tiram.',
   'settings.a11y.motion': 'Reduzir movimento',
@@ -296,6 +306,12 @@ export const pt: Partial<Messages> = {
   'onboarding.welcome.zdrHint':
     'Deixa tudo o que é opcional desligado e bloqueado: sem estatísticas, sem sincronização e sem dados do perfil na consulta. Muda quando quiser em Configurações → Privacidade.',
   'onboarding.welcome.cta': 'Entendi, vamos lá',
+  'onboarding.reminder.label': 'Ether te conta os benefícios do seu perfil',
+  'onboarding.reminder.title': 'Vamos montar seu perfil?',
+  'onboarding.reminder.body':
+    'Um minuto de perguntas e as vagas se ordenam para você: recomendações, «Só similares» e o teste de autoconhecimento. Tudo fica neste navegador e você pode mudar quando quiser.',
+  'onboarding.reminder.start': 'Montar meu perfil',
+  'onboarding.reminder.later': 'Agora não',
   'onboarding.setup.title': 'Vamos montar sua lista',
   'onboarding.setup.lead':
     'Um minuto de perguntas e a lista sai ordenada para você já na primeira vez. Se você tiver o currículo à mão, a gente lê e pula metade das perguntas.',
@@ -921,6 +937,8 @@ export const pt: Partial<Messages> = {
   'chart.donut': 'Rosca',
   'chart.table': 'Tabela',
   'chart.others': 'Outros {n}',
+  'chart.total': 'Total',
+  'chart.donutLabel': 'Distribuição por categoria',
   'chart.name': 'Nome',
   'chart.part': 'Parte',
   'chart.unit.offers': 'Vagas',
@@ -938,6 +956,155 @@ export const pt: Partial<Messages> = {
   'market.heat.ranked': 'Ranking dos departamentos',
   'market.trend.help':
     'Use as setas para percorrer os dias. Passe o ponteiro ou toque para ver um dia.',
+
+  /* Empreendedores (?view=business). */
+  'business.title': 'Empreendedores',
+  'business.lead':
+    'Os números que um negócio no Uruguai acompanha: preços, salários, impostos e quanto se paga na sua área. Sem conta.',
+  'business.nav': 'Seções de Empreendedores',
+  'business.disclaimer':
+    'Informação geral tirada de fontes oficiais. Não substitui o seu contador nem o que BPS ou DGI digam sobre o seu caso.',
+  'business.group.indicators': 'Indicadores',
+  'business.group.market': 'Seu mercado',
+  'business.group.advisory': 'Assessoria',
+  'business.prices': 'Preços e dólar',
+  'business.prices.lead':
+    'Quanto os preços subiram e a quanto estão as moedas e a UI.',
+  'business.wages': 'Salários e contribuições',
+  'business.wages.lead':
+    'O piso legal para contratar e as contribuições de aposentadoria.',
+  'business.taxes': 'Impostos',
+  'business.taxes.lead':
+    'As alíquotas gerais de IVA e IRAE, e a cota fixa para empresas pequenas.',
+  'business.mono': 'Monotributo',
+  'business.mono.lead': 'Quanto se paga por mês e até quanto se pode faturar.',
+  'business.meta.from': 'Em vigor desde {date}',
+  'business.meta.period': 'Dado de {date}',
+  'business.meta.verified': 'Verificado em {date}',
+  'business.meta.stale': 'Pode haver um valor mais novo: confira na fonte.',
+  'business.card.inflation': 'Inflação (IPC)',
+  'business.card.inflation.hint': 'Variação do Índice de Preços ao Consumidor.',
+  'business.card.wage': 'Salário mínimo nacional',
+  'business.card.wage.hint':
+    'É o piso geral. A sua área pode ter um mais alto no Conselho de Salários.',
+  'business.card.contributions': 'BPC e contribuição de aposentadoria',
+  'business.card.contributions.hint':
+    'Alíquotas de Indústria e Comércio, sobre o salário bruto.',
+  'business.card.iva': 'IVA',
+  'business.card.iva.hint':
+    'A alíquota mínima vale só para os bens e serviços listados na lei.',
+  'business.card.irae': 'IRAE',
+  'business.card.irae.hint':
+    'Imposto sobre a renda das empresas, sobre a renda líquida fiscal.',
+  'business.card.literalE': 'IVA mínimo (literal E)',
+  'business.card.literalE.hint':
+    'Cota mensal fixa para empresas abaixo do teto de renda. A cota reduzida não vale para reinícios nem para todos os tipos de empresa.',
+  'business.card.monotributoCaps': 'Tetos anuais',
+  'business.card.monotributoCaps.hint':
+    'Acima do teto, o monotributo deixa de valer.',
+  'business.ind.ipcMonth': 'No mês',
+  'business.ind.ipcYear': 'Acumulado do ano',
+  'business.ind.ipc12': 'Últimos 12 meses',
+  'business.ind.wageMonth': 'Por mês',
+  'business.ind.wageDay': 'Por dia',
+  'business.ind.wageHour': 'Por hora',
+  'business.ind.bpc': 'BPC (base de cálculo de contribuições e IRPF)',
+  'business.ind.pensionWorker': 'Aposentadoria, a cargo de quem trabalha',
+  'business.ind.pensionEmployer': 'Aposentadoria, a cargo da empresa',
+  'business.ind.ivaBasic': 'Alíquota básica',
+  'business.ind.ivaMinimum': 'Alíquota mínima',
+  'business.ind.irae': 'Alíquota',
+  'business.ind.literalE': 'Cota mensal',
+  'business.ind.literalEFirst': 'Primeiros 12 meses (25%)',
+  'business.ind.literalESecond': 'Segundos 12 meses (50%)',
+  'business.ind.literalEInvoice':
+    'Se você fatura só com nota eletrônica: máximo sobre a receita do mês',
+  'business.ind.literalECap': 'Teto de receita por ano',
+  'business.ind.monotributoSolo': 'Receita, empresa individual',
+  'business.ind.monotributoPartners': 'Receita, sociedade de fato',
+  'business.ind.monotributoAssets': 'Ativos',
+  'business.rates.title': 'Câmbio',
+  'business.rates.hint':
+    'Pesos uruguaios por unidade, segundo o Banco Central. É a referência oficial, não o preço de uma casa de câmbio.',
+  'business.rates.loading': 'Carregando as cotações…',
+  'business.rates.error':
+    'O Banco Central não respondeu. Tente de novo ou veja na página dele.',
+  'business.rate.USD': 'Dólar',
+  'business.rate.EUR': 'Euro',
+  'business.rate.BRL': 'Real',
+  'business.rate.ARS': 'Peso argentino',
+  'business.rate.UI': 'Unidade Indexada (UI)',
+  'business.irpf': 'IRPF',
+  'business.irpf.lead': 'Quanto se retém por mês de quem está na sua folha.',
+  'business.irpf.title': 'IRPF de quem trabalha com vínculo',
+  'business.irpf.hint':
+    'Escala mensal: cada alíquota vale só para a parte do salário dentro da faixa, e depois se descontam as deduções.',
+  'business.irpf.band': 'Faixa mensal',
+  'business.irpf.rate': 'Alíquota',
+  'business.irpf.upTo': 'Até {to}',
+  'business.irpf.between': '{from} a {to}',
+  'business.irpf.above': 'Mais de {from}',
+  'business.irpf.calc': 'Calcular um salário líquido',
+  'business.pay.title': 'Quanto se paga por mês',
+  'business.pay.hint':
+    'Empresa individual sem empregados, regime geral, iniciada a partir de 2021. Nos dois primeiros anos se paga menos.',
+  'business.pay.cover': 'Cobertura de saúde',
+  'business.pay.first': 'Meses 1 a 12',
+  'business.pay.second': 'Meses 13 a 24',
+  'business.pay.third': 'A partir do mês 25',
+  'business.cover.none': 'Sem Fonasa',
+  'business.cover.alone': 'Fonasa, sem cônjuge nem filhos',
+  'business.cover.aloneChildren': 'Fonasa, com filhos',
+  'business.cover.couple': 'Fonasa, com cônjuge',
+  'business.cover.coupleChildren': 'Fonasa, com cônjuge e filhos',
+  'business.pending.title': 'Pendente de verificação',
+  'business.pending.hint':
+    'Ainda não confirmamos na fonte oficial, por isso não mostramos um número.',
+  'business.pending.employerRest':
+    'Fonasa, FRL e Fundo de Garantia a cargo da empresa',
+  'business.pending.monotributoPartnerPayments':
+    'Contribuições do monotributo para sociedades de fato',
+  'business.market': 'Área e região',
+  'business.market.lead':
+    'Quanto se oferece e quanta gente se procura, segundo as vagas publicadas hoje.',
+  'business.market.department': 'Departamento',
+  'business.market.allCategories': 'Todas as áreas',
+  'business.market.country': 'Todo o país',
+  'business.market.empty': 'Não há vagas com essa combinação',
+  'business.market.emptyHint': 'Tente outro departamento ou todas as áreas.',
+  'business.market.fig.offers': 'Vagas publicadas',
+  'business.market.fig.fresh': '{n} em 30 dias',
+  'business.market.fig.band': 'Metade, de {min} a {max}',
+  'business.market.fig.noSalary': 'Poucos salários publicados',
+  'business.market.fig.publish': 'Informam o salário',
+  'business.market.fig.entry': 'Não pedem experiência',
+  'business.market.fig.of': '{n} de {total}',
+  'business.market.chart': 'Com quem você compete por gente',
+  'business.market.cut.pay': 'Salário por cargo',
+  'business.market.cut.roles': 'Cargos',
+  'business.market.cut.departments': 'Departamentos',
+  'business.market.cut.categories': 'Áreas',
+  'business.market.payHint':
+    'Salário mediano publicado nas vagas de cada cargo, se houver ao menos cinco. Toque em um para vê-las.',
+  'business.market.countHint':
+    'Quantidade de vagas publicadas. Toque em uma linha para vê-las.',
+  'business.market.payNote': '{median} · {n} vagas',
+  'business.market.noPay':
+    'Nenhum cargo tem cinco salários publicados com essa combinação.',
+  'business.market.source':
+    'Sai das vagas que o JobIt reúne, as mesmas de Mercado. Não é uma pesquisa salarial.',
+  'business.advisory': 'Assessoria com IA',
+  'business.advisory.lead':
+    'Perguntas sobre o seu negócio, respondidas com estes mesmos números.',
+  'business.advisory.soon': 'Em preparação',
+  'business.advisory.soonHint':
+    'Ainda não funciona e nada é cobrado. A ideia é que seja um serviço pago; o preço não está definido.',
+  'business.advisory.what': 'O que faria',
+  'business.advisory.whatHint':
+    'Responder com os indicadores e o mercado desta seção, citando a fonte de cada número. Não substituiria um contador.',
+  'business.advisory.data': 'O que guardaria',
+  'business.advisory.dataHint':
+    'A proposta: o plano e quantas consultas foram usadas por dia, nunca a pergunta nem a resposta. Hoje não pedimos nem guardamos nada.',
 
   'tabs.savedGroup': 'Salvas e acompanhamento',
 
@@ -1160,6 +1327,7 @@ export const pt: Partial<Messages> = {
   'command.view.applications': 'Minhas candidaturas',
   'command.view.services': 'Serviços',
   'command.view.market': 'Mercado',
+  'command.view.business': 'Empreendedores',
   'command.view.news': 'Novidades',
   'command.view.analyst': 'Analista de mercado',
   'command.view.test': 'Teste de autoconhecimento',
@@ -3817,6 +3985,10 @@ export const pt: Partial<Messages> = {
 
   'admin.gsc.query': 'Consulta',
 
+  'admin.gsc.pagesTitle': 'Páginas',
+
+  'admin.gsc.page': 'Página',
+
   'admin.gsc.title': 'Buscas no Google',
 
   'admin.gsc.totals':
@@ -4076,7 +4248,8 @@ export const pt: Partial<Messages> = {
 
   'admin.usage.activity': 'Atividade',
 
-  'admin.usage.activityNote': 'Cada barra é um dia do intervalo.',
+  'admin.usage.activityNote':
+    'Uma faixa por contagem; passe por um dia para ver os números.',
 
   'admin.usage.applications': 'Candidaturas',
 
@@ -4269,6 +4442,87 @@ export const pt: Partial<Messages> = {
   'admin.metrics.printNote':
     'O JobIt não identifica pessoas: os números de uso são eventos por dia. Este resumo não inclui e-mails nem dados de empresas.',
   'admin.metrics.generatedAt': 'Corte de',
+  'admin.econ.nav': 'Seções de métricas',
+  'admin.econ.summary': 'Resumo',
+  'admin.econ.health': 'Serviços e saúde',
+  'admin.econ.market': 'Mercado',
+  'admin.econ.unit': 'Economia unitária',
+  'admin.econ.market.note':
+    'Só o lado que paga: buscar trabalho é grátis. Receita anual se as empresas de cada nível pagassem o plano.',
+  'admin.econ.market.tam': 'TAM: todas as empresas',
+  'admin.econ.market.sam': 'SAM: as que contratam',
+  'admin.econ.market.som': 'SOM: alcançáveis em 3 anos',
+  'admin.econ.market.companies': '{n} empresas',
+  'admin.econ.market.source': 'Empresas ativas: {n}. {label}.',
+  'admin.econ.market.registered': 'Contas de empresa hoje: {n}.',
+  'admin.econ.unit.note':
+    'O que está marcado como dado real vem dos seus pagamentos; o resto são premissas.',
+  'admin.econ.unit.ltv': 'LTV',
+  'admin.econ.unit.cac': 'CAC',
+  'admin.econ.unit.ratio': 'LTV / CAC',
+  'admin.econ.unit.payback': 'Retorno',
+  'admin.econ.unit.months': '{n} meses',
+  'admin.econ.unit.noData': 'Faltam gasto e cadastros',
+  'admin.econ.assumptions': 'Premissas',
+  'admin.econ.field.monthlyPriceUsd': 'Preço mensal (US$)',
+  'admin.econ.field.hiringSharePct': 'Empresas que contratam (%)',
+  'admin.econ.field.reachSharePct': 'Alcance em 3 anos (%)',
+  'admin.econ.field.grossMarginPct': 'Margem bruta (%)',
+  'admin.econ.field.monthlyChurnPct': 'Cancelamentos por mês (%)',
+  'admin.econ.field.acquisitionSpendUsd': 'Gasto em aquisição no mês (US$)',
+  'admin.econ.field.newPayingCompanies': 'Novos pagantes no mês',
+  'admin.econ.improve': 'O que melhorar',
+  'admin.econ.improve.note':
+    'O que existe hoje, contado ao vivo, e o que fazer.',
+  'admin.econ.glossary': 'Glossário',
+  'admin.econ.glossary.note': 'O que é cada termo e quanto dá hoje.',
+  'admin.econ.assumed': 'Premissa',
+  'admin.econ.measured': 'Dado real',
+  'admin.econ.now.companies': 'Contas de empresa',
+  'admin.econ.now.pro': 'Empresas no plano Pro',
+  'admin.econ.now.premium': 'Usuários premium',
+  'admin.econ.now.paying': 'Pagaram em 30 dias',
+  'admin.econ.now.revenue': 'Receita em 30 dias',
+  'admin.econ.tip.noPayments':
+    'Ainda não entrou nenhum pagamento: o primeiro passo é cobrar uma empresa e validar o preço.',
+  'admin.econ.tip.cacCap':
+    'Informe gasto e novos clientes para ver o CAC. Convém não passar de {n} por cliente.',
+  'admin.econ.tip.ratioLow':
+    'Cada cliente custa caro demais: LTV / CAC está abaixo de 3.',
+  'admin.econ.tip.paybackLong':
+    'Leva mais de um ano para recuperar o custo de um cliente.',
+  'admin.econ.tip.churnHigh':
+    'O cancelamento passa de 5 % ao mês: pergunte por que saem antes de captar mais.',
+  'admin.econ.tip.somGap':
+    'Você tem {n} empresas registradas das {total} que o SOM propõe.',
+  'admin.econ.term.tam': 'TAM',
+  'admin.econ.term.tam.def':
+    'Mercado total: receita anual se todas as empresas do país pagassem o plano.',
+  'admin.econ.term.sam': 'SAM',
+  'admin.econ.term.sam.def':
+    'A parte do TAM que o produto atende: as empresas que contratam.',
+  'admin.econ.term.som': 'SOM',
+  'admin.econ.term.som.def':
+    'A parte do SAM que é realista conquistar em 3 anos. É a meta.',
+  'admin.econ.term.ltv': 'LTV',
+  'admin.econ.term.ltv.def':
+    'Lucro que um cliente deixa enquanto continua pagando.',
+  'admin.econ.term.cac': 'CAC',
+  'admin.econ.term.cac.def':
+    'Custo de conseguir um cliente novo: gasto de captação dividido pelos novos.',
+  'admin.econ.term.ratio': 'LTV / CAC',
+  'admin.econ.term.ratio.def':
+    'Quanto volta de cada valor gasto em captação. Bom: 3 ou mais.',
+  'admin.econ.term.payback': 'Retorno',
+  'admin.econ.term.payback.def': 'Meses até recuperar o CAC. Bom: menos de 12.',
+  'admin.econ.term.churn': 'Churn (cancelamentos)',
+  'admin.econ.term.churn.def':
+    'Parte dos clientes que para de pagar por mês. Bom: menos de 5 %.',
+  'admin.econ.term.margin': 'Margem bruta',
+  'admin.econ.term.margin.def':
+    'O que sobra de cada venda depois do custo de prestar o serviço.',
+  'admin.econ.term.mrr': 'MRR (receita mensal)',
+  'admin.econ.term.mrr.def': 'Dinheiro que entrou nos últimos 30 dias.',
 
   'admin.usage.unmetNote': 'Foram buscadas e não há nem um serviço publicado.',
 

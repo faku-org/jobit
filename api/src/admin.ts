@@ -18,6 +18,11 @@ import {
 import * as boosts from './boosts.ts'
 import { verifyCfAccess } from './cf-access.ts'
 import * as companies from './companies.ts'
+import {
+  ASSUMPTION_LIMITS,
+  economicsReport,
+  saveAssumptions,
+} from './economics.ts'
 import * as feedback from './feedback.ts'
 import { COMPANY_STATUSES } from './companies.ts'
 import { keyConfigured, sign, verifySignature } from './crypto.ts'
@@ -28,6 +33,7 @@ import * as queue from './queue.ts'
 import { DECISIONS } from './queue.ts'
 import { REVIEW_STATUSES, byId as reviewsById } from './reviews.ts'
 import { searchReport } from './searchconsole.ts'
+import { loadAnalyticsDigest } from './analytics-digest.ts'
 import { byId as servicesById, list as servicesList } from './services.ts'
 import { generateSecret, otpauthUrl, verifyTotp } from './totp.ts'
 import { loadAdminMetrics, metricsToCsv } from './admin-metrics.ts'
@@ -536,6 +542,19 @@ const adminRoutes = new Elysia({ prefix: '/api/admin' })
       days: t.Optional(t.Numeric({ minimum: 0, maximum: 395 })),
     }),
   })
+  /** Mercado y economía unitaria (`economics.ts`). El PUT es el autoguardado
+   * de los supuestos y devuelve el cálculo ya rehecho. */
+  .get('/economics', () => economicsReport())
+  .put('/economics', ({ body }) => economicsReport(saveAssumptions(body)), {
+    body: t.Object(
+      Object.fromEntries(
+        Object.entries(ASSUMPTION_LIMITS).map(([key, { min, max }]) => [
+          key,
+          t.Number({ minimum: min, maximum: max }),
+        ]),
+      ),
+    ),
+  })
   /** El mismo corte en CSV, una fila por dato con su sección. */
   .get(
     '/metrics.csv',
@@ -563,6 +582,17 @@ const adminRoutes = new Elysia({ prefix: '/api/admin' })
         `attachment; filename="jobit-analytics-${report.from}-${report.to}.json"`
       return report
     },
+    {
+      query: t.Object({
+        days: t.Optional(t.Numeric({ minimum: 1, maximum: 395 })),
+      }),
+    },
+  )
+  /** El corte anterior + Search Console en un solo JSON para agentes o
+   * herramientas externas. Mismos datos agregados, sin eventos crudos. */
+  .get(
+    '/analytics/digest',
+    ({ query }) => loadAnalyticsDigest(query.days ?? 30),
     {
       query: t.Object({
         days: t.Optional(t.Numeric({ minimum: 1, maximum: 395 })),

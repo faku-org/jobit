@@ -233,7 +233,7 @@ export function MyApplicationsPage({ onBack }: { onBack: () => void }) {
           {data.applications.map((application) => (
             <li
               key={application.id}
-              className="rounded-2xl border border-sky/50 bg-surface p-4 shadow-[var(--shadow-card)]"
+              className="rounded-2xl border border-sky/50 bg-surface p-5 shadow-[var(--shadow-card)]"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -327,7 +327,7 @@ export function MyApplicationsPage({ onBack }: { onBack: () => void }) {
       ) : null}
 
       {user ? (
-        <section className="space-y-2 rounded-2xl border border-sky/50 bg-surface p-4">
+        <section className="space-y-2 rounded-2xl border border-sky/50 bg-surface p-5">
           <h2 className="text-sm font-semibold text-ink">
             {t('applications.localTitle')}
           </h2>
@@ -411,7 +411,7 @@ export function MyApplicationsPage({ onBack }: { onBack: () => void }) {
       ) : null}
 
       {printDetail ? (
-        <section className="jobit-print-area space-y-3 rounded-2xl border border-sky/50 bg-surface p-4 text-ink">
+        <section className="jobit-print-area space-y-3 rounded-2xl border border-sky/50 bg-surface p-5 text-ink">
           <div className="flex items-start justify-between gap-3 print:hidden">
             <h2 className="text-sm font-semibold">
               {t('applications.printPdf')}

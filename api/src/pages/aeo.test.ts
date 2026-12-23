@@ -5,6 +5,7 @@ import {
   BUYER_GUIDES,
   COMPARISONS,
   aboutPageHtml,
+  buyerGuide,
   comparisonsIndexHtml,
   pricingPageHtml,
   comparisonPageHtml,
@@ -86,6 +87,18 @@ describe('páginas AEO', () => {
     }
   })
 
+  test('la guía de medio horario usa el término de búsqueda en title y H1', () => {
+    const guide = buyerGuide('trabajo-part-time')!
+    expect(guide.title).toBe('Trabajo de medio tiempo en Uruguay (part time)')
+    const html = buyerGuidePageHtml(guide, [job()])
+    expect(html).toContain(
+      '<h1>Trabajo de medio tiempo en Uruguay (part time)</h1>',
+    )
+    expect(html).toContain(
+      '<title>Trabajo de medio tiempo en Uruguay (part time)</title>',
+    )
+  })
+
   test('las comparativas enlazan al sitio del competidor con nofollow y traen FAQPage', () => {
     expect(COMPARISONS).toHaveLength(4)
     for (const item of COMPARISONS) {
@@ -97,6 +110,20 @@ describe('páginas AEO', () => {
       )
     }
     expect(comparisonsIndexHtml()).toContain('/comparativas/jobit-vs-buscojobs')
+  })
+
+  test('las alternativas a BuscoJobs no ponen a cada portal bajo la columna de JobIt', () => {
+    const item = COMPARISONS.find((c) => c.slug === 'alternativas-a-buscojobs')!
+    const html = comparisonPageHtml(item)
+    expect(html).toContain('<th scope="col">Qué es</th>')
+    expect(html).not.toContain('<th scope="col">JobIt</th>')
+  })
+
+  test('todas las guías enlazan a la de portales', () => {
+    for (const guide of BUYER_GUIDES)
+      expect(buyerGuidePageHtml(guide, [])).toMatch(
+        /<section class="sec" id="seguir">.*donde-buscar-trabajo-en-uruguay/s,
+      )
   })
 
   test('la portada tiene texto visible sin JS y Organization con desambiguación', () => {
@@ -113,8 +140,36 @@ describe('páginas AEO', () => {
     expect(text.length).toBeGreaterThan(400)
     expect(text).toContain('JobIt Uruguay')
     expect(text).toContain('Trabajo sin experiencia')
+    // Con JavaScript se ve el esqueleto; sin él, el texto queda visible.
+    expect(root?.[1]).toContain('class="boot-text"')
+    expect(html).toContain('html:not([data-js]) .boot,')
     expect(html).toContain('"@type": "Organization"')
     expect(html).toContain('"disambiguatingDescription"')
     expect(html).toContain('usejobit.com')
+
+    const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? ''
+    expect(title.length).toBeGreaterThanOrEqual(50)
+    expect(title.length).toBeLessThanOrEqual(60)
+    const description =
+      html.match(/<meta\s+name="description"\s+content="([^"]*)"/)?.[1] ?? ''
+    expect(description.length).toBeGreaterThanOrEqual(100)
+    expect(description.length).toBeLessThanOrEqual(130)
+
+    const ld = html.match(
+      /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
+    )?.[1]
+    expect(ld).toBeDefined()
+    const graph = (
+      JSON.parse(ld ?? '{}') as {
+        '@graph'?: { '@type'?: string; logo?: string }[]
+      }
+    )['@graph']
+    // SoftwareApplication sin reseñas no califica como rich result y Google lo marca error.
+    expect(graph?.some((item) => item['@type'] === 'WebApplication')).toBe(
+      false,
+    )
+    expect(graph?.find((item) => item['@type'] === 'Organization')?.logo).toBe(
+      'https://jobs.wefaber.net/logo.png',
+    )
   })
 })

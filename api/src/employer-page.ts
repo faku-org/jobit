@@ -1,3 +1,4 @@
+import { isAnonymousCompany } from '@jobit/worker/company'
 import { companySizeLabel } from './companies.ts'
 import {
   type EmployerProfile,
@@ -113,6 +114,8 @@ export function employerPageHtml(
     description,
     path: employerPath(profile.value),
     jsonLd: employerLd(label, safeWebsite(website)),
+    // "Importante empresa" no es una empresa: junta avisos anónimos.
+    noindex: isAnonymousCompany(label),
   }
 
   const tagline = extras?.tagline?.trim() ?? ''
@@ -194,10 +197,13 @@ ${section(
   return layout(meta, body, { wide: true })
 }
 
-/** Una entrada por empresa con al menos `MIN_SITEMAP_OFFERS` ofertas. */
+/** Una entrada por empresa con nombre y al menos `MIN_SITEMAP_OFFERS` ofertas. */
 export function employerSitemapEntries(jobs: Job[]): SitemapEntry[] {
   return employerFacets(jobs, undefined, Number.POSITIVE_INFINITY)
-    .filter((facet) => facet.count >= MIN_SITEMAP_OFFERS)
+    .filter(
+      (facet) =>
+        facet.count >= MIN_SITEMAP_OFFERS && !isAnonymousCompany(facet.label),
+    )
     .map((facet) => ({
       path: employerPath(facet.value),
       changefreq: 'weekly' as const,

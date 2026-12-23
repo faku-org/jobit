@@ -15,7 +15,7 @@ import { DEFAULT_LOCALE, htmlLang } from '../lib/i18n.ts'
  * agregar, nunca quitar lo que el sistema pidió.
  */
 export function useDisplay(display: Display): void {
-  const { scale, reduceMotion, highContrast, underlineLinks } = display
+  const { scale, reduceMotion, highContrast, underlineLinks, corners } = display
 
   useEffect(() => {
     const motion = window.matchMedia(MOTION_QUERY)
@@ -23,7 +23,7 @@ export function useDisplay(display: Display): void {
 
     const apply = () => {
       const attributes = displayAttributes(
-        { scale, reduceMotion, highContrast, underlineLinks },
+        { scale, reduceMotion, highContrast, underlineLinks, corners },
         { reduceMotion: motion.matches, highContrast: contrast.matches },
       )
       const root = document.documentElement
@@ -40,7 +40,7 @@ export function useDisplay(display: Display): void {
       motion.removeEventListener('change', apply)
       contrast.removeEventListener('change', apply)
     }
-  }, [scale, reduceMotion, highContrast, underlineLinks])
+  }, [scale, reduceMotion, highContrast, underlineLinks, corners])
 
   /* El idioma va aparte de los atributos del CSS: `lang` lo leen el lector de
      pantalla y el navegador, `data-locale` lo lee `useLocale`. */

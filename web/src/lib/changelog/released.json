@@ -115,5 +115,21 @@
   "0.91.0--test-empleo-fechas-relativas.ts",
   "0.91.0--test-por-secciones.ts",
   "0.91.0--treg-clave-por-defecto.ts",
-  "0.92.0--aeo-paginas.ts"
+  "0.92.0--aeo-paginas.ts",
+  "0.93.0--admin-mercado.ts",
+  "0.93.0--analytics-digest.ts",
+  "0.93.0--annotate-kit.ts",
+  "0.93.0--avisos-vencidos.ts",
+  "0.93.0--carga-con-esqueleto.ts",
+  "0.93.0--emprendedores.ts",
+  "0.93.0--geo-donde-buscar.ts",
+  "0.93.0--graficas-del-ds.ts",
+  "0.93.0--onboarding-diferido.ts",
+  "0.93.0--perf-empresas-bench.ts",
+  "0.93.0--rotulos-sin-justificar.ts",
+  "0.93.0--seo-portada.ts",
+  "0.93.0--seo-titulos-busqueda.ts",
+  "0.93.0--servicios-en-produccion.ts",
+  "0.93.0--sin-squircle-mobile.ts",
+  "0.93.0--texto-justificado.ts"
 ]

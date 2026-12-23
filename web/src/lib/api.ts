@@ -1,3 +1,4 @@
+import type { ExchangeRate } from '@jobit/worker/business-indicators'
 import type { MarketHistory } from './analyst.ts'
 import type { MarketReport } from './market.ts'
 import type { MapResponse } from './mapSearch.ts'
@@ -311,9 +312,24 @@ export function fetchMeta(signal?: AbortSignal): Promise<Meta> {
 export function fetchMarket(
   signal?: AbortSignal,
   category = '',
+  department = '',
 ): Promise<MarketReport> {
-  const query = category ? `?category=${encodeURIComponent(category)}` : ''
+  const params = new URLSearchParams()
+  if (category) params.set('category', category)
+  if (department) params.set('department', department)
+  const query = params.size > 0 ? `?${params}` : ''
   return getJson<MarketReport>(`/api/market${query}`, signal)
+}
+
+/** Las cotizaciones del BCU que la API guarda en memoria. */
+export async function fetchRates(
+  signal?: AbortSignal,
+): Promise<ExchangeRate[]> {
+  const { rates } = await getJson<{ rates: ExchangeRate[] }>(
+    '/api/indicators/rates',
+    signal,
+  )
+  return rates
 }
 
 /** La serie diaria del tablero, para la vista del analista: solo agregados. */

@@ -42,6 +42,7 @@ export const VIEWS: View[] = [
   'changelog',
   'salary',
   'postulaciones',
+  'business',
 ]
 
 /**
@@ -168,9 +169,9 @@ export function applyViewState(url: URL, state: ViewState): void {
   set(PARAM.noExperience, filters.noExperience ? 'true' : '')
   set(PARAM.days, filters.days === null ? '' : String(filters.days))
 
-  /* Un ancla nombra una sección de Configuración (`#cv`, `#accesibilidad`);
-     en las demás vistas no quiere decir nada. */
-  if (view !== 'settings') url.hash = ''
+  /* Un ancla nombra una sección de Configuración (`#cv`, `#accesibilidad`) o
+     de Emprendedores (`#monotributo`); en las demás no quiere decir nada. */
+  if (view !== 'settings' && view !== 'business') url.hash = ''
 }
 
 export function writeViewState(state: ViewState, push: boolean): void {

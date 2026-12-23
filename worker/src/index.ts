@@ -155,22 +155,30 @@ enlaces externos: ${checked} revisados, ${closed.length} ofertas cerradas en la 
 }
 
 /** Ubicación de cada oferta (Google Places). Es un extra: si falla, el feed sale igual. */
-async function withGeo(jobs: Job[]): Promise<void> {
+async function withGeo(jobs: Job[], previous?: Job[]): Promise<void> {
   const budget = Number(process.env.JOBIT_GEO_MAX ?? DEFAULT_GEO_BUDGET)
   try {
     const provider = chooseProvider(process.env)
-    const { resolved, requests, deferred } = await attachGeo(jobs, {
-      provider,
-      // Las coordenadas de prueba son inventadas: no se guardan en la caché
-      // que después leería una corrida real.
-      cache: provider?.name === 'fixture' ? GeoCache.memory() : undefined,
-      budget: Number.isFinite(budget) ? budget : DEFAULT_GEO_BUDGET,
-    })
+    const { resolved, requests, deferred, kept, outside } = await attachGeo(
+      jobs,
+      {
+        provider,
+        previous,
+        // Las coordenadas de prueba son inventadas: no se guardan en la caché
+        // que después leería una corrida real.
+        cache: provider?.name === 'fixture' ? GeoCache.memory() : undefined,
+        budget: Number.isFinite(budget) ? budget : DEFAULT_GEO_BUDGET,
+      },
+    )
     const who = provider?.name === 'fixture' ? 'de prueba' : 'a Google'
     log(
       `
 ubicaciones: ${resolved}/${jobs.length} ofertas, ${requests} consultas ${who}` +
-        (deferred > 0 ? `, ${deferred} quedan para la próxima corrida` : ''),
+        (deferred > 0 ? `, ${deferred} quedan para la próxima corrida` : '') +
+        (kept > 0 ? `, ${kept} conservadas de la corrida anterior` : '') +
+        (outside > 0
+          ? `, ${outside} descartadas por caer en otro departamento`
+          : ''),
     )
   } catch (cause) {
     console.warn(`no se pudo resolver la ubicación: ${String(cause)}`)
@@ -243,7 +251,7 @@ async function run(): Promise<void> {
     b.date_posted.localeCompare(a.date_posted),
   )
 
-  await withGeo(merged)
+  await withGeo(merged, previous)
   await withContact(merged)
 
   const payload: JobsFile = {

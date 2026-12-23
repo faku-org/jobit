@@ -58,12 +58,20 @@ dos excepciones a propósito: las celdas de los gráficos (`rounded-sm`, porque
 una celda redonda deja de leerse como grilla) y las marcas en línea dentro del
 texto, como un resaltado o un `code` (`rounded`, que acompaña al renglón).
 
-En **teléfono** (debajo de `md` y con `pointer: coarse`) las esquinas pasan a
-_squircle_, la superelipse de iOS (`corner-shape` en `web/src/index.css`), salvo
-lo que es círculo o píldora. El logo es la excepción a la excepción: es un
-ícono de app, así que lleva `brand-mark` y en teléfono también va en squircle
-aunque en escritorio sea redondo. En **escritorio** queda el radio de Tailwind
-tal cual: no es una diferencia de tema, es del dispositivo.
+En **escritorio** los radios son los de Tailwind (tarjetas 16px, campos y
+botones 12px, chips 8px). En **teléfono** (debajo de `md` y con
+`pointer: coarse`) suben un escalón —tarjetas 24px, campos y botones 16px,
+chips 12px— para que no se lean tan cuadradas; se hace con los tokens
+`--radius-2xl`, `--radius-xl` y `--radius-lg` en `web/src/index.css`. Ese es el
+redondeo común, circular y por defecto.
+
+En Preferencias → Apariencia se puede elegir **Curva de Apple** (`display.corners`,
+`data-corners="apple"` en `<html>`). Es la esquina continua de iOS aproximada
+con `corner-shape: superellipse(1.6)` y radio ×1,4 sobre la base 20: tarjetas
+28px, campos y botones 19,6px, chips 14px, en cualquier dispositivo. Queda
+`rounded-full` como círculo y el logo toma la curva como ícono de app. Solo se
+aplica dentro de `@supports (corner-shape: superellipse(1.6))`; si el navegador
+no lo soporta, queda el redondeo común.
 
 Vidrio esmerilado solo a propósito (receta de la casa): una superficie flotante
 puede llevar la clase `surface-glass` — tinte translúcido de token al 80% +
@@ -104,6 +112,13 @@ un valor suelto (`text-[13px]` no pasa el test de `lib/display.test.ts`):
 Los tokens viven en `@theme` de `web/src/theme.css` y no fijan interlineado:
 lo hereda, como hacían los valores sueltos. Nada baja de 11 px. Los números
 tabulares llevan `tabular-nums`.
+
+El texto que se lee dentro de tarjetas y contenedores (descripciones de
+ofertas, tarjetas, ayuda, legales y páginas SSR) va **justificado**
+(`text-align: justify; text-justify: inter-word; hyphens: auto`), en la base de
+`web/src/index.css` y en `api/src/pages/css/base.css`. Los títulos (`h1`–`h6`),
+etiquetas y controles quedan alineados a la izquierda para que una palabra
+larga no estire el renglón.
 
 ## Movimiento
 

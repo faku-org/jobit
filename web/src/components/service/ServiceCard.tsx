@@ -33,7 +33,7 @@ export function ServiceCard({ service, onOpen }: ServiceCardProps) {
   return (
     <article className="rounded-2xl [contain-intrinsic-size:auto_260px] [content-visibility:auto]">
       <div
-        className={`relative z-[1] rounded-2xl border bg-surface p-5 transition-[border-color,box-shadow] hover:border-brand hover:shadow-[var(--shadow-card)] ${
+        className={`relative z-[1] rounded-2xl border bg-surface p-6 transition-[border-color,box-shadow] hover:border-brand hover:shadow-[var(--shadow-card)] ${
           service.featured ? 'border-brand/50' : 'border-sky/50'
         }`}
       >

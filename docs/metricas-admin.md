@@ -131,3 +131,30 @@ agregados sin correos ni nombres de empresa, el CSV trae la nota de método, y
 el builder puro fija mediana y crecimiento. `http-cache.test.ts` sigue
 exigiendo que ninguna ruta nueva sea cacheable en público: `/api/admin/*` no
 entra en la lista pública.
+
+## Mercado y economía unitaria
+
+La pantalla se divide en secciones con menú a la izquierda. **Mercado** y
+**Economía unitaria** miran solo el lado que paga (`api/src/economics.ts`,
+`GET`/`PUT /api/admin/economics`); no miden a ninguna persona, así que no hay
+LTV ni CAC de quien busca: Zero Data no lo permite.
+
+| Número   | Cuenta                                                           |
+| -------- | ---------------------------------------------------------------- |
+| TAM      | empresas activas (INE) × precio mensual × 12                     |
+| SAM      | TAM × % de empresas que contratan                                |
+| SOM      | SAM × % alcanzable en 3 años                                     |
+| LTV      | precio × margen bruto ÷ bajas mensuales                          |
+| CAC      | gasto de captación del mes ÷ altas pagas del mes (`—` sin altas) |
+| Recupero | CAC ÷ (precio × margen bruto), en meses                          |
+
+Las empresas activas son un dato público fijo en el código, con su fecha
+(`MARKET_SOURCE`): se actualiza a mano con cada boletín. Todo lo demás son
+supuestos editables en la pantalla, que se guardan solos en
+`economics_assumptions`.
+
+Cuando hay pagos (`payment_orders`), las altas pagas y las bajas se miden y le
+ganan al supuesto, que queda guardado y el campo se muestra como «Dato real».
+Las bajas son quienes pagaron hace 30 a 59 días y no volvieron a pagar. **Qué
+mejorar** muestra los conteos del momento y sugerencias; **Glosario**, cada
+término con su valor actual. La pantalla vuelve a pedir los datos cada minuto.

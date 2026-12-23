@@ -71,6 +71,7 @@ const PUBLIC = [
   /^\/api\/content$/,
   /^\/api\/market$/,
   /^\/api\/market\/history$/,
+  /^\/api\/indicators\/rates$/,
   /^\/api\/empresas$/,
 ]
 

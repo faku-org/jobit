@@ -83,6 +83,12 @@ import {
 import { fadeUpTransition } from './lib/motion.ts'
 import { pluralOffers } from './lib/format.ts'
 import { readDevFlags } from './lib/dev.ts'
+import {
+  markVisitThisSession,
+  shouldOpenOnboarding,
+  shouldShowOnboardingReminder,
+  isOnboardingSnoozed,
+} from './lib/onboardingGate.ts'
 import { isOnboarded } from './lib/profile.ts'
 import { filtersFromSearch, mergeReading } from './lib/resume.ts'
 import { pickHighlights } from './lib/match.ts'
@@ -119,6 +125,10 @@ import {
 const loadOnboarding = () =>
   import('./components/profile/Onboarding.tsx').then((module) => ({
     default: module.Onboarding,
+  }))
+const loadOnboardingReminder = () =>
+  import('./components/profile/OnboardingReminder.tsx').then((module) => ({
+    default: module.OnboardingReminder,
   }))
 const loadMarket = () =>
   import('./components/market/Market.tsx').then((module) => ({
@@ -160,6 +170,10 @@ const loadSalary = () =>
   import('./components/salary/SalaryPage.tsx').then((module) => ({
     default: module.SalaryPage,
   }))
+const loadBusiness = () =>
+  import('./components/business/BusinessPage.tsx').then((module) => ({
+    default: module.BusinessPage,
+  }))
 const loadChangelog = () =>
   import('./components/changelog/ChangelogPage.tsx').then((module) => ({
     default: module.ChangelogPage,
@@ -179,6 +193,7 @@ const loadMyApplications = () =>
   )
 
 const Onboarding = lazy(loadOnboarding)
+const OnboardingReminder = lazy(loadOnboardingReminder)
 const MyApplicationsPage = lazy(loadMyApplications)
 const Market = lazy(loadMarket)
 const SearchPanel = lazy(loadSearchPanel)
@@ -190,6 +205,7 @@ const SelfTest = lazy(loadSelfTest)
 const HelpPage = lazy(loadHelp)
 const SettingsPage = lazy(loadSettings)
 const SalaryPage = lazy(loadSalary)
+const BusinessPage = lazy(loadBusiness)
 const ChangelogPage = lazy(loadChangelog)
 const FeedbackTool = lazy(loadFeedbackTool)
 const CommandPalette = lazy(loadCommandPalette)
@@ -224,6 +240,11 @@ export default function App() {
    * where the real one ends: finishing hands the app over as always. */
   const [dev] = useState(readDevFlags)
   const [replayingIntro, setReplayingIntro] = useState(dev.onboarding)
+  /** Abre el onboarding cuando la persona lo pide o cuando ya usó la app. */
+  const [introOpen, setIntroOpen] = useState(false)
+  /** Una acción que se disfruta con el perfil armado (guardar, postularse)
+   * muestra el recordatorio de Ether aunque sea la primera visita. */
+  const [featureNudge, setFeatureNudge] = useState(false)
   const [filters, setFilters] = useState<Filters>(linked.filters)
   const [view, setView] = useState<View>(linked.view)
   /** A deliberate detour to look at what was discarded, not a display option:
@@ -315,23 +336,36 @@ export default function App() {
     stateOnly: view === 'all' && filters.stateOnly,
   }
   /**
-   * Read from storage on the first render, so a first visit paints the intro
-   * and never the list underneath it. Until it is done the app is not mounted
-   * at all: the list used to load behind the questions and have them dropped
-   * on top, which read as an interruption rather than a welcome.
+   * El onboarding no se abre en la primera visita: primero se ve el tablero.
+   * Se abre cuando la persona lo pide, se cumple el umbral de visitas o se
+   * reproduce desde Configuración (`replayingIntro` o `?dev=onboarding`).
    */
-  const showIntro =
-    (!isOnboarded(prefs.profile) || replayingIntro) && !arrivedByLink
+  const showIntro = (introOpen || replayingIntro) && !arrivedByLink
+  const onboarded = isOnboarded(prefs.profile)
 
-  /** Ctrl+K / Cmd+K abre la paleta en toda la app. La herramienta de anotación
-   * de desarrollo usa su propio teclado: si está capturando, se respeta. */
+  /** Cuenta la visita una vez por sesión y, si ya van tres sin onboarding,
+   * lo abre solo. Quien llegó por QR de vinculación no cuenta. */
+  useEffect(() => {
+    if (arrivedByLink || replayingIntro || onboarded) return
+    if (isOnboardingSnoozed(prefs.onboardingSnoozedUntil)) return
+    if (!markVisitThisSession()) return
+    const visits = prefs.onboardingVisits + 1
+    prefs.noteOnboardingVisit()
+    if (
+      shouldOpenOnboarding({
+        onboarded: false,
+        visits,
+        snoozedUntil: prefs.onboardingSnoozedUntil,
+      })
+    )
+      setIntroOpen(true)
+    // Solo en el arranque: las visitas siguientes son otra sesión.
+  }, [])
+
+  /** Ctrl+K / Cmd+K abre la paleta en toda la app. */
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!isPaletteShortcut(event)) return
-      const target = event.target
-      if (target instanceof Element && target.closest('[data-annotate-tool]'))
-        return
-      if (document.documentElement.style.cursor === 'crosshair') return
       if (showIntro) return
       event.preventDefault()
       if (paletteOpen) return
@@ -386,6 +420,7 @@ export default function App() {
   const isTestView = view === 'test'
   const isHelpView = view === 'help'
   const isSalaryView = view === 'salary'
+  const isBusinessView = view === 'business'
   const isSettingsView = view === 'settings'
   const isChangelogView = view === 'changelog'
   /** Páginas propias: sin pestañas, con su botón para volver al listado. */
@@ -395,6 +430,7 @@ export default function App() {
     isAnalystView ||
     isTestView ||
     isHelpView ||
+    isBusinessView ||
     isSettingsView ||
     isChangelogView ||
     isApplicationsView
@@ -415,7 +451,9 @@ export default function App() {
   const reviewing =
     reviewingDiscarded && canReviewDiscarded && discardedIds.length > 0
   const isMapMode = mapMode && view === 'all' && !reviewing
-  const market = useMarket(isMarketView || isNewsView || isAnalystView)
+  const market = useMarket(
+    isMarketView || isNewsView || isAnalystView || isBusinessView,
+  )
   const analyst = useAnalyst(isAnalystView)
   const customFeeds = useCustomFeeds(prefs.feeds, prefs.privacy)
   const apiSources = useApiSources(
@@ -425,6 +463,20 @@ export default function App() {
   )
   const hasPreferences = preferenceCount(prefs.preferences) > 0
   const similarOnly = onlySimilar && hasPreferences
+  /** El recordatorio de Ether no tapa el tablero: espera a la segunda visita
+   * o a una acción que se disfruta con el perfil (guardar, postularse). */
+  const snoozedOnboarding = isOnboardingSnoozed(prefs.onboardingSnoozedUntil)
+  const showOnboardingReminder =
+    !onboarded &&
+    !arrivedByLink &&
+    !showIntro &&
+    !snoozedOnboarding &&
+    (featureNudge ||
+      shouldShowOnboardingReminder({
+        onboarded,
+        visits: prefs.onboardingVisits,
+        snoozedUntil: prefs.onboardingSnoozedUntil,
+      }))
 
   /**
    * Everything the person told the app, profile included, turned into what
@@ -521,7 +573,10 @@ export default function App() {
       prefetchMarket()
       prefetchJobs(jobsQueryKey(newsQuery))
     } else if (next === 'market') prefetchMarket()
-    else if (next === 'changelog') void loadChangelog()
+    else if (next === 'business') {
+      void loadBusiness()
+      prefetchMarket()
+    } else if (next === 'changelog') void loadChangelog()
     else if (next === 'all' || next === 'saved') {
       if (worthPrefetching(next))
         prefetchJobs(jobsQueryKey(jobsQuery(next, board)))
@@ -695,6 +750,7 @@ export default function App() {
    * el modal para practicar. */
   const handleApplied = (job: Job) => {
     prefs.addApplication(job)
+    if (!isOnboarded(prefs.profile)) setFeatureNudge(true)
     if (prefs.practiceAlways) {
       setPracticeJob({
         title: job.title,
@@ -702,6 +758,14 @@ export default function App() {
         label: job.category_label,
       })
     }
+  }
+
+  /** Guardar sigue funcionando sin perfil; si es la primera vez, el
+   * recordatorio de Ether queda visible al volver al tablero. */
+  const toggleSaved = (id: string) => {
+    const saving = !prefs.saved.has(id)
+    prefs.toggleSaved(id)
+    if (saving && !isOnboarded(prefs.profile)) setFeatureNudge(true)
   }
 
   const openMapJob = (id: string) => {
@@ -860,6 +924,7 @@ export default function App() {
           setPaletteOpen(true)
         }}
         onPrefetchPalette={() => void loadCommandPalette()}
+        onOpenBusiness={() => changeView('business')}
         onOpenHelp={() => changeView('help')}
         onOpenNews={() => changeView('news')}
         onOpenSettings={() => changeView('settings')}
@@ -868,6 +933,7 @@ export default function App() {
           changeView('changelog')
         }}
         onOpenFeedback={() => setFeedbackOpen(true)}
+        onPrefetchBusiness={() => prefetchView('business')}
         onPrefetchHelp={() => void loadHelp()}
         onPrefetchNews={() => prefetchView('news')}
         onPrefetchSettings={() => void loadSettings()}
@@ -882,9 +948,9 @@ export default function App() {
             arriba suma el safe area para no quedar bajo la isla; los costados
             respetan el notch en landscape. Sin inset es lo de siempre. */
         className={`mx-auto w-full flex-1 pt-[calc(6rem+env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] sm:pt-[calc(7rem+env(safe-area-inset-top))] ${
-          /* Configuración lleva un índice a la izquierda y una columna de
-             tarjetas de 45rem al lado: necesita más ancho que el resto. */
-          isSettingsView
+          /* Configuración y Emprendedores llevan un índice a la izquierda y una
+             columna de tarjetas al lado: necesitan más ancho que el resto. */
+          isSettingsView || isBusinessView
             ? 'max-w-5xl pb-16'
             : isMapMode
               ? 'max-w-6xl pb-16'
@@ -1020,6 +1086,18 @@ export default function App() {
                 onBack={() => changeView(compareIds ? 'saved' : 'all')}
               />
             </Suspense>
+          ) : isBusinessView ? (
+            <Suspense fallback={<JobListSkeleton className="mt-6" />}>
+              <BusinessPage
+                market={market}
+                onBack={() => changeView('all')}
+                onExplore={(filters) => {
+                  setView('all')
+                  setFilters({ ...EMPTY_FILTERS, ...filters })
+                }}
+                onOpenSalary={() => openSalary(null)}
+              />
+            </Suspense>
           ) : isHelpView ? (
             <Suspense fallback={<JobListSkeleton className="mt-6" />}>
               <HelpPage onBack={() => changeView('all')} />
@@ -1128,6 +1206,23 @@ export default function App() {
             </div>
           ) : (
             <>
+              {showOnboardingReminder ? (
+                <div className="mt-3">
+                  <Suspense fallback={null}>
+                    <OnboardingReminder
+                      onStart={() => {
+                        setFeatureNudge(false)
+                        setIntroOpen(true)
+                      }}
+                      onSnooze={() => {
+                        setFeatureNudge(false)
+                        prefs.snoozeOnboarding()
+                      }}
+                    />
+                  </Suspense>
+                </div>
+              ) : null}
+
               <div className="mt-3">
                 <FilterBar
                   categories={meta?.categories ?? []}
@@ -1144,7 +1239,7 @@ export default function App() {
                   canReviewDiscarded={canReviewDiscarded}
                   discardedCount={prefs.dismissed.size}
                   filters={filters}
-                  hasPreferences={hasPreferences}
+                  hasPreferences={hasPreferences || !onboarded}
                   isDirty={isDirty}
                   matchCount={similarOnly ? total : matches.size}
                   noExperienceCount={meta?.no_experience_count ?? 0}
@@ -1162,7 +1257,16 @@ export default function App() {
                   onToggleReviewDiscarded={() =>
                     setReviewingDiscarded((current) => !current)
                   }
-                  onToggleSimilar={() => setOnlySimilar((current) => !current)}
+                  onToggleSimilar={() => {
+                    if (!hasPreferences) {
+                      if (!onboarded) {
+                        setFeatureNudge(false)
+                        setIntroOpen(true)
+                      }
+                      return
+                    }
+                    setOnlySimilar((current) => !current)
+                  }}
                 />
               </div>
 
@@ -1239,7 +1343,7 @@ export default function App() {
                     }
                     onOpenJob={openMapJob}
                     onToggleDismissed={prefs.toggleDismissed}
-                    onToggleSaved={prefs.toggleSaved}
+                    onToggleSaved={toggleSaved}
                   />
                 </Suspense>
               ) : (
@@ -1332,7 +1436,7 @@ export default function App() {
                               onOpen={setOpenJob}
                               onOpenEmployer={() => openEmployerFor(job)}
                               onToggleDismissed={prefs.toggleDismissed}
-                              onToggleSaved={prefs.toggleSaved}
+                              onToggleSaved={toggleSaved}
                               worked={workedAt(job)}
                             />
                           ))}
@@ -1384,7 +1488,7 @@ export default function App() {
                               onOpen={setOpenJob}
                               onOpenEmployer={() => openEmployerFor(job)}
                               onToggleDismissed={prefs.toggleDismissed}
-                              onToggleSaved={prefs.toggleSaved}
+                              onToggleSaved={toggleSaved}
                               compare={
                                 comparing
                                   ? {
@@ -1473,7 +1577,7 @@ export default function App() {
             onOpenEmployer={() => openEmployerFor(openJob)}
             onOpenSalary={openSalary}
             onToggleDismissed={prefs.toggleDismissed}
-            onToggleSaved={prefs.toggleSaved}
+            onToggleSaved={toggleSaved}
             worked={workedAt(openJob)}
           />
         </Suspense>
@@ -1528,6 +1632,8 @@ export default function App() {
             showWelcome={prefs.introSeenAt === '' || replayingIntro}
             onFinish={(profile, preferences, resume) => {
               setReplayingIntro(false)
+              setIntroOpen(false)
+              setFeatureNudge(false)
               prefs.completeOnboarding(profile, preferences, resume)
             }}
             onChangePrivacy={prefs.setPrivacy}

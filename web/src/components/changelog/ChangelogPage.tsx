@@ -52,6 +52,7 @@ const VIEW_LABEL: Record<ChangelogWhere['view'], MessageKey> = {
   changelog: 'changelog.title',
   salary: 'salary.title',
   postulaciones: 'changelog.type.applications',
+  business: 'business.title',
 }
 
 const YEARS = [
@@ -92,7 +93,7 @@ function Entry({
   const locale = useLocale()
 
   return (
-    <article className="rounded-2xl border border-sky/60 bg-surface p-4">
+    <article className="rounded-2xl border border-sky/60 bg-surface p-5">
       <header className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <span className="rounded-full bg-wash px-2 py-0.5 font-mono text-caption font-medium text-soft">
           v{entry.version}
@@ -253,7 +254,7 @@ export function ChangelogPage({
         onBack={onBack}
       />
 
-      <div className="mt-4 space-y-3 rounded-2xl border border-sky/60 bg-surface p-4">
+      <div className="mt-4 space-y-3 rounded-2xl border border-sky/60 bg-surface p-5">
         <div className="relative">
           <Search
             aria-hidden
@@ -348,7 +349,7 @@ export function ChangelogPage({
       </div>
 
       {visible.length === 0 ? (
-        <div className="mt-4 rounded-2xl border border-sky/60 bg-surface p-4">
+        <div className="mt-4 rounded-2xl border border-sky/60 bg-surface p-5">
           <p className="text-sm text-soft">{t('changelog.empty')}</p>
           <button
             className="mt-2 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-link transition-colors hover:text-ink"
@@ -371,7 +372,7 @@ export function ChangelogPage({
         </div>
       )}
 
-      <section className="mt-5 rounded-2xl border border-sky/60 bg-surface p-4">
+      <section className="mt-5 rounded-2xl border border-sky/60 bg-surface p-5">
         <h2 className="text-base font-semibold tracking-tight text-ink">
           {t('changelog.agent.title')}
         </h2>

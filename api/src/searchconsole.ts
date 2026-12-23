@@ -37,13 +37,24 @@ export interface QueryRow {
   position: number
 }
 
+export interface PageRow {
+  page: string
+  clicks: number
+  impressions: number
+  ctr: number
+  position: number
+}
+
 export interface SearchReport {
   enabled: true
   site: string
   from: string
   to: string
+  /** Totales de las consultas de arriba (no de todas las de la propiedad). */
   totals: { clicks: number; impressions: number }
   rows: QueryRow[]
+  /** Las páginas con más impresiones, en la misma ventana. */
+  pages: PageRow[]
 }
 
 const siteUrl = (): string => (process.env.GSC_SITE_URL ?? '').trim()
@@ -139,11 +150,19 @@ export function rangeOf(
   return { from: isoDay(start), to: isoDay(end) }
 }
 
-export function parseRows(raw: unknown): QueryRow[] {
+interface DimensionRow {
+  key: string
+  clicks: number
+  impressions: number
+  ctr: number
+  position: number
+}
+
+function parseDimensionRows(raw: unknown): DimensionRow[] {
   const rows = (raw as { rows?: unknown })?.rows
   if (!Array.isArray(rows)) return []
 
-  return rows.flatMap((row): QueryRow[] => {
+  return rows.flatMap((row): DimensionRow[] => {
     const entry = row as {
       keys?: unknown
       clicks?: unknown
@@ -151,11 +170,11 @@ export function parseRows(raw: unknown): QueryRow[] {
       ctr?: unknown
       position?: unknown
     }
-    const query = Array.isArray(entry.keys) ? entry.keys[0] : undefined
-    if (typeof query !== 'string') return []
+    const key = Array.isArray(entry.keys) ? entry.keys[0] : undefined
+    if (typeof key !== 'string') return []
     return [
       {
-        query,
+        key,
         clicks: Number(entry.clicks) || 0,
         impressions: Number(entry.impressions) || 0,
         ctr: Number(entry.ctr) || 0,
@@ -163,6 +182,20 @@ export function parseRows(raw: unknown): QueryRow[] {
       },
     ]
   })
+}
+
+export function parseRows(raw: unknown): QueryRow[] {
+  return parseDimensionRows(raw).map(({ key, ...rest }) => ({
+    query: key,
+    ...rest,
+  }))
+}
+
+export function parsePageRows(raw: unknown): PageRow[] {
+  return parseDimensionRows(raw).map(({ key, ...rest }) => ({
+    page: key,
+    ...rest,
+  }))
 }
 
 /**
@@ -177,7 +210,7 @@ export async function searchReport(
 
   const site = siteUrl()
   const { from, to } = rangeOf(days)
-  const key = `gsc:${site}:${from}:${to}`
+  const key = `gsc:${site}:${from}:${to}:v2`
 
   const hit = await cache().get(key)
   if (hit) return { ok: true, value: JSON.parse(hit) as SearchReport }
@@ -191,9 +224,8 @@ export async function searchReport(
     const token = await accessToken(account, fetcher)
     if (!token.ok) return token
 
-    const response = await fetcher(
-      `${API}/${encodeURIComponent(site)}/searchAnalytics/query`,
-      {
+    const ask = (dimension: 'query' | 'page'): Promise<Response> =>
+      fetcher(`${API}/${encodeURIComponent(site)}/searchAnalytics/query`, {
         method: 'POST',
         headers: {
           authorization: `Bearer ${token.value}`,
@@ -202,23 +234,31 @@ export async function searchReport(
         body: JSON.stringify({
           startDate: from,
           endDate: to,
-          dimensions: ['query'],
+          dimensions: [dimension],
           rowLimit: ROW_LIMIT,
         }),
         signal: AbortSignal.timeout(15_000),
-      },
-    )
-    if (!response.ok) {
+      })
+
+    const [queryResponse, pageResponse] = await Promise.all([
+      ask('query'),
+      ask('page'),
+    ])
+    if (!queryResponse.ok || !pageResponse.ok) {
+      const status = !queryResponse.ok
+        ? queryResponse.status
+        : pageResponse.status
       return {
         ok: false,
         error:
-          response.status === 403
+          status === 403
             ? 'la cuenta de servicio no tiene acceso a esa propiedad'
-            : `Search Console respondió ${response.status}`,
+            : `Search Console respondió ${status}`,
       }
     }
 
-    const rows = parseRows(await response.json())
+    const rows = parseRows(await queryResponse.json())
+    const pages = parsePageRows(await pageResponse.json())
     const value: SearchReport = {
       enabled: true,
       site,
@@ -229,6 +269,7 @@ export async function searchReport(
         impressions: rows.reduce((sum, row) => sum + row.impressions, 0),
       },
       rows,
+      pages,
     }
     await cache().set(key, JSON.stringify(value), CACHE_SECONDS)
     return { ok: true, value }

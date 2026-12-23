@@ -159,7 +159,13 @@ describe('servicePageHtml', () => {
 describe('publishPageHtml', () => {
   test('es la puerta de quien publica: título, canonical y salto al panel', () => {
     const html = publishPageHtml()
-    expect(html).toContain('<h1>Publicá tus ofertas de trabajo en Uruguay</h1>')
+    expect(html).toContain(
+      '<title>Publicar oferta de empleo gratis en Uruguay · JobIt</title>',
+    )
+    expect(html).toContain(
+      '<h1>Publicá tu oferta de empleo gratis en Uruguay</h1>',
+    )
+    expect(html).toContain('Dónde publicar una oferta de empleo en Uruguay')
     expect(html).toContain('rel="canonical" href="https://jobs.test/publicar"')
     expect(html).toContain('href="/empresas/entrar"')
     expect(html).toContain('nunca por persona')
@@ -916,6 +922,28 @@ describe('páginas de listado con la estética nueva', () => {
     )
     expect(rolePageHtml('vendedor', [job()])).toContain(
       '<p class="eyebrow">Puesto</p>',
+    )
+  })
+
+  test('un departamento sin ofertas sin experiencia mantiene el listado simple', () => {
+    const html = departmentPageHtml('Salto', [job({ no_experience: false })])
+    expect(html).toContain('<h1>Ofertas de trabajo en Salto</h1>')
+    expect(html).not.toContain('sin-experiencia')
+  })
+
+  test('un departamento con ofertas sin experiencia las destaca primero', () => {
+    const html = departmentPageHtml('Montevideo', [
+      job(),
+      job({ id: 'job-2', no_experience: false }),
+    ])
+    expect(html).toContain(
+      '<title>Trabajo sin experiencia en Montevideo</title>',
+    )
+    expect(html).toContain('<h1>Trabajo sin experiencia en Montevideo</h1>')
+    expect(html).toContain('id="sin-experiencia"')
+    expect(html).toContain('href="/?department=Montevideo&no_experience=true"')
+    expect(html.indexOf('id="sin-experiencia"')).toBeLessThan(
+      html.indexOf('id="ofertas"'),
     )
   })
 

@@ -19,7 +19,7 @@ const SECTIONS: { name: MessageKey; what: MessageKey }[] = [
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-sky/50 bg-surface p-5 shadow-[var(--shadow-card)]">
+    <section className="rounded-2xl border border-sky/50 bg-surface p-6 shadow-[var(--shadow-card)]">
       <h2 className="text-sm font-semibold tracking-tight text-ink">{title}</h2>
       <div className="mt-2">{children}</div>
     </section>

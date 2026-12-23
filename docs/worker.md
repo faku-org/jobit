@@ -203,10 +203,25 @@ devuelve no se llama parecido a ella.
     elegido no tiene clave, no se consulta nada. Misma caché y mismos filtros
     para los reales.
 - **Clave:** `GOOGLE_MAPS_API_KEY` / `SERPER_API_KEY` en `worker/.env`. Sin
-  ninguna, no se consulta nada, todas las ofertas quedan con `geo: null` y el log
-  dice una sola vez `geo: sin GOOGLE_MAPS_API_KEY ni SERPER_API_KEY, las ofertas
-quedan sin ubicación`. Las claves nunca se loguean ni se escriben en archivos;
+  ninguna, no se consulta nada y el log dice una sola vez `geo: sin
+GOOGLE_MAPS_API_KEY ni SERPER_API_KEY, solo se conservan las ubicaciones de la
+corrida anterior`. Las claves nunca se loguean ni se escriben en archivos;
   restringí la de Google a Places API (New).
+- **Departamento:** si la oferta dice su departamento y el lugar que devolvió
+  Google cae en otro, queda sin pin. Pasa con las agencias (Randstad,
+  ManpowerGroup): para un trabajo en Artigas devuelven su oficina de
+  Montevideo. Los rectángulos de `worker/src/department-bounds.ts` son
+  aproximados y tienen unos 15 km de holgura, así que separan el interior de
+  Montevideo pero no siempre dos departamentos vecinos. Se aplica también a lo
+  que ya estaba en la caché, sin gastar consultas. El log suma
+  `N descartadas por caer en otro departamento`.
+- **Conservar la anterior:** cuando una corrida no puede consultar una oferta
+  (sin clave, sin presupuesto o una falla transitoria), conserva la `geo` que esa
+  misma oferta tenía en el `jobs.json` anterior, si el lugar buscado es el mismo
+  y `geo.checked_at` tiene menos de 28 días. Así el timer del servidor, que corre
+  sin clave, no borra las ubicaciones que subió la PC con `scrape:push`. Si se
+  consultó y no hubo lugar confiable, queda `null` igual. El log suma
+  `N conservadas de la corrida anterior`.
 - **Caché:** `worker/cache/geo.json`, por consulta normalizada. Se guarda el
   `place_id` y lat/lng con su fecha. Los términos de Places permiten guardar el
   `place_id` sin límite pero lat/lng solo hasta 30 días: a los 28 se vuelven a
@@ -293,12 +308,24 @@ la PC deja de hacer falta.
 
 ## Agenda
 
-`deploy/jobit-scrape.timer` corre `jobit-scrape.service` cada seis horas. Con
-cron sería:
+Hoy el scrapeo corre en la PC y sube con `scrape:push`, así que en el VPS no
+tiene que haber ninguna agenda: ni `jobit-scrape.timer` ni una línea en el
+crontab del usuario `jobit`. Una corrida en el VPS escribe el mismo
+`/srv/jobit/worker/output/jobs.json` que la ingesta y, sin
+`GOOGLE_MAPS_API_KEY` en el `worker/.env` del servidor, deja el tablero sin las
+ubicaciones que subió la PC (pasó el 23 de diciembre de 2026 con
+`15 */6 * * *` en el crontab de `jobit`). Desde esta versión conserva la `geo`
+anterior hasta 28 días, pero lo correcto es no correrla. Para revisar:
 
+```bash
+systemctl list-timers --all | grep jobit
+sudo crontab -u jobit -l
 ```
-15 */6 * * * cd /srv/jobit/worker && PATH=/opt/bun:$PATH /opt/bun/bun run src/index.ts
-```
+
+Cuando el scrapeo se mude al VPS, `deploy/jobit-scrape.timer` corre
+`jobit-scrape.service` cada seis horas; antes hay que poner la clave en el
+`worker/.env` del servidor, que tiene su propia caché de geo y gasta la misma
+cuota diaria de Google.
 
 ## Cargar a mano
 
@@ -321,6 +348,13 @@ que falten o hayan cambiado con su EmbeddingGemma 2 local —el de la GPU en
 caché `worker/output/embeddings-cache.json` evita reembeber y re-subir lo ya
 confirmado: solo viajan las ofertas nuevas o modificadas. Si el embedder local
 no está, se sube solo `jobs.json` y la API los completa igual.
+
+En producción la API no usa un embedder propio: lo que se calcula en vivo (la
+consulta de búsqueda, los similares y las ofertas que publica una empresa) va a
+Workers AI, `@cf/google/embeddinggemma-2`, con `EMBEDDER_URL` y
+`EMBEDDER_TOKEN` en `/srv/jobit/api/.env`. Es el mismo modelo que el de la PC:
+coseno 0,9999 sobre los mismos textos y 99 de 100 en el top 10 sobre 4615
+ofertas (2026-12-23), así que los vectores conviven sin reembeber.
 
 La API valida modelo y dimensión, guarda los vectores recibidos en
 `offer_embeddings` y además completa en segundo plano los que falten (ofertas

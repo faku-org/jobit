@@ -21,18 +21,15 @@ id real o el de ejemplo, los listados de puesto/rubro/departamento, Mercado,
 Empresas y las páginas de marca— para abrirlos en otra pestaña y comprobar que
 funcionen. Los links salen de `lib/directLinks.ts`.
 
-La herramienta de anotaciones también está en todas las páginas fuera del
-tablero: `web/src/dev/annotate.tsx` monta `AnnotateOverlay` en su propio
-contenedor (`#wefaber-annotate-root`) con `web/src/dev/annotate.css` (Tailwind
-acotado y reset mínimo, como `islands/job.css`). En las páginas del servidor la
-inyecta `api/src/pages/layout.ts` solo cuando `ISLAND_SRC` apunta a `/src/...`
-(desarrollo), con el preámbulo de React Refresh; en las demás entradas HTML
-(`admin`, `empresas`, `terminos`, `privacidad`) la inyecta un plugin de Vite
-solo en `serve`. En producción no aparece ni el script ni el estilo. Comparte
-la key `wefaber:annotate:v1` con el tablero.
+Las anotaciones de UI son de `@wefaber/annotate` (solo dev), configurado en
+`web/vite.config.ts` con los tokens de JobIt. El plugin lo pone en todas las
+entradas HTML de Vite; en las páginas del servidor lo carga
+`api/src/pages/layout.ts` cuando `ISLAND_SRC` apunta a `/src/...`. En producción
+no aparece. Las notas se guardan en `fixes/annotations/jobit-web/`. Vite corre con
+`bun --bun` porque el paquete publica TypeScript.
 
 En desarrollo, `web/vite.config.ts` proxea `/api`, `/empleo`, `/mercado`,
-`/rubro`, `/departamento` y `/puesto` hacia la API, y resuelve
+`/emprendedores`, `/rubro`, `/departamento` y `/puesto` hacia la API, y resuelve
 `/empresas/entrar` y `/empresas/<slug>/admin` (el panel de la empresa, antes
 del proxy de `/empresas`), `/admin`, `/terminos` y `/privacidad` igual que
 nginx en producción. `/empresas` (el directorio) y `/empresa/` (el 301 a la
@@ -55,6 +52,7 @@ src/
   main.tsx            entrada del tablero
   App.tsx             el tablero
   index.css           tokens de Tailwind (@theme) y base
+  charts.css          gráficas de @wefaber/ui: sus variables apuntadas a los tokens
   components/
     board/            isla, filtros, pestañas, guardadas/seguimiento
     command/          paleta Ctrl+K: comandos, búsqueda semántica y Ether (docs/ether.md)
@@ -64,6 +62,7 @@ src/
     followup/         notas y entrevistas de una postulación (ver abajo)
     job/              tarjeta y ficha de una oferta
     market/           el informe del mercado
+    business/         Emprendedores: secciones, indicadores y mercado (docs/emprendedores.md)
     profile/          onboarding, perfil, CV y preferencias de búsqueda (ver docs/perfil.md)
     settings/         Configuración: grupos y anclas (settings-groups.ts), la página con su índice, ConfigPanel (tarjeta clara)
     test/             el test de autoconocimiento (ver docs/autoconocimiento.md)
@@ -85,27 +84,28 @@ src/
   crece con la página.
 - Los esqueletos de Suspense de las vistas propias conservan el margen superior
   de su página para no pegarse al contenedor: `mt-2` en Configuración y Test,
-  `mt-6` en Changelog, Sueldo, Ayuda y Postulaciones, `mt-4` en el Mapa;
+  `mt-6` en Changelog, Sueldo, Emprendedores, Ayuda y Postulaciones, `mt-4` en el Mapa;
   Noticias, Mercado y Seguimiento ya van dentro de un `mt-6`.
 
 ## Navegación
 
 El estado de la pantalla vive en la URL (`lib/url.ts`, `hooks/useViewLink.ts`).
 
-| URL                  | Qué abre                                                                                                                             |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `/`                  | Ofertas. Con `?source=uruguayconcursa`, el filtro Estado.                                                                            |
-| `/?view=services`    | Servicios (solo con `VITE_SERVICES_ENABLED=true`; si no, cae en Ofertas).                                                            |
-| `/?view=saved`       | Guardadas. Con `&tab=tracking`, Seguimiento.                                                                                         |
-| `/?view=market`      | Mercado.                                                                                                                             |
-| `/?view=settings#cv` | Configuración: cuatro grupos (Sobre vos, Qué buscás, Autoconocimiento, Cuenta y privacidad); el ancla nombra una tarjeta o un grupo. |
-| `/?view=news`        | Novedades (en el menú de la isla).                                                                                                   |
-| `/?view=help`        | Ayuda (en el menú de la isla).                                                                                                       |
-| `/?view=test`        | Test de autoconocimiento (desde Perfil).                                                                                             |
+| URL                           | Qué abre                                                                                                                             |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `/`                           | Ofertas. Con `?source=uruguayconcursa`, el filtro Estado.                                                                            |
+| `/?view=services`             | Servicios (solo con `VITE_SERVICES_ENABLED=true`; si no, cae en Ofertas).                                                            |
+| `/?view=saved`                | Guardadas. Con `&tab=tracking`, Seguimiento.                                                                                         |
+| `/?view=market`               | Mercado.                                                                                                                             |
+| `/?view=business#monotributo` | Emprendedores (en el menú de la isla); el ancla nombra la sección. Ver `emprendedores.md`.                                           |
+| `/?view=settings#cv`          | Configuración: cuatro grupos (Sobre vos, Qué buscás, Autoconocimiento, Cuenta y privacidad); el ancla nombra una tarjeta o un grupo. |
+| `/?view=news`                 | Novedades (en el menú de la isla).                                                                                                   |
+| `/?view=help`                 | Ayuda (en el menú de la isla).                                                                                                       |
+| `/?view=test`                 | Test de autoconocimiento (desde Perfil).                                                                                             |
 
 La isla del tablero no tiene un botón por acceso: marca, búsqueda (Ctrl+K),
 publicar y, en teléfono, filtros. Preferencias (tema e idioma), las páginas
-(Configuración, Novedades, Ayuda y Novedades de JobIt) y las acciones (feedback,
+(Configuración, Novedades, Emprendedores, Ayuda y Novedades de JobIt) y las acciones (feedback,
 instalar) viven en un solo menú (`PreferencesMenu`) con grupos y roles
 `menu`/`menuitem`. Esc y tocar afuera lo cierran.
 
@@ -214,9 +214,16 @@ entrada en Ayuda y en el changelog) se enciende con la variable de build
 - `web/src/lib/features.ts` exporta `SERVICES_ENABLED`; es la única lectura.
 - Apagado, `readViewState` cae en Ofertas (`all`) para `?view=services`, para
   `?service=…` y para los enlaces viejos. `useServiceLink` no abre fichas.
-- La API sigue sirviendo `/api/services`: el flag es solo de la interfaz.
+- La API sigue sirviendo `/api/services`, la página `/servicios/:slug` y el
+  sitemap aunque el flag esté apagado: el flag es solo de la interfaz.
 - Para probarla en local: copiar `web/.env.example` a `web/.env.local` y poner
-  `VITE_SERVICES_ENABLED=true`, después `bun run dev`.
+  `VITE_SERVICES_ENABLED=true`, después `bun run dev` (o
+  `VITE_SERVICES_ENABLED=true bun run build`).
+- En producción, `.github/workflows/deploy.yml` pasa al build la variable de
+  repositorio `VITE_SERVICES_ENABLED` (`Settings → Secrets and variables →
+Actions → Variables`). Ausente o distinta de `true` deja Servicios apagado;
+  con `true`, el próximo deploy lo enciende. Pasos, verificación y decisiones
+  pendientes en [`servicios.md`](servicios.md).
 
 ## Preferencias del dispositivo
 
