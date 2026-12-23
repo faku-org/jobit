@@ -1,6 +1,8 @@
-import type { ChangelogFragment } from '../changelog.ts'
+import type { ChangelogEntry } from '../changelog.ts'
 
-export const entry: ChangelogFragment = {
+export const entry: ChangelogEntry = {
+  version: '0.93.0',
+  date: '2026-12-23',
   audience: 'internal',
   title: {
     es: 'El directorio de empresas deja de tardar 4 segundos',
