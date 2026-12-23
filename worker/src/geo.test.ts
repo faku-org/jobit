@@ -3,7 +3,9 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
+  attachGeo,
   buildQuery,
+  carriedGeo,
   extractAddress,
   GeoCache,
   chooseProvider,
@@ -165,7 +167,7 @@ describe('Places', () => {
     console.warn = original
     expect(calls).toBe(0)
     expect(warns).toEqual([
-      'geo: sin GOOGLE_MAPS_API_KEY ni SERPER_API_KEY, las ofertas quedan sin ubicación',
+      'geo: sin GOOGLE_MAPS_API_KEY ni SERPER_API_KEY, solo se conservan las ubicaciones de la corrida anterior',
     ])
   })
 
@@ -187,6 +189,7 @@ describe('Places', () => {
       label: 'Tienda Inglesa, Pocitos, Montevideo',
       source: 'places',
       place_id: 'ChIJabc',
+      checked_at: expect.any(String),
     })
     expect(seen!.body.regionCode).toBe('UY')
     expect(seen!.body.locationRestriction).toBeDefined()
@@ -311,6 +314,7 @@ describe('Serper', () => {
       label: 'Tienda Inglesa, Pocitos, Montevideo',
       source: 'places',
       place_id: 'ChIJser',
+      checked_at: expect.any(String),
     })
     expect(seen!.url).toBe('https://google.serper.dev/places')
     expect(seen!.headers['X-API-KEY']).toBe('s')
@@ -384,5 +388,86 @@ describe('elección del proveedor', () => {
     expect(
       chooseProvider({ GEO_PROVIDER: 'serper', GOOGLE_MAPS_API_KEY: 'g' }),
     ).toBeNull()
+  })
+})
+
+describe('conservar la ubicación de la corrida anterior', () => {
+  const DAY = 24 * 60 * 60 * 1000
+  const now = Date.parse('2026-12-23T12:00:00Z')
+  const previousGeo = (checkedAt: string) => ({
+    lat: -34.91,
+    lng: -56.15,
+    label: 'Tienda Inglesa, Pocitos, Montevideo',
+    source: 'places' as const,
+    place_id: 'ChIJabc',
+    checked_at: checkedAt,
+  })
+  const before = (checkedAt: string, over: Partial<Job> = {}) =>
+    new Map([['a', job({ ...over, geo: previousGeo(checkedAt) })]])
+  const quiet = <T>(fn: () => Promise<T>): Promise<T> => {
+    const original = console.warn
+    console.warn = () => {}
+    return fn().finally(() => {
+      console.warn = original
+    })
+  }
+
+  test('sin clave conserva la anterior en vez de borrarla', async () => {
+    const jobs = [job()]
+    const result = await quiet(() =>
+      attachGeo(jobs, {
+        provider: null,
+        cache: GeoCache.memory(),
+        now: () => now,
+        previous: [...before('2026-12-22T04:30:00Z').values()],
+      }),
+    )
+    expect(jobs[0]?.geo?.place_id).toBe('ChIJabc')
+    expect(result).toEqual({ resolved: 1, requests: 0, deferred: 0, kept: 1 })
+  })
+
+  test('sin presupuesto también conserva', async () => {
+    const jobs = [job()]
+    const result = await attachGeo(jobs, {
+      provider: googlePlaces('k', places('Tienda Inglesa', -34.9, -56.1)),
+      cache: GeoCache.memory(),
+      budget: 0,
+      now: () => now,
+      previous: [...before('2026-12-22T04:30:00Z').values()],
+    })
+    expect(jobs[0]?.geo?.place_id).toBe('ChIJabc')
+    expect(result.kept).toBe(1)
+    expect(result.deferred).toBe(1)
+  })
+
+  test('si se consultó y no hay lugar, no revive la anterior', async () => {
+    const jobs = [job()]
+    await attachGeo(jobs, {
+      provider: googlePlaces('k', async () => Response.json({})),
+      cache: GeoCache.memory(),
+      now: () => now,
+      previous: [...before('2026-12-22T04:30:00Z').values()],
+    })
+    expect(jobs[0]?.geo).toBeNull()
+  })
+
+  test('vencida a los 28 días', () => {
+    const old = new Date(now - 28 * DAY).toISOString()
+    expect(carriedGeo(job(), before(old), now)).toBeNull()
+    const recent = new Date(now - 27 * DAY).toISOString()
+    expect(carriedGeo(job(), before(recent), now)?.place_id).toBe('ChIJabc')
+  })
+
+  test('sin fecha de consulta no se conserva', () => {
+    const map = new Map([
+      ['a', job({ geo: { ...previousGeo(''), checked_at: undefined } })],
+    ])
+    expect(carriedGeo(job(), map, now)).toBeNull()
+  })
+
+  test('si cambió la empresa o el lugar buscado, no se conserva', () => {
+    const map = before('2026-12-22T04:30:00Z')
+    expect(carriedGeo(job({ company: 'Farmashop' }), map, now)).toBeNull()
+    expect(carriedGeo(job({ city: 'Carrasco' }), map, now)).toBeNull()
   })
 })
