@@ -20,10 +20,10 @@ No se abre en la primera visita: primero se ve el tablero. La decisión vive en
 por sesión de navegador) y `onboardingSnoozedUntil`, los dos en `Stored`
 (`useJobPrefs.ts`), así que no salen del navegador.
 
-- **1ª visita:** solo el tablero. Si guarda una oferta o marca una postulación
-  aparece el recordatorio de Ether (`OnboardingReminder.tsx`).
-- **2ª visita:** recordatorio de Ether en el tablero, con «Armar mi perfil» y
-  «Ahora no». «Ahora no» pospone todo siete días y reinicia el conteo.
+- **1ª visita:** tablero con el recordatorio de Ether
+  (`OnboardingReminder.tsx`): «Armar mi perfil» y «Ahora no». «Ahora no» pospone
+  todo siete días y reinicia el conteo.
+- **Menú:** mientras no haya perfil tiene «Armar mi perfil», incluso pospuesto.
 - **3ª visita:** el onboarding se abre solo, salvo que esté pospuesto o hecho.
 - **«Solo similares»** sin preferencias abre el onboarding.
 - `?dev=onboarding` y «Volver a ver el onboarding» siguen reproduciéndolo.
@@ -38,7 +38,7 @@ puede mirar ofertas, buscar y filtrar sin llenar nada. Los umbrales viven en
 - **Visitas:** se cuenta una por sesión del navegador (`sessionStorage`,
   `SESSION_VISIT_KEY`) en `Stored.onboardingVisits`, solo mientras
   `profile.onboardedAt` está vacío y no se llegó por QR de vinculación
-  (`arrivedByLink`). En la **segunda visita** aparece el recordatorio de Ether
+  (`arrivedByLink`). Desde la **primera visita** está el recordatorio de Ether
   en el tablero; en la **tercera** el recorrido se abre solo.
 - **Recordatorio de Ether** (`components/profile/OnboardingReminder.tsx`,
   carga perezosa): una tarjeta con el orbe, los beneficios (orden por perfil,
@@ -46,8 +46,8 @@ puede mirar ofertas, buscar y filtrar sin llenar nada. Los umbrales viven en
   «Ahora no» llama a `snoozeOnboarding()`: guarda `onboardingSnoozedUntil` siete
   días y reinicia las visitas, así no vuelve a insistir hasta que venza.
 - **Funciones concretas:** guardar una oferta (`toggleSaved`) o marcar una
-  postulación (`handleApplied`) muestran el recordatorio aunque sea la primera
-  visita. «Solo similares» queda visible para quien no hizo el onboarding y,
+  postulación (`handleApplied`) muestran el recordatorio aunque todavía no se
+  haya contado la visita. «Solo similares» queda visible para quien no hizo el onboarding y,
   sin preferencias, abre el recorrido directo (`onToggleSimilar`).
 - **Forzarlo:** `?dev=onboarding` (`replayingIntro`) y «Volver a ver el
   onboarding» siguen abriéndolo siempre, tenga la visita que tenga.
@@ -149,22 +149,23 @@ habla de memoria.
 - **Orbe**: el de Ether de `@wefaber/orb/rig` (`EtherStage` con
   `variant="mesh"` y `meshPalette="ether"`), el mismo que usa Ether Care, no un
   SVG propio. `ETHER_ORB` (`EtherCompanion.tsx`) traduce cada ánimo del guion a
-  un estado del orbe (`idle`, `thinking`, `attention`, `resting`), una expresión
-  (`happy`, `curious`, `neutral`) y un gesto puntual (`nod`, `excited`); el lado
+  una expresión (`happy`, `curious`, `focused`, `proud`, `neutral`), siempre en
+  estado `idle` y sin reacciones: los otros estados, las reacciones y el ánimo
+  repintan el cuerpo y el orbe dejaba su paleta. El lado
   de la tarjeta se pasa como mirada (`lookAt`). El canvas mide 2,3× el cuadrado
-  del layout para que el anillo, el glow, los satélites y la onda de `ignition`
-  no se recorten al arrancar; el layout conserva el cuadrado de 72 px (`xl`) o
+  del layout para que el anillo, el glow, los satélites y la onda exterior
+  no se recorten; el layout conserva el cuadrado de 72 px (`xl`) o
   44 px para no mover la burbuja.
 - **Movimiento**: lo anima `@wefaber/orb` (respira, piensa, mira, reacciona);
-  los cambios de interfaz usan las duraciones de `lib/motion.ts`. La
-  introducción del orbe corre una vez al montar el recorrido.
+  los cambios de interfaz usan las duraciones de `lib/motion.ts`. No tiene
+  intro (`intro="none"`): aparece junto con su mensaje.
   - **Seguimiento del mouse**: con `interactive`, `EtherCompanion` escucha
     `pointermove`, `pointerdown` y `pointerout` en `window` con listeners
     pasivos (no frena clics, teclado ni touch; ignora `pointerType === 'touch'`
     y se apaga con «Reducir movimiento»). La mirada apunta al puntero con los
     resortes del rig y vuelve al lado de la tarjeta al salir. Un clic cerca del
-    orbe alterna `hop`, `wink`, `laugh` y `spin`; un clic en cualquier otro
-    lado asiente (`nod`) y lo ladea hacia ese punto.
+    orbe lo mueve en arco; un clic en cualquier otro lado lo ladea hacia ese
+    punto.
   - **Caminos curvos**: el cuerpo del orbe se mueve con `moveTo` siguiendo una
     curva de Bézier quadratica (`followArc`, arco perpendicular al tramo) y
     vuelve al centro por otra curva; nunca hay traslaciones en seco. `EtherGuide`

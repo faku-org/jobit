@@ -5,7 +5,7 @@
  * pide una función que lo necesita. Todo se decide en este módulo y se guarda
  * en el navegador, como el resto de las preferencias.
  */
-export const ONBOARDING_REMINDER_VISIT = 2
+export const ONBOARDING_REMINDER_VISIT = 1
 export const ONBOARDING_OPEN_VISIT = 3
 export const ONBOARDING_SNOOZE_DAYS = 7
 export const SESSION_VISIT_KEY = 'jobit.onboarding.visit'
@@ -30,7 +30,7 @@ export function isOnboardingSnoozed(
   return Number.isFinite(until) && until > now
 }
 
-/** El recordatorio de Ether aparece desde la segunda visita. */
+/** El recordatorio de Ether aparece desde la primera visita. */
 export function shouldShowOnboardingReminder(
   gate: OnboardingGate,
   now: number = Date.now(),
