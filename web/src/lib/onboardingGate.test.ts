@@ -21,9 +21,9 @@ const gate = (
 })
 
 describe('onboarding diferido', () => {
-  test('en la primera visita no se abre ni se recuerda nada', () => {
+  test('en la primera visita se recuerda, sin abrir el recorrido', () => {
     expect(shouldOpenOnboarding(gate({ visits: 1 }), NOW)).toBe(false)
-    expect(shouldShowOnboardingReminder(gate({ visits: 1 }), NOW)).toBe(false)
+    expect(shouldShowOnboardingReminder(gate({ visits: 1 }), NOW)).toBe(true)
   })
 
   test('en la segunda visita aparece el recordatorio de Ether, no el recorrido', () => {

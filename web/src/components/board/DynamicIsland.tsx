@@ -41,6 +41,8 @@ interface DynamicIslandProps {
    * que esta persona todavía no vio. */
   onOpenChangelog: () => void
   onOpenFeedback: () => void
+  /** Presente mientras no haya perfil (ver `PreferencesPopover`). */
+  onStartProfile?: () => void
   unseen: boolean
   /** Abre la paleta Ctrl+K; el botón es también el destino del foco al cerrar. */
   paletteTriggerRef?: RefObject<HTMLButtonElement | null>
@@ -77,6 +79,7 @@ export function DynamicIsland({
   onOpenSettings,
   onOpenChangelog,
   onOpenFeedback,
+  onStartProfile,
   unseen,
   onPrefetchNews,
   onPrefetchBusiness,
@@ -256,6 +259,7 @@ export function DynamicIsland({
           onOpenHelp={onOpenHelp}
           onOpenChangelog={onOpenChangelog}
           onOpenFeedback={onOpenFeedback}
+          onStartProfile={onStartProfile}
           onPrefetchChangelog={onPrefetchChangelog}
           onPrefetchSettings={onPrefetchSettings}
           onPrefetchNews={onPrefetchNews}
