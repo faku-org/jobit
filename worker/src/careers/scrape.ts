@@ -3,13 +3,9 @@ import { dirname } from 'node:path'
 import type { CareersFile, CareersPage } from '../discovery/exa-careers.ts'
 import { isUruguay } from '../sources/treg.ts'
 import { adapterFor, fetchAtsOffers } from './ats.ts'
-import {
-  canSpend,
-  extractWithFirecrawl,
-  type FirecrawlBudget,
-} from './firecrawl.ts'
 import { extractJsonLd, looksJsRendered } from './generic.ts'
 import { createCtx, getText, robotsAllows, type Ctx } from './http.ts'
+import { canRender, extractRendered, type Renderer } from './render.ts'
 import type {
   FoundOffer,
   PageOutcome,
@@ -37,7 +33,7 @@ export interface ScrapeOptions {
   only: string | null
   /** Only pages whose last state has this status (e.g. unstructured). */
   status: PageStatus | null
-  firecrawl: FirecrawlBudget | null
+  renderer: Renderer | null
 }
 
 export interface ScrapeReport {
@@ -46,8 +42,7 @@ export interface ScrapeReport {
   byStatus: Partial<Record<PageStatus, number>>
   byStrategy: Record<string, number>
   offers: number
-  firecrawlCalls: number
-  firecrawlUsd: number
+  renderCalls: number
   rows: {
     key: string
     status: PageStatus
@@ -65,11 +60,11 @@ export function inUruguay(offer: FoundOffer, key: string): boolean {
   return /\.uy(\/|$)/.test(key)
 }
 
-/** One page, one strategy cascade: ATS API, then plain HTML, then Firecrawl. */
+/** One page, one strategy cascade: ATS API, then plain HTML, then a browser. */
 export async function scrapePage(
   page: Pick<CareersPage, 'domain' | 'url'>,
   ctx: Ctx,
-  firecrawl: FirecrawlBudget | null,
+  renderer: Renderer | null,
 ): Promise<PageOutcome> {
   const key = page.domain
   const fail = (error: unknown): PageOutcome => ({
@@ -118,9 +113,9 @@ export async function scrapePage(
     return { status: 'ok', strategy: 'jsonld', offers: structured, error: null }
   }
 
-  // The HTML carries no offers. Only Firecrawl can tell "empty" from "hidden".
+  // The HTML carries no offers. Only a render can tell "empty" from "hidden".
   const rendered = looksJsRendered(html)
-  if (!canSpend(firecrawl)) {
+  if (!canRender(renderer)) {
     return {
       status: rendered ? 'needs-render' : 'unstructured',
       strategy: null,
@@ -129,12 +124,12 @@ export async function scrapePage(
     }
   }
   try {
-    const found = (await extractWithFirecrawl(firecrawl, page.url, ctx)).filter(
+    const found = (await extractRendered(renderer, page.url, ctx)).filter(
       (offer) => inUruguay(offer, key),
     )
     return {
       status: found.length > 0 ? 'ok' : 'no-offers',
-      strategy: 'firecrawl',
+      strategy: 'render',
       offers: found,
       error: null,
     }
@@ -165,7 +160,7 @@ export function applyOutcome(
   const unread =
     outcome.status === 'error' ||
     outcome.status === 'blocked-robots' ||
-    // without Firecrawl these pages cannot be read, which is not the same as empty
+    // without a renderer these pages cannot be read, which is not the same as empty
     outcome.status === 'unstructured' ||
     outcome.status === 'needs-render'
   if (unread) {
@@ -273,8 +268,7 @@ export async function scrapeCareers(
     byStatus: {},
     byStrategy: {},
     offers: 0,
-    firecrawlCalls: 0,
-    firecrawlUsd: 0,
+    renderCalls: 0,
     rows: [],
   }
   ctx.log(`careers: ${due.length} páginas a leer, ${report.skipped} al día`)
@@ -286,7 +280,7 @@ export async function scrapeCareers(
       if (!page) break
       let outcome: PageOutcome
       try {
-        outcome = await scrapePage(page, ctx, options.firecrawl)
+        outcome = await scrapePage(page, ctx, options.renderer)
       } catch (error) {
         // scrapePage should not throw; an unexpected bug must not stop the run
         outcome = {
@@ -331,8 +325,7 @@ export async function scrapeCareers(
     (n, p) => n + p.offers.length,
     0,
   )
-  report.firecrawlCalls = options.firecrawl?.calls ?? 0
-  report.firecrawlUsd = options.firecrawl?.spentUsd ?? 0
+  report.renderCalls = options.renderer?.calls ?? 0
 
   await writeState(options.statePath, state)
   return { state, report }
