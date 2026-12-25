@@ -64,6 +64,8 @@ export interface Job {
   salary: Salary | null
   experience_years_min: number | null
   no_experience: boolean
+  /** Solo en ofertas propias con destacado vigente; siempre se rotula. */
+  featured?: boolean
   education_level: string | null
   schedule: string | null
   vacancies: number | null

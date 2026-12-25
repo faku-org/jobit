@@ -171,7 +171,11 @@ export function filterJobs(
   now: number = Date.now(),
 ): JobsResponse {
   const found = jobs.filter((job) => matches(job, query, now))
-  const matched = sortJobs(found, query, now)
+  /* Destacadas primero, como en servicios: pagar cambia de grupo, no el orden
+     dentro del grupo (el sort es estable). */
+  const matched = [...sortJobs(found, query, now)].sort(
+    (a, b) => Number(b.featured ?? false) - Number(a.featured ?? false),
+  )
 
   return {
     total: matched.length,

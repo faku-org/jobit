@@ -538,6 +538,32 @@ CREATE TABLE IF NOT EXISTS payment_orders (
 CREATE INDEX IF NOT EXISTS payment_orders_external ON payment_orders (provider, external_id);
 CREATE INDEX IF NOT EXISTS payment_orders_service ON payment_orders (service_id);
 
+/* Órdenes del destacado de una oferta de empleo (#399). Aparte porque
+   payment_orders exige un servicio. Sin claves foráneas a propósito: borrar la
+   oferta no puede borrar el registro de lo que se cobró. */
+CREATE TABLE IF NOT EXISTS offer_orders (
+  id               TEXT PRIMARY KEY,
+  provider         TEXT NOT NULL,
+  external_id      TEXT,
+  offer_id         TEXT NOT NULL,
+  company_id       TEXT NOT NULL,
+  item_kind        TEXT NOT NULL,
+  days             INTEGER NOT NULL,
+  amount_value     INTEGER NOT NULL,
+  currency         TEXT NOT NULL,
+  rate_pair        TEXT,
+  rate_value       REAL,
+  rate_day         TEXT,
+  provider_country TEXT NOT NULL,
+  customer_country TEXT NOT NULL,
+  regime           TEXT NOT NULL,
+  tax_rate         REAL NOT NULL,
+  status           TEXT NOT NULL DEFAULT 'pending',
+  day              TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS offer_orders_external ON offer_orders (provider, external_id);
+
 /* Feedback de quien usa la app: bugs, ideas u otras cosas, opcionalmente con
    el elemento de la página señalado. Lo escribe la persona a propósito (no
    es una categoría de privacidad) y no guarda IP ni user agent. Tabla nueva:
@@ -621,6 +647,17 @@ const ADDITIVE_COLUMNS: readonly {
   },
   {
     table: 'services',
+    column: 'boost_kind',
+    definition: "TEXT NOT NULL DEFAULT ''",
+  },
+  /* Lo mismo para las ofertas de empleo (#399). */
+  {
+    table: 'offers',
+    column: 'boost_until',
+    definition: "TEXT NOT NULL DEFAULT ''",
+  },
+  {
+    table: 'offers',
     column: 'boost_kind',
     definition: "TEXT NOT NULL DEFAULT ''",
   },

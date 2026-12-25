@@ -1518,6 +1518,8 @@ export const es = {
   'card.apply': 'Postularme',
 
   'card.viewPost': 'Ver el aviso',
+  'card.featuredHint':
+    'Esta oferta aparece primero porque está destacada. Dentro de cada grupo, el orden es el de siempre.',
 
   'card.emailFromSite':
     'Correo de la empresa · {email} (encontrado en su sitio)',
@@ -3639,6 +3641,8 @@ export const es = {
   'panel.offers.publish': 'Publicar',
   'panel.offers.questions': 'Preguntas',
   'panel.offers.applications': 'Postulaciones',
+  'panel.offers.boost': 'Destacar {days} días ($ {price})',
+  'panel.offers.featuredUntil': 'Destacada hasta el {date}',
   'panel.apps.intro':
     'Descartar borra la postulación del servidor y le avisa a la persona. Las respuestas se guardan cifradas hasta 30 días después de cerrar la oferta.',
   'panel.apps.any': 'Cualquiera',
@@ -4109,6 +4113,10 @@ export const es = {
   'admin.boosts.revoke': 'Quitar',
 
   'admin.boosts.revokeAria': 'Quitar el destacado a {title}',
+  'admin.boosts.services': 'Servicios',
+  'admin.boosts.offers': 'Empleos',
+  'admin.boosts.offersEmpty': 'No hay ofertas publicadas para destacar.',
+  'admin.boosts.offersAll': 'Ofertas publicadas',
 
   'admin.treg.lead':
     'Plan premium de cuentas de usuario: cupo alto de la clave compartida de Treg. Hasta que haya cobro se otorga a mano; vence solo por fecha.',

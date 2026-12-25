@@ -1509,6 +1509,8 @@ export const en: Partial<Messages> = {
   'card.apply': 'Apply',
 
   'card.viewPost': 'See the post',
+  'card.featuredHint':
+    'This job shows first because it is featured. Inside each group, the order is the usual one.',
 
   'card.emailFromSite': 'Company email · {email} (found on their site)',
 
@@ -3621,6 +3623,8 @@ export const en: Partial<Messages> = {
   'panel.offers.publish': 'Publish',
   'panel.offers.questions': 'Questions',
   'panel.offers.applications': 'Applications',
+  'panel.offers.boost': 'Feature for {days} days ($ {price})',
+  'panel.offers.featuredUntil': 'Featured until {date}',
   'panel.apps.intro':
     'Discarding deletes the application from the server and notifies the person. Answers are stored encrypted until 30 days after the offer closes.',
   'panel.apps.any': 'Any',
@@ -4089,6 +4093,10 @@ export const en: Partial<Messages> = {
   'admin.boosts.revoke': 'Remove',
 
   'admin.boosts.revokeAria': 'Remove the feature from {title}',
+  'admin.boosts.services': 'Services',
+  'admin.boosts.offers': 'Jobs',
+  'admin.boosts.offersEmpty': 'There are no published jobs to feature.',
+  'admin.boosts.offersAll': 'Published jobs',
 
   'admin.treg.lead':
     'Premium plan for user accounts: a higher quota for Treg’s shared key. Until payments exist it is granted by hand; it expires on its own by date.',

@@ -153,6 +153,24 @@ defensivo y documentado en el archivo.
   `{available:true, pricePerDayUyu, currency:'UYU'}`. La web muestra "Destacar" solo en ese caso.
 - Un reembolso marca la orden pero **no revoca** el destacado en v1: lo apaga el admin a mano.
 
+## Destacado de ofertas de empleo (#399)
+
+Las mismas reglas que en servicios: siempre rotulado, vence solo por fecha (inclusive) y pagar
+cambia de grupo, no el orden dentro del grupo.
+
+- `offers.boost_until` / `offers.boost_kind`, con `ADDITIVE_COLUMNS`. Editar la oferta no los toca.
+- `featured` viaja en el aviso solo si está vigente. El tablero, la API y el MCP ponen las
+  destacadas primero en todos los órdenes; la búsqueda semántica sigue por relevancia. El texto
+  para asistentes antepone `[Destacado]`.
+- A mano: `POST /api/admin/offers/:id/boost` `{ kind: "featured", days: 1..90 }` y `DELETE`, o
+  `/admin` → Destacados → Empleos.
+- Pago: `POST /api/empresas/offers/:id/boost/checkout` `{ days }` (sesión de la empresa dueña;
+  solo ofertas publicadas y abiertas). La orden va a `offer_orders`, sin claves foráneas para que
+  borrar la oferta no borre el cobro. El webhook es el mismo. El precio por día es el de servicios.
+- El panel muestra el botón (7 días) solo si `GET /api/payments/boost` dice `available`.
+
+Antes de prender el cobro: lo mismo que para servicios (abajo), incluido `terminos.html`.
+
 ## 4. Zero Data
 
 - Los destacados guardan servicio, clase y fecha de vencimiento. Nada de quien los pidió o pagó.
