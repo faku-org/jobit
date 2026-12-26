@@ -1,0 +1,71 @@
+# La API en un contenedor de Podman sin root. Reemplaza a ../jobit-api.service
+# cuando se haga el cambio descripto en docs/contenedores.md; hasta entonces no
+# corre en ningún lado. Escucha en el mismo 127.0.0.1:3200, así que nginx no
+# cambia, y el estado sigue en /srv/jobit/data: no se mueve ni se copia nada.
+[Unit]
+Description=JobIt API (contenedor)
+Documentation=https://github.com/faku-org/jobit/blob/develop/docs/contenedores.md
+
+[Container]
+ContainerName=jobit-api
+# La misma versión de Bun que .github/workflows/deploy.yml, fijada por digest:
+# un tag se puede volver a publicar con otro contenido, un digest no.
+Image=docker.io/oven/bun:1.5.0-slim@sha256:87bb0c95059d336a4f0eeb75385e4035a6027e7323ac0d91587c2fa83e44123d
+Exec=bun run api/src/index.ts
+WorkingDir=/srv/jobit
+
+# Adentro es el mismo UID que `jobit` afuera: puede escribir la base sin cambiar
+# el dueño de ningún archivo.
+UserNS=keep-id
+
+Network=jobit-interna.network
+Network=jobit-salida.network
+PublishPort=127.0.0.1:3200:3200
+
+# Lo único del servidor que existe para este contenedor. El código va de solo
+# lectura; escribe en los datos y donde la ingesta deja jobs.json. De worker/
+# entra el código que la API importa, no worker/.env.
+Volume=/srv/jobit/package.json:/srv/jobit/package.json:ro
+Volume=/srv/jobit/node_modules:/srv/jobit/node_modules:ro
+Volume=/srv/jobit/api:/srv/jobit/api:ro
+Volume=/srv/jobit/worker/package.json:/srv/jobit/worker/package.json:ro
+Volume=/srv/jobit/worker/src:/srv/jobit/worker/src:ro
+Volume=/srv/jobit/worker/output:/srv/jobit/worker/output
+Volume=/srv/jobit/data:/srv/jobit/data
+Volume=/var/www/jobs.wefaber.net:/var/www/jobs.wefaber.net:ro
+
+# Correo, IA y pagos. Podman lee este archivo distinto que systemd: no saca las
+# comillas de los valores (ver "Antes de cambiar" en docs/contenedores.md). Las
+# variables de abajo pisan a las del archivo.
+EnvironmentFile=/srv/jobit/api/.env
+# 0.0.0.0 es adentro del contenedor; afuera solo se publica en loopback.
+Environment=HOST=0.0.0.0
+Environment=PORT=3200
+Environment=HOME=/tmp
+Environment=CORS_ORIGIN=https://jobs.wefaber.net
+Environment=JOBS_FILE=/srv/jobit/worker/output/jobs.json
+Environment=STATS_FILE=/srv/jobit/data/stats.jsonl
+Environment=EVENTS_FILE=/srv/jobit/data/events.jsonl
+Environment=DB_FILE=/srv/jobit/data/jobit.db
+Environment=ADMIN_PASSWORD_HASH_FILE=/srv/jobit/data/admin.hash
+Environment=INGEST_TOKEN_FILE=/srv/jobit/data/ingest.token
+Environment=JOBIT_SECRET_KEY_FILE=/srv/jobit/data/secret.key
+
+# Sin un init, Bun queda como PID 1 y no atiende el SIGTERM: cada reinicio
+# esperaría diez segundos hasta el SIGKILL.
+RunInit=true
+ReadOnly=true
+DropCapability=all
+NoNewPrivileges=true
+PidsLimit=256
+
+[Service]
+Restart=always
+RestartSec=5
+# El primer arranque puede tener que bajar la imagen.
+TimeoutStartSec=300
+# El mismo tope que la unidad de systemd.
+MemoryMax=768M
+
+[Install]
+WantedBy=default.target
