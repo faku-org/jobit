@@ -291,12 +291,13 @@ general de `/api/` corta en 16k.
 El vhost lo instala el deploy (`Install nginx vhost and Cloudflare snippets` en
 `.github/workflows/deploy.yml`): copia `deploy/nginx.conf` a
 `/home/hermes/deploy/nginx/jobs.wefaber.net`, que es a donde apunta
-`/etc/nginx/sites-available/jobs.wefaber.net`, instala
-`deploy/refresh-cloudflare-ips.sh` en `/home/hermes/deploy/refresh-cloudflare-ips.sh`,
-lo corre para refrescar los rangos oficiales de Cloudflare, corre `nginx -t`,
-recarga y pide `/sitemap.xml` al dominio. Si el script, `nginx -t`, la recarga o
-el chequeo fallan, vuelven el script, el vhost y los snippets anteriores
-(`*.prev`). No se editan a mano en el server: el próximo deploy los pisa.
+`/etc/nginx/sites-available/jobs.wefaber.net`, corre
+`deploy/refresh-cloudflare-ips.sh` desde el repo con salidas en temporales,
+instala los snippets de Cloudflare en `/etc/nginx/snippets/` para refrescar los
+rangos oficiales, corre `nginx -t`, recarga y pide `/sitemap.xml` al dominio. Si
+el script, `nginx -t`, la recarga o el chequeo fallan, vuelven el vhost y los
+snippets anteriores (`*.prev`). No se editan a mano en el server: el próximo
+deploy los pisa.
 
 El script escribe de forma atómica los dos snippets que dependen de los rangos:
 `/etc/nginx/snippets/cloudflare-realip.conf` (`set_real_ip_from` y
