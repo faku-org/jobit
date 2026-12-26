@@ -13,7 +13,8 @@ export function formatJob(job: Job, detail = false): string {
     job.city ?? job.department,
     job.category_label,
   ].filter((part): part is string => part !== null && part !== '')
-  const lines = [job.title, where.join(' · '), job.apply_url]
+  const title = job.featured ? `[Destacado] ${job.title}` : job.title
+  const lines = [title, where.join(' · '), job.apply_url]
   if (detail) {
     const body = job.description.trim()
     if (body !== '') lines.push('', body)
