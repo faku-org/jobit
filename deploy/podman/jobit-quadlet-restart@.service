@@ -1,0 +1,11 @@
+# Unidad de sistema para que el deploy (usuario deploy) reinicie un quadlet
+# rootless de jobit. deploy-sudo no admite `systemctl --user`; esta unidad corre
+# como root y se lo pide al manager del usuario jobit.
+#   sudo systemctl restart jobit-quadlet-restart@jobit-api.service
+[Unit]
+Description=Reiniciar quadlet %i de JobIt
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl --user -M jobit@ restart %i
