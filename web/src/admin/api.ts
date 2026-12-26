@@ -785,6 +785,31 @@ export const grantBoost = (
 export const revokeBoost = (id: string): Promise<{ status: string }> =>
   send(`/services/${id}/boost`, { method: 'DELETE' })
 
+/** Una oferta publicada, con lo que la pantalla de destacados necesita. */
+export interface BoostableOffer {
+  id: string
+  title: string
+  category: string
+  company_name: string
+  boost_until: string
+  featured: boolean
+}
+
+export const listBoostableOffers = (): Promise<{ offers: BoostableOffer[] }> =>
+  send('/offers?status=published')
+
+export const grantOfferBoost = (
+  id: string,
+  days: number,
+): Promise<{ offer_id: string; kind: string; until: string }> =>
+  send(`/offers/${id}/boost`, {
+    method: 'POST',
+    body: JSON.stringify({ kind: 'featured', days }),
+  })
+
+export const revokeOfferBoost = (id: string): Promise<{ status: string }> =>
+  send(`/offers/${id}/boost`, { method: 'DELETE' })
+
 /** Plan premium de una cuenta de usuario (#265): cupo alto de la clave de
  * Treg compartida. Se otorga a mano hasta que exista cobro. */
 export interface TregPlan {

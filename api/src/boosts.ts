@@ -2,7 +2,7 @@ import { db } from './db.ts'
 import type { Result } from './types.ts'
 
 /**
- * Visibilidad destacada. Publicar es gratis y va a seguir siéndolo: lo que
+ * Visibilidad destacada, de servicios y de ofertas de empleo. Publicar es gratis y va a seguir siéndolo: lo que
  * eventualmente se cobra es aparecer antes en la lista.
  *
  * Reglas que este archivo sostiene, y que los tests fijan:
@@ -43,41 +43,46 @@ export const isBoosted = (
   now: Date = new Date(),
 ): boolean => boost.status === 'published' && boost.boost_until >= day(now)
 
-interface BoostRow {
-  status: string
-  boost_until: string
-  boost_kind: string
-}
-
-const rowOf = (serviceId: string): BoostRow | null =>
-  db()
-    .query<BoostRow, [string]>(
-      'SELECT status, boost_until, boost_kind FROM services WHERE id = ?',
-    )
-    .get(serviceId) ?? null
-
 export interface Boost {
   service_id: string
   kind: BoostKind
   until: string
 }
 
+const TARGETS = {
+  services: {
+    missing: 'ese servicio no existe',
+    capped: 'un servicio no puede estar destacado',
+  },
+  offers: {
+    missing: 'esa oferta no existe',
+    capped: 'una oferta no puede estar destacada',
+  },
+} as const
+
+type Target = keyof typeof TARGETS
+
 /**
  * Suma `days` días. Si ya hay uno vigente, se suma al final y no desde hoy:
  * quien extiende no pierde lo que le quedaba. Hoy cuenta como el primer día.
  */
-export function grant(
-  serviceId: string,
+function extend(
+  table: Target,
+  id: string,
   kind: BoostKind,
   days: number,
-  now: Date = new Date(),
-): Result<Boost> {
+  now: Date,
+): Result<string> {
   if (!Number.isInteger(days) || days < 1 || days > MAX_GRANT_DAYS) {
     return { ok: false, error: `los días van de 1 a ${MAX_GRANT_DAYS}` }
   }
 
-  const current = rowOf(serviceId)
-  if (!current) return { ok: false, error: 'ese servicio no existe' }
+  const current = db()
+    .query<{ boost_until: string }, [string]>(
+      `SELECT boost_until FROM ${table} WHERE id = ?`,
+    )
+    .get(id)
+  if (!current) return { ok: false, error: TARGETS[table].missing }
 
   const today = day(now)
   const base =
@@ -87,24 +92,57 @@ export function grant(
   if (until > addDays(today, MAX_TOTAL_DAYS)) {
     return {
       ok: false,
-      error: `un servicio no puede estar destacado más de ${MAX_TOTAL_DAYS} días`,
+      error: `${TARGETS[table].capped} más de ${MAX_TOTAL_DAYS} días`,
     }
   }
 
-  db().run('UPDATE services SET boost_until = ?, boost_kind = ? WHERE id = ?', [
+  db().run(`UPDATE ${table} SET boost_until = ?, boost_kind = ? WHERE id = ?`, [
     until,
     kind,
-    serviceId,
+    id,
   ])
-  return { ok: true, value: { service_id: serviceId, kind, until } }
+  return { ok: true, value: until }
+}
+
+export function grant(
+  serviceId: string,
+  kind: BoostKind,
+  days: number,
+  now: Date = new Date(),
+): Result<Boost> {
+  const extended = extend('services', serviceId, kind, days, now)
+  return extended.ok
+    ? {
+        ok: true,
+        value: { service_id: serviceId, kind, until: extended.value },
+      }
+    : extended
+}
+
+export function grantOffer(
+  offerId: string,
+  kind: BoostKind,
+  days: number,
+  now: Date = new Date(),
+): Result<{ offer_id: string; kind: BoostKind; until: string }> {
+  const extended = extend('offers', offerId, kind, days, now)
+  return extended.ok
+    ? { ok: true, value: { offer_id: offerId, kind, until: extended.value } }
+    : extended
 }
 
 /** Apagarlo no deja rastro: sin fecha y sin clase es "no destacado". */
-export const revoke = (serviceId: string): boolean =>
+const clear = (table: Target, id: string): boolean =>
   db().run(
-    "UPDATE services SET boost_until = '', boost_kind = '' WHERE id = ?",
-    [serviceId],
+    `UPDATE ${table} SET boost_until = '', boost_kind = '' WHERE id = ?`,
+    [id],
   ).changes > 0
+
+export const revoke = (serviceId: string): boolean =>
+  clear('services', serviceId)
+
+export const revokeOffer = (offerId: string): boolean =>
+  clear('offers', offerId)
 
 /** Los vigentes ahora, para que el admin vea qué está sonando como destacado. */
 export function active(now: Date = new Date()): Boost[] {

@@ -360,6 +360,7 @@ function jobsQueryFrom(query: JobsQueryParams): Result<JobsQuery> {
       days: query.days,
       sort: query.sort,
       ranking: query.sort === 'match' ? readRanking(query) : undefined,
+      audience: readRanking(query),
       limit: clamp(Math.floor(query.limit ?? DEFAULT_LIMIT), 1, MAX_LIMIT),
       offset: Math.max(Math.floor(query.offset ?? 0), 0),
     },
