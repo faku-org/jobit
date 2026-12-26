@@ -10,6 +10,7 @@ import { bootAdmins } from './admins.ts'
 import { cfAccessStartupLine } from './cf-access.ts'
 import { catalog } from './catalog.ts'
 import { ingest, ingestEnabled } from './ingest.ts'
+import { statsSourceRoutes } from './stats-source.ts'
 import { scheduleEmbeddingSync } from './embed-sync.ts'
 import { mailEnabled, mailProvider } from './mail.ts'
 import { linkReader } from './link-reader.ts'
@@ -440,12 +441,14 @@ export const app = new Elysia()
      * Clave de API (#9): si la petición presentó una, manda ella — válida,
      * presupuesto por clave y plan; inválida o revocada, 401 sin caer en
      * silencio al presupuesto por dirección. Sin clave, el comportamiento es
-     * el de siempre. La ingesta y el webhook de dLocal quedan afuera porque su
-     * `Authorization` es otro sistema (token de ingesta, firma del proveedor),
-     * no una clave de API.
+     * el de siempre. La ingesta, la fuente de estadísticas y el webhook de
+     * dLocal quedan afuera porque su `Authorization` es otro sistema (token de
+     * ingesta o de estadísticas, firma del proveedor), no una clave de API.
      */
     const presented =
-      path.startsWith('/api/ingest/') || path === '/api/webhooks/dlocalgo'
+      path.startsWith('/api/ingest/') ||
+      path === '/api/webhooks/dlocalgo' ||
+      path === '/api/stats-source'
         ? undefined
         : presentedApiKey(request)
     let keyedPlan: ApiKeyPlan | undefined
@@ -550,6 +553,7 @@ export const app = new Elysia()
   .use(empresas)
   .use(postulaciones)
   .use(ingest)
+  .use(statsSourceRoutes)
   .use(aiCompany)
   .use(aiAdmin)
   .use(aiFaq)
