@@ -166,7 +166,17 @@ volver() {
   de_jobit stop jobit-mcp jobit-api 2> /dev/null
   rm -f "$UNIDADES"/jobit-*
   de_jobit daemon-reload 2> /dev/null
-  systemctl enable --now jobit-api jobit-mcp
+  # Si la unidad era un enlace al repo, `disable` lo borró. Se copia y no se
+  # enlaza: root no puede leer su unidad de una carpeta que escribe `jobit`.
+  local unidad
+  for unidad in jobit-api jobit-mcp; do
+    systemctl cat "$unidad" > /dev/null 2>&1 ||
+      install -m 644 "$RAIZ/deploy/$unidad.service" /etc/systemd/system/
+  done
+  systemctl daemon-reload
+  for unidad in jobit-api jobit-mcp; do
+    systemctl enable --now "$unidad"
+  done
   if contesta http://127.0.0.1:3200/ready && contesta http://127.0.0.1:3301/health; then
     echo "La API y el MCP contestan, como antes."
   else
