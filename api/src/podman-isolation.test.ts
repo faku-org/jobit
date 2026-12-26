@@ -57,7 +57,7 @@ describe('contenedores de Podman', () => {
   test.each(containers)('%s no puede escribir código', (file) => {
     const writable = values(file, 'Volume')
       .filter((volume) => !volume.endsWith(':ro'))
-      .map((volume) => volume.split(':')[0])
+      .map((volume) => volume.split(':')[0] ?? '')
     for (const path of writable) {
       expect(['/srv/jobit/data', '/srv/jobit/worker/output']).toContain(path)
     }
