@@ -1,0 +1,52 @@
+# El MCP en un contenedor de Podman sin root. Atiende pedidos públicos y no
+# necesita ningún secreto, así que es el que menos tiene que ver: no monta
+# data/ ni api/, no tiene internet y solo puede hablarle a jobit-api.
+[Unit]
+Description=JobIt MCP (contenedor)
+Documentation=https://github.com/faku-org/jobit/blob/develop/docs/contenedores.md
+Wants=jobit-api.service
+After=jobit-api.service
+
+[Container]
+ContainerName=jobit-mcp
+Image=docker.io/oven/bun:1.5.0-slim@sha256:87bb0c95059d336a4f0eeb75385e4035a6027e7323ac0d91587c2fa83e44123d
+Exec=bun run mcp/src/http.ts
+WorkingDir=/srv/jobit
+
+# UIDs propios: afuera no es `jobit` sino un UID sin nombre ni archivos. Si
+# alguien se escapa de este contenedor, cae en una cuenta que no es dueña de la
+# base ni de la clave. El rango va a mano (del 10000 al 14095 dentro de los
+# subuid de `jobit`) porque UserNS=auto no arranca al lado de un contenedor con
+# keep-id: ese ya reserva el rango entero.
+UIDMap=0:10000:4096
+GIDMap=0:10000:4096
+User=bun
+
+Network=jobit-interna.network
+PublishPort=127.0.0.1:3301:3301
+
+Volume=/srv/jobit/package.json:/srv/jobit/package.json:ro
+Volume=/srv/jobit/node_modules:/srv/jobit/node_modules:ro
+Volume=/srv/jobit/mcp:/srv/jobit/mcp:ro
+
+Environment=HOST=0.0.0.0
+Environment=PORT=3301
+Environment=HOME=/tmp
+Environment=JOBIT_API_URL=http://jobit-api:3200
+
+# Sin un init, Bun queda como PID 1 y no atiende el SIGTERM: cada reinicio
+# esperaría diez segundos hasta el SIGKILL.
+RunInit=true
+ReadOnly=true
+DropCapability=all
+NoNewPrivileges=true
+PidsLimit=128
+
+[Service]
+Restart=always
+RestartSec=5
+TimeoutStartSec=300
+MemoryMax=256M
+
+[Install]
+WantedBy=default.target

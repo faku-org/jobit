@@ -77,8 +77,15 @@ jobs:
 
       # Necesita una regla de sudoers para el usuario del runner:
       #   <runner> ALL=(root) NOPASSWD: /bin/systemctl restart jobit-api
+      # Si el servidor ya pasó a contenedores (docs/contenedores.md), la unidad
+      # de sistema está deshabilitada y se reinicia la del usuario jobit.
       - name: Restart API
-        run: sudo systemctl restart jobit-api
+        run: |
+          if systemctl is-enabled --quiet jobit-api; then
+            sudo systemctl restart jobit-api
+          else
+            sudo systemctl --user -M jobit@ restart jobit-api
+          fi
 
       # /ready, no /health: exige base + clave de cifrado, que es lo que el
       # arranque puede negarse a dar si la clave no descifra lo existente.
@@ -100,7 +107,12 @@ jobs:
       # porque ese puerto lo ocupa wefaber-status.service en este host
       # (ver Environment=PORT en jobit-mcp.service).
       - name: Restart MCP
-        run: sudo systemctl restart jobit-mcp
+        run: |
+          if systemctl is-enabled --quiet jobit-mcp; then
+            sudo systemctl restart jobit-mcp
+          else
+            sudo systemctl --user -M jobit@ restart jobit-mcp
+          fi
 
       - name: Check MCP
         run: |
