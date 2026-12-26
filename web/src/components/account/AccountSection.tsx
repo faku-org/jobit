@@ -1,4 +1,5 @@
 import {
+  Download,
   KeyRound,
   Lock,
   LogOut,
@@ -222,6 +223,13 @@ function SignedIn({
         <p className="mt-2 text-caption leading-relaxed text-onpanel-faint">
           {t('account.privacyNote')}
         </p>
+        <div className="mt-2 grid">
+          <ActionButton
+            icon={Download}
+            label={t('account.export')}
+            onClick={() => onAction('export')}
+          />
+        </div>
       </div>
 
       <div>

@@ -10,9 +10,9 @@ Lo que Faku pidió al revisar #405.
 
 ## Cuentas
 
-- [ ] Aceptar los Términos y la Política de Privacidad al crear una cuenta (#407)
+- [x] Aceptar los Términos y la Política de Privacidad al crear una cuenta (#407)
 - [x] `jobit-purge.timer` activo en el servidor (#410)
-- [ ] Descargar los datos de la cuenta (#410)
+- [x] Descargar los datos de la cuenta (#410)
 
 ## Emprendedores y servicios
 

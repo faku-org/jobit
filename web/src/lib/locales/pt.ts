@@ -2855,7 +2855,20 @@ export const pt: Partial<Messages> = {
 
   'account.delete': 'Apagar minha conta',
 
+  'account.export': 'Baixar os dados da minha conta',
+
   'account.policy': 'Política de privacidade',
+
+  'account.terms.accept': 'Li e aceito os',
+
+  'account.terms.terms': 'Termos',
+
+  'account.terms.and': 'e a',
+
+  'account.terms.privacy': 'Política de Privacidade',
+
+  'account.terms.missing':
+    'Para criar a conta é preciso aceitar os Termos e a Política de Privacidade.',
 
   'account.view.register.title': 'Criar conta',
 
@@ -2899,6 +2912,11 @@ export const pt: Partial<Messages> = {
 
   'account.view.totpOff.hint':
     'Pede sua senha. Depois você vai poder entrar só com ela.',
+
+  'account.view.export.title': 'Baixar os dados da minha conta',
+
+  'account.view.export.hint':
+    'Um arquivo JSON com o que o servidor guarda da sua conta.',
 
   'account.view.delete.title': 'Apagar minha conta',
 
@@ -2949,6 +2967,9 @@ export const pt: Partial<Messages> = {
   'account.generating': 'Gerando sua chave…',
 
   'account.field.yourPassword': 'sua senha',
+
+  'account.exportBody':
+    'Traz sua conta e seu e-mail, seus dispositivos, o que foi sincronizado, seus serviços e avaliações, suas candidaturas com as conversas e o feedback que você enviou. Não traz senhas nem códigos. O que está só neste navegador é baixado no seu perfil. Guarde em um lugar seguro: não vai cifrado.',
 
   'account.deleteBody':
     'São apagados sua conta, suas sessões, seus códigos de recuperação e tudo o que você publicou no servidor. O que você guardou neste navegador não é tocado.',

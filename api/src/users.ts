@@ -7,6 +7,7 @@ import {
 import { db } from './db.ts'
 import { type ClientInfo, cleanLabel } from './device.ts'
 import { checkPassword } from './password.ts'
+import { TERMS_VERSION } from './legal.ts'
 import type { Result } from './types.ts'
 
 /**
@@ -45,6 +46,9 @@ export interface User {
   email_code_hash: string
   email_code_expires: string
   email_code_tries: number
+  /** Qué versión de los textos aceptó y qué día. Vacío: cuenta anterior a esto. */
+  terms_version: string
+  terms_accepted_on: string
 }
 
 interface UserRow extends Omit<User, 'totp_enabled'> {
@@ -126,7 +130,7 @@ export const verifyPassword = async (
 
 /** Las del alta: las que se insertan. Las del correo nacen con su valor por defecto. */
 const ROW_COLUMNS =
-  'id, handle, display_name, password_hash, email_enc, totp_secret_enc, totp_enabled, status, created_at, updated_at'
+  'id, handle, display_name, password_hash, email_enc, totp_secret_enc, totp_enabled, status, created_at, updated_at, terms_version, terms_accepted_on'
 
 /** Las que se leen: las del alta más el estado del correo. */
 const READ_COLUMNS = `${ROW_COLUMNS}, email_verified_at, email_pending_enc, email_code_hash, email_code_expires, email_code_tries`
@@ -153,6 +157,8 @@ export interface RegisterInput {
   display_name: string
   password: string
   email?: string
+  /** La ruta del alta lo exige; acá solo deja constancia. */
+  accept_terms?: boolean
 }
 
 export interface Registered {
@@ -200,7 +206,7 @@ export async function create(
 
   db().run(
     `INSERT INTO users (${ROW_COLUMNS})
-     VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?)`,
     [
       id,
       handle.value,
@@ -211,6 +217,8 @@ export async function create(
       'active',
       stamp,
       stamp,
+      input.accept_terms ? TERMS_VERSION : '',
+      input.accept_terms ? stamp.slice(0, 10) : '',
     ],
   )
 
@@ -447,6 +455,13 @@ export function confirmEmail(
 export async function emailOf(user: User): Promise<string | null> {
   if (!user.email_enc) return null
   const plain = await decrypt(user.email_enc)
+  return plain.ok ? plain.value : null
+}
+
+/** El correo que espera su código, en claro: solo para la descarga de datos. */
+export async function pendingEmailOf(user: User): Promise<string | null> {
+  if (!user.email_pending_enc) return null
+  const plain = await decrypt(user.email_pending_enc)
   return plain.ok ? plain.value : null
 }
 

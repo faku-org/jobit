@@ -72,7 +72,7 @@ async function companySession(
 ): Promise<{ id: string; cookie: string }> {
   const response = await call(
     '/api/empresas/auth/register',
-    json({ name, email, password: 'una-clave-larga' }),
+    json({ name, email, password: 'una-clave-larga', accept_terms: true }),
   )
   const body = (await response.json()) as { company: { id: string } }
   const challenge = cookieNamed(response, 'jobit_company_2fa')

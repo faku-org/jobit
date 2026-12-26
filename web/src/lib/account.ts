@@ -61,6 +61,8 @@ export interface RegisterInput {
   display_name: string
   password: string
   email?: string
+  /** Los Términos y la Política: sin esto la API no crea la cuenta. */
+  accept_terms: boolean
 }
 
 export const register = (input: RegisterInput): Promise<Registration> =>
