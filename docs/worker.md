@@ -11,6 +11,7 @@ bun run scrape          # scrapeo completo (la primera vez ~15 min por las descr
 bun run push            # sube worker/output/jobs.json a una API remota
 bun run scrape:push     # las dos cosas
 bun run --cwd worker start   # equivalente a scrape
+bun run patrones        # qué piden las ofertas de un puesto (solo lee jobs.json)
 ```
 
 La configuración va en **`worker/.env`** (Bun carga el de ese directorio cuando
@@ -364,6 +365,31 @@ scrapeo programado del VPS no pasa por la ingesta: escribe `jobs.json` directo
 en disco, así que la API revisa el tablero al arrancar y cada 15 minutos. Una
 corrida interrumpida se retoma sola y `bun run --cwd api embed` sigue sirviendo
 para forzar el backfill a mano (`--force` reembebe todo).
+
+## Qué piden las ofertas de un puesto (`patrones`)
+
+Cuenta, sobre `worker/output/jobs.json`, cuántas ofertas de un puesto piden
+experiencia, estudios, carnés, turnos y tareas, y cuánto pagan. Sirve como base
+para escribir una guía. Corre en la PC, solo lee ese archivo y no usa modelos.
+
+```bash
+bun run patrones                       # los puestos y cuántas ofertas tienen
+bun run patrones cajero                # el informe de un puesto
+bun run patrones cajero --ejemplos 5   # suma cinco avisos con lo que leyó
+bun run patrones --archivo otro.json   # sobre otra corrida
+```
+
+- **Puesto**: los que nombra el título (`worker/src/roles.ts`). "Vendedor/Cajero"
+  cuenta para los dos.
+- **Ofertas y textos**: una agencia publica el mismo aviso en varios
+  departamentos. Cada dato se da por ofertas y por textos distintos. Para una
+  guía vale el de textos.
+- **Alcanza**: "sí" desde 50 textos distintos, "justo" desde 25.
+- **Reglas**: son palabras en `worker/src/role-facts.ts` y se equivocan. Se
+  revisaron solo con ofertas de cajero, así que antes de usar otro puesto hay que
+  mirar `--ejemplos` y las frases que se repiten, que muestran las tareas que
+  todavía no tienen regla.
+- **Sueldo**: no separa jornada completa de medio horario.
 
 ## Test
 
