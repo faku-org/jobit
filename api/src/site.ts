@@ -20,11 +20,13 @@ import {
   findEmployerGroup,
   groupEmployers,
 } from './employers.ts'
+import { exchangeRates } from './bcu.ts'
 import { loadFeed, lookupJob } from './feed.ts'
 import { islandSrc } from './island.ts'
 import { buildMarketReport } from './market.ts'
 import {
   type SitemapEntry,
+  SERVICES_PAGE_SIZE,
   BUYER_GUIDES,
   COMPARISONS,
   PORTALS_PATH,
@@ -55,13 +57,21 @@ import {
   pressPageHtml,
   publishPageHtml,
   rolePageHtml,
+  sectorPageHtml,
   servicePageHtml,
+  servicesPageHtml,
+  servicesSitemapEntries,
   similarJobs,
   sitemapXml,
   stylesheetResponse,
 } from './pages.ts'
 import * as services from './services.ts'
 import type { ContentItem, ContentKind } from '@jobit/worker/content/types'
+import {
+  SECTORS,
+  isIndexableSector,
+  sectorBySlug,
+} from '@jobit/worker/business-sectors'
 import { departmentOf } from '@jobit/worker/departments'
 import { loadContent, queryContent } from './content.ts'
 import {
@@ -83,6 +93,35 @@ async function renderBuyerGuide(slug: string): Promise<Response> {
   const feed = await loadFeed()
   const jobs = feed.ok ? feed.value.jobs.filter(guide.filter) : []
   return htmlResponse(buyerGuidePageHtml(guide, jobs))
+}
+
+const redirectTo = (location: string, status: 301 | 302 = 301): Response =>
+  new Response(null, { status, headers: { location } })
+
+/** Un rubro sin ningún servicio publicado es un 404, no una página vacía. */
+function renderServices(
+  category: string | null,
+  department: string | undefined,
+): Response {
+  const meta = services.meta()
+  if (category && !meta.categories.some((entry) => entry.value === category))
+    return htmlResponse(notFoundPage(), 404)
+  const where = departmentOf(department) ?? null
+  const page = services.search({
+    limit: SERVICES_PAGE_SIZE,
+    offset: 0,
+    ...(category ? { category } : {}),
+    ...(where ? { department: where } : {}),
+  })
+  return htmlResponse(
+    servicesPageHtml({
+      services: page.services,
+      total: page.total,
+      meta,
+      category,
+      department: where,
+    }),
+  )
 }
 
 export const site = new Elysia()
@@ -119,8 +158,27 @@ export const site = new Elysia()
       marketPageHtml(buildMarketReport(feed.value.jobs, feed.value.scraped_at)),
     )
   })
-  /** Indicadores para emprendedores; el dólar y el mercado viven en la app. */
-  .get('/emprendedores', () => htmlResponse(businessPageHtml()))
+  /**
+   * Los datos para emprender. El desplegable de sector llega como `?sector=`:
+   * redirige a la página del sector, que es la única dirección de esos datos.
+   */
+  .get('/emprender', ({ query }) => {
+    const sector = sectorBySlug(String(query.sector ?? ''))
+    return sector
+      ? redirectTo(`/emprender/${sector.slug}`, 302)
+      : htmlResponse(businessPageHtml(exchangeRates.known()))
+  })
+  .get('/emprender/:slug', async ({ params }) => {
+    const sector = sectorBySlug(params.slug)
+    if (!sector) return htmlResponse(notFoundPage(), 404)
+    /* Sin ofertas la página sale igual: lo principal es del INE. */
+    const feed = await loadFeed()
+    const jobs =
+      feed.ok && sector.rubro ? jobsByCategory(feed.value, sector.rubro) : []
+    return htmlResponse(sectorPageHtml(sector, jobs))
+  })
+  /** La dirección anterior. El ancla (`#monotributo`) la conserva el navegador. */
+  .get('/emprendedores', () => redirectTo('/emprender'))
   /** La puerta indexable para quien publica; el ingreso al panel vive en /empresas/entrar. */
   .get('/publicar', () => htmlResponse(publishPageHtml()))
   /** Las páginas de marca: diseño, prensa, inversores y contacto. */
@@ -130,11 +188,7 @@ export const site = new Elysia()
   .get('/contacto', () => htmlResponse(contactPageHtml()))
   .get('/que-es-jobit', () => htmlResponse(aboutPageHtml()))
   .get('/precios', () => htmlResponse(pricingPageHtml()))
-  .get(
-    '/pricing',
-    () =>
-      new Response(null, { status: 301, headers: { location: '/precios' } }),
-  )
+  .get('/pricing', () => redirectTo('/precios'))
   /** Dónde buscar trabajo: con cuántas ofertas enlaza JobIt de cada fuente. */
   .get(PORTALS_PATH, async () => {
     const feed = await loadFeed()
@@ -198,6 +252,11 @@ export const site = new Elysia()
       ? htmlResponse(rolePageHtml(params.slug, jobs))
       : htmlResponse(notFoundPage(), 404)
   })
+  /** El directorio de servicios publicados, entero y por rubro. */
+  .get('/servicios', ({ query }) => renderServices(null, query.departamento))
+  .get('/servicios/rubro/:slug', ({ params, query }) =>
+    renderServices(params.slug, query.departamento),
+  )
   /**
    * La ficha de un servicio. El servicio vive acá, así que su página lleva
    * `Service` y `ProfilePage` en JSON-LD: marcar lo propio es lo que Google
@@ -328,7 +387,12 @@ export const site = new Elysia()
     const entries: SitemapEntry[] = [
       { path: '/', changefreq: 'daily', priority: 1 },
       { path: '/mercado', changefreq: 'daily', priority: 0.8 },
-      { path: '/emprendedores', changefreq: 'monthly', priority: 0.7 },
+      { path: '/emprender', changefreq: 'weekly', priority: 0.8 },
+      ...SECTORS.filter(isIndexableSector).map((sector) => ({
+        path: `/emprender/${sector.slug}`,
+        changefreq: 'weekly' as const,
+        priority: 0.7,
+      })),
       { path: '/publicar', changefreq: 'monthly', priority: 0.6 },
       { path: '/empresas', changefreq: 'daily', priority: 0.7 },
       { path: '/design', changefreq: 'monthly', priority: 0.5 },
@@ -351,6 +415,7 @@ export const site = new Elysia()
       })),
       { path: '/terminos', changefreq: 'yearly', priority: 0.2 },
       { path: '/privacidad', changefreq: 'yearly', priority: 0.2 },
+      ...servicesSitemapEntries(services.meta()),
       ...services.list({ status: 'published' }).map((service) => ({
         path: `/servicios/${encodeURIComponent(service.slug)}`,
         lastmod: service.published_at || service.updated_at,

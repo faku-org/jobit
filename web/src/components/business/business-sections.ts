@@ -5,7 +5,14 @@ import type { MessageKey } from '../../lib/i18n.ts'
 export const BUSINESS_GROUPS = [
   {
     label: 'business.group.indicators',
-    sections: ['precios', 'sueldos', 'irpf', 'impuestos', 'monotributo'],
+    sections: [
+      'pais',
+      'precios',
+      'sueldos',
+      'irpf',
+      'impuestos',
+      'monotributo',
+    ],
   },
   { label: 'business.group.market', sections: ['mercado'] },
   { label: 'business.group.advisory', sections: ['asesoria'] },
@@ -20,12 +27,13 @@ export type BusinessSection =
 export const BUSINESS_SECTIONS: readonly BusinessSection[] =
   BUSINESS_GROUPS.flatMap((group) => [...group.sections])
 
-export const DEFAULT_SECTION: BusinessSection = 'precios'
+export const DEFAULT_SECTION: BusinessSection = 'pais'
 
 export const SECTION_TEXT: Record<
   BusinessSection,
   { label: MessageKey; lead: MessageKey }
 > = {
+  pais: { label: 'business.country', lead: 'business.country.lead' },
   precios: { label: 'business.prices', lead: 'business.prices.lead' },
   sueldos: { label: 'business.wages', lead: 'business.wages.lead' },
   irpf: { label: 'business.irpf', lead: 'business.irpf.lead' },

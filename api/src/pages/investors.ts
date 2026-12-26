@@ -95,7 +95,7 @@ ${section(
       'store',
       'Servicios',
       'Servicios de emprendedores y oficios, además de las ofertas.',
-      { href: '/?view=services', label: 'Ver servicios' },
+      { href: '/servicios', label: 'Ver servicios' },
     ),
     card(
       'bot',
