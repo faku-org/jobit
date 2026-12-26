@@ -157,6 +157,9 @@ export interface Offer {
   created_at: string
   updated_at: string
   published_at: string
+  /** El destacado pago: hasta qué día (inclusive) y si hoy está vigente. */
+  boost_until: string
+  featured: boolean
 }
 
 export interface OfferInput {
@@ -422,6 +425,17 @@ export const updateOffer = (
   input: Partial<OfferInput>,
 ): Promise<Offer> =>
   send(`/offers/${id}`, { method: 'PATCH', body: JSON.stringify(input) })
+
+/** Crea la orden y devuelve la URL de la pasarela. El destacado lo otorga el
+ * webhook, recién con el pago confirmado. */
+export const startOfferBoost = (
+  id: string,
+  days: number,
+): Promise<{ url: string; order_id: string }> =>
+  send(`/offers/${id}/boost/checkout`, {
+    method: 'POST',
+    body: JSON.stringify({ days }),
+  })
 
 export const deleteOffer = (id: string): Promise<{ status: string }> =>
   send(`/offers/${id}`, { method: 'DELETE' })

@@ -170,11 +170,11 @@ export const pt: Partial<Messages> = {
     'Se desligar, as fontes ficam salvas mas as ofertas delas não aparecem no painel.',
   'settings.privacy.ranking.label': 'Ordenar a lista com o seu perfil',
   'settings.privacy.ranking.hint':
-    'Para colocar primeiro o que serve para você, a consulta leva seu nível de escolaridade, seus anos de experiência e o salário que procura. Vai sem conta e sem identificador.',
+    'Para colocar primeiro o que serve para você, a consulta leva suas preferências, seu nível de escolaridade, seus anos de experiência e o salário que procura. Vai sem conta e sem identificador.',
   'settings.privacy.ranking.sends':
     'Viajam o nível de escolaridade, os anos e o salário desejado.',
   'settings.privacy.ranking.loses':
-    'Se desligar, a lista é ordenada por data e não por encaixe. O resto da busca não muda.',
+    'Se desligar, a lista é ordenada por data e não por encaixe, e você vê todas as destacadas. O resto da busca não muda.',
   'settings.privacy.links.label': 'Ler os sites que você vincula',
   'settings.privacy.links.hint':
     'Se você marcar um link do perfil com “que o JobIt leia”, o conteúdo público dele é consultado para sugerir dados. O GitHub é consultado direto do seu navegador e vê a sua conexão; o seu site é pedido pela API do JobIt, que lê a página e não guarda nada.',
@@ -1543,6 +1543,8 @@ export const pt: Partial<Messages> = {
   'card.apply': 'Candidatar-me',
 
   'card.viewPost': 'Ver o anúncio',
+  'card.featuredHint':
+    'Esta vaga aparece primeiro porque está em destaque. Dentro de cada grupo, a ordem é a de sempre.',
 
   'card.emailFromSite': 'E-mail da empresa · {email} (encontrado no site)',
 
@@ -3659,6 +3661,8 @@ export const pt: Partial<Messages> = {
   'panel.offers.publish': 'Publicar',
   'panel.offers.questions': 'Perguntas',
   'panel.offers.applications': 'Candidaturas',
+  'panel.offers.boost': 'Destacar por {days} dias ($ {price})',
+  'panel.offers.featuredUntil': 'Em destaque até {date}',
   'panel.apps.intro':
     'Descartar apaga a candidatura do servidor e avisa a pessoa. As respostas ficam criptografadas até 30 dias depois do encerramento da vaga.',
   'panel.apps.any': 'Qualquer',
@@ -4128,6 +4132,10 @@ export const pt: Partial<Messages> = {
   'admin.boosts.revoke': 'Remover',
 
   'admin.boosts.revokeAria': 'Remover o destaque de {title}',
+  'admin.boosts.services': 'Serviços',
+  'admin.boosts.offers': 'Vagas',
+  'admin.boosts.offersEmpty': 'Não há vagas publicadas para destacar.',
+  'admin.boosts.offersAll': 'Vagas publicadas',
 
   'admin.treg.lead':
     'Plano premium de contas de usuário: cota maior para a chave compartilhada do Treg. Até existir cobrança ele é concedido à mão; vence sozinho por data.',
