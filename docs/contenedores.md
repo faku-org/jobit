@@ -131,6 +131,7 @@ Un segundo servidor hace falta para tres cosas, en este orden:
 | `jobit-api.container`   | La API: código de solo lectura, escribe en `data/` y `worker/output/`. Mismo puerto que antes, `127.0.0.1:3200`. |
 | `jobit-mcp.container`   | El MCP: solo su código. Mismo puerto que antes, `127.0.0.1:3301`.                                                |
 | `verificar.sh`          | Comprueba en el servidor que el aislamiento sea el que dice esta página. Solo lee.                               |
+| `cambiar.sh`            | Revisa, hace el cambio o lo vuelve atrás.                                                                        |
 
 Son archivos de [Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html):
 systemd los convierte en servicios del usuario `jobit`. La imagen solo trae Bun,
@@ -146,81 +147,43 @@ cada PR que toque algo de esto.
 
 ### Antes de cambiar
 
-Estos comandos solo leen:
-
 ```bash
-podman --version
-systemctl is-active jobit-api jobit-mcp
-systemctl is-active jobit-scrape jobit-alerts jobit-purge
-free -m
-df -h /var/lib
-getent passwd jobit
-cat /etc/subuid /etc/subgid
-sudo -u jobit test -r /srv/jobit/api/.env && echo legible
-sudo grep -cE "^[A-Z_]+=[\"']" /srv/jobit/api/.env
-sudo stat -c '%A %U %n' /srv/jobit/data
-stat -c '%A %U %n' /srv/jobit /srv/jobit/mcp /srv/jobit/node_modules
+sudo deploy/podman/cambiar.sh --revisar
 ```
 
-| Resultado                                               | Qué significa                                                                                                                            |
-| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Podman 4.9 o más                                        | Sirve. Está probado con 4.9.3 y 5.7.0.                                                                                                   |
-| `jobit-scrape`, `-alerts` o `-purge` en `active`        | Hay una tarea corriendo: esperar a que termine.                                                                                          |
-| Menos de 200 MB en `available`                          | No cambiar todavía. Podman suma unos 50 MB a lo que ya usan la API y el MCP.                                                             |
-| La carpeta de `jobit` es `/srv/jobit`                   | Hay que cambiarla (paso 1). Podman guarda ahí sus imágenes y el rsync del deploy, que lleva `--delete`, las borraría.                    |
-| `jobit` no aparece en `/etc/subuid`                     | Hay que darle un rango (paso 1) que no se pise con los que ya están.                                                                     |
-| No dice `legible`                                       | Podman lee ese archivo como `jobit`, no como root: `sudo chown jobit:jobit /srv/jobit/api/.env`, con modo 600.                           |
-| El conteo de comillas no es 0                           | Podman deja las comillas adentro del valor y las claves no andarían. Sacarlas de `api/.env`: systemd lee igual los valores sin comillas. |
-| `data` termina en `r-x`                                 | Cualquier usuario del servidor puede entrar a esa carpeta. Lo cierra el paso 1.                                                          |
-| `/srv/jobit`, `mcp` o `node_modules` no terminan en `x` | El MCP corre con un usuario sin nombre y no podría leer su código: `sudo chmod o+x /srv/jobit` y `sudo chmod -R o+rX` a las otras dos.   |
+Solo lee, y muestra nombres de variables pero nunca sus valores. Cada línea que
+empieza con `NO` hay que resolverla antes. Las que no se explican solas:
+
+| Qué revisa                                | Por qué                                                                                                                                                                            |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `jobit` puede leer `api/.env`             | Podman lo lee como `jobit`, no como root. Tiene que ser suyo, con modo 600.                                                                                                        |
+| No hay valores entre comillas             | Podman deja las comillas adentro del valor y las claves no andarían. systemd lee igual los valores sin comillas.                                                                   |
+| Nada apunta a otras apps de este servidor | Adentro del contenedor, `127.0.0.1` es el propio contenedor. Un `REDIS_URL` local, por ejemplo, dejaría de andar.                                                                  |
+| La configuración queda igual              | En systemd, `api/.env` gana sobre la unidad; en Podman es al revés. Una variable puesta en los dos lados con distinto valor cambiaría sin avisar, y con `DB_FILE` sería otra base. |
 
 ### El cambio
 
-Hace falta un respaldo de la base antes de empezar ([`database.md`](database.md#respaldo)).
-Son dos cortes: uno de segundos y otro mientras arrancan los contenedores.
-
-**1. Preparar el usuario.** `usermod` no cambia la carpeta de un usuario con
-procesos abiertos, por eso se frena todo un momento.
-
 ```bash
-sudo systemctl stop jobit-scrape.timer jobit-alerts.timer jobit-purge.timer
-sudo systemctl stop jobit-mcp jobit-api
-sudo install -d -o jobit -g jobit -m 700 /var/lib/jobit
-sudo usermod -d /var/lib/jobit jobit
-sudo chmod o-rwx /srv/jobit/data
-sudo systemctl start jobit-api jobit-mcp
-sudo systemctl start jobit-scrape.timer jobit-alerts.timer jobit-purge.timer
-sudo usermod --add-subuids 300000-365535 --add-subgids 300000-365535 jobit
+sudo deploy/podman/cambiar.sh --hacer
 ```
 
-Solo se vuelven a prender los timers que ya estaban en uso.
+Conviene correrlo desde una copia de `deploy/podman/` que no toque el deploy.
+Hace esto, y **si algo falla vuelve atrás solo**:
 
-**2. Instalar los contenedores**, con lo de siempre todavía andando. El paso 3
-va enseguida: si el servidor se reinicia entre los dos, las dos formas pelean
-por el mismo puerto.
+1. **Revisa** lo de arriba y no sigue si algo no da.
+2. **Respalda la base** en `/var/lib/jobit/respaldos/` y comprueba la copia. La
+   clave no se copia ni se toca.
+3. **Prepara el usuario**, con un corte de segundos. Su carpeta pasa a
+   `/var/lib/jobit`: Podman guarda ahí sus imágenes y en `/srv/jobit` las
+   borraría el rsync del deploy, que lleva `--delete`. Cierra `data/` para los
+   demás usuarios y le da a `jobit` un rango de usuarios que no pisa a ninguno
+   de los que ya están en `/etc/subuid`.
+4. **Instala los contenedores** con lo de siempre todavía andando.
+5. **Pasa de uno a otro**, con un segundo corte mientras arrancan.
+6. **Comprueba** que contesten y corre `verificar.sh`.
 
-```bash
-sudo loginctl enable-linger jobit
-sudo systemctl start user@$(id -u jobit)
-dir=/etc/containers/systemd/users/$(id -u jobit)
-sudo mkdir -p "$dir"
-sudo cp /srv/jobit/deploy/podman/*.container /srv/jobit/deploy/podman/*.network "$dir/"
-imagen=$(sudo sed -n 's/^Image=//p' "$dir/jobit-api.container")
-cd / && sudo -u jobit env HOME=/var/lib/jobit XDG_RUNTIME_DIR=/run/user/$(id -u jobit) podman pull "$imagen"
-sudo systemctl --user -M jobit@ daemon-reload
-```
-
-**3. Pasar de uno a otro y comprobar.**
-
-```bash
-sudo systemctl disable --now jobit-mcp jobit-api
-sudo systemctl --user -M jobit@ start jobit-api jobit-mcp
-curl -fsS http://127.0.0.1:3200/ready
-sudo /srv/jobit/deploy/podman/verificar.sh
-```
-
-**4. Dejar que el deploy los reinicie.** Con `visudo`, sumar a la regla del
-usuario del runner:
+**Dejar que el deploy los reinicie.** Si la regla de `sudo` del usuario del
+runner nombra comando por comando, sumarle con `visudo`:
 
 ```
 /bin/systemctl --user -M jobit@ restart jobit-api, /bin/systemctl --user -M jobit@ restart jobit-mcp
@@ -234,8 +197,5 @@ Los datos no cambiaron de lugar ni de dueño, así que volver es prender lo de
 antes:
 
 ```bash
-sudo systemctl --user -M jobit@ stop jobit-mcp jobit-api
-sudo rm /etc/containers/systemd/users/$(id -u jobit)/jobit-*
-sudo systemctl --user -M jobit@ daemon-reload
-sudo systemctl enable --now jobit-api jobit-mcp
+sudo deploy/podman/cambiar.sh --volver
 ```

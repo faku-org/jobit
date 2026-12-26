@@ -55,33 +55,34 @@ jobs:
           sudo systemctl enable --now jobit-api jobit-mcp
           curl -fsS --retry 10 --retry-delay 2 --retry-all-errors http://127.0.0.1:3200/ready
 
-      - name: Paso 1, preparar el usuario
+      # Una configuración que en el contenedor no andaría tiene que frenar el
+      # cambio antes de tocar nada.
+      - name: La revisión frena lo que no andaría
         run: |
-          sudo systemctl stop jobit-mcp jobit-api
-          sudo install -d -o jobit -g jobit -m 700 /var/lib/jobit
-          sudo usermod -d /var/lib/jobit jobit
-          sudo chmod o-rwx /srv/jobit/data
-          sudo systemctl start jobit-api jobit-mcp
-          sudo usermod --add-subuids 300000-365535 --add-subgids 300000-365535 jobit
+          sudo deploy/podman/cambiar.sh --revisar
+          echo 'REDIS_URL=redis://127.0.0.1:6379' | sudo tee -a /srv/jobit/api/.env > /dev/null
+          echo 'STATS_FILE=/srv/jobit/data/otro.jsonl' | sudo tee -a /srv/jobit/api/.env > /dev/null
+          if sudo deploy/podman/cambiar.sh --revisar > /tmp/revision; then exit 1; fi
+          cat /tmp/revision
+          grep -q 'no llegaría: REDIS_URL' /tmp/revision
+          grep -q 'contenedor: STATS_FILE' /tmp/revision
+          sudo sed -i '/^REDIS_URL=/d;/^STATS_FILE=/d' /srv/jobit/api/.env
 
-      - name: Paso 2, instalar los contenedores
+      # Con una API que no arranca, el script tiene que volver atrás solo.
+      - name: Un cambio que falla vuelve atrás
         run: |
-          sudo loginctl enable-linger jobit
-          sudo systemctl start user@$(id -u jobit)
-          dir=/etc/containers/systemd/users/$(id -u jobit)
-          sudo mkdir -p "$dir"
-          sudo cp /srv/jobit/deploy/podman/*.container /srv/jobit/deploy/podman/*.network "$dir/"
-          imagen=$(sudo sed -n 's/^Image=//p' "$dir/jobit-api.container")
-          cd / && sudo -u jobit env HOME=/var/lib/jobit XDG_RUNTIME_DIR=/run/user/$(id -u jobit) podman pull -q "$imagen"
-          sudo systemctl --user -M jobit@ daemon-reload
+          cp -r deploy/podman /tmp/roto
+          sed -i 's#^Exec=.*#Exec=bun run no-existe.ts#' /tmp/roto/jobit-api.container
+          if sudo /tmp/roto/cambiar.sh --hacer; then exit 1; fi
+          systemctl is-enabled jobit-api jobit-mcp
+          systemctl is-active jobit-api jobit-mcp
+          curl -fsS http://127.0.0.1:3200/ready
+          curl -fsS http://127.0.0.1:3301/health
 
-      - name: Paso 3, pasar de uno a otro y comprobar
+      - name: Cambiar y comprobar
         run: |
-          sudo systemctl disable --now jobit-mcp jobit-api
-          sudo systemctl --user -M jobit@ start jobit-api jobit-mcp
-          curl -fsS --retry 10 --retry-delay 2 --retry-all-errors http://127.0.0.1:3200/ready
-          curl -fsS --retry 10 --retry-delay 2 --retry-all-errors http://127.0.0.1:3301/health
-          sudo /srv/jobit/deploy/podman/verificar.sh
+          sudo deploy/podman/cambiar.sh --hacer
+          sudo ls -l /var/lib/jobit/respaldos
 
       # Lo que hace deploy.yml en cada despliegue.
       - name: Reiniciar como el deploy
@@ -93,11 +94,9 @@ jobs:
 
       - name: Volver atrás
         run: |
-          sudo systemctl --user -M jobit@ stop jobit-mcp jobit-api
-          sudo rm /etc/containers/systemd/users/$(id -u jobit)/jobit-*
-          sudo systemctl --user -M jobit@ daemon-reload
-          sudo systemctl enable --now jobit-api jobit-mcp
-          curl -fsS --retry 10 --retry-delay 2 --retry-all-errors http://127.0.0.1:3200/ready
+          sudo deploy/podman/cambiar.sh --volver
+          curl -fsS http://127.0.0.1:3200/ready
+          systemctl is-active jobit-api jobit-mcp
 
       - name: Registro si algo falló
         if: failure()
