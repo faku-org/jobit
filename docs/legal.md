@@ -39,7 +39,8 @@ no está en `develop`).
 | 2     | Notas y entrevistas no viajan con la cuenta ni con el QR                                                                                                                        | `lib/followup.ts` (cabecera); `SyncedState` no las nombra                                                   | ok        |
 | 2     | Las respuestas del test no tienen camino a la API                                                                                                                               | `docs/autoconocimiento.md`; `lib/selfTest.ts`; el único evento es `test_done`                               | ok        |
 | 2     | La copia local de una postulación va cifrada con una frase propia en `jobit.postulaciones.local.v1`; la frase no se guarda                                                      | `lib/postulaciones.ts` (`saveLocalCopy`, `loadLocalCopy`), `components/job/ApplyQuestions.tsx`              | ok        |
-| 2     | "Borrar todos mis datos" borra prefs, notas y test, no lo del servidor                                                                                                          | `useJobPrefs.eraseEverything` (llama a `clearTest`), `useFollowUp.erase`, `App.tsx`                         | ok        |
+| 2     | "Borrar todos mis datos" borra prefs, notas, test y sueldo; deja `jobit.byok.v1`, la copia local de una postulación y los borradores                                            | `useJobPrefs.eraseEverything`, `useFollowUp.erase`, `App.tsx`                                               | ok        |
+| 2     | También guarda `jobit.salary.v1`, `jobit.byok.v1`, `jobit:draft:*` y, en la sesión, la bienvenida y el calendario                                                               | `lib/byok.ts`, `lib/useDraft.ts` (sin contraseñas ni códigos), `lib/salary/`                                | ok        |
 | 2     | El aviso de Anthropic para Ether se recuerda solo como booleano local en `jobit.ether.consent.v1`, que "Borrar todos mis datos" también limpia                                  | `lib/ether.ts` (`ETHER_CONSENT_KEY`), `hooks/useJobPrefs.ts` (`eraseEverything`)                            | ok        |
 | 2     | "Descargar mis datos (JSON)" se arma en el navegador                                                                                                                            | `lib/resume.ts` (`buildExport`), `ResumeSections.tsx`                                                       | ok        |
 | 2, 5  | La clave del vínculo por QR vive en `jobit.link.v1`                                                                                                                             | `docs/sync-dispositivos.md`, decisión 7                                                                     | PR #153   |
@@ -59,7 +60,8 @@ no está en `develop`).
 | 3     | Teléfono, correo, sitio y miembros tienen interruptor de visibilidad por empresa                                                                                                | `companies.ts` (`Privacy`, todo `true` por defecto), `empresas/settings/Privacy.tsx`                        | ok        |
 | 3     | Alertas por correo a la empresa, prendidas por defecto, a correos verificados                                                                                                   | `db-metrics.ts` (`company_alert_settings`), `alerts.ts`, `docs/metricas-empresa.md`                         | ok        |
 | 3     | Una empresa puede desactivar su cuenta pero no borrarla; la borra el admin                                                                                                      | `empresas.ts` (`/me/deactivate`; no hay `DELETE` de cuenta), `admin.ts` (`DELETE /companies/:id`)           | ok        |
-| 3     | Postulaciones con preguntas: respuestas y mensaje cifrados (AES-256-GCM), visibles para la empresa y su dueño; descarte (uno o en bloque) y retiro borran y avisan sin texto    | `api/src/applications.ts`, `crypto.ts`, `api/src/postulaciones.ts`                                          | ok        |
+| 3     | Postulaciones con preguntas: respuestas y mensaje cifrados con la clave del servidor; en el sitio los leen la empresa y su dueño                                                | `api/src/applications.ts`, `crypto.ts`, `api/src/postulaciones.ts`                                          | ok        |
+| 3     | Los requisitos solo marcan (`unmet`); descarta una persona de la empresa. Descarte y retiro borran y avisan sin texto                                                           | `api/src/offer-questions.ts`, `api/src/postulaciones.ts`                                                    | ok        |
 | 3     | Conversación cifrada por postulación; conservarla más allá de la purga pide acuerdo de las dos partes; cualquiera la corta y borra; reportar guarda solo motivo y hash          | `api/src/conversation.ts`, `api/src/postulaciones.ts`                                                       | ok        |
 | 4     | El CV se lee en el navegador (hasta 8 MB); propone catálogos, idiomas y links                                                                                                   | `CvImport.tsx` (`MAX_FILE_BYTES`), `lib/cv.ts` (`CvReading`)                                                | ok        |
 | 5     | Cada envío consulta `allows()`; el modo ZDR gana sobre los interruptores                                                                                                        | `lib/privacy.ts`, `docs/privacidad.md`                                                                      | ok        |
@@ -70,6 +72,12 @@ no está en `develop`).
 | 5     | El ranking envía preferencias, sueldo, sin experiencia, nivel educativo y años                                                                                                  | `lib/api.ts` (`buildQuery`), `index.ts` (`readRanking`)                                                     | ok        |
 | 5     | El texto del buscador viaja en la query y no se registra ni se guarda                                                                                                           | `deploy/nginx.conf` (`$uri` sin query); no hay tabla ni archivo de búsquedas                                | ok        |
 | 5     | Ether (plan premium): el mensaje va a Anthropic solo tras aceptar el aviso; ni mensaje ni respuesta se guardan; el cupo diario es un contador en memoria por cuenta             | `api/src/ether.ts`, `web/src/components/command/EtherChat.tsx`, `docs/ether.md`                             | ok        |
+| 5, 8  | Asistente de una oferta: la pregunta va a Anthropic tras aceptar; no se guarda; respuesta en memoria hasta 24 h                                                                 | `api/src/ai/faq.ts`, `api/src/ai/cache.ts`, `components/job/OfferFaq.tsx`                                   | ok        |
+| 5, 8  | IA de empresas: redacción a Anthropic, voz del video a ElevenLabs; claves propias cifradas                                                                                      | `api/src/ai/`, `db.ts` (`company_ai`), `docs/ia-empresas.md`                                                | ok        |
+| 5     | Feedback: comentario, contacto, página, elemento, últimas acciones, captura y cuenta si hay sesión; sin IP                                                                      | `api/src/feedback.ts`, `lib/feedback.ts`                                                                    | ok        |
+| 5     | Calendario: OAuth directo del navegador, token solo en la sesión; interruptor `calendar`                                                                                        | `lib/privacy.ts`, `docs/privacidad.md`                                                                      | ok        |
+| 5     | JSearch: directo del navegador a RapidAPI con la clave de la persona                                                                                                            | `lib/sources/jsearch.ts`                                                                                    | ok        |
+| 5     | Treg con clave compartida: cupo por cuenta y por día, sin hora ni consulta                                                                                                      | `api/src/treg-quota.ts`, `db.ts` (`treg_usage`)                                                             | ok        |
 | 5     | El vector de la consulta se recuerda una hora, por hash del texto, sin nada por persona                                                                                         | `search.ts` (`queryVectorOf`, `QUERY_VECTOR_TTL`), `cache.ts`                                               | ok        |
 | 5     | Las fuentes propias las pide el navegador directo, con `allows(…, 'feeds')`                                                                                                     | `lib/feed.ts` (`fetchFeed`)                                                                                 | ok        |
 | 5     | Vínculo por QR: bloque cifrado en el navegador, código de 5 min y un uso, sin IP ni cuenta                                                                                      | `docs/sync-dispositivos.md`, `api/src/link.ts`, `api/src/sync.ts`, `web/src/lib/deviceSync.ts`              | PR #153   |
@@ -90,13 +98,16 @@ no está en `develop`).
 | 8     | Compartir usa el menú del sistema o WhatsApp                                                                                                                                    | `lib/share.ts`                                                                                              | ok        |
 | 8     | Apoyo voluntario: enlace sin registro                                                                                                                                           | `api/src/support.ts`                                                                                        | ok        |
 | 8     | El MCP solo lee                                                                                                                                                                 | `mcp/README.md`                                                                                             | ok        |
-| 8     | Búsqueda semántica y moderación en el servidor propio                                                                                                                           | `api/src/embeddings.ts`, `api/src/moderation.ts`                                                            | ok        |
-| 8     | Anthropic procesa el mensaje puntual de Ether después de aceptar el aviso; la búsqueda semántica y la moderación siguen en el servidor propio                                   | `api/src/ether.ts`, `web/src/components/command/EtherChat.tsx`, `web/privacidad.html` (puntos 5 y 8)        | ok        |
+| 8     | Moderación en el servidor propio                                                                                                                                                | `api/src/moderation.ts`                                                                                     | ok        |
+| 5, 13 | El vector de la búsqueda lo calcula Cloudflare Workers AI o un modelo propio                                                                                                    | `api/src/embeddings.ts` (depende de `EMBEDDER_URL`, en el `.env` del servidor)                              | host      |
+| 8     | Anthropic procesa el mensaje puntual de Ether después de aceptar el aviso                                                                                                       | `api/src/ether.ts`, `web/src/components/command/EtherChat.tsx`                                              | ok        |
 | 9     | Nada pide edad, documento ni fecha de nacimiento                                                                                                                                | búsqueda en `web/src` sin campos de ese tipo                                                                | ok        |
-| 11    | Las filas anónimas no tienen borrado automático                                                                                                                                 | nada en el repo rota ni borra `stats.jsonl` / `events.jsonl`                                                | ok        |
+| 11    | Las filas anónimas y los contadores por día se borran a los 395 días                                                                                                            | `api/src/retention.ts` (`RETENTION_DAYS`), al arrancar la API y cada 24 h                                   | ok        |
+| 11    | El feedback y las huellas de moderación no tienen borrado automático                                                                                                            | `api/src/feedback.ts`, `db.ts` (`moderation_prints`)                                                        | ok        |
 | 11    | Una postulación con preguntas se conserva mientras la oferta está abierta y 30 días tras el cierre, y se borra (DELETE) vencido el plazo, salvo conversación acordada por ambas | `api/src/applications.ts` (`RETENTION_DAYS`, `purgeExpired`), `purge-applications.ts`, timers en `deploy/`  | ok        |
 | 12    | argon2id, sha256 de tokens, AES-256-GCM, 2FA obligatorio en empresas                                                                                                            | `password.ts`, `db.ts`, `crypto.ts`, `docs/company-panel.md`                                                | ok        |
 | 12    | HSTS y CSP                                                                                                                                                                      | comentario de `deploy/nginx.conf`; el snippet vive en el host                                               | host      |
+| 12    | Aviso a la URCDP y a las personas si hay una brecha                                                                                                                             | `docs/brechas.md` (decreto 64/020)                                                                          | ok        |
 
 ## Afirmaciones de los términos
 
@@ -157,23 +168,41 @@ Cosas que el texto anterior prometía y el código no sostiene:
   vínculo por QR, Cloudflare, Resend, CARTO, Google/Uber y la sección Servicios
   en los términos.
 
+### 26 de diciembre de 2026
+
+- **"JobIt lo opera WeFaber"** (privacidad 1): WeFaber es la marca. El texto
+  dice que responde la persona que creó y administra JobIt.
+- **"Las filas anónimas no tienen un plazo de borrado"**: se borran a los 395
+  días.
+- **"Borrar todos mis datos" borra todo**: deja las claves propias de IA, la
+  copia local de una postulación y los borradores de empresa.
+- **"A las cuentas de persona hoy no se les escribe"**: se manda el código que
+  confirma el email.
+- **"La empresa y vos pueden leerlos, y nadie más"**: la clave es del servidor.
+- **"El único envío a un proveedor externo es Ether"**: también van el asistente
+  de una oferta, las herramientas de empresa y, según el servidor, el texto del
+  buscador a Cloudflare Workers AI.
+- **"Sin clave no sale ninguna consulta"** a Treg: hay una clave compartida.
+- **Faltaban**: feedback, calendario, JSearch, la vista Mapa de la lista, los
+  datos fuera de Uruguay, cómo ejercer los derechos y qué pasa ante una brecha.
+
 ## Lo que depende de otros cambios
 
 Las páginas describen lo que el producto hace con #141, #143, #152 y #153
 integrados. Con `develop` solo, esos párrafos describen funciones que todavía
 no existen. El PR de esta revisión no debería entrar antes que ellos.
 
-Una afirmación que ya hoy no se cumple y no se escribió como si se cumpliera:
-**el reenvío de fuentes por API (#141) no consulta `allows()`**, así que ni el
-interruptor de fuentes ni el modo ZDR lo frenan. La página lo presenta como un
-envío que depende de pegar la clave y prender la fuente, no como parte del modo
-ZDR. Si #141 pasa a consultar `feeds`, la página puede decir que ZDR lo cubre.
+Las fuentes por API ya consultan `allows(…, 'feeds')` (`hooks/useApiSources.ts`):
+el interruptor de fuentes y el modo ZDR las frenan.
 
 ## Sin respaldo en el código
 
 No se escribió porque no hay cómo verificarlo desde este repo:
 
-- El nombre legal, el domicilio y la inscripción del responsable ante la URCDP.
+- El nombre completo y el domicilio del responsable, que pide el artículo 13 de
+  la ley 18.331, y el número de inscripción de las bases ante la URCDP.
+- Qué proveedor de correo está activo y si los vectores salen de Cloudflare: lo
+  decide el `.env` del servidor.
 - Una base legal o un consentimiento: el alta de cuenta (persona y empresa) no
   tiene casilla de aceptación ni enlaza los términos.
 - La edad mínima para tener cuenta.
