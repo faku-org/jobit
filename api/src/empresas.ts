@@ -16,7 +16,9 @@ import { clientKey, type Limit, take } from './limit.ts'
 import * as metrics from './metrics.ts'
 import * as metricsExport from './metrics-export.ts'
 import { companyRegistered, offerPublished } from './notify.ts'
+import { MAX_GRANT_DAYS } from './boosts.ts'
 import * as offers from './offers.ts'
+import { startCheckout } from './payments-routes.ts'
 import { OFFER_STATUSES } from './offers.ts'
 import { generateSecret, otpauthUrl, verifyTotp } from './totp.ts'
 import { topSearchRoles } from './usage.ts'
@@ -1488,6 +1490,46 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
         : status(422, { error: updated.error })
     },
     { body: t.Partial(offerBody) },
+  )
+  /** Pagar el destacado de una oferta propia (#399). Apagado sin las claves de
+   * la pasarela (503); el destacado lo otorga el webhook, no esta ruta. */
+  .post(
+    '/offers/:id/boost/checkout',
+    async ({ params, body, cookie, status }) => {
+      const company = accounts.sessionCompany(
+        tokenOf(cookie[COMPANY_COOKIE]?.value),
+      )
+      if (!company) return status(401, { error: 'sesión vencida' })
+
+      const offer = offers.byId(params.id)
+      if (!offer || offer.company_id !== company.id) {
+        return status(404, { error: 'esa oferta no existe' })
+      }
+      /* No se cobra por algo que no se va a ver en el tablero. */
+      const today = new Date().toISOString().slice(0, 10)
+      if (
+        offer.status !== 'published' ||
+        company.status !== 'approved' ||
+        (offer.closes_at !== '' && offer.closes_at < today)
+      ) {
+        return status(422, {
+          error: 'solo se puede destacar una oferta publicada y abierta',
+        })
+      }
+
+      const started = await startCheckout(
+        { offer_id: offer.id, company_id: company.id },
+        body.days,
+      )
+      return started.ok
+        ? { url: started.url, order_id: started.order_id }
+        : status(started.code, { error: started.error })
+    },
+    {
+      body: t.Object({
+        days: t.Integer({ minimum: 1, maximum: MAX_GRANT_DAYS }),
+      }),
+    },
   )
   .delete('/offers/:id', ({ params, cookie, status }) => {
     const company = accounts.sessionCompany(

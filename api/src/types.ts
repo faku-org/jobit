@@ -64,6 +64,8 @@ export interface Job {
   salary: Salary | null
   experience_years_min: number | null
   no_experience: boolean
+  /** Solo en ofertas propias con destacado vigente; siempre se rotula. */
+  featured?: boolean
   education_level: string | null
   schedule: string | null
   vacancies: number | null
@@ -134,6 +136,8 @@ export interface JobsQuery {
   sort?: Sort
   /** Only read by the "match" sort; see rank.ts. */
   ranking?: Ranking
+  /** El perfil que decide a quién se le muestra un destacado, con cualquier orden. */
+  audience?: Ranking
   limit: number
   offset: number
 }
