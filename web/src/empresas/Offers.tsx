@@ -38,6 +38,7 @@ import type { Question } from '../lib/questions.ts'
 import { rubroLabel } from '../lib/rubros.ts'
 import { OfferApplications } from './OfferApplications.tsx'
 import { OfferForm } from './OfferForm.tsx'
+import { offerOpenForBoost } from './offerBoost.ts'
 import { OfferQuestionsPanel } from './OfferQuestions.tsx'
 import { VideoPanel } from './VideoPanel.tsx'
 
@@ -206,7 +207,7 @@ function Row({
           </button>
         ) : null}
 
-        {boostPrice !== null && canPublish && offer.status === 'published' ? (
+        {boostPrice !== null && canPublish && offerOpenForBoost(offer) ? (
           <button
             className="inline-flex items-center gap-1.5 rounded-lg border border-sky/70 px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-mist disabled:opacity-50"
             disabled={busy}
@@ -292,6 +293,8 @@ export function Offers({
   }, [])
 
   const boost = (id: string) => {
+    const offer = offers.find((entry) => entry.id === id)
+    if (!offer || !offerOpenForBoost(offer)) return
     setBusyId(id)
     startOfferBoost(id, BOOST_DAYS)
       .then(({ url }) => {

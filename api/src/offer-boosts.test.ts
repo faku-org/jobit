@@ -119,6 +119,13 @@ describe('destacado de una oferta de empleo', () => {
     expect((await checkout(id, owner.cookie)).status).toBe(422)
   })
 
+  test('una oferta cerrada no se cobra', async () => {
+    const owner = company('Panadería Sol')
+    const id = offer(owner.id, 'Cajera')
+    offers.update(id, { closes_at: '2020-01-01' })
+    expect((await checkout(id, owner.cookie)).status).toBe(422)
+  })
+
   test('la destacada sale primero en el tablero', async () => {
     const owner = company('Panadería Sol')
     const first = offer(owner.id, 'Cajera')

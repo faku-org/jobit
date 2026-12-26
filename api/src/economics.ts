@@ -136,11 +136,14 @@ export interface Measured {
 const daysAgo = (now: Date, days: number): string =>
   new Date(now.getTime() - days * 86_400_000).toISOString().slice(0, 10)
 
-/** Las ventas de los dos destacados. El cliente es el servicio o la empresa. */
-const SALES = `(SELECT service_id AS customer, day, amount_value, currency, status
+/** Las ventas de los dos destacados. El cliente es el servicio o la empresa,
+ * con el tipo adelante para que un mismo id no se cuente como uno solo. */
+const SALES = `(SELECT 'service:' || service_id AS customer, day, amount_value,
+    currency, status
     FROM payment_orders
   UNION ALL
-  SELECT company_id, day, amount_value, currency, status FROM offer_orders)`
+  SELECT 'company:' || company_id, day, amount_value, currency, status
+    FROM offer_orders)`
 
 export function measureBusiness(now: Date = new Date()): Measured {
   const today = daysAgo(now, 0)

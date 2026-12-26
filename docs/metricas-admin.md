@@ -153,8 +153,10 @@ Las empresas activas son un dato público fijo en el código, con su fecha
 supuestos editables en la pantalla, que se guardan solos en
 `economics_assumptions`.
 
-Cuando hay pagos (`payment_orders`), las altas pagas y las bajas se miden y le
-ganan al supuesto, que queda guardado y el campo se muestra como «Dato real».
+Cuando hay pagos (`payment_orders` de servicios y `offer_orders` de ofertas),
+las altas pagas y las bajas se miden y le ganan al supuesto, que queda guardado
+y el campo se muestra como «Dato real». Un servicio y una empresa se cuentan
+como clientes distintos aunque compartan el mismo id.
 Las bajas son quienes pagaron hace 30 a 59 días y no volvieron a pagar. **Qué
 mejorar** muestra los conteos del momento y sugerencias; **Glosario**, cada
 término con su valor actual. La pantalla vuelve a pedir los datos cada minuto.

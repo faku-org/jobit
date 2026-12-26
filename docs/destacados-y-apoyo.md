@@ -167,7 +167,8 @@ cambia de grupo, no el orden dentro del grupo.
 - Pago: `POST /api/empresas/offers/:id/boost/checkout` `{ days }` (sesión de la empresa dueña;
   solo ofertas publicadas y abiertas). La orden va a `offer_orders`, sin claves foráneas para que
   borrar la oferta no borre el cobro. El webhook es el mismo. El precio por día es el de servicios.
-- El panel muestra el botón (7 días) solo si `GET /api/payments/boost` dice `available`.
+- El panel muestra el botón (7 días) solo si `GET /api/payments/boost` dice `available`
+  y la oferta está publicada y abierta (`closes_at` vacío o de hoy en adelante).
 
 Antes de prender el cobro: lo mismo que para servicios (abajo), incluido `terminos.html`.
 

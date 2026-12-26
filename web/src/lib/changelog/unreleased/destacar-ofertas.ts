@@ -18,6 +18,11 @@ export const entry: ChangelogFragment = {
       en: 'Admins feature it from Featured → Jobs. Paying from the company panel (dLocal Go) stays off until keys and price are set.',
       pt: 'O admin destaca em Destaques → Vagas. O pagamento pelo painel da empresa (dLocal Go) fica desligado até configurar chaves e preço.',
     },
+    {
+      es: 'Interno: el botón Destacar no aparece en una oferta cerrada. Las métricas cuentan un servicio y una empresa como clientes distintos aunque compartan el id.',
+      en: 'Internal: the Feature button stays hidden on a closed job. Metrics count a service and a company as separate customers even when they share an id.',
+      pt: 'Interno: o botão Destacar não aparece numa vaga encerrada. As métricas contam um serviço e uma empresa como clientes distintos mesmo com o mesmo id.',
+    },
   ],
   issues: [399],
   where: {
