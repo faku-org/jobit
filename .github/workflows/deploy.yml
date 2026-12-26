@@ -145,14 +145,15 @@ jobs:
       # El vhost sale del repo y no a mano: las páginas indexables (/empleo/,
       # /rubro/, /sitemap.xml...) las sirve la API y sin estos location nginx
       # devuelve la app. Va después de la API porque sus rutas le apuntan.
-      # También se instala el generador de los snippets de Cloudflare y se corre
-      # antes de nginx -t para refrescar los rangos oficiales en cada deploy.
+      # También corre el generador de snippets de Cloudflare desde el repo, antes
+      # de nginx -t, para refrescar los rangos oficiales en cada deploy: el script
+      # escribe en temporales y los snippets se instalan con sudo (deploy-sudo no
+      # ejecuta scripts propios ni escribe fuera de deploy/nginx y /etc/nginx).
       # Si el script, nginx -t, la recarga o el sitemap fallan, vuelven el vhost
       # y los snippets anteriores y el job falla.
       - name: Install nginx vhost and Cloudflare snippets
         run: |
           dst=/home/hermes/deploy/nginx/jobs.wefaber.net
-          script=/home/hermes/deploy/refresh-cloudflare-ips.sh
           realip=/etc/nginx/snippets/cloudflare-realip.conf
           gate=/etc/nginx/snippets/cloudflare-edge-gate.conf
           backup() {
@@ -170,21 +171,24 @@ jobs:
             fi
           }
           backup "$dst"
-          backup "$script"
           backup "$realip"
           backup "$gate"
-          sudo install -m 755 deploy/refresh-cloudflare-ips.sh "$script"
           sudo install -m 664 deploy/nginx.conf "$dst"
           rollback() {
-            echo "$1: vuelven el script, el vhost y los snippets anteriores"
-            restore "$script"
+            echo "$1: vuelven el vhost y los snippets anteriores"
             restore "$dst"
             restore "$realip"
             restore "$gate"
             sudo nginx -t && sudo systemctl reload nginx
             exit 1
           }
-          sudo "$script" || rollback "refresh-cloudflare-ips.sh falló"
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          CLOUDFLARE_REALIP_CONF="$tmp/cloudflare-realip.conf" \
+          CLOUDFLARE_EDGE_GATE_CONF="$tmp/cloudflare-edge-gate.conf" \
+            bash deploy/refresh-cloudflare-ips.sh || rollback "refresh-cloudflare-ips.sh falló"
+          sudo install -m 644 "$tmp/cloudflare-realip.conf" "$realip" || rollback "no se pudo instalar cloudflare-realip.conf"
+          sudo install -m 644 "$tmp/cloudflare-edge-gate.conf" "$gate" || rollback "no se pudo instalar cloudflare-edge-gate.conf"
           sudo nginx -t || rollback "nginx -t falló"
           sudo systemctl reload nginx || rollback "recarga de nginx falló"
           sleep 2

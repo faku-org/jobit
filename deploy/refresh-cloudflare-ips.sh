@@ -11,11 +11,11 @@
 #     Access). NO se puede usar allow/deny para eso: con realip activo $remote_addr es la IP
 #     REAL del cliente, asi que `allow <rangos CF>; deny all;` deja a todos afuera con 403.
 #
-# Fuente en el repo: deploy/refresh-cloudflare-ips.sh. El deploy lo instala en
-# ~/deploy/refresh-cloudflare-ips.sh y lo corre antes de nginx -t.
+# Fuente en el repo: deploy/refresh-cloudflare-ips.sh. El deploy lo corre desde
+# el repo (salidas en temporales) e instala los snippets antes de nginx -t.
 #
-# Refrescar a mano cuando Cloudflare publique rangos nuevos:
-#   sudo ~/deploy/refresh-cloudflare-ips.sh && sudo nginx -t && sudo systemctl reload nginx
+# Refrescar a mano cuando Cloudflare publique rangos nuevos, desde el repo:
+#   sudo ./deploy/refresh-cloudflare-ips.sh && sudo nginx -t && sudo systemctl reload nginx
 #
 # Las rutas y las entradas se pueden pisar por entorno (tests):
 #   CLOUDFLARE_REALIP_CONF, CLOUDFLARE_EDGE_GATE_CONF,

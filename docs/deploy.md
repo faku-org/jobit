@@ -40,8 +40,8 @@ Sin ella el scrapeo anda igual y las ofertas quedan sin ubicación. La caché
 propio host: incluye `/etc/nginx/snippets/cloudflare-edge-gate.conf` (y el
 nginx del host incluye `cloudflare-realip.conf`); los dos snippets los genera
 `deploy/refresh-cloudflare-ips.sh`, versionado en el repo, y no se editan a
-mano. El deploy instala el script en `/home/hermes/deploy/refresh-cloudflare-ips.sh`,
-lo corre antes de `nginx -t` y respalda vhost y snippets en `.prev`: si el
+mano. El deploy lo corre desde el repo con salidas en temporales, instala los
+dos snippets antes de `nginx -t` y respalda vhost y snippets en `.prev`: si el
 script, la validación o la recarga fallan, vuelven los anteriores. El gate corta
 con 403 lo demás (`if ($cf_edge_allowed = 0)`). Un pedido directo a la IP del
 servidor no pasa. Por eso el health check del deploy usa
