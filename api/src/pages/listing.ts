@@ -94,25 +94,29 @@ ${featuredHtml}${section('ofertas', options.jobsTitle ?? 'Ofertas abiertas', `<u
   return layout({ ...base, jsonLd }, body, { wide: true })
 }
 
-/** Una fila del ranking del mercado: nombre, cantidad y una barra relativa al primero. */
-const rankRow = (
-  entry: { label: string; count: number; href: string | null },
-  max: number,
-): string => {
+interface RankEntry {
+  label: string
+  count: number
+  href: string | null
+}
+
+const COUNT = new Intl.NumberFormat('es-UY')
+
+/** Una fila del ranking del mercado: nombre, cantidad y una barra relativa a la más larga. */
+const rankRow = (entry: RankEntry, max: number): string => {
   const width = max > 0 ? Math.max(2, Math.round((entry.count / max) * 100)) : 0
-  return `<li><span class="rank-name">${rowLink(entry.href, entry.label)}</span><span class="rank-count">${entry.count}</span><span class="rank-bar" style="--w:${width}%" aria-hidden="true"></span></li>`
+  return `<li><span class="rank-name">${rowLink(entry.href, entry.label)}</span><span class="rank-count">${COUNT.format(entry.count)}</span><span class="rank-bar" style="--w:${width}%" aria-hidden="true"></span></li>`
+}
+
+/** Una lista con barras; las filas van en el orden en que llegan. */
+export const rankList = (entries: RankEntry[]): string => {
+  const max = Math.max(0, ...entries.map((entry) => entry.count))
+  return `<ol>${entries.map((entry) => rankRow(entry, max)).join('')}</ol>`
 }
 
 export function marketPageHtml(report: MarketReport): string {
-  const rank = (
-    id: string,
-    title: string,
-    entries: { label: string; count: number; href: string | null }[],
-  ): string => {
-    const shown = entries.slice(0, 15)
-    const max = shown[0]?.count ?? 0
-    return `<section class="card rank" aria-labelledby="${id}"><h2 id="${id}">${title}</h2><ol>${shown.map((entry) => rankRow(entry, max)).join('')}</ol></section>`
-  }
+  const rank = (id: string, title: string, entries: RankEntry[]): string =>
+    `<section class="card rank" aria-labelledby="${id}"><h2 id="${id}">${title}</h2>${rankList(entries.slice(0, 15))}</section>`
 
   const body = `
 ${hero(
@@ -162,7 +166,7 @@ ${rank(
   })),
 )}
 </div>
-<p class="muted">Actualizado el ${dateLabel(report.scraped_at)}.</p>`
+<p class="muted">Actualizado el ${dateLabel(report.scraped_at)}. Para el lado de quien contrata, los <a href="/emprender">datos para emprender en Uruguay</a>.</p>`
 
   return layout(
     {

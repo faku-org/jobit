@@ -20,6 +20,7 @@
   },
   "exports": {
     "./business-indicators": "./src/business-indicators.ts",
+    "./business-sectors": "./src/business-sectors.ts",
     "./categories": "./src/categories.ts",
     "./countries": "./src/countries.ts",
     "./departments": "./src/departments.ts",

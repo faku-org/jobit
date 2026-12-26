@@ -33,7 +33,7 @@ const PROXY = {
       '/api',
       '/empleo',
       '/mercado',
-      '/emprendedores',
+      '/emprender',
       '/publicar',
       '/rubro',
       '/departamento',

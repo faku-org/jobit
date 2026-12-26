@@ -74,24 +74,21 @@ export function metaWith(
   return { ...base, jsonLd: blocks }
 }
 
+/** Las preguntas y sus respuestas en tarjetas, sin el título de la sección. */
+export const faqList = (items: QA[]): string =>
+  stack(
+    items.map((item) =>
+      panel(
+        `<h3>${escapeHtml(item.question)}</h3><p>${escapeHtml(item.answer)}</p>`,
+      ),
+    ),
+  )
+
 export const faqSection = (
   items: QA[],
   id = 'preguntas',
   title = 'Preguntas frecuentes',
-) =>
-  items.length > 0
-    ? section(
-        id,
-        title,
-        stack(
-          items.map((item) =>
-            panel(
-              `<h3>${escapeHtml(item.question)}</h3><p>${escapeHtml(item.answer)}</p>`,
-            ),
-          ),
-        ),
-      )
-    : ''
+) => (items.length > 0 ? section(id, title, faqList(items)) : '')
 
 /* -------------------------------------------------------------------------- */
 /* /que-es-jobit                                                              */

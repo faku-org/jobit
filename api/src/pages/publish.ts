@@ -91,6 +91,7 @@ ${section(
   ]),
 )}
 ${faqSection(PUBLISH_FAQ)}
+<p class="muted">¿Estás armando el negocio? Mirá los <a href="/emprender">datos para emprender en Uruguay</a>: impuestos, aportes y empresas por sector.</p>
 <p class="muted">Más sobre qué se guarda y qué no en la <a href="/privacidad">política de privacidad</a>.</p>`
 
   return layout(

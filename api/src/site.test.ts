@@ -213,6 +213,111 @@ describe('recursos por rubro', () => {
   })
 })
 
+/** Otro servicio publicado de la misma cuenta que `publish`. */
+function publishAnother(ownerId: string, category: string): void {
+  const created = services.create(ownerId, {
+    title: `Servicio de ${category}`,
+    category,
+    department: 'Montevideo',
+  })
+  if (!created.ok) throw new Error(created.error)
+  services.setStatus(created.value.id, 'published')
+}
+
+describe('/emprender', () => {
+  test('la dirección anterior redirige para siempre', async () => {
+    const response = await call('/emprendedores')
+    expect(response.status).toBe(301)
+    expect(response.headers.get('location')).toBe('/emprender')
+  })
+
+  test('elegir un sector en el desplegable lleva a su página', async () => {
+    const response = await call('/emprender?sector=comercio')
+    expect(response.status).toBe(302)
+    expect(response.headers.get('location')).toBe('/emprender/comercio')
+    expect((await call('/emprender?sector=')).status).toBe(200)
+    expect((await call('/emprender?sector=//otro.com')).status).toBe(200)
+  })
+
+  test('un sector existe o es un 404', async () => {
+    expect((await call('/emprender/comercio')).status).toBe(200)
+    expect((await call('/emprender/energia')).status).toBe(200)
+    expect((await call('/emprender/no-existe')).status).toBe(404)
+  })
+
+  test('al sitemap entran solo los sectores con datos', async () => {
+    const xml = await (await call('/sitemap.xml')).text()
+    expect(xml).toContain('<loc>https://jobs.test/emprender</loc>')
+    expect(xml).toContain('<loc>https://jobs.test/emprender/comercio</loc>')
+    expect(xml).not.toContain('/emprender/energia')
+    expect(xml).not.toContain('/emprendedores')
+  })
+})
+
+describe('/servicios', () => {
+  const NOINDEX = 'content="noindex, follow"'
+
+  test('sin servicios lo dice, y no se ofrece a los buscadores', async () => {
+    const response = await call('/servicios')
+    expect(response.status).toBe(200)
+    const html = await response.text()
+    expect(html).toContain('Todavía no hay servicios publicados')
+    expect(html).toContain(NOINDEX)
+    expect((await call('/servicios/rubro/oficios')).status).toBe(404)
+    expect(await (await call('/sitemap.xml')).text()).not.toContain(
+      '<loc>https://jobs.test/servicios',
+    )
+  })
+
+  test('filtra por rubro y departamento', async () => {
+    const slug = await publish()
+    const owner = services.bySlug(slug)?.user_id ?? ''
+    publishAnother(owner, 'educacion')
+
+    const all = await (await call('/servicios')).text()
+    expect(all).toContain(`href="/servicios/${slug}"`)
+    expect(all).toContain('Servicio de educacion')
+    expect(all).toContain('1.200 UYU por hora')
+
+    const rubro = await (await call('/servicios/rubro/oficios')).text()
+    expect(rubro).toContain('Electricista a domicilio')
+    expect(rubro).not.toContain('Servicio de educacion')
+    expect(rubro.match(/aria-current="page"/g)).toHaveLength(1)
+
+    const where = await (
+      await call('/servicios?departamento=Montevideo')
+    ).text()
+    expect(where).not.toContain('Electricista a domicilio')
+    expect(where).toContain(
+      'href="/servicios/rubro/oficios?departamento=Montevideo"',
+    )
+    expect(where).toContain(
+      'rel="canonical" href="https://jobs.test/servicios"',
+    )
+    expect(where).toContain(NOINDEX)
+
+    const none = await call('/servicios/rubro/oficios?departamento=Montevideo')
+    expect(none.status).toBe(200)
+    expect(await none.text()).toContain('No hay servicios en Montevideo')
+  })
+
+  test('una página entra a los buscadores desde tres servicios', async () => {
+    const owner = services.bySlug(await publish())?.user_id ?? ''
+    publishAnother(owner, 'oficios')
+    expect(await (await call('/servicios')).text()).toContain(NOINDEX)
+
+    publishAnother(owner, 'educacion')
+    expect(await (await call('/servicios')).text()).not.toContain(NOINDEX)
+    expect(await (await call('/servicios/rubro/oficios')).text()).toContain(
+      NOINDEX,
+    )
+
+    const xml = await (await call('/sitemap.xml')).text()
+    expect(xml).toContain('<loc>https://jobs.test/servicios</loc>')
+    expect(xml).not.toContain('/servicios/rubro/')
+  })
+})
+
 describe('fichas de servicios', () => {
   test('un servicio publicado sale en HTML, con Service y ProfilePage', async () => {
     const slug = await publish()
