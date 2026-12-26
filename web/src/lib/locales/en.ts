@@ -170,11 +170,11 @@ export const en: Partial<Messages> = {
     'If you turn it off, the feeds stay saved but their offers stop showing up on the board.',
   'settings.privacy.ranking.label': 'Sort the list with your profile',
   'settings.privacy.ranking.hint':
-    'To put what suits you first, the query carries your education level, your years of experience and the salary you want. It travels without an account and without an identifier.',
+    'To put what suits you first, the query carries your preferences, your education level, your years of experience and the salary you want. It travels without an account and without an identifier.',
   'settings.privacy.ranking.sends':
     'Your education level, years and salary target travel.',
   'settings.privacy.ranking.loses':
-    'If you turn it off, the list sorts by date instead of fit. Nothing else about the search changes.',
+    'If you turn it off, the list sorts by date instead of fit, and you see every featured offer. Nothing else about the search changes.',
   'settings.privacy.links.label': 'Read the sites you link',
   'settings.privacy.links.hint':
     'If you mark a profile link with “let JobIt read it”, its public content is fetched to suggest data for you. GitHub is queried straight from your browser and sees your connection; your own site is fetched through JobIt’s API, which reads the page and stores nothing.',

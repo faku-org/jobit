@@ -170,11 +170,11 @@ export const pt: Partial<Messages> = {
     'Se desligar, as fontes ficam salvas mas as ofertas delas não aparecem no painel.',
   'settings.privacy.ranking.label': 'Ordenar a lista com o seu perfil',
   'settings.privacy.ranking.hint':
-    'Para colocar primeiro o que serve para você, a consulta leva seu nível de escolaridade, seus anos de experiência e o salário que procura. Vai sem conta e sem identificador.',
+    'Para colocar primeiro o que serve para você, a consulta leva suas preferências, seu nível de escolaridade, seus anos de experiência e o salário que procura. Vai sem conta e sem identificador.',
   'settings.privacy.ranking.sends':
     'Viajam o nível de escolaridade, os anos e o salário desejado.',
   'settings.privacy.ranking.loses':
-    'Se desligar, a lista é ordenada por data e não por encaixe. O resto da busca não muda.',
+    'Se desligar, a lista é ordenada por data e não por encaixe, e você vê todas as destacadas. O resto da busca não muda.',
   'settings.privacy.links.label': 'Ler os sites que você vincula',
   'settings.privacy.links.hint':
     'Se você marcar um link do perfil com “que o JobIt leia”, o conteúdo público dele é consultado para sugerir dados. O GitHub é consultado direto do seu navegador e vê a sua conexão; o seu site é pedido pela API do JobIt, que lê a página e não guarda nada.',

@@ -1,5 +1,6 @@
 import { createHmac } from 'node:crypto'
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test'
+import { EMPTY_RANKING } from './rank.ts'
 
 process.env.DB_FILE = ':memory:'
 process.env.DLOCALGO_API_KEY = 'api-key'
@@ -141,4 +142,36 @@ describe('destacado de una oferta de empleo', () => {
     >[1]).jobs
     expect(top).toMatchObject({ id: first, featured: true })
   })
+})
+
+test('una destacada solo se promueve a quien encaja; sin perfil, a todos', () => {
+  const base = {
+    department: 'Montevideo',
+    remote: null,
+    level: null,
+    job_type: null,
+  }
+  const jobs = [
+    { ...base, id: 'a', category: 'ventas' },
+    { ...base, id: 'b', category: 'gastronomia', featured: true },
+  ] as unknown as Parameters<typeof filterJobs>[0]
+  const run = (categories?: string[]) =>
+    filterJobs(jobs, {
+      limit: 10,
+      offset: 0,
+      audience: categories && { ...EMPTY_RANKING, categories },
+    }).jobs.map((job) => [job.id, job.featured ?? false])
+
+  expect(run()).toEqual([
+    ['b', true],
+    ['a', false],
+  ])
+  expect(run(['gastronomia'])).toEqual([
+    ['b', true],
+    ['a', false],
+  ])
+  expect(run(['ventas'])).toEqual([
+    ['a', false],
+    ['b', false],
+  ])
 })

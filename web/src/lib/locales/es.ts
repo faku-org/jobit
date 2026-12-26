@@ -179,11 +179,11 @@ export const es = {
     'Si lo apagás, las fuentes quedan guardadas pero sus ofertas no aparecen en el tablero.',
   'settings.privacy.ranking.label': 'Ordenar la lista con tu perfil',
   'settings.privacy.ranking.hint':
-    'Para poner primero lo que te sirve, la consulta lleva tu nivel educativo, tus años de experiencia y el sueldo que buscás. Pasa sin cuenta y sin identificador.',
+    'Para poner primero lo que te sirve, la consulta lleva tus preferencias, tu nivel educativo, tus años de experiencia y el sueldo que buscás. Pasa sin cuenta y sin identificador.',
   'settings.privacy.ranking.sends':
     'Viajan el nivel educativo, los años y el sueldo objetivo.',
   'settings.privacy.ranking.loses':
-    'Si lo apagás, la lista se ordena por fecha y no por encaje. El resto de la búsqueda no cambia.',
+    'Si lo apagás, la lista se ordena por fecha y no por encaje, y ves todas las destacadas. El resto de la búsqueda no cambia.',
   'settings.privacy.links.label': 'Leer los sitios que enlazás',
   'settings.privacy.links.hint':
     'Si marcás un link de tu perfil con “que JobIt lo lea”, se pide su contenido público para proponerte datos. GitHub se consulta directo desde tu navegador y ve tu conexión; tu web se pide a través de la API de JobIt, que lee la página y no guarda nada.',

@@ -8,9 +8,9 @@ export const entry: ChangelogFragment = {
     pt: 'Vagas em destaque',
   },
   summary: {
-    es: 'Una oferta publicada en JobIt puede aparecer primero en la lista, siempre marcada como «Destacada». Hoy no se cobra.',
-    en: 'A job published on JobIt can show first in the list, always labelled "Featured". Nothing is charged today.',
-    pt: 'Uma vaga publicada no JobIt pode aparecer primeiro na lista, sempre marcada como «Destaque». Hoje não há cobrança.',
+    es: 'Una oferta publicada en JobIt puede aparecer primero en la lista, siempre marcada como «Destacada», para quien tiene preferencias que encajan. Sin perfil se ven todas. Hoy no se cobra.',
+    en: 'A job published on JobIt can show first in the list, always labelled "Featured", for people whose preferences match. Without a profile you see them all. Nothing is charged today.',
+    pt: 'Uma vaga publicada no JobIt pode aparecer primeiro na lista, sempre marcada como «Destaque», para quem tem preferências compatíveis. Sem perfil você vê todas. Hoje não há cobrança.',
   },
   notes: [
     {

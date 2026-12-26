@@ -136,6 +136,8 @@ export interface JobsQuery {
   sort?: Sort
   /** Only read by the "match" sort; see rank.ts. */
   ranking?: Ranking
+  /** El perfil que decide a quién se le muestra un destacado, con cualquier orden. */
+  audience?: Ranking
   limit: number
   offset: number
 }

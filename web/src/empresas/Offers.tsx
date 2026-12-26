@@ -133,13 +133,11 @@ function Row({
 
   return (
     <li className="rounded-xl border border-sky/60 bg-surface p-4 shadow-[var(--shadow-hairline)]">
-      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <h3 className="text-sm font-semibold tracking-tight text-ink">
           {offer.title}
         </h3>
-        <span
-          className={`rounded-lg px-1.5 py-0.5 text-caption font-medium ${BADGE[offer.status]}`}
-        >
+        <span className={`${chipClass} ${BADGE[offer.status]}`}>
           {t(OFFER_STATUS_LABEL[offer.status])}
         </span>
         {offer.featured ? (

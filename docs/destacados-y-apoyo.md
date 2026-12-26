@@ -197,3 +197,11 @@ Antes de prender el cobro: lo mismo que para servicios (abajo), incluido `termin
    por la decisión de la sección 2).
 4. Cablear los eventos de #32 en el navegador junto con la UI de contacto.
 5. Recortar la IP del `access_log` de nginx (#34).
+
+## A quién se le muestra un destacado de empleo
+
+Solo a quien encaja: cada preferencia elegida (rubro, departamento, modalidad,
+nivel, jornada) tiene que incluir a la oferta. Lo que la oferta no informa no la
+excluye y lo remoto no depende del departamento. Quien no tiene preferencias, o
+apagó "Ordenar la lista con tu perfil", ve todas las destacadas. A quien no
+encaja le llega como una oferta más: en su lugar y sin rótulo.
