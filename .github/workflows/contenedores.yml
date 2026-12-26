@@ -30,6 +30,11 @@ jobs:
         with:
           bun-version: 1.5.0
 
+      # Las máquinas de GitHub fijan XDG_* de su propio usuario para todos, y
+      # Podman buscaría sus carpetas ahí. Un servidor normal no lo hace.
+      - name: Sacar lo propio de la máquina de GitHub
+        run: sudo sed -i '/^XDG_/d' /etc/environment
+
       # Igual que en el VPS: usuario de sistema, código en /srv/jobit y las
       # unidades de systemd corriendo antes del cambio.
       - name: Servidor como el de hoy
@@ -62,6 +67,7 @@ jobs:
       - name: Paso 2, instalar los contenedores
         run: |
           sudo loginctl enable-linger jobit
+          sudo systemctl start user@$(id -u jobit)
           dir=/etc/containers/systemd/users/$(id -u jobit)
           sudo mkdir -p "$dir"
           sudo cp /srv/jobit/deploy/podman/*.container /srv/jobit/deploy/podman/*.network "$dir/"

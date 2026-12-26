@@ -195,10 +195,13 @@ sudo usermod --add-subuids 300000-365535 --add-subgids 300000-365535 jobit
 
 Solo se vuelven a prender los timers que ya estaban en uso.
 
-**2. Instalar los contenedores**, con lo de siempre todavía andando.
+**2. Instalar los contenedores**, con lo de siempre todavía andando. El paso 3
+va enseguida: si el servidor se reinicia entre los dos, las dos formas pelean
+por el mismo puerto.
 
 ```bash
 sudo loginctl enable-linger jobit
+sudo systemctl start user@$(id -u jobit)
 dir=/etc/containers/systemd/users/$(id -u jobit)
 sudo mkdir -p "$dir"
 sudo cp /srv/jobit/deploy/podman/*.container /srv/jobit/deploy/podman/*.network "$dir/"
