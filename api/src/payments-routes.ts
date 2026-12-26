@@ -102,6 +102,53 @@ export const paymentsRoutes = new Elysia().get('/api/payments/boost', () => {
   }
 })
 
+export type Checkout =
+  | { ok: true; url: string; order_id: string }
+  | { ok: false; code: 422 | 502 | 503; error: string }
+
+/** Crea la orden y el pago en la pasarela. Lo comparten servicios y ofertas;
+ * cada ruta ya verificó que lo que se destaca es de quien pide. */
+export async function startCheckout(
+  item: { service_id: string } | { offer_id: string; company_id: string },
+  days: number,
+  customerCountry = 'UY',
+): Promise<Checkout> {
+  registerEnvPayments()
+  const pricePerDayUyu = boostPricePerDayUyu()
+  const provider = payments.byId('dlocalgo')
+  if (!pricePerDayUyu || !provider)
+    return {
+      ok: false,
+      code: 503,
+      error: 'los pagos todavía no están configurados',
+    }
+
+  const jurisdiction = jurisdictionFor(customerCountry.toUpperCase())
+  if (!provider.supports(jurisdiction))
+    return {
+      ok: false,
+      code: 422,
+      error: 'ese país no está cubierto por el procesador de pago',
+    }
+
+  const stored = orders.createOrder({
+    ...item,
+    provider: 'dlocalgo',
+    days,
+    amount: { value: days * pricePerDayUyu, currency: 'UYU', rate: null },
+    jurisdiction,
+  })
+
+  const session = await provider.createCheckout(orders.toOrder(stored))
+  if (!session.ok) {
+    orders.markFailedIfPending(stored.id)
+    return { ok: false, code: 502, error: 'no se pudo iniciar el pago' }
+  }
+
+  orders.attachExternalId(stored.id, session.value.ref.external_id)
+  return { ok: true, url: session.value.url, order_id: stored.id }
+}
+
 /** Checkout del destacado, detrás de la sesión de quien publica, como el resto
  * de `mine` en publish.ts: ajeno e inexistente contestan lo mismo (404). */
 export const boostCheckout = new Elysia()
@@ -118,7 +165,6 @@ export const boostCheckout = new Elysia()
   .post(
     '/api/services/mine/:id/boost/checkout',
     async ({ body, me, params, status }) => {
-      registerEnvPayments()
       const service = services.byId(params.id)
       if (!service || service.user_id !== me.id)
         return status(404, { error: 'ese servicio no existe' })
@@ -128,38 +174,14 @@ export const boostCheckout = new Elysia()
           error: 'el destacado se cobra en UYU por ahora',
         })
 
-      const pricePerDayUyu = boostPricePerDayUyu()
-      const provider = payments.byId('dlocalgo')
-      if (!pricePerDayUyu || !provider)
-        return status(503, { error: 'los pagos todavía no están configurados' })
-
-      const customerCountry = (body.customer_country ?? 'UY').toUpperCase()
-      const jurisdiction = jurisdictionFor(customerCountry)
-      if (!provider.supports(jurisdiction))
-        return status(422, {
-          error: 'ese país no está cubierto por el procesador de pago',
-        })
-
-      const stored = orders.createOrder({
-        provider: 'dlocalgo',
-        service_id: service.id,
-        days: body.days,
-        amount: {
-          value: body.days * pricePerDayUyu,
-          currency: 'UYU',
-          rate: null,
-        },
-        jurisdiction,
-      })
-
-      const session = await provider.createCheckout(orders.toOrder(stored))
-      if (!session.ok) {
-        orders.markFailedIfPending(stored.id)
-        return status(502, { error: 'no se pudo iniciar el pago' })
-      }
-
-      orders.attachExternalId(stored.id, session.value.ref.external_id)
-      return { url: session.value.url, order_id: stored.id }
+      const started = await startCheckout(
+        { service_id: service.id },
+        body.days,
+        body.customer_country,
+      )
+      return started.ok
+        ? { url: started.url, order_id: started.order_id }
+        : status(started.code, { error: started.error })
     },
     {
       body: t.Object({
@@ -184,7 +206,7 @@ export const boostCheckout = new Elysia()
  *
  * Un `paid` otorga el destacado solo si ganó la transición desde `pending`.
  * Un `refunded` marca la orden pero **no revoca** el destacado en v1: lo
- * revoca el admin a mano (DELETE /api/admin/services/:id/boost de boosts.ts).
+ * revoca el admin a mano (DELETE /api/admin/{services,offers}/:id/boost).
  */
 export const dlocalWebhook = new Elysia().post(
   '/api/webhooks/dlocalgo',
@@ -221,7 +243,10 @@ export const dlocalWebhook = new Elysia().post(
 
     if (event.value.type === 'paid') {
       if (orders.markPaidIfPending(stored.id)) {
-        const granted = boosts.grant(stored.service_id, 'featured', stored.days)
+        const granted =
+          stored.item_kind === 'offer'
+            ? boosts.grantOffer(stored.offer_id, 'featured', stored.days)
+            : boosts.grant(stored.service_id, 'featured', stored.days)
         if (!granted.ok)
           console.error(
             `[jobit] pago confirmado sin destacar: ${granted.error}`,

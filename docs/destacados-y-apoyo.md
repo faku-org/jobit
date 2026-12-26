@@ -153,6 +153,25 @@ defensivo y documentado en el archivo.
   `{available:true, pricePerDayUyu, currency:'UYU'}`. La web muestra "Destacar" solo en ese caso.
 - Un reembolso marca la orden pero **no revoca** el destacado en v1: lo apaga el admin a mano.
 
+## Destacado de ofertas de empleo (#399)
+
+Las mismas reglas que en servicios: siempre rotulado, vence solo por fecha (inclusive) y pagar
+cambia de grupo, no el orden dentro del grupo.
+
+- `offers.boost_until` / `offers.boost_kind`, con `ADDITIVE_COLUMNS`. Editar la oferta no los toca.
+- `featured` viaja en el aviso solo si está vigente. El tablero, la API y el MCP ponen las
+  destacadas primero en todos los órdenes; la búsqueda semántica sigue por relevancia. El texto
+  para asistentes antepone `[Destacado]`.
+- A mano: `POST /api/admin/offers/:id/boost` `{ kind: "featured", days: 1..90 }` y `DELETE`, o
+  `/admin` → Destacados → Empleos.
+- Pago: `POST /api/empresas/offers/:id/boost/checkout` `{ days }` (sesión de la empresa dueña;
+  solo ofertas publicadas y abiertas). La orden va a `offer_orders`, sin claves foráneas para que
+  borrar la oferta no borre el cobro. El webhook es el mismo. El precio por día es el de servicios.
+- El panel muestra el botón (7 días) solo si `GET /api/payments/boost` dice `available`
+  y la oferta está publicada y abierta (`closes_at` vacío o de hoy en adelante).
+
+Antes de prender el cobro: lo mismo que para servicios (abajo), incluido `terminos.html`.
+
 ## 4. Zero Data
 
 - Los destacados guardan servicio, clase y fecha de vencimiento. Nada de quien los pidió o pagó.
@@ -178,3 +197,11 @@ defensivo y documentado en el archivo.
    por la decisión de la sección 2).
 4. Cablear los eventos de #32 en el navegador junto con la UI de contacto.
 5. Recortar la IP del `access_log` de nginx (#34).
+
+## A quién se le muestra un destacado de empleo
+
+Solo a quien encaja: cada preferencia elegida (rubro, departamento, modalidad,
+nivel, jornada) tiene que incluir a la oferta. Lo que la oferta no informa no la
+excluye y lo remoto no depende del departamento. Quien no tiene preferencias, o
+apagó "Ordenar la lista con tu perfil", ve todas las destacadas. A quien no
+encaja le llega como una oferta más: en su lugar y sin rótulo.
