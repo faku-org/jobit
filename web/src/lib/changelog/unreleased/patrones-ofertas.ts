@@ -19,7 +19,7 @@ export const entry: ChangelogFragment = {
       pt: 'Interno: `bun run patrones cajero` lê `worker/output/jobs.json` no PC, sem modelos e sem gravar nada.',
     },
   ],
-  issues: [],
+  issues: [415],
   where: {
     view: 'changelog',
     check: {
