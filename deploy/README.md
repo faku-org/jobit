@@ -326,8 +326,9 @@ Lo que el archivo asume del host:
 - `/var/log/nginx/jobs.wefaber.net.access.log` con el formato `jobit_anon`: IP
   truncada, ruta sin query y sin user agent. Es lo que dice el punto 6 de
   `web/privacidad.html`; si se cambia el formato, se cambia la política. La
-  retención la fija logrotate del host (`/etc/logrotate.d/nginx`): que sea de
-  4 semanas o menos (`rotate 4` con `weekly`), que es lo que la política promete.
+  retención la fija logrotate del host (`/etc/logrotate.d/nginx`): `daily` con
+  `rotate 14`, las dos semanas que la política promete. Si cambia, cambian los
+  puntos 6 y 11.
 
 Primera instalación en un host nuevo:
 
@@ -428,6 +429,23 @@ systemctl list-timers jobit-alerts.timer
 journalctl -u jobit-alerts.service -n 50
 # una corrida a mano, sin esperar al timer:
 sudo systemctl start jobit-alerts.service
+```
+
+### El borrado de postulaciones vencidas
+
+`deploy/jobit-purge.timer` corre `jobit-purge.service` una vez por día (04:10)
+y borra las postulaciones de ofertas cerradas hace más de 30 días. La política de
+privacidad lo promete (punto 11): sin este timer no se borra nada. Corre en el
+host también con la API en contenedores, porque usa la misma base.
+
+```bash
+sudo cp deploy/jobit-purge.service deploy/jobit-purge.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now jobit-purge.timer
+systemctl list-timers jobit-purge.timer
+# una corrida a mano, y qué borró:
+sudo systemctl start jobit-purge.service
+journalctl -u jobit-purge.service -n 5
 ```
 
 ### La ingesta sigue existiendo
