@@ -28,6 +28,8 @@ PublishPort=127.0.0.1:3200:3200
 Volume=/srv/jobit/package.json:/srv/jobit/package.json:ro
 Volume=/srv/jobit/node_modules:/srv/jobit/node_modules:ro
 Volume=/srv/jobit/api:/srv/jobit/api:ro
+# Las versiones publicadas que lee la fuente de estadísticas (stats-source.ts).
+Volume=/srv/jobit/web/src/lib/changelog:/srv/jobit/web/src/lib/changelog:ro
 Volume=/srv/jobit/worker/package.json:/srv/jobit/worker/package.json:ro
 Volume=/srv/jobit/worker/src:/srv/jobit/worker/src:ro
 Volume=/srv/jobit/worker/output:/srv/jobit/worker/output
