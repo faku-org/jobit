@@ -41,8 +41,10 @@ jobs:
           VITE_SERVICES_ENABLED: ${{ vars.VITE_SERVICES_ENABLED }}
         run: bun run build
 
+      # Sin -a por lo mismo que el rsync de la API: -a intenta preservar
+      # dueño y grupo y el runner (deploy) no puede chgrp archivos ajenos.
       - name: Deploy web to /var/www/jobs.wefaber.net/
-        run: rsync -a --delete web/dist/ /var/www/jobs.wefaber.net/
+        run: rsync -rltO --delete web/dist/ /var/www/jobs.wefaber.net/
 
       # Va el repo entero porque package.json declara workspaces y bun necesita
       # verlos para resolver. Lo que el worker scrapea y lo que la API escribe
@@ -75,14 +77,24 @@ jobs:
             ./ /srv/jobit/
           cd /srv/jobit && bun install --frozen-lockfile --production
 
-      # Necesita una regla de sudoers para el usuario del runner:
-      #   <runner> ALL=(root) NOPASSWD: /bin/systemctl restart jobit-api
-      # Si el servidor ya pasó a contenedores (docs/contenedores.md), la unidad
-      # de sistema está deshabilitada y se reinicia la del usuario jobit.
+      # Con contenedores (docs/contenedores.md), deploy-sudo no permite
+      # `systemctl --user`: el deploy instala esta unidad oneshot y reinicia el
+      # quadlet a través de ella.
+      - name: Install quadlet restart unit
+        run: |
+          uid=$(id -u jobit)
+          if [ -e "/etc/containers/systemd/users/$uid/jobit-api.container" ]; then
+            sudo install -m 644 deploy/podman/jobit-quadlet-restart@.service /etc/systemd/system/
+            sudo systemctl daemon-reload
+          fi
+
       - name: Restart API
         run: |
+          uid=$(id -u jobit)
           if systemctl is-enabled --quiet jobit-api; then
             sudo systemctl restart jobit-api
+          elif [ -e "/etc/containers/systemd/users/$uid/jobit-api.container" ]; then
+            sudo systemctl restart jobit-quadlet-restart@jobit-api.service
           else
             sudo systemctl --user -M jobit@ restart jobit-api
           fi
@@ -103,13 +115,16 @@ jobs:
           sudo systemctl status jobit-api --no-pager || true
           exit 1
 
-      # Mismo sudoers que la API. El MCP escucha en :3301 y no en :3300
+      # Mismo camino que la API. El MCP escucha en :3301 y no en :3300
       # porque ese puerto lo ocupa wefaber-status.service en este host
       # (ver Environment=PORT en jobit-mcp.service).
       - name: Restart MCP
         run: |
+          uid=$(id -u jobit)
           if systemctl is-enabled --quiet jobit-mcp; then
             sudo systemctl restart jobit-mcp
+          elif [ -e "/etc/containers/systemd/users/$uid/jobit-mcp.container" ]; then
+            sudo systemctl restart jobit-quadlet-restart@jobit-mcp.service
           else
             sudo systemctl --user -M jobit@ restart jobit-mcp
           fi

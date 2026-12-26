@@ -182,12 +182,12 @@ Hace esto, y **si algo falla vuelve atrás solo**:
 5. **Pasa de uno a otro**, con un segundo corte mientras arrancan.
 6. **Comprueba** que contesten y corre `verificar.sh`.
 
-**Dejar que el deploy los reinicie.** Si la regla de `sudo` del usuario del
-runner nombra comando por comando, sumarle con `visudo`:
-
-```
-/bin/systemctl --user -M jobit@ restart jobit-api, /bin/systemctl --user -M jobit@ restart jobit-mcp
-```
+**Dejar que el deploy los reinicie.** El runner corre como `deploy` y su
+`sudo` pasa por `deploy-sudo`, que no admite `systemctl --user`. Cuando los
+contenedores existen, el deploy instala `deploy/podman/jobit-quadlet-restart@.service`
+en `/etc/systemd/system/` y reinicia `jobit-quadlet-restart@jobit-api.service` y
+`jobit-quadlet-restart@jobit-mcp.service`: una unidad oneshot que corre como root
+y le pide el reinicio al manager del usuario `jobit`.
 
 Los logs quedan en `sudo journalctl _SYSTEMD_USER_UNIT=jobit-api.service`.
 
