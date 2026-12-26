@@ -48,14 +48,27 @@ sqlite3 /srv/jobit/data/jobit.db ".backup '$D/jobit.db'"
 
 ## 3. Cortá
 
-| Qué pasó                            | Qué hacer                                                                                                                                   |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| La API muestra datos de más         | `systemctl stop jobit-api`. El sitio queda sin ofertas: es preferible                                                                       |
-| Entraron al servidor                | `systemctl stop nginx jobit-api jobit-mcp` (nginx baja también los otros sitios de ese servidor) y cambiá las claves SSH desde otra máquina |
-| Entraron al panel de administración | Cerrá sesiones (abajo) y cambiá la contraseña y el segundo paso                                                                             |
-| Se filtró una clave o un token      | Revocalo en su proveedor primero, y después cargá el nuevo                                                                                  |
-| Entraron a GitHub o a Cloudflare    | Cerrá todas las sesiones de esa cuenta, revocá tokens y revisá qué cambiaron                                                                |
-| La falla fue de un proveedor        | Pedile por escrito qué datos, de cuántas personas y desde cuándo. El plazo de 72 horas es tuyo igual                                        |
+La API y el MCP corren en contenedores del usuario `jobit`
+([contenedores.md](contenedores.md)): un `systemctl stop jobit-api` a secas no
+los frena. En la misma consola de root, pegá esto primero:
+
+```bash
+apagar()  { systemctl --user -M jobit@ stop "$@"; }
+prender() { systemctl --user -M jobit@ start "$@"; }
+```
+
+Después de apagar, confirmá que no contesta: `curl -m 5 http://127.0.0.1:3200/ready`
+tiene que fallar. Si se volvió atrás a las unidades de systemd, el comando es
+`systemctl stop jobit-api jobit-mcp`.
+
+| Qué pasó                            | Qué hacer                                                                                                                                           |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| La API muestra datos de más         | `apagar jobit-api`. El sitio queda sin ofertas: es preferible                                                                                       |
+| Entraron al servidor                | `apagar jobit-api jobit-mcp; systemctl stop nginx` (nginx baja también los otros sitios de ese servidor) y cambiá las claves SSH desde otra máquina |
+| Entraron al panel de administración | Cerrá sesiones (abajo) y cambiá la contraseña y el segundo paso                                                                                     |
+| Se filtró una clave o un token      | Revocalo en su proveedor primero, y después cargá el nuevo                                                                                          |
+| Entraron a GitHub o a Cloudflare    | Cerrá todas las sesiones de esa cuenta, revocá tokens y revisá qué cambiaron                                                                        |
+| La falla fue de un proveedor        | Pedile por escrito qué datos, de cuántas personas y desde cuándo. El plazo de 72 horas es tuyo igual                                                |
 
 Cerrar todas las sesiones de JobIt:
 
@@ -114,7 +127,8 @@ avisar, escribí por qué: la URCDP lo va a pedir.
 ## 7. Cerrá
 
 Arreglá la causa, probá que ya no pasa, volvé a prender los servicios
-(`systemctl start jobit-api jobit-mcp nginx jobit-purge.timer`) y confirmá
+(`prender jobit-api jobit-mcp; systemctl start nginx jobit-purge.timer`, con las
+funciones del paso 3) y confirmá
 `https://jobs.wefaber.net/ready`. Después mandá a la URCDP el informe final
 (plantilla D) y escribí qué cambia para que no se repita.
 
