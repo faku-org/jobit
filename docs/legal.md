@@ -208,7 +208,9 @@ No se escribió porque no hay cómo verificarlo desde este repo:
 - La edad mínima para tener cuenta.
 - La retención de las copias de respaldo y la de los correos en el proveedor
   de correo (Cloudflare Email Service o Resend).
-- El país y el proveedor del servidor; si Cloudflare envía la IP real a nginx.
+- El país del servidor: la política dice Francia porque lo indicó Faku el
+  26/12/2026; el repo no lo prueba. Si se muda, cambia ese párrafo.
+- Si Cloudflare envía la IP real a nginx.
 
 ## Deuda conocida
 
