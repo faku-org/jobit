@@ -18,11 +18,6 @@ export const entry: ChangelogFragment = {
       en: 'It adds feedback, the calendar, the job offer assistant and the providers that process data outside Uruguay.',
       pt: 'Inclui o feedback, o calendário, o assistente das vagas e os provedores que processam dados fora do Uruguai.',
     },
-    {
-      es: 'Interno: `docs/brechas.md` tiene los pasos y las plantillas ante una brecha de datos.',
-      en: 'Internal: `docs/brechas.md` has the steps and templates for a data breach.',
-      pt: 'Interno: `docs/brechas.md` tem os passos e os modelos para um vazamento de dados.',
-    },
   ],
   issues: [405],
   where: {
