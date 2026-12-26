@@ -39,8 +39,9 @@ sqlite3 /srv/jobit/data/jobit.db ".backup '$D/jobit.db'"
 ```
 
 - La purga se frena para que no borre rastros. Volvé a prenderla al cerrar.
-- El registro de nginx rota cada semana y guarda la IP truncada. El detalle está
-  en Cloudflare (Security, Events): sacá capturas ya, porque también vence.
+- El registro de nginx rota todos los días, dura dos semanas y guarda la IP
+  truncada. El detalle está en Cloudflare (Security, Events): sacá capturas ya,
+  porque también vence.
 - Esa carpeta tiene datos personales. No la mandes por correo ni chat, y borrala
   cuando el caso esté cerrado.
 - Si entraron al servidor, no lo apagues: pedí una copia del disco (snapshot) en
