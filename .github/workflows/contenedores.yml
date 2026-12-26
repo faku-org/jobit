@@ -36,7 +36,8 @@ jobs:
         run: sudo sed -i '/^XDG_/d' /etc/environment
 
       # Igual que en el VPS: usuario de sistema, código en /srv/jobit y las
-      # unidades de systemd corriendo antes del cambio.
+      # unidades de systemd corriendo antes del cambio: la del MCP, como enlace
+      # al repo.
       - name: Servidor como el de hoy
         run: |
           sudo useradd --system --home /srv/jobit --shell /usr/sbin/nologin jobit
@@ -50,7 +51,8 @@ jobs:
           echo 'NADA=1' > /srv/jobit/worker/.env
           sudo chown -R jobit:jobit /srv/jobit
           sudo chmod 600 /srv/jobit/api/.env /srv/jobit/worker/.env
-          sudo cp deploy/jobit-api.service deploy/jobit-mcp.service /etc/systemd/system/
+          sudo cp deploy/jobit-api.service /etc/systemd/system/
+          sudo systemctl link /srv/jobit/deploy/jobit-mcp.service
           sudo systemctl daemon-reload
           sudo systemctl enable --now jobit-api jobit-mcp
           curl -fsS --retry 10 --retry-delay 2 --retry-all-errors http://127.0.0.1:3200/ready
