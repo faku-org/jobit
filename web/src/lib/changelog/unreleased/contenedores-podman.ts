@@ -18,6 +18,11 @@ export const entry: ChangelogFragment = {
       en: 'The staged plan and the steps are in `docs/contenedores.md`.',
       pt: 'O plano por etapas e os passos estão em `docs/contenedores.md`.',
     },
+    {
+      es: '`deploy/podman/cambiar.sh` revisa el servidor, hace el cambio con respaldo y vuelve atrás solo si algo falla.',
+      en: '`deploy/podman/cambiar.sh` checks the server, makes the switch with a backup, and rolls back by itself if anything fails.',
+      pt: '`deploy/podman/cambiar.sh` verifica o servidor, faz a troca com backup e volta atrás sozinho se algo falhar.',
+    },
   ],
   issues: [402],
   where: {
