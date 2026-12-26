@@ -81,6 +81,8 @@ La configuración va en **`api/.env`** (no en la raíz): la API arranca con
 | `CF_ACCESS_AUD` | — | Audience tag de la aplicación de Access (acepta lista por comas). Nunca va al log. |
 | `INGEST_TOKEN_FILE` | — | Token de ingesta. Sin él, `/api/ingest` da 404. |
 | `INGEST_TOKEN` | — | El token inline. |
+| `STATS_SOURCE_TOKEN_FILE` | — | Token de la fuente de estadísticas. Sin él, `/api/stats-source` da 404. |
+| `STATS_SOURCE_TOKEN` | — | El token inline. |
 | `JOBIT_SECRET_KEY_FILE` | Junto a la base (`secret.key`) | Clave de 32 bytes que cifra email, TOTP, sync, BYOK y postulaciones. Si falta y la base no tiene datos cifrados, el arranque la genera sola; con datos cifrados y clave ausente/errónea, la API no arranca (ver [`database.md`](database.md#respaldo)). |
 | `JOBIT_SECRET_KEY` | — | La clave inline (base64, base64url o hex), solo desarrollo. |
 | `MAIL_PROVIDER` | — | `cloudflare` o `resend`. Sin ella, Cloudflare si está configurado; si no, Resend. |
@@ -324,11 +326,12 @@ ingresos.
 
 ### Ingesta y estadísticas
 
-| Ruta                    | Descripción                                                                                                                                       |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /api/ingest/jobs` | Recibe el `jobs.json` (pide token), acepta el campo opcional `embeddings` del worker y guarda o completa en segundo plano los vectores faltantes. |
-| `POST /api/stats`       | Resumen anónimo de uso.                                                                                                                           |
-| `POST /api/events`      | Lote de hasta 20 eventos anónimos.                                                                                                                |
+| Ruta                            | Descripción                                                                                                                                                                                                                                  |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/ingest/jobs`         | Recibe el `jobs.json` (pide token), acepta el campo opcional `embeddings` del worker y guarda o completa en segundo plano los vectores faltantes.                                                                                            |
+| `GET /api/stats-source?from&to` | Cuentas creadas (usuario y empresa) y feedback recibido por día, abiertos y totales, versión y versiones públicas del changelog. Solo totales, pide token propio (`STATS_SOURCE_TOKEN_FILE`). La lee el producto `stats` de mcp.wefaber.net. |
+| `POST /api/stats`               | Resumen anónimo de uso.                                                                                                                                                                                                                      |
+| `POST /api/events`              | Lote de hasta 20 eventos anónimos.                                                                                                                                                                                                           |
 
 ### Lectura de un sitio enlazado
 
