@@ -2865,7 +2865,20 @@ export const es = {
 
   'account.delete': 'Borrar mi cuenta',
 
+  'account.export': 'Descargar los datos de mi cuenta',
+
   'account.policy': 'Política de privacidad',
+
+  'account.terms.accept': 'Leí y acepto los',
+
+  'account.terms.terms': 'Términos',
+
+  'account.terms.and': 'y la',
+
+  'account.terms.privacy': 'Política de Privacidad',
+
+  'account.terms.missing':
+    'Para crear la cuenta hace falta aceptar los Términos y la Política de Privacidad.',
 
   'account.view.register.title': 'Crear cuenta',
 
@@ -2909,6 +2922,11 @@ export const es = {
 
   'account.view.totpOff.hint':
     'Pide tu contraseña. Después vas a poder entrar solo con ella.',
+
+  'account.view.export.title': 'Descargar los datos de mi cuenta',
+
+  'account.view.export.hint':
+    'Un archivo JSON con lo que el servidor guarda de tu cuenta.',
 
   'account.view.delete.title': 'Borrar mi cuenta',
 
@@ -2959,6 +2977,9 @@ export const es = {
   'account.generating': 'Generando tu clave…',
 
   'account.field.yourPassword': 'tu contraseña',
+
+  'account.exportBody':
+    'Trae tu cuenta y tu correo, tus dispositivos, lo sincronizado, tus servicios y reseñas, tus postulaciones con sus conversaciones y el feedback que mandaste. No trae contraseñas ni códigos. Lo que está solo en este navegador se descarga desde tu perfil. Guardalo en un lugar seguro: no va cifrado.',
 
   'account.deleteBody':
     'Se borran tu cuenta, tus sesiones, tus códigos de respaldo y todo lo que hayas publicado en el servidor. Lo que guardaste en este navegador no se toca.',

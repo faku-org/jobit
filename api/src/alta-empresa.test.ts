@@ -56,7 +56,10 @@ function cookieNamed(response: Response, name: string): string {
 const password = 'Tr0pico!Marea-48sol'
 
 async function register(input: Record<string, unknown>) {
-  const response = await call('/api/empresas/auth/register', json(input))
+  const response = await call(
+    '/api/empresas/auth/register',
+    json({ accept_terms: true, ...input }),
+  )
   const body = (await response.json().catch(() => null)) as Record<
     string,
     unknown

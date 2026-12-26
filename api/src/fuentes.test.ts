@@ -81,6 +81,7 @@ async function register(
         handle,
         display_name: 'Facu',
         password: 'una-clave-larga',
+        accept_terms: true,
       }),
     }),
   )

@@ -104,7 +104,7 @@ async function registerCompany(
 }> {
   const response = await call(
     '/api/empresas/auth/register',
-    json({ name, email, password }),
+    json({ name, email, password, accept_terms: true }),
   )
   const body = (await response.json()) as {
     company?: { id: string; slug: string }
@@ -152,6 +152,7 @@ describe('alta de empresa', () => {
         name: 'Acme',
         email: 'rrhh@acme.com',
         password: 'una-clave-larga',
+        accept_terms: true,
       }),
     )
     const body = (await response.json()) as { status: string }
@@ -176,6 +177,7 @@ describe('alta de empresa', () => {
         name: 'Acme',
         email: 'rrhh@acme.com',
         password: 'una-clave-larga',
+        accept_terms: true,
       }),
     )
     expect(response.status).toBe(201)
@@ -214,13 +216,19 @@ describe('alta de empresa', () => {
         name: 'Acme',
         email: 'rrhh@acme.com',
         password: 'solominusculas',
+        accept_terms: true,
       }),
     )
     expect(weak.status).toBe(422)
 
     const short = await call(
       '/api/empresas/auth/register',
-      json({ name: 'Acme', email: 'rrhh@acme.com', password: 'corta' }),
+      json({
+        name: 'Acme',
+        email: 'rrhh@acme.com',
+        password: 'corta',
+        accept_terms: true,
+      }),
     )
     expect(short.status).toBe(422)
   })
@@ -228,7 +236,12 @@ describe('alta de empresa', () => {
   test('sin correo no hay cuenta, porque es con lo que se entra', async () => {
     const response = await call(
       '/api/empresas/auth/register',
-      json({ name: 'Acme', email: '', password: 'una-clave-larga' }),
+      json({
+        name: 'Acme',
+        email: '',
+        password: 'una-clave-larga',
+        accept_terms: true,
+      }),
     )
     expect(response.status).toBe(422)
   })

@@ -246,6 +246,15 @@ Servidas por la API y puestas delante de la app por nginx: `/empleo/<id>`,
 `GET`/`PATCH`/`DELETE /api/me`, `POST`/`DELETE /api/me/totp`,
 `GET`/`PUT`/`DELETE /api/me/sync`. El login es por handle; el email es opcional.
 
+El alta de persona y la de empresa (`POST /api/empresas/auth/register`) piden
+`accept_terms: true`; sin eso contestan 422. Se guarda la versión aceptada
+(`TERMS_VERSION` en `api/src/legal.ts`) y el día.
+
+`POST /api/me/export` (`{password}`) devuelve en un JSON todo lo que el servidor
+guarda de la cuenta, en claro y sin hashes ni secretos, con `no-store`. Con la
+contraseña mal, 401. Una tabla nueva atada a `users` se suma a
+`api/src/account-export.ts`: el test falla si queda sin contemplar.
+
 El correo se confirma: `PATCH /api/me` con `email` lo deja pendiente y manda un
 código de seis cifras; `POST /api/me/email/confirm` (`{code}`) lo confirma y
 `POST /api/me/email/resend` manda otro (uno por minuto). El usuario público trae

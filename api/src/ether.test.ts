@@ -86,6 +86,7 @@ async function createUser(
       handle,
       display_name: handle,
       password: 'una-clave-larga',
+      accept_terms: true,
     }),
   })
   const body = (await response.json()) as { user: { id: string } }

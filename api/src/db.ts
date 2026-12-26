@@ -133,7 +133,11 @@ CREATE TABLE IF NOT EXISTS users (
   email_pending_enc  TEXT,
   email_code_hash    TEXT NOT NULL DEFAULT '',
   email_code_expires TEXT NOT NULL DEFAULT '',
-  email_code_tries   INTEGER NOT NULL DEFAULT 0
+  email_code_tries   INTEGER NOT NULL DEFAULT 0,
+  /* Qué versión de los Términos y la Política aceptó al crear la cuenta y qué
+     día (ver legal.ts). Vacío en las cuentas anteriores. */
+  terms_version      TEXT NOT NULL DEFAULT '',
+  terms_accepted_on  TEXT NOT NULL DEFAULT ''
 );
 
 CREATE INDEX IF NOT EXISTS users_handle ON users (handle);
@@ -359,6 +363,9 @@ CREATE TABLE IF NOT EXISTS company_accounts (
   /** Vacío es activa. Con fecha, la cuenta está desactivada y se vuelve por el
    * correo de recuperación. */
   deactivated_at TEXT NOT NULL DEFAULT '',
+  /** Igual que en users: qué versión de los textos aceptó y qué día. */
+  terms_version TEXT NOT NULL DEFAULT '',
+  terms_accepted_on TEXT NOT NULL DEFAULT '',
   created_at    TEXT NOT NULL,
   updated_at    TEXT NOT NULL
 );
@@ -686,6 +693,8 @@ function migrate(database: Database): void {
   add('users', 'email_code_hash', "TEXT NOT NULL DEFAULT ''")
   add('users', 'email_code_expires', "TEXT NOT NULL DEFAULT ''")
   add('users', 'email_code_tries', 'INTEGER NOT NULL DEFAULT 0')
+  add('users', 'terms_version', "TEXT NOT NULL DEFAULT ''")
+  add('users', 'terms_accepted_on', "TEXT NOT NULL DEFAULT ''")
 
   /* El feedback puede venir de una cuenta iniciada y traer contexto y captura. */
   add('feedback', 'user_id', 'TEXT REFERENCES users(id) ON DELETE SET NULL')
@@ -699,6 +708,8 @@ function migrate(database: Database): void {
   add('company_accounts', 'totp_enabled', 'INTEGER NOT NULL DEFAULT 0')
   add('company_accounts', 'totp_pending_enc', 'TEXT')
   add('company_accounts', 'deactivated_at', "TEXT NOT NULL DEFAULT ''")
+  add('company_accounts', 'terms_version', "TEXT NOT NULL DEFAULT ''")
+  add('company_accounts', 'terms_accepted_on', "TEXT NOT NULL DEFAULT ''")
 
   /* El panel pasó de una clave única en el entorno a cuentas. Las sesiones
      abiertas antes no tienen dueño: se descartan, no se adoptan. */

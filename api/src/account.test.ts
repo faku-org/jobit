@@ -66,7 +66,12 @@ async function register(handle = 'faku'): Promise<{
 }> {
   const response = await call(
     '/api/auth/register',
-    json({ handle, display_name: 'Facu', password: 'una-clave-larga' }),
+    json({
+      handle,
+      display_name: 'Facu',
+      password: 'una-clave-larga',
+      accept_terms: true,
+    }),
   )
   const body = (await response.json()) as Record<string, unknown>
   return {
