@@ -81,3 +81,35 @@ if (open && slot) {
       })
   })
 }
+
+const commuteOpen = document.querySelector<HTMLButtonElement>(
+  '[data-commute-open]',
+)
+const commuteSlot = document.querySelector<HTMLElement>('[data-commute-slot]')
+
+if (commuteOpen && commuteSlot) {
+  let loaded = false
+  const label = commuteOpen.querySelector<HTMLElement>('[data-commute-label]')
+
+  commuteOpen.addEventListener('click', () => {
+    const show = commuteSlot.hidden
+    commuteSlot.hidden = !show
+    commuteOpen.setAttribute('aria-expanded', String(show))
+    if (label)
+      label.textContent =
+        (show
+          ? commuteOpen.dataset.closeLabel
+          : commuteOpen.dataset.openLabel) ?? label.textContent
+    if (!show || loaded) return
+
+    loaded = true
+    const data = document.getElementById('job-data')?.textContent ?? ''
+    void import('./job-commute.tsx')
+      .then((island) => island.mountCommute(commuteSlot, data))
+      .catch(() => {
+        loaded = false
+        commuteSlot.hidden = true
+        commuteOpen.setAttribute('aria-expanded', 'false')
+      })
+  })
+}

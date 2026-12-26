@@ -108,11 +108,23 @@ export function readFeedJob(value: unknown, feed: CustomFeed): Job | null {
   }
 }
 
+/** Lo que puede fallar al leer un feed propio, como código: el texto lo pone el
+ * diccionario. Las fuentes por API suman los suyos. */
+export type FeedError =
+  | 'url'
+  | 'http'
+  | 'shape'
+  | 'empty'
+  | 'timeout'
+  | 'network'
+
 export interface FeedResult {
   feedId: string
   jobs: Job[]
-  /** Said in words the person can act on, not the raw exception. */
+  /** El código de lo que falló; el panel lo traduce. */
   error: string | null
+  /** El estado HTTP cuando el código es `http`. */
+  status?: number
 }
 
 /** Both shapes are accepted: the response object, or a bare array of offers. */
@@ -138,7 +150,7 @@ export async function fetchFeed(
   if (!allows(privacy, 'feeds')) return { ...empty, error: null }
 
   if (!isFeedUrl(feed.url)) {
-    return { ...empty, error: 'La dirección tiene que empezar con https://' }
+    return { ...empty, error: 'url' satisfies FeedError }
   }
 
   try {
@@ -146,14 +158,17 @@ export async function fetchFeed(
       signal: signal ?? AbortSignal.timeout(FETCH_TIMEOUT_MS),
       headers: { Accept: 'application/json' },
     })
-    if (!response.ok) return { ...empty, error: `Respondió ${response.status}` }
+    if (!response.ok) {
+      return {
+        ...empty,
+        error: 'http' satisfies FeedError,
+        status: response.status,
+      }
+    }
 
     const entries = entriesOf(await response.json())
     if (entries === null) {
-      return {
-        ...empty,
-        error: 'Esperaba un array de ofertas o un objeto con "jobs"',
-      }
+      return { ...empty, error: 'shape' satisfies FeedError }
     }
 
     const jobs = entries.slice(0, MAX_FEED_JOBS).flatMap((entry) => {
@@ -162,17 +177,14 @@ export async function fetchFeed(
     })
 
     if (jobs.length === 0) {
-      return { ...empty, error: 'Ninguna entrada tenía title y apply_url' }
+      return { ...empty, error: 'empty' satisfies FeedError }
     }
     return { feedId: feed.id, jobs, error: null }
   } catch (cause) {
     if (cause instanceof DOMException && cause.name === 'AbortError') {
-      return { ...empty, error: 'Tardó demasiado en responder' }
+      return { ...empty, error: 'timeout' satisfies FeedError }
     }
     /** A CORS refusal reaches the page as an opaque TypeError and nothing else. */
-    return {
-      ...empty,
-      error: 'No se pudo leer. ¿Está publicada con CORS abierto?',
-    }
+    return { ...empty, error: 'network' satisfies FeedError }
   }
 }

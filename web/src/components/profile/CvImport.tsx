@@ -1,20 +1,36 @@
-import { Check, Pencil, Plus, ShieldCheck, Upload, X } from 'lucide-react'
+import {
+  Check,
+  Pencil,
+  Plus,
+  ShieldCheck,
+  Upload,
+  X,
+} from '../../lib/icons.tsx'
 import { AnimatePresence, m } from 'motion/react'
 import { type ChangeEvent, useEffect, useRef, useState } from 'react'
-import type { OrbState } from 'thinking-orbs'
 import { useT } from '../../hooks/useLocale.ts'
+import { useMotionReduced } from '../../hooks/useDisplay.ts'
 import { holdBusy } from '../../hooks/useSettlingBusy.ts'
-import type { MessageKey } from '../../lib/i18n.ts'
 import { EDUCATION_KEY } from '../../lib/education.ts'
 import { COURSES, DEGREES } from '../../lib/catalog.ts'
 import {
   type CvReading,
   EMPTY_READING,
   isEmptyReading,
-  placeCity,
   readCv,
 } from '../../lib/cv.ts'
-import { fadeUpTransition, stagger } from '../../lib/motion.ts'
+import {
+  applyCvReading,
+  CV_BEATS,
+  CV_BUBBLE_MS,
+  cvBubbles,
+  cvFoundCount,
+  cvPreviewRows,
+  type CvBeat,
+  type CvBubble,
+  type CvStage,
+} from '../../lib/cvImport.ts'
+import { fadeUpTransition, press, stagger } from '../../lib/motion.ts'
 import { EDUCATION_LEVELS, type Profile } from '../../lib/profile.ts'
 import {
   LANGUAGE_LEVEL_KEY,
@@ -23,13 +39,15 @@ import {
   type ResumeLink,
 } from '../../lib/resume.ts'
 import type { Facet, Preferences } from '../../lib/types.ts'
-import { Aura, AuraSpark } from '../ui/Aura.tsx'
+import { Aura } from '../ui/Aura.tsx'
+import { EtherCompanion } from '../ether/EtherCompanion.tsx'
 import { Combobox } from '../ui/Combobox.tsx'
 import { ExperienceField } from './ExperienceField.tsx'
 import { LanguagesField } from './LanguagesField.tsx'
 import { LinksField } from './LinksField.tsx'
 import { PanelChip } from './PanelControls.tsx'
 import { rubroLabel } from '../../lib/rubros.ts'
+import { CvEtherProcessing, CvProfilePreview } from './CvImportEther.tsx'
 
 /** Las auras de acá viven sobre el panel y no sobre una tarjeta. */
 const ON_PANEL = '[--aura-base:var(--color-panel)] [--aura-tone:40%]'
@@ -48,6 +66,8 @@ interface CvImportProps {
    * todavía no tiene dónde, así que no los ofrece: tildar algo que se pierde
    * sería mentirle a la persona. */
   withResume?: boolean
+  /** Foto que ya está en el perfil: no se pisa; se avisa y se mantiene. */
+  existingPhoto?: string
   /** Dentro de un panel de columnas: cada pieza (la entrada, el resumen, cada
    * grupo leído, el botón de sumar) sale como hija directa para que se reparta
    * entre las columnas en vez de ser una tarjeta que no entra en una. */
@@ -67,21 +87,12 @@ const isPdf = (file: File): boolean =>
  * `import()` adentro del componente es sintaxis que el compilador de React no
  * sabe leer, y le hacía perder la memoización de todo `CvImport`.
  */
-const readFileText = async (file: File): Promise<string> =>
+const readFile = async (
+  file: File,
+): Promise<{ text: string; photo: string | null }> =>
   isPdf(file)
-    ? (await import('../../lib/pdf.ts')).extractPdfText(file)
-    : file.text()
-
-type Stage = 'idle' | 'uploading' | 'analyzing' | 'answered' | 'review'
-
-const BEAT: Record<
-  Exclude<Stage, 'idle' | 'review'>,
-  { label: MessageKey; orb: OrbState; ms: number }
-> = {
-  uploading: { label: 'cv.beat.uploading', orb: 'working', ms: 900 },
-  analyzing: { label: 'cv.beat.analyzing', orb: 'working', ms: 1800 },
-  answered: { label: 'cv.beat.answered', orb: 'working', ms: 1100 },
-}
+    ? (await import('../../lib/pdf.ts')).extractPdf(file)
+    : { text: await file.text(), photo: null }
 
 const labelOf = (id: string): string =>
   [...DEGREES, ...COURSES].find((entry) => entry.id === id)?.label ?? id
@@ -148,7 +159,7 @@ function Group({
                 ? t('cv.fixAria.open', { title: title.toLowerCase() })
                 : t('cv.fixAria.closed', { title: title.toLowerCase() })
             }
-            className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-md px-1.5 text-[0.6875rem] font-medium text-onpanel/75 transition-colors hover:bg-onpanel/15 hover:text-onpanel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-lg px-1.5 text-caption font-medium text-onpanel/75 transition-colors hover:bg-onpanel/15 hover:text-onpanel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             type="button"
             onClick={fix.onToggle}
           >
@@ -164,7 +175,7 @@ function Group({
       {fix?.open ? (
         <div className="mt-2 space-y-2">
           {fix.editor}
-          <p className="text-[0.6875rem] leading-relaxed text-onpanel-faint">
+          <p className="text-caption leading-relaxed text-onpanel-faint">
             {t('cv.fixNote')}
           </p>
         </div>
@@ -172,31 +183,6 @@ function Group({
         <div className="mt-2 flex flex-wrap gap-1.5">{children}</div>
       )}
     </div>
-  )
-}
-
-function ProgressBeat({ stage }: { stage: Exclude<Stage, 'idle' | 'review'> }) {
-  const beat = BEAT[stage]
-  const t = useT()
-
-  return (
-    <Aura busy className={ON_PANEL} intro={false} radius="xl">
-      <div className="flex items-center gap-2 px-3 py-2.5">
-        <AuraSpark intro={false} state={beat.orb} tone="panel" />
-        <AnimatePresence mode="wait">
-          <m.p
-            key={stage}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-xs font-medium text-onpanel"
-            exit={{ opacity: 0, y: -6 }}
-            initial={{ opacity: 0, y: 6 }}
-            transition={fadeUpTransition}
-          >
-            {t(beat.label)}
-          </m.p>
-        </AnimatePresence>
-      </div>
-    </Aura>
   )
 }
 
@@ -212,14 +198,23 @@ export function CvImport({
   onApply,
   onEmpty,
   withResume = true,
+  existingPhoto = '',
   columns = false,
   title,
 }: CvImportProps) {
   const t = useT()
+  const reduced = useMotionReduced()
   const heading = title ?? t('cv.title')
-  const [stage, setStage] = useState<Stage>('idle')
+  const [stage, setStage] = useState<CvStage>('idle')
   const [reading, setReading] = useState<CvReading>(EMPTY_READING)
   const [dropped, setDropped] = useState<Set<string>>(new Set())
+  /** Foto extraída del PDF en este navegador, o null si no traía. */
+  const [extractedPhoto, setExtractedPhoto] = useState<string | null>(null)
+  /** El PDF se abrió pero no tenía una foto que se pueda usar. */
+  const [photoMissing, setPhotoMissing] = useState(false)
+  const [bubbles, setBubbles] = useState<CvBubble[]>([])
+  /** Cuántas burbujas de Ether ya se mostraron. */
+  const [shown, setShown] = useState(0)
   /** Grupos abiertos en "Algo está mal", y los que ya se corrigieron. */
   const [fixing, setFixing] = useState<Set<string>>(new Set())
   const [edited, setEdited] = useState<Set<string>>(new Set())
@@ -235,10 +230,35 @@ export function CvImport({
     [],
   )
 
+  /** Las burbujas salen de a una sobre lo que el lector ya encontró. Con
+   * «Reducir movimiento» aparecen todas juntas, sin espera. */
+  useEffect(() => {
+    if (bubbles.length === 0) {
+      setShown(0)
+      return
+    }
+    if (reduced) {
+      setShown(bubbles.length)
+      return
+    }
+    setShown(1)
+    if (bubbles.length === 1) return
+    let count = 1
+    const id = window.setInterval(() => {
+      count += 1
+      setShown(Math.min(count, bubbles.length))
+      if (count >= bubbles.length) window.clearInterval(id)
+    }, CV_BUBBLE_MS)
+    return () => window.clearInterval(id)
+  }, [bubbles, reduced])
+
   useEffect(() => {
     if (stage !== 'review') return
-    reviewRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-  }, [stage])
+    reviewRef.current?.scrollIntoView({
+      behavior: reduced ? 'auto' : 'smooth',
+      block: 'nearest',
+    })
+  }, [stage, reduced])
 
   const kept = (key: string) => !dropped.has(key)
   const toggle = (key: string) =>
@@ -296,12 +316,25 @@ export function CvImport({
     setReading((current) => ({ ...current, links }))
   }
 
-  const finish = (read: CvReading) => {
+  const reset = () => {
+    setStage('idle')
+    setReading(EMPTY_READING)
+    setDropped(new Set())
+    setFixing(new Set())
+    setEdited(new Set())
+    setExtractedPhoto(null)
+    setPhotoMissing(false)
+    setBubbles([])
+    setShown(0)
+    setError(null)
+  }
+
+  const finish = (read: CvReading, extracted: string | null) => {
     /* Sin dónde guardarlos, idiomas y links no cuentan como hallazgo. */
     const found = withResume ? read : { ...read, languages: [], links: [] }
-    if (isEmptyReading(found) && onEmpty) {
-      setStage('idle')
-      setError(null)
+    const hasPhoto = extracted !== null && existingPhoto === ''
+    if (isEmptyReading(found) && !hasPhoto && onEmpty) {
+      reset()
       onEmpty()
       return
     }
@@ -320,34 +353,54 @@ export function CvImport({
     }
   }
 
-  const runReading = async (source: () => Promise<string>) => {
+  const runReading = async (
+    source: () => Promise<{ text: string; photo: string | null }>,
+    pdf: boolean,
+  ) => {
     const ticket = ++readTicket.current
     setError(null)
-    const live = (next: Stage) =>
+    setExtractedPhoto(null)
+    setPhotoMissing(false)
+    setBubbles([])
+    setShown(0)
+    const live = (next: CvStage) =>
       ticket === readTicket.current && setStage(next)
 
     try {
       live('uploading')
       const uploadStarted = performance.now()
-      const text = await source()
-      await holdBusy(uploadStarted, BEAT.uploading.ms)
+      const extracted = await source()
+      if (ticket !== readTicket.current) return
+      const read = readCv(extracted.text)
+      const usablePhoto = existingPhoto === '' ? extracted.photo : null
+      setExtractedPhoto(extracted.photo)
+      setPhotoMissing(pdf && extracted.photo === null)
+      setBubbles(
+        cvBubbles(read, categories, t, {
+          photo: usablePhoto,
+          withResume,
+        }),
+      )
+      await holdBusy(uploadStarted, CV_BEATS.uploading.ms)
       if (ticket !== readTicket.current) return
 
       live('analyzing')
-      const analyzeStarted = performance.now()
-      const found = readCv(text)
-      await holdBusy(analyzeStarted, BEAT.analyzing.ms)
+      await holdBusy(performance.now(), CV_BEATS.analyzing.ms)
       if (ticket !== readTicket.current) return
 
       live('answered')
-      await holdBusy(performance.now(), BEAT.answered.ms)
+      await holdBusy(performance.now(), CV_BEATS.answered.ms)
       if (ticket !== readTicket.current) return
-      finish(found)
+      finish(read, extracted.photo)
     } catch (cause) {
       /** The message stays generic; the console keeps the real reason. */
       console.error('CV import failed', cause)
       if (ticket !== readTicket.current) return
       setStage('idle')
+      setExtractedPhoto(null)
+      setPhotoMissing(false)
+      setBubbles([])
+      setShown(0)
       setError(t('cv.error.open'))
     }
   }
@@ -362,69 +415,37 @@ export function CvImport({
       return
     }
 
-    void runReading(() => readFileText(file))
+    void runReading(() => readFile(file), isPdf(file))
   }
+
+  const usablePhoto =
+    extractedPhoto !== null && existingPhoto === '' ? extractedPhoto : null
 
   const apply = () => {
-    const degrees = reading.degrees.filter((id) => kept(`degree:${id}`))
-    const courses = reading.courses.filter((id) => kept(`course:${id}`))
-    const wanted = reading.categories.filter((slug) => kept(`category:${slug}`))
-    const places = reading.places.filter((place) =>
-      kept(`place:${place.department}`),
-    )
-    const place = places[0]
-
-    onApply(
-      {
-        ...profile,
-        degrees: [...new Set([...profile.degrees, ...degrees])],
-        courses: [...new Set([...profile.courses, ...courses])],
-        education:
-          reading.education !== '' && kept('education')
-            ? reading.education
-            : profile.education,
-        experienceYears:
-          reading.experienceYears !== null && kept('experience')
-            ? reading.experienceYears
-            : profile.experienceYears,
-      },
-      {
-        ...preferences,
-        categories: [...new Set([...preferences.categories, ...wanted])].filter(
-          (slug) => !preferences.hiddenCategories.includes(slug),
-        ),
-        departments: [
-          ...new Set([
-            ...preferences.departments,
-            ...places.map((p) => p.department),
-          ]),
-        ].filter((name) => !preferences.hiddenDepartments.includes(name)),
-      },
-      {
-        languages: reading.languages.filter((language) =>
-          kept(`lang:${language.name}`),
-        ),
-        links: reading.links.filter((link) => kept(`link:${link.url}`)),
-        place:
-          withResume && place
-            ? { department: place.department, city: placeCity(place) }
-            : null,
-      },
-    )
-
-    setStage('idle')
-    setReading(EMPTY_READING)
+    const result = applyCvReading(profile, preferences, reading, dropped, {
+      withResume,
+      existingPhoto,
+      photo: extractedPhoto,
+    })
+    onApply(result.profile, result.preferences, result.found)
+    reset()
   }
 
-  const found =
-    reading.degrees.length +
-    reading.courses.length +
-    reading.categories.length +
-    reading.places.length +
-    reading.languages.length +
-    reading.links.length +
-    (reading.education === '' ? 0 : 1) +
-    (reading.experienceYears === null ? 0 : 1)
+  const found = cvFoundCount(reading, usablePhoto !== null)
+  const foundText = found === 1 ? t('cv.foundOne') : t('cv.found', { n: found })
+  const previewRows =
+    stage === 'review'
+      ? cvPreviewRows(
+          applyCvReading(profile, preferences, reading, dropped, {
+            withResume,
+            existingPhoto,
+            photo: extractedPhoto,
+          }),
+          categories,
+          t,
+          { existingPhoto },
+        )
+      : []
 
   const fixFor = (key: string, editor: React.ReactNode) => ({
     open: fixing.has(key),
@@ -434,6 +455,29 @@ export function CvImport({
   })
 
   const groups: { key: string; node: React.ReactNode }[] = []
+  if (usablePhoto !== null) {
+    groups.push({
+      key: 'photo',
+      node: (
+        <Group title={t('cv.group.photo')}>
+          <div className="flex flex-wrap items-center gap-2">
+            <img
+              alt={t('cv.photo.alt')}
+              className="size-12 shrink-0 rounded-full object-cover"
+              height={48}
+              src={usablePhoto}
+              width={48}
+            />
+            <Pick
+              checked={kept('photo')}
+              label={t('cv.photo.use')}
+              onToggle={() => toggle('photo')}
+            />
+          </div>
+        </Group>
+      ),
+    })
+  }
   if (reading.places.length > 0) {
     groups.push({
       key: 'places',
@@ -649,109 +693,27 @@ export function CvImport({
     })
   }
 
-  if (columns) {
-    return (
-      <>
-        <div className="space-y-3">
-          <div>
-            <p className="text-sm font-semibold text-onpanel">{heading}</p>
-            <p className="mt-1 text-[0.6875rem] leading-relaxed text-onpanel-muted">
-              {t('cv.explainBefore')} <strong>{t('cv.explainHere')}</strong>
-              {t('cv.explainAfter', {
-                extra: withResume ? t('cv.extraLinks') : '',
-              })}
-            </p>
-          </div>
+  const beat: CvBeat | null =
+    stage === 'uploading' || stage === 'analyzing' || stage === 'answered'
+      ? stage
+      : null
+  const liveBubble = shown > 0 ? bubbles[shown - 1] : undefined
+  const announcement =
+    stage === 'review'
+      ? found === 0
+        ? t('cv.none')
+        : foundText
+      : beat !== null
+        ? liveBubble
+          ? t('cv.ether.found', { text: liveBubble.text })
+          : t(CV_BEATS[beat].label)
+        : ''
 
-          <input
-            ref={input}
-            accept={ACCEPT}
-            className="hidden"
-            type="file"
-            onChange={onFile}
-          />
-
-          {stage === 'idle' ? (
-            <button
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-onpanel-wash px-3 py-2.5 text-xs font-medium text-onpanel/85 transition-colors hover:bg-onpanel/20 hover:text-onpanel"
-              type="button"
-              onClick={() => input.current?.click()}
-            >
-              <Upload aria-hidden className="size-4" />
-              {t('cv.pick')}
-            </button>
-          ) : null}
-
-          {stage === 'uploading' ||
-          stage === 'analyzing' ||
-          stage === 'answered' ? (
-            <ProgressBeat stage={stage} />
-          ) : null}
-
-          {error ? (
-            <p className="rounded-lg bg-onpanel-wash px-2.5 py-2 text-[0.6875rem] leading-relaxed text-onpanel/70">
-              {error}
-            </p>
-          ) : null}
-        </div>
-
-        {stage === 'review' ? (
-          <>
-            <div ref={reviewRef} className="space-y-2">
-              <div className="flex items-center gap-2">
-                <AuraSpark intro={false} state="breathing" tone="panel" />
-                <p className="min-w-0 flex-1 text-xs font-semibold text-onpanel">
-                  {found === 0 ? t('cv.none') : t('cv.found', { n: found })}
-                </p>
-                <button
-                  aria-label={t('cv.discard')}
-                  className="shrink-0 rounded-md p-1 text-onpanel-muted transition-colors hover:bg-onpanel/15 hover:text-onpanel"
-                  type="button"
-                  onClick={() => {
-                    setStage('idle')
-                    setError(null)
-                  }}
-                >
-                  <X aria-hidden className="size-3.5" />
-                </button>
-              </div>
-              {found > 0 ? (
-                <p className="text-[0.6875rem] leading-relaxed text-onpanel/80">
-                  {t('cv.tapHint')}
-                </p>
-              ) : null}
-            </div>
-
-            {groups.map((group) => (
-              <div key={group.key}>{group.node}</div>
-            ))}
-
-            <div className="space-y-2">
-              <button
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-onpanel/20 px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap text-ink shadow-[var(--shadow-hairline)] transition-[box-shadow,background-color] hover:bg-green-300/30 focus-visible:ring-4 focus-visible:ring-brand/30 focus-visible:outline-none disabled:opacity-40 disabled:shadow-none"
-                disabled={found === 0}
-                type="button"
-                onClick={apply}
-              >
-                <Plus aria-hidden className="size-3.5" />
-                {t('cv.addToProfile')}
-              </button>
-              <span className="inline-flex items-center justify-center gap-1 text-[0.625rem] text-onpanel-faint">
-                <ShieldCheck aria-hidden className="size-3" />
-                {t('cv.notLeft')}
-              </span>
-            </div>
-          </>
-        ) : null}
-      </>
-    )
-  }
-
-  return (
+  const entry = (
     <div className="space-y-3">
       <div>
         <p className="text-sm font-semibold text-onpanel">{heading}</p>
-        <p className="mt-1 text-[0.6875rem] leading-relaxed text-onpanel-muted">
+        <p className="mt-1 text-caption leading-relaxed text-onpanel-muted">
           {t('cv.explainBefore')} <strong>{t('cv.explainHere')}</strong>
           {t('cv.explainAfter', {
             extra: withResume ? t('cv.extraLinks') : '',
@@ -769,7 +731,7 @@ export function CvImport({
 
       {stage === 'idle' ? (
         <button
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-onpanel-wash px-3 py-2.5 text-xs font-medium text-onpanel/85 transition-colors hover:bg-onpanel/20 hover:text-onpanel"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-onpanel-wash px-3 py-2.5 text-xs font-medium text-onpanel/85 transition-colors hover:bg-onpanel/20 hover:text-onpanel pointer-coarse:min-h-11"
           type="button"
           onClick={() => input.current?.click()}
         >
@@ -778,17 +740,117 @@ export function CvImport({
         </button>
       ) : null}
 
-      {stage === 'uploading' ||
-      stage === 'analyzing' ||
-      stage === 'answered' ? (
-        <ProgressBeat stage={stage} />
+      {beat !== null ? (
+        <CvEtherProcessing bubbles={bubbles} shown={shown} stage={beat} />
       ) : null}
 
       {error ? (
-        <p className="rounded-lg bg-onpanel-wash px-2.5 py-2 text-[0.6875rem] leading-relaxed text-onpanel/70">
+        <p className="rounded-lg bg-onpanel-wash px-2.5 py-2 text-caption leading-relaxed text-onpanel/70">
           {error}
         </p>
       ) : null}
+    </div>
+  )
+
+  const reviewHeader = (
+    <div className="flex items-center gap-2">
+      <EtherCompanion mood="celebrate" size={44} />
+      <p className="min-w-0 flex-1 text-xs font-semibold text-onpanel">
+        {found === 0 ? t('cv.none') : foundText}
+      </p>
+      <button
+        aria-label={t('cv.discard')}
+        className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-onpanel-muted transition-colors hover:bg-onpanel/15 hover:text-onpanel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand pointer-coarse:min-h-11 pointer-coarse:min-w-11"
+        type="button"
+        onClick={reset}
+      >
+        <X aria-hidden className="size-3.5" />
+      </button>
+    </div>
+  )
+
+  const photoNotice =
+    extractedPhoto !== null && existingPhoto !== '' ? (
+      <div className="flex items-center gap-2 rounded-lg bg-onpanel-wash px-2.5 py-2">
+        <img
+          alt=""
+          className="size-8 shrink-0 rounded-full object-cover"
+          height={32}
+          src={extractedPhoto}
+          width={32}
+        />
+        <p className="text-caption leading-relaxed text-onpanel/70">
+          {t('cv.photo.existing')}
+        </p>
+      </div>
+    ) : photoMissing ? (
+      <p className="rounded-lg bg-onpanel-wash px-2.5 py-2 text-caption leading-relaxed text-onpanel/70">
+        {t('cv.photo.none')}
+      </p>
+    ) : null
+
+  const live = (
+    <div
+      aria-atomic="true"
+      aria-live="polite"
+      className="sr-only"
+      role="status"
+    >
+      {announcement}
+    </div>
+  )
+
+  if (columns) {
+    return (
+      <>
+        {live}
+        {entry}
+
+        {stage === 'review' ? (
+          <>
+            <div ref={reviewRef} className="space-y-2">
+              {reviewHeader}
+            </div>
+
+            {photoNotice}
+
+            <CvProfilePreview rows={previewRows} />
+
+            {found > 0 ? (
+              <p className="text-caption leading-relaxed text-onpanel/80">
+                {t('cv.tapHint')}
+              </p>
+            ) : null}
+
+            {groups.map((group) => (
+              <div key={group.key}>{group.node}</div>
+            ))}
+
+            <div className="space-y-2">
+              <button
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-onpanel/20 px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap text-ink shadow-[var(--shadow-hairline)] transition-[box-shadow,background-color] hover:bg-brand/10 focus-visible:ring-4 focus-visible:ring-brand/30 focus-visible:disabled:opacity-40 disabled:shadow-none pointer-coarse:min-h-11"
+                disabled={found === 0}
+                type="button"
+                onClick={apply}
+              >
+                <Plus aria-hidden className="size-3.5" />
+                {t('cv.addToProfile')}
+              </button>
+              <span className="inline-flex items-center justify-center gap-1 text-caption text-onpanel-faint">
+                <ShieldCheck aria-hidden className="size-3" />
+                {t('cv.notLeft')}
+              </span>
+            </div>
+          </>
+        ) : null}
+      </>
+    )
+  }
+
+  return (
+    <div className="space-y-3">
+      {live}
+      {entry}
 
       <AnimatePresence initial={false}>
         {stage === 'review' ? (
@@ -801,26 +863,14 @@ export function CvImport({
           >
             <Aura className={ON_PANEL} intro={false} radius="xl">
               <div className="space-y-4 rounded-xl px-3 py-3">
-                <div className="flex items-center gap-2">
-                  <AuraSpark intro={false} state="breathing" tone="panel" />
-                  <p className="min-w-0 flex-1 text-xs font-semibold text-onpanel">
-                    {found === 0 ? t('cv.none') : t('cv.found', { n: found })}
-                  </p>
-                  <button
-                    aria-label={t('cv.discard')}
-                    className="shrink-0 rounded-md p-1 text-onpanel-muted transition-colors hover:bg-onpanel/15 hover:text-onpanel"
-                    type="button"
-                    onClick={() => {
-                      setStage('idle')
-                      setError(null)
-                    }}
-                  >
-                    <X aria-hidden className="size-3.5" />
-                  </button>
-                </div>
+                {reviewHeader}
+
+                {photoNotice}
+
+                <CvProfilePreview rows={previewRows} />
 
                 {found > 0 ? (
-                  <p className="text-[0.6875rem] leading-relaxed text-onpanel/80">
+                  <p className="text-caption leading-relaxed text-onpanel/80">
                     {t('cv.tapHint')}
                   </p>
                 ) : null}
@@ -841,16 +891,16 @@ export function CvImport({
 
                 <div className="space-y-2 border-t border-onpanel/10 pt-3">
                   <m.button
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-onpanel/20 px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap text-ink shadow-[var(--shadow-hairline)] transition-[box-shadow,background-color] hover:bg-green-300/30 hover:shadow-[var(--shadow-hairline)] focus-visible:ring-4 focus-visible:ring-brand/30 focus-visible:outline-none disabled:opacity-40 disabled:shadow-none"
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-onpanel/20 px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap text-ink shadow-[var(--shadow-hairline)] transition-[box-shadow,background-color] hover:bg-brand/10 hover:shadow-[var(--shadow-hairline)] focus-visible:ring-4 focus-visible:ring-brand/30 focus-visible:disabled:opacity-40 disabled:shadow-none pointer-coarse:min-h-11"
                     disabled={found === 0}
                     type="button"
-                    whileTap={{ scale: 0.98 }}
+                    whileTap={press}
                     onClick={apply}
                   >
                     <Plus aria-hidden className="size-3.5" />
                     {t('cv.addToProfile')}
                   </m.button>
-                  <span className="inline-flex items-center justify-center gap-1 text-[0.625rem] text-onpanel-faint">
+                  <span className="inline-flex items-center justify-center gap-1 text-caption text-onpanel-faint">
                     <ShieldCheck aria-hidden className="size-3" />
                     {t('cv.notLeft')}
                   </span>

@@ -62,5 +62,8 @@ const DAILY_ENV: Record<AiKind, string> = {
 export const dailyLimit = (kind: AiKind): number =>
   envInt(DAILY_ENV[kind], DEFAULT_DAILY[kind], 100_000)
 
+/** Tope diario por cuenta de usuario para el asistente Ether (#270). */
+export const etherDailyLimit = (): number => envInt('AI_DAILY_ETHER', 20, 1_000)
+
 export const cacheTtlMs = (): number =>
   envInt('AI_CACHE_TTL_MS', 60 * 60_000, 24 * 60 * 60_000)

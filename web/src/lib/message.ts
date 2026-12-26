@@ -49,6 +49,14 @@ export type Placeholder = (typeof PLACEHOLDERS)[number]
 export const templateFor = (resume: Resume, kind: MessageKind): string =>
   resume.messages[kind] ?? DEFAULT_TEMPLATES[kind]
 
+const languageText = (resume: Resume): string =>
+  resume.languages
+    .map((l) => `${l.name} (${LANGUAGE_LEVEL_LABEL[l.level].toLowerCase()})`)
+    .join(', ')
+
+const linksText = (resume: Resume): string =>
+  resume.links.map((l) => l.url).join(', ')
+
 /** Los valores con los que se completa, tomados del perfil y de la oferta. */
 export function messageValues(
   job: Job,
@@ -59,11 +67,32 @@ export function messageValues(
     puesto: job.title,
     empresa: job.company ?? 'su empresa',
     adjuntos: resume.attachments.trim() || 'mi CV',
-    idiomas: resume.languages
-      .map((l) => `${l.name} (${LANGUAGE_LEVEL_LABEL[l.level].toLowerCase()})`)
-      .join(', '),
-    links: resume.links.map((l) => l.url).join(', '),
+    idiomas: languageText(resume),
+    links: linksText(resume),
   }
+}
+
+/**
+ * Un mensaje de presentación corto para el campo de presentación o un
+ * formulario de un portal, armado con lo que ya está en el perfil. Reusa la
+ * misma lista de idiomas y links que el mensaje de postulación (#71). Para una
+ * oferta concreta con puesto y empresa, «Armar mensaje» es el que va.
+ */
+export function presentationMessage(resume: Resume): string {
+  const name = resume.name.trim()
+  const role = resume.role.trim()
+  const parts = [name === '' ? 'Hola.' : `Hola, soy ${name}.`]
+  parts.push(
+    role === ''
+      ? 'Busco trabajo y me gustaría que me tengan en cuenta.'
+      : `Busco trabajo como ${role}.`,
+  )
+  const languages = languageText(resume)
+  if (languages !== '') parts.push(`Idiomas: ${languages}.`)
+  const links = linksText(resume)
+  if (links !== '') parts.push(`Links: ${links}.`)
+  parts.push('Quedo a disposición para ampliar cualquier dato.')
+  return parts.join(' ')
 }
 
 const TOKEN = new RegExp(`\\{(${PLACEHOLDERS.join('|')})\\}`, 'g')
@@ -95,13 +124,91 @@ const NOT_A_CONTACT = [
 const isContact = (address: string): boolean =>
   !NOT_A_CONTACT.some((rule) => rule.test(address))
 
+/** Una dirección de contacto ya resuelta fuera del aviso (scraping), sólo si
+ * tiene forma de mail y no es de las que no leen (`NOT_A_CONTACT`). */
+function resolvedContactEmail(job: Job): string | null {
+  const raw = job.contact_email?.trim() ?? ''
+  if (raw === '') return null
+  let address = raw
+  try {
+    address = decodeURIComponent(
+      raw.replace(/^mailto:/i, '').split('?')[0] ?? '',
+    ).trim()
+  } catch {
+    return null
+  }
+  return EXACT.test(address) && isContact(address) ? address : null
+}
+
+/** De dónde salió el mail resuelto, para decirlo sin inventar: el aviso mismo
+ * o el sitio de la empresa (con su dominio cuando se puede saber). */
+export interface ContactEmailSource {
+  kind: 'offer' | 'site' | 'unknown'
+  /** Dominio o página de donde salió, cuando aporta algo; si no, `null`. */
+  detail: string | null
+  /** Si la dirección ganadora es `job.contact_email`, la resuelta en el scraping. */
+  fromContactEmail: boolean
+}
+
+function siteDetail(raw: string, email: string): string | null {
+  const trimmed = raw.trim()
+  try {
+    const url = new URL(
+      /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`,
+    )
+    return url.hostname.replace(/^www\./i, '') || null
+  } catch {
+    return email.split('@')[1] ?? null
+  }
+}
+
 /**
- * El mail de contacto de una oferta, sólo si ya está en ella. Primero un
- * `mailto:` en el enlace de postulación, que es lo más explícito; si no, la
- * descripción y los requisitos. Con más de una dirección distinta no se
- * adivina cuál es: devuelve nada y la persona usa "Copiar".
+ * El origen de `findContactEmail(job)`, o `null` si no hay mail resoluble. La
+ * pista sale de `contact_email_source` del scraping: `'offer'` es el aviso,
+ * `'site'` el sitio de la empresa, y una URL/página habla del sitio con su
+ * dominio. Sin ese dato, un mail que no salió del texto queda como contacto
+ * de la empresa sin origen afirmado.
+ */
+export function contactEmailSource(job: Job): ContactEmailSource | null {
+  const email = findContactEmail(job)
+  if (email === null) return null
+  const resolved = resolvedContactEmail(job)
+  /* El mail del texto/`mailto:` del aviso también es "del aviso". */
+  if (resolved === null || resolved.toLowerCase() !== email.toLowerCase()) {
+    return { kind: 'offer', detail: null, fromContactEmail: false }
+  }
+  const raw = job.contact_email_source?.trim() ?? ''
+  if (/^offer$/i.test(raw)) {
+    return { kind: 'offer', detail: null, fromContactEmail: true }
+  }
+  if (/^site$/i.test(raw)) {
+    return {
+      kind: 'site',
+      detail: email.split('@')[1] ?? null,
+      fromContactEmail: true,
+    }
+  }
+  if (raw !== '' && raw.includes('.')) {
+    return {
+      kind: 'site',
+      detail: siteDetail(raw, email),
+      fromContactEmail: true,
+    }
+  }
+  return { kind: 'unknown', detail: null, fromContactEmail: true }
+}
+
+/**
+ * El mail de contacto de una oferta, sólo si ya está en ella. Primero el que
+ * el scraping ya resolvió (`contact_email` válido): si no vale, cae a lo de
+ * siempre. Después un `mailto:` en el enlace de postulación, que es lo más
+ * explícito; si no, la descripción y los requisitos. Con más de una dirección
+ * distinta no se adivina cuál es: devuelve nada y la persona usa "Copiar".
  */
 export function findContactEmail(job: Job): string | null {
+  const resolved = resolvedContactEmail(job)
+  if (resolved !== null) return resolved
+
   if (/^mailto:/i.test(job.apply_url)) {
     const address = decodeURIComponent(
       job.apply_url.slice('mailto:'.length).split('?')[0] ?? '',

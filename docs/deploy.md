@@ -17,12 +17,13 @@ y el egress. Acá va el resumen y lo específico del panel de empresa.
 
 ## Configuración que hay que tener en el servidor
 
-| Qué                                | Dónde                                                                                                         | Sin eso                                                                                                                                                                                              |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hash heredado del panel (opcional) | `/srv/jobit/data/admin.hash`                                                                                  | Solo prueba de acceso en la primera configuración; ver `deploy/README.md`.                                                                                                                           |
-| Token de ingesta                   | `/srv/jobit/data/ingest.token`                                                                                | `/api/ingest` da 404.                                                                                                                                                                                |
-| Clave de cifrado                   | `/srv/jobit/data/secret.key` (la genera el primer arranque con la base vacía; el deploy la excluye del rsync) | Con datos ya cifrados y clave ausente o errónea la API no arranca; lo verifican `/ready` y `bun run --cwd api key:check`.                                                                            |
-| Correo                             | `/srv/jobit/api/.env` (proveedor: Cloudflare Email Service o Resend, y `MAIL_FROM`)                           | Sin proveedor no se manda; con el correo apagado, el log lleva el correo completo solo con `ADMIN_INSECURE_COOKIES=true` (desarrollo); en cualquier otro caso, una línea sin destinatario ni cuerpo. |
+| Qué                                | Dónde                                                                                                                                                         | Sin eso                                                                                                                                                                                                        |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hash heredado del panel (opcional) | `/srv/jobit/data/admin.hash`                                                                                                                                  | Solo prueba de acceso en la primera configuración; ver `deploy/README.md`.                                                                                                                                     |
+| Token de ingesta                   | `/srv/jobit/data/ingest.token`                                                                                                                                | `/api/ingest` da 404.                                                                                                                                                                                          |
+| Clave de cifrado                   | `/srv/jobit/data/secret.key` (la genera el primer arranque con la base vacía; el deploy la excluye del rsync)                                                 | Con datos ya cifrados y clave ausente o errónea la API no arranca; lo verifican `/ready` y `bun run --cwd api key:check`.                                                                                      |
+| Correo                             | `/srv/jobit/api/.env` (proveedor: Cloudflare Email Service o Resend, y `MAIL_FROM`)                                                                           | Sin proveedor no se manda; con el correo apagado, el log lleva el correo completo solo con `ADMIN_INSECURE_COOKIES=true` (desarrollo); en cualquier otro caso, una línea sin destinatario ni cuerpo.           |
+| Treg compartido (#265)             | `/srv/jobit/api/.env`: `TREG_DEFAULT_TOKEN` (o el alias `JOBIT_TREG_TOKEN`), `TREG_DEFAULT_DAILY_LIMIT` (default 3) y `TREG_PREMIUM_DAILY_LIMIT` (default 50) | Sin token, la clave compartida queda apagada y solo funciona la clave propia de cada persona. El token nunca sale de la API; el cupo diario por cuenta vive en `treg_usage` y el plan premium en `user_plans`. |
 
 La unidad `deploy/jobit-api.service` ya apunta a los tres archivos y carga
 `/srv/jobit/api/.env` como `EnvironmentFile` opcional.
@@ -36,17 +37,24 @@ Sin ella el scrapeo anda igual y las ofertas quedan sin ubicación. La caché
 ## nginx y los archivos
 
 **Gate de origen.** El vhost de 443 solo contesta al edge de Cloudflare y al
-propio host: incluye `/etc/nginx/snippets/cloudflare-edge-gate.conf` (lo genera
-`~/deploy/refresh-cloudflare-ips.sh`, no se edita a mano) y corta con 403 lo
-demás (`if ($cf_edge_allowed = 0)`). Un pedido directo a la IP del servidor no
-pasa. Por eso el health check del deploy usa `--resolve ...:443:127.0.0.1`: el
-vhost escucha también en loopback, y desde el host la IP pública ya no está
-permitida. Si Cloudflare publica rangos nuevos hay que correr el script y
-recargar nginx, o el edge nuevo recibe 403.
+propio host: incluye `/etc/nginx/snippets/cloudflare-edge-gate.conf` (y el
+nginx del host incluye `cloudflare-realip.conf`); los dos snippets los genera
+`deploy/refresh-cloudflare-ips.sh`, versionado en el repo, y no se editan a
+mano. El deploy instala el script en `/home/hermes/deploy/refresh-cloudflare-ips.sh`,
+lo corre antes de `nginx -t` y respalda vhost y snippets en `.prev`: si el
+script, la validación o la recarga fallan, vuelven los anteriores. El gate corta
+con 403 lo demás (`if ($cf_edge_allowed = 0)`). Un pedido directo a la IP del
+servidor no pasa. Por eso el health check del deploy usa
+`--resolve ...:443:127.0.0.1`: el vhost escucha también en loopback, y desde el
+host la IP pública ya no está permitida. Los rangos oficiales se refrescan en
+cada deploy; para aplicarlos sin esperar al próximo, correr
+`sudo /home/hermes/deploy/refresh-cloudflare-ips.sh && sudo nginx -t && sudo systemctl reload nginx`.
 
 `/api/empresas/media/` tiene su propio `location` con `client_max_body_size 16m`
 (margen sobre los 15 MB de entrada que acepta el banner): el bloque general de
-`/api/` corta en 16k y no dejaría subir el banner.
+`/api/` corta en 16k y no dejaría subir el banner. `/api/ingest/jobs` tiene el
+mismo tope de 16m para el `jobs.json` con los embeddings locales (~diez megas
+la primera vez).
 
 `/empresas` se sirve desde `empresas.html` con su propio `location =`, igual que
 `/admin` y las legales: el catch-all devolvería la app del tablero.

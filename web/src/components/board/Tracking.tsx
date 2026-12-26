@@ -6,7 +6,7 @@ import {
   Maximize2,
   NotebookPen,
   Trash2,
-} from 'lucide-react'
+} from '../../lib/icons.tsx'
 import { AnimatePresence, m } from 'motion/react'
 import { useState } from 'react'
 import type { FollowUp } from '../../hooks/useFollowUp.ts'
@@ -105,7 +105,7 @@ export function Tracking({
     return (
       <div className="rounded-2xl border border-dashed border-sky bg-surface/60 px-6 py-16 text-center">
         <ClipboardList aria-hidden className="mx-auto size-7 text-brand" />
-        <p className="mt-4 text-[0.9375rem] font-medium text-ink">
+        <p className="mt-4 text-lead font-medium text-ink">
           {t('tracking.empty.title')}
         </p>
         <p className="mt-1 text-sm text-muted">{t('tracking.empty.hint')}</p>
@@ -148,7 +148,7 @@ export function Tracking({
                   key={entry.id}
                   layout
                   animate={{ opacity: 1, y: 0 }}
-                  className="rounded-2xl border border-sky/50 bg-surface p-4"
+                  className="rounded-2xl border border-sky/50 bg-surface p-5"
                   exit={{ opacity: 0, y: -8, scale: 0.98 }}
                   initial={{ opacity: 0, y: 16 }}
                   transition={{
@@ -159,7 +159,7 @@ export function Tracking({
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <h3 className="text-[0.9375rem] leading-snug font-medium text-ink">
+                      <h3 className="text-lead leading-snug font-medium text-ink">
                         {goneIds.has(entry.id) ? (
                           entry.title
                         ) : (
@@ -183,7 +183,7 @@ export function Tracking({
                           : ''}
                       </p>
                       {goneIds.has(entry.id) ? (
-                        <p className="mt-1 text-[0.6875rem] text-faint">
+                        <p className="mt-1 text-caption text-faint">
                           {t('tracking.gone')}
                         </p>
                       ) : null}
@@ -193,7 +193,7 @@ export function Tracking({
                       {goneIds.has(entry.id) ? null : (
                         <button
                           aria-label={t('tracking.open')}
-                          className="inline-flex size-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-mist hover:text-ink"
+                          className="inline-flex size-8 pointer-coarse:size-11 items-center justify-center rounded-lg text-muted transition-colors hover:bg-mist hover:text-ink"
                           disabled={openingId === entry.id}
                           type="button"
                           onClick={() => onOpen(entry)}
@@ -211,7 +211,7 @@ export function Tracking({
                       {entry.applyUrl ? (
                         <a
                           aria-label={t('tracking.apply')}
-                          className="inline-flex size-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-mist hover:text-ink"
+                          className="inline-flex size-8 pointer-coarse:size-11 items-center justify-center rounded-lg text-muted transition-colors hover:bg-mist hover:text-ink"
                           href={entry.applyUrl}
                           rel="noreferrer noopener"
                           target="_blank"
@@ -221,7 +221,7 @@ export function Tracking({
                       ) : null}
                       <button
                         aria-label={t('tracking.remove')}
-                        className="inline-flex size-8 items-center justify-center rounded-lg text-faint transition-colors hover:bg-mist hover:text-ink"
+                        className="inline-flex size-8 pointer-coarse:size-11 items-center justify-center rounded-lg text-faint transition-colors hover:bg-mist hover:text-ink"
                         type="button"
                         onClick={() =>
                           countFor(entry.id) > 0

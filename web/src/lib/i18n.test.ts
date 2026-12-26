@@ -21,7 +21,7 @@ describe('translate', () => {
   })
 
   test('llena los huecos y deja a la vista los que no vinieron', () => {
-    expect(translate('es', 'menu.beta', { x: 1 })).toBe('beta')
+    expect(translate('es', 'menu.beta', { x: 1 })).toBe('Beta')
     expect(translate('en', 'card.chip.filter', { x: 1 })).toBe(
       'See offers like this',
     )
@@ -42,6 +42,7 @@ describe('translate', () => {
  */
 const ZONES = [
   'tabs.',
+  'map.',
   'filters.',
   'search.',
   'board.',
@@ -56,6 +57,7 @@ const ZONES = [
   'reason.',
   'offer.',
   'fit.',
+  'business.',
   'tips.',
   'message.',
   'perk.',
@@ -65,6 +67,12 @@ const ZONES = [
   'account.',
   'panel.',
   'admin.',
+  'profile.',
+  'buscojobs.',
+  'employer.',
+  'followup.',
+  'onboarding.ether.',
+  'onboarding.map.',
 ]
 
 const inZones = (key: MessageKey): boolean =>
@@ -129,6 +137,11 @@ describe('qué se puede elegir', () => {
  * marca —"JobIt"— no se traduce y va en la lista de siempre.
  */
 const MIGRATED = [
+  'components/business/BusinessMarket.tsx',
+  'components/business/BusinessPage.tsx',
+  'components/business/Indicators.tsx',
+  'components/command/CommandPalette.tsx',
+  'components/command/EtherChat.tsx',
   'components/board/CategoryChips.tsx',
   'components/board/DynamicIsland.tsx',
   'components/board/FilterBar.tsx',
@@ -140,9 +153,19 @@ const MIGRATED = [
   'components/board/States.tsx',
   'components/board/Tracking.tsx',
   'components/board/ViewTabs.tsx',
+  'components/employer/EmployerModal.tsx',
   'components/followup/ConfirmDelete.tsx',
+  'components/followup/InterviewsArea.tsx',
+  'components/followup/NotesArea.tsx',
+  'components/profile/BuscoJobsCopy.tsx',
+  'components/profile/CustomSources.tsx',
+  'components/profile/PhotoField.tsx',
+  'components/profile/onboarding/EtherGuide.tsx',
+  'components/profile/onboarding/StepMap.tsx',
+  'components/ether/EtherCompanion.tsx',
   'components/job/ApplyFooter.tsx',
   'components/job/ApplyMessage.tsx',
+  'components/job/CommuteBlock.tsx',
   'components/job/ComposeForm.tsx',
   'components/job/JobCard.tsx',
   'components/job/JobChips.tsx',

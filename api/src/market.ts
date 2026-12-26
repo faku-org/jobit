@@ -1,3 +1,4 @@
+import { departmentOf } from '@jobit/worker/departments'
 import { type Role, roleOf } from '@jobit/worker/roles'
 import {
   type SalarySummary,
@@ -167,7 +168,9 @@ function categoryStats(jobs: Job[]): CategoryStat[] {
 }
 
 function departmentStats(jobs: Job[]): DepartmentStat[] {
-  const groups = groupBy(jobs, (job) => job.department)
+  const groups = groupBy(jobs, (job) =>
+    departmentOf(job.department ?? undefined),
+  )
 
   return [...groups.entries()]
     .map(([value, group]) => ({
@@ -242,6 +245,29 @@ const isNewerThan = (job: Job, days: number, now: number): boolean => {
 export function jobsOfCategory(jobs: Job[], category?: string): Job[] {
   if (!category) return jobs
   return jobs.filter((job) => job.category === category)
+}
+
+export interface MarketScope {
+  category?: string | undefined
+  department?: string | undefined
+}
+
+/**
+ * Las ofertas de un rubro, de un departamento o de los dos cruzados. Un
+ * departamento que no existe no trae ninguna: devolver el tablero entero haría
+ * pasar los números de todo el país por los de un lugar.
+ */
+export function jobsInScope(
+  jobs: Job[],
+  { category, department }: MarketScope,
+): Job[] {
+  const inCategory = jobsOfCategory(jobs, category)
+  if (!department) return inCategory
+  const place = departmentOf(department)
+  if (place === null) return []
+  return inCategory.filter(
+    (job) => departmentOf(job.department ?? undefined) === place,
+  )
 }
 
 export function buildMarketReport(

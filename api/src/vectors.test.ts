@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import {
   EMBEDDING_DIM,
+  MAX_EMBED_CHARS,
   cosine,
   decodeVector,
   dot,
@@ -98,5 +99,14 @@ describe('offerText', () => {
       }),
     ).toBe('Diseñador')
     expect(offerText({})).toBe('')
+  })
+
+  test('una descripción larga se recorta al techo del embedder', () => {
+    const text = offerText({
+      title: 'Diseñador',
+      description: 'x'.repeat(MAX_EMBED_CHARS * 2),
+    })
+    expect(text.length).toBe(MAX_EMBED_CHARS)
+    expect(text.startsWith('Diseñador\nxxx')).toBe(true)
   })
 })

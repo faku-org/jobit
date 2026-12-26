@@ -81,6 +81,7 @@ export const buscojobsCategory = (subcanalId: string): string =>
  * decides first and the taxonomy is the fallback.
  */
 const TITLE_RULES: [RegExp, string][] = [
+  [/venta|vendedor|comercial|mostrador/i, 'ventas'],
   [/docent|profesor|maestr|educador|ayudante de clase|adscript/i, 'educacion'],
   [
     /m[eé]dic|enfermer|odont|psic[oó]log|nutricion|farmac|fisioterap|partera|salud/i,
@@ -120,7 +121,9 @@ const UC_TASK_FAMILY: Record<string, string> = {
   'Asistente/Auxiliar': 'administracion',
 }
 
-function titleCategory(title: string): string | null {
+/** El rubro que nombra el título, o null si no lo dice. Exportado para que
+ * la web elija el contenido de preparación con el mismo criterio. */
+export function titleCategory(title: string): string | null {
   const rule = TITLE_RULES.find(([pattern]) => pattern.test(title))
   return rule ? rule[1] : null
 }
@@ -163,4 +166,59 @@ export function empleoCategory(categorySlugs: string[], title: string): string {
     if (rubro) return rubro
   }
   return titleCategory(title) ?? 'otros'
+}
+/**
+ * Gallito publica el área como texto visible ("Ventas - Comercial"). El
+ * título decide primero, igual que en Empleo.com.uy, y el área es el respaldo.
+ */
+const GALLITO_AREA: [RegExp, string][] = [
+  [/ventas/i, 'ventas'],
+  [/administraci[oó]n|secretariado/i, 'administracion'],
+  [/atenci[oó]n al cliente/i, 'atencion-cliente'],
+  [/log[ií]stica|distribuci[oó]n/i, 'logistica'],
+  [/producci[oó]n/i, 'produccion'],
+  [/tecnolog[ií]as de la informaci[oó]n/i, 'tecnologia'],
+  [/contabilidad|finanzas|auditor/i, 'contabilidad-finanzas'],
+  [/marketing|publicidad/i, 'marketing'],
+  [/recursos humanos/i, 'rrhh'],
+  [/salud/i, 'salud'],
+  [/educaci[oó]n|recreaci[oó]n|deportes/i, 'educacion'],
+  [/arte|dise[ñn]o|comunicaci[oó]n/i, 'diseno'],
+  [/servicios|oficios|construcci[oó]n|arquitectura/i, 'oficios'],
+  [/hoteler[ií]a|gastronom[ií]a|turismo/i, 'otros'],
+  [/teleoperadores|call center/i, 'atencion-cliente'],
+  [/agroindustria/i, 'produccion'],
+  [/seguridad|vigilancia/i, 'oficios'],
+  [/legal/i, 'administracion'],
+  [/directivos|ejecutivos/i, 'administracion'],
+]
+export function gallitoCategory(area: string, title: string): string {
+  if (titleCategory(title)) return titleCategory(title) ?? 'otros'
+  const rule = GALLITO_AREA.find(([pattern]) => pattern.test(area))
+  return rule ? rule[1] : 'otros'
+}
+
+/**
+ * Randstad expone la categoría de su breadcrumb ("administración y
+ * secretariado", "ventas"...). Igual que Gallito, el título decide primero y
+ * el área es el respaldo.
+ */
+const RANDSTAD_AREA: [RegExp, string][] = [
+  [/ventas/i, 'ventas'],
+  [/administraci[oó]n|secretariado/i, 'administracion'],
+  [/atenci[oó]n al cliente|call center/i, 'atencion-cliente'],
+  [/log[ií]stica|transporte|distribuci[oó]n/i, 'logistica'],
+  [/producci[oó]n|industria|manufactura/i, 'produccion'],
+  [/tecnolog[ií]a|inform[aá]tica|\bit\b/i, 'tecnologia'],
+  [/contabilidad|finanzas/i, 'contabilidad-finanzas'],
+  [/recursos humanos/i, 'rrhh'],
+  [/salud/i, 'salud'],
+  [/ingenier[ií]a/i, 'ingenieria'],
+  [/marketing|comunicaci[oó]n|publicidad/i, 'marketing'],
+  [/mantenimiento|construcci[oó]n|oficios|t[eé]cnic/i, 'oficios'],
+]
+export function randstadCategory(area: string, title: string): string {
+  if (titleCategory(title)) return titleCategory(title) ?? 'otros'
+  const rule = RANDSTAD_AREA.find(([pattern]) => pattern.test(area))
+  return rule ? rule[1] : 'otros'
 }

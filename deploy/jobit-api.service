@@ -89,8 +89,9 @@ SystemCallErrorNumber=EPERM
 MemoryDenyWriteExecute=false
 
 LimitNOFILE=8192
-# 512M alcanzaba para servir. La ingesta descomprime cinco megas de JSON, los
-# parsea y los vuelve a serializar, y ese pico entra acá adentro.
+# 512M alcanzaba para servir. La ingesta descomprime cinco megas de JSON (hasta
+# diez con los embeddings la primera vez), los parsea y los vuelve a
+# serializar, y ese pico entra acá adentro.
 MemoryMax=768M
 
 [Install]

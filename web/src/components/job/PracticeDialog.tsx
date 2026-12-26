@@ -1,7 +1,7 @@
-import { GraduationCap, X } from 'lucide-react'
+import { GraduationCap, X } from '../../lib/icons.tsx'
 import { m } from 'motion/react'
 import { useCallback, useEffect, useState } from 'react'
-import { islandTransition } from '../../lib/motion.ts'
+import { islandTransition, press } from '../../lib/motion.ts'
 import { iconButtonClass } from '../../lib/styles.ts'
 import { useT } from '../../hooks/useLocale.ts'
 import { ALL_PREP_KINDS, usePrep } from '../../hooks/usePrep.ts'
@@ -86,7 +86,7 @@ export function PracticeDialog({
           </span>
           <div className="min-w-0 flex-1">
             <h2
-              className="text-[1.0625rem] leading-snug font-semibold tracking-tight text-ink"
+              className="text-title leading-snug font-semibold tracking-tight text-ink"
               id="practice-dialog-title"
             >
               {t('offer.practice.title')}
@@ -100,7 +100,7 @@ export function PracticeDialog({
             aria-label={t('message.close')}
             className={iconButtonClass}
             type="button"
-            whileTap={{ scale: 0.9 }}
+            whileTap={press}
             onClick={close}
           >
             <X aria-hidden className="size-4" />

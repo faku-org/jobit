@@ -1,4 +1,4 @@
-import { RotateCcw, Save } from 'lucide-react'
+import { RotateCcw, Save } from '../../lib/icons.tsx'
 import { type Ref, useId } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import { DEFAULT_TEMPLATES, MESSAGE_KEY } from '../../lib/message.ts'
@@ -10,7 +10,7 @@ import {
 } from '../../lib/resume.ts'
 
 const fieldClass =
-  'w-full rounded-xl border border-sky/60 bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/25 focus:outline-none'
+  'w-full rounded-xl border border-sky/60 bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/25 '
 
 const smallClass =
   'inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-muted transition-colors hover:text-ink disabled:opacity-40 disabled:hover:text-muted'
@@ -94,7 +94,7 @@ export function ComposeForm({
             aria-describedby={missingName ? `${id}-name-error` : undefined}
             aria-invalid={missingName}
             autoComplete="name"
-            className={`${fieldClass} ${missingName ? 'border-red-600 dark:border-red-400' : ''}`}
+            className={`${fieldClass} ${missingName ? 'border-danger' : ''}`}
             id={`${id}-name`}
             maxLength={80}
             placeholder={t('message.namePlaceholder')}
@@ -106,10 +106,7 @@ export function ComposeForm({
             }
           />
           {missingName ? (
-            <p
-              className="text-xs text-red-600 dark:text-red-400"
-              id={`${id}-name-error`}
-            >
+            <p className="text-xs text-danger " id={`${id}-name-error`}>
               {t('message.nameMissing')}
             </p>
           ) : null}
@@ -134,7 +131,11 @@ export function ComposeForm({
               onChangeResume({ ...resume, attachments: event.target.value })
             }
           />
-          <p className="text-xs text-muted">{t('message.attachmentsHint')}</p>
+          {/* Con el aire del radio del campo (`rounded-xl`): el texto empieza
+              donde termina la curva de abajo a la izquierda. */}
+          <p className="pl-3 text-xs text-muted">
+            {t('message.attachmentsHint')}
+          </p>
         </div>
       </div>
 
@@ -146,10 +147,10 @@ export function ComposeForm({
           {t('message.template')}
         </label>
         <textarea
-          className={`${fieldClass} min-h-40 resize-y leading-relaxed lg:min-h-56`}
+          className={`${fieldClass} no-scrollbar min-h-56 resize-y leading-relaxed lg:min-h-72`}
           id={`${id}-template`}
           maxLength={MAX_MESSAGE_CHARS}
-          rows={8}
+          rows={11}
           value={template}
           onChange={(event) => onTemplate(event.target.value)}
         />

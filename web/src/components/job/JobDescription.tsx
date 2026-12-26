@@ -1,4 +1,4 @@
-import { Check, Phone } from 'lucide-react'
+import { Check, Phone } from '../../lib/icons.tsx'
 import { useMemo } from 'react'
 import {
   type Block,
@@ -98,7 +98,7 @@ function BlockView({ block, profile }: { block: Block; profile: Profile }) {
 
   if (block.kind === 'heading') {
     return (
-      <h4 className="mt-6 border-l-[3px] border-brand pl-3 text-[0.9375rem] leading-snug font-semibold tracking-tight text-ink first:mt-0">
+      <h4 className="mt-6 border-l-[3px] border-brand pl-3 text-lead leading-snug font-semibold tracking-tight text-ink first:mt-0">
         {block.text}
       </h4>
     )
@@ -106,7 +106,7 @@ function BlockView({ block, profile }: { block: Block; profile: Profile }) {
 
   if (block.kind === 'fields') {
     return (
-      <dl className="mt-3 grid gap-x-3 gap-y-1.5 rounded-xl bg-mist px-3.5 py-3 sm:grid-cols-[auto_1fr]">
+      <dl className="mt-3 grid gap-x-3 gap-y-1.5 rounded-xl bg-mist px-4 py-3.5 sm:grid-cols-[auto_1fr]">
         {block.rows.map((row) => {
           const hours =
             fold(row.label) === 'horario' ? weeklyHours(row.value) : null
@@ -140,7 +140,7 @@ function BlockView({ block, profile }: { block: Block; profile: Profile }) {
               aria-hidden
               className="mt-2 size-1.5 shrink-0 rounded-full bg-brand"
             />
-            <span className="text-[0.9375rem] leading-relaxed text-ink/80">
+            <span className="text-lead leading-relaxed text-ink/80">
               <Spans marks={findMarks(item, profile, locale)} text={item} />
             </span>
           </li>
@@ -151,7 +151,7 @@ function BlockView({ block, profile }: { block: Block; profile: Profile }) {
 
   if (block.kind === 'contact') {
     return (
-      <div className="mt-4 rounded-xl border border-brand/30 bg-brand/5 px-3.5 py-3">
+      <div className="mt-4 rounded-xl border border-brand/30 bg-brand/5 px-4 py-3.5">
         <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
           <Phone aria-hidden className="size-3.5" />
           {t('offer.contact')}
@@ -176,7 +176,7 @@ function BlockView({ block, profile }: { block: Block; profile: Profile }) {
   }
 
   return (
-    <p className="mt-2.5 text-[0.9375rem] leading-7 text-ink/80">
+    <p className="mt-2.5 text-lead leading-7 text-ink/80">
       <Spans marks={findMarks(block.text, profile, locale)} text={block.text} />
     </p>
   )
@@ -200,7 +200,7 @@ export function JobDescription({ text, profile }: JobDescriptionProps) {
   return (
     <div>
       {perks.length > 0 || matches.length > 0 ? (
-        <div className="mb-4 rounded-xl border border-brand/30 bg-brand/5 px-3.5 py-3">
+        <div className="mb-4 rounded-xl border border-brand/30 bg-brand/5 px-4 py-3.5">
           <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
             <AuraSpark intro={false} />
             {t('offer.perks')}

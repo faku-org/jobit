@@ -1,4 +1,4 @@
-import { Plus, X } from 'lucide-react'
+import { Plus, X } from '../../lib/icons.tsx'
 import { type FormEvent, useId, useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import {
@@ -116,7 +116,7 @@ export function LanguagesField({ value, onChange }: LanguagesFieldProps) {
       ) : null}
 
       {full ? (
-        <p className="text-[0.6875rem] text-onpanel-faint">
+        <p className="text-caption text-onpanel-faint">
           {t('languages.full', { max: MAX_LANGUAGES })}
         </p>
       ) : (

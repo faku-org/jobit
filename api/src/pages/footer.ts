@@ -17,6 +17,11 @@ const COLUMNS: {
     label: 'Buscar trabajo',
     links: [
       { path: '/', label: 'Buscar ofertas' },
+      {
+        path: '/donde-buscar-trabajo-en-uruguay',
+        label: 'Dónde buscar trabajo',
+      },
+      { path: '/primer-empleo', label: 'Primer empleo' },
       { path: '/mercado', label: 'Mercado' },
       { path: '/?view=news', label: 'Novedades' },
     ],
@@ -26,6 +31,7 @@ const COLUMNS: {
     links: [
       { path: '/empresas', label: 'Directorio' },
       { path: '/publicar', label: 'Publicar ofertas' },
+      { path: '/emprendedores', label: 'Emprendedores' },
       { path: '/empresas/entrar', label: 'Entrar al panel' },
       { path: '/?view=services', label: 'Servicios y oficios' },
     ],
@@ -33,6 +39,9 @@ const COLUMNS: {
   {
     label: 'JobIt',
     links: [
+      { path: '/que-es-jobit', label: 'Qué es JobIt' },
+      { path: '/precios', label: 'Precios' },
+      { path: '/comparativas', label: 'Comparativas' },
       { path: '/privacidad', label: 'Privacidad' },
       { path: '/terminos', label: 'Términos' },
       { path: '/contacto', label: 'Contacto' },

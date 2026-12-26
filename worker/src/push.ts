@@ -1,4 +1,9 @@
 import { resolve } from 'node:path'
+import {
+  type PreparedEmbeddings,
+  prepareEmbeddings,
+} from './push-embeddings.ts'
+import type { Job } from './types.ts'
 
 /**
  * Sube `output/jobs.json` a la API.
@@ -6,6 +11,11 @@ import { resolve } from 'node:path'
  * El scrapeo dejó de poder correr en el servidor: BuscoJobs contesta 403 a la
  * IP del VPS. Corre entonces en una máquina común, y este script es cómo lo que
  * produce llega a producción. La contracara está en `api/src/ingest.ts`.
+ *
+ * Antes de subir, la PC genera los embeddings que falten con su EmbeddingGemma
+ * 2 local (la GPU) y los manda en el campo `embeddings` del mismo JSON; si el
+ * embedder local no está, sube solo `jobs.json` y la API los completa en
+ * segundo plano.
  */
 const OUTPUT_PATH = resolve(import.meta.dir, '../output/jobs.json')
 
@@ -35,6 +45,12 @@ async function send(
   }
 }
 
+function jobsFrom(payload: unknown): Job[] | null {
+  if (typeof payload !== 'object' || payload === null) return null
+  const jobs = (payload as { jobs?: unknown }).jobs
+  return Array.isArray(jobs) ? (jobs as Job[]) : null
+}
+
 async function push(): Promise<void> {
   const url = (process.env.JOBIT_INGEST_URL ?? '').trim()
   const token = (process.env.JOBIT_INGEST_TOKEN ?? '').trim()
@@ -53,18 +69,57 @@ async function push(): Promise<void> {
     )
   }
 
-  /** Cinco megas de JSON se van a medio comprimidos, y la subida de una
-   * conexión hogareña es la mitad lenta. La API reconoce las dos formas. */
-  const raw = await file.bytes()
-  const body = Bun.gzipSync(raw)
+  let payload: unknown
+  try {
+    payload = JSON.parse(await file.text())
+  } catch (cause) {
+    return die(`jobs.json no es JSON válido: ${String(cause)}`)
+  }
+
+  let prepared: PreparedEmbeddings | null = null
+  const jobs = jobsFrom(payload)
+  if (jobs) {
+    try {
+      prepared = await prepareEmbeddings(jobs)
+    } catch (cause) {
+      console.warn(
+        `no se pudieron generar los embeddings locales: ${
+          cause instanceof Error ? cause.message : String(cause)
+        }; se sube solo jobs.json y la API los completa en segundo plano`,
+      )
+    }
+  }
+
+  const upload =
+    prepared &&
+    typeof payload === 'object' &&
+    payload !== null &&
+    !Array.isArray(payload)
+      ? { ...(payload as Record<string, unknown>), embeddings: prepared.upload }
+      : payload
+  const encoded = new TextEncoder().encode(JSON.stringify(upload))
+  const vectorCount = prepared ? Object.keys(prepared.upload.vectors).length : 0
+  const body = Bun.gzipSync(encoded)
 
   console.log(
-    `subiendo ${mb(raw.length)} MB (${mb(body.length)} MB comprimidos) a ${url}`,
+    `subiendo ${mb(encoded.length)} MB (${mb(body.length)} MB comprimidos)` +
+      (vectorCount > 0 ? ` con ${vectorCount} embeddings` : '') +
+      ` a ${url}`,
   )
 
   const response = await send(url, token, body)
   const text = await response.text()
   if (!response.ok) die(`la API contestó ${response.status}: ${text}`)
+
+  if (prepared) {
+    try {
+      await prepared.confirmUpload()
+    } catch (cause) {
+      console.warn(
+        `no se pudo guardar la caché de embeddings: ${String(cause)}`,
+      )
+    }
+  }
 
   console.log(`listo: ${text}`)
 }

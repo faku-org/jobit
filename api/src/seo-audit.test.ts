@@ -155,6 +155,67 @@ describe('auditoría SEO del sitemap', () => {
     expect(problems).toEqual([])
   })
 
+  test('/pricing redirige a /precios y /precios responde en HTML', async () => {
+    const redirect = await call('/pricing')
+    expect(redirect.status).toBe(301)
+    expect(redirect.headers.get('location')).toBe('/precios')
+    const page = await call('/precios')
+    expect(page.status).toBe(200)
+    expect(page.headers.get('content-type')).toContain('text/html')
+  })
+
+  test('las preguntas del comprador y comparativas están en el sitemap', async () => {
+    const paths = await sitemapPaths()
+    for (const path of [
+      '/que-es-jobit',
+      '/precios',
+      '/donde-buscar-trabajo-en-uruguay',
+      '/emprendedores',
+      '/comparativas',
+      '/comparativas/jobit-vs-buscojobs',
+      '/trabajo-sin-experiencia',
+      '/primer-empleo',
+      '/trabajo-para-estudiantes',
+      '/trabajo-part-time',
+      '/llamados-publicos',
+    ])
+      expect(paths).toContain(path)
+  })
+
+  test('la guía de portales cuenta las ofertas del feed por fuente', async () => {
+    const response = await call('/donde-buscar-trabajo-en-uruguay')
+    expect(response.status).toBe(200)
+    const html = await response.text()
+    expect(html).toContain('3 avisos en JobIt<')
+    expect(html).toContain('3 avisos en total')
+  })
+
+  test('llms.txt, la portada, nginx y Vite conocen la guía de portales', async () => {
+    const root = join(import.meta.dir, '../..')
+    for (const file of [
+      'web/public/llms.txt',
+      'web/index.html',
+      'web/vite.config.ts',
+      'deploy/nginx.conf',
+    ])
+      expect(await Bun.file(join(root, file)).text()).toContain(
+        'donde-buscar-trabajo-en-uruguay',
+      )
+  })
+
+  test('la portada en texto es solo para quien no acepta HTML', async () => {
+    const nginx = await Bun.file(
+      join(import.meta.dir, '../../deploy/nginx.conf'),
+    ).text()
+    const source = nginx.match(/\$http_accept ~\* "([^"]+)"/)?.[1]
+    expect(source).toBeDefined()
+    const cli = new RegExp(source!, 'i')
+    expect(cli.test('text/plain')).toBe(true)
+    expect(cli.test('text/html, text/plain;q=0.8, */*')).toBe(false)
+    expect(cli.test('text/plain, text/html')).toBe(false)
+    expect(cli.test('text/html,application/xhtml+xml')).toBe(false)
+  })
+
   test('robots deja pasar a los rastreadores de IA y apunta al sitemap', async () => {
     const robots = await Bun.file(
       join(import.meta.dir, '../../web/public/robots.txt'),
@@ -164,7 +225,10 @@ describe('auditoría SEO del sitemap', () => {
     for (const bot of [
       'GPTBot',
       'ClaudeBot',
+      'OAI-SearchBot',
+      'ChatGPT-User',
       'PerplexityBot',
+      'CCBot',
       'Google-Extended',
     ])
       expect(robots).not.toMatch(

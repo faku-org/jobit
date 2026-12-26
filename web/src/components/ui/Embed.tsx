@@ -6,7 +6,7 @@ import {
   MapPin,
   Sparkles,
   Wallet,
-} from 'lucide-react'
+} from '../../lib/icons.tsx'
 import { useEffect, useState } from 'react'
 import { useLocale } from '../../hooks/useLocale.ts'
 import { useTheme } from '../../hooks/useTheme.ts'
@@ -46,7 +46,7 @@ function Card({ job }: { job: Job }) {
   return (
     <Frame>
       <div className="flex items-start justify-between gap-3">
-        <h1 className="text-[0.9375rem] leading-snug font-semibold tracking-tight">
+        <h1 className="text-lead leading-snug font-semibold tracking-tight">
           {upcoming ? (
             job.title
           ) : (
@@ -179,7 +179,7 @@ export function Embed({ id, theme }: EmbedProps) {
   if (!job) {
     return (
       <Frame>
-        <div className="animate-pulse">
+        <div className="skeleton-pulse">
           <div className="h-4 w-3/5 rounded-full bg-sky/60" />
           <div className="mt-3 h-3 w-2/5 rounded-full bg-mist" />
           <div className="mt-4 flex gap-2">

@@ -22,17 +22,17 @@ export function Changelog() {
         {CHANGELOG.map((entry) => (
           <article
             className="rounded-2xl border border-sky/60 bg-surface p-4"
-            key={entry.version}
+            key={`${entry.version}-${entry.title.es}`}
           >
             <header className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-              <span className="rounded-full bg-wash px-2 py-0.5 font-mono text-[0.6875rem] font-medium text-soft">
+              <span className="rounded-full bg-wash px-2 py-0.5 font-mono text-caption font-medium text-soft">
                 v{entry.version}
               </span>
               <span className="text-xs text-muted tabular-nums">
                 {releaseDay(entry.date, locale)}
               </span>
               {entry.audience === 'internal' ? (
-                <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[0.6875rem] font-semibold text-brand">
+                <span className="rounded-full bg-brand/10 px-2 py-0.5 text-caption font-semibold text-brand">
                   {t('changelog.internal')}
                 </span>
               ) : null}

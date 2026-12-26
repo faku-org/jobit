@@ -18,6 +18,12 @@ import {
 import * as boosts from './boosts.ts'
 import { verifyCfAccess } from './cf-access.ts'
 import * as companies from './companies.ts'
+import {
+  ASSUMPTION_LIMITS,
+  economicsReport,
+  saveAssumptions,
+} from './economics.ts'
+import * as feedback from './feedback.ts'
 import { COMPANY_STATUSES } from './companies.ts'
 import { keyConfigured, sign, verifySignature } from './crypto.ts'
 import { type Limit, clientKey, take } from './limit.ts'
@@ -27,10 +33,13 @@ import * as queue from './queue.ts'
 import { DECISIONS } from './queue.ts'
 import { REVIEW_STATUSES, byId as reviewsById } from './reviews.ts'
 import { searchReport } from './searchconsole.ts'
+import { loadAnalyticsDigest } from './analytics-digest.ts'
 import { byId as servicesById, list as servicesList } from './services.ts'
 import { generateSecret, otpauthUrl, verifyTotp } from './totp.ts'
 import { loadAdminMetrics, metricsToCsv } from './admin-metrics.ts'
 import { loadAnalyticsExport, loadUsage } from './usage.ts'
+import * as userPlans from './user-plan.ts'
+import * as users from './users.ts'
 
 /**
  * Probar claves es lo único que se puede atacar sin estar adentro, así que
@@ -436,6 +445,58 @@ const adminRoutes = new Elysia({ prefix: '/api/admin' })
     const account = adminId ? admins.byId(adminId) : null
     return { status: 'ok', username: account?.username ?? '' }
   })
+  /* --- Feedback de quien usa la app --------------------------------------- */
+  .get('/feedback', () => ({ feedback: feedback.list() }))
+  .post(
+    '/feedback/:id/comments',
+    ({ params, body, adminId, status }) => {
+      if (!feedback.findById(params.id)) {
+        return status(404, { error: 'ese feedback no existe' })
+      }
+      const author = adminId
+        ? (admins.byId(adminId)?.username ?? 'admin')
+        : 'admin'
+      const comment = feedback.addComment(params.id, author, body.body)
+      if (!comment)
+        return status(422, { error: 'el comentario no puede estar vacío' })
+      return status(201, { comment })
+    },
+    {
+      params: t.Object({ id: t.String({ maxLength: 64 }) }),
+      body: t.Object({ body: t.String({ minLength: 1, maxLength: 2000 }) }),
+    },
+  )
+  .get(
+    '/feedback/:id/screenshot',
+    ({ params, status }) => {
+      const bytes = feedback.screenshotFor(params.id)
+      if (!bytes) return status(404, { error: 'ese feedback no tiene captura' })
+      return new Response(bytes, {
+        headers: {
+          'content-type': 'image/webp',
+          'cache-control': 'private, no-store',
+        },
+      })
+    },
+    {
+      params: t.Object({ id: t.String({ maxLength: 64 }) }),
+    },
+  )
+  .patch(
+    '/feedback/:id',
+    ({ params, body, status }) =>
+      feedback.setStatus(params.id, body.status)
+        ? { status: 'ok' }
+        : status(404, { error: 'ese feedback no existe' }),
+    {
+      params: t.Object({ id: t.String({ maxLength: 64 }) }),
+      body: t.Object({
+        status: t.Union(
+          feedback.FEEDBACK_STATUSES.map((value) => t.Literal(value)),
+        ),
+      }),
+    },
+  )
   /* --- Admins: la lista, las invitaciones y la revocación ---------------- */
   .get('/admins', ({ adminId }) => ({
     admins: admins.list().map((entry) => ({
@@ -481,6 +542,19 @@ const adminRoutes = new Elysia({ prefix: '/api/admin' })
       days: t.Optional(t.Numeric({ minimum: 0, maximum: 395 })),
     }),
   })
+  /** Mercado y economía unitaria (`economics.ts`). El PUT es el autoguardado
+   * de los supuestos y devuelve el cálculo ya rehecho. */
+  .get('/economics', () => economicsReport())
+  .put('/economics', ({ body }) => economicsReport(saveAssumptions(body)), {
+    body: t.Object(
+      Object.fromEntries(
+        Object.entries(ASSUMPTION_LIMITS).map(([key, { min, max }]) => [
+          key,
+          t.Number({ minimum: min, maximum: max }),
+        ]),
+      ),
+    ),
+  })
   /** El mismo corte en CSV, una fila por dato con su sección. */
   .get(
     '/metrics.csv',
@@ -508,6 +582,17 @@ const adminRoutes = new Elysia({ prefix: '/api/admin' })
         `attachment; filename="jobit-analytics-${report.from}-${report.to}.json"`
       return report
     },
+    {
+      query: t.Object({
+        days: t.Optional(t.Numeric({ minimum: 1, maximum: 395 })),
+      }),
+    },
+  )
+  /** El corte anterior + Search Console en un solo JSON para agentes o
+   * herramientas externas. Mismos datos agregados, sin eventos crudos. */
+  .get(
+    '/analytics/digest',
+    ({ query }) => loadAnalyticsDigest(query.days ?? 30),
     {
       query: t.Object({
         days: t.Optional(t.Numeric({ minimum: 1, maximum: 395 })),
@@ -694,6 +779,41 @@ const adminRoutes = new Elysia({ prefix: '/api/admin' })
       revokeApiKey(params.id)
         ? { status: 'ok' }
         : status(404, { error: 'esa clave no existe' }),
+    { params: t.Object({ id: t.String({ maxLength: 64 }) }) },
+  )
+  /** Plan premium de cuentas de usuario (#265): cupo alto de la clave de Treg
+   * compartida. Hasta que exista cobro lo otorga el admin a mano, igual que el
+   * plan de IA de empresa (`ai/admin-routes.ts`). El `:id` puede ser el id o
+   * el handle de la cuenta. */
+  .get('/user-plans', () => ({
+    plans: userPlans.listUserPlans(),
+    max_days: userPlans.MAX_GRANT_DAYS,
+  }))
+  .post(
+    '/users/:id/plan',
+    ({ params, body, status }) => {
+      const user = users.byId(params.id) ?? users.byHandle(params.id)
+      if (!user) return status(404, { error: 'esa cuenta no existe' })
+      const granted = userPlans.grantUserPlan(user.id, body.days)
+      if (granted.ok) return granted.value
+      return status(422, { error: granted.error })
+    },
+    {
+      params: t.Object({ id: t.String({ maxLength: 64 }) }),
+      body: t.Object({
+        days: t.Integer({ minimum: 1, maximum: userPlans.MAX_GRANT_DAYS }),
+      }),
+    },
+  )
+  .delete(
+    '/users/:id/plan',
+    ({ params, status }) => {
+      const user = users.byId(params.id) ?? users.byHandle(params.id)
+      if (!user) return status(404, { error: 'esa cuenta no existe' })
+      return userPlans.revokeUserPlan(user.id)
+        ? { status: 'ok' }
+        : status(404, { error: 'esa cuenta no tiene plan premium' })
+    },
     { params: t.Object({ id: t.String({ maxLength: 64 }) }) },
   )
 

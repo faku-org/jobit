@@ -12,7 +12,9 @@ import type { Facet, Meta, Preferences } from '../../lib/types.ts'
 import { AccountSection } from '../account/AccountSection.tsx'
 import { DeviceSyncSection } from '../account/DeviceSyncSection.tsx'
 import { McpSection } from '../account/McpSection.tsx'
+import { BuscoJobsCopy } from './BuscoJobsCopy.tsx'
 import { PROFILE_SECTIONS, type ProfileSectionId } from './profile-sections.ts'
+import { AiKeysBlock } from '../settings/AiKeysBlock.tsx'
 import { ConfigPanel } from '../settings/ConfigPanel.tsx'
 import { PreferencesPanel, SourcesPanel } from './Preferences.tsx'
 import {
@@ -68,6 +70,8 @@ export interface ProfileProps {
   onSearchBoard: () => void
   onOpenTest: () => void
   onPrefetchTest: () => void
+  /** Vuelve a mostrar el recorrido inicial sin borrar datos. */
+  onReplayOnboarding: () => void
 }
 
 /** Qué parte del bloque de CV muestra cada tarjeta. */
@@ -119,6 +123,16 @@ export function ProfileSection({
             onChangeResume={props.onChangeResume}
             onImportCv={props.onImportCv}
             onSearchBoard={props.onSearchBoard}
+          />
+        </ConfigPanel>
+      )
+    case 'cv-buscojobs':
+      return (
+        <ConfigPanel hint={hint} id="cv-buscojobs" title={title}>
+          <BuscoJobsCopy
+            profile={props.profile}
+            resume={props.resume}
+            onChangeResume={props.onChangeResume}
           />
         </ConfigPanel>
       )
@@ -196,7 +210,14 @@ export function ProfileSection({
             usage={props.usage}
             onChangePrivacy={props.onChangePrivacy}
             onEraseEverything={props.onEraseEverything}
+            onReplayOnboarding={props.onReplayOnboarding}
           />
+        </ConfigPanel>
+      )
+    case 'ia':
+      return (
+        <ConfigPanel hint={hint} id="ia" title={title}>
+          <AiKeysBlock />
         </ConfigPanel>
       )
   }

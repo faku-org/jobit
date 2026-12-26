@@ -7,6 +7,7 @@ import {
 } from '@jobit/worker/content/resources'
 import type { ContentItem } from '@jobit/worker/content/types'
 import { escapeHtml, layout } from './pages.ts'
+import { button, hero, section } from './pages/components.ts'
 
 /**
  * Las páginas de recursos por rubro (`/recursos` y `/recursos/<rubro>`).
@@ -73,17 +74,35 @@ export function resourcesPageHtml(
   const groups = RESOURCE_TYPES.map((type) => {
     const inGroup = ordered.filter((item) => resourceType(item) === type.id)
     return inGroup.length > 0
-      ? `<h2>${escapeHtml(type.label)}</h2><ul class="jobs">${inGroup.map(resourceHtml).join('')}</ul>`
+      ? section(
+          type.id,
+          escapeHtml(type.label),
+          `<ul class="jobs">${inGroup.map(resourceHtml).join('')}</ul>`,
+        )
       : ''
   }).join('')
 
   const hasSponsored = ordered.some((item) => item.sponsored)
 
   const body = `
-<h1>Recursos para aprender y practicar en ${escapeHtml(label)}</h1>
-<p>Plataformas de práctica, documentación, cursos, videos y podcasts para ${escapeHtml(label)}, elegidos a mano. Son sitios de terceros: JobIt no es el autor ni garantiza su contenido.</p>
-<a class="cta" href="/?category=${encodeURIComponent(slug)}">Ver las ofertas de ${escapeHtml(label)} en JobIt</a>
-${hasInterview ? `<a class="cta ghost" href="/entrevista/${encodeURIComponent(slug)}">Preguntas de entrevista de ${escapeHtml(label)}</a>` : ''}
+${hero(
+  'Recursos',
+  `Recursos para aprender y practicar en ${escapeHtml(label)}`,
+  `Plataformas de práctica, documentación, cursos, videos y podcasts para ${escapeHtml(label)}, elegidos a mano. Son sitios de terceros: JobIt no es el autor ni garantiza su contenido.`,
+  [
+    button(
+      `/?category=${encodeURIComponent(slug)}`,
+      `Ver las ofertas de ${escapeHtml(label)} en JobIt`,
+    ),
+    hasInterview
+      ? button(
+          `/entrevista/${encodeURIComponent(slug)}`,
+          `Preguntas de entrevista de ${escapeHtml(label)}`,
+          'ghost',
+        )
+      : '',
+  ].filter(Boolean),
+)}
 ${groups}
 <p class="muted">Los recursos van ordenados por tipo y por nombre. ${hasSponsored ? 'Los marcados como Patrocinado tienen un acuerdo comercial con JobIt, y eso no cambia su lugar en la lista.' : 'Hoy ninguno tiene acuerdo comercial con JobIt; si alguno lo tuviera, se marcaría como Patrocinado y su enlace llevaría rel=&quot;sponsored&quot;, sin cambiar su lugar en la lista.'}</p>`
 
@@ -113,8 +132,11 @@ export function resourcesIndexHtml(items: ContentItem[]): string {
         'Plataformas de práctica, documentación, cursos, videos y podcasts por rubro, para prepararte antes de postularte. Los enlaces patrocinados están marcados.',
       path: '/recursos',
     },
-    `<h1>Recursos para aprender y practicar</h1>
-<p>Elegí tu rubro y mirá dónde practicar, qué documentación leer y qué cursos hacer.</p>
-<ul class="jobs">${rows}</ul>`,
+    `${hero(
+      'Recursos',
+      'Recursos para aprender y practicar',
+      'Elegí tu rubro y mirá dónde practicar, qué documentación leer y qué cursos hacer.',
+    )}
+${section('rubros', 'Por rubro', `<ul class="jobs">${rows}</ul>`)}`,
   )
 }

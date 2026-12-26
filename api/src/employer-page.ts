@@ -1,3 +1,4 @@
+import { isAnonymousCompany } from '@jobit/worker/company'
 import { companySizeLabel } from './companies.ts'
 import {
   type EmployerProfile,
@@ -10,6 +11,7 @@ import {
   escapeHtml,
   layout,
 } from './pages.ts'
+import { button, dataTable, hero, section } from './pages/components.ts'
 import type { Job } from './types.ts'
 
 /**
@@ -112,6 +114,8 @@ export function employerPageHtml(
     description,
     path: employerPath(profile.value),
     jsonLd: employerLd(label, safeWebsite(website)),
+    // "Importante empresa" no es una empresa: junta avisos anónimos.
+    noindex: isAnonymousCompany(label),
   }
 
   const tagline = extras?.tagline?.trim() ?? ''
@@ -146,40 +150,60 @@ export function employerPageHtml(
   const listed = jobs.slice(0, LISTED)
   const appLink = `/?company=${encodeURIComponent(profile.value)}`
 
+  const lede = `${escapeHtml(label)} tiene <strong>${count}</strong> ${plural(count, 'oferta publicada', 'ofertas publicadas')} en JobIt${profile.noExperience > 0 ? `, ${profile.noExperience} sin pedir experiencia` : ''}.`
+
   const body = `
 <article>
-<h1>Trabajar en ${escapeHtml(label)}</h1>
-<p>${escapeHtml(label)} tiene <strong>${count}</strong> ${plural(count, 'oferta publicada', 'ofertas publicadas')} en JobIt${profile.noExperience > 0 ? `, ${profile.noExperience} sin pedir experiencia` : ''}.</p>
-${tagline ? `<p>${escapeHtml(tagline)}</p>` : ''}
+${hero(
+  'Empresa',
+  `Trabajar en ${escapeHtml(label)}`,
+  lede,
+  [
+    button(appLink, 'Ver sus ofertas en JobIt'),
+    websiteLink
+      ? `<a class="btn ghost" href="${escapeHtml(websiteLink)}" rel="noopener nofollow" target="_blank">Sitio de ${escapeHtml(label)}</a>`
+      : '',
+  ].filter(Boolean),
+)}
+${tagline ? `<p class="lede">${escapeHtml(tagline)}</p>` : ''}
 ${profile.categories.length > 0 ? `<div class="chips">${profile.categories.map((entry) => chip(`${entry.label} · ${entry.count}`)).join('')}</div>` : ''}
-<a class="cta" href="${appLink}">Ver sus ofertas en JobIt</a>
-${websiteLink ? `<a class="cta ghost" href="${escapeHtml(websiteLink)}" rel="noopener nofollow" target="_blank">Sitio de ${escapeHtml(label)}</a>` : ''}
-<h2>Resumen</h2>
-<table><tbody>${facts}</tbody></table>
+${section('resumen', 'Resumen', dataTable(facts))}
 ${
   profile.roles.length > 0
-    ? `<h2>Puestos más buscados</h2><table><tbody>${profile.roles
-        .map(
-          (role) =>
-            `<tr><td>${escapeHtml(role.label)}</td><td>${role.count}</td></tr>`,
-        )
-        .join('')}</tbody></table>`
+    ? section(
+        'puestos',
+        'Puestos más buscados',
+        dataTable(
+          profile.roles
+            .map(
+              (role) =>
+                `<tr><td>${escapeHtml(role.label)}</td><td>${role.count}</td></tr>`,
+            )
+            .join(''),
+        ),
+      )
     : ''
 }
-<h2>Ofertas de ${escapeHtml(label)}</h2>
-<ul class="jobs">${listed.map(offerItem).join('')}</ul>
-<p class="muted">${jobs.length} ${plural(jobs.length, 'oferta', 'ofertas')}${jobs.length > LISTED ? ` (mostrando las ${LISTED} más recientes)` : ''}.</p>
+${section(
+  'ofertas',
+  `Ofertas de ${escapeHtml(label)}`,
+  `<ul class="jobs">${listed.map(offerItem).join('')}</ul>`,
+  `${jobs.length} ${plural(jobs.length, 'oferta', 'ofertas')}${jobs.length > LISTED ? ` (mostrando las ${LISTED} más recientes)` : ''}`,
+)}
 <!-- Publicaciones: sección futura de la empresa (todavía sin contenido). Va acá, después de las ofertas, cuando exista. -->
 </article>
 <p class="muted">Es lo que JobIt ve en sus ofertas: no hay datos de empleados ni de la empresa por fuera de los avisos publicados.</p>`
 
-  return layout(meta, body)
+  return layout(meta, body, { wide: true })
 }
 
-/** Una entrada por empresa con al menos `MIN_SITEMAP_OFFERS` ofertas. */
+/** Una entrada por empresa con nombre y al menos `MIN_SITEMAP_OFFERS` ofertas. */
 export function employerSitemapEntries(jobs: Job[]): SitemapEntry[] {
   return employerFacets(jobs, undefined, Number.POSITIVE_INFINITY)
-    .filter((facet) => facet.count >= MIN_SITEMAP_OFFERS)
+    .filter(
+      (facet) =>
+        facet.count >= MIN_SITEMAP_OFFERS && !isAnonymousCompany(facet.label),
+    )
     .map((facet) => ({
       path: employerPath(facet.value),
       changefreq: 'weekly' as const,

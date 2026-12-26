@@ -1,22 +1,24 @@
 import {
-  AtSign,
-  BookOpen,
-  Briefcase,
-  Camera,
+  BehanceIcon,
+  DribbbleIcon,
+  GitHubIcon,
+  GitLabIcon,
+  InstagramIcon,
+  LinkedInIcon,
+  MediumIcon,
+  TikTokIcon,
+  XBrandIcon,
+  YouTubeIcon,
+} from '../../lib/brandIcons.tsx'
+import {
   ExternalLink,
-  FolderGit2,
-  GitBranch,
   Globe,
   Link2,
   MessageSquare,
-  Music,
-  Palette,
-  PenTool,
   Plus,
-  Video,
   X,
-  type LucideIcon,
-} from 'lucide-react'
+  type IconComponent,
+} from '../../lib/icons.tsx'
 import { type ClipboardEvent, type FormEvent, useId, useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import {
@@ -26,6 +28,7 @@ import {
   MAX_USERNAME_CHARS,
   detectNetwork,
   hasUsername,
+  isBlockedLink,
   looksLikeLink,
   normalizeLinkUrl,
   urlFromUsername,
@@ -40,6 +43,7 @@ import {
   panelInputClass,
   panelRemoveClass,
 } from './PanelControls.tsx'
+import { SiteFavicon } from './SiteFavicon.tsx'
 
 interface LinksFieldProps {
   value: ResumeLink[]
@@ -67,21 +71,22 @@ const MORE_KINDS: LinkKind[] = [
 ]
 
 /**
- * Ícono por red. lucide-react ya no trae marcas, así que cada red lleva un
- * genérico propio y reconocible (maletín para lo laboral, cámara para
- * Instagram, video para YouTube…) en vez de un SVG de marca dibujado a mano.
+ * Ícono por red: las redes conocidas usan su marca real (de RuneIcons, en
+ * `brandIcons.tsx`). Stack Overflow no tiene marca en el set, y "Portfolio o
+ * web" / "Otro" usan un genérico; en la lista, los links propios muestran el
+ * favicon de su sitio.
  */
-const KIND_ICON: Record<LinkKind, LucideIcon> = {
-  linkedin: Briefcase,
-  github: GitBranch,
-  gitlab: FolderGit2,
-  behance: PenTool,
-  dribbble: Palette,
-  instagram: Camera,
-  x: AtSign,
-  youtube: Video,
-  tiktok: Music,
-  medium: BookOpen,
+const KIND_ICON: Record<LinkKind, IconComponent> = {
+  linkedin: LinkedInIcon,
+  github: GitHubIcon,
+  gitlab: GitLabIcon,
+  behance: BehanceIcon,
+  dribbble: DribbbleIcon,
+  instagram: InstagramIcon,
+  x: XBrandIcon,
+  youtube: YouTubeIcon,
+  tiktok: TikTokIcon,
+  medium: MediumIcon,
   stackoverflow: MessageSquare,
   portfolio: Globe,
   other: Link2,
@@ -154,6 +159,10 @@ export function LinksField({ value, onChange }: LinksFieldProps) {
       /* Una URL de red conocida manda sobre la red elegida. */
       network = detectNetwork(clean) ?? kind
     }
+    if (isBlockedLink(url)) {
+      setError(t('links.blocked'))
+      return
+    }
     const added: ResumeLink = { kind: network ?? 'other', url }
 
     if (value.some((entry) => entry.url === url)) {
@@ -186,7 +195,10 @@ export function LinksField({ value, onChange }: LinksFieldProps) {
       : { kind: detectNetwork(clean) ?? kind ?? 'other', url: clean }
   }
   const candidate = pending()
-  const readable = candidate !== null && readSource(candidate) !== null
+  const readable =
+    candidate !== null &&
+    !isBlockedLink(candidate.url) &&
+    readSource(candidate) !== null
   const linkedin = (candidate?.kind ?? kind) === 'linkedin'
   const readId = `links-read-${useId()}`
 
@@ -197,15 +209,24 @@ export function LinksField({ value, onChange }: LinksFieldProps) {
           {value.map((entry) => {
             const user = usernameFromUrl(entry.kind, entry.url)
             const KindIcon = KIND_ICON[entry.kind]
+            const ownSite = entry.kind === 'portfolio' || entry.kind === 'other'
             return (
               <li
                 key={entry.url}
                 className="flex items-center gap-2 rounded-xl bg-onpanel-wash px-3 py-1"
               >
-                <KindIcon
-                  aria-hidden
-                  className="size-4 shrink-0 text-onpanel-muted"
-                />
+                {ownSite ? (
+                  <SiteFavicon
+                    className="size-4 shrink-0 text-onpanel-muted"
+                    fallback={KindIcon}
+                    url={entry.url}
+                  />
+                ) : (
+                  <KindIcon
+                    aria-hidden
+                    className="size-4 shrink-0 text-onpanel-muted"
+                  />
+                )}
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-semibold text-onpanel">
                     {labelOf(entry.kind)}
@@ -242,7 +263,7 @@ export function LinksField({ value, onChange }: LinksFieldProps) {
       ) : null}
 
       {full ? (
-        <p className="text-[0.6875rem] text-onpanel-faint">
+        <p className="text-caption text-onpanel-faint">
           {t('links.full', { max: MAX_LINKS })}
         </p>
       ) : (
@@ -345,7 +366,7 @@ export function LinksField({ value, onChange }: LinksFieldProps) {
               />
               <span className="text-xs leading-relaxed text-onpanel/85">
                 {t('links.read.optIn')}
-                <span className="block text-[0.6875rem] text-onpanel-faint">
+                <span className="block text-caption text-onpanel-faint">
                   {candidate !== null && readSource(candidate) === 'github'
                     ? t('links.read.optIn.github')
                     : t('links.read.optIn.site')}
@@ -354,13 +375,13 @@ export function LinksField({ value, onChange }: LinksFieldProps) {
             </label>
           ) : null}
           {linkedin ? (
-            <p className="text-[0.6875rem] leading-relaxed text-onpanel-faint">
+            <p className="text-caption leading-relaxed text-onpanel-faint">
               {t('links.read.linkedin')}
             </p>
           ) : null}
           {error ? (
             <p
-              className="text-[0.6875rem] text-onpanel"
+              className="text-caption text-onpanel"
               id="link-error"
               role="alert"
             >

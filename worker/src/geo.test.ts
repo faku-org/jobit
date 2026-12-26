@@ -3,7 +3,10 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
+  attachGeo,
   buildQuery,
+  cacheKey,
+  carriedGeo,
   extractAddress,
   GeoCache,
   chooseProvider,
@@ -14,6 +17,7 @@ import {
   nameMatches,
   type Fetcher,
 } from './geo.ts'
+import { insideDepartment } from './department-bounds.ts'
 import type { Job } from './types.ts'
 
 const job = (over: Partial<Job> = {}): Job => ({
@@ -165,7 +169,7 @@ describe('Places', () => {
     console.warn = original
     expect(calls).toBe(0)
     expect(warns).toEqual([
-      'geo: sin GOOGLE_MAPS_API_KEY ni SERPER_API_KEY, las ofertas quedan sin ubicación',
+      'geo: sin GOOGLE_MAPS_API_KEY ni SERPER_API_KEY, solo se conservan las ubicaciones de la corrida anterior',
     ])
   })
 
@@ -187,6 +191,7 @@ describe('Places', () => {
       label: 'Tienda Inglesa, Pocitos, Montevideo',
       source: 'places',
       place_id: 'ChIJabc',
+      checked_at: expect.any(String),
     })
     expect(seen!.body.regionCode).toBe('UY')
     expect(seen!.body.locationRestriction).toBeDefined()
@@ -311,6 +316,7 @@ describe('Serper', () => {
       label: 'Tienda Inglesa, Pocitos, Montevideo',
       source: 'places',
       place_id: 'ChIJser',
+      checked_at: expect.any(String),
     })
     expect(seen!.url).toBe('https://google.serper.dev/places')
     expect(seen!.headers['X-API-KEY']).toBe('s')
@@ -384,5 +390,154 @@ describe('elección del proveedor', () => {
     expect(
       chooseProvider({ GEO_PROVIDER: 'serper', GOOGLE_MAPS_API_KEY: 'g' }),
     ).toBeNull()
+  })
+})
+
+describe('conservar la ubicación de la corrida anterior', () => {
+  const DAY = 24 * 60 * 60 * 1000
+  const now = Date.parse('2026-12-23T12:00:00Z')
+  const previousGeo = (checkedAt: string) => ({
+    lat: -34.91,
+    lng: -56.15,
+    label: 'Tienda Inglesa, Pocitos, Montevideo',
+    source: 'places' as const,
+    place_id: 'ChIJabc',
+    checked_at: checkedAt,
+  })
+  const before = (checkedAt: string, over: Partial<Job> = {}) =>
+    new Map([['a', job({ ...over, geo: previousGeo(checkedAt) })]])
+  const quiet = <T>(fn: () => Promise<T>): Promise<T> => {
+    const original = console.warn
+    console.warn = () => {}
+    return fn().finally(() => {
+      console.warn = original
+    })
+  }
+
+  test('sin clave conserva la anterior en vez de borrarla', async () => {
+    const jobs = [job()]
+    const result = await quiet(() =>
+      attachGeo(jobs, {
+        provider: null,
+        cache: GeoCache.memory(),
+        now: () => now,
+        previous: [...before('2026-12-22T04:30:00Z').values()],
+      }),
+    )
+    expect(jobs[0]?.geo?.place_id).toBe('ChIJabc')
+    expect(result).toEqual({
+      resolved: 1,
+      requests: 0,
+      deferred: 0,
+      kept: 1,
+      outside: 0,
+    })
+  })
+
+  test('sin presupuesto también conserva', async () => {
+    const jobs = [job()]
+    const result = await attachGeo(jobs, {
+      provider: googlePlaces('k', places('Tienda Inglesa', -34.9, -56.1)),
+      cache: GeoCache.memory(),
+      budget: 0,
+      now: () => now,
+      previous: [...before('2026-12-22T04:30:00Z').values()],
+    })
+    expect(jobs[0]?.geo?.place_id).toBe('ChIJabc')
+    expect(result.kept).toBe(1)
+    expect(result.deferred).toBe(1)
+  })
+
+  test('si se consultó y no hay lugar, no revive la anterior', async () => {
+    const jobs = [job()]
+    await attachGeo(jobs, {
+      provider: googlePlaces('k', async () => Response.json({})),
+      cache: GeoCache.memory(),
+      now: () => now,
+      previous: [...before('2026-12-22T04:30:00Z').values()],
+    })
+    expect(jobs[0]?.geo).toBeNull()
+  })
+
+  test('vencida a los 28 días', () => {
+    const old = new Date(now - 28 * DAY).toISOString()
+    expect(carriedGeo(job(), before(old), now)).toBeNull()
+    const recent = new Date(now - 27 * DAY).toISOString()
+    expect(carriedGeo(job(), before(recent), now)?.place_id).toBe('ChIJabc')
+  })
+
+  test('sin fecha de consulta no se conserva', () => {
+    const map = new Map([
+      ['a', job({ geo: { ...previousGeo(''), checked_at: undefined } })],
+    ])
+    expect(carriedGeo(job(), map, now)).toBeNull()
+  })
+
+  test('si cambió la empresa o el lugar buscado, no se conserva', () => {
+    const map = before('2026-12-22T04:30:00Z')
+    expect(carriedGeo(job({ company: 'Farmashop' }), map, now)).toBeNull()
+    expect(carriedGeo(job({ city: 'Carrasco' }), map, now)).toBeNull()
+  })
+})
+
+describe('lugar fuera del departamento de la oferta', () => {
+  // La oficina de Randstad en Montevideo, la que Google devuelve para
+  // "Randstad, Maldonado".
+  const OFFICE = places('Randstad', -34.8890861, -56.1658774)
+
+  test('una agencia del interior ubicada en Montevideo queda sin pin', async () => {
+    const jobs = [job({ company: 'Randstad', department: 'Maldonado' })]
+    const result = await attachGeo(jobs, {
+      provider: googlePlaces('k', OFFICE),
+      cache: GeoCache.memory(),
+    })
+    expect(jobs[0]?.geo).toBeNull()
+    expect(result.outside).toBe(1)
+    expect(result.resolved).toBe(0)
+  })
+
+  test('la misma oficina sirve para una oferta de Montevideo', async () => {
+    const jobs = [job({ company: 'Randstad', department: 'Montevideo' })]
+    await attachGeo(jobs, {
+      provider: googlePlaces('k', OFFICE),
+      cache: GeoCache.memory(),
+    })
+    expect(jobs[0]?.geo?.lat).toBeCloseTo(-34.889)
+  })
+
+  test('sin departamento no se compara', async () => {
+    const jobs = [job({ company: 'Randstad', department: null })]
+    await attachGeo(jobs, {
+      provider: googlePlaces('k', OFFICE),
+      cache: GeoCache.memory(),
+    })
+    expect(jobs[0]?.geo).not.toBeNull()
+  })
+
+  test('una caché vieja con el pin equivocado tampoco se usa', async () => {
+    const cache = GeoCache.memory()
+    const target = job({ company: 'Randstad', department: 'Artigas' })
+    const plan = buildQuery(target)!
+    cache.set(cacheKey(plan.query), {
+      checked_at: new Date().toISOString(),
+      place_id: 'ChIJoficina',
+      lat: -34.8890861,
+      lng: -56.1658774,
+    })
+    const result = await attachGeo([target], {
+      provider: googlePlaces('k', OFFICE),
+      cache,
+    })
+    expect(target.geo).toBeNull()
+    expect(result.requests).toBe(0)
+  })
+
+  test('un pin en su departamento se acepta', () => {
+    expect(insideDepartment('Salto', -31.3934754, -57.946722799999996)).toBe(
+      true,
+    )
+    expect(insideDepartment('Flores', -32.3182046, -58.0838828)).toBe(false)
+    expect(insideDepartment('Maldonado', -34.96, -54.95)).toBe(true)
+    expect(insideDepartment('Montevideo', -34.96, -54.95)).toBe(false)
   })
 })

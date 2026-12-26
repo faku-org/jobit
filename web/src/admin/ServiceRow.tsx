@@ -1,4 +1,4 @@
-import { Ban, Check, Flag, Loader2, X } from 'lucide-react'
+import { Ban, Check, Flag, Loader2, X } from '../lib/icons.tsx'
 import { type Translate, useT } from '../hooks/useLocale.ts'
 import { rubroLabel } from '../lib/rubros.ts'
 import {
@@ -13,17 +13,17 @@ import {
 
 const BADGE: Record<ServiceStatus, string> = {
   draft: 'bg-wash text-muted',
-  pending: 'bg-sky-100 text-sky-800',
-  published: 'bg-emerald-100 text-emerald-800',
-  suspended: 'bg-amber-100 text-amber-800',
+  pending: 'bg-wash text-ink',
+  published: 'bg-brand/15 text-ink',
+  suspended: 'bg-wash text-muted',
 }
 
 /** El puntaje es para ordenar, así que el color dice lo mismo que el número. */
 const scoreTone = (score: number): string =>
   score >= 60
-    ? 'bg-red-100 text-red-800'
+    ? 'bg-danger/15 text-danger'
     : score >= 30
-      ? 'bg-amber-100 text-amber-800'
+      ? 'bg-wash text-ink'
       : 'bg-wash text-muted'
 
 const label = (slug: string, t: Translate): string => {
@@ -70,17 +70,17 @@ export function ServiceRow({ item, busy, onDecide, onDecideReview }: Props) {
           {service.title}
         </h3>
         <span
-          className={`rounded-md px-1.5 py-0.5 text-[0.6875rem] font-medium ${BADGE[service.status]}`}
+          className={`rounded-lg px-1.5 py-0.5 text-caption font-medium ${BADGE[service.status]}`}
         >
           {t(SERVICE_STATUS_LABEL[service.status])}
         </span>
         <span
-          className={`rounded-md px-1.5 py-0.5 text-[0.6875rem] font-medium tabular-nums ${scoreTone(review?.score ?? 0)}`}
+          className={`rounded-lg px-1.5 py-0.5 text-caption font-medium tabular-nums ${scoreTone(review?.score ?? 0)}`}
         >
           {review?.score ?? 0}
         </span>
         {reports > 0 ? (
-          <span className="inline-flex items-center gap-1 rounded-md bg-red-100 px-1.5 py-0.5 text-[0.6875rem] font-medium text-red-800">
+          <span className="inline-flex items-center gap-1 rounded-lg bg-danger/15 px-1.5 py-0.5 text-caption font-medium text-danger">
             <Flag aria-hidden className="size-3" />
             {reports}
           </span>
@@ -110,7 +110,7 @@ export function ServiceRow({ item, busy, onDecide, onDecideReview }: Props) {
           {service.prices.map((value, index) => (
             <li
               key={`${value.kind}-${index}`}
-              className="rounded-md bg-wash px-1.5 py-0.5 text-[0.6875rem] text-muted"
+              className="rounded-lg bg-wash px-1.5 py-0.5 text-caption text-muted"
             >
               {value.kind === 'extra' ? t('admin.services.extra') : ''}
               {price(value)}
@@ -122,7 +122,7 @@ export function ServiceRow({ item, busy, onDecide, onDecideReview }: Props) {
       {review && review.reasons.length > 0 ? (
         <ul className="mt-3 space-y-1 border-l-2 border-sky/60 pl-2.5">
           {review.reasons.map((reason) => (
-            <li key={reason.code} className="text-[0.6875rem] text-muted">
+            <li key={reason.code} className="text-caption text-muted">
               <span className="font-medium text-ink">{reason.code}</span> ·{' '}
               {reason.detail}
               <span className="ml-1 tabular-nums opacity-60">
@@ -134,14 +134,14 @@ export function ServiceRow({ item, busy, onDecide, onDecideReview }: Props) {
       ) : null}
 
       {autoRejected ? (
-        <p className="mt-2 text-[0.6875rem] text-amber-700">
+        <p className="mt-2 text-caption text-ink">
           {t('admin.services.autoRejected')}
         </p>
       ) : null}
 
       {flagged.length > 0 ? (
-        <div className="mt-3 rounded-lg border border-red-200 bg-red-50/60 p-2.5">
-          <p className="text-[0.6875rem] font-medium text-red-800">
+        <div className="mt-3 rounded-lg border border-danger/30 bg-danger/10 p-2.5">
+          <p className="text-caption font-medium text-danger">
             {flagged.length === 1
               ? t('admin.services.flaggedOne')
               : t('admin.services.flagged', { n: flagged.length })}
@@ -151,9 +151,9 @@ export function ServiceRow({ item, busy, onDecide, onDecideReview }: Props) {
             {flagged.map((flaggedReview) => (
               <li
                 key={flaggedReview.id}
-                className="rounded-md bg-surface px-2.5 py-2"
+                className="rounded-lg bg-surface px-2.5 py-2"
               >
-                <p className="text-[0.6875rem] text-muted">
+                <p className="text-caption text-muted">
                   {flaggedReview.rating}/5 ·{' '}
                   {flaggedReview.author_name || t('admin.services.deleted')} ·{' '}
                   {flaggedReview.created_at}
@@ -169,14 +169,14 @@ export function ServiceRow({ item, busy, onDecide, onDecideReview }: Props) {
                   </p>
                 )}
                 {flaggedReview.reply ? (
-                  <p className="mt-1 border-l-2 border-sky/60 pl-2 text-[0.6875rem] text-muted">
+                  <p className="mt-1 border-l-2 border-sky/60 pl-2 text-caption text-muted">
                     {t('admin.services.reply', { text: flaggedReview.reply })}
                   </p>
                 ) : null}
 
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   <button
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-sky/70 px-2 py-1 text-[0.6875rem] font-medium text-ink hover:bg-mist disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-sky/70 px-2 py-1 text-caption font-medium text-ink hover:bg-mist disabled:opacity-50"
                     disabled={busy}
                     type="button"
                     onClick={() => onDecideReview(flaggedReview.id, 'hidden')}
@@ -185,7 +185,7 @@ export function ServiceRow({ item, busy, onDecide, onDecideReview }: Props) {
                     {t('admin.services.demote')}
                   </button>
                   <button
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-sky/70 px-2 py-1 text-[0.6875rem] font-medium text-ink hover:bg-mist disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-sky/70 px-2 py-1 text-caption font-medium text-ink hover:bg-mist disabled:opacity-50"
                     disabled={busy}
                     type="button"
                     onClick={() => onDecideReview(flaggedReview.id, 'visible')}
@@ -198,7 +198,7 @@ export function ServiceRow({ item, busy, onDecide, onDecideReview }: Props) {
             ))}
           </ul>
 
-          <p className="mt-2 text-[0.6875rem] text-muted">
+          <p className="mt-2 text-caption text-muted">
             {t('admin.services.reviewHint')}
           </p>
         </div>

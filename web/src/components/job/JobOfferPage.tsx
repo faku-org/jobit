@@ -9,20 +9,23 @@ import {
   Target,
   Undo2,
   X,
-} from 'lucide-react'
+} from '../../lib/icons.tsx'
+import { titleCategory } from '@jobit/worker/categories'
 import { m } from 'motion/react'
-import type { CSSProperties, ReactNode } from 'react'
+import { type CSSProperties, type ReactNode, useMemo } from 'react'
 import {
   APPLICATION_STATUS_KEY,
   SOURCE_LABEL,
   formatDay,
   formatLocation,
+  formatPesos,
   isNotYetOpen,
 } from '../../lib/format.ts'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
-import { islandTransition } from '../../lib/motion.ts'
+import { useSalarySettings } from '../../hooks/useSalarySettings.ts'
+import { islandTransition, press } from '../../lib/motion.ts'
 import { jobShare } from '../../lib/share.ts'
-import { monthlyNominal } from '../../lib/salary/estimate.ts'
+import { estimateSalary, monthlyNominal } from '../../lib/salary/estimate.ts'
 import { chipClass, iconButtonClass } from '../../lib/styles.ts'
 import {
   type Application,
@@ -36,6 +39,7 @@ import { useOfferQuestions } from '../../hooks/useOfferQuestions.ts'
 import { useRoleGuide } from '../../hooks/useRoleGuide.ts'
 import { ShareMenu } from '../ui/ShareMenu.tsx'
 import { ApplyFooter } from './ApplyFooter.tsx'
+import { CommuteBlock } from './CommuteBlock.tsx'
 import { JobChips, type TagActions } from './JobChips.tsx'
 import { JobDescription } from './JobDescription.tsx'
 import { JobFit } from './JobFit.tsx'
@@ -107,7 +111,7 @@ function OfferHeader({
   const t = useT()
 
   return (
-    <header className="flex flex-col gap-2.5 border-b border-sky/40 px-4 py-3 sm:flex-row sm:items-start sm:gap-3 sm:px-5 sm:py-4">
+    <header className="flex flex-col gap-2.5 border-b border-sky/40 px-5 py-4 sm:flex-row sm:items-start sm:gap-3 sm:px-6 sm:py-5">
       <div className="min-w-0 flex-1">
         {isMatch ? (
           <span className={`${chipClass} mb-2 bg-panel text-onpanel`}>
@@ -116,7 +120,7 @@ function OfferHeader({
           </span>
         ) : null}
         <h2
-          className="text-[1.1875rem] leading-snug font-semibold tracking-tight text-ink focus:outline-none"
+          className="text-heading leading-snug font-semibold tracking-tight text-ink "
           id="job-modal-title"
           tabIndex={-1}
         >
@@ -152,7 +156,7 @@ function OfferHeader({
               : ''
           }`}
           type="button"
-          whileTap={{ scale: 0.9 }}
+          whileTap={press}
           onClick={() => onToggleSaved(job.id)}
         >
           <Bookmark
@@ -164,7 +168,7 @@ function OfferHeader({
           aria-label={isDismissed ? t('card.restore') : t('card.dismiss')}
           className={iconButtonClass}
           type="button"
-          whileTap={{ scale: 0.9 }}
+          whileTap={press}
           onClick={() => onToggleDismissed(job.id)}
         >
           {isDismissed ? (
@@ -177,7 +181,7 @@ function OfferHeader({
           aria-label={t('offer.close')}
           className={iconButtonClass}
           type="button"
-          whileTap={{ scale: 0.9 }}
+          whileTap={press}
           onClick={onClose}
         >
           <X aria-hidden className="size-4" />
@@ -187,18 +191,35 @@ function OfferHeader({
   )
 }
 
-/** La preparación del rubro y, si existe, la guía del puesto concreto. */
+/**
+ * La preparación del rubro y, si existe, la guía del puesto concreto.
+ *
+ * El contenido sigue al puesto que nombra el título antes que al rubro del
+ * portal (un «Auxiliar de ventas» archivado en logística recibe ventas), y
+ * siempre suma las preguntas generales de entrevista, que sirven para
+ * cualquier aviso.
+ */
 function PrepSection({ job }: { job: Job }) {
   const t = useT()
   /* Se pide siempre, así las preguntas y los ejercicios están a mano aunque
      todavía no te hayas postulado. */
-  const prep = usePrep(job.category, true, ALL_PREP_KINDS)
+  const category = titleCategory(job.title) ?? job.category
+  const prep = usePrep(category, true, ALL_PREP_KINDS)
+  const general = usePrep('otros', category !== 'otros', ALL_PREP_KINDS)
   const roleGuide = useRoleGuide(job.title)
-  if (prep.items.length === 0 && !roleGuide) return null
+  const items = useMemo(() => {
+    const seen = new Set<string>()
+    return [...prep.items, ...general.items].filter((item) => {
+      if (seen.has(item.id)) return false
+      seen.add(item.id)
+      return true
+    })
+  }, [prep.items, general.items])
+  if (items.length === 0 && !roleGuide) return null
 
   return (
     <details className="group rounded-2xl border border-sky/50 bg-surface">
-      <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-4 [&::-webkit-details-marker]:hidden">
         <GraduationCap aria-hidden className="size-4 shrink-0 text-brand" />
         <span className="text-sm font-semibold text-ink">
           {t('offer.prepare')}
@@ -208,11 +229,11 @@ function PrepSection({ job }: { job: Job }) {
           className="ml-auto size-4 shrink-0 text-muted transition-transform group-open:rotate-180"
         />
       </summary>
-      <div className="border-t border-sky/40 px-4 py-3">
-        <PrepTips items={prep.items} />
+      <div className="border-t border-sky/40 px-5 py-4">
+        <PrepTips items={items} />
         {roleGuide ? (
           <a
-            className={`inline-block text-xs font-medium text-link transition-colors hover:text-ink ${prep.items.length > 0 ? 'mt-4' : ''}`}
+            className={`inline-block text-xs font-medium text-link transition-colors hover:text-ink ${items.length > 0 ? 'mt-4' : ''}`}
             href={roleGuide}
           >
             {t('offer.roleGuide')}
@@ -311,10 +332,22 @@ export function JobOfferPage({
 }: JobOfferPageProps) {
   const { job } = header
   const t = useT()
+  const locale = useLocale()
   /* Todavía no abrió: el aviso no pregunta al volver si te postulaste. */
   const upcoming = isNotYetOpen(job.opens_at)
   const [pillRef, pillHeight] = usePillHeight()
   const questions = useOfferQuestions(job)
+  const salarySettings = useSalarySettings()
+  const nominal = monthlyNominal(job.salary)
+  /** Lo que queda con la última configuración de la calculadora; sin sueldo
+   * en pesos no hay número que mostrar. */
+  const takeHome = useMemo(
+    () =>
+      nominal === null
+        ? null
+        : estimateSalary({ nominal, ...salarySettings }).left,
+    [nominal, salarySettings],
+  )
 
   return (
     <m.div
@@ -335,26 +368,40 @@ export function JobOfferPage({
           su alto (`--apply-pill`), el borde inferior que la separa del fondo
           (0,75rem + safe-area en el teléfono, 1rem desde `sm`) y un respiro. */}
       <div
-        className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4 sm:px-5 sm:pt-5"
+        className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-5 sm:px-6 sm:pt-6"
         style={{ '--apply-pill': `${pillHeight}px` } as CSSProperties}
       >
         <div className="space-y-5 pb-[calc(var(--apply-pill,5rem)+1.5rem+env(safe-area-inset-bottom))] sm:space-y-6 sm:pb-[calc(var(--apply-pill,5rem)+1.75rem)]">
           <JobChips actions={tagActions} job={job} />
 
-          <button
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-link transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-            type="button"
-            onClick={() => onOpenSalary(monthlyNominal(job.salary))}
-          >
-            <Calculator aria-hidden className="size-3.5" />
-            {t('net.openFromJob')}
-          </button>
+          {/* A la izquierda, con el líquido ya hecho si la oferta publica
+              sueldo en pesos: usa la última configuración de la calculadora
+              (situación y viaje) y evita abrirla solo para ver el número. */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <button
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-link transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              type="button"
+              onClick={() => onOpenSalary(nominal)}
+            >
+              <Calculator aria-hidden className="size-3.5" />
+              {t('net.openFromJob')}
+            </button>
+            {takeHome === null ? null : (
+              <span className="text-xs text-soft tabular-nums">
+                {t('net.fromJob.left', {
+                  amount: formatPesos(takeHome, locale),
+                })}
+              </span>
+            )}
+          </div>
 
           <JobFit
             job={job}
             profile={tagActions.profile}
             recommendation={recommendation}
           />
+
+          <CommuteBlock job={job} />
 
           <Section title={t('offer.description')}>
             {job.description ? (

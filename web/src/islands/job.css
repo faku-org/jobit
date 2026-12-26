@@ -1,19 +1,63 @@
 /* Estilos de la isla de la ficha del servidor (`islands/job-fit.tsx`).
-   Sin el reset de Tailwind (`preflight`) ni el `body`: la ficha ya tiene los
-   suyos y no se pueden pisar. Solo los tokens, el aura y las utilidades que
-   usan los componentes de la isla. */
-@layer theme, base, components, utilities;
+   Sin el reset completo de Tailwind ni el `body`: la ficha ya tiene los suyos
+   y no se pueden pisar. Solo los tokens, el aura, las utilidades de la isla y
+   el reset mínimo que esos componentes esperan (más abajo). */
+/* Las utilidades van sin capa: `pages.css` no tiene capas, y si estas vivieran
+   en `@layer utilities` cualquier regla de elemento de la ficha (`p`, `h3`,
+   `a`) le ganaría a una utilidad de la isla. Sin capa, gana la especificidad
+   de clase y el orden del import (la isla se carga después de `pages.css`). */
+@layer theme, base, components;
 @import 'tailwindcss/theme.css' layer(theme);
-@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@import 'tailwindcss/utilities.css' source(none);
 @import '../theme.css';
 
+@source '../lib/icons.tsx';
+@source '../components/job/CommuteBlock.tsx';
 @source '../components/job/JobFit.tsx';
 @source '../components/ui/Aura.tsx';
 @source '../components/map/Map.tsx';
+@source './job-commute.tsx';
 @source './job-map.tsx';
 
 /* `theme.css` fija `color-scheme: light` en la raíz; la ficha declara
    `light dark` y los controles nativos tienen que seguirla. */
 :root {
   color-scheme: light dark;
+}
+
+/* Reset mínimo de `preflight` acotado a los huecos donde monta la isla. Los
+   componentes se escribieron contra el reset de la app: sin esto, el `ul` de
+   la lista toma el padding de 40px del navegador y los SVG de los íconos
+   quedan inline cayendo a la línea base (el ícono se sale del círculo);
+   además, las reglas de elemento de `pages.css` (`p`, `h3`, `a`) le meten
+   márgenes y subrayados que en la app no existen. Se usan selectores de
+   elemento (especificidad 0,0,1) para que las utilidades `.mt-*`, `.text-*`
+   sigan ganando; la hoja de la isla se carga después de `pages.css`. */
+:where(#job-fit, .place-map, .place-commute) h1,
+:where(#job-fit, .place-map, .place-commute) h2,
+:where(#job-fit, .place-map, .place-commute) h3,
+:where(#job-fit, .place-map, .place-commute) h4,
+:where(#job-fit, .place-map, .place-commute) h5,
+:where(#job-fit, .place-map, .place-commute) h6,
+:where(#job-fit, .place-map, .place-commute) p,
+:where(#job-fit, .place-map, .place-commute) figure,
+:where(#job-fit, .place-map, .place-commute) blockquote,
+:where(#job-fit, .place-map, .place-commute) dl,
+:where(#job-fit, .place-map, .place-commute) dd {
+  margin: 0;
+}
+:where(#job-fit, .place-map, .place-commute) ul,
+:where(#job-fit, .place-map, .place-commute) ol,
+:where(#job-fit, .place-map, .place-commute) menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+:where(#job-fit, .place-map, .place-commute) a {
+  color: inherit;
+  text-decoration: inherit;
+}
+:where(#job-fit, .place-map, .place-commute) svg {
+  display: block;
+  vertical-align: middle;
 }

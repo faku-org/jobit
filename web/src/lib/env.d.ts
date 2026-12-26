@@ -10,6 +10,9 @@ interface ImportMetaEnv {
   readonly VITE_GOOGLE_CLIENT_ID?: string
   /** Cliente público OAuth de Microsoft Outlook Calendar (PKCE). Vacío = apagado. */
   readonly VITE_MICROSOFT_CLIENT_ID?: string
+  /** Style JSON propio (claro y oscuro) para MapLibre; vacío = CARTO/OSM. */
+  readonly VITE_MAP_STYLE_LIGHT?: string
+  readonly VITE_MAP_STYLE_DARK?: string
 }
 
 interface ImportMeta {

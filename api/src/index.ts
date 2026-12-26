@@ -10,6 +10,7 @@ import { bootAdmins } from './admins.ts'
 import { cfAccessStartupLine } from './cf-access.ts'
 import { catalog } from './catalog.ts'
 import { ingest, ingestEnabled } from './ingest.ts'
+import { scheduleEmbeddingSync } from './embed-sync.ts'
 import { mailEnabled, mailProvider } from './mail.ts'
 import { linkReader } from './link-reader.ts'
 import { publish } from './publish.ts'
@@ -17,6 +18,7 @@ import { postulaciones } from './postulaciones.ts'
 import { ratings } from './ratings.ts'
 import { EmbedderError } from './embeddings.ts'
 import { empresas } from './empresas.ts'
+import { ether } from './ether.ts'
 import { encryptionEnabled } from './crypto.ts'
 import { db } from './db.ts'
 import { ensureSecretKeyOnStart, secretKeyReady } from './secret-key.ts'
@@ -28,13 +30,16 @@ import {
 } from './content.ts'
 import { marketCsv, marketSheets } from './export.ts'
 import { categoryFacets, departmentFacets, filterJobs } from './filter.ts'
+import { mapJobs, parseBounds } from './map.ts'
 import { type Limit, clientKey, take } from './limit.ts'
 import { link } from './link.ts'
 import {
   type MarketReport,
   buildMarketReport,
-  jobsOfCategory,
+  type MarketScope,
+  jobsInScope,
 } from './market.ts'
+import { exchangeRates } from './bcu.ts'
 import { marketHistory } from './market-history.ts'
 import { type ApiKeyPlan, presentedApiKey, resolveApiKey } from './api-keys.ts'
 import {
@@ -57,6 +62,7 @@ import { site } from './site.ts'
 import { withEtag } from './http-cache.ts'
 import { fuentes } from './fuentes.ts'
 import { support } from './support.ts'
+import { feedback } from './feedback.ts'
 import {
   boostCheckout,
   dlocalWebhook,
@@ -73,6 +79,7 @@ import type {
   WorkMode,
 } from './types.ts'
 import type { ContentKind } from '@jobit/worker/content/types'
+import { readCountryConfig } from '@jobit/worker/countries'
 
 const PORT = Number(process.env.PORT ?? 3000)
 /**
@@ -95,12 +102,14 @@ const READ_LIMIT: Limit = { windowMs: MINUTE, max: 120 }
  * Un buscador recorre el sitemap de corrido: cientos de avisos en un par de
  * minutos y desde unas pocas direcciones. Con el presupuesto de una persona se
  * corta a la mitad y el resto del tablero queda sin indexar, así que el
- * rastreador declarado tiene su propio balde. Es más ancho, no infinito: el
+ * rastreador declarado tiene su propio balde. Los de los asistentes de IA
+ * entran igual: un 429 los deja sin leer la página que iban a citar (#332).
+ * Es más ancho, no infinito: el
  * user-agent lo escribe cualquiera.
  */
 const CRAWLER_LIMIT: Limit = { windowMs: MINUTE, max: 1200 }
 const CRAWLER_UA =
-  /(googlebot|bingbot|yandexbot|duckduckbot|applebot|baiduspider|petalbot)\//i
+  /(googlebot|bingbot|yandexbot|duckduckbot|applebot|baiduspider|petalbot|gptbot|oai-searchbot|chatgpt-user|claudebot|claude-user|claude-searchbot|perplexitybot|perplexity-user|ccbot|meta-externalagent|amazonbot|duckassistbot|mistralai-user)\/|\bgoogleother\b|\bgemini-deep-research\b/i
 /**
  * The browser sends this once a day. The ceiling is for the whole carrier NAT
  * behind one address, not for one person, and a refused row costs nothing:
@@ -108,6 +117,12 @@ const CRAWLER_UA =
  * hunting.
  */
 const WRITE_LIMIT: Limit = { windowMs: HOUR, max: 20 }
+/**
+ * El feedback lo manda cualquiera sin cuenta y cada envío escribe una fila:
+ * balde propio, más chico que el de escritura general, para que no llene la
+ * tabla ni se coma el presupuesto de escritura del resto de la app.
+ */
+const FEEDBACK_LIMIT: Limit = { windowMs: HOUR, max: 5 }
 /**
  * Los eventos se mandan en lote cada vez que la pestaña se esconde, y cambiar
  * de aplicación esconde la pestaña: son bastantes más envíos que el resumen
@@ -245,6 +260,8 @@ const jobsQuerySchema = t.Object({
   company: t.Optional(t.String()),
   title: t.Optional(t.String()),
   place: t.Optional(t.String()),
+  /** Rectángulo del mapa: `west,south,east,north`. */
+  bbox: t.Optional(t.String()),
   job_type: t.Optional(t.String()),
   hide_category: t.Optional(t.String()),
   hide_department: t.Optional(t.String()),
@@ -310,7 +327,10 @@ function jobsQueryFrom(query: JobsQueryParams): Result<JobsQuery> {
   const levels = parseSet('level', query.level, LEVELS)
   const workModes = parseSet('remote', query.remote, WORK_MODES)
   const jobTypes = parseSet('job_type', query.job_type, JOB_TYPES)
-  const invalid = [levels, workModes, jobTypes].find((result) => !result.ok)
+  const bounds = parseBounds(query.bbox)
+  const invalid = [levels, workModes, jobTypes, bounds].find(
+    (result) => !result.ok,
+  )
   if (invalid && !invalid.ok) return invalid
 
   return {
@@ -334,6 +354,7 @@ function jobsQueryFrom(query: JobsQueryParams): Result<JobsQuery> {
         query.salary_max,
         query.salary_unknown,
       ),
+      bbox: bounds.ok ? bounds.value : undefined,
       noExperience: query.no_experience || undefined,
       days: query.days,
       sort: query.sort,
@@ -356,15 +377,24 @@ const TEXT_TYPE = 'text/plain; charset=utf-8'
 const asText = (body: string): Response =>
   new Response(body, { headers: { 'content-type': TEXT_TYPE } })
 
+/** El recorte del informe: por rubro, por departamento o los dos. */
+const MARKET_QUERY = t.Object({
+  category: t.Optional(t.String()),
+  department: t.Optional(t.String()),
+})
+
 /** El informe del mercado, o el motivo por el que no se pudo armar. Lo piden
  * tres rutas: la que lo sirve como JSON y las dos que lo bajan como archivo. */
-async function marketReport(category?: string): Promise<Result<MarketReport>> {
+async function marketReport({
+  category,
+  department,
+}: MarketScope): Promise<Result<MarketReport>> {
   const file = await loadFeed()
   if (!file.ok) return { ok: false, error: unavailable(file.error) }
   return {
     ok: true,
     value: buildMarketReport(
-      jobsOfCategory(file.value.jobs, category),
+      jobsInScope(file.value.jobs, { category, department }),
       file.value.scraped_at,
     ),
   }
@@ -444,15 +474,17 @@ export const app = new Elysia()
                 ? (['lw', LINK_WRITE_LIMIT] as const)
                 : path === '/api/fuentes/treg'
                   ? (['f', FUENTES_LIMIT] as const)
-                  : isAuth
-                    ? (['a', AUTH_LIMIT] as const)
-                    : crawler
-                      ? (['c', CRAWLER_LIMIT] as const)
-                      : request.method === 'POST' &&
-                          !path.startsWith('/api/admin') &&
-                          !path.startsWith('/api/empresas')
-                        ? (['w', WRITE_LIMIT] as const)
-                        : (['r', READ_LIMIT] as const)
+                  : path === '/api/feedback' && request.method === 'POST'
+                    ? (['fb', FEEDBACK_LIMIT] as const)
+                    : isAuth
+                      ? (['a', AUTH_LIMIT] as const)
+                      : crawler
+                        ? (['c', CRAWLER_LIMIT] as const)
+                        : request.method === 'POST' &&
+                            !path.startsWith('/api/admin') &&
+                            !path.startsWith('/api/empresas')
+                          ? (['w', WRITE_LIMIT] as const)
+                          : (['r', READ_LIMIT] as const)
 
     /**
      * Con clave, solo lectura (`r`) y escritura (`w`) cambian de dueño y de
@@ -509,6 +541,7 @@ export const app = new Elysia()
   .use(ratings)
   .use(catalog)
   .use(support)
+  .use(feedback)
   .use(linkReader)
   .use(paymentsRoutes)
   .use(boostCheckout)
@@ -521,6 +554,7 @@ export const app = new Elysia()
   .use(aiAdmin)
   .use(aiFaq)
   .use(aiVideo)
+  .use(ether)
   .get(
     '/api/jobs',
     async ({ query, request, status }) => {
@@ -575,6 +609,25 @@ export const app = new Elysia()
         }
         throw cause
       }
+    },
+    { query: jobsQuerySchema },
+  )
+  /**
+   * Puntos del mapa de búsqueda: las ofertas filtradas que tienen coordenadas,
+   * en formato compacto. El cliente arma el GeoJSON (heat map y clusters) y
+   * filtra por cercanía y sueldo sin mandar su ubicación. `bbox` recorta a la
+   * zona visible del mapa.
+   */
+  .get(
+    '/api/jobs/map',
+    async ({ query, status }) => {
+      const file = await loadFeed()
+      if (!file.ok) return status(503, { error: unavailable(file.error) })
+
+      const params = jobsQueryFrom(query)
+      if (!params.ok) return status(422, { error: params.error })
+
+      return mapJobs(file.value.jobs, params.value)
     },
     { query: jobsQuerySchema },
   )
@@ -684,6 +737,7 @@ export const app = new Elysia()
     return {
       count,
       scraped_at,
+      country: readCountryConfig().country,
       sources,
       categories: categoryFacets(jobs),
       departments: departmentFacets(jobs),
@@ -766,10 +820,10 @@ export const app = new Elysia()
   .get(
     '/api/market',
     async ({ query, status }) => {
-      const report = await marketReport(query.category)
+      const report = await marketReport(query)
       return report.ok ? report.value : status(503, { error: report.error })
     },
-    { query: t.Object({ category: t.Optional(t.String()) }) },
+    { query: MARKET_QUERY },
   )
   /** La serie diaria del tablero (agregados, nunca una oferta ni una persona):
    * lo que mira la vista del analista para ver tendencia. Sin histórico es
@@ -780,21 +834,26 @@ export const app = new Elysia()
       marketHistory(clamp(Math.floor(query.days ?? 180), 1, 180)),
     { query: t.Object({ days: t.Optional(t.Numeric()) }) },
   )
+  /** Dólar, euro, real, peso argentino y UI, del BCU: ver `bcu.ts`. */
+  .get('/api/indicators/rates', async ({ status }) => {
+    const rates = await exchangeRates()
+    return rates.ok ? rates.value : status(503, { error: rates.error })
+  })
   /** El mismo informe para bajar: CSV para procesarlo, XLSX para abrirlo. */
   .get(
     '/api/market.csv',
     async ({ query, status }) => {
-      const report = await marketReport(query.category)
+      const report = await marketReport(query)
       if (!report.ok) return status(503, { error: report.error })
       const body = `${BOM}${marketCsv(report.value)}`
       return download(body, 'csv', 'text/csv; charset=utf-8', report.value)
     },
-    { query: t.Object({ category: t.Optional(t.String()) }) },
+    { query: MARKET_QUERY },
   )
   .get(
     '/api/market.xlsx',
     async ({ query, status }) => {
-      const report = await marketReport(query.category)
+      const report = await marketReport(query)
       if (!report.ok) return status(503, { error: report.error })
       return download(
         toXlsx(marketSheets(report.value)),
@@ -803,7 +862,7 @@ export const app = new Elysia()
         report.value,
       )
     },
-    { query: t.Object({ category: t.Optional(t.String()) }) },
+    { query: MARKET_QUERY },
   )
   .post(
     '/api/stats',
@@ -865,6 +924,15 @@ if (import.meta.main) {
   const retentionTimer = setInterval(prune, 24 * 60 * 60_000)
   retentionTimer.unref?.()
 
+  /** El timer del scrapeo del VPS escribe jobs.json directo en disco, sin
+   * pasar por /api/ingest: revisar el tablero cada tanto es lo que hace que
+   * esos scrapeos también queden con sus vectores al día. */
+  const embeddingTimer = setInterval(
+    () => void scheduleEmbeddingSync(),
+    15 * 60_000,
+  )
+  embeddingTimer.unref?.()
+
   /** Ctrl+C / SIGTERM: parar el servidor y salir. Sin handler, el proceso
    * queda vivo si quien lo spawneó (el runner de dev, systemd) solo le
    * reenvía la señal al padre. El segundo aviso fuerza la salida. */
@@ -873,6 +941,7 @@ if (import.meta.main) {
     if (stopping) process.exit(130)
     stopping = true
     clearInterval(retentionTimer)
+    clearInterval(embeddingTimer)
     try {
       app.stop()
     } catch {
@@ -927,4 +996,8 @@ if (import.meta.main) {
       console.log('empresas: habilitadas')
     }
   })
+
+  /** Al arrancar se pone al día lo que haya quedado sin vector: un deploy
+   * reinicia el proceso y una corrida grande puede haberse cortado. */
+  void scheduleEmbeddingSync()
 }

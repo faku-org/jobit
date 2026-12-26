@@ -36,15 +36,21 @@ barra final (`https://jobs.wefaber.net/`).
 `GET /api/admin/search-console?days=28` (con sesión de admin):
 
 - `{ "enabled": false }` si falta alguna variable.
-- `{ enabled: true, site, from, to, totals, rows }` con las 25 consultas de más
-  impresiones. El rango termina tres días antes de hoy, porque Search Console
-  publica con ese atraso. `totals` suma solo esas 25 filas.
+- `{ enabled: true, site, from, to, totals, rows, pages }`: `rows` trae las 25
+  consultas con más impresiones y `pages` las 25 páginas con más impresiones,
+  con la misma forma `{ clicks, impressions, ctr, position }`. El rango termina
+  tres días antes de hoy, porque Search Console publica con ese atraso.
+  `totals` suma solo las consultas de `rows`.
 - `502` con el motivo si Google rechaza la cuenta o la propiedad (403).
+
+La pestaña Uso muestra las dos tablas. El digest de analítica
+(`/api/admin/analytics/digest` o `analytics:digest`) suma ambas y calcula
+quick wins; ver `docs/analytics.md`.
 
 ## Limitaciones
 
 - Verificado con pruebas contra un Google simulado (firma RS256, intercambio de
   token, consulta, caché). No se probó contra una cuenta real: eso depende de
   las credenciales de Faku.
-- Una sola dimensión (consulta). Páginas, países o dispositivos serían otra
-  pasada.
+- Dos dimensiones: consulta y página, cada una con tope de 25 filas. Países o
+  dispositivos serían otra pasada.

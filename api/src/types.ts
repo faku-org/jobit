@@ -26,14 +26,32 @@ export interface DuplicateRef {
   apply_url: string
 }
 
+/** Cómo se postula en la fuente original. */
+export type ApplyMode = 'email' | 'url' | 'presencial' | 'internal'
+
+/** Pregunta de filtro que la empresa pide antes de postular. */
+export interface SourceQuestion {
+  label: string
+  required: boolean
+  options: string[]
+  multiple?: boolean
+}
+
 export interface Job {
   id: string
   source: string
   source_id: string
   title: string
   company: string | null
-  /** Sitio de la empresa, solo en las ofertas propias (viene del panel). */
+  /** Sitio de la empresa (panel propio o dato de la fuente). */
   company_url?: string | null
+  company_logo_url?: string | null
+  apply_mode?: ApplyMode | null
+  external_apply_url?: string | null
+  source_questions?: SourceQuestion[]
+  /** Correo de la empresa para postular y de dónde salió. */
+  contact_email?: string | null
+  contact_email_source?: string | null
   department: string | null
   city: string | null
   category: string
@@ -81,6 +99,14 @@ export interface SalaryRange {
   includeUnknown: boolean
 }
 
+/** Rectángulo geográfico del mapa (oeste, sur, este, norte). */
+export interface MapBounds {
+  west: number
+  south: number
+  east: number
+  north: number
+}
+
 export interface JobsQuery {
   ids?: Set<string>
   q?: string
@@ -101,6 +127,8 @@ export interface JobsQuery {
   hiddenCategories?: Set<string>
   hiddenDepartments?: Set<string>
   salary?: SalaryRange
+  /** Solo ofertas con coordenadas dentro del rectángulo. */
+  bbox?: MapBounds
   noExperience?: boolean
   days?: number
   sort?: Sort

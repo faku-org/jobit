@@ -5,9 +5,11 @@ import {
   CONTACT_EMAIL,
   DARK,
   LIGHT,
+  categoryPageHtml,
   closingLabel,
   contactPageHtml,
   contrastRatio,
+  departmentPageHtml,
   designPageHtml,
   escapeHtml,
   mixWhite,
@@ -18,12 +20,15 @@ import {
   jobPageHtml,
   jobPostingLd,
   jobsByCategory,
+  jobsByDepartment,
+  listingSitemapEntries,
   investorsPageHtml,
   marketPageHtml,
   notFoundPage,
   opensLabel,
   pressPageHtml,
   publishPageHtml,
+  rolePageHtml,
   serviceJsonLd,
   servicePageHtml,
   similarJobs,
@@ -154,7 +159,13 @@ describe('servicePageHtml', () => {
 describe('publishPageHtml', () => {
   test('es la puerta de quien publica: título, canonical y salto al panel', () => {
     const html = publishPageHtml()
-    expect(html).toContain('<h1>Publicá tus ofertas de trabajo en Uruguay</h1>')
+    expect(html).toContain(
+      '<title>Publicar oferta de empleo gratis en Uruguay · JobIt</title>',
+    )
+    expect(html).toContain(
+      '<h1>Publicá tu oferta de empleo gratis en Uruguay</h1>',
+    )
+    expect(html).toContain('Dónde publicar una oferta de empleo en Uruguay')
     expect(html).toContain('rel="canonical" href="https://jobs.test/publicar"')
     expect(html).toContain('href="/empresas/entrar"')
     expect(html).toContain('nunca por persona')
@@ -341,7 +352,7 @@ describe('páginas de marca', () => {
     const html = publishPageHtml()
     expect(html).toContain('<section class="island">')
     expect(html).toContain('class="btn" href="/empresas/entrar"')
-    expect(html).toContain('class="grid"')
+    expect(html).toContain('class="brand-grid"')
     expect(html).not.toContain('JobPosting')
   })
 })
@@ -514,6 +525,9 @@ describe('jobPageHtml', () => {
     expect(html).toContain('class="sec req"')
     expect(html).toContain('>Requisitos<')
     expect(html.match(/class="tick"/g)?.length).toBe(2)
+    expect(html).toMatch(
+      /<span class="tick"><svg[^>]*width="16"[^>]*stroke-width="3"/,
+    )
     expect(html).toContain('Atención al cliente')
   })
 
@@ -594,6 +608,20 @@ describe('jobPageHtml', () => {
       expect(html).toContain('travelmode=driving')
       expect(html).toContain('https://m.uber.com/ul/?action=setPickup')
       expect(html).toContain('dropoff%5Blatitude%5D=-34.9055')
+      /* "Tiempo y costo" solo con isla: el clic carga la estimación en el
+         navegador y usa la ubicación de la persona sin mandarla. */
+      expect(html).toContain('data-commute-open')
+      expect(html).toContain('id="place-commute"')
+      expect(html).toContain('class="place-commute"')
+    })
+
+    test('la ficha muestra la referencia de tarifas aunque no haya isla', () => {
+      const html = jobPageHtml(located({ geo }))
+      expect(html).toContain('commute-fares')
+      expect(html).toContain('Boleto STM (1 hora): $52')
+      expect(html).toContain('Taxi (tarifa diurna): $70,95')
+      expect(html).not.toContain('data-commute-open')
+      expect(html).not.toContain('id="place-commute"')
     })
 
     test('con punto y sin isla queda el enlace externo, sin botón', () => {
@@ -825,7 +853,8 @@ describe('opensLabel', () => {
       }),
     )
     expect(html).toContain('Abre el 26 de enero de 2999')
-    expect(html).toContain('aria-disabled="true"')
+    expect(html).toContain('class="apply-opens" aria-disabled="true"')
+    expect(html).not.toContain('<span class="btn main" aria-disabled="true"')
     expect(html).not.toContain('Postularme en el aviso original')
     expect(html).not.toContain(
       'href="https://www.uruguayconcursa.gub.uy/llamado/44219"',
@@ -856,6 +885,113 @@ describe('marketPageHtml', () => {
     expect(html).toContain('<h1>El mercado laboral uruguayo, ahora</h1>')
     expect(html).toContain('Ventas y comercial')
   })
+
+  test('junta las variantes de un departamento y descarta el país', () => {
+    const report = buildMarketReport(
+      [
+        job({ id: 'a', department: 'Río negro' }),
+        job({ id: 'b', department: 'Río Negro' }),
+        job({ id: 'c', department: 'Uruguay' }),
+      ],
+      '2026-09-01',
+    )
+    expect(
+      report.departments.map(({ value, count }) => ({ value, count })),
+    ).toEqual([{ value: 'Río Negro', count: 2 }])
+  })
+})
+
+describe('páginas de listado con la estética nueva', () => {
+  test('el rubro abre con la isla, los botones y las ofertas como tarjetas con enlace', () => {
+    const html = categoryPageHtml('ventas', [job(), job({ id: 'job-2' })])
+    expect(html).toContain('<section class="island">')
+    expect(html).toContain('<p class="eyebrow">Rubro</p>')
+    expect(html).toContain('<h1>Ofertas en Ventas y comercial</h1>')
+    expect(html).toContain('class="btn" href="/?category=ventas"')
+    expect(html).toContain('class="btn ghost" href="/mercado"')
+    expect(html).toContain('<ul class="jobs">')
+    expect(html).toContain('href="/empleo/job-1"')
+    expect(html).toContain('href="/empleo/job-2"')
+    expect(html).toContain('2 ofertas')
+    expect(html).toContain('<main class="wrap wide" id="main">')
+  })
+
+  test('departamento y puesto usan el mismo molde y su propio rótulo', () => {
+    expect(departmentPageHtml('Montevideo', [job()])).toContain(
+      '<p class="eyebrow">Departamento</p>',
+    )
+    expect(rolePageHtml('vendedor', [job()])).toContain(
+      '<p class="eyebrow">Puesto</p>',
+    )
+  })
+
+  test('un departamento sin ofertas sin experiencia mantiene el listado simple', () => {
+    const html = departmentPageHtml('Salto', [job({ no_experience: false })])
+    expect(html).toContain('<h1>Ofertas de trabajo en Salto</h1>')
+    expect(html).not.toContain('sin-experiencia')
+  })
+
+  test('un departamento con ofertas sin experiencia las destaca primero', () => {
+    const html = departmentPageHtml('Montevideo', [
+      job(),
+      job({ id: 'job-2', no_experience: false }),
+    ])
+    expect(html).toContain(
+      '<title>Trabajo sin experiencia en Montevideo</title>',
+    )
+    expect(html).toContain('<h1>Trabajo sin experiencia en Montevideo</h1>')
+    expect(html).toContain('id="sin-experiencia"')
+    expect(html).toContain('href="/?department=Montevideo&no_experience=true"')
+    expect(html.indexOf('id="sin-experiencia"')).toBeLessThan(
+      html.indexOf('id="ofertas"'),
+    )
+  })
+
+  test('un solo aviso va en singular y más de cien dicen cuántas se muestran', () => {
+    expect(categoryPageHtml('ventas', [job()])).toContain('1 oferta<')
+    const many = Array.from({ length: 101 }, (_, index) =>
+      job({ id: `job-${index}` }),
+    )
+    const html = categoryPageHtml('ventas', many)
+    expect(html).toContain('101 ofertas (mostrando las primeras 100)')
+    expect(html.match(/href="\/empleo\//g)).toHaveLength(100)
+  })
+
+  test('el nombre de la empresa y de la oferta salen escapados', () => {
+    const html = categoryPageHtml('ventas', [
+      job({ title: '<b>Cajero</b>', company: 'A & B' }),
+    ])
+    expect(html).toContain('&lt;b&gt;Cajero&lt;/b&gt;')
+    expect(html).toContain('A &amp; B')
+    expect(html).not.toContain('<b>Cajero</b>')
+  })
+
+  test('el mercado lista los rankings con barra y enlaza al listado de cada fila', () => {
+    const report = buildMarketReport(
+      [job(), job({ id: 'job-2' }), job({ id: 'job-3', category: 'salud' })],
+      '2026-09-01',
+    )
+    const html = marketPageHtml(report)
+    expect(html).toContain('<section class="island">')
+    expect(html).toContain('class="card rank"')
+    expect(html).toContain('<a href="/rubro/ventas">Ventas y comercial</a>')
+    expect(html).toContain('<a href="/departamento/Montevideo">Montevideo</a>')
+    expect(html).toContain('class="rank-bar" style="--w:100%"')
+    expect(html).toContain('<main class="wrap wide" id="main">')
+  })
+
+  test('el 404 usa la isla y deja el contenedor de lectura', () => {
+    const html = notFoundPage()
+    expect(html).toContain('<section class="island">')
+    expect(html).toContain('<h1>No encontramos eso</h1>')
+    expect(html).toContain('class="btn" href="/"')
+  })
+
+  test('la hoja de estilos trae las tarjetas de listado y los rankings', () => {
+    expect(STYLESHEET).toContain('ul.jobs li {')
+    expect(STYLESHEET).toContain('ul.jobs a::after {')
+    expect(STYLESHEET).toContain('.rank-bar::after {')
+  })
 })
 
 describe('jobsByCategory', () => {
@@ -868,6 +1004,48 @@ describe('jobsByCategory', () => {
     }
     expect(jobsByCategory(file, 'ventas').map((entry) => entry.id)).toEqual([
       'job-1',
+    ])
+  })
+})
+
+describe('jobsByDepartment', () => {
+  test('agrupa las variantes por el nombre canónico y descarta lo que no es departamento', () => {
+    const file: JobsFile = {
+      scraped_at: '2026-09-01',
+      sources: [],
+      count: 3,
+      jobs: [
+        job({ id: 'a', department: 'Río negro' }),
+        job({ id: 'b', department: 'Río Negro' }),
+        job({ id: 'c', department: 'Uruguay' }),
+      ],
+    }
+    expect(
+      jobsByDepartment(file, 'Río Negro').map((entry) => entry.id),
+    ).toEqual(['a', 'b'])
+    expect(
+      jobsByDepartment(file, 'Río negro').map((entry) => entry.id),
+    ).toEqual(['a', 'b'])
+    expect(jobsByDepartment(file, 'Uruguay')).toEqual([])
+  })
+
+  test('el sitemap deja un solo listado de Río Negro y ninguno de Uruguay', () => {
+    const file: JobsFile = {
+      scraped_at: '2026-09-01',
+      sources: [],
+      count: 6,
+      jobs: [
+        job({ id: 'a', department: 'Río negro' }),
+        job({ id: 'b', department: 'Río Negro' }),
+        job({ id: 'c', department: 'Río Negro' }),
+        job({ id: 'd', department: 'Uruguay' }),
+        job({ id: 'e', department: 'Uruguay' }),
+        job({ id: 'f', department: 'Uruguay' }),
+      ],
+    }
+    const paths = listingSitemapEntries(file).map((entry) => entry.path)
+    expect(paths.filter((path) => path.startsWith('/departamento/'))).toEqual([
+      '/departamento/R%C3%ADo%20Negro',
     ])
   })
 })

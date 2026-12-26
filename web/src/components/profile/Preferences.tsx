@@ -6,7 +6,9 @@ import {
   RotateCcw,
   Shuffle,
   Target,
-} from 'lucide-react'
+} from '../../lib/icons.tsx'
+import { DEFAULT_COUNTRY, countryName } from '@jobit/worker/countries'
+import { sourceCoversCountry } from '@jobit/worker/sources/capabilities'
 import type { CustomFeed, FeedResult } from '../../lib/feed.ts'
 import type { SourceSettings } from '../../lib/sources/types.ts'
 import {
@@ -178,7 +180,7 @@ export function PreferencesPanel({
           <CalendarArrowDown aria-hidden className="size-3.5" />
           Lo más nuevo
         </Chip>
-        <p className="w-full text-[0.6875rem] leading-snug text-onpanel-faint">
+        <p className="w-full text-caption leading-snug text-onpanel-faint">
           Con la primera, tus rubros, zona, sueldo y perfil deciden el orden.
           Nada se descarta: solo baja de lugar.
         </p>
@@ -198,7 +200,7 @@ export function PreferencesPanel({
             </Chip>
           )
         })}
-        <p className="w-full text-[0.6875rem] leading-snug text-onpanel-faint">
+        <p className="w-full text-caption leading-snug text-onpanel-faint">
           {MIX_OPTIONS.find((option) => option.value === preferences.mix)?.hint}
         </p>
       </Group>
@@ -306,7 +308,7 @@ export function PreferencesPanel({
       />
 
       <div className="flex items-center justify-between gap-3">
-        <p className="text-[0.6875rem] leading-snug text-onpanel-muted">
+        <p className="text-caption leading-snug text-onpanel-muted">
           {meta ? (
             <span className="inline-flex items-center gap-1.5">
               <RefreshCw aria-hidden className="size-3" />
@@ -319,7 +321,7 @@ export function PreferencesPanel({
         </p>
         {count > 0 || hidden > 0 ? (
           <button
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1 text-[0.6875rem] font-medium text-onpanel/60 transition-colors hover:bg-onpanel-wash hover:text-onpanel"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1 text-caption font-medium text-onpanel/60 transition-colors hover:bg-onpanel-wash hover:text-onpanel"
             type="button"
             onClick={() => onChange(EMPTY_PREFERENCES)}
           >
@@ -349,7 +351,11 @@ export function SourcesPanel({
   onChangeFeeds,
   onChangeApiSources,
 }: SourcesPanelProps) {
-  const allSources = meta?.sources ?? []
+  const t = useT()
+  const country = meta?.country ?? DEFAULT_COUNTRY
+  const allSources = (meta?.sources ?? []).filter((source) =>
+    sourceCoversCountry(source, country),
+  )
 
   return (
     <>
@@ -368,10 +374,16 @@ export function SourcesPanel({
           ))}
         </Group>
       ) : (
-        <p className="text-[0.6875rem] leading-relaxed text-onpanel-faint">
+        <p className="text-caption leading-relaxed text-onpanel-faint">
           Todavía no llegaron las fuentes del momento.
         </p>
       )}
+
+      {country !== DEFAULT_COUNTRY ? (
+        <p className="text-caption leading-relaxed text-onpanel-faint">
+          {t('apiSource.countryNote', { country: countryName(country) })}
+        </p>
+      ) : null}
 
       {/* Pide poder publicar un feed: es de otra liga que los portales. */}
       <CustomSources
@@ -382,6 +394,7 @@ export function SourcesPanel({
       />
 
       <ApiSources
+        country={country}
         loading={apiLoading}
         results={apiResults}
         sources={apiSources}

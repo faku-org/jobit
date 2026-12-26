@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { X } from '../../lib/icons.tsx'
 import { AnimatePresence, m } from 'motion/react'
 import { type ReactNode, useEffect, useId, useRef } from 'react'
 import { createPortal } from 'react-dom'
@@ -109,7 +109,7 @@ function Sheet({
         animate={{ opacity: 1, y: 0, scale: 1 }}
         aria-labelledby={titleId}
         aria-modal
-        className="relative flex max-h-[85svh] w-full flex-col overflow-hidden rounded-t-3xl border border-sky/50 bg-surface shadow-[var(--shadow-panel)] outline-none supports-[height:1dvh]:max-h-[85dvh] sm:max-w-md sm:rounded-3xl"
+        className="relative flex max-h-[85svh] w-full flex-col overflow-hidden rounded-t-3xl border border-sky/50 bg-surface shadow-[var(--shadow-panel)] supports-[height:1dvh]:max-h-[85dvh] sm:max-w-md sm:rounded-3xl"
         exit={{ opacity: 0, y: 24, scale: 0.98 }}
         initial={{ opacity: 0, y: 24, scale: 0.98 }}
         role="dialog"
@@ -118,7 +118,7 @@ function Sheet({
       >
         <header className="flex shrink-0 items-center justify-between gap-3 border-b border-sky/40 px-5 py-3">
           <h2
-            className="text-[1.0625rem] font-semibold tracking-tight text-ink"
+            className="text-title font-semibold tracking-tight text-ink"
             id={titleId}
           >
             {title}

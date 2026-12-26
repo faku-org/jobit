@@ -31,6 +31,10 @@ interface RequestOptions {
   body?: unknown
   /** Extra request headers (auth tokens for gateways). Never logged. */
   headers?: Record<string, string>
+  /** Status of the last response seen, including retries (for rate-limit backoff). */
+  onStatus?: (status: number) => void
+  /** Don't log request failures to the console (the caller handles them). */
+  quiet?: boolean
 }
 
 const lastRequestAt = new Map<string, number>()
@@ -75,13 +79,14 @@ async function request(
         signal: AbortSignal.timeout(timeoutMs),
         ...proxyOption(),
       })
+      options.onStatus?.(response.status)
 
       if (response.status === 404) return null
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       return response
     } catch (cause) {
       if (attempt === retries) {
-        console.warn(`  ! ${url} failed: ${String(cause)}`)
+        if (!options.quiet) console.warn(`  ! ${url} failed: ${String(cause)}`)
         return null
       }
       await sleep(delayMs * (attempt + 2))

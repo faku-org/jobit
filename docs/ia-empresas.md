@@ -41,13 +41,26 @@ el primer pedido y vive en memoria: reiniciar la API la vuelve a cero.
 | Preguntas frecuentes | `faq`   | 300         | `AI_DAILY_FAQ`    |
 | Voz (video)          | `voice` | 6           | `AI_DAILY_VOICE`  |
 
-## Caché
+## Caché y reuso
 
 En memoria (`cache.ts`), con vencimiento por tiempo (`AI_CACHE_TTL_MS`, 1 hora
 por defecto, máximo 24 h) y tope de entradas. La clave es un hash de las partes
 del pedido: la pregunta de quien consulta ni el texto de la empresa quedan
 guardados como clave. Se pierde al reiniciar. El guion del video no se cachea:
 volver a pedirlo es pedir otra versión.
+
+- **Pedidos idénticos en vuelo** (`service.ts`): si dos pedidos con la misma
+  clave de caché llegan a la vez, comparten una sola llamada al proveedor; el
+  segundo lee el resultado del primero.
+- **Preguntas frecuentes** (`faq.ts`): la misma pregunta normalizada sobre la
+  misma oferta y las mismas fuentes reutiliza la respuesta cacheada (también
+  entre personas distintas). La clave es un hash de la pregunta y de las
+  fuentes; la pregunta no se guarda. Si la pregunta parece traer datos
+  personales (correo, enlace, teléfono o frases como «mi nombre»), no se
+  cachea y se llama al proveedor siempre. En el navegador no se guarda nada
+  del asistente: los datos públicos de la oferta (`GET .../faq`) sí se
+  agrupan y cachean por oferta en `web/src/lib/aiTasks.ts` para no repetir la
+  request al abrir la misma ficha.
 
 ## BYOK: la clave propia de la empresa
 
@@ -69,6 +82,29 @@ porque el costo lo pagaría quien no lo pidió).
 - **El plan se sigue exigiendo con clave propia** (paso 2 de la puerta). Es la
   semántica actual; cambiarla es una decisión de producto pendiente.
 
+## BYOK de quien busca trabajo (navegador)
+
+Quien busca trabajo también puede traer su propia clave, sin cuenta y sin que
+el servidor la guarde (Zero Data Policy):
+
+- Se carga en **Configuración › Claves de IA** (`?view=settings#ia`), una por
+  proveedor: Anthropic para texto (la usa el asistente de preguntas de la
+  oferta) y ElevenLabs para voz. Vive solo en `localStorage` del navegador
+  (`jobit.byok.v1`); no se sincroniza con la cuenta, no entra al sync ni a
+  los eventos, y cada campo guarda solo (autosave con estado Guardando… /
+  Guardado / error, sin botón «Guardar»; quitar la clave sí es explícito).
+- En cada pedido viaja en el header **`x-ai-key`** (solo en el POST de la FAQ)
+  y se usa para esa llamada. La API no la guarda, no la loguea, no la devuelve
+  en errores y no la escribe en la base: si el proveedor la rechaza, el 502
+  no la repite.
+- Con clave propia, la FAQ usa esa clave en vez de la de JobIt o la de la
+  empresa: **no exige plan de la empresa ni gasta su tope diario**, y se
+  muestra aunque la empresa no tenga el asistente activo (sigue siendo una
+  oferta pública de una empresa aprobada). El tope por IP contra abuso se
+  mantiene. Formato inválido: `422` sin llamar al proveedor.
+- `GET /api/ai/offers/:id/faq` devuelve además `own: { provider, model }` para
+  que la web sepa qué proveedor mostrar a quien trae su clave.
+
 ## Qué funciones hay
 
 - **Borradores** (`drafts.ts`): redacta la descripción desde los datos del
@@ -77,6 +113,10 @@ porque el costo lo pagaría quien no lo pidió).
 - **Preguntas frecuentes** (`faq.ts`): un asistente en la página pública de la
   oferta que responde solo con lo publicado por esa empresa y cita la fuente.
   La pregunta no se guarda.
+- **Ether, asistente de cuentas premium** (`../ether.ts`, [`ether.md`](ether.md)):
+  no es una herramienta de empresa; usa el proveedor de texto de plataforma sin
+  BYOK y responde preguntas generales de búsqueda laboral. Tope diario por
+  cuenta con `AI_DAILY_ETHER`.
 - **Video del puesto** (`video.ts`): no es un archivo de video, es un guion de
   escenas (tarjetas que arma el navegador) más un audio con la voz. El flujo
   es guion (IA) → la empresa lo lee y edita → audio (IA) → escucha → publica.
@@ -86,20 +126,21 @@ porque el costo lo pagaría quien no lo pidió).
 
 ## Variables de entorno
 
-| Variable              | Por defecto                 | Qué hace                                                               |
-| --------------------- | --------------------------- | ---------------------------------------------------------------------- |
-| `ANTHROPIC_API_KEY`   | —                           | Clave de plataforma para el texto. Sin ella (y sin BYOK) no hay texto. |
-| `ELEVENLABS_API_KEY`  | —                           | Clave de plataforma para la voz. Sin ella (y sin BYOK) no hay voz.     |
-| `AI_MODEL`            | `claude-haiku-5-5`          | Modelo de texto.                                                       |
-| `ANTHROPIC_BASE_URL`  | `https://api.anthropic.com` | Base del proveedor de texto (solo para tests/proxies).                 |
-| `ELEVENLABS_BASE_URL` | `https://api.elevenlabs.io` | Base del proveedor de voz (solo para tests/proxies).                   |
-| `ELEVENLABS_MODEL`    | `eleven_multilingual_v2`    | Modelo de voz.                                                         |
-| `ELEVENLABS_VOICE_ID` | `JBFqnCBsd6RMkjVDRZzb`      | Voz de la biblioteca de ElevenLabs.                                    |
-| `AI_TIMEOUT_MS`       | `45000` (máx. `120000`)     | Espera máxima al proveedor.                                            |
-| `AI_DAILY_DRAFTS`     | `40`                        | Tope diario de borradores por empresa.                                 |
-| `AI_DAILY_FAQ`        | `300`                       | Tope diario de preguntas por empresa.                                  |
-| `AI_DAILY_VOICE`      | `6`                         | Tope diario de audios por empresa.                                     |
-| `AI_CACHE_TTL_MS`     | `3600000` (máx. `86400000`) | Vida de la caché en memoria.                                           |
+| Variable              | Por defecto                 | Qué hace                                                                   |
+| --------------------- | --------------------------- | -------------------------------------------------------------------------- |
+| `ANTHROPIC_API_KEY`   | —                           | Clave de plataforma para el texto. Sin ella (y sin BYOK) no hay texto.     |
+| `ELEVENLABS_API_KEY`  | —                           | Clave de plataforma para la voz. Sin ella (y sin BYOK) no hay voz.         |
+| `AI_MODEL`            | `claude-haiku-5-5`          | Modelo de texto.                                                           |
+| `ANTHROPIC_BASE_URL`  | `https://api.anthropic.com` | Base del proveedor de texto (solo para tests/proxies).                     |
+| `ELEVENLABS_BASE_URL` | `https://api.elevenlabs.io` | Base del proveedor de voz (solo para tests/proxies).                       |
+| `ELEVENLABS_MODEL`    | `eleven_multilingual_v2`    | Modelo de voz.                                                             |
+| `ELEVENLABS_VOICE_ID` | `JBFqnCBsd6RMkjVDRZzb`      | Voz de la biblioteca de ElevenLabs.                                        |
+| `AI_TIMEOUT_MS`       | `45000` (máx. `120000`)     | Espera máxima al proveedor.                                                |
+| `AI_DAILY_DRAFTS`     | `40`                        | Tope diario de borradores por empresa.                                     |
+| `AI_DAILY_FAQ`        | `300`                       | Tope diario de preguntas por empresa.                                      |
+| `AI_DAILY_VOICE`      | `6`                         | Tope diario de audios por empresa.                                         |
+| `AI_DAILY_ETHER`      | `20`                        | Tope diario por cuenta de usuario para Ether (ver [`ether.md`](ether.md)). |
+| `AI_CACHE_TTL_MS`     | `3600000` (máx. `86400000`) | Vida de la caché en memoria.                                               |
 
 Las claves de plataforma van en `api/.env` (nunca en el repo); ver
 [`../api/.env.example`](../api/.env.example).
@@ -115,4 +156,9 @@ eso:
 - Lo que sale hacia el proveedor es el contenido del aviso (ya público) o, en
   la FAQ, la pregunta que la persona escribió aceptando el aviso de
   procesamiento por un tercero.
-- Las claves BYOK quedan cifradas en la base y nunca salen por la API.
+- Las claves BYOK de empresa quedan cifradas en la base y nunca salen por la
+  API.
+- La clave BYOK de quien busca vive solo en el navegador: viaja en el header
+  de cada pedido que la usa y el servidor no la guarda ni la registra. Las
+  preguntas con datos personales no se cachean; las respuestas reutilizadas
+  son las publicadas por la empresa y la pregunta se guarda solo como hash.

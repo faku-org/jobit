@@ -96,10 +96,11 @@ server {
     }
 
     # La ingesta desde otra máquina (bun run scrape:push) es el único POST
-    # grande de la API: necesita su propio bloque porque el general corta
-    # en 16k. La ruta contesta 404 mientras no haya token configurado.
+    # grande de la API: necesita su propio bloque porque el general corta en
+    # 16k, y el tope cubre los ~diez megas con embeddings la primera vez. La
+    # ruta contesta 404 mientras no haya token configurado.
     location = /api/ingest/jobs {
-        client_max_body_size 4m;
+        client_max_body_size 16m;
 
         proxy_pass http://127.0.0.1:${API_PORT};
         proxy_http_version 1.1;
@@ -171,6 +172,16 @@ server {
     }
 
     location = /mercado {
+        proxy_pass http://127.0.0.1:${API_PORT};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 30s;
+    }
+
+    location = /emprendedores {
         proxy_pass http://127.0.0.1:${API_PORT};
         proxy_http_version 1.1;
         proxy_set_header Host $host;

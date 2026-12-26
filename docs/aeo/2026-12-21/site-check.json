@@ -1,0 +1,380 @@
+{
+  "domain": "jobs.wefaber.net",
+  "homepage": {
+    "status": 200,
+    "final_url": "https://jobs.wefaber.net/",
+    "raw_html_text_chars": 5,
+    "schema_types": ["Offer", "WebApplication", "WebSite"],
+    "canonical": "https://jobs.wefaber.net/"
+  },
+  "robots_txt": {
+    "status": 200,
+    "paths_checked": ["/", "/blog/", "/docs/", "/pricing"],
+    "blocked_paths": {}
+  },
+  "crawler_fetch": {
+    "OAI-SearchBot": {
+      "status": 200,
+      "challenged": false
+    },
+    "ChatGPT-User": {
+      "status": 200,
+      "challenged": false
+    },
+    "GPTBot": {
+      "status": 200,
+      "challenged": false
+    },
+    "PerplexityBot": {
+      "status": 200,
+      "challenged": false
+    },
+    "Perplexity-User": {
+      "status": 200,
+      "challenged": false
+    },
+    "ClaudeBot": {
+      "status": 200,
+      "challenged": false
+    },
+    "Claude-User": {
+      "status": 200,
+      "challenged": false
+    },
+    "Googlebot": {
+      "status": 200,
+      "challenged": false
+    },
+    "Bingbot": {
+      "status": 200,
+      "challenged": false
+    },
+    "Meta-ExternalAgent": {
+      "status": 200,
+      "challenged": false
+    },
+    "Amazonbot": {
+      "status": 200,
+      "challenged": false
+    },
+    "DuckAssistBot": {
+      "status": 200,
+      "challenged": false
+    },
+    "MistralAI-User": {
+      "status": 200,
+      "challenged": false
+    }
+  },
+  "crawler_fetch_caveat": "The CDN test sends each crawler's user agent from your own IP address. Cloudflare and other CDNs verify real bots by their IP addresses, so this can be wrong both ways: a CDN may block the fake bot while letting the real one in (common for Googlebot and Bingbot), or let the fake one in while blocking the real one. Confirm a block in the CDN's bot settings or server logs before fixing it.",
+  "llms_txt": {
+    "status": 200,
+    "present": true,
+    "lines": 46
+  },
+  "pricing_page": {
+    "url": "https://jobs.wefaber.net/pricing",
+    "status": 404,
+    "raw_html_text_chars": 0,
+    "prices_in_raw_html": []
+  },
+  "sitemap": {
+    "sitemaps_found": ["https://jobs.wefaber.net/sitemap.xml"],
+    "fetch_errors": [],
+    "urls_counted": 2698,
+    "urls_with_lastmod": 2383,
+    "newest_lastmod": "2026-12-21",
+    "distinct_lastmod_dates": 66,
+    "note": ""
+  },
+  "subdomain_robots_txt": {},
+  "crawl": [
+    {
+      "url": "https://jobs.wefaber.net/",
+      "status": 200,
+      "text_chars": 5,
+      "canonical": "https://jobs.wefaber.net/",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/pricing",
+      "status": 404,
+      "text_chars": 0,
+      "canonical": null,
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/design",
+      "status": 200,
+      "text_chars": 7475,
+      "canonical": "https://jobs.wefaber.net/design",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/mercado",
+      "status": 200,
+      "text_chars": 1978,
+      "canonical": "https://jobs.wefaber.net/mercado",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/publicar",
+      "status": 200,
+      "text_chars": 1863,
+      "canonical": "https://jobs.wefaber.net/publicar",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/empresas",
+      "status": 200,
+      "text_chars": 4277,
+      "canonical": "https://jobs.wefaber.net/empresas",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/contacto",
+      "status": 200,
+      "text_chars": 2050,
+      "canonical": "https://jobs.wefaber.net/contacto",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/terminos",
+      "status": 200,
+      "text_chars": 11878,
+      "canonical": "https://jobs.wefaber.net/terminos",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/recursos",
+      "status": 200,
+      "text_chars": 1183,
+      "canonical": "https://jobs.wefaber.net/recursos",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/investors",
+      "status": 200,
+      "text_chars": 3619,
+      "canonical": "https://jobs.wefaber.net/investors",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/privacidad",
+      "status": 200,
+      "text_chars": 31910,
+      "canonical": "https://jobs.wefaber.net/privacidad",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/rubro/rrhh",
+      "status": 200,
+      "text_chars": 1888,
+      "canonical": "https://jobs.wefaber.net/rubro/rrhh",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/puesto/mozo",
+      "status": 200,
+      "text_chars": 2272,
+      "canonical": "https://jobs.wefaber.net/puesto/mozo",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/entrevista/rrhh",
+      "status": 200,
+      "text_chars": 2822,
+      "canonical": "https://jobs.wefaber.net/entrevista/rrhh",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/departamento/Rocha",
+      "status": 200,
+      "text_chars": 1520,
+      "canonical": "https://jobs.wefaber.net/departamento/Rocha",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/empleo/0c1224421c26",
+      "status": 200,
+      "text_chars": 3148,
+      "canonical": "https://jobs.wefaber.net/empleo/0c1224421c26",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/empresas/rsm",
+      "status": 200,
+      "text_chars": 1389,
+      "canonical": "https://jobs.wefaber.net/empresas/rsm",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/recursos/rrhh",
+      "status": 200,
+      "text_chars": 1523,
+      "canonical": "https://jobs.wefaber.net/recursos/rrhh",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/rubro/otros",
+      "status": 200,
+      "text_chars": 7494,
+      "canonical": "https://jobs.wefaber.net/rubro/otros",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/puesto/rrhh",
+      "status": 200,
+      "text_chars": 2096,
+      "canonical": "https://jobs.wefaber.net/puesto/rrhh",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/entrevista/salud",
+      "status": 200,
+      "text_chars": 9734,
+      "canonical": "https://jobs.wefaber.net/entrevista/salud",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/departamento/Salto",
+      "status": 200,
+      "text_chars": 2075,
+      "canonical": "https://jobs.wefaber.net/departamento/Salto",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/empleo/1b0b9551c22d",
+      "status": 200,
+      "text_chars": 2983,
+      "canonical": "https://jobs.wefaber.net/empleo/1b0b9551c22d",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/empresas/ble",
+      "status": 200,
+      "text_chars": 1252,
+      "canonical": "https://jobs.wefaber.net/empresas/ble",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/recursos/salud",
+      "status": 200,
+      "text_chars": 1405,
+      "canonical": "https://jobs.wefaber.net/recursos/salud",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/rubro/salud",
+      "status": 200,
+      "text_chars": 8923,
+      "canonical": "https://jobs.wefaber.net/rubro/salud",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/puesto/cajero",
+      "status": 200,
+      "text_chars": 4106,
+      "canonical": "https://jobs.wefaber.net/puesto/cajero",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/entrevista/otros",
+      "status": 200,
+      "text_chars": 8926,
+      "canonical": "https://jobs.wefaber.net/entrevista/otros",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/departamento/Flores",
+      "status": 200,
+      "text_chars": 1123,
+      "canonical": "https://jobs.wefaber.net/departamento/Flores",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/empleo/f52ba246bcd8",
+      "status": 200,
+      "text_chars": 2740,
+      "canonical": "https://jobs.wefaber.net/empleo/f52ba246bcd8",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/empresas/ucm",
+      "status": 200,
+      "text_chars": 1188,
+      "canonical": "https://jobs.wefaber.net/empresas/ucm",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/recursos/ventas",
+      "status": 200,
+      "text_chars": 1665,
+      "canonical": "https://jobs.wefaber.net/recursos/ventas",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/rubro/diseno",
+      "status": 200,
+      "text_chars": 1584,
+      "canonical": "https://jobs.wefaber.net/rubro/diseno",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/puesto/chofer",
+      "status": 200,
+      "text_chars": 5445,
+      "canonical": "https://jobs.wefaber.net/puesto/chofer",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/entrevista/ventas",
+      "status": 200,
+      "text_chars": 9312,
+      "canonical": "https://jobs.wefaber.net/entrevista/ventas",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/departamento/Rivera",
+      "status": 200,
+      "text_chars": 1274,
+      "canonical": "https://jobs.wefaber.net/departamento/Rivera",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/empleo/7ac90d18b07b",
+      "status": 200,
+      "text_chars": 2250,
+      "canonical": "https://jobs.wefaber.net/empleo/7ac90d18b07b",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/empresas/ues",
+      "status": 200,
+      "text_chars": 1218,
+      "canonical": "https://jobs.wefaber.net/empresas/ues",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/recursos/diseno",
+      "status": 200,
+      "text_chars": 1957,
+      "canonical": "https://jobs.wefaber.net/recursos/diseno",
+      "noindex": false
+    },
+    {
+      "url": "https://jobs.wefaber.net/rubro/ventas",
+      "status": 200,
+      "text_chars": 7928,
+      "canonical": "https://jobs.wefaber.net/rubro/ventas",
+      "noindex": false
+    }
+  ],
+  "problems": [
+    "Homepage raw HTML has only 5 characters of text. AI crawlers that don't run JavaScript see an almost empty page.",
+    "/pricing returned 404. If pricing lives elsewhere, rerun with --pricing <path>.",
+    "https://jobs.wefaber.net/ has only 5 characters of text in its raw HTML (needs JavaScript to show content).",
+    "https://jobs.wefaber.net/pricing returned 404."
+  ],
+  "could_not_fetch": []
+}

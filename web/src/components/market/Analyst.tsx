@@ -1,5 +1,10 @@
 import type { ContentItem } from '@jobit/worker/content/types'
-import { ExternalLink, LineChart, Newspaper, TrendingUp } from 'lucide-react'
+import {
+  ExternalLink,
+  LineChart,
+  Newspaper,
+  TrendingUp,
+} from '../../lib/icons.tsx'
 import { type ReactNode, useMemo, useRef, useState } from 'react'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
 import {
@@ -46,7 +51,7 @@ function Block({
   children: ReactNode
 }) {
   return (
-    <section className="rounded-2xl border border-sky/50 bg-surface p-5">
+    <section className="rounded-2xl border border-sky/50 bg-surface p-6">
       <div className="flex items-start gap-2.5">
         <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg bg-mist text-brand">
           <Icon aria-hidden className="size-4" />
@@ -146,7 +151,7 @@ function Trend({
     <div
       ref={wrapRef}
       aria-label={`${label}. ${t('market.trend.help')}`}
-      className="relative touch-pan-y rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand"
+      className="relative touch-pan-y rounded-lg focus-visible:ring-2 focus-visible:ring-brand"
       role="group"
       tabIndex={0}
       onBlur={() => setActive(null)}
@@ -290,7 +295,7 @@ function Series({ days }: { days: HistoryDay[] }) {
         </div>
       ) : null}
 
-      <p className="rounded-lg bg-mist px-3 py-2 text-[0.6875rem] leading-relaxed text-muted">
+      <p className="rounded-lg bg-mist px-3 py-2 text-caption leading-relaxed text-muted">
         La línea cortada es una extrapolación: una recta ajustada a lo que ya
         pasó y llevada hacia adelante. No es un pronóstico. No sabe de feriados,
         de zafras ni de las fuentes que se suman o se caen.

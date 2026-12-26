@@ -1,4 +1,4 @@
-import { Loader2, Star, X } from 'lucide-react'
+import { Loader2, Star, X } from '../lib/icons.tsx'
 import { useCallback, useEffect, useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import { rubroLabel } from '../lib/rubros.ts'
@@ -20,9 +20,9 @@ const DAY_OPTIONS = [7, 30, 90] as const
 /** El estado se dice como lo dice el resto del panel: texto corto y color. */
 const STATUS_BADGE: Record<ServiceStatus, string> = {
   draft: 'bg-wash text-muted',
-  pending: 'bg-sky-100 text-sky-800',
-  published: 'bg-emerald-100 text-emerald-800',
-  suspended: 'bg-amber-100 text-amber-800',
+  pending: 'bg-wash text-ink',
+  published: 'bg-brand/15 text-ink',
+  suspended: 'bg-wash text-muted',
 }
 
 /**
@@ -100,8 +100,7 @@ export function Boosts({ onFail }: Props) {
                 >
                   <Star
                     aria-hidden
-                    className="size-3.5 shrink-0 text-brand"
-                    fill="currentColor"
+                    className="size-3.5 shrink-0 fill-current text-brand"
                   />
                   <span className="min-w-0 truncate font-medium text-ink">
                     {service.title}
@@ -130,7 +129,7 @@ export function Boosts({ onFail }: Props) {
                   {rubroLabel(service.category, service.category, t)}
                 </span>
                 <span
-                  className={`rounded-md px-1.5 py-0.5 text-[0.6875rem] font-medium ${STATUS_BADGE[service.status]}`}
+                  className={`rounded-lg px-1.5 py-0.5 text-caption font-medium ${STATUS_BADGE[service.status]}`}
                 >
                   {t(SERVICE_STATUS_LABEL[service.status])}
                 </span>

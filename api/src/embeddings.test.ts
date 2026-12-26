@@ -20,6 +20,7 @@ beforeEach(() => {
   delete process.env.EMBEDDER_URL
   delete process.env.EMBEDDER_BATCH
   delete process.env.EMBEDDER_TIMEOUT_MS
+  delete process.env.EMBEDDER_TOKEN
 })
 
 /** Corre el cuerpo con el embedder falso apuntado y lo apaga al salir. */
@@ -51,6 +52,20 @@ describe('embedTexts', () => {
     )
   })
 
+  test('manda el token solo si está y lee la respuesta de Workers AI', async () => {
+    await withEmbedder({ wrapped: true }, async (fake) => {
+      await embedTexts(['sin'])
+      process.env.EMBEDDER_TOKEN = 'secreto'
+      const [vector] = await embedTexts(['con'])
+
+      expect([...(vector as Float32Array)]).toEqual([3, 1, 0])
+      expect(fake.requests.map((request) => request.authorization)).toEqual([
+        null,
+        'Bearer secreto',
+      ])
+    })
+  })
+
   test('parte en lotes del tamaño configurado y respeta el orden', async () => {
     process.env.EMBEDDER_BATCH = '6'
     const texts = Array.from({ length: 20 }, (_, i) => `t${i}`)
@@ -68,6 +83,14 @@ describe('embedTexts', () => {
         )
       },
     )
+  })
+
+  test('recorta cada texto al techo que acepta el embedder', async () => {
+    const { MAX_EMBED_CHARS } = await import('./vectors.ts')
+    await withEmbedder({}, async (fake) => {
+      await embedTexts(['x'.repeat(MAX_EMBED_CHARS + 500)])
+      expect(fake.requests[0]?.input[0]?.length).toBe(MAX_EMBED_CHARS)
+    })
   })
 
   test('sin textos no le pega al embedder', async () => {

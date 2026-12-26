@@ -1,10 +1,10 @@
-import { ChevronDown, Compass, Lock } from 'lucide-react'
+import { ChevronDown, Compass, Lock, RotateCcw } from '../../lib/icons.tsx'
 import { AnimatePresence, m } from 'motion/react'
 import { lazy, Suspense, useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import { useTestDuration } from '../../hooks/useTestDuration.ts'
 import { COURSES, DEGREES } from '../../lib/catalog.ts'
-import { ITEM_COUNT } from '../../lib/selfTest.ts'
+import { ITEM_COUNT, SECTION_COUNT } from '../../lib/selfTest.ts'
 import { testTimeText } from '../../lib/selfTestTime.ts'
 import { fadeUpTransition, revealPresence } from '../../lib/motion.ts'
 import {
@@ -81,6 +81,7 @@ interface PrivacyBlockProps {
   counts: { saved: number; applications: number; dismissed: number }
   onChangePrivacy: (privacy: Privacy) => void
   onEraseEverything: () => void
+  onReplayOnboarding: () => void
 }
 
 /** Un interruptor por categoría, con lo que manda y lo que se pierde al
@@ -218,6 +219,7 @@ export function CvBlock({
           <CvImport
             columns
             categories={categories}
+            existingPhoto={resume.photo}
             preferences={preferences}
             profile={profile}
             onApply={onImportCv}
@@ -270,9 +272,10 @@ export function TestEntry({ onOpenTest, onPrefetchTest }: TestEntryProps) {
         <span className="block text-sm font-medium text-onpanel">
           {t('selftest.entry.title')}
         </span>
-        <span className="mt-0.5 block text-[0.6875rem] leading-relaxed text-onpanel/75">
+        <span className="mt-0.5 block text-caption leading-relaxed text-onpanel/75">
           {t('selftest.entry.lead', {
             count: ITEM_COUNT,
+            sections: SECTION_COUNT,
             time: testTimeText(duration, t),
           })}
         </span>
@@ -294,6 +297,7 @@ export function PrivacyBlock({
   counts,
   onChangePrivacy,
   onEraseEverything,
+  onReplayOnboarding,
 }: PrivacyBlockProps) {
   const t = useT()
   const [showPayload, setShowPayload] = useState(false)
@@ -317,7 +321,7 @@ export function PrivacyBlock({
           onChange={(on) => onChangePrivacy(withZdr(privacy, on))}
         />
         {frozen ? (
-          <p className="flex items-start gap-1.5 text-[0.6875rem] leading-relaxed text-onpanel/60">
+          <p className="flex items-start gap-1.5 text-caption leading-relaxed text-onpanel/60">
             <Lock aria-hidden className="mt-0.5 size-3 shrink-0" />
             {t('settings.privacy.zdr.locked')}
           </p>
@@ -356,7 +360,7 @@ export function PrivacyBlock({
           <p className="text-sm font-medium text-onpanel">
             {t('settings.privacy.search.label')}
           </p>
-          <p className="text-[0.6875rem] leading-relaxed text-onpanel-faint">
+          <p className="text-caption leading-relaxed text-onpanel-faint">
             {t('settings.privacy.search.hint')}
           </p>
         </div>
@@ -365,7 +369,7 @@ export function PrivacyBlock({
       <div className="space-y-2">
         <button
           aria-expanded={showPayload}
-          className="inline-flex items-center gap-1 text-[0.6875rem] font-medium text-onpanel/60 transition-colors hover:text-onpanel"
+          className="inline-flex items-center gap-1 text-caption font-medium text-onpanel/60 transition-colors hover:text-onpanel"
           type="button"
           onClick={() => setShowPayload((current) => !current)}
         >
@@ -383,7 +387,7 @@ export function PrivacyBlock({
               className="grid overflow-hidden"
               transition={fadeUpTransition}
             >
-              <pre className="min-h-0 overflow-x-auto rounded-lg bg-onpanel-wash p-2.5 text-[0.625rem] leading-relaxed text-onpanel/80">
+              <pre className="min-h-0 overflow-x-auto rounded-lg bg-onpanel-wash p-2.5 text-caption leading-relaxed text-onpanel/80">
                 {JSON.stringify({ resumen: payload, eventos: events }, null, 2)}
               </pre>
             </m.div>
@@ -391,15 +395,34 @@ export function PrivacyBlock({
         </AnimatePresence>
       </div>
 
+      <div className="space-y-3 border-t border-onpanel/10 pt-3">
+        <div>
+          <p className="text-sm font-semibold text-onpanel">
+            {t('settings.replay.title')}
+          </p>
+          <p className="mt-0.5 text-caption leading-relaxed text-onpanel/60">
+            {t('settings.replay.hint')}
+          </p>
+        </div>
+        <button
+          className="inline-flex min-h-10 w-full items-center gap-2 rounded-lg bg-onpanel-wash px-2.5 py-2 text-left text-caption font-medium text-onpanel/80 transition-colors pointer-coarse:min-h-11 hover:bg-onpanel/20 hover:text-onpanel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          type="button"
+          onClick={onReplayOnboarding}
+        >
+          <RotateCcw aria-hidden className="size-3.5 shrink-0" />
+          {t('settings.replay.action')}
+        </button>
+      </div>
+
       <DangerZone counts={counts} onEraseEverything={onEraseEverything} />
 
       {/* Las legales van acá y no en un pie de página: es el único lugar de la
           app donde alguien está mirando qué se guarda y qué se comparte. */}
-      <p className="flex flex-wrap gap-x-3 gap-y-1 text-[0.6875rem] text-onpanel/60">
+      <p className="flex flex-wrap gap-x-3 gap-y-1 text-caption text-onpanel/60">
         <a
           className="underline underline-offset-2 transition-colors hover:text-onpanel"
           href="/privacidad"
-          rel="noopener"
+          rel="noopener noreferrer"
           target="_blank"
         >
           {t('settings.privacy.policy')}
@@ -407,7 +430,7 @@ export function PrivacyBlock({
         <a
           className="underline underline-offset-2 transition-colors hover:text-onpanel"
           href="/terminos"
-          rel="noopener"
+          rel="noopener noreferrer"
           target="_blank"
         >
           {t('settings.privacy.terms')}

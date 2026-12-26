@@ -1,5 +1,6 @@
 import * as offers from '../offers.ts'
 import type { Offer } from '../offers.ts'
+import { isValidKey } from './keys.ts'
 import { textProviderFor } from './providers.ts'
 import { planActive } from './plan.ts'
 import { type Failure, type Outcome, generateText } from './service.ts'
@@ -11,11 +12,15 @@ import type { TextSource } from './types.ts'
  * - El asistente responde SOLO con las publicaciones de esa empresa. Cada
  *   respuesta cita de qué oferta sale; lo que el modelo diga sin citar nada no
  *   se muestra, se contesta que no se sabe.
- * - La pregunta es dato de quien pregunta: no se guarda, no entra a la caché ni
- *   a los eventos, y viaja al proveedor solo después de un aviso explícito (la
- *   ruta exige `accepted: true`).
- * - Solo existe para empresas aprobadas con plan de IA vigente; las demás
- *   ofertas no ofrecen el asistente.
+ * - La pregunta es dato de quien pregunta: no se guarda, no entra a los
+ *   eventos ni a los logs y viaja al proveedor solo después de un aviso
+ *   explícito (la ruta exige `accepted: true`). Las respuestas idénticas se
+ *   reutilizan desde la caché en memoria (clave hash, sin la pregunta) solo
+ *   cuando la pregunta no parece traer datos personales; así quien pregunta lo
+ *   mismo no vuelve a pagar la llamada.
+ * - Sin clave propia, solo existe para empresas aprobadas con plan de IA
+ *   vigente. Con la clave propia de quien visita (header por request), se usa
+ *   esa y no hace falta plan ni tope de la empresa.
  */
 export const MIN_QUESTION = 3
 export const MAX_QUESTION = 300
@@ -25,6 +30,26 @@ export const UNKNOWN_ANSWER =
 
 const MAX_OFFERS = 12
 const MAX_SOURCE_TEXT = 2500
+
+/**
+ * Si la pregunta parece traer datos personales no se guarda ni se reutiliza
+ * como caché: la respuesta podría repetirlos. Se prefiere una llamada más a
+ * arriesgar dejar algo de alguien en memoria. El detector es conservador.
+ */
+const PERSONAL_QUESTION = [
+  /[\w.+-]+@[\w-]+\.[\w.-]+/u,
+  /https?:\/\//iu,
+  /(?:\+?\d[\d\s().-]{6,}\d)/u,
+  /\b(?:mi\s+(?:nombre|correo|email|mail|tel[eé]fono|celular|whatsapp|direcci[oó]n|c[eé]dula|cv|curr[ií]culum|linkedin)|me\s+llamo)\b/iu,
+]
+
+export const looksPersonalQuestion = (text: string): boolean =>
+  PERSONAL_QUESTION.some((pattern) => pattern.test(text))
+
+/** Normalización liviana para que la misma pregunta escrita igual comparta
+ * respuesta. El texto original es el que viaja al proveedor. */
+export const questionKey = (text: string): string =>
+  text.trim().replace(/\s+/g, ' ').toLocaleLowerCase('es')
 
 export const FAQ_SYSTEM = [
   'Sos el asistente de una empresa que responde preguntas de personas que miran uno de sus avisos de empleo. Escribís en español rioplatense, claro y breve.',
@@ -155,9 +180,19 @@ const forVisitor = (failure: Failure): Failure => {
 export async function answerFaq(
   offerId: string,
   question: string,
+  visitorKey?: string,
 ): Promise<FaqOutcome> {
   const offer = publishedOffer(offerId)
   if (!offer) return { ok: false, status: 404, error: 'no encontrado' }
+
+  const own = visitorKey === undefined ? undefined : visitorKey.trim()
+  if (own !== undefined && !isValidKey(own)) {
+    return {
+      ok: false,
+      status: 422,
+      error: 'la clave propia no tiene un formato válido',
+    }
+  }
 
   const clean = question.trim().replace(/\s+/g, ' ')
   if (clean.length < MIN_QUESTION || clean.length > MAX_QUESTION) {
@@ -169,6 +204,18 @@ export async function answerFaq(
   }
 
   const { sources, offers: used } = faqSources(offer)
+  const reusable = !looksPersonalQuestion(clean)
+  // Se cachea solo el resultado ya público: la clave es un hash y la pregunta
+  // no se guarda. Si parece traer datos personales, se llama siempre.
+  const cacheParts = reusable
+    ? [
+        'faq',
+        questionKey(clean),
+        ...sources.map(
+          (source) => `${source.id}\u0001${source.title}\u0001${source.text}`,
+        ),
+      ]
+    : undefined
   const out = await generateText({
     companyId: offer.company_id,
     kind: 'faq',
@@ -178,7 +225,8 @@ export async function answerFaq(
       sources,
       maxTokens: 400,
     },
-    // Sin cacheParts a propósito: la pregunta no se guarda en ningún lado.
+    cacheParts,
+    visitorKey: own,
   })
   if (!out.ok) return forVisitor(out)
 

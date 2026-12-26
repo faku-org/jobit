@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { DEFAULT_COUNTRY } from '@jobit/worker/countries'
+import { sourceCoversCountry } from '@jobit/worker/sources/capabilities'
 import { type Privacy, allows } from '../lib/privacy.ts'
 import { apiSource } from '../lib/sources/index.ts'
 import type { SourceSettings } from '../lib/sources/types.ts'
@@ -20,19 +22,34 @@ export interface ApiSourcesState {
  * Una fuente que falla se cuenta y se salta: igual que un feed roto, no
  * tiene que llevarse la lista entera.
  */
+/** Lo que dispara una nueva consulta: fuente, clave e interruptor. */
+export const enabledSourcesKey = (sources: SourceSettings[]): string =>
+  JSON.stringify(
+    sources.map((source) => ({
+      id: source.id,
+      key: source.key,
+      enabled: source.enabled,
+    })),
+  )
+
 export function useApiSources(
   sources: SourceSettings[],
   privacy: Privacy,
+  country = DEFAULT_COUNTRY,
 ): ApiSourcesState {
   /** Pedir ofertas a un tercero es lo mismo que un feed: la privacidad manda. */
   const reading = allows(privacy, 'feeds')
   const enabled = reading
-    ? sources.filter((source) => source.enabled && source.key.trim() !== '')
+    ? sources.filter(
+        (source) =>
+          source.enabled &&
+          (source.key.trim() !== '' ||
+            apiSource(source.id)?.sharedKey === true) &&
+          sourceCoversCountry(source.id, country),
+      )
     : []
   /** Se vuelve a pedir solo cuando cambia la fuente, su clave o su interruptor. */
-  const key = JSON.stringify(
-    enabled.map((source) => [source.id, source.key, source.enabled]),
-  )
+  const key = enabledSourcesKey(enabled)
 
   const [state, setState] = useState<ApiSourcesState>({
     jobs: [],
@@ -57,7 +74,11 @@ export function useApiSources(
         if (!adapter) {
           return { feedId: source.id, jobs: [], error: 'formato_raro' }
         }
-        const result = await adapter.search(source.key, controller.signal)
+        const result = await adapter.search(
+          source.key,
+          controller.signal,
+          country,
+        )
         return {
           feedId: source.id,
           jobs: result.jobs,
@@ -77,7 +98,7 @@ export function useApiSources(
       live = false
       controller.abort()
     }
-  }, [key, reading, privacy])
+  }, [key, reading, privacy, country])
 
   return state
 }

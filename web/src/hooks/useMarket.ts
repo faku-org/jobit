@@ -46,12 +46,14 @@ interface State {
   status: Status
   /** La tanda que describe `report`, para soltarlo cuando llega otra. */
   version: string
+  /** Sube con cada Reintentar: es lo que vuelve a correr el pedido. */
+  attempt: number
 }
 
 const begin = (version: string): State =>
   cached === null
-    ? { report: null, status: 'loading', version }
-    : { report: cached, status: 'ready', version }
+    ? { report: null, status: 'loading', version, attempt: 0 }
+    : { report: cached, status: 'ready', version, attempt: 0 }
 
 /**
  * Se trae la primera vez que se abre Mercado y después se queda: el informe es
@@ -61,15 +63,20 @@ const begin = (version: string): State =>
 export function useMarket(enabled: boolean): {
   report: MarketReport | null
   status: Status
+  retry: () => void
 } {
-  const version = useSyncExternalStore(subscribeBoard, boardVersion)
+  const version = useSyncExternalStore(
+    subscribeBoard,
+    boardVersion,
+    boardVersion,
+  )
   const [state, setState] = useState<State>(() => begin(version))
 
   /** Otra tanda deja sin respaldo lo que se está mostrando: se suelta durante
    * el render y no en un efecto, para no pintar un frame con el informe viejo. */
   if (state.version !== version) setState(begin(version))
 
-  const { report, version: asked } = state
+  const { report, version: asked, attempt } = state
 
   useEffect(() => {
     if (!enabled || report !== null) return
@@ -78,7 +85,8 @@ export function useMarket(enabled: boolean): {
 
     load()
       .then((value) => {
-        if (live) setState({ report: value, status: 'ready', version: asked })
+        if (live)
+          setState({ report: value, status: 'ready', version: asked, attempt })
       })
       .catch(() => {
         if (live) setState((current) => ({ ...current, status: 'error' }))
@@ -87,53 +95,83 @@ export function useMarket(enabled: boolean): {
     return () => {
       live = false
     }
-  }, [enabled, report, asked])
+  }, [enabled, report, asked, attempt])
 
-  return { report: state.report, status: state.status }
+  return {
+    report: state.report,
+    status: state.status,
+    retry: () =>
+      setState((current) => ({
+        ...current,
+        status: 'loading',
+        attempt: current.attempt + 1,
+      })),
+  }
 }
 
 interface ScopeState {
   category: string
+  department: string
+  attempt: number
   version: string
   report: MarketReport | null
   status: Status
 }
 
 /**
- * El mismo informe pero de un solo rubro, que arma la API. Sin rubro no pide
- * nada: se usa el informe compartido de `useMarket`. Cada cambio de rubro o de
- * tanda del tablero vuelve a pedirlo; lo que llega tarde de otro rubro se tira.
+ * El mismo informe pero de un rubro, un departamento o los dos, que arma la
+ * API. Sin recorte no pide nada: se usa el informe compartido de `useMarket`.
+ * Cada cambio de recorte o de tanda del tablero vuelve a pedirlo; lo que llega
+ * tarde de otro recorte se tira.
  */
-export function useMarketOf(category: string): {
+export function useMarketOf(
+  category: string,
+  department = '',
+): {
   report: MarketReport | null
   status: Status
+  retry: () => void
 } {
-  const version = useSyncExternalStore(subscribeBoard, boardVersion)
+  const version = useSyncExternalStore(
+    subscribeBoard,
+    boardVersion,
+    boardVersion,
+  )
+  const [attempt, setAttempt] = useState(0)
   const [state, setState] = useState<ScopeState>({
     category: '',
+    department: '',
+    attempt: 0,
     version: '',
     report: null,
     status: 'loading',
   })
 
   useEffect(() => {
-    if (!category) return
+    if (!category && !department) return
 
     const controller = new AbortController()
-    fetchMarket(controller.signal, category)
+    const scope = { category, department, attempt, version }
+    fetchMarket(controller.signal, category, department)
       .then((report) => {
-        setState({ category, version, report, status: 'ready' })
+        setState({ ...scope, report, status: 'ready' })
       })
       .catch(() => {
         if (!controller.signal.aborted)
-          setState({ category, version, report: null, status: 'error' })
+          setState({ ...scope, report: null, status: 'error' })
       })
 
     return () => controller.abort()
-  }, [category, version])
+  }, [category, department, attempt, version])
 
-  if (!category) return { report: null, status: 'ready' }
-  if (state.category !== category || state.version !== version)
-    return { report: null, status: 'loading' }
-  return { report: state.report, status: state.status }
+  const retry = () => setAttempt((current) => current + 1)
+  if (!category && !department) return { report: null, status: 'ready', retry }
+  if (
+    state.category !== category ||
+    state.department !== department ||
+    state.attempt !== attempt ||
+    state.version !== version
+  )
+    return { report: null, status: 'loading', retry }
+  return { report: state.report, status: state.status, retry }
 }

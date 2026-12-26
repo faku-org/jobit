@@ -1,3 +1,4 @@
+import { devAnnotateScripts } from './dev.ts'
 import { footer } from './footer.ts'
 import { HEADER_SCRIPT, siteHeader } from './header.ts'
 import { STYLESHEET_PATH } from './stylesheet.ts'
@@ -10,6 +11,8 @@ export interface PageMeta {
   /** Uno o varios bloques JSON-LD: una ficha puede marcar el servicio y, con
    * el mismo proveedor, quién está atrás. */
   jsonLd?: Record<string, unknown> | Record<string, unknown>[] | null
+  /** La página responde pero no entra al índice de los buscadores. */
+  noindex?: boolean
 }
 
 export interface LayoutOptions {
@@ -46,6 +49,8 @@ export function layout(
     )
     .join('')
 
+  const devScripts = devAnnotateScripts()
+
   return `<!doctype html>
 <html lang="es-UY">
 <head>
@@ -54,7 +59,7 @@ export function layout(
 <title>${escapeHtml(meta.title)}</title>
 <meta name="description" content="${escapeHtml(meta.description)}"/>
 <link rel="canonical" href="${escapeHtml(url)}"/>
-<meta name="robots" content="index, follow, max-image-preview:large"/>
+<meta name="robots" content="${meta.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'}"/>
 <meta property="og:type" content="website"/>
 <meta property="og:site_name" content="JobIt"/>
 <meta property="og:locale" content="es_UY"/>
@@ -78,6 +83,6 @@ ${body}
 </main>
 ${footer()}
 ${HEADER_SCRIPT}
-</body>
+${devScripts ? `${devScripts}\n` : ''}</body>
 </html>`
 }

@@ -51,7 +51,7 @@ const stateJob = {
   source_id: 'b',
   title: 'Auxiliar administrativo',
   apply_url: 'https://ejemplo.com/b',
-  closes_at: '2026-09-20T00:00:00.000Z',
+  closes_at: '2999-09-20T00:00:00.000Z',
 }
 
 const handle = (path: string): Promise<Response> =>

@@ -24,8 +24,8 @@ export type FoundOffer = Omit<RawOffer, 'first_seen'>
 /**
  * ok            offers found
  * no-offers     page read fine and it has no open positions
- * unstructured  static page without JSON-LD; needs Firecrawl to extract
- * needs-render  JS-rendered page; needs Firecrawl to render it
+ * unstructured  static page without JSON-LD; needs the renderer to extract
+ * needs-render  JS-rendered page; needs the renderer
  * blocked-robots robots.txt disallows the path
  * error         network/HTTP/parse failure (retried next run)
  */
@@ -43,7 +43,7 @@ export interface PageState {
   company: string
   checked_at: string
   status: PageStatus
-  /** `ats:lever`, `jsonld`, `firecrawl`, ... */
+  /** `ats:lever`, `jsonld`, `render`, ... */
   strategy: string | null
   error: string | null
   /** Consecutive failed runs; offers survive until maxFailures is reached. */

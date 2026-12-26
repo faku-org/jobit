@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'bun:test'
-import { directionsUrl, jobGeo, placeState, uberUrl } from './place.ts'
+import {
+  commuteFareNote,
+  directionsUrl,
+  jobGeo,
+  placeState,
+  uberUrl,
+} from './place.ts'
 import type { Job } from './types.ts'
 
 const base = { city: null, department: null } as unknown as Job
@@ -65,6 +71,16 @@ describe('enlaces de traslado', () => {
     expect(url.searchParams.get('dropoff[nickname]')).toBe(
       'Sede "Central" & Cía',
     )
+  })
+})
+
+describe('nota de tarifas', () => {
+  test('sale de la tabla de traslado con los valores publicados', () => {
+    const note = commuteFareNote()
+    expect(note).toContain('Boleto STM (1 hora): $52')
+    expect(note).toContain('$70,95 de bajada')
+    expect(note).toContain('$4,13 cada 100 m')
+    expect(note).toContain('$87,01 por litro')
   })
 })
 

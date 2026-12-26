@@ -1,4 +1,4 @@
-import { Check, EyeOff, Star } from 'lucide-react'
+import { Check, EyeOff, Star } from '../../lib/icons.tsx'
 import type { ReactNode } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import type { MessageKey } from '../../lib/i18n.ts'
@@ -23,7 +23,7 @@ export function PanelChip({
     <button
       aria-pressed={active}
       disabled={disabled}
-      className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium transition-colors sm:min-h-0 sm:px-3 sm:py-1.5 sm:text-xs ${
+      className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:min-h-0 sm:px-3 sm:py-1.5 sm:text-xs sm:pointer-coarse:min-h-11 ${
         active
           ? 'bg-sky text-ink'
           : 'bg-onpanel-wash text-onpanel/75 hover:bg-onpanel/20 hover:text-onpanel'
@@ -40,7 +40,7 @@ export function PanelChip({
 /** Campo de texto dentro de la isla: 44 px de alto en el celular, el mismo
  * borde que las fuentes propias. */
 export const panelInputClass =
-  'w-full min-h-11 rounded-lg border border-onpanel/20 bg-onpanel/5 px-3 py-2 text-sm text-onpanel outline-none transition-colors placeholder:text-onpanel-faint focus:border-sky aria-[invalid=true]:border-onpanel sm:min-h-9'
+  'w-full min-h-11 rounded-lg border border-onpanel/20 bg-onpanel/5 px-3 py-2 text-sm text-onpanel transition-colors placeholder:text-onpanel-faint focus:border-sky aria-[invalid=true]:border-onpanel sm:min-h-9'
 
 /** Botón chico de acción (agregar, descargar), con el mismo peso que el resto. */
 export const panelButtonClass =
@@ -69,7 +69,7 @@ export function PanelField({
       </label>
       <div className="mt-2">{children}</div>
       {hint ? (
-        <p className="mt-1.5 text-[0.6875rem] leading-relaxed text-onpanel-faint">
+        <p className="mt-1.5 text-caption leading-relaxed text-onpanel-faint">
           {hint}
         </p>
       ) : null}
@@ -147,7 +147,7 @@ export function StanceChips({
         return (
           <button
             key={facet.value}
-            className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium transition-colors sm:min-h-0 sm:px-2.5 sm:py-1 sm:text-xs ${STANCE_STYLE[stance]}`}
+            className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium transition-colors sm:min-h-0 sm:px-2.5 sm:py-1 sm:text-xs ${STANCE_STYLE[stance]}`}
             title={t(STANCE_HINT[stance])}
             type="button"
             onClick={() =>
@@ -161,7 +161,7 @@ export function StanceChips({
               <EyeOff aria-hidden className="size-3" />
             ) : null}
             {rubroLabel(facet.value, facet.label, t)}
-            <span className="text-[0.625rem] opacity-60 tabular-nums">
+            <span className="text-caption opacity-60 tabular-nums">
               {facet.count}
             </span>
           </button>
@@ -173,17 +173,17 @@ export function StanceChips({
   return (
     <div>
       <p className="text-sm font-semibold text-onpanel">{title}</p>
-      <p className="mt-0.5 text-[0.6875rem] leading-snug text-onpanel-faint">
+      <p className="mt-0.5 text-caption leading-snug text-onpanel-faint">
         {hint}
       </p>
 
       {sorted ? (
         <>
-          <p className="mt-2.5 text-[0.6875rem] font-medium text-onpanel/75">
+          <p className="mt-2.5 text-caption font-medium text-onpanel/75">
             {detectedTitle}
           </p>
           {chips(detected)}
-          <p className="mt-2.5 text-[0.6875rem] font-medium text-onpanel-faint">
+          <p className="mt-2.5 text-caption font-medium text-onpanel-faint">
             {t('stance.others')}
           </p>
           {chips(rest)}

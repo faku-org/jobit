@@ -24,6 +24,8 @@ La configuración va en **`api/.env`** (no en la raíz): la API arranca con
 | `PORT`                     | `3000`                                   | Puerto. En el VPS es `3200`.                                                                                    |
 | `HOST`                     | `127.0.0.1`                              | Interfaz. No lo abras salvo que sepas por qué.                                                                  |
 | `CORS_ORIGIN`              | `http://localhost:5173`                  | Orígenes permitidos, separados por coma.                                                                        |
+| `JOBIT_COUNTRY`            | `UY`                                     | País activo (ISO 3166-1 alfa-2); se expone en `/api/meta` y lo usa el reenvío de Treg.                          |
+| `JOBIT_COUNTRIES`          | el país activo                           | Lista permitida separada por coma para el reenvío de Treg (el país activo siempre entra).                       |
 | `JOBS_FILE`                | `worker/output/jobs.json`                | El JSON del scraper.                                                                                            |
 | `DB_FILE`                  | `data/jobit.db`                          | SQLite de empresas, ofertas y cuentas.                                                                          |
 | `STATS_FILE`               | `data/stats.jsonl`                       | Resúmenes anónimos de uso.                                                                                      |
@@ -92,6 +94,9 @@ La configuración va en **`api/.env`** (no en la raíz): la API arranca con
 | `REDIS_URL` | — | Redis para la caché de consultas. Sin él, memoria. |
 | `GSC_SITE_URL` | — | Propiedad de Search Console (ver `search-console.md`). |
 | `GSC_SERVICE_ACCOUNT_FILE` | — | JSON de la cuenta de servicio de solo lectura. |
+| `TREG_DEFAULT_TOKEN` | — | Clave de treg.to para la búsqueda compartida (#265). Si falta, se acepta `JOBIT_TREG_TOKEN` como alias. Nunca sale al cliente; sin ella la clave por defecto queda apagada. |
+| `TREG_DEFAULT_DAILY_LIMIT` | `3` | Cupo diario por cuenta de usuario con la clave compartida de Treg. |
+| `TREG_PREMIUM_DAILY_LIMIT` | `50` | Cupo diario con el plan premium de la cuenta vigente. |
 
 ## Cloudflare Access
 
@@ -199,27 +204,38 @@ bun run --cwd api mail:preview   # genera api/.mail-preview/*.html
 
 ### Públicos del tablero
 
-| Ruta                            | Descripción                                                                |
-| ------------------------------- | -------------------------------------------------------------------------- |
-| `GET /health`                   | Proceso vivo.                                                              |
-| `GET /ready`                    | Base y clave de cifrado listas (503 con `checks` si no); lo usa el deploy. |
-| `GET /api/jobs`                 | Ofertas filtradas y paginadas (`format=txt` para texto).                   |
-| `GET /api/jobs.txt`             | El mismo listado en texto.                                                 |
-| `GET /api/jobs/:id`             | Una oferta completa.                                                       |
-| `GET /api/meta`                 | Conteo, fecha de scrape, fuentes y facetas.                                |
-| `GET /api/market`               | El informe del mercado; con `?category=<slug>`, el de ese rubro.           |
-| `GET /api/market.csv` / `.xlsx` | Ese informe para bajar (también acepta `?category=`).                      |
-| `GET /api/market/history`       | La serie diaria del tablero (agregados), hasta 180 días.                   |
-| `GET /api/cli`                  | La URL del tablero, en texto, para `curl`.                                 |
+| Ruta                            | Descripción                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /health`                   | Proceso vivo.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `GET /ready`                    | Base y clave de cifrado listas (503 con `checks` si no); lo usa el deploy.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `GET /api/jobs`                 | Ofertas filtradas y paginadas (`format=txt` para texto).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `GET /api/jobs/map`             | Las ofertas filtradas que tienen coordenadas, en formato compacto (hasta 5000 puntos), para el mapa de búsqueda. Acepta los mismos filtros que `/api/jobs` y `bbox=west,south,east,north` para recortar a la zona visible.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `GET /api/search`               | Búsqueda semántica (por significado): `q` es obligatorio y acepta los filtros de `/api/jobs` más `rank_*`; devuelve `{ total, offset, limit, jobs }`. Responde 422 sin `q` y 503 si el modelo de embeddings no está disponible. La usa la paleta Ctrl+K con `limit=5` (`docs/ether.md`). Solo entran las ofertas con vector; la API los mantiene al día al arrancar, cada 15 minutos y al subir un scrapeo (ver `docs/worker.md`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `GET /api/jobs.txt`             | El mismo listado en texto.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `GET /api/jobs/:id`             | Una oferta completa.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `GET /api/meta`                 | Conteo, fecha de scrape, país activo (`country`), fuentes y facetas.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `GET /api/market`               | El informe del mercado; con `?category=<slug>`, el de ese rubro, y con `?department=<nombre>`, el de ese departamento (se combinan).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `GET /api/market.csv` / `.xlsx` | Ese informe para bajar (también acepta `?category=` y `?department=`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `GET /api/market/history`       | La serie diaria del tablero (agregados), hasta 180 días.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `GET /api/indicators/rates`     | Dólar, euro, real, peso argentino y UI del BCU, con su fecha. Una hora en memoria; 503 si el BCU no respondió nunca.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `GET /api/cli`                  | La URL del tablero, en texto, para `curl`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `POST /api/feedback`            | Feedback de quien usa la app (`kind`: `bug`/`idea`/`other`/`report`, `message`, contacto y elemento opcionales). Opcionales: `context` (objeto acotado en el servidor: título, `viewport`, `scroll` y hasta 16 acciones recientes; el JSON guardado no pasa de 6000 caracteres y lo que no vale se descarta) y `screenshot` (data URL `data:image/(jpeg\|png\|webp);base64,…` de hasta 2,5 M caracteres; se recodifica a WebP antes de guardarla y si no vale el feedback igual se guarda, sin captura). Si viene con la sesión de usuario puesta, la fila queda atada a esa cuenta (la identidad sale solo de la cookie, nunca del body) y el panel muestra perfil y actividad de la cuenta. Límite propio de 5 por hora por cliente; un reporte abierto con el mismo mensaje, la misma página y la misma cuenta (o sin cuenta) devuelve el existente (`200`, `duplicate: true`) en vez de duplicarlo. Lo lee `/api/admin/feedback`. |
 
 Parámetros de `/api/jobs`: `q`, `category`, `department`, `level`, `remote`,
 `job_type`, `no_experience`, `days`, `source`, `sort`, `ids`, `limit`, `offset`,
-`format`. Los de lista aceptan varios valores separados por coma.
+`format` y `bbox` (`west,south,east,north`, solo ofertas con coordenadas dentro
+del rectángulo). Los de lista aceptan varios valores separados por coma.
+`/api/jobs/map` toma los mismos filtros sin `limit`/`offset` y devuelve `total`
+más `jobs` compactos. `/api/search` toma los mismos filtros y además `rank_*`;
+el vector de la consulta se recuerda una hora por hash del texto, sin nada por
+persona. La interfaz que lo usa está en [`ether.md`](ether.md).
 
 ### Páginas indexables
 
+Una oferta con `closes_at` anterior al día de hoy en Uruguay no está en el tablero: su `/empleo/<id>` responde 410. La página de empresa de un aviso anónimo («Importante empresa») responde con `noindex` y no entra al sitemap.
+
 Servidas por la API y puestas delante de la app por nginx: `/empleo/<id>`,
-`/mercado`, `/rubro/<slug>`, `/departamento/<nombre>`, `/puesto/<slug>`.
+`/mercado`, `/emprendedores`, `/rubro/<slug>`, `/departamento/<nombre>`, `/puesto/<slug>`.
 
 ### Cuentas de usuario
 
@@ -262,8 +278,18 @@ contraseña argon2id y un segundo paso TOTP obligatorio. Sin
 invitaciones y el ingreso contestan `503` con el motivo. Detrás de la sesión
 está el listado y edición de empresas y ofertas, `/api/admin/usage` con el uso agregado,
 `/api/admin/search-console` con las consultas de Google (opcional, ver
-[`search-console.md`](search-console.md)) y las claves de API pública
-(`/api/admin/api-keys`, ver la sección siguiente).
+[`search-console.md`](search-console.md)), las claves de API pública
+(`/api/admin/api-keys`, ver la sección siguiente) y el feedback de quien usa la
+app (`GET /api/admin/feedback`, que devuelve cada fila enriquecida: `user_id`,
+`user` con el perfil visible y la actividad de la cuenta si venía con sesión —
+nunca el correo, la clave ni el payload de sync—, `context` ya parseado,
+`screenshot_url` y `comments`; `PATCH /api/admin/feedback/:id` con
+`{ status: 'open' | 'in_progress' | 'resolved' | 'dismissed' }`; `POST /api/admin/feedback/:id/comments` con
+`{ body }` (1 a 2000 caracteres, el autor es la cuenta admin que comenta;
+`404` si el feedback no existe) y `GET /api/admin/feedback/:id/screenshot`,
+que sirve la captura WebP ya recodificada con `Cache-Control: private, no-store`
+y `404` si no hay; en el panel los reportes repetidos del mismo
+mensaje y página se agrupan en una sola tarjeta con su conteo).
 
 Lo que no pide sesión (todo con límite de intentos por dirección y respuesta
 `429` al pasarse):
@@ -281,12 +307,15 @@ Lo que no pide sesión (todo con límite de intentos por dirección y respuesta
 
 Con sesión (una cuenta revocada pierde las suyas al instante):
 
-| Ruta                             | Descripción                                                                                                                                                          |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/admin/session`         | `{ status, username }`.                                                                                                                                              |
-| `GET /api/admin/admins`          | Las cuentas: `username`, `created_at`, `invited_by` (el nombre de quien invitó), `revoked_at` y `self`.                                                              |
-| `POST /api/admin/admins/invites` | Crea una invitación. `201` con `{ token, expires_at }`: **el token sale solo en esta respuesta**; en la base queda el sha256. Vence a las 48 horas y se usa una vez. |
-| `DELETE /api/admin/admins/:id`   | Revoca la cuenta y le cierra todas las sesiones. `422` si es la propia, si ya estaba revocada o si es el último admin activo; `404` si no existe.                    |
+| Ruta                               | Descripción                                                                                                                                                          |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/admin/session`           | `{ status, username }`.                                                                                                                                              |
+| `GET /api/admin/admins`            | Las cuentas: `username`, `created_at`, `invited_by` (el nombre de quien invitó), `revoked_at` y `self`.                                                              |
+| `POST /api/admin/admins/invites`   | Crea una invitación. `201` con `{ token, expires_at }`: **el token sale solo en esta respuesta**; en la base queda el sha256. Vence a las 48 horas y se usa una vez. |
+| `DELETE /api/admin/admins/:id`     | Revoca la cuenta y le cierra todas las sesiones. `422` si es la propia, si ya estaba revocada o si es el último admin activo; `404` si no existe.                    |
+| `GET /api/admin/user-plans`        | Planes premium de cuentas de usuario (#265): `{ plans: [{ user_id, handle, display_name, until, active }], max_days }`.                                              |
+| `POST /api/admin/users/:id/plan`   | Otorga o extiende el plan premium. Body `{ days }` (1 a 90, acumulado hasta 365). `:id` acepta el id o el handle de la cuenta. `404` si no existe, `422` por días.   |
+| `DELETE /api/admin/users/:id/plan` | Revoca el plan premium de la cuenta. `404` si no existe o si no tenía plan.                                                                                          |
 
 Las cookies (`jobit_admin`, `jobit_admin_2fa`, `jobit_admin_enrol`) son
 `HttpOnly`, `SameSite=Strict`, de ruta `/api/admin` y `Secure` salvo con
@@ -295,11 +324,11 @@ ingresos.
 
 ### Ingesta y estadísticas
 
-| Ruta                    | Descripción                         |
-| ----------------------- | ----------------------------------- |
-| `POST /api/ingest/jobs` | Recibe el `jobs.json` (pide token). |
-| `POST /api/stats`       | Resumen anónimo de uso.             |
-| `POST /api/events`      | Lote de hasta 20 eventos anónimos.  |
+| Ruta                    | Descripción                                                                                                                                       |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/ingest/jobs` | Recibe el `jobs.json` (pide token), acepta el campo opcional `embeddings` del worker y guarda o completa en segundo plano los vectores faltantes. |
+| `POST /api/stats`       | Resumen anónimo de uso.                                                                                                                           |
+| `POST /api/events`      | Lote de hasta 20 eventos anónimos.                                                                                                                |
 
 ### Lectura de un sitio enlazado
 
@@ -315,26 +344,71 @@ Errores: `422 invalid_url`, `422 blocked`, `502 unreachable`, `502 not_html`,
 
 ### Fuentes por API
 
-| Ruta                     | Descripción                                                             |
-| ------------------------ | ----------------------------------------------------------------------- |
-| `POST /api/fuentes/treg` | Reenvía una búsqueda de treg.to con la clave de la persona (ver abajo). |
+| Ruta                           | Descripción                                                                                                                              |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/fuentes/treg`       | Reenvía una búsqueda de treg.to con la clave de la persona o con la clave compartida (#265).                                             |
+| `GET /api/fuentes/treg/status` | Estado del cupo compartido: `default_key`, `signed_in`, `premium`, `daily_limit`, `used`, `remaining`. `no-store`, sin datos personales. |
 
 Es un reenvío, no una integración: el navegador no puede hablar con el gateway
-porque no abre CORS. El cuerpo es `{ "country": "UY", "limit": 50 }` (el país
-es fijo) y la clave va en el encabezado `X-Treg-Token`. La API la reenvía a
-`treg.companies.jobs.search` con su propio tope de costo y devuelve el JSON
-del gateway tal cual.
+porque no abre CORS. El cuerpo es `{ "country": "UY", "limit": 10 }`: sin
+`country` usa el país activo de la instancia (`JOBIT_COUNTRY`, UY por defecto),
+y con `country` acepta solo los códigos de la lista permitida (`JOBIT_COUNTRIES`;
+el país activo siempre está); cualquier otro responde 422. La clave va en el
+encabezado `X-Treg-Token` o, si falta, se usa la clave compartida (#265). La API
+la reenvía a `treg.companies.jobs.search` con `title: "*"` (el gateway pide una
+identidad), su propio tope de costo y filtro estricto de país, y devuelve el
+JSON del gateway tal cual.
 
-- No guarda nada: ni la clave, ni la consulta, ni la respuesta. No hay escritura
-  a disco.
+- **Clave propia (BYOK)**: encabezado `X-Treg-Token`. Se valida igual que
+  siempre, sirve sin cuenta y no gasta cupo. Si viene una clave propia con
+  formato inválido responde `400 sin_clave`, como antes.
+- **Clave compartida (#265)**: si no viene `X-Treg-Token`, la API usa
+  `TREG_DEFAULT_TOKEN` (o `JOBIT_TREG_TOKEN` como alias) solo cuando hay sesión
+  de usuario (`jobit_session`). Sin clave del servidor o sin sesión responde
+  `400 sin_clave` y no llama al gateway. La clave del servidor nunca sale al
+  cliente.
+- **Cupo diario por cuenta** (`treg_usage (user_id, day, count)`; día UTC
+  `YYYY-MM-DD`, nunca hora ni consulta): `TREG_DEFAULT_DAILY_LIMIT` (default 3)
+  y `TREG_PREMIUM_DAILY_LIMIT` (default 50) si `userPlanActive` está vigente
+  (`user_plans.plan_until`, tabla nueva). Al agotarlo responde `429 { "error":
+"sin_cupo" }` con `X-Treg-Remaining: 0` y no llama al gateway. Las búsquedas
+  exitosas descuentan una unidad y devuelven `X-Treg-Remaining`; si la llamada
+  al gateway falla (red, timeout, respuesta no-2xx o demasiado grande) el cupo
+  se devuelve, así solo cuentan las que el gateway respondió usable. Los días
+  viejos se borran al reservar.
+- **Plan premium**: todavía sin cobro; lo otorga el admin a mano desde
+  `/api/admin/users/:id/plan` (o la pestaña Treg del panel). Cuando exista cobro,
+  un pago confirmado llamará a `grantUserPlan` (`api/src/user-plan.ts`), con la
+  misma fecha de vencimiento. `GET /api/fuentes/treg/status` devuelve `premium`
+  y el cupo que corresponde; sin sesión devuelve `signed_in: false`, `used: 0`,
+  `remaining: 0`.
+- No guarda la clave propia ni la consulta ni la respuesta; de la clave
+  compartida solo queda el contador diario de `treg_usage`.
 - No registra nada: no hay `console.log` de la clave ni del cuerpo. Los fallos
   vuelven como un código (`sin_clave`, `clave_invalida`, `sin_cupo`,
   `sin_respuesta`, `consulta_invalida`, `consulta_muy_grande`).
-- No es un proxy abierto: solo existe esa búsqueda, con el país fijo.
+- No es un proxy abierto: solo existe esa búsqueda y el país se limita a la
+  lista permitida (`JOBIT_COUNTRIES`).
 - Presupuesto propio: 6 consultas por minuto por dirección.
 - Cuerpo de hasta 2 KB y respuesta de hasta 1,5 MB; corte a los 12 segundos.
 
-Ver [`integraciones.md`](integraciones.md).
+JSearch (RapidAPI) no pasa por acá: su API abre CORS, así que el navegador la
+consulta directo con la clave de la persona. Ver
+[`integraciones.md`](integraciones.md).
+
+### Asistente Ether (cuentas premium)
+
+| Ruta                    | Descripción                                                                                                                                    |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/ether/status` | Estado para la sesión actual (o anónimo): `{ signedIn, premium, available, dailyLimit, used, remaining }`. `no-store`, sin datos de nadie más. |
+| `POST /api/ether/ask`   | Body `{ message }` (1 a 1000 letras, se recorta). Responde `{ answer, remaining }`. Efímero: no guarda mensaje ni respuesta.                   |
+
+Puerta: `503` sin proveedor de texto (`ANTHROPIC_API_KEY`); `401` sin sesión
+`jobit_session`; `403 { "error": "sin_plan_premium" }` si `userPlanActive` no
+está vigente; `422` por mensaje vacío o demasiado largo; `429` con `Retry-After`
+al agotar `AI_DAILY_ETHER` (default 20 por cuenta, ventana de 24 h en memoria);
+`502`/`504` con fallos del proveedor traducidos (nunca la clave ni la respuesta
+cruda). Ver [`ether.md`](ether.md) y [`ia-empresas.md`](ia-empresas.md).
 
 ### Test de autoconocimiento
 

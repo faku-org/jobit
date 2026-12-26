@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Search, X } from 'lucide-react'
+import { Check, ChevronDown, Search, X } from '../../lib/icons.tsx'
 import { AnimatePresence, m } from 'motion/react'
 import {
   type KeyboardEvent,
@@ -31,6 +31,11 @@ interface ComboboxProps<T extends CatalogEntry> {
 }
 
 const DEFAULT_MAX = 20
+
+/** Aire arriba y abajo de las opciones: el primer y el último ítem no tocan
+ * el borde del desplegable, y `scroll-p-2` deja el mismo aire al desplazar. */
+export const comboboxListClass =
+  'min-h-0 max-h-56 overflow-y-auto scroll-p-2 p-2'
 
 /**
  * A closed list with a search box, replacing the free-text field that used to
@@ -150,7 +155,7 @@ export function Combobox<T extends CatalogEntry>({
           {label}
         </p>
         {selected.length > 0 ? (
-          <span className="text-[0.625rem] text-onpanel-faint tabular-nums">
+          <span className="text-caption text-onpanel-faint tabular-nums">
             {selected.length}/{max}
           </span>
         ) : null}
@@ -192,7 +197,7 @@ export function Combobox<T extends CatalogEntry>({
           aria-controls={listId}
           aria-expanded={open}
           aria-label={label}
-          className="w-full rounded-lg border border-onpanel/20 bg-onpanel/5 py-1.5 pr-8 pl-8 text-xs text-onpanel outline-none transition-colors placeholder:text-onpanel-faint focus:border-sky disabled:opacity-50"
+          className="w-full rounded-lg border border-onpanel/20 bg-onpanel/5 py-1.5 pr-8 pl-8 text-xs text-onpanel transition-colors placeholder:text-onpanel-faint focus:border-sky disabled:opacity-50"
           disabled={full}
           placeholder={full ? t('combobox.max', { max }) : placeholder}
           role="combobox"
@@ -225,9 +230,9 @@ export function Combobox<T extends CatalogEntry>({
             role="listbox"
             transition={fadeUpTransition}
           >
-            <div className="min-h-0 max-h-56 overflow-y-auto p-1">
+            <div className={comboboxListClass}>
               {options.length === 0 ? (
-                <p className="px-2.5 py-3 text-center text-[0.6875rem] text-onpanel-muted">
+                <p className="px-2.5 py-3 text-center text-caption text-onpanel-muted">
                   No hay nada con ese nombre en la lista.
                 </p>
               ) : (

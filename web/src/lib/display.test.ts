@@ -23,6 +23,7 @@ describe('readDisplay', () => {
         reduceMotion: true,
         highContrast: true,
         underlineLinks: true,
+        corners: 'apple',
         locale: 'pt',
       }),
     ).toEqual({
@@ -30,8 +31,16 @@ describe('readDisplay', () => {
       reduceMotion: true,
       highContrast: true,
       underlineLinks: true,
+      corners: 'apple',
       locale: 'pt',
     })
+  })
+
+  test('las esquinas por defecto son el redondeo común', () => {
+    expect(readDisplay({}).corners).toBe('round')
+    expect(readDisplay({ corners: 'round' }).corners).toBe('round')
+    expect(readDisplay({ corners: 'apple' }).corners).toBe('apple')
+    expect(readDisplay({ corners: 'squircle' }).corners).toBe('round')
   })
 
   test('un idioma que no existe vuelve al español', () => {
@@ -59,6 +68,7 @@ describe('displayAttributes', () => {
       motion: null,
       contrast: null,
       links: null,
+      corners: null,
     })
   })
 
@@ -91,20 +101,31 @@ describe('displayAttributes', () => {
         .links,
     ).toBe('underline')
   })
+
+  test('la curva de Apple escribe data-corners solo cuando está elegida', () => {
+    expect(
+      displayAttributes({ ...DEFAULT_DISPLAY, corners: 'apple' }, calm).corners,
+    ).toBe('apple')
+    expect(
+      displayAttributes({ ...DEFAULT_DISPLAY, corners: 'round' }, calm).corners,
+    ).toBe(null)
+  })
 })
 
-describe('texto en rem', () => {
+describe('texto en la escala', () => {
   /* La escala cambia el tamaño de letra de `<html>`: un `text-[13px]` no la
-     seguiría y quedaría chico en el 130 %. Admin y empresas son otras
-     páginas, con su propia hoja. */
-  test('ningún componente de la app fija el texto en px', async () => {
+     seguiría y quedaría chico en el 130 %. Y un `text-[0.8125rem]` suelto es
+     un paso más que nadie eligió: los tamaños van con nombre en `theme.css`
+     (`text-caption`, `text-small`, `text-lead`…). */
+  test('ningún componente fija el texto con un valor suelto', async () => {
     const offenders: string[] = []
-    const glob = new Glob('**/*.tsx')
+    const glob = new Glob('**/*.{ts,tsx}')
     for await (const scanned of glob.scan({ cwd: `${import.meta.dir}/..` })) {
       const file = scanned.replaceAll('\\', '/')
-      if (/^(admin|empresas)\//.test(file)) continue
+      if (/\.test\.tsx?$/.test(file) || file.startsWith('lib/changelog/'))
+        continue
       const text = await Bun.file(`${import.meta.dir}/../${file}`).text()
-      if (/text-\[\d+(\.\d+)?px\]/.test(text)) offenders.push(file)
+      if (/text-\[\d+(\.\d+)?(px|rem)\]/.test(text)) offenders.push(file)
     }
     expect(offenders).toEqual([])
   })

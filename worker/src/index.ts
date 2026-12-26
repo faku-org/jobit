@@ -6,6 +6,7 @@ import {
   externalCheckEnabled,
   httpChecker,
 } from './closed.ts'
+import { attachContactEmail } from './contact-email.ts'
 import { dedupe } from './dedupe.ts'
 import {
   attachGeo,
@@ -17,23 +18,13 @@ import { proxyDescription } from './http.ts'
 import { buildMarketDay, historyFilePath, recordDay } from './history.ts'
 import { keepIfEmpty } from './keep.ts'
 import { toJob } from './normalize.ts'
-import { buscojobs } from './sources/buscojobs.ts'
-import { empleo } from './sources/empleo.ts'
-import { sitioPropio, sitioPropioEnabled } from './sources/sitio-propio.ts'
-import { treg, tregEnabled } from './sources/treg.ts'
-import { uruguayconcursa } from './sources/uruguayconcursa.ts'
+import { selectSources } from './sources/registry.ts'
 import type { Job, JobStub, JobsFile, Source } from './types.ts'
 
 const OUTPUT_PATH = resolve(import.meta.dir, '../output/jobs.json')
-/** treg.to solo entra si hay config en el entorno (JOBIT_TREG_*): apagada por defecto. */
-const SOURCES: Source[] = [
-  buscojobs,
-  uruguayconcursa,
-  empleo,
-  ...(tregEnabled() ? [treg] : []),
-  /** Páginas de empleo propias de las empresas: solo con JOBIT_CAREERS=1. */
-  ...(sitioPropioEnabled() ? [sitioPropio] : []),
-]
+/** País configurado (`JOBIT_COUNTRY`, UY por defecto) y fuentes que corren. */
+const selection = selectSources()
+const SOURCES: Source[] = selection.sources
 
 const DETAIL_CONCURRENCY = 3
 
@@ -164,31 +155,59 @@ enlaces externos: ${checked} revisados, ${closed.length} ofertas cerradas en la 
 }
 
 /** Ubicación de cada oferta (Google Places). Es un extra: si falla, el feed sale igual. */
-async function withGeo(jobs: Job[]): Promise<void> {
+async function withGeo(jobs: Job[], previous?: Job[]): Promise<void> {
   const budget = Number(process.env.JOBIT_GEO_MAX ?? DEFAULT_GEO_BUDGET)
   try {
     const provider = chooseProvider(process.env)
-    const { resolved, requests, deferred } = await attachGeo(jobs, {
-      provider,
-      // Las coordenadas de prueba son inventadas: no se guardan en la caché
-      // que después leería una corrida real.
-      cache: provider?.name === 'fixture' ? GeoCache.memory() : undefined,
-      budget: Number.isFinite(budget) ? budget : DEFAULT_GEO_BUDGET,
-    })
+    const { resolved, requests, deferred, kept, outside } = await attachGeo(
+      jobs,
+      {
+        provider,
+        previous,
+        // Las coordenadas de prueba son inventadas: no se guardan en la caché
+        // que después leería una corrida real.
+        cache: provider?.name === 'fixture' ? GeoCache.memory() : undefined,
+        budget: Number.isFinite(budget) ? budget : DEFAULT_GEO_BUDGET,
+      },
+    )
     const who = provider?.name === 'fixture' ? 'de prueba' : 'a Google'
     log(
       `
 ubicaciones: ${resolved}/${jobs.length} ofertas, ${requests} consultas ${who}` +
-        (deferred > 0 ? `, ${deferred} quedan para la próxima corrida` : ''),
+        (deferred > 0 ? `, ${deferred} quedan para la próxima corrida` : '') +
+        (kept > 0 ? `, ${kept} conservadas de la corrida anterior` : '') +
+        (outside > 0
+          ? `, ${outside} descartadas por caer en otro departamento`
+          : ''),
     )
   } catch (cause) {
     console.warn(`no se pudo resolver la ubicación: ${String(cause)}`)
   }
 }
 
+/** Correo de contacto desde el sitio de la empresa. Extra fail-soft, como la geo. */
+async function withContact(jobs: Job[]): Promise<void> {
+  try {
+    const { updated, requests, deferred } = await attachContactEmail(jobs)
+    log(
+      `
+correos de contacto: ${updated} ofertas con correo nuevo, ${requests} sitios consultados` +
+        (deferred > 0 ? `, ${deferred} quedan para la próxima corrida` : ''),
+    )
+  } catch (cause) {
+    console.warn(`no se pudieron buscar correos de contacto: ${String(cause)}`)
+  }
+}
+
 async function run(): Promise<void> {
   const options = parseArgs(Bun.argv.slice(2))
   const startedAt = Date.now()
+  if (selection.country !== 'UY') log(`país configurado: ${selection.country}`)
+  if (selection.skipped.length > 0) {
+    log(
+      `fuentes omitidas para ${selection.country}: ${selection.skipped.join(', ')}`,
+    )
+  }
   const cache = await DetailCache.load()
   const previous = await readPrevious()
   log(`cache: ${cache.size} detalles`)
@@ -232,7 +251,8 @@ async function run(): Promise<void> {
     b.date_posted.localeCompare(a.date_posted),
   )
 
-  await withGeo(merged)
+  await withGeo(merged, previous)
+  await withContact(merged)
 
   const payload: JobsFile = {
     scraped_at: new Date().toISOString(),

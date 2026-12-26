@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto'
 import { categoryLabel } from './categories.ts'
+import { companyDisplayName } from './company.ts'
+import { cleanLostSymbols } from './description-text.ts'
 import type { Job, JobDetail, JobStub, Level } from './types.ts'
 
 const SENIOR_HINTS =
@@ -42,14 +44,15 @@ function noExperience(
  * are stripped here rather than baked into the cache.
  */
 export function plainText(value: string): string {
-  return value
-    .replace(/\\([\\`*_{}[\]()#+\-.!])/g, '$1')
-    .replace(/_{2,3}(.+?)_{2,3}/g, '$1')
-    .replace(/\*\*(.+?)\*\*/g, '$1')
-    .replace(/(^|\s)[*_](\S[^*_]*?)[*_](?=\s|$)/g, '$1$2')
-    .replace(/^#{1,6}\s+/gm, '')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim()
+  return cleanLostSymbols(
+    value
+      .replace(/\\([\\`*_{}[\]()#+\-.!])/g, '$1')
+      .replace(/_{2,3}(.+?)_{2,3}/g, '$1')
+      .replace(/\*\*(.+?)\*\*/g, '$1')
+      .replace(/(^|\s)[*_](\S[^*_]*?)[*_](?=\s|$)/g, '$1$2')
+      .replace(/^#{1,6}\s+/gm, '')
+      .replace(/\n{3,}/g, '\n\n'),
+  )
 }
 
 export function jobId(source: string, sourceId: string): string {
@@ -68,7 +71,7 @@ export function toJob(stub: JobStub, detail: JobDetail | null): Job {
     source: stub.source,
     source_id: stub.source_id,
     title: stub.title,
-    company: stub.company,
+    company: companyDisplayName(detail?.company ?? stub.company),
     department: detail?.department ?? stub.department,
     city: stub.city,
     category: stub.category_raw,
@@ -90,5 +93,24 @@ export function toJob(stub: JobStub, detail: JobDetail | null): Job {
     requirements: detail?.requirements ? plainText(detail.requirements) : null,
     apply_url: stub.apply_url,
     duplicates: [],
+    /* Campos opcionales: solo viajan cuando la fuente los trae, para no
+       engordar el payload de las fuentes que no publican nada de esto. */
+    ...(detail?.company_url ? { company_url: detail.company_url } : {}),
+    ...(detail?.company_logo_url
+      ? { company_logo_url: detail.company_logo_url }
+      : {}),
+    ...(detail?.apply_mode ? { apply_mode: detail.apply_mode } : {}),
+    ...(detail?.external_apply_url
+      ? { external_apply_url: detail.external_apply_url }
+      : {}),
+    ...(detail?.source_questions?.length
+      ? { source_questions: detail.source_questions }
+      : {}),
+    ...(detail?.contact_email
+      ? {
+          contact_email: detail.contact_email,
+          contact_email_source: detail.contact_email_source ?? null,
+        }
+      : {}),
   }
 }

@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react'
+import { Trash2 } from '../../lib/icons.tsx'
 import { useState } from 'react'
 import { Confirm } from '../ui/Confirm.tsx'
 
@@ -10,8 +10,8 @@ interface DangerZoneProps {
 
 /**
  * The only thing here is the erase, y alcanza: borrar todo deja el navegador
- * como recién llegado, así que también es la forma de rehacer la configuración
- * inicial. Un botón aparte para eso decía lo mismo dos veces.
+ * como recién llegado. Volver a ver el recorrido sin borrar nada tiene su
+ * propio botón aparte, más arriba.
  */
 export function DangerZone({ counts, onEraseEverything }: DangerZoneProps) {
   const [pending, setPending] = useState(false)
@@ -26,7 +26,7 @@ export function DangerZone({ counts, onEraseEverything }: DangerZoneProps) {
       <div>
         <button
           aria-expanded={pending}
-          className="inline-flex w-full items-center gap-2 rounded-lg bg-onpanel-wash px-2.5 py-2 text-left text-[0.6875rem] font-medium text-onpanel/80 transition-colors hover:bg-onpanel/20 hover:text-onpanel"
+          className="inline-flex w-full items-center gap-2 rounded-lg bg-onpanel-wash px-2.5 py-2 text-left text-caption font-medium text-onpanel/80 transition-colors hover:bg-onpanel/20 hover:text-onpanel"
           type="button"
           onClick={() => setPending((current) => !current)}
         >

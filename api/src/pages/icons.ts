@@ -24,6 +24,7 @@ export const ICON = {
   out: '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
   back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
   next: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  chevronRight: '<path d="m9 18 6-6-6-6"/>',
   search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
   menu: '<path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/>',
   x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
@@ -85,5 +86,9 @@ export const ICON = {
     '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
 } as const
 
-export const icon = (name: keyof typeof ICON, size = 16): string =>
-  `<svg class="i" aria-hidden="true" focusable="false" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[name]}</svg>`
+export const icon = (
+  name: keyof typeof ICON,
+  size = 16,
+  strokeWidth = 2,
+): string =>
+  `<svg class="i" aria-hidden="true" focusable="false" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">${ICON[name]}</svg>`

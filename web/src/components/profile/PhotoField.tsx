@@ -1,13 +1,21 @@
-import { Camera, Trash2 } from 'lucide-react'
+import { Camera, Trash2 } from '../../lib/icons.tsx'
 import { type ChangeEvent, useEffect, useId, useRef, useState } from 'react'
+import { useT } from '../../hooks/useLocale.ts'
+import type { MessageKey } from '../../lib/i18n.ts'
 import {
   CENTERED,
   type Crop,
+  type PhotoError,
   cropRect,
   encodePhoto,
   photoError,
 } from '../../lib/photo.ts'
 import { panelButtonClass } from './PanelControls.tsx'
+
+const ERROR_KEY: Record<PhotoError, MessageKey> = {
+  type: 'profile.photo.errorType',
+  size: 'profile.photo.errorSize',
+}
 
 interface PhotoFieldProps {
   /** Data URL guardado, o vacío. */
@@ -31,11 +39,12 @@ interface Source {
  */
 export function PhotoField({ value, onChange }: PhotoFieldProps) {
   const id = useId()
+  const t = useT()
   const input = useRef<HTMLInputElement>(null)
   const preview = useRef<HTMLCanvasElement>(null)
   const [source, setSource] = useState<Source | null>(null)
   const [crop, setCrop] = useState<Crop>(CENTERED)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<MessageKey | ''>('')
 
   /* El preview se redibuja con cada cambio del encuadre. */
   useEffect(() => {
@@ -61,7 +70,7 @@ export function PhotoField({ value, onChange }: PhotoFieldProps) {
 
     const problem = photoError(file)
     if (problem) {
-      setError(problem)
+      setError(ERROR_KEY[problem])
       return
     }
 
@@ -81,7 +90,7 @@ export function PhotoField({ value, onChange }: PhotoFieldProps) {
     }
     image.onerror = () => {
       URL.revokeObjectURL(url)
-      setError('No pude abrir esa foto. Probá con otra.')
+      setError('profile.photo.errorOpen')
     }
     image.src = url
   }
@@ -90,7 +99,7 @@ export function PhotoField({ value, onChange }: PhotoFieldProps) {
     if (!source) return
     const photo = encodePhoto(source.image, source.width, source.height, crop)
     if (photo === '') {
-      setError('No pude procesar la foto en este navegador.')
+      setError('profile.photo.errorProcess')
       return
     }
     onChange(photo)
@@ -106,7 +115,7 @@ export function PhotoField({ value, onChange }: PhotoFieldProps) {
   ) => (
     <div>
       <label
-        className="text-[0.6875rem] font-medium text-onpanel/75"
+        className="text-caption font-medium text-onpanel/75"
         htmlFor={`${id}-${key}`}
       >
         {label}
@@ -131,12 +140,14 @@ export function PhotoField({ value, onChange }: PhotoFieldProps) {
 
   return (
     <div>
-      <p className="text-sm font-semibold text-onpanel">Foto</p>
+      <p className="text-sm font-semibold text-onpanel">
+        {t('profile.photo.title')}
+      </p>
 
       <input
         ref={input}
         accept="image/jpeg,image/png,image/webp"
-        aria-label="Elegir una foto"
+        aria-label={t('profile.photo.pick')}
         className="sr-only"
         id={`${id}-file`}
         tabIndex={-1}
@@ -148,25 +159,25 @@ export function PhotoField({ value, onChange }: PhotoFieldProps) {
         <div className="mt-2 space-y-3">
           <canvas
             ref={preview}
-            aria-label="Vista previa de la foto"
+            aria-label={t('profile.photo.preview')}
             className="size-44 rounded-full bg-onpanel-wash"
             height={PREVIEW}
             role="img"
             width={PREVIEW}
           />
-          {slider('Acercar', 'zoom', 1, 4, 0.05)}
-          {slider('Mover a los costados', 'x', -1, 1, 0.02)}
-          {slider('Mover arriba y abajo', 'y', -1, 1, 0.02)}
+          {slider(t('profile.photo.zoom'), 'zoom', 1, 4, 0.05)}
+          {slider(t('profile.photo.moveX'), 'x', -1, 1, 0.02)}
+          {slider(t('profile.photo.moveY'), 'y', -1, 1, 0.02)}
           <div className="flex flex-wrap gap-1.5">
             <button
               className={`${panelButtonClass} bg-sky text-ink hover:bg-sky hover:text-ink`}
               type="button"
               onClick={save}
             >
-              Usar esta foto
+              {t('profile.photo.use')}
             </button>
             <button className={panelButtonClass} type="button" onClick={close}>
-              Cancelar
+              {t('confirm.cancel')}
             </button>
           </div>
         </div>
@@ -174,7 +185,7 @@ export function PhotoField({ value, onChange }: PhotoFieldProps) {
         <div className="mt-2 flex items-center gap-3">
           {value ? (
             <img
-              alt="Tu foto"
+              alt={t('profile.photo.alt')}
               className="size-16 shrink-0 rounded-full object-cover"
               height={64}
               src={value}
@@ -195,7 +206,7 @@ export function PhotoField({ value, onChange }: PhotoFieldProps) {
               onClick={() => input.current?.click()}
             >
               <Camera aria-hidden className="size-3.5" />
-              {value ? 'Cambiar foto' : 'Subir foto'}
+              {value ? t('profile.photo.change') : t('profile.photo.upload')}
             </button>
             {value ? (
               <button
@@ -204,7 +215,7 @@ export function PhotoField({ value, onChange }: PhotoFieldProps) {
                 onClick={() => onChange('')}
               >
                 <Trash2 aria-hidden className="size-3.5" />
-                Quitar
+                {t('profile.photo.remove')}
               </button>
             ) : null}
           </div>
@@ -212,13 +223,12 @@ export function PhotoField({ value, onChange }: PhotoFieldProps) {
       )}
 
       {error ? (
-        <p className="mt-2 text-[0.6875rem] text-onpanel" role="alert">
-          {error}
+        <p className="mt-2 text-caption text-onpanel" role="alert">
+          {t(error)}
         </p>
       ) : null}
-      <p className="mt-2 text-[0.6875rem] leading-relaxed text-onpanel-faint">
-        La recortás y se achica acá mismo. La original no se guarda y nada se
-        sube.
+      <p className="mt-2 text-caption leading-relaxed text-onpanel-faint">
+        {t('profile.photo.note')}
       </p>
     </div>
   )

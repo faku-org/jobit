@@ -52,14 +52,26 @@ Reglas:
 
 `--shadow-card`, `--shadow-panel`, `--shadow-hairline`, `--shadow-match` para
 tarjetas, isla, pelos y realce de coincidencia. Radio de tarjeta: `rounded-2xl`;
-campos y botones: `rounded-xl`; chips: `rounded-lg`/`rounded-full`.
+campos y botones: `rounded-xl`; chips, ítems de menú y controles chicos:
+`rounded-lg`/`rounded-full`. No se usa `rounded-md` ni `rounded` pelado, salvo
+dos excepciones a propósito: las celdas de los gráficos (`rounded-sm`, porque
+una celda redonda deja de leerse como grilla) y las marcas en línea dentro del
+texto, como un resaltado o un `code` (`rounded`, que acompaña al renglón).
 
-En **teléfono** (debajo de `md` y con `pointer: coarse`) las esquinas pasan a
-_squircle_, la superelipse de iOS (`corner-shape` en `web/src/index.css`), salvo
-lo que es círculo o píldora. El logo es la excepción a la excepción: es un
-ícono de app, así que lleva `brand-mark` y en teléfono también va en squircle
-aunque en escritorio sea redondo. En **escritorio** queda el radio de Tailwind
-tal cual: no es una diferencia de tema, es del dispositivo.
+En **escritorio** los radios son los de Tailwind (tarjetas 16px, campos y
+botones 12px, chips 8px). En **teléfono** (debajo de `md` y con
+`pointer: coarse`) suben un escalón —tarjetas 24px, campos y botones 16px,
+chips 12px— para que no se lean tan cuadradas; se hace con los tokens
+`--radius-2xl`, `--radius-xl` y `--radius-lg` en `web/src/index.css`. Ese es el
+redondeo común, circular y por defecto.
+
+En Preferencias → Apariencia se puede elegir **Curva de Apple** (`display.corners`,
+`data-corners="apple"` en `<html>`). Es la esquina continua de iOS aproximada
+con `corner-shape: superellipse(1.6)` y radio ×1,4 sobre la base 20: tarjetas
+28px, campos y botones 19,6px, chips 14px, en cualquier dispositivo. Queda
+`rounded-full` como círculo y el logo toma la curva como ícono de app. Solo se
+aplica dentro de `@supports (corner-shape: superellipse(1.6))`; si el navegador
+no lo soporta, queda el redondeo común.
 
 Vidrio esmerilado solo a propósito (receta de la casa): una superficie flotante
 puede llevar la clase `surface-glass` — tinte translúcido de token al 80% +
@@ -81,9 +93,32 @@ reserva abajo el alto de la pastilla flotante más el safe-area, para que el
 
 ### Tipografía
 
-`--font-sans` es la pila del sistema. Los rangos de tamaño se usan en pasos
-chicos y consistentes (text-sm para cuerpo de panel, text-xs para ayudas,
-text-[11px] para notitas). Los números tabulares llevan `tabular-nums`.
+`--font-sans` es la pila del sistema. Los tamaños son nombres de la escala, nunca
+un valor suelto (`text-[13px]` no pasa el test de `lib/display.test.ts`):
+
+| Clase             | Tamaño | Para qué                        |
+| ----------------- | ------ | ------------------------------- |
+| `text-caption`    | 11 px  | notitas y metadatos, el mínimo  |
+| `text-xs`         | 12 px  | ayudas y etiquetas              |
+| `text-small`      | 13 px  | cuerpo de panel denso           |
+| `text-sm`         | 14 px  | cuerpo de panel                 |
+| `text-lead`       | 15 px  | cuerpo destacado                |
+| `text-base`       | 16 px  | cuerpo de lectura               |
+| `text-title`      | 17 px  | títulos de tarjeta              |
+| `text-heading`    | 19 px  | títulos de sección              |
+| `text-display-sm` | 22 px  | títulos de pantalla en teléfono |
+| `text-display`    | 28 px  | títulos de pantalla             |
+
+Los tokens viven en `@theme` de `web/src/theme.css` y no fijan interlineado:
+lo hereda, como hacían los valores sueltos. Nada baja de 11 px. Los números
+tabulares llevan `tabular-nums`.
+
+El texto que se lee dentro de tarjetas y contenedores (descripciones de
+ofertas, tarjetas, ayuda, legales y páginas SSR) va **justificado**
+(`text-align: justify; text-justify: inter-word; hyphens: auto`), en la base de
+`web/src/index.css` y en `api/src/pages/css/base.css`. Los títulos (`h1`–`h6`),
+etiquetas y controles quedan alineados a la izquierda para que una palabra
+larga no estire el renglón.
 
 ## Movimiento
 
@@ -93,13 +128,39 @@ La política vive en `web/src/lib/motion.ts` y `motionFeatures.ts`:
 - Se respeta `prefers-reduced-motion`.
 - La isla del tablero y los modales tienen su propia entrada/salida; una
   animación que no termina no puede dejar contenido invisible.
+- Al tocar, todo lo que se hunde usa `whileTap={press}` (escala 0,98), un solo
+  valor para toda la app.
+- Cambiar de sección (las vistas de `App.tsx` y los grupos de Configuración) es
+  un fundido corto con `SectionTransition`, nunca un corte en seco ni un
+  deslizamiento.
+- Las casillas (`input[type='checkbox']`) tienen un solo dibujo compartido en
+  `web/src/index.css`: borde que toma el color del texto que las rodea, relleno
+  `brand` y tick en `surface` al marcarse, con 120 ms de transición; con
+  «Reducir movimiento» (sistema o Preferencias) el estado cambia sin animarse.
+- El aura cónica queda quieta en reposo y gira solo mientras algo trabaja
+  (`aura-busy`) o con el puntero o el foco encima: un giro constante es ruido.
+  La secuencia es siempre la misma, en `.aura` y `.aura-edge`: al entrar, el
+  borde en reposo se diluye (260 ms) y asoma el cometa con su cola mientras el
+  halo sube; al salir, el borde reaparece con un fundido largo (640 ms) y el
+  halo baja más despacio (1,2 s), un glow que se apaga. Lo hacen las
+  propiedades registradas `--aura-rest` y `--aura-glow` de `theme.css`: nada
+  salta entre dos gradientes. En táctil el cometa queda activo solo; con
+  «Reducir movimiento» (sistema o Preferencias) el anillo queda entero, quieto
+  y sin transición.
 
 ## Iconografía
 
-- **Lucide** para todo lo de interfaz (`lucide-react`).
-- **Marcas**: Lucide no trae logos. Los de redes sociales están incrustados en
-  `web/src/empresas/SocialIcons.tsx` (SVG de Simple Icons, CC0). No se cargan de
-  un CDN.
+- **RuneIcons** para todo lo de interfaz, el set de la casa (`runeicons-react`,
+  estilo `normal`). Los componentes importan los íconos de
+  `web/src/lib/icons.tsx`, nunca de `runeicons-react` directo: ahí cada ícono
+  se envuelve en un `<span aria-hidden>` que recibe `className` (Rune solo
+  acepta `size`), y ahí queda anotado el dibujo más cercano cuando Rune no
+  tiene el que se busca. Un ícono nuevo se agrega en ese archivo.
+- **Marcas**: la interfaz no usa los logos de RuneIcons. Los de redes sociales están incrustados
+  en `web/src/empresas/SocialIcons.tsx` (SVG de Simple Icons, CC0) y en
+  `web/src/lib/brandIcons.tsx` (los que usa el perfil). Van monocromáticas, con
+  `currentColor`, sin fondo ni ficha blanca: toman el color del texto del botón
+  que las hospeda. No se cargan de un CDN.
 
 ## Patrones de interfaz
 
@@ -129,7 +190,11 @@ listado. Reglas:
 - Una URL vieja que cambió de lugar se lee como lo que es hoy y se reescribe sola
   (`LEGACY` en `web/src/lib/url.ts`); no se rompen enlaces compartidos.
   `?view=profile#cv` ahora abre `?view=settings#cv`.
-- Novedades de JobIt (`?view=changelog`) se abre desde el menú de Preferencias, no
+- La isla no acumula accesos sueltos: marca, búsqueda (Ctrl+K), publicar y, en
+  teléfono, filtros. Preferencias (tema e idioma), las páginas (Configuración,
+  Novedades, Ayuda y Novedades de JobIt) y las acciones (feedback, instalar) se
+  agrupan en un solo menú (`PreferencesMenu`) con grupos y roles `menu`/`menuitem`.
+- Novedades de JobIt (`?view=changelog`) se abre desde el menú de la isla, no
   lleva pestañas y lista tarjetas por versión: cada una dice qué cambió, dónde se
   prueba y a qué issues responde. En desarrollo suma el botón `Probar` que abre la
   vista y el ancla de la entrada; en producción marca con `Nuevo` lo que llegó
@@ -204,7 +269,10 @@ publicar y enviar.
 
 - Vacío: un recuadro punteado que dice qué hacer, nunca una caja blanca muda.
 - Cargando: esqueletos o "Cargando…" según el contexto.
-- Error: un mensaje en su idioma, con la acción posible.
+- Error: `ErrorState` de `board/States.tsx`, con `role="alert"`, un mensaje en
+  su idioma y el botón **Reintentar** cuando se puede volver a pedir.
+- Lista larga: `BackToTop` aparece después de 600 px de scroll, abajo a la
+  derecha y por encima de la barra de pestañas en teléfono.
 
 ### Botones
 
@@ -256,7 +324,8 @@ una plantilla.
     (hoja de superficie sólida con la navegación y el conteo; Esc cierra, el
     foco queda atrapado y vuelve al botón). Sin JS la isla muestra todo en dos
     filas.
-  - App: la isla suma el conteo (`meta.count`) donde estaba el lema.
+  - App: la isla suma el conteo (`meta.count`) donde estaba el lema y un solo
+    botón Menú (preferencias, novedades, ayuda y más) en lugar de accesos sueltos.
   - Panel de empresa (`empresas/PanelHeader.tsx`): marca, separador, logo +
     nombre de la empresa y debajo, como línea quieta (punto lleno si la página
     es pública, hueco si no), su estado real: Visible / Oculta: falta verificar
@@ -288,9 +357,12 @@ una plantilla.
   - En React: `SiteFooter` y `FooterArt` (`web/src/components/page/`); en el
     servidor: `footer.ts`. Mismo cuerpo, texto del diccionario en la app.
 - **El cascarón no se mueve**: la página es una columna de alto mínimo `100dvh`
-  (`100vh` de respaldo) con el contenido creciendo y el pie último; con poco
-  contenido el pie queda abajo, nunca arriba. En el servidor es el `body`
-  (`css/base.css`); en la app y el panel, `.app-shell` (`index.css`).
+  (`100vh` de respaldo) con el contenido creciendo y el pie último; el área de
+  contenido (`main`) mide al menos una pantalla completa, así con poco
+  contenido el pie queda debajo del pliegue y no se sube a la vista al cambiar
+  de vista ni al terminar una carga. En el servidor es el `body`
+  (`css/base.css`); en la app y el panel, `.app-shell` y su `main`
+  (`index.css`).
 - Los enlaces de navegación van **relativos** siempre: en local no se salta
   nunca a producción. Absolutos solo canonical, og:, sitemap, JSON-LD y
   correos.
@@ -314,16 +386,41 @@ una plantilla.
 
 - Foco visible con `focus-visible` y el color `brand`.
 - Contraste suficiente en los cuatro temas de texto (claro y oscuro).
-- Los controles tienen nombre accesible (`aria-label` cuando no hay texto).
+- Los controles tienen nombre accesible (`aria-label` cuando no hay texto), y
+  ese nombre sale del diccionario (`useT`), nunca un literal en un idioma.
+- Con dedo (`pointer-coarse:`) todo control mide 44 px como mínimo; con mouse
+  puede ser más chico. Si agrandar el control rompe el diseño, como la cruz de
+  un chip, se agranda el área táctil con un pseudo-elemento (`after:-inset-2`).
 - El QR del 2FA es un SVG con `role="img"` y etiqueta; el menú de país es un
   `listbox` con `aria-selected`.
+
+## Slop check
+
+CI corre `bunx --bun @wefaber/slop@0.6.0 . --max-slop 15` sobre todo el repo
+(`.github/workflows/checks.yml`). Las señales intencionales o falsos positivos
+del detector están silenciadas en `wefaber-slop.config.ts`, cada una con su
+motivo, y anotadas acá:
+
+- `components/frosted-glass`: el vidrio es de la casa y se queda. Va solo en
+  superficies flotantes (`surface-glass`), con la receta de arriba.
+- `color/gradient-surface`: el selector de color (el gradiente es el valor), los
+  degradados que esfuman el borde de un scroll, la máscara del pie, y el anillo
+  y el cometa del aura.
+- `components/card-grid`: grillas funcionales (métricas, filtros, formularios
+  de admin), no la tríada de tarjetas de una landing.
+
+Las demás señales siguen activas; el puntaje suma cada señal distinta una vez,
+así que el tope es el puntaje de hoy con esas excepciones: una señal nueva lo
+pasa y falla el check. Bajar el tope cuando se saca una señal activa; nunca
+subirlo para que pase algo nuevo.
 
 ## Checklist antes de dar una pantalla por terminada
 
 - [ ] ¿Tiene más de un tema? Entonces secciones con menú a la izquierda, ningún scroll largo.
 - [ ] ¿Se guarda sola, sin botón "Guardar", con estado visible y cola sin conexión?
 - [ ] ¿Valida al escribir y no al enviar?
-- [ ] ¿Usa los tokens y no colores sueltos?
+- [ ] ¿Usa los tokens y no colores sueltos, ni tamaños de texto sueltos?
+- [ ] ¿Cada control mide 44 px con dedo y tiene nombre del diccionario?
 - [ ] ¿Funciona en tema claro y oscuro?
 - [ ] ¿Funciona con teclado y lector de pantalla?
 - [ ] ¿Dice qué pasa con los datos si los pide?

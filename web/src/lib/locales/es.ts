@@ -13,14 +13,24 @@ export const es = {
   'island.help': 'Ayuda',
   'island.filters': 'Filtros',
   'island.preferences': 'Preferencias',
+  'island.menu': 'Menú',
+  'island.menuLabel': 'Menú: preferencias, novedades y ayuda',
   'island.beta': 'JobIt está en beta: lo que veas puede cambiar.',
   'island.publish': '¿Contratás? Publicá gratis',
 
   'menu.theme': 'Tema',
   'menu.language': 'Idioma',
+  'menu.pages': 'Páginas',
+  'menu.more': 'Más',
   'menu.settings': 'Configuración',
   'menu.settingsHint': 'Escala, accesibilidad y más',
-  'menu.beta': 'beta',
+  'menu.newsHint': 'Lo que encaja con vos y lo que se viene',
+  'menu.helpHint': 'Cómo buscar, atajos y qué hay en cada sección',
+  'menu.business': 'Emprendedores',
+  'menu.businessHint': 'Impuestos, dólar y sueldos por rubro',
+  'menu.beta': 'Beta',
+  'menu.feedback': 'Enviar feedback',
+  'menu.feedbackHint': 'Problemas, ideas o comentarios',
   'menu.install': 'Instalar JobIt',
   'menu.installHint': 'Queda como una app, con su ícono.',
   'menu.installDone': 'Listo, JobIt quedó instalado.',
@@ -33,6 +43,7 @@ export const es = {
   'header.home': 'JobIt — Buscar ofertas',
   'header.count': '{offers} hoy',
   'header.viewPage': 'Ver mi página',
+  'a11y.skip': 'Saltar al contenido',
 
   'footer.promise':
     'El buscador de ofertas de trabajo de Uruguay para quien busca su primer empleo.',
@@ -41,14 +52,17 @@ export const es = {
   'footer.credit': '© {year} JobIt · un producto de WeFaber',
   'footer.col.search': 'Buscar trabajo',
   'footer.search.offers': 'Buscar ofertas',
+  'footer.search.where': 'Dónde buscar trabajo',
   'footer.search.market': 'Mercado',
   'footer.search.news': 'Novedades',
   'footer.col.companies': 'Empresas',
   'footer.companies.directory': 'Directorio',
   'footer.companies.publish': 'Publicar ofertas',
+  'footer.companies.business': 'Emprendedores',
   'footer.companies.panel': 'Entrar al panel',
   'footer.companies.services': 'Servicios y oficios',
   'footer.col.jobit': 'JobIt',
+  'footer.jobit.about': 'Qué es JobIt',
   'footer.jobit.privacy': 'Privacidad',
   'footer.jobit.terms': 'Términos',
   'footer.jobit.contact': 'Contacto',
@@ -64,10 +78,12 @@ export const es = {
   'settings.title': 'Configuración',
   'settings.nav': 'Grupos de Configuración',
   'settings.navInPage': 'En este grupo',
+  'settings.back': 'Volver a las ofertas',
   'settings.group.about': 'Sobre vos',
   'settings.group.looking': 'Qué buscás',
   'settings.group.self': 'Autoconocimiento',
   'settings.group.account': 'Cuenta y privacidad',
+  'settings.group.app': 'Esta app',
   'settings.app.title': 'Esta app',
   'settings.app.hint': 'Cómo se ve y cómo se mueve JobIt en este dispositivo.',
   'settings.card.perfil': 'Datos básicos',
@@ -84,6 +100,9 @@ export const es = {
     'Links que se leen solo si los marcás, y solo cuando vos querés.',
   'settings.card.cvExtra': 'Referencias y más',
   'settings.card.cvExtraHint': 'Referencias y, si querés, discapacidad.',
+  'settings.card.buscojobs': 'Copiar para BuscoJobs',
+  'settings.card.buscojobsHint':
+    'Tu perfil en el orden de sus formularios, para pegar campo por campo.',
   'settings.card.cvRole': 'El puesto que buscás',
   'settings.card.cvRoleHint':
     'Con esto el tablero filtra y ordena las ofertas.',
@@ -104,8 +123,28 @@ export const es = {
   'settings.card.privacy': 'Privacidad y borrado',
   'settings.card.privacyHint':
     'Qué se guarda, qué se comparte y cómo borrarlo todo.',
+  'settings.card.ai': 'Claves de IA',
+  'settings.card.aiHint':
+    'Usá tu propia clave para las funciones de IA, sin consumir la de JobIt. Queda solo en este navegador.',
   'settings.privacyNote':
     'Nada de lo que escribís acá sale de tu navegador, salvo que prendas la sincronización de tu cuenta.',
+  'settings.ai.localOnly':
+    'Las claves viven solo en este navegador: no se sincronizan ni se guardan en el servidor. Viajan en cada pedido para usarlas en esa llamada y no se registran en logs.',
+  'settings.ai.anthropic': 'Anthropic (texto)',
+  'settings.ai.anthropicHint':
+    'Se usa en el asistente de preguntas de las ofertas.',
+  'settings.ai.elevenlabs': 'ElevenLabs (voz)',
+  'settings.ai.elevenlabsHint':
+    'Se usa en las funciones con voz cuando las pidas.',
+  'settings.ai.placeholder': 'Pegá tu clave acá',
+  'settings.ai.stored': 'Guardada en este navegador.',
+  'settings.ai.notStored': 'Sin clave: se usa la que tenga la oferta.',
+  'settings.ai.saving': 'Guardando…',
+  'settings.ai.saved': 'Guardado.',
+  'settings.ai.invalid': 'La clave no tiene un formato válido.',
+  'settings.ai.storageError': 'No se pudo guardar en este navegador.',
+  'settings.ai.retry': 'Reintentar',
+  'settings.ai.remove': 'Quitar clave',
 
   'settings.privacy.zdr.label':
     'Modo privado total: nada opcional sale de este navegador',
@@ -113,6 +152,10 @@ export const es = {
     'Apaga y bloquea los interruptores de abajo. La búsqueda, el perfil y las ofertas siguen funcionando igual: lo único que deja de viajar es lo opcional. Al salir del modo vuelve lo que habías elegido.',
   'settings.privacy.zdr.locked':
     'Los interruptores están bloqueados mientras el modo privado total esté prendido.',
+  'settings.replay.title': 'Volver a ver el onboarding',
+  'settings.replay.hint':
+    'Recorré otra vez las preguntas con tus datos actuales. No borra nada.',
+  'settings.replay.action': 'Empezar el recorrido',
   'settings.privacy.stats.label': 'Estadísticas anónimas de uso',
   'settings.privacy.stats.hint':
     'Una vez por día, tu nivel educativo y cuántos títulos, cursos, guardadas y postulaciones tenés. Mientras navegás, el puesto que buscás, los filtros que usás y a qué avisos les diste a “Postularme”. Sin nombre, sin identificador y sin el texto que escribís.',
@@ -157,7 +200,7 @@ export const es = {
     'Si lo apagás, no se puede conectar ningún calendario: queda el archivo .ics para bajar.',
   'settings.privacy.search.label': 'Lo que escribís en el buscador',
   'settings.privacy.search.hint':
-    'El texto que escribís viaja como la búsqueda misma, sin cuenta y sin guardar historial: no hay interruptor porque es la búsqueda. Para la búsqueda por significado, el servidor convierte tu texto en un vector con un modelo propio y lo recuerda una hora, indexado por un hash del texto, sin nada que lo ligue a quien lo pidió. Lo mismo vale para “Ver ofertas con esto” en tu CV.',
+    'El texto que escribís viaja como la búsqueda misma, sin cuenta y sin guardar historial: no hay interruptor porque es la búsqueda. Para la búsqueda por significado, el servidor le pide a Cloudflare Workers AI que convierta tu texto en un vector (viaja el texto, sin ningún dato tuyo) y lo recuerda una hora, indexado por un hash del texto, sin nada que lo ligue a quien lo pidió. Lo mismo vale para “Ver ofertas con esto” en tu CV.',
   'settings.privacy.showPayload': 'Ver exactamente qué se envía',
   'settings.privacy.syncBlocked':
     'Privacidad lo apaga en este navegador: se prende en Configuración → Privacidad.',
@@ -180,6 +223,11 @@ export const es = {
   'settings.scale.hint':
     'Agranda o achica el texto y todo lo que se mide con él: botones, tarjetas y espacios.',
   'settings.scale.group': 'Tamaño',
+  'settings.corners.group': 'Esquinas',
+  'settings.corners.round': 'Redondeo común',
+  'settings.corners.apple': 'Curva de Apple',
+  'settings.corners.hint':
+    'Cómo se curvan tarjetas, botones y campos. La curva de Apple es más suave, con sus radios continuos; en navegadores que no la soportan queda el redondeo común.',
   'settings.a11y.hint':
     'Suman a lo que ya pide tu sistema operativo: nunca lo quitan.',
   'settings.a11y.motion': 'Reducir movimiento',
@@ -208,15 +256,53 @@ export const es = {
   'map.label': 'Mapa del lugar de trabajo',
   'map.zoomIn': 'Acercar',
   'map.zoomOut': 'Alejar',
+  'map.view': 'Cómo ver las ofertas',
+  'map.list': 'Lista',
+  'map.map': 'Mapa',
+  'map.a11y': 'Mapa de ofertas y empresas',
+  'map.area.search': 'Buscar en esta zona',
+  'map.area.active': 'Zona del mapa',
+  'map.area.clear': 'Quitar zona',
+  'map.near': 'Cerca de mí',
+  'map.near.locating': 'Buscando tu ubicación…',
+  'map.near.clear': 'Quitar ubicación',
+  'map.near.radius': 'Radio',
+  'map.near.km': 'a menos de {km} km',
+  'map.near.using':
+    'Usamos tu ubicación solo en este navegador, sin enviarla ni guardarla.',
+  'map.near.denied':
+    'No diste permiso de ubicación. Podés habilitarlo en el navegador o buscar moviendo el mapa.',
+  'map.near.error':
+    'No pudimos obtener tu ubicación. Probá de nuevo o buscá moviendo el mapa.',
+  'map.near.unavailable':
+    'Este navegador no ofrece ubicación. Buscá moviendo el mapa.',
+  'map.km': '{km} km',
+  'map.salary': 'Sueldo',
+  'map.salary.clear': 'Limpiar rango de sueldo',
+  'map.onMap': 'en el mapa',
+  'map.empty.title': 'No hay ofertas con ubicación en esta zona',
+  'map.empty.hint':
+    'Probá mover el mapa, ampliar la zona o quitar algún rango.',
+  'map.distance': 'a {km} km',
+  'map.center': 'Ver en el mapa: {title}',
+  'map.company.count': '{n} ofertas',
+  'map.company.countOne': '1 oferta',
+  'map.company.close': 'Cerrar',
+  'map.company.view': 'Ver ofertas de {name}',
+  'map.error.title': 'No se pudo cargar el mapa de ofertas',
+  'map.notice.tiles':
+    'El mapa carga mosaicos de CARTO y OpenStreetMap solo al abrirlo: tu dirección IP va a ese servicio. Tu ubicación, si la usás, se calcula solo en este navegador y no se envía ni se guarda.',
+  'map.notice.own':
+    'El mapa carga mosaicos desde este mismo sitio. Tu ubicación, si la usás, se calcula solo en este navegador y no se envía ni se guarda.',
 
   /* Interfaz: el resto del CV, el perfil y el onboarding. */
   'selftest.time.measured': 'Unos {min} min (promedio de {n} personas)',
   'selftest.time.estimated': 'Unos {min} min, aproximado',
   'selftest.intro.lead':
-    '{count} frases. {time}. Contestás qué tanto te describe cada una y al final ves cinco rasgos con una lectura en criollo y los rubros del tablero que suelen encajar.',
+    'Son {sections} secciones cortas ({count} frases). {time}. Elegís cuáles hacer y en qué orden.',
   'selftest.entry.title': 'Test de autoconocimiento laboral',
   'selftest.entry.lead':
-    '{count} frases. {time}. Las respuestas quedan en este navegador y no se suben a ningún lado.',
+    '{count} frases en {sections} secciones a elección. {time}. Las respuestas quedan en este navegador y no se suben a ningún lado.',
   'onboarding.welcome.title': 'Bienvenido a JobIt',
   'onboarding.welcome.lead':
     'Juntamos en un solo lugar las ofertas de trabajo de Uruguay, de todos los rubros y de todos los portales, con y sin experiencia.',
@@ -230,6 +316,12 @@ export const es = {
   'onboarding.welcome.zdrHint':
     'Deja apagado y bloqueado todo lo opcional: nada de estadísticas, sincronización ni datos del perfil en la consulta. Se cambia cuando quieras en Configuración → Privacidad.',
   'onboarding.welcome.cta': 'Entendido, seguimos',
+  'onboarding.reminder.label': 'Ether te cuenta los beneficios de tu perfil',
+  'onboarding.reminder.title': '¿Armamos tu perfil?',
+  'onboarding.reminder.body':
+    'Un minuto de preguntas y las ofertas se ordenan para vos: recomendaciones, «Solo similares» y el test de autoconocimiento. Todo queda en este navegador y lo podés cambiar cuando quieras.',
+  'onboarding.reminder.start': 'Armar mi perfil',
+  'onboarding.reminder.later': 'Ahora no',
   'onboarding.setup.title': 'Armemos tu lista',
   'onboarding.setup.lead':
     'Un minuto de preguntas y la lista sale ordenada para vos desde la primera vez. Si tenés el CV a mano, lo leo y te salteo la mitad.',
@@ -308,9 +400,10 @@ export const es = {
   'onboarding.test.hint':
     'Mejora tus recomendaciones. Podés hacerlo ahora o después.',
   'onboarding.test.body':
-    '{count} frases. {time}. Con las respuestas ajustamos tus recomendaciones.',
+    '{count} frases en {sections} secciones a elección. {time}. Con las respuestas ajustamos tus recomendaciones.',
   'onboarding.test.done':
     'Ya hiciste el test de autoconocimiento. Sus resultados ya ordenan tus recomendaciones.',
+  'onboarding.test.progress': 'Llevás {done} de {total} secciones.',
   'onboarding.test.now': 'Hacerlo ahora',
   'onboarding.test.later': 'Más tarde',
   'onboarding.devices.title': 'Traé tus datos de otro dispositivo',
@@ -348,6 +441,75 @@ export const es = {
     'Tu CV ya contestó {questions}, así que las salteamos. Lo que cargó queda editable en Perfil y en Preferencias.',
   'onboarding.cv.one': 'una pregunta',
   'onboarding.cv.many': '{n} preguntas',
+  'onboarding.ether.label': 'Ether, la guía del recorrido',
+  'onboarding.ether.welcome.hello':
+    'Hola, soy Ether y te acompaño. Lo que digo está escrito de antemano: no leo lo que contestás.',
+  'onboarding.ether.welcome.zdr':
+    'Modo privado total prendido: lo respeto en todo el recorrido. Lo cambiás cuando quieras desde Configuración.',
+  'onboarding.ether.setup.ask':
+    'Elegí cómo arrancar: con tu CV te completo lo básico de un tirón, o contestás de a una pregunta.',
+  'onboarding.ether.lead.skipped': 'Sin problema con lo anterior.',
+  'onboarding.ether.cv.answered':
+    'Tu CV ya contestó {questions}. Veamos solo lo que él no podía saber.',
+  'onboarding.ether.cv.missed':
+    'Del archivo no salió nada y está bien: seguimos con las preguntas, de a una.',
+  'onboarding.ether.studies.ask':
+    'Empiezo por los estudios: cada oferta pide un nivel y con esto te muestro primero las que te quedan bien.',
+  'onboarding.ether.studies.level':
+    'Anotado: nivel {level}. Si tenés un título puntual, sumalo abajo y afino más.',
+  'onboarding.ether.studies.degrees':
+    'Anotado tu título. Más adelante lo uso para sugerirte rubros.',
+  'onboarding.ether.skills.ask':
+    'Cursos, certificaciones y años de práctica muestran qué puestos te quedan cerca. Nada es obligatorio.',
+  'onboarding.ether.skills.courses':
+    'Cursos sumados: {n}. Cada uno abre ofertas que lo piden.',
+  'onboarding.ether.skills.experience':
+    'Esa práctica cuenta: la tengo en cuenta cuando ordeno tu lista.',
+  'onboarding.ether.skills.noExperience':
+    'Sin experiencia está bien: JobIt está pensado para el primer empleo y prioriza las ofertas que no la piden.',
+  'onboarding.ether.perfil.ask':
+    'Nombre, zona, puesto e idiomas sirven para tus postulaciones y para filtrar por título. Todo opcional.',
+  'onboarding.ether.perfil.role':
+    'Buscás «{role}». Con eso filtro el tablero por título.',
+  'onboarding.ether.areas.ask':
+    'Los rubros son lo que más cambia tu lista. Marcá los que querés ver y descartá los que no.',
+  'onboarding.ether.areas.one':
+    'Ya tenés un rubro. Sumá más si querés ver más variedad.',
+  'onboarding.ether.areas.many':
+    '{n} rubros marcados: tu lista ya toma forma. Después los ordenás por preferencia.',
+  'onboarding.ether.order.ask':
+    'Ordenalos de más a menos importante: lo de arriba aparece primero en tu lista.',
+  'onboarding.ether.where.ask':
+    'Decime dónde podés trabajar y pongo primero lo que te queda cerca.',
+  'onboarding.ether.where.some':
+    'Zonas anotadas: {n}. Las ofertas de ahí van primero.',
+  'onboarding.ether.pay.ask':
+    'Un piso de sueldo te ahorra ofertas que no sirven. Es opcional y queda en tu navegador.',
+  'onboarding.ether.pay.set': 'Anotado. Lo uso como piso al ordenar tu lista.',
+  'onboarding.ether.shape.ask':
+    'Modalidad, jornada y nivel afinan lo último. Si dudás, dejalo vacío y ves de todo.',
+  'onboarding.ether.shape.some':
+    'Eso afina la lista. Todo se puede cambiar después desde Configuración.',
+  'onboarding.ether.test.ask':
+    'Este paso es opcional: {total} secciones cortas que hacés de a una, en el orden que quieras.',
+  'onboarding.ether.test.partial':
+    'Ya llevás {done} de {total} secciones. Retomás cuando quieras, donde dejaste.',
+  'onboarding.ether.test.done':
+    'Test completo. Tu resultado y los rubros que suelen encajar quedan en Configuración.',
+  'onboarding.ether.devices.ask':
+    'Si ya usás JobIt en otro dispositivo, traé tus datos con un QR o un código. Si no, seguí de largo.',
+  'onboarding.ether.summary.some':
+    'Esto armamos juntos ({n} cosas). Si algo no te cierra, volvé atrás: nada se aplica hasta que termines.',
+  'onboarding.ether.summary.empty':
+    'No cargaste nada y está bien: ves todas las ofertas. Este recorrido se reabre desde Configuración → Privacidad.',
+  'onboarding.ether.done.answered':
+    'Listo, tu lista quedó armada con {n} ajustes tuyos. Ahí te la dejo.',
+  'onboarding.ether.done.empty':
+    'Listo. Vas a ver todas las ofertas y ajustás cuando quieras.',
+  'onboarding.map.label': 'Mapa del recorrido',
+  'onboarding.map.done': 'Ya vistos',
+  'onboarding.map.remainingOne': 'Falta 1 y estás listo',
+  'onboarding.map.remainingMany': 'Faltan {n} y estás listo',
   'onboarding.perfil.name': 'Tu nombre',
   'onboarding.perfil.nameHint':
     'Cómo te firmás en una postulación. Podés dejarlo vacío.',
@@ -384,6 +546,7 @@ export const es = {
   'language.level.advanced': 'Avanzado',
   'language.level.native': 'Nativo',
   'links.add': 'Agregar',
+  'links.blocked': 'Ese sitio no se puede cargar como enlace por seguridad.',
   'links.error.duplicate': 'Ese link ya está cargado.',
   'links.error.url':
     'Ese link no parece una dirección web. Ejemplo: github.com/tu-usuario',
@@ -490,6 +653,7 @@ export const es = {
   'cv.addToProfile': 'Sumar a mi perfil',
   'cv.notLeft': 'El archivo no salió de tu navegador',
   'cv.found': 'Encontré {n} cosas',
+  'cv.foundOne': 'Encontré 1 cosa',
   'cv.none': 'No encontré nada de la lista',
   'cv.discard': 'Descartar la lectura',
   'cv.tapHint':
@@ -500,9 +664,20 @@ export const es = {
   'cv.fixAria.closed': 'Algo está mal en {title}',
   'cv.corrected': '· corregido',
   'cv.fixNote': 'Lo que dejes acá es lo que se suma a tu perfil.',
-  'cv.beat.uploading': 'Subiendo archivo…',
-  'cv.beat.analyzing': 'Analizando CV…',
-  'cv.beat.answered': 'CV analizado',
+  'cv.ether.title': 'Ether está procesando tu CV',
+  'cv.ether.found': 'Ether encontró: {text}',
+  'cv.beat.uploading': 'Leyendo el archivo…',
+  'cv.beat.analyzing': 'Buscando estudios, cursos y experiencia…',
+  'cv.beat.answered': 'Ya tengo lo que encontré',
+  'cv.bubble.photo': 'Foto del CV',
+  'cv.bubble.education': 'Nivel educativo: {value}',
+  'cv.bubble.degrees': 'Títulos: {value}',
+  'cv.bubble.courses': 'Cursos: {value}',
+  'cv.bubble.experience': 'Experiencia: {value}',
+  'cv.bubble.languages': 'Idiomas: {value}',
+  'cv.bubble.links': 'Links: {value}',
+  'cv.bubble.places': 'Zona: {value}',
+  'cv.bubble.categories': 'Rubros: {value}',
   'cv.error.scanned':
     'Casi no se pudo leer texto. Si el PDF es una foto escaneada, exportalo de nuevo como PDF de texto.',
   'cv.error.nothing':
@@ -511,6 +686,7 @@ export const es = {
     'No se pudo abrir el archivo. Probá con un PDF de texto o un .txt.',
   'cv.error.size':
     'El archivo pesa más de 8 MB. Probá con el CV solo, sin adjuntos.',
+  'cv.group.photo': 'Foto',
   'cv.group.place': 'Ubicación',
   'cv.group.education': 'Nivel educativo',
   'cv.group.degrees': 'Títulos',
@@ -519,15 +695,58 @@ export const es = {
   'cv.group.languages': 'Idiomas',
   'cv.group.links': 'Web y redes',
   'cv.group.categories': 'Rubros que sugiere',
+  'cv.photo.use': 'Usar la foto del CV',
+  'cv.photo.alt': 'Foto del CV',
+  'cv.photo.none': 'No encontré una foto en este PDF. Podés cargarla en Datos.',
+  'cv.photo.existing':
+    'El PDF trae una foto, pero ya tenés una en tu perfil: se mantiene la tuya.',
+  'cv.preview.title': 'Así quedaría tu perfil',
+  'cv.preview.hint': 'Se suma a lo que ya tenés; destildá lo que no quieras.',
+  'cv.preview.photoValue': 'La del CV',
+  'cv.preview.photoExisting': 'La que ya tenés',
   'cv.degreesPlaceholder': 'Buscá tu título: bachillerato, UTU, licenciatura…',
   'cv.coursesPlaceholder': 'Buscá: inglés, Excel, libreta, primeros auxilios…',
   'cv.noExperience': 'Sin experiencia',
+  /* Copiar para BuscoJobs: el perfil ordenado como sus formularios. */
+  'buscojobs.intro':
+    'Tu perfil ordenado como los formularios de BuscoJobs. Copiá campo por campo lo que te pida; nada sale de este navegador.',
+  'buscojobs.nameHint': 'Se guarda en este navegador y se usa para firmar.',
+  'buscojobs.leadership': 'Jefatura',
+  'buscojobs.declaredYes': 'Sí',
+  'buscojobs.copyAll': 'Copiar todo',
+  'buscojobs.copied': 'Copiado.',
+  'buscojobs.copy': 'Copiar',
+  'buscojobs.copyAria': 'Copiar {field}',
+  'buscojobs.copyMessageAria': 'Copiar mensaje de presentación',
+  'buscojobs.local': 'No sale de este navegador',
+  'buscojobs.copyFailed':
+    'No pude copiarlo: seleccioná el texto y copialo a mano.',
+  'buscojobs.empty': 'Sin datos: completalo en el perfil y aparece acá.',
+  'buscojobs.missingContact':
+    'BuscoJobs también pide email y teléfono: JobIt no los guarda, así que los cargás ahí.',
+  'buscojobs.messageTitle': 'Mensaje de presentación',
+  'buscojobs.messageHint':
+    'Para el campo de presentación o una candidatura espontánea.',
+  'buscojobs.messageOffers':
+    'Para una oferta puntual, «Armar mensaje» en la oferta lo arma con el puesto y la empresa y lo copia con un toque.',
+  'buscojobs.field.name': 'Nombre',
+  'buscojobs.field.location': 'Ubicación',
+  'buscojobs.field.education': 'Nivel educativo',
+  'buscojobs.field.degrees': 'Títulos',
+  'buscojobs.field.courses': 'Cursos y certificaciones',
+  'buscojobs.field.experience': 'Años de experiencia',
+  'buscojobs.field.skills': 'Habilidades',
+  'buscojobs.field.languages': 'Idiomas',
+  'buscojobs.field.links': 'Web y redes',
+  'buscojobs.field.role': 'Puesto buscado',
+  'buscojobs.field.references': 'Referencias',
+  'buscojobs.field.disability': 'Discapacidad (opcional)',
   /* Sueldo líquido: del nominal de una oferta a lo que queda por mes. */
   'net.title': 'Sueldo líquido',
   'net.lead':
     'Del sueldo que publica la oferta a lo que te queda cada mes, con los aportes y el viaje al trabajo descontados.',
   'net.privacy':
-    'Lo que escribís acá no se guarda ni sale de tu navegador: la cuenta se hace mientras escribís y se va al cerrar la página.',
+    'La cuenta se hace en tu navegador y no sale de ahí. Tu situación familiar y tu viaje se recuerdan en este navegador para la próxima; el sueldo que escribís no se guarda.',
   'net.areas': 'Secciones del sueldo líquido',
   'net.area.calc': 'Calculadora',
   'net.area.compare': 'Comparador',
@@ -587,6 +806,7 @@ export const es = {
   'net.compare.offer': 'Oferta',
   'net.compare.skipped': 'Quedaron afuera de la tabla {n} guardadas.',
   'net.openFromJob': 'Ver cuánto te queda',
+  'net.fromJob.left': 'Te quedan ≈ {amount} al mes',
 
   'changelog.title': 'Novedades de JobIt',
   'changelog.lead': 'Lo que cambió en cada versión y dónde probarlo.',
@@ -621,6 +841,9 @@ export const es = {
     'Escaneá el QR con la cámara del celular o tipeá el código de 8 caracteres.',
   'deviceSync.enter.label': 'Código de vinculación',
   'deviceSync.enter.action': 'Vincular',
+
+  'deviceSync.enter.missing':
+    'Ingresá el código que muestra el otro dispositivo.',
   'deviceSync.unlink.action': 'Desenlazar este navegador',
   'deviceSync.unlink.hint':
     'Borra la clave de este navegador y la copia cifrada del servidor. Tus datos acá no se tocan.',
@@ -642,9 +865,59 @@ export const es = {
   'changelog.unseen': 'Hay novedades',
   'changelog.where': 'Dónde probarlo',
   'changelog.try': 'Probar',
+  'changelog.search': 'Buscar en las novedades',
+  'changelog.type.label': 'Tipo',
+  'changelog.type.all': 'Todos los tipos',
+  'changelog.type.news': 'Novedades',
+  'changelog.type.test': 'Test',
+  'changelog.type.applications': 'Postulaciones',
+  'changelog.type.analyst': 'Analista',
+  'changelog.date.label': 'Fecha',
+  'changelog.date.all': 'Todas las fechas',
+  'changelog.date.month': 'Este mes',
+  'changelog.date.last30': 'Últimos 30 días',
+  'changelog.sort.label': 'Orden',
+  'changelog.sort.newest': 'Más nuevas primero',
+  'changelog.sort.oldest': 'Más viejas primero',
+  'changelog.onlyNew': 'Solo nuevas',
+  'changelog.count': '{n} novedades',
+  'changelog.empty': 'Ninguna novedad con esos filtros.',
+  'changelog.clear': 'Limpiar filtros',
   'changelog.agent.title': 'Llevalo a tu agente',
   'changelog.agent.lead':
     'La misma búsqueda de JobIt, adentro de Claude, Cursor o VS Code: por MCP y sin cuenta.',
+
+  'feedback.open': 'Feedback',
+  'feedback.title': 'Contanos qué pasa',
+  'feedback.lead': 'Tu comentario llega a quien hace JobIt.',
+  'feedback.kind.label': 'Tipo',
+  'feedback.kind.bug': 'Problema',
+  'feedback.kind.idea': 'Idea',
+  'feedback.kind.other': 'Otro',
+  'feedback.kind.report': 'Contenido',
+  'feedback.element.attach': 'Marcar un elemento',
+  'feedback.element.attached': 'Elemento marcado',
+  'feedback.element.remove': 'Quitar el elemento',
+  'feedback.element.hint': 'Tocá el elemento de la página que quieras señalar.',
+  'feedback.element.cancel': 'Cancelar',
+  'feedback.message.label': 'Comentario',
+  'feedback.required': 'Escribí un comentario para enviar.',
+  'feedback.messagePlaceholder': 'Describí qué pasó o qué te gustaría cambiar…',
+  'feedback.contact.label': 'Contacto (opcional)',
+  'feedback.contactPlaceholder':
+    'Tu correo o usuario, si querés que te respondamos',
+  'feedback.send': 'Enviar',
+  'feedback.sending': 'Enviando…',
+  'feedback.cancel': 'Cancelar',
+  'feedback.close': 'Cerrar',
+  'feedback.sent': 'Listo, lo recibimos.',
+  'feedback.sentLead':
+    'Lo vamos a mirar. Si nos dejaste un contacto y hace falta, te respondemos.',
+  'feedback.error': 'No se pudo enviar. Probá de nuevo en un rato.',
+  'feedback.export': 'Exportar JSON',
+  'feedback.note':
+    'Se envía tu comentario y la página donde estabas, tus acciones recientes en la página y una captura de pantalla. Sin seguimiento.',
+  'feedback.identify': 'Se enviará como @{handle}.',
 
   'tabs.label': 'Listas del tablero',
 
@@ -662,7 +935,21 @@ export const es = {
   'market.rubro.loading': 'Cargando el mercado de este rubro…',
   'market.rubro.error':
     'No se pudo cargar el mercado de este rubro. Probá de nuevo en un rato.',
+  'market.filter.label': 'Filtrar lo que se muestra',
+  'market.filter.zonas': 'Filtrar por departamento',
+  'market.filter.roles': 'Filtrar por puesto o rubro',
+  'market.filter.clear': 'Limpiar',
   'market.salary.median': 'Sueldo mediano',
+  'chart.bars': 'Barras',
+  'chart.donut': 'Torta',
+  'chart.table': 'Tabla',
+  'chart.others': 'Otros {n}',
+  'chart.total': 'Total',
+  'chart.donutLabel': 'Distribución por categoría',
+  'chart.name': 'Nombre',
+  'chart.part': 'Parte',
+  'chart.unit.offers': 'Ofertas',
+  'chart.empty': 'No hay datos para mostrar.',
   'market.heat.title': 'Dónde se concentra el trabajo',
   'market.heat.hint':
     'Cuántas ofertas se publican en cada departamento. Mapa esquemático, no oficial: sirve para ubicar, no para medir límites.',
@@ -677,7 +964,212 @@ export const es = {
   'market.trend.help':
     'Usá las flechas para recorrer los días. Pasá el puntero o tocá para ver un día.',
 
+  /* Emprendedores (?view=business). */
+  'business.title': 'Emprendedores',
+  'business.lead':
+    'Los números que mira un negocio en Uruguay: precios, sueldos, impuestos y cuánto se paga en tu rubro. Sin cuenta.',
+  'business.nav': 'Secciones de Emprendedores',
+  'business.disclaimer':
+    'Información general tomada de fuentes oficiales. No reemplaza a tu contador ni lo que diga BPS o DGI sobre tu caso.',
+  'business.group.indicators': 'Indicadores',
+  'business.group.market': 'Tu mercado',
+  'business.group.advisory': 'Asesoría',
+  'business.prices': 'Precios y dólar',
+  'business.prices.lead':
+    'Cuánto subieron los precios y a cuánto cotizan las monedas y la UI.',
+  'business.wages': 'Sueldos y aportes',
+  'business.wages.lead':
+    'El piso legal para contratar y los aportes jubilatorios.',
+  'business.taxes': 'Impuestos',
+  'business.taxes.lead':
+    'Las tasas generales de IVA e IRAE, y la cuota fija para empresas chicas.',
+  'business.mono': 'Monotributo',
+  'business.mono.lead':
+    'Cuánto se paga por mes y hasta cuánto se puede facturar.',
+  'business.meta.from': 'Vigente desde el {date}',
+  'business.meta.period': 'Dato de {date}',
+  'business.meta.verified': 'Verificado el {date}',
+  'business.meta.stale': 'Puede haber un valor más nuevo: miralo en la fuente.',
+  'business.card.inflation': 'Inflación (IPC)',
+  'business.card.inflation.hint':
+    'Variación del Índice de Precios del Consumo.',
+  'business.card.wage': 'Salario mínimo nacional',
+  'business.card.wage.hint':
+    'Es el piso general. Tu rubro puede tener uno más alto en su Consejo de Salarios.',
+  'business.card.contributions': 'BPC y aporte jubilatorio',
+  'business.card.contributions.hint':
+    'Tasas de Industria y Comercio, sobre el sueldo nominal.',
+  'business.card.iva': 'IVA',
+  'business.card.iva.hint':
+    'La tasa mínima alcanza solo a los bienes y servicios que lista la ley.',
+  'business.card.irae': 'IRAE',
+  'business.card.irae.hint':
+    'Impuesto a la renta de las empresas, sobre la renta neta fiscal.',
+  'business.card.literalE': 'IVA mínimo (literal E)',
+  'business.card.literalE.hint':
+    'Cuota mensual fija para empresas que no pasan el tope de ingresos. La cuota reducida no corre para reinicios ni para todas las formas de empresa.',
+  'business.card.monotributoCaps': 'Topes anuales',
+  'business.card.monotributoCaps.hint':
+    'Pasado el tope, ya no corresponde monotributo.',
+  'business.ind.ipcMonth': 'En el mes',
+  'business.ind.ipcYear': 'Acumulado del año',
+  'business.ind.ipc12': 'Últimos 12 meses',
+  'business.ind.wageMonth': 'Por mes',
+  'business.ind.wageDay': 'Por jornal',
+  'business.ind.wageHour': 'Por hora',
+  'business.ind.bpc': 'BPC (base de cálculo de aportes e IRPF)',
+  'business.ind.pensionWorker': 'Jubilatorio, a cargo de quien trabaja',
+  'business.ind.pensionEmployer': 'Jubilatorio, a cargo de la empresa',
+  'business.ind.ivaBasic': 'Tasa básica',
+  'business.ind.ivaMinimum': 'Tasa mínima',
+  'business.ind.irae': 'Tasa',
+  'business.ind.literalE': 'Cuota mensual',
+  'business.ind.literalEFirst': 'Primeros 12 meses (25 %)',
+  'business.ind.literalESecond': 'Segundos 12 meses (50 %)',
+  'business.ind.literalEInvoice':
+    'Si facturás solo con e-factura: máximo sobre los ingresos del mes',
+  'business.ind.literalECap': 'Tope de ingresos por año',
+  'business.ind.monotributoSolo': 'Ingresos, empresa unipersonal',
+  'business.ind.monotributoPartners': 'Ingresos, sociedad de hecho',
+  'business.ind.monotributoAssets': 'Activos',
+  'business.rates.title': 'Tipo de cambio',
+  'business.rates.hint':
+    'Pesos uruguayos por unidad, según el Banco Central. Es la referencia oficial, no el precio de una casa de cambio.',
+  'business.rates.loading': 'Cargando las cotizaciones…',
+  'business.rates.error':
+    'El Banco Central no respondió. Probá de nuevo o miralo en su página.',
+  'business.rate.USD': 'Dólar',
+  'business.rate.EUR': 'Euro',
+  'business.rate.BRL': 'Real',
+  'business.rate.ARS': 'Peso argentino',
+  'business.rate.UI': 'Unidad Indexada (UI)',
+  'business.irpf': 'IRPF',
+  'business.irpf.lead':
+    'Cuánto se le retiene por mes a quien tenés en planilla.',
+  'business.irpf.title': 'IRPF de quien trabaja en relación de dependencia',
+  'business.irpf.hint':
+    'Escala mensual: cada tasa se aplica solo a la parte del sueldo que cae en su franja, y después se restan las deducciones.',
+  'business.irpf.band': 'Franja mensual',
+  'business.irpf.rate': 'Tasa',
+  'business.irpf.upTo': 'Hasta {to}',
+  'business.irpf.between': '{from} a {to}',
+  'business.irpf.above': 'Más de {from}',
+  'business.irpf.calc': 'Calcular un sueldo líquido',
+  'business.pay.title': 'Cuánto se paga por mes',
+  'business.pay.hint':
+    'Empresa unipersonal sin empleados, régimen general, empezada desde 2021. Los primeros dos años se paga menos.',
+  'business.pay.cover': 'Cobertura de salud',
+  'business.pay.first': 'Meses 1 a 12',
+  'business.pay.second': 'Meses 13 a 24',
+  'business.pay.third': 'Desde el mes 25',
+  'business.cover.none': 'Sin Fonasa',
+  'business.cover.alone': 'Fonasa, sin cónyuge ni hijos',
+  'business.cover.aloneChildren': 'Fonasa, con hijos',
+  'business.cover.couple': 'Fonasa, con cónyuge',
+  'business.cover.coupleChildren': 'Fonasa, con cónyuge e hijos',
+  'business.pending.title': 'Pendiente de verificar',
+  'business.pending.hint':
+    'Todavía no lo confirmamos contra la fuente oficial, así que no ponemos un número.',
+  'business.pending.employerRest':
+    'Fonasa, FRL y Fondo de Garantía a cargo de la empresa',
+  'business.pending.monotributoPartnerPayments':
+    'Aportes de monotributo para sociedades de hecho',
+  'business.market': 'Rubro y zona',
+  'business.market.lead':
+    'Cuánto se ofrece y cuánta gente se busca, según las ofertas publicadas hoy.',
+  'business.market.department': 'Departamento',
+  'business.market.allCategories': 'Todos los rubros',
+  'business.market.country': 'Todo el país',
+  'business.market.empty': 'No hay ofertas con ese cruce',
+  'business.market.emptyHint':
+    'Probá con otro departamento o con todos los rubros.',
+  'business.market.fig.offers': 'Ofertas publicadas',
+  'business.market.fig.fresh': '{n} en 30 días',
+  'business.market.fig.band': 'La mitad, de {min} a {max}',
+  'business.market.fig.noSalary': 'Muy pocos sueldos publicados',
+  'business.market.fig.publish': 'Dicen el sueldo',
+  'business.market.fig.entry': 'No piden experiencia',
+  'business.market.fig.of': '{n} de {total}',
+  'business.market.chart': 'Contra quién competís por gente',
+  'business.market.cut.pay': 'Sueldo por puesto',
+  'business.market.cut.roles': 'Puestos',
+  'business.market.cut.departments': 'Departamentos',
+  'business.market.cut.categories': 'Rubros',
+  'business.market.payHint':
+    'Sueldo mediano que publican las ofertas de cada puesto, si hay al menos cinco. Tocá uno para verlas.',
+  'business.market.countHint':
+    'Cantidad de ofertas publicadas. Tocá una fila para verlas.',
+  'business.market.payNote': '{median} · {n} ofertas',
+  'business.market.noPay':
+    'Ningún puesto tiene cinco sueldos publicados con este cruce.',
+  'business.market.source':
+    'Sale de las ofertas que reúne JobIt, las mismas de Mercado. No es una encuesta de sueldos.',
+  'business.advisory': 'Asesoría con IA',
+  'business.advisory.lead':
+    'Preguntas sobre tu negocio, respondidas con estos mismos números.',
+  'business.advisory.soon': 'En preparación',
+  'business.advisory.soonHint':
+    'Todavía no funciona y no se cobra nada. La idea es que sea un servicio pago; el precio no está definido.',
+  'business.advisory.what': 'Qué haría',
+  'business.advisory.whatHint':
+    'Contestar con los indicadores y el mercado de esta sección, citando la fuente de cada número. No reemplazaría a un contador.',
+  'business.advisory.data': 'Qué guardaría',
+  'business.advisory.dataHint':
+    'La propuesta: el plan y cuántas consultas se usaron por día, nunca la pregunta ni la respuesta. Hoy no pedimos ni guardamos nada.',
+
   'tabs.savedGroup': 'Guardadas y seguimiento',
+
+  /* Perfil: foto y fuentes propias del tablero. */
+  'profile.photo.title': 'Foto',
+  'profile.photo.pick': 'Elegir una foto',
+  'profile.photo.preview': 'Vista previa de la foto',
+  'profile.photo.zoom': 'Acercar',
+  'profile.photo.moveX': 'Mover a los costados',
+  'profile.photo.moveY': 'Mover arriba y abajo',
+  'profile.photo.use': 'Usar esta foto',
+  'profile.photo.change': 'Cambiar foto',
+  'profile.photo.upload': 'Subir foto',
+  'profile.photo.remove': 'Quitar',
+  'profile.photo.alt': 'Tu foto',
+  'profile.photo.note':
+    'La recortás y se achica acá mismo. La original no se guarda y nada se sube.',
+  'profile.photo.errorType': 'Usá una foto JPG, PNG o WebP.',
+  'profile.photo.errorSize': 'Esa foto pesa demasiado. Probá con otra.',
+  'profile.photo.errorOpen': 'No pude abrir esa foto. Probá con otra.',
+  'profile.photo.errorProcess': 'No pude procesar la foto en este navegador.',
+
+  'profile.sources.title': 'Fuentes propias',
+  'profile.sources.hintBefore':
+    'Para quien pueda publicar un feed propio: una URL que devuelva JSON con un array de ofertas, o un objeto con',
+  'profile.sources.hintAfter':
+    '. Se lee desde tu navegador, así que tiene que estar servida por https y con CORS abierto. No pasa por la API de JobIt.',
+  'profile.sources.use': 'Usar {label}',
+  'profile.sources.remove': 'Quitar {label}',
+  'profile.sources.loading': 'Leyendo…',
+  'profile.sources.count': '{n} ofertas',
+  'profile.sources.error.url': 'La dirección tiene que empezar con https://',
+  'profile.sources.error.http': 'Respondió {status}',
+  'profile.sources.error.shape':
+    'Esperaba un array de ofertas o un objeto con "jobs"',
+  'profile.sources.error.empty': 'Ninguna entrada tenía title y apply_url',
+  'profile.sources.error.timeout': 'Tardó demasiado en responder',
+  'profile.sources.error.network':
+    'No se pudo leer. ¿Está publicada con CORS abierto?',
+  'profile.sources.full': 'Llegaste al máximo de {max} fuentes propias.',
+  'profile.sources.urlLabel': 'URL del feed',
+  'profile.sources.urlPlaceholder': 'https://mi-servidor/jobs.json',
+  'profile.sources.nameLabel': 'Nombre de la fuente',
+  'profile.sources.namePlaceholder': 'Nombre (opcional)',
+  'profile.sources.add': 'Agregar',
+  'profile.sources.formatToggle': 'Ver el formato esperado',
+  'profile.sources.formatOnly': 'Solo',
+  'profile.sources.formatAnd': 'y',
+  'profile.sources.formatRequired':
+    'son obligatorios. El resto sigue los mismos valores que la API:',
+  'profile.sources.formatCategory': 'como slug de rubro,',
+  'profile.sources.formatLevel': 'entry/mid/senior,',
+  'profile.sources.formatRemote': 'remote/hybrid,',
+  'profile.sources.formatJobType': 'full_time/part_time/internship.',
 
   'apiSource.title': 'Fuentes por API',
   'apiSource.hint':
@@ -689,10 +1181,23 @@ export const es = {
   'apiSource.loading': 'Leyendo…',
   'apiSource.count': '{n} ofertas',
   'apiSource.private':
-    'La clave no sale de este navegador salvo hacia el reenvío de JobIt, que no la guarda ni registra la consulta.',
+    'La clave queda en este navegador. Las fuentes que no se pueden consultar directo pasan por el reenvío de JobIt, que no la guarda ni registra la consulta.',
+  'apiSource.countryNote':
+    'Mostrando las fuentes para {country}. Las fuentes exclusivas de Uruguay no aparecen cuando el país activo es otro.',
+  'apiSource.treg.ownKey': 'Usás tu propia clave: no gasta el cupo compartido.',
+  'apiSource.treg.quota':
+    'Clave compartida: quedan {remaining} de {limit} búsquedas hoy.',
+  'apiSource.treg.premium':
+    'Premium: {limit} búsquedas por día con la clave compartida.',
+  'apiSource.treg.premiumHint': 'Con Premium tenés más búsquedas por día.',
+  'apiSource.treg.sharedSignedOut':
+    'Iniciá sesión para usar la clave compartida de JobIt, o agregá tu propia clave.',
   'apiSource.error.sinClave': 'Falta la clave',
+  'apiSource.error.sinClaveCuenta': 'Iniciá sesión o agregá tu propia clave',
   'apiSource.error.claveInvalida': 'La clave no sirve o venció',
-  'apiSource.error.sinCupo': 'La fuente no tiene saldo',
+  'apiSource.error.sinCupo': 'Tu clave no tiene saldo',
+  'apiSource.error.sinCupoDiario':
+    'Se terminó tu cupo de hoy. Agregá tu clave o pasate a Premium.',
   'apiSource.error.sinRespuesta': 'No respondió',
   'apiSource.error.sinOfertas': 'No devolvió ofertas',
   'apiSource.error.formatoRaro': 'La respuesta no se entendió',
@@ -795,6 +1300,113 @@ export const es = {
 
   'search.short.days': 'Publicadas en los últimos N días.',
 
+  /* Paleta Ctrl+K: comandos y búsqueda semántica. */
+  'command.open': 'Abrir búsqueda y comandos',
+  'command.trigger': 'Buscar',
+  'command.kbd': 'Ctrl K',
+  'command.kbd.esc': 'Esc',
+  'command.title': 'Buscar ofertas o ir a…',
+  'command.inputLabel': 'Buscar ofertas o comandos',
+  'command.placeholder': 'Buscá ofertas por significado o escribí un comando',
+  'command.results': 'Resultados y comandos',
+  'command.close': 'Cerrar',
+  'command.back': 'Volver a la búsqueda',
+  'command.premium': 'Premium',
+  'command.group.views': 'Ir a',
+  'command.group.actions': 'Acciones',
+  'command.group.settings': 'Configuración',
+  'command.group.offers': 'Ofertas',
+  'command.empty': 'No hay comandos para eso.',
+  'command.minChars':
+    'Escribí al menos 2 letras para buscar ofertas por significado.',
+  'command.search.loading': 'Buscando ofertas por significado…',
+  'command.search.empty': 'No encontramos ofertas para eso.',
+  'command.search.unavailable':
+    'La búsqueda semántica no está disponible en este momento. Los comandos siguen funcionando.',
+  'command.search.error': 'No se pudo buscar. Probá de nuevo.',
+  'command.search.viewAll': 'Ver todos los resultados',
+  'command.search.count': '{n} ofertas',
+  'command.hint.navigate': 'Navegar',
+  'command.hint.select': 'Elegir',
+  'command.hint.close': 'Cerrar',
+  'command.view.offers': 'Ofertas',
+  'command.view.saved': 'Guardadas',
+  'command.view.tracking': 'Seguimiento',
+  'command.view.applications': 'Mis postulaciones',
+  'command.view.services': 'Servicios',
+  'command.view.market': 'Mercado',
+  'command.view.business': 'Emprendedores',
+  'command.view.news': 'Novedades',
+  'command.view.analyst': 'Analista de mercado',
+  'command.view.test': 'Test de autoconocimiento',
+  'command.view.salary': 'Calculadora de sueldo',
+  'command.view.help': 'Ayuda',
+  'command.view.changelog': 'Novedades de JobIt',
+  'command.action.ether': 'Preguntale a Ether',
+  'command.action.etherHint': 'Asistente con plan premium',
+  'command.action.replayOnboarding': 'Volver a ver el onboarding',
+  'command.action.replayOnboardingHint':
+    'Repetir las preguntas sin borrar tus datos',
+  'command.settings.profile': 'Perfil y datos básicos',
+  'command.settings.cv': 'Tu CV',
+  'command.settings.search': 'Preferencias de búsqueda',
+  'command.settings.sources': 'Fuentes de ofertas',
+  'command.settings.self': 'Autoconocimiento',
+  'command.settings.account': 'Cuenta y sincronización',
+  'command.settings.devices': 'Dispositivos',
+  'command.settings.privacy': 'Privacidad y borrado',
+  'command.settings.ai': 'Claves de IA',
+  'command.settings.appearance': 'Apariencia',
+  'command.settings.language': 'Idioma',
+  'command.settings.accessibility': 'Accesibilidad',
+
+  /* Ether en la paleta: chat efímero y aviso de proveedor externo. */
+  'ether.chat.title': 'Ether',
+  'ether.chat.subtitle': 'Asistente de JobIt',
+  'ether.chat.intro':
+    'Preguntame lo que quieras sobre búsqueda laboral, CV, entrevistas o cómo usar JobIt.',
+  'ether.chat.messages': 'Conversación con Ether',
+  'ether.chat.youLabel': 'Tu mensaje',
+  'ether.chat.etherLabel': 'Respuesta de Ether',
+  'ether.chat.loadingStatus': 'Consultando el estado de Ether…',
+  'ether.chat.statusError': 'No se pudo consultar el estado de Ether.',
+  'ether.chat.needSignIn':
+    'Entrá a tu cuenta para usar Ether. El asistente está incluido en el plan premium.',
+  'ether.chat.needPremium':
+    'Ether es un asistente para cuentas con plan premium. Podés seguir usando la búsqueda semántica y los comandos de la paleta.',
+  'ether.chat.unavailable':
+    'Ether no está disponible en este momento. Probá más tarde.',
+  'ether.chat.retry': 'Reintentar',
+  'ether.chat.limitReached':
+    'Llegaste al tope diario de Ether ({limit} preguntas). Probá mañana.',
+  'ether.chat.limitInline': 'Llegaste al tope diario. Esto se reinicia mañana.',
+  'ether.chat.remaining': 'Te quedan {remaining} de {limit} preguntas hoy',
+  'ether.chat.consentTitle': 'Antes de preguntar',
+  'ether.chat.consent':
+    'Anthropic procesa tu mensaje para generar la respuesta. No se guarda ni se suma a tus datos; no escribas datos sensibles.',
+  'ether.chat.accept': 'Entiendo que Anthropic procesa mi mensaje.',
+  'ether.chat.providerNote':
+    'Anthropic procesa tu mensaje. No se guarda la conversación.',
+  'ether.chat.placeholder':
+    'Preguntale a Ether sobre búsqueda, CV o entrevistas…',
+  'ether.chat.send': 'Enviar',
+  'ether.chat.sending': 'Ether está pensando…',
+  'ether.chat.keyHint': 'Enter envía · Shift+Enter hace una línea nueva',
+  'ether.chat.new': 'Nueva conversación',
+  'ether.chat.error.signedOut':
+    'Tu sesión no está activa. Volvé a entrar para usar Ether.',
+  'ether.chat.error.premium': 'Ether requiere un plan premium vigente.',
+  'ether.chat.error.limit': 'Llegaste al tope diario de Ether. Probá mañana.',
+  'ether.chat.error.invalid':
+    'El mensaje tiene que tener entre 1 y 1000 letras.',
+  'ether.chat.error.unavailable': 'Ether no está disponible en este momento.',
+  'ether.chat.error.provider':
+    'El proveedor de Ether no respondió. Probá de nuevo en un rato.',
+  'ether.chat.error.timeout':
+    'Ether tardó demasiado en responder. Probá de nuevo.',
+  'ether.chat.error.generic':
+    'No se pudo obtener la respuesta. Probá de nuevo.',
+
   'board.count.showing': 'mostrando {n}',
 
   'board.count.discarded': '{n} descartadas',
@@ -877,7 +1489,13 @@ export const es = {
 
   'states.error.title': 'No se pudieron cargar las ofertas',
 
+  'states.error.market': 'No se pudieron cargar las estadísticas del mercado',
+
+  'states.error.retry': 'Reintentar',
+
   'states.error.unknown': 'Error desconocido',
+
+  'list.backToTop': 'Volver arriba',
 
   'card.match': 'Para vos',
 
@@ -901,6 +1519,21 @@ export const es = {
 
   'card.viewPost': 'Ver el aviso',
 
+  'card.emailFromSite':
+    'Correo de la empresa · {email} (encontrado en su sitio)',
+
+  'card.emailFromSiteDomain':
+    'Correo de la empresa · {email} (encontrado en su sitio · {detail})',
+
+  'card.emailFromOffer':
+    'Correo de la empresa · {email} (encontrado en el aviso)',
+
+  'card.emailLine': 'Correo de la empresa · {email}',
+
+  'card.companyQuestionsOne': 'Esta empresa pide 1 pregunta',
+
+  'card.companyQuestionsMany': 'Esta empresa pide {count} preguntas',
+
   'card.asked': '¿Te postulaste finalmente?',
 
   'card.askedYes': 'Sí, seguir esta',
@@ -919,6 +1552,25 @@ export const es = {
     'Pide más nivel educativo del que cargaste en tu perfil',
 
   'card.noExperience': 'Sin experiencia',
+
+  'employer.offersOne': '1 oferta publicada',
+  'employer.offersMany': '{count} ofertas publicadas',
+  'employer.loading': 'Cargando…',
+  'employer.close': 'Cerrar',
+  'employer.salaryTitle': 'Sueldo publicado',
+  'employer.median': 'mediana',
+  'employer.salaryRange': '{min} a {max}',
+  'employer.noticeOne': '1 aviso',
+  'employer.notices': '{count} avisos',
+  'employer.rolesTitle': 'Puestos más pedidos',
+  'employer.categoriesTitle': 'Rubros',
+  'employer.note':
+    'Es lo que JobIt ve en sus ofertas; no hay dato de empleados ni de la empresa por fuera del tablero.',
+  'employer.publicPage': 'Página pública de la empresa',
+  'employer.searching': 'Buscando las ofertas de esta empresa…',
+  'employer.worked': 'Ya trabajé acá',
+  'employer.workedAsk': '¿Trabajaste acá?',
+  'employer.onlyOffers': 'Ver solo sus ofertas',
 
   'tracking.empty.title': 'Todavía no seguís ninguna postulación',
 
@@ -980,6 +1632,8 @@ export const es = {
   'applications.localHint':
     'Una copia cifrada de tus respuestas, solo en este navegador. La abre la frase que elegiste al guardarla; JobIt no la guarda.',
   'applications.localPassphrase': 'Frase de tu copia',
+  'applications.localPassphraseRequired':
+    'Escribí la frase para abrir tu copia local.',
   'applications.localOpen': 'Abrir la copia',
   'applications.localEmpty':
     'Todavía no guardaste ninguna copia en este dispositivo.',
@@ -1020,6 +1674,58 @@ export const es = {
     'El calendario rechazó la creación, sin permiso para ese evento.',
   'followup.calendar.network': 'No se pudo hablar con el calendario.',
   'followup.calendar.error': 'No se pudo crear el evento.',
+  'followup.interview.edit': 'Editar la entrevista',
+  'followup.interview.delete': 'Borrar la entrevista',
+  'followup.interview.editTitle': 'Editar entrevista',
+  'followup.interview.newTitle': 'Nueva entrevista',
+  'followup.interview.add': 'Agendar entrevista',
+  'followup.interview.dateLabel': 'Día',
+  'followup.interview.timeLabel': 'Hora',
+  'followup.interview.placeLabel': 'Lugar',
+  'followup.interview.placeHelp':
+    'Dirección o sala. Si es a distancia, dejalo vacío.',
+  'followup.interview.linkLabel': 'Enlace de la videollamada',
+  'followup.interview.linkPlaceholder': 'https://',
+  'followup.interview.linkHelp':
+    'Meet, Zoom, Teams. Si es presencial, dejalo vacío.',
+  'followup.interview.contactLabel': 'Con quién',
+  'followup.interview.contactHelp':
+    'El nombre y el cargo de quien te entrevista, para tenerlo a mano.',
+  'followup.interview.pickDate': 'Elegí el día.',
+  'followup.interview.pickTime': 'Elegí la hora.',
+  'followup.interview.invalidLink': 'El enlace tiene que empezar con https://.',
+  'followup.interview.invalidValue': 'No es un valor válido.',
+  'followup.interview.field.date': 'el día',
+  'followup.interview.field.time': 'la hora',
+  'followup.interview.field.link': 'el enlace',
+  'followup.interview.and': 'y',
+  'followup.interview.missing': 'Falta {fields}.',
+  'followup.interview.invalid': 'No cierra {fields}.',
+  'followup.interview.goTo': 'Ir a {field}',
+  'followup.interview.save': 'Guardar entrevista',
+  'followup.interview.joinCall': 'Entrar a la videollamada',
+  'followup.interview.addCalendar': 'Agregar al calendario',
+  'followup.interview.downloaded':
+    'Se bajó el archivo. Abrilo y se suma a tu calendario.',
+  'followup.interview.icsHelp':
+    'Baja un archivo .ics, con un aviso el día anterior.',
+  'followup.interview.deleteQuestion':
+    '¿Borrar esta entrevista? No se puede deshacer.',
+  'followup.interview.empty':
+    'Sin entrevistas todavía. Cuando te llamen, anotá el día y la hora acá y llevala a tu calendario con un aviso el día anterior.',
+
+  'followup.notes.emptyError': 'Escribí algo antes de guardar.',
+  'followup.notes.save': 'Guardar nota',
+  'followup.notes.label': 'Nueva nota',
+  'followup.notes.help': 'Qué preguntaron, con quién hablaste, próximos pasos.',
+  'followup.notes.empty':
+    'Todavía no anotaste nada de esta postulación. Lo que escribas queda acá, para repasarlo antes de la próxima entrevista.',
+  'followup.notes.saveEdit': 'Guardar cambios',
+  'followup.notes.editLabel': 'Editar nota',
+  'followup.notes.editAria': 'Editar la nota',
+  'followup.notes.deleteAria': 'Borrar la nota',
+  'followup.notes.edited': '· editada el {date}',
+  'followup.notes.deleteQuestion': '¿Borrar esta nota? No se puede deshacer.',
 
   'followup.mail.tab': 'Respuestas',
   'followup.mail.title': 'Pegar una respuesta',
@@ -1031,6 +1737,9 @@ export const es = {
   'followup.mail.kind.interview': 'Parece una invitación a una entrevista',
   'followup.mail.kind.other': 'Sin clasificar',
   'followup.mail.summaryLabel': 'Resumen (lo podés editar)',
+
+  'followup.mail.summaryMissing':
+    'Escribí un resumen para guardar la respuesta.',
   'followup.mail.suggested': 'Fecha sugerida: {when}',
   'followup.mail.save': 'Guardar respuesta',
   'followup.mail.createInterview': 'Crear entrevista con esta fecha',
@@ -1191,6 +1900,48 @@ export const es = {
   'offer.tips.openResource': 'Abrir el recurso',
 
   'offer.tips.faq': 'Preguntas frecuentes del área',
+
+  'offer.commute.title': 'Cómo llegar',
+
+  'offer.commute.privacy':
+    'Tu ubicación se usa solo en este navegador para estimar distancia, tiempo y costo. No se guarda ni se envía a JobIt.',
+
+  'offer.commute.fromHere': 'Calcular desde mi ubicación',
+
+  'offer.commute.locating': 'Buscando tu ubicación…',
+
+  'offer.commute.errorDenied':
+    'El navegador no dio permiso para usar tu ubicación. Igual podés abrir las indicaciones en los enlaces de abajo.',
+
+  'offer.commute.errorUnavailable':
+    'No pudimos obtener tu ubicación ahora. Probá de nuevo o abrí las indicaciones de abajo.',
+
+  'offer.commute.noGeo':
+    'No tenemos el punto exacto de esta oferta. Abrí las indicaciones en los enlaces de abajo.',
+
+  'offer.commute.bus': 'Ómnibus',
+
+  'offer.commute.car': 'Auto',
+
+  'offer.commute.taxi': 'Taxi',
+
+  'offer.commute.bus.one': '~{minutes} min · 1 boleto STM · {cost}',
+
+  'offer.commute.bus.other': '~{minutes} min · {n} boletos STM · {cost}',
+
+  'offer.commute.carMeta': '~{minutes} min · {cost} de nafta',
+
+  'offer.commute.taxiMeta': '~{minutes} min · {cost} (tarifa diurna)',
+
+  'offer.commute.transitLink': 'Líneas de ómnibus y horario',
+
+  'offer.commute.drivingLink': 'En auto',
+
+  'offer.commute.uberLink': 'Pedir un Uber',
+
+  'offer.commute.fares':
+    'Referencia: boleto STM (1 hora) {bus} · taxi diurna {taxiFlag} de bajada + {taxiFicha} cada 100 m · nafta {fuel}/L (8 L/100 km). Estimación para Montevideo; los tiempos son aproximados.',
+
   'questions.title': 'Preguntas de la empresa',
   'questions.lead':
     'Mirálas antes de postularte. Buscar ofertas y abrir el aviso original no piden cuenta.',
@@ -1223,6 +1974,8 @@ export const es = {
   'apply.localHint':
     'Queda cifrada con una frase que elegís vos, solo en este navegador. JobIt no guarda esa frase: si la olvidás, la copia no se puede abrir. No es la contraseña de tu cuenta (la app no la conserva después de entrar).',
   'apply.localPassphrase': 'Frase para la copia',
+  'apply.localPassphraseRequired':
+    'Escribí una frase para guardar la copia local.',
   'apply.localSave': 'Guardar copia cifrada',
   'apply.localSaved': 'Copia guardada en este dispositivo.',
   'apply.localSkip': 'Ahora no',
@@ -1354,6 +2107,25 @@ export const es = {
 
   'message.restore': 'Volver al original',
 
+  'message.questions.title': 'Preguntas de la empresa',
+
+  'message.questions.hint':
+    'Respondé las obligatorias: quedan al final del mensaje.',
+
+  'message.questions.required': 'obligatoria',
+
+  'message.questions.missingOne': 'Falta 1 respuesta obligatoria.',
+
+  'message.questions.missingMany': 'Faltan {count} respuestas obligatorias.',
+
+  'message.fromSite': 'Encontrado en su sitio',
+
+  'message.fromSiteDomain': 'Encontrado en su sitio · {detail}',
+
+  'message.fromOffer': 'Encontrado en el aviso',
+
+  'message.fromCompany': 'Correo de la empresa',
+
   'message.preview': 'Vista previa',
 
   'message.previewLead': 'Así lo ve quien recibe tu postulación.',
@@ -1368,7 +2140,7 @@ export const es = {
 
   'message.attachmentsLabel': 'Adjuntos:',
 
-  'message.send.mail': 'Abrir en mi correo',
+  'message.send.mail': 'Enviar con mi correo',
 
   'message.send.copy': 'Copiar y abrir el aviso',
 
@@ -1682,6 +2454,8 @@ export const es = {
   'svc.reviews.delete': 'Borrar',
 
   'svc.reviews.reply': 'Responder',
+  'svc.reviews.replyRequired': 'Escribí una respuesta.',
+  'svc.reviews.ratingRequired': 'Elegí una calificación de 1 a 5.',
 
   'svc.reviews.replyOnce': 'Responder una vez',
 
@@ -1842,6 +2616,8 @@ export const es = {
   'ai.faq.intro':
     'Un asistente responde con lo que {company} publicó, sin inventar. Tu pregunta se envía a {who} para generar la respuesta. No se guarda ni se suma a tus datos.',
   'ai.faq.accept': 'Entiendo que {provider} procesa mi pregunta.',
+  'ai.faq.ownKey':
+    'Usás tu propia clave de {provider}, guardada solo en este navegador.',
   'ai.faq.placeholder': '¿Qué querés saber del puesto?',
   'ai.faq.send': 'Preguntar',
   'ai.faq.sources': 'Sale de: {sources}',
@@ -2465,6 +3241,8 @@ export const es = {
 
   'panel.form.title': 'Puesto',
 
+  'panel.form.titleMissing': 'Falta el puesto de la oferta.',
+
   'panel.identity.description':
     'El nombre, el teléfono con su país y el sitio. El sitio se verifica por DNS para que sea de verdad tuyo.',
 
@@ -2971,6 +3749,14 @@ export const es = {
 
   'panel.save': 'Guardar',
 
+  'panel.save.error': 'No se pudo guardar.',
+
+  'panel.save.pending': 'Sin conexión. Se guarda cuando vuelva.',
+
+  'panel.save.retry': 'Reintentar',
+
+  'panel.save.saving': 'Guardando…',
+
   'panel.saved': 'Guardado.',
 
   'panel.security.noTotpBody':
@@ -3120,6 +3906,8 @@ export const es = {
 
   'panel.verifyDomain.check': 'Verificar ahora',
 
+  'panel.verifyDomain.copy': 'Copiar el valor',
+
   'panel.verifyDomain.name': 'Nombre',
 
   'panel.verifyDomain.notFound': 'No encontramos el registro.',
@@ -3172,6 +3960,8 @@ export const es = {
 
   'admin.company.website': 'https://sitio.com',
 
+  'admin.company.websiteLabel': 'Sitio web',
+
   'admin.company.suspend': 'Suspender',
 
   'admin.count': '{n} empresas',
@@ -3207,6 +3997,10 @@ export const es = {
   'admin.gsc.ctr': 'CTR',
 
   'admin.gsc.query': 'Consulta',
+
+  'admin.gsc.pagesTitle': 'Páginas',
+
+  'admin.gsc.page': 'Página',
 
   'admin.gsc.title': 'Búsquedas en Google',
 
@@ -3316,6 +4110,21 @@ export const es = {
 
   'admin.boosts.revokeAria': 'Quitar el destacado a {title}',
 
+  'admin.treg.lead':
+    'Plan premium de cuentas de usuario: cupo alto de la clave compartida de Treg. Hasta que haya cobro se otorga a mano; vence solo por fecha.',
+  'admin.treg.handle': 'Handle de la cuenta',
+  'admin.treg.handlePlaceholder': 'faku',
+  'admin.treg.days': 'Días de plan',
+  'admin.treg.grant': 'Otorgar plan',
+  'admin.treg.until': 'hasta el {date}',
+  'admin.treg.activeTitle': 'Planes vigentes',
+  'admin.treg.activeEmpty': 'Ninguno ahora.',
+  'admin.treg.expiredTitle': 'Planes vencidos',
+  'admin.treg.revoke': 'Quitar',
+  'admin.treg.revokeAria': 'Quitar el plan a {handle}',
+  'admin.treg.empty': 'Todavía no hay planes otorgados.',
+  'admin.treg.invalid': 'Escribí el handle de una cuenta',
+
   'admin.setup.finish': 'Crear la cuenta',
   'admin.setup.hint':
     'Todavía no hay administradores. Para reclamar el panel hay que demostrar que se tiene acceso al servidor.',
@@ -3340,6 +4149,7 @@ export const es = {
   'admin.tab.companies': 'Empresas',
 
   'admin.tab.featured': 'Destacados',
+  'admin.tab.feedback': 'Feedback',
 
   'admin.tab.metrics': 'Métricas',
 
@@ -3347,13 +4157,113 @@ export const es = {
 
   'admin.tab.services': 'Servicios',
 
+  'admin.tab.treg': 'Treg',
+
   'admin.tab.usage': 'Uso',
+  'admin.feedback.lead':
+    'Lo que reporta quien usa la app: bugs, ideas u otra cosa.',
+  'admin.feedback.empty': 'Todavía no llegó feedback.',
+  'admin.feedback.loading': 'Cargando feedback…',
+  'admin.feedback.refresh': 'Actualizar',
+  'admin.feedback.failed': 'No se pudo cargar el feedback.',
+  'admin.feedback.open': 'Abierto',
+  'admin.feedback.resolved': 'Resuelto',
+  'admin.feedback.times': '{count} veces',
+  'admin.feedback.reports': 'Ver {count} reportes',
+  'admin.feedback.resolve': 'Marcar resuelto',
+  'admin.feedback.reopen': 'Reabrir',
+  'admin.feedback.status.open': 'Abierto',
+  'admin.feedback.status.in_progress': 'En curso',
+  'admin.feedback.status.resolved': 'Resuelto',
+  'admin.feedback.status.dismissed': 'Descartado',
+  'admin.feedback.changeStatus': 'Cambiar estado',
+  'admin.feedback.columnEmpty': 'Sin reportes.',
+  'admin.feedback.boardLabel': 'Tablero de feedback por estado',
+  'admin.feedback.userStatus.active': 'Cuenta activa',
+  'admin.feedback.userStatus.suspended': 'Cuenta suspendida',
+  'admin.feedback.userStatus.unknown': 'Cuenta en otro estado',
+  'admin.feedback.tab.report': 'Reporte',
+  'admin.feedback.tab.context': 'Contexto',
+  'admin.feedback.tab.person': 'Persona',
+  'admin.feedback.tab.comments': 'Comentarios',
+  'admin.feedback.detailSections': 'Secciones del reporte',
+  'admin.feedback.contextEmpty': 'Sin contexto adicional.',
+  'admin.feedback.screenshotZoom': 'Ampliar captura',
+  'admin.feedback.screenshotClose': 'Cerrar captura',
+  'admin.feedback.kind.bug': 'Problema',
+  'admin.feedback.kind.idea': 'Idea',
+  'admin.feedback.kind.other': 'Otro',
+  'admin.feedback.kind.report': 'Contenido',
+  'admin.feedback.contact': 'Contacto',
+  'admin.feedback.url': 'Página',
+  'admin.feedback.element': 'Elemento marcado',
+  'admin.feedback.openDetail': 'Abrir',
+  'admin.feedback.close': 'Cerrar',
+  'admin.feedback.detailTitle': 'Detalle del reporte',
+  'admin.feedback.profile': 'Perfil',
+  'admin.feedback.anonymous': 'Reporte anónimo',
+  'admin.feedback.anonymousHint':
+    'La persona no tenía sesión iniciada al reportar.',
+  'admin.feedback.userLabel': 'Usuario',
+  'admin.feedback.displayName': 'Nombre',
+  'admin.feedback.statusLabel': 'Estado',
+  'admin.feedback.accountCreated': 'Cuenta creada',
+  'admin.feedback.email': 'Email',
+  'admin.feedback.emailVerified': 'Verificado',
+  'admin.feedback.emailNotVerified': 'Sin verificar',
+  'admin.feedback.hasEmail': 'Email cargado',
+  'admin.feedback.noEmail': 'Sin email cargado',
+  'admin.feedback.twoFactor': 'Verificación en dos pasos',
+  'admin.feedback.twoFactorOn': 'Activada',
+  'admin.feedback.twoFactorOff': 'Desactivada',
+  'admin.feedback.activity': 'Actividad',
+  'admin.feedback.lastSeen': 'Última actividad',
+  'admin.feedback.neverSeen': 'Sin actividad registrada',
+  'admin.feedback.devices': 'Dispositivos',
+  'admin.feedback.deviceEmpty': 'Sin dispositivos registrados.',
+  'admin.feedback.services': 'Servicios',
+  'admin.feedback.servicesCount': '{published} de {total} publicados',
+  'admin.feedback.reviews': 'Reseñas',
+  'admin.feedback.applications': 'Postulaciones',
+  'admin.feedback.feedbackSent': 'Reportes enviados',
+  'admin.feedback.syncedAt': 'Datos sincronizados',
+  'admin.feedback.notSynced': 'Sin sincronizar',
+  'admin.feedback.context': 'Contexto',
+  'admin.feedback.pageTitle': 'Título de la página',
+  'admin.feedback.viewport': 'Pantalla',
+  'admin.feedback.viewportSize': '{width}×{height}',
+  'admin.feedback.scroll': 'Scroll',
+  'admin.feedback.scrollPosition': '{x}, {y}',
+  'admin.feedback.actions': 'Acciones recientes',
+  'admin.feedback.actionsEmpty': 'Sin acciones registradas.',
+  'admin.feedback.selector': 'Selector',
+  'admin.feedback.role': 'Rol',
+  'admin.feedback.tag': 'Etiqueta',
+  'admin.feedback.elementText': 'Texto',
+  'admin.feedback.rect': 'Rectángulo',
+  'admin.feedback.screenshot': 'Captura',
+  'admin.feedback.screenshotAlt': 'Captura enviada con el reporte',
+  'admin.feedback.screenshotEmpty': 'Sin captura.',
+  'admin.feedback.screenshotOpen':
+    'Tocá la captura para verla en tamaño completo.',
+  'admin.feedback.comments': 'Comentarios',
+  'admin.feedback.commentsCount': '{count} comentarios',
+  'admin.feedback.commentsCountOne': '1 comentario',
+  'admin.feedback.commentsCountMany': '{count} comentarios',
+  'admin.feedback.commentsEmpty': 'Todavía no hay comentarios.',
+  'admin.feedback.commentLabel': 'Agregar un comentario',
+  'admin.feedback.commentPlaceholder': 'Escribí un comentario para el equipo…',
+  'admin.feedback.commentSend': 'Enviar comentario',
+  'admin.feedback.commentSending': 'Enviando…',
+  'admin.feedback.commentEmptyError': 'Escribí un comentario antes de enviar.',
+  'admin.feedback.commentFailed': 'No se pudo enviar el comentario.',
 
   'admin.title': 'JobIt · Panel',
 
   'admin.usage.activity': 'Actividad',
 
-  'admin.usage.activityNote': 'Cada barra es un día del rango.',
+  'admin.usage.activityNote':
+    'Una franja por conteo; pasá por un día para ver sus números.',
 
   'admin.usage.applications': 'Postulaciones',
 
@@ -3452,6 +4362,13 @@ export const es = {
 
   'admin.usage.searches': 'Búsquedas',
 
+  'admin.usage.sections': 'Áreas más vistas',
+
+  'admin.usage.sectionsEmpty': 'Nadie abrió secciones todavía.',
+
+  'admin.usage.sectionsNote':
+    'Qué sección principal se abrió, sin URL ni filtros.',
+
   'admin.usage.serviceContacted': 'Contactados',
 
   'admin.usage.serviceContacts': '{n} contactos',
@@ -3539,6 +4456,88 @@ export const es = {
   'admin.metrics.printNote':
     'JobIt no identifica personas: las cifras de uso son eventos por día. Este resumen no incluye correos ni datos de empresas.',
   'admin.metrics.generatedAt': 'Corte del',
+  'admin.econ.nav': 'Secciones de métricas',
+  'admin.econ.summary': 'Resumen',
+  'admin.econ.health': 'Servicios y salud',
+  'admin.econ.market': 'Mercado',
+  'admin.econ.unit': 'Economía unitaria',
+  'admin.econ.market.note':
+    'Solo el lado que paga: buscar trabajo es gratis. Ingreso anual si las empresas de cada nivel pagaran el plan.',
+  'admin.econ.market.tam': 'TAM: todas las empresas',
+  'admin.econ.market.sam': 'SAM: las que contratan',
+  'admin.econ.market.som': 'SOM: alcanzables en 3 años',
+  'admin.econ.market.companies': '{n} empresas',
+  'admin.econ.market.source': 'Empresas activas: {n}. {label}.',
+  'admin.econ.market.registered': 'Cuentas de empresa hoy: {n}.',
+  'admin.econ.unit.note':
+    'Lo marcado como dato real sale de tus pagos; el resto son supuestos.',
+  'admin.econ.unit.ltv': 'LTV',
+  'admin.econ.unit.cac': 'CAC',
+  'admin.econ.unit.ratio': 'LTV / CAC',
+  'admin.econ.unit.payback': 'Recupero',
+  'admin.econ.unit.months': '{n} meses',
+  'admin.econ.unit.noData': 'Falta gasto y altas',
+  'admin.econ.assumptions': 'Supuestos',
+  'admin.econ.field.monthlyPriceUsd': 'Precio mensual (US$)',
+  'admin.econ.field.hiringSharePct': 'Empresas que contratan (%)',
+  'admin.econ.field.reachSharePct': 'Alcance en 3 años (%)',
+  'admin.econ.field.grossMarginPct': 'Margen bruto (%)',
+  'admin.econ.field.monthlyChurnPct': 'Bajas por mes (%)',
+  'admin.econ.field.acquisitionSpendUsd': 'Gasto en captación del mes (US$)',
+  'admin.econ.field.newPayingCompanies': 'Altas pagas del mes',
+  'admin.econ.improve': 'Qué mejorar',
+  'admin.econ.improve.note':
+    'Lo que hay hoy, contado en vivo, y qué conviene hacer.',
+  'admin.econ.glossary': 'Glosario',
+  'admin.econ.glossary.note': 'Qué es cada término y cuánto da hoy.',
+  'admin.econ.assumed': 'Supuesto',
+  'admin.econ.measured': 'Dato real',
+  'admin.econ.now.companies': 'Cuentas de empresa',
+  'admin.econ.now.pro': 'Empresas con plan Pro',
+  'admin.econ.now.premium': 'Usuarios premium',
+  'admin.econ.now.paying': 'Pagaron en 30 días',
+  'admin.econ.now.revenue': 'Ingresos en 30 días',
+  'admin.econ.tip.noPayments':
+    'Todavía no entró ningún pago: lo primero es cobrarle a una empresa y validar el precio.',
+  'admin.econ.tip.cacCap':
+    'Cargá gasto y altas para ver el CAC. Conviene que no pase de {n} por cliente.',
+  'admin.econ.tip.ratioLow':
+    'Cada cliente cuesta demasiado: LTV / CAC está por debajo de 3.',
+  'admin.econ.tip.paybackLong':
+    'Tardás más de un año en recuperar lo que cuesta un cliente.',
+  'admin.econ.tip.churnHigh':
+    'Las bajas pasan de 5 % por mes: preguntá por qué se van antes de captar más.',
+  'admin.econ.tip.somGap':
+    'Tenés {n} empresas registradas de las {total} que plantea el SOM.',
+  'admin.econ.term.tam': 'TAM',
+  'admin.econ.term.tam.def':
+    'Mercado total: lo que entraría por año si todas las empresas del país pagaran el plan.',
+  'admin.econ.term.sam': 'SAM',
+  'admin.econ.term.sam.def':
+    'La parte del TAM a la que le sirve el producto: las empresas que contratan.',
+  'admin.econ.term.som': 'SOM',
+  'admin.econ.term.som.def':
+    'La parte del SAM que es realista conseguir en 3 años. Es la meta.',
+  'admin.econ.term.ltv': 'LTV',
+  'admin.econ.term.ltv.def':
+    'Ganancia que deja un cliente en todo el tiempo que se queda.',
+  'admin.econ.term.cac': 'CAC',
+  'admin.econ.term.cac.def':
+    'Lo que cuesta conseguir un cliente nuevo: gasto de captación dividido altas.',
+  'admin.econ.term.ratio': 'LTV / CAC',
+  'admin.econ.term.ratio.def':
+    'Cuánto devuelve cada peso puesto en captar. Bien: 3 o más.',
+  'admin.econ.term.payback': 'Recupero',
+  'admin.econ.term.payback.def':
+    'Meses hasta recuperar el CAC. Bien: menos de 12.',
+  'admin.econ.term.churn': 'Churn (bajas)',
+  'admin.econ.term.churn.def':
+    'Porcentaje de clientes que deja de pagar cada mes. Bien: menos de 5 %.',
+  'admin.econ.term.margin': 'Margen bruto',
+  'admin.econ.term.margin.def':
+    'Lo que queda de cada venta después del costo de dar el servicio.',
+  'admin.econ.term.mrr': 'MRR (ingreso mensual)',
+  'admin.econ.term.mrr.def': 'Plata que entró en los últimos 30 días.',
 
   'admin.usage.unmetNote': 'Se buscaron y no hay ni un servicio publicado.',
 
@@ -3776,10 +4775,133 @@ export const es = {
 
   'selftest.seeResult': 'Ver mi resultado',
 
-  'selftest.pause': 'Pausar y seguir después',
-
   'selftest.pauseHint':
     'Al pausar, lo que contestaste queda guardado en este dispositivo.',
+
+  'selftest.section.gente.title': 'Con la gente',
+
+  'selftest.section.gente.hint':
+    'Qué tan cómodo te sentís entre personas: hablar, atender, hacerte notar.',
+
+  'selftest.section.equipo.title': 'En equipo',
+
+  'selftest.section.equipo.hint':
+    'Cómo te llevás con los demás: cooperar, escuchar, ponerte en el lugar del otro.',
+
+  'selftest.section.orden.title': 'Orden y constancia',
+
+  'selftest.section.orden.hint':
+    'Cómo te organizás: cumplir con lo que tenés que hacer, cuidar los detalles, mantener el orden.',
+
+  'selftest.section.presion.title': 'Bajo presión',
+
+  'selftest.section.presion.hint':
+    'Cómo te afectan el estrés, los apuros y los cambios de humor.',
+
+  'selftest.section.ideas.title': 'Ideas y aprendizaje',
+
+  'selftest.section.ideas.hint':
+    'Tu curiosidad: imaginar, entender cosas nuevas y probar otras formas de hacer las cosas.',
+
+  'selftest.section.nav': 'Secciones del test',
+
+  'selftest.section.home': 'Inicio',
+
+  'selftest.section.result': 'Tu resultado',
+
+  'selftest.section.of': 'Sección {n} de {total}',
+
+  'selftest.section.status.empty': 'Sin empezar',
+
+  'selftest.section.status.partial': '{n} de {total} respondidas',
+
+  'selftest.section.status.complete': 'Completa',
+
+  'selftest.section.time': 'Unos {min} min · {total} frases',
+
+  'selftest.section.start': 'Empezar',
+
+  'selftest.section.continue': 'Seguir',
+
+  'selftest.section.redo': 'Rehacer',
+
+  'selftest.section.pause': 'Pausar y elegir otra',
+
+  'selftest.section.finish': 'Terminar sección',
+
+  'selftest.section.back': 'Todas las secciones',
+
+  'selftest.section.next': 'Seguir con «{title}»',
+
+  'selftest.section.done.title': 'Completaste «{title}»',
+
+  'selftest.section.done.lead': 'Ya podemos leer este rasgo en tu resultado.',
+
+  'selftest.section.done.left':
+    'Llevás {done} de {total} secciones. Cuantas más hagas, más completo es tu resultado.',
+
+  'selftest.section.done.all':
+    'Hiciste las cinco secciones: tu perfil está completo.',
+
+  'selftest.hub.more.strong': 'Cuantas más secciones hagas, mejor.',
+
+  'selftest.hub.more.body':
+    'Cada sección suma un rasgo a tu perfil y afina los rubros que te sugerimos.',
+
+  'selftest.hub.overall': '{done} de {total} secciones completas',
+
+  'selftest.hub.seePartial': 'Ver mi resultado parcial',
+
+  'selftest.hub.list': 'Elegí una sección',
+
+  'selftest.hub.listHint':
+    'En el orden que quieras y a tu ritmo. Cada una son diez frases y lleva unos {min} min.',
+
+  'selftest.save.idle': 'Se guarda solo, en este dispositivo.',
+
+  'selftest.save.saved': 'Guardado en este dispositivo.',
+
+  'selftest.save.error':
+    'No pude guardar en este navegador: tus respuestas siguen acá mientras no cierres la pestaña.',
+
+  'selftest.redo.title': '¿Rehacer «{title}»?',
+
+  'selftest.redo.body':
+    'Se borran las {n} respuestas de esta sección y su rasgo no aparece en tu resultado hasta que la completes de nuevo. Las otras secciones no cambian.',
+
+  'selftest.redo.confirm': 'Sí, rehacer',
+
+  'selftest.restart.title': '¿Empezar de cero?',
+
+  'selftest.restart.body':
+    'Se borran las {n} respuestas y el resultado, de todas las secciones. No queda copia.',
+
+  'selftest.restart.confirm': 'Sí, empezar de cero',
+
+  'selftest.result.partialTitle': 'Tu resultado parcial',
+
+  'selftest.result.partialLead':
+    'Sale de las {done} de {total} secciones que completaste: solo los rasgos que se pudieron medir, sin inventar el resto. Cuantas más secciones hagas, más completo y más justo es.',
+
+  'selftest.result.pending.title': 'Para completar tu perfil',
+
+  'selftest.result.pending.hint':
+    'Cada sección que falta suma un rasgo al gráfico y afina las sugerencias de rubros.',
+
+  'selftest.result.pending.trait': 'Mide: {trait}',
+
+  'selftest.chart.pending': 'Sin completar',
+
+  'selftest.chart.partialHint':
+    'Los rasgos de las secciones que faltan quedan sin punto: no se calculan hasta que las completes.',
+
+  'selftest.rubros.partialHint': 'Con más secciones se afinan.',
+
+  'selftest.rubros.partialEmpty':
+    'Con lo que respondiste todavía no alcanza para sugerir rubros. Completá otra sección y se arma la lista.',
+
+  'selftest.badge.locked':
+    'El badge se arma cuando completás las cinco secciones.',
 
   'selftest.result.title': 'Tu resultado',
 

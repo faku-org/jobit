@@ -135,6 +135,16 @@ describe('páginas indexables', () => {
     expect(await response.text()).toContain('Ofertas de trabajo en Montevideo')
   })
 
+  test('la variante de capitalización de un departamento redirige a la canónica', async () => {
+    const response = await call('/departamento/montevideo')
+    expect(response.status).toBe(301)
+    expect(response.headers.get('location')).toBe('/departamento/Montevideo')
+  })
+
+  test('un país que no es departamento da 404', async () => {
+    expect((await call('/departamento/Uruguay')).status).toBe(404)
+  })
+
   test('la guía de entrevista de un rubro sale con su FAQPage', async () => {
     const response = await call('/entrevista/tecnologia')
     expect(response.status).toBe(200)
@@ -153,7 +163,7 @@ describe('páginas indexables', () => {
     expect(response.headers.get('content-type')).toContain('text/html')
 
     const html = await response.text()
-    expect(html).toContain('Publicá tus ofertas de trabajo en Uruguay')
+    expect(html).toContain('Publicá tu oferta de empleo gratis en Uruguay')
     expect(html).toContain('rel="canonical" href="https://jobs.test/publicar"')
   })
 

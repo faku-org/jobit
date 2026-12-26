@@ -1,4 +1,6 @@
 import { resolve } from 'node:path'
+import { isAnonymousCompany } from './company.ts'
+import { insideDepartment } from './department-bounds.ts'
 import { departmentOf, fold } from './departments.ts'
 import { FIXTURE_GEO_WARNING, fixtureProvider } from './fixtures.ts'
 import type { Geo, Job } from './types.ts'
@@ -40,32 +42,7 @@ const CACHE_PATH = resolve(import.meta.dir, '../cache/geo.json')
 /** Tope de consultas a Google por corrida, para repartir la primera carga. */
 export const DEFAULT_GEO_BUDGET = 400
 
-// --- empresas sin nombre -----------------------------------------------------
-
-/**
- * Avisos que ocultan a la empresa. Se compara sin tildes ni mayúsculas. Es una
- * lista cerrada a propósito: una empresa real que se llame "Reservado" es mucho
- * menos probable que un aviso anónimo.
- */
-const ANONYMOUS = [
-  /^confidencial$/,
-  /^(empresa|importante empresa|reconocida empresa|prestigiosa empresa|multinacional|importante multinacional|empresa multinacional|empresa lider|empresa del medio|empresa del rubro|empresa de servicios|importante organizacion|importante grupo|importante cadena|importante firma)(\b|$)/,
-  /^(reservado|reservada|anonimo|anonima|no informada?|no especificad[ao]|sin (nombre|especificar)|a confirmar|a definir|n\/?a)$/,
-  /\bconfidencial\b/,
-  /^(se )?reserva(n)? (el )?nombre/,
-  /^(importante|reconocid[ao]|prestigios[ao]|destacad[ao]|lider)\s+(empresa|firma|compania|institucion|organizacion|grupo|cadena|multinacional)/,
-]
-
-export function isAnonymousCompany(
-  company: string | null | undefined,
-): boolean {
-  const name = fold(company ?? '')
-    .replace(/[^a-z0-9/ ]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-  if (name.length < 2) return true
-  return ANONYMOUS.some((rule) => rule.test(name))
-}
+export { isAnonymousCompany }
 
 // --- consulta ---------------------------------------------------------------
 
@@ -443,6 +420,8 @@ export class Geocoder {
   private stopped = false
   requests = 0
   deferred = 0
+  /** Lugares descartados por caer fuera del departamento de la oferta. */
+  outside = 0
 
   constructor(options: GeocoderOptions) {
     this.provider = options.provider
@@ -452,6 +431,15 @@ export class Geocoder {
   }
 
   async resolve(job: Job): Promise<Geo | null> {
+    return (await this.lookup(job)) ?? null
+  }
+
+  /**
+   * Como `resolve`, pero distingue "no se pudo consultar" (undefined: sin
+   * clave, sin presupuesto o una falla transitoria) de "se consultó y no hay
+   * lugar confiable" (null). Solo lo primero deja conservar la anterior.
+   */
+  async lookup(job: Job): Promise<Geo | null | undefined> {
     const plan = buildQuery(job)
     if (!plan) return null
 
@@ -459,24 +447,24 @@ export class Geocoder {
       if (!this.warnedNoKey) {
         this.warnedNoKey = true
         console.warn(
-          'geo: sin GOOGLE_MAPS_API_KEY ni SERPER_API_KEY, las ofertas quedan sin ubicación',
+          'geo: sin GOOGLE_MAPS_API_KEY ni SERPER_API_KEY, solo se conservan las ubicaciones de la corrida anterior',
         )
       }
-      return null
+      return undefined
     }
 
     const key = cacheKey(plan.query)
     const cached = this.cache.fresh(key, this.now())
-    if (cached) return this.toGeo(cached, plan)
+    if (cached) return this.toGeo(cached, plan, job)
 
     if (this.stopped || this.left <= 0) {
       this.deferred++
-      return null
+      return undefined
     }
     this.left--
 
     const found = await this.search(this.provider, plan)
-    if (found === 'error') return null // transitorio: no se cachea, se reintenta
+    if (found === 'error') return undefined // transitorio: no se cachea, se reintenta
     this.cache.set(key, {
       checked_at: new Date(this.now()).toISOString(),
       place_id: found?.id ?? null,
@@ -484,18 +472,29 @@ export class Geocoder {
       lng: found?.lng ?? null,
       provider: this.provider.name,
     })
-    return this.toGeo(this.cache.peek(key), plan)
+    return this.toGeo(this.cache.peek(key), plan, job)
   }
 
-  private toGeo(entry: Entry | undefined, plan: GeoQuery): Geo | null {
+  private toGeo(
+    entry: Entry | undefined,
+    plan: GeoQuery,
+    job: Job,
+  ): Geo | null {
     if (!entry?.place_id || entry.lat === null || entry.lng === null)
       return null
+    // Google encontró la empresa, pero en otro departamento (la oficina de una
+    // agencia en Montevideo para un trabajo del interior): mejor sin pin.
+    if (!insideDepartment(job.department, entry.lat, entry.lng)) {
+      this.outside++
+      return null
+    }
     return {
       lat: entry.lat,
       lng: entry.lng,
       label: plan.label,
       source: plan.source,
       place_id: entry.place_id,
+      checked_at: entry.checked_at,
     }
   }
 
@@ -534,20 +533,67 @@ export class Geocoder {
   }
 }
 
-/** Pone `geo` en cada oferta. Sin proveedor, todas quedan con `geo: null`. */
+/**
+ * La ubicación que la oferta ya tenía en la corrida anterior, si sigue sirviendo:
+ * misma oferta, mismo lugar buscado y consultada hace menos de 28 días (lo que
+ * Google deja guardar coordenadas). Así una corrida sin clave o sin presupuesto,
+ * como el timer del servidor, no borra lo que subió la PC.
+ */
+export function carriedGeo(
+  job: Job,
+  previous: ReadonlyMap<string, Job>,
+  now: number,
+): Geo | null {
+  const before = previous.get(job.id)?.geo
+  if (!before?.checked_at) return null
+  const age = now - Date.parse(before.checked_at)
+  if (!Number.isFinite(age) || age < 0 || age >= COORDS_TTL_MS) return null
+  const plan = buildQuery(job)
+  if (!plan || plan.label !== before.label || plan.source !== before.source)
+    return null
+  if (!insideDepartment(job.department, before.lat, before.lng)) return null
+  return before
+}
+
+/** Pone `geo` en cada oferta. Sin proveedor, solo quedan las que se conservan de
+ * `previous`; el resto queda con `geo: null`. */
 export async function attachGeo(
   jobs: Job[],
-  options: Omit<GeocoderOptions, 'cache'> & { cache?: GeoCache },
-): Promise<{ resolved: number; requests: number; deferred: number }> {
+  options: Omit<GeocoderOptions, 'cache'> & {
+    cache?: GeoCache
+    previous?: readonly Job[]
+  },
+): Promise<{
+  resolved: number
+  requests: number
+  deferred: number
+  kept: number
+  outside: number
+}> {
   const cache = options.cache ?? (await GeoCache.load())
   const geocoder = new Geocoder({ ...options, cache })
+  const now = (options.now ?? Date.now)()
+  const previous = new Map((options.previous ?? []).map((job) => [job.id, job]))
   let resolved = 0
+  let kept = 0
 
   for (const job of jobs) {
-    job.geo = await geocoder.resolve(job)
+    const found = await geocoder.lookup(job)
+    if (found === undefined) {
+      job.geo = carriedGeo(job, previous, now)
+      if (job.geo) kept++
+    } else {
+      job.geo = found
+    }
     if (job.geo) resolved++
   }
 
   await cache.save()
-  return { resolved, requests: geocoder.requests, deferred: geocoder.deferred }
+  return {
+    resolved,
+    requests: geocoder.requests,
+    deferred: geocoder.deferred,
+    kept,
+    outside: geocoder.outside,
+  }
 }

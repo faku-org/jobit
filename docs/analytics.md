@@ -10,6 +10,20 @@ persona**. No hay sesión, ni IP, ni user agent, ni hora —solo el día— en
 ningún registro de uso, y los eventos de servicios no llevan identidad
 aunque la sesión exista.
 
+## Por qué no PostHog
+
+PostHog no es compatible con esa regla: su modelo estándar asocia eventos a
+personas (`distinct_id`, perfiles, autocapture, session replay), guarda la hora
+exacta de cada acción y propiedades de texto libre, y por defecto manda datos
+(IP y user agent incluidos) a un servicio de terceros. Aun apagando perfiles y
+cookies, los eventos siguen llevando marca de tiempo y el vocabulario no lo
+controla JobIt. Por eso se descartó (decisión cerrada, ver
+`plan-implementacion.md` §#8) y la analítica es propia: eventos anónimos por
+día, recortados contra vocabularios en el servidor y guardados en la misma caja.
+Lo que la analítica propia no puede ver —las búsquedas en Google que no
+terminaron en una visita— se cubre con Search Console, aparte
+(`search-console.md`).
+
 ## Qué se guarda
 
 | Dónde                    | Qué es                                                                                        | Granularidad                     |
@@ -36,8 +50,8 @@ está prendida, igual que el resto.
   servicio en el momento de recibirlo y no deja id en el archivo.
 - `section_view`: `section`, el nombre de la vista principal abierta
   (`all`, `saved`, `services`, `market`, `news`, `analyst`, `test`,
-  `settings`, `help`, `changelog`, `salary`; la misma lista `VIEWS` de
-  `web/src/lib/url.ts`). Nunca la URL, la query ni texto libre.
+  `settings`, `help`, `changelog`, `salary`, `postulaciones`, `business`; la misma lista
+  `VIEWS` de `web/src/lib/url.ts`). Nunca la URL, la query ni texto libre.
 - `test_done`: nada, o `minutes` enteros (1..60) si se midió cuánto llevó el
   test de autoconocimiento.
 
@@ -121,6 +135,38 @@ Es el mismo corte que muestra el panel sobre los mismos archivos
 (`loadAnalyticsExport` comparte lectura y armado con `loadUsage` en
 `api/src/usage.ts`): exportar no lee nada nuevo ni agrega campos.
 
+## Digest para agentes: `GET /api/admin/analytics/digest`
+
+El mismo corte anterior + Search Console en un solo JSON, pensado para que lo
+lea un agente o una herramienta externa sin tener que combinar dos endpoints.
+Detrás de la misma sesión de admin (401 sin sesión, 404 sin credenciales del
+panel).
+
+```http
+GET /api/admin/analytics/digest?days=30
+```
+
+- `days`: 1..395, por defecto 30. Search Console se consulta con la misma
+  ventana recortada a 7..90 días, que es su límite.
+- Respuesta: `{ schema_version: 1, days, from, to, analytics, search_console }`.
+  `analytics` es exactamente el `AnalyticsExport` de arriba.
+- `search_console`: `{ enabled: false }` si no está configurado;
+  `{ enabled: true, error }` si Google falla (el digest sigue respondiendo 200);
+  o `{ enabled: true, site, from, to, totals, queries, pages, quick_wins }`.
+  `quick_wins.queries` y `quick_wins.pages` son hasta 5 filas con impresiones,
+  posición entre 4 y 20, ordenadas por impresiones.
+
+También se corre desde la consola del servidor:
+
+```bash
+bun run --cwd api analytics:digest --days 30
+bun run --cwd api analytics:digest --days 30 --format json --out digest.json
+```
+
+El formato Markdown (default) sirve para pegar en el brief de un agente; JSON
+es el mismo objeto del endpoint. No agrega datos, identificadores ni scripts al
+navegador: solo lee los agregados que ya existen.
+
 ## Cómo se arman los cortes del panel
 
 `GET /api/admin/usage?days=` (`loadUsage` en `api/src/usage.ts`) lee los dos
@@ -128,8 +174,8 @@ Es el mismo corte que muestra el panel sobre los mismos archivos
 título y empresa a un id de oferta) y con `service_daily` (para servicios).
 El resultado es el `UsageReport` que dibuja la pestaña Uso del panel
 (`web/src/admin/Usage.tsx`): resúmenes, búsquedas (y las vacías), postulaciones,
-roles, filtros, rubros, educación, fuentes, serie diaria y el corte de
-servicios.
+roles, filtros, áreas más vistas (`sections`), rubros, educación, fuentes, serie
+diaria y el corte de servicios.
 
 Lo de empresa (`/api/empresas/<slug>/metrics`) y lo de quien publica un
 servicio (`/api/services/mine/<id>/metrics`) salen de `offer_daily` y
@@ -139,7 +185,7 @@ mostrarse a quien publica sin saber quién miró.
 ## Search Console va aparte
 
 `GET /api/admin/search-console` y la pestaña correspondiente muestran las
-consultas de Google que llevaron a JobIt (ver `search-console.md`). Esos
-datos no son eventos propios: vienen de la API de Google, llegan solo si está
-configurada (`enabled: false` si no) y no se mezclan con estos cortes ni
-entran en el export.
+consultas y las páginas de Google que llevaron a JobIt (ver `search-console.md`).
+Esos datos no son eventos propios: vienen de la API de Google, llegan solo si
+está configurada (`enabled: false` si no) y no entran en el export; el digest
+sí los suma como sección aparte, sin mezclarlos con los conteos propios.

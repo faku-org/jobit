@@ -1,4 +1,4 @@
-import { Clock3, Laptop, MapPin, UserRound, Wallet } from 'lucide-react'
+import { Clock3, Laptop, MapPin, UserRound, Wallet } from '../../lib/icons.tsx'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
 import {
   type Service,
@@ -33,7 +33,7 @@ export function ServiceCard({ service, onOpen }: ServiceCardProps) {
   return (
     <article className="rounded-2xl [contain-intrinsic-size:auto_260px] [content-visibility:auto]">
       <div
-        className={`relative z-[1] rounded-2xl border bg-surface p-5 transition-[border-color,box-shadow] hover:border-brand hover:shadow-[var(--shadow-card)] ${
+        className={`relative z-[1] rounded-2xl border bg-surface p-6 transition-[border-color,box-shadow] hover:border-brand hover:shadow-[var(--shadow-card)] ${
           service.featured ? 'border-brand/50' : 'border-sky/50'
         }`}
       >
@@ -44,7 +44,7 @@ export function ServiceCard({ service, onOpen }: ServiceCardProps) {
         ) : null}
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-[1.0625rem] leading-snug font-medium tracking-tight text-ink">
+            <h2 className="text-title leading-snug font-medium tracking-tight text-ink">
               <button
                 className="text-left transition-colors hover:text-brand"
                 type="button"
@@ -88,8 +88,8 @@ export function ServiceCard({ service, onOpen }: ServiceCardProps) {
           {price ? (
             <span className={`${chipClass} bg-wash text-ink`}>
               <Wallet aria-hidden className="size-3.5" />
-              {/* Un precio que no es cerrado es una referencia, y "desde" lo
-                  dice sin contradecir al número que está al lado. */}
+              {/* Un precio abierto es una referencia, y "desde" lo dice sin
+                  contradecir al número que está al lado. */}
               {service.fixed_price
                 ? formatPrice(price, locale)
                 : t('svc.price.from', { price: formatPrice(price, locale) })}

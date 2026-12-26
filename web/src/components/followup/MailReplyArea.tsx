@@ -1,5 +1,5 @@
-import { Mail, Trash2 } from 'lucide-react'
-import { useId, useState } from 'react'
+import { Mail, Trash2 } from '../../lib/icons.tsx'
+import { useId, useRef, useState } from 'react'
 import { useT } from '../../hooks/useLocale.ts'
 import { type MailReplyKind, type MailReplyRecord } from '../../lib/followup.ts'
 import { formatDay } from '../../lib/format.ts'
@@ -28,7 +28,7 @@ interface MailReplyAreaProps {
 }
 
 const primaryClass =
-  'rounded-xl bg-panel px-3.5 py-2 text-sm font-medium text-onpanel transition-colors hover:bg-brand focus:ring-4 focus:ring-brand/25 focus:outline-none'
+  'rounded-xl bg-panel px-3.5 py-2 text-sm font-medium text-onpanel transition-colors hover:bg-brand focus:ring-4 focus:ring-brand/25 '
 
 const secondaryClass =
   'inline-flex items-center gap-1.5 rounded-xl border border-sky px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-mist'
@@ -79,7 +79,7 @@ function ReplyRow({
               {t('followup.mail.suggested', { when })}
             </p>
           ) : null}
-          <p className="text-[0.6875rem] text-faint tabular-nums">
+          <p className="text-caption text-faint tabular-nums">
             {formatDay(reply.createdAt)}
           </p>
         </div>
@@ -152,15 +152,23 @@ export function MailReplyArea({
   const [paste, setPaste] = useState('')
   const [analysis, setAnalysis] = useState<MailReplyAnalysis | null>(null)
   const [summary, setSummary] = useState('')
+  const [summaryMissing, setSummaryMissing] = useState(false)
+  const summaryRef = useRef<HTMLTextAreaElement>(null)
 
   const analyze = () => {
     const result = analyzeMailReply(paste)
     setAnalysis(result)
     setSummary(result.summary)
+    setSummaryMissing(false)
   }
 
   const save = () => {
-    if (!analysis || summary.trim() === '') return
+    if (!analysis) return
+    if (summary.trim() === '') {
+      setSummaryMissing(true)
+      summaryRef.current?.focus()
+      return
+    }
     onSave({
       kind: analysis.kind,
       summary,
@@ -170,6 +178,7 @@ export function MailReplyArea({
     setPaste('')
     setAnalysis(null)
     setSummary('')
+    setSummaryMissing(false)
   }
 
   const when = analysis
@@ -232,20 +241,31 @@ export function MailReplyArea({
               {t('followup.mail.summaryLabel')}
             </label>
             <textarea
+              ref={summaryRef}
+              aria-describedby={
+                summaryMissing ? `${base}-summary-error` : undefined
+              }
+              aria-invalid={summaryMissing ? true : undefined}
               className={`${fieldClass} mt-1 min-h-16 resize-y px-3 py-2`}
               id={`${base}-summary`}
               rows={3}
               value={summary}
-              onChange={(event) => setSummary(event.target.value)}
+              onChange={(event) => {
+                setSummary(event.target.value)
+                if (event.target.value.trim() !== '') setSummaryMissing(false)
+              }}
             />
+            {summaryMissing ? (
+              <p
+                className="mt-1 text-xs text-danger"
+                id={`${base}-summary-error`}
+              >
+                {t('followup.mail.summaryMissing')}
+              </p>
+            ) : null}
           </div>
           <div className="flex flex-wrap gap-2">
-            <button
-              className={primaryClass}
-              disabled={summary.trim() === ''}
-              type="button"
-              onClick={save}
-            >
+            <button className={primaryClass} type="button" onClick={save}>
               {t('followup.mail.save')}
             </button>
             {analysis.kind === 'interview' && analysis.suggestedDate ? (
@@ -277,6 +297,7 @@ export function MailReplyArea({
               onClick={() => {
                 setAnalysis(null)
                 setSummary('')
+                setSummaryMissing(false)
               }}
             >
               {t('confirm.cancel')}

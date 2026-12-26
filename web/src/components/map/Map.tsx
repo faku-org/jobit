@@ -9,7 +9,7 @@
  *
  * Cambios respecto del original:
  * - Colores y bordes con los tokens de `theme.css` en lugar de los de shadcn;
- *   `cn` es un join simple y los íconos son de lucide-react.
+ *   `cn` es un join simple y los íconos son los de `lib/icons.tsx` (RuneIcons).
  * - El tema llega siempre por la prop `theme` (la isla sigue al sistema): no se
  *   lee la clase `dark` del documento.
  * - El worker de MapLibre se sirve desde nuestro propio build (`?url`) en vez
@@ -24,7 +24,7 @@ import type * as MapLibreGL from 'maplibre-gl'
 import type { MarkerOptions } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
-import { Minus, Plus } from 'lucide-react'
+import { Minus, Plus } from '../../lib/icons.tsx'
 import {
   type ReactNode,
   createContext,
@@ -39,8 +39,12 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { useT } from '../../hooks/useLocale.ts'
-
-type MapLibreModule = typeof MapLibreGL
+import {
+  MapContext,
+  type MapLibreModule,
+  useMap,
+  useMapLib,
+} from './map-context.ts'
 
 const cn = (...parts: (string | false | null | undefined)[]): string =>
   parts.filter(Boolean).join(' ')
@@ -66,26 +70,7 @@ const defaultStyles = {
 }
 
 type Theme = 'light' | 'dark'
-
-type MapContextValue = {
-  map: MapLibreGL.Map | null
-  mapLib: MapLibreModule | null
-  isLoaded: boolean
-}
-
-const MapContext = createContext<MapContextValue | null>(null)
-
-function useMap(): MapContextValue {
-  const context = useContext(MapContext)
-  if (!context) throw new Error('useMap must be used within a Map component')
-  return context
-}
-
-function useMapLib(): MapLibreModule {
-  const { mapLib } = useMap()
-  if (!mapLib) throw new Error('useMapLib must be used within a Map component')
-  return mapLib
-}
+type MapStyle = NonNullable<Parameters<MapLibreGL.Map['setStyle']>[0]>
 
 type MapRef = MapLibreGL.Map
 
@@ -95,22 +80,24 @@ type MapProps = {
   className?: string
   /** Claro u oscuro: cambia el estilo de los tiles. */
   theme: Theme
+  /** Estilos propios (mapcn los llama `styles`); sin ellos, CARTO/OSM. */
+  styles?: Partial<Record<Theme, MapStyle>>
 } & Omit<MapLibreGL.MapOptions, 'container' | 'style'>
 
 function DefaultLoader() {
   return (
     <div className="absolute inset-0 z-10 flex items-center justify-center bg-surface/60">
       <div className="flex gap-1">
-        <span className="size-1.5 animate-pulse rounded-full bg-muted/60" />
-        <span className="size-1.5 animate-pulse rounded-full bg-muted/60 [animation-delay:150ms]" />
-        <span className="size-1.5 animate-pulse rounded-full bg-muted/60 [animation-delay:300ms]" />
+        <span className="size-1.5 skeleton-pulse rounded-full bg-muted/60" />
+        <span className="size-1.5 skeleton-pulse rounded-full bg-muted/60 [animation-delay:150ms]" />
+        <span className="size-1.5 skeleton-pulse rounded-full bg-muted/60 [animation-delay:300ms]" />
       </div>
     </div>
   )
 }
 
 const Map = forwardRef<MapRef, MapProps>(function Map(
-  { children, className, theme, ...props },
+  { children, className, theme, styles, ...props },
   ref,
 ) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -118,10 +105,10 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
   const [mapInstance, setMapInstance] = useState<MapLibreGL.Map | null>(null)
   const [isLoaded, setIsLoaded] = useState(false)
   const [isStyleLoaded, setIsStyleLoaded] = useState(false)
-  const currentStyleRef = useRef<string | null>(null)
+  const currentStyleRef = useRef<MapStyle | null>(null)
 
-  const initRef = useRef({ props, theme })
-  initRef.current = { props, theme }
+  const initRef = useRef({ props, theme, styles })
+  initRef.current = { props, theme, styles }
 
   useImperativeHandle(ref, () => mapInstance as MapLibreGL.Map, [mapInstance])
 
@@ -132,8 +119,8 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
     loadMapLibre()
       .then((lib) => {
         if (cancelled || !containerRef.current) return
-        const { props, theme } = initRef.current
-        const style = defaultStyles[theme]
+        const { props, theme, styles: initialStyles } = initRef.current
+        const style = initialStyles?.[theme] ?? defaultStyles[theme]
         currentStyleRef.current = style
 
         const instance = new lib.Map({
@@ -175,12 +162,12 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
    * `style.load` dispare siempre. */
   useEffect(() => {
     if (!mapInstance) return
-    const next = defaultStyles[theme]
+    const next = styles?.[theme] ?? defaultStyles[theme]
     if (currentStyleRef.current === next) return
     currentStyleRef.current = next
     setIsStyleLoaded(false)
     mapInstance.setStyle(next, { diff: false })
-  }, [mapInstance, theme])
+  }, [mapInstance, theme, styles])
 
   const contextValue = useMemo(
     () => ({ map: mapInstance, mapLib, isLoaded: isLoaded && isStyleLoaded }),
@@ -298,7 +285,7 @@ function ControlButton({
   return (
     <button
       aria-label={label}
-      className="flex size-9 cursor-pointer appearance-none items-center justify-center border-0 bg-transparent p-0 text-ink transition-colors first:rounded-t-md last:rounded-b-md hover:bg-wash focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none focus-visible:ring-inset"
+      className="flex size-9 pointer-coarse:size-11 cursor-pointer appearance-none items-center justify-center border-0 bg-transparent p-0 text-ink transition-colors first:rounded-t-md last:rounded-b-md hover:bg-wash focus-visible:ring-2 focus-visible:ring-brand focus-visible:focus-visible:ring-inset"
       onClick={onClick}
       type="button"
     >
@@ -322,7 +309,7 @@ function MapControls({ className }: { className?: string }) {
 
   return (
     <div className={cn('absolute top-2 right-2 z-10', className)}>
-      <div className="flex flex-col divide-y divide-line overflow-hidden rounded-md border border-line bg-surface shadow-[var(--shadow-hairline)]">
+      <div className="flex flex-col divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface shadow-[var(--shadow-hairline)]">
         <ControlButton label={t('map.zoomIn')} onClick={zoomIn}>
           <Plus aria-hidden className="size-4" />
         </ControlButton>

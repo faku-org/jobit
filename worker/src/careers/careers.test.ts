@@ -6,7 +6,7 @@ import { dedupe } from '../dedupe.ts'
 import { toJob } from '../normalize.ts'
 import type { Job } from '../types.ts'
 import { adapterFor, fetchAtsOffers, parseTenantKey } from './ats.ts'
-import { applyUrl, createBudget } from './firecrawl.ts'
+import { applyUrl, createRenderer } from './render.ts'
 import { extractJsonLd, looksJsRendered } from './generic.ts'
 import { createCtx, type Ctx } from './http.ts'
 import { isAllowed, parseRobots } from './robots.ts'
@@ -357,7 +357,7 @@ describe('generic extraction', () => {
   })
 })
 
-describe('Firecrawl apply links', () => {
+describe('rendered apply links', () => {
   const page = 'https://x.com.uy/empleo/'
   test('relative links resolve against the page', () => {
     expect(applyUrl('/job/1', page)).toBe('https://x.com.uy/job/1')
@@ -371,7 +371,7 @@ describe('Firecrawl apply links', () => {
 })
 
 describe('scrapePage cascade', () => {
-  test('json-ld on the page is used without Firecrawl', async () => {
+  test('json-ld on the page is used without a renderer', async () => {
     const ctx = ctxFor({
       'https://x.com.uy/robots.txt': () => new Response('', { status: 404 }),
       'https://x.com.uy/empleo': () => html(`<html>${JOB_LD()}</html>`),
@@ -392,7 +392,7 @@ describe('scrapePage cascade', () => {
     expect(ctx.calls).not.toContain('https://x.com.uy/empleo')
   })
 
-  test('no structured data and no Firecrawl: flagged, nothing invented', async () => {
+  test('no structured data and no renderer: flagged, nothing invented', async () => {
     const shell = '<html><body><div id="root"></div></body></html>'
     const ctx = ctxFor({
       'https://spa.com.uy/robots.txt': () => new Response('', { status: 404 }),
@@ -408,98 +408,68 @@ describe('scrapePage cascade', () => {
     expect(flat).toMatchObject({ status: 'unstructured', offers: [] })
   })
 
-  test('Firecrawl extracts when HTML has nothing, and "empty" is no-offers', async () => {
-    const budget = createBudget('fc-test', 0.1, 0.005)
-    let answer: unknown = {
-      offers: [
-        {
-          title: 'Mozo',
-          location: 'Maldonado, Uruguay',
-          apply_url: 'https://x.com.uy/mozo',
-          area: 'Gastronomía',
-        },
-        { title: 'Chef', location: 'Madrid' },
-      ],
-    }
+  const shell = {
+    'https://x.com.uy/robots.txt': () => new Response('', { status: 404 }),
+    'https://x.com.uy/empleo': () => html('<html><body>hola</body></html>'),
+  }
+  const answer = (content: string) => () =>
+    json({ choices: [{ message: { content } }] })
+  const renderer = (maxPages = 5) =>
+    createRenderer({
+      llmUrl: 'https://llm.test/v1/',
+      model: 'm',
+      token: 'k',
+      maxPages,
+      render: async () => '# Vacantes',
+    })
+
+  test('rendered page: the model lists offers, and "empty" is no-offers', async () => {
+    const offers = [
+      {
+        title: 'Mozo',
+        location: 'Maldonado, Uruguay',
+        apply_url: '/mozo',
+        area: 'Gastronomía',
+      },
+      { title: 'Chef', location: 'Madrid' },
+    ]
+    let content = `\`\`\`json\n${JSON.stringify({ offers })}\n\`\`\``
     const ctx = ctxFor({
-      'https://x.com.uy/robots.txt': () => new Response('', { status: 404 }),
-      'https://x.com.uy/empleo': () => html('<html><body>hola</body></html>'),
-      'https://api.firecrawl.dev/v2/scrape': (_url, init) => {
+      ...shell,
+      'https://llm.test/v1/chat/completions': (_url, init) => {
         const headers = (init?.headers ?? {}) as Record<string, string>
-        expect(headers.Authorization).toBe('Bearer fc-test')
-        return json({ success: true, data: { json: answer } })
+        expect(headers.Authorization).toBe('Bearer k')
+        return answer(content)()
       },
     })
-    const found = await scrapePage(page('x.com.uy'), ctx, budget)
-    expect(found).toMatchObject({ status: 'ok', strategy: 'firecrawl' })
-    expect(found.offers.map((o) => o.title)).toEqual(['Mozo'])
-    expect(budget?.calls).toBe(1)
+    const found = await scrapePage(page('x.com.uy'), ctx, renderer())
+    expect(found).toMatchObject({ status: 'ok', strategy: 'render' })
+    expect(found.offers.map((o) => o.url)).toEqual(['https://x.com.uy/mozo'])
 
-    answer = { offers: [] }
-    const empty = await scrapePage(page('x.com.uy'), ctx, budget)
-    expect(empty).toMatchObject({ status: 'no-offers', strategy: 'firecrawl' })
+    content = '{"offers":[]}'
+    const empty = await scrapePage(page('x.com.uy'), ctx, renderer())
+    expect(empty).toMatchObject({ status: 'no-offers', strategy: 'render' })
   })
 
-  test('Firecrawl stops at the USD cap and on 402', async () => {
-    const ctxBase = {
-      'https://x.com.uy/robots.txt': () => new Response('', { status: 404 }),
-      'https://x.com.uy/empleo': () => html('<html><body>hola</body></html>'),
-    }
-    const capped = createBudget('k', 0.03, 0.005)
+  test('an unreadable model answer is an error, never "no offers"', async () => {
     const ctx = ctxFor({
-      ...ctxBase,
-      'https://api.firecrawl.dev/': () =>
-        json({ data: { json: { offers: [] } } }),
+      ...shell,
+      'https://llm.test/v1/chat/completions': answer('No pude leerla.'),
     })
+    const outcome = await scrapePage(page('x.com.uy'), ctx, renderer())
+    expect(outcome.status).toBe('error')
+  })
+
+  test('the renderer stops at the page cap', async () => {
+    const ctx = ctxFor({
+      ...shell,
+      'https://llm.test/v1/chat/completions': answer('{"offers":[]}'),
+    })
+    const capped = renderer(1)
     await scrapePage(page('x.com.uy'), ctx, capped)
     const second = await scrapePage(page('x.com.uy'), ctx, capped)
     expect(capped?.calls).toBe(1)
     expect(second.status).toBe('unstructured')
-
-    const broke = createBudget('k', 1, 0.005)
-    const ctx402 = ctxFor({
-      ...ctxBase,
-      'https://api.firecrawl.dev/': () => json({}, 402),
-    })
-    const outcome = await scrapePage(page('x.com.uy'), ctx402, broke)
-    expect(outcome.status).toBe('error')
-    expect(broke?.disabled).toBe(true)
-  })
-
-  test('Firecrawl 429 waits Retry-After and is not billed; credits come from the API', async () => {
-    const budget = createBudget('k', 1, 0.005)
-    const waits: number[] = []
-    let hits = 0
-    const mock = mockFetch({
-      'https://x.com.uy/robots.txt': () => new Response('', { status: 404 }),
-      'https://x.com.uy/empleo': () => html('<html><body>hola</body></html>'),
-      'https://api.firecrawl.dev/': () =>
-        ++hits === 1
-          ? new Response('{}', {
-              status: 429,
-              headers: { 'Retry-After': '14' },
-            })
-          : json({
-              data: {
-                json: {
-                  offers: [{ title: 'Mozo', location: 'Maldonado, Uruguay' }],
-                },
-                metadata: { creditsUsed: 5 },
-              },
-            }),
-    })
-    const ctx = createCtx({
-      fetch: mock.fetch,
-      now: () => NOW,
-      sleep: async (ms) => void waits.push(ms),
-      hostDelayMs: 0,
-    })
-    const outcome = await scrapePage(page('x.com.uy'), ctx, budget)
-    expect(outcome.status).toBe('ok')
-    expect(waits).toContain(14_000)
-    expect(budget?.calls).toBe(1)
-    expect(budget?.credits).toBe(5)
-    expect(budget?.spentUsd).toBeCloseTo(0.025)
   })
 
   test('a network error is an error outcome, not a throw', async () => {
@@ -584,7 +554,7 @@ describe('expiry and state', () => {
     expect(state.error).toBe('boom')
   })
 
-  test('a page that cannot be read without Firecrawl does not wipe its offers', () => {
+  test('a page that cannot be read without a renderer does not wipe its offers', () => {
     const next = applyOutcome(
       ok([offer()]),
       page('x.com.uy'),
@@ -692,7 +662,7 @@ describe('scrapeCareers run', () => {
       force: false,
       only: null,
       status: null,
-      firecrawl: null,
+      renderer: null,
     }
     const { state, report } = await scrapeCareers(options, ctx)
 

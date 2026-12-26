@@ -10,7 +10,7 @@ import {
   TrendingUp,
   Wrench,
   X,
-} from 'lucide-react'
+} from '../../lib/icons.tsx'
 import { m } from 'motion/react'
 import { type ReactNode, useMemo, useState } from 'react'
 import {
@@ -123,7 +123,7 @@ function Panel({
   children: ReactNode
 }) {
   return (
-    <section className="rounded-2xl border border-sky/50 bg-surface p-5">
+    <section className="rounded-2xl border border-sky/50 bg-surface p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-sm font-semibold tracking-tight text-ink">
@@ -184,7 +184,7 @@ function SalaryBand({ salary }: { salary: SalarySummary }) {
         />
       </div>
 
-      <div className="mt-2 flex justify-between text-[0.6875rem] text-faint tabular-nums">
+      <div className="mt-2 flex justify-between text-caption text-faint tabular-nums">
         <span>{formatPesos(salary.min)}</span>
         <span className="font-medium text-link">
           mediana {formatPesos(salary.median)}
@@ -221,7 +221,7 @@ function Downloads({
         <LineChart aria-hidden className="size-3.5" />
         Análisis del mercado
       </button>
-      <span className="text-[0.6875rem] text-faint">Bajar estos datos</span>
+      <span className="text-caption text-faint">Bajar estos datos</span>
       {(['csv', 'xlsx'] as const).map((format) => (
         <a
           key={format}
@@ -414,7 +414,7 @@ export function Market({
               onChange={setRubro}
             />
           </div>
-          <p className="px-1 text-[0.6875rem] leading-relaxed text-faint">
+          <p className="px-1 text-caption leading-relaxed text-faint">
             {t('market.rubro.hint')}
           </p>
         </div>
@@ -451,12 +451,12 @@ export function Market({
             className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-brand"
           />
           <input
-            aria-label="Filtrar lo que se muestra"
+            aria-label={t('market.filter.label')}
             className={`${fieldClass} py-2.5 pr-10 pl-10 placeholder:text-faint`}
             placeholder={
               section === 'zonas'
-                ? 'Filtrar por departamento'
-                : 'Filtrar por puesto o rubro'
+                ? t('market.filter.zonas')
+                : t('market.filter.roles')
             }
             type="text"
             value={query}
@@ -464,8 +464,8 @@ export function Market({
           />
           {query ? (
             <button
-              aria-label="Limpiar"
-              className="absolute top-1/2 right-3 -translate-y-1/2 rounded-md p-0.5 text-faint transition-colors hover:text-ink"
+              aria-label={t('market.filter.clear')}
+              className="absolute top-1/2 right-3 -translate-y-1/2 rounded-lg p-0.5 text-faint transition-colors hover:text-ink"
               type="button"
               onClick={() => setQuery('')}
             >
@@ -684,10 +684,10 @@ export function Market({
       )}
 
       {data ? (
-        <p className="px-1 pb-2 text-center text-[0.6875rem] leading-relaxed text-faint">
+        <p className="px-1 pb-2 text-center text-caption leading-relaxed text-faint">
           <Sparkles
             aria-hidden
-            className="mr-1 inline size-3 align-[-1px] text-brand"
+            className="mr-1 inline-block size-3 align-[-1px] text-brand"
           />
           Calculado sobre {view.count.toLocaleString('es-UY')} avisos de{' '}
           {view.sources

@@ -15,6 +15,7 @@ import type { Job, JobsFile, Result } from './types.ts'
 interface Merged {
   file: JobsFile
   offersVersion: string
+  day: string
   value: JobsFile
   byId: Map<string, Job>
 }
@@ -50,6 +51,13 @@ function safely<T>(run: () => T, fallback: T): T {
   }
 }
 
+/** El día en Uruguay, `YYYY-MM-DD`: una oferta cierra al terminar su fecha. */
+const uruguayDay = (now: Date): string =>
+  now.toLocaleDateString('en-CA', { timeZone: 'America/Montevideo' })
+
+const isOpen = (job: Job, day: string): boolean =>
+  !job.closes_at || job.closes_at.slice(0, 10) >= day
+
 /** Las dos listas ya vienen ordenadas por fecha, así que alcanza con
  * intercalarlas en vez de reordenar el total. */
 function interleave(own: Job[], scraped: Job[]): Job[] {
@@ -67,15 +75,17 @@ function interleave(own: Job[], scraped: Job[]): Job[] {
   return [...out, ...own.slice(a), ...scraped.slice(b)]
 }
 
-export async function loadFeed(): Promise<Result<JobsFile>> {
+export async function loadFeed(now = new Date()): Promise<Result<JobsFile>> {
   const file = await loadJobs()
   if (!file.ok) return file
 
   const offersVersion = safely(version, NO_DB)
+  const day = uruguayDay(now)
   if (
     cache &&
     cache.file === file.value &&
-    cache.offersVersion === offersVersion
+    cache.offersVersion === offersVersion &&
+    cache.day === day
   ) {
     return { ok: true, value: cache.value }
   }
@@ -90,8 +100,11 @@ export async function loadFeed(): Promise<Result<JobsFile>> {
             ),
           [],
         )
-  const jobs =
+  /* El worker descarta lo cerrado al scrapear, pero la fecha vence también
+     entre corridas y en las fuentes que se conservan de la anterior. */
+  const jobs = (
     own.length === 0 ? file.value.jobs : interleave(own, file.value.jobs)
+  ).filter((job) => isOpen(job, day))
 
   const value: JobsFile = {
     ...file.value,
@@ -107,6 +120,7 @@ export async function loadFeed(): Promise<Result<JobsFile>> {
   cache = {
     file: file.value,
     offersVersion,
+    day,
     value,
     byId: new Map(jobs.map((job) => [job.id, job])),
   }

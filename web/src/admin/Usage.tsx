@@ -1,5 +1,7 @@
-import { RefreshCw } from 'lucide-react'
+import { FlowChart, seriesColor } from '@wefaber/ui'
+import { RefreshCw } from '../lib/icons.tsx'
 import { type ReactNode, useCallback, useEffect, useState } from 'react'
+import { Chart } from '../components/market/Chart.tsx'
 import { type Translate, useT } from '../hooks/useLocale.ts'
 import { EDUCATION_KEY, type EducationLevel } from '../lib/education.ts'
 import type { MessageKey } from '../lib/i18n.ts'
@@ -34,12 +36,30 @@ const FILTER_LABEL: Record<string, MessageKey> = {
   source: 'admin.usage.filter.source',
 }
 
+const SECTION_LABEL: Record<string, MessageKey> = {
+  all: 'tabs.all',
+  saved: 'tabs.saved',
+  services: 'tabs.services',
+  market: 'tabs.market',
+  news: 'changelog.type.news',
+  analyst: 'changelog.type.analyst',
+  test: 'changelog.type.test',
+  settings: 'menu.settings',
+  help: 'help.title',
+  changelog: 'changelog.title',
+  salary: 'salary.title',
+  postulaciones: 'changelog.type.applications',
+  business: 'business.title',
+}
+
 const SOURCE_LABEL: Record<string, string> = {
   jobit: 'JobIt',
   buscojobs: 'BuscoJobs',
   gallito: 'Gallito',
   uruguayconcursa: 'Uruguay Concursa',
   empleo: 'Empleo.com.uy',
+  computrabajo: 'Computrabajo',
+  randstad: 'Randstad',
 }
 
 const counter = new Intl.NumberFormat('es-UY')
@@ -58,9 +78,7 @@ function Card({
   return (
     <section className="rounded-xl border border-sky/70 bg-surface p-4">
       <h2 className="text-xs font-semibold tracking-tight text-ink">{title}</h2>
-      {note ? (
-        <p className="mt-0.5 text-[0.6875rem] text-muted">{note}</p>
-      ) : null}
+      {note ? <p className="mt-0.5 text-caption text-muted">{note}</p> : null}
       <div className="mt-3">{children}</div>
     </section>
   )
@@ -77,11 +95,11 @@ function Stat({
 }) {
   return (
     <div className="rounded-xl border border-sky/70 bg-surface px-3.5 py-3">
-      <p className="text-[0.6875rem] text-muted">{label}</p>
+      <p className="text-caption text-muted">{label}</p>
       <p className="mt-0.5 text-xl font-semibold tabular-nums tracking-tight text-ink">
         {counter.format(value)}
       </p>
-      {note ? <p className="text-[0.6875rem] text-muted">{note}</p> : null}
+      {note ? <p className="text-caption text-muted">{note}</p> : null}
     </div>
   )
 }
@@ -94,9 +112,21 @@ interface Row {
   note?: string
 }
 
+/** Dona para un total repartido en pocas partes; vacía, el mismo aviso que las
+ * listas de al lado. */
+function Split({ rows, empty }: { rows: Row[]; empty: string }) {
+  if (rows.length === 0) return <Bars empty={empty} rows={rows} />
+  return (
+    <Chart
+      kind="donut"
+      rows={rows.map(({ key, label, count }) => ({ key, label, value: count }))}
+    />
+  )
+}
+
 function Bars({ rows, empty }: { rows: Row[]; empty: string }) {
   if (rows.length === 0)
-    return <p className="py-2 text-[0.6875rem] text-muted">{empty}</p>
+    return <p className="py-2 text-caption text-muted">{empty}</p>
   const max = Math.max(...rows.map((row) => row.count))
 
   return (
@@ -108,7 +138,7 @@ function Bars({ rows, empty }: { rows: Row[]; empty: string }) {
               <a
                 className="min-w-0 truncate text-xs text-ink hover:text-brand hover:underline"
                 href={row.href}
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 target="_blank"
               >
                 {row.label}
@@ -118,7 +148,7 @@ function Bars({ rows, empty }: { rows: Row[]; empty: string }) {
                 {row.label}
               </span>
             )}
-            <span className="shrink-0 text-[0.6875rem] text-muted tabular-nums">
+            <span className="shrink-0 text-caption text-muted tabular-nums">
               {row.note ? `${row.note} · ` : ''}
               {counter.format(row.count)}
             </span>
@@ -135,64 +165,61 @@ function Bars({ rows, empty }: { rows: Row[]; empty: string }) {
   )
 }
 
-/** La actividad día por día, apilada: un día sin nada se dibuja igual, porque
- * el hueco también dice algo. */
+/** La actividad día por día, como flujo: el ancho de cada franja es su parte del
+ * día. Encima, una columna invisible por día guarda los números exactos. */
 function Daily({ report }: { report: UsageReport }) {
   const t = useT()
-  const max = Math.max(
-    ...report.daily.map((day) => day.summaries + day.searches + day.applies),
-    1,
-  )
+  const series = [
+    {
+      name: t('admin.usage.searches'),
+      values: report.daily.map((day) => day.searches),
+    },
+    {
+      name: t('admin.usage.applies'),
+      values: report.daily.map((day) => day.applies),
+    },
+    {
+      name: t('admin.usage.summaries'),
+      values: report.daily.map((day) => day.summaries),
+    },
+  ]
 
   return (
     <>
-      <ol className="flex h-24 items-end gap-px">
-        {report.daily.map((day) => {
-          const total = day.summaries + day.searches + day.applies
-          const height = (total / max) * 100
-          return (
+      <div className="relative">
+        <FlowChart
+          height={140}
+          label={t('admin.usage.activity')}
+          series={series}
+          width={640}
+        />
+        <ol className="absolute inset-0 flex">
+          {report.daily.map((day) => (
             <li
               key={day.day}
-              className="flex h-full flex-1 flex-col justify-end"
+              className="flex-1 hover:bg-ink/10"
               title={t('admin.usage.dayTitle', {
                 day: dayLabel(day.day),
                 summaries: day.summaries,
                 searches: day.searches,
                 applies: day.applies,
               })}
-            >
-              <div
-                className="flex w-full flex-col-reverse overflow-hidden rounded-sm"
-                style={{ height: `${height}%` }}
-              >
-                <div className="bg-brand" style={{ flexGrow: day.searches }} />
-                <div
-                  className="bg-brand/45"
-                  style={{ flexGrow: day.applies }}
-                />
-                <div
-                  className="bg-ink/20"
-                  style={{ flexGrow: day.summaries }}
-                />
-              </div>
-            </li>
-          )
-        })}
-      </ol>
+            />
+          ))}
+        </ol>
+      </div>
 
-      <div className="mt-2 flex flex-wrap items-center gap-3 text-[0.6875rem] text-muted">
-        <span className="flex items-center gap-1.5">
-          <i className="size-2 rounded-[2px] bg-brand" />{' '}
-          {t('admin.usage.searches')}
-        </span>
-        <span className="flex items-center gap-1.5">
-          <i className="size-2 rounded-[2px] bg-brand/45" />{' '}
-          {t('admin.usage.tracking.apply')}
-        </span>
-        <span className="flex items-center gap-1.5">
-          <i className="size-2 rounded-[2px] bg-ink/20" />{' '}
-          {t('admin.usage.summaries')}
-        </span>
+      <div className="mt-2 flex flex-wrap items-center gap-3 text-caption text-muted">
+        {series.map((entry, index) => (
+          <span key={entry.name} className="flex items-center gap-1.5">
+            <span
+              aria-hidden
+              className="size-2 rounded-sm"
+              style={{ background: seriesColor(index) }}
+            />
+            {entry.name}
+          </span>
+        ))}
         <span className="ml-auto tabular-nums">
           {dayLabel(report.from)} — {dayLabel(report.to)}
         </span>
@@ -322,6 +349,20 @@ export function Usage({ onFail }: { onFail: (cause: unknown) => void }) {
       </div>
 
       <div className="mt-3 grid gap-3 md:grid-cols-2">
+        <Card
+          note={t('admin.usage.sectionsNote')}
+          title={t('admin.usage.sections')}
+        >
+          <Bars
+            empty={t('admin.usage.sectionsEmpty')}
+            rows={toRows(report.sections, (value) =>
+              value in SECTION_LABEL
+                ? t(SECTION_LABEL[value] as MessageKey)
+                : value,
+            )}
+          />
+        </Card>
+
         <Card note={t('admin.usage.rolesNote')} title={t('admin.usage.roles')}>
           <Bars
             empty={t('admin.usage.rolesEmpty')}
@@ -380,7 +421,7 @@ export function Usage({ onFail }: { onFail: (cause: unknown) => void }) {
           note={t('admin.usage.educationNote')}
           title={t('admin.usage.education')}
         >
-          <Bars
+          <Split
             empty={t('admin.usage.educationEmpty')}
             rows={toRows(report.education, (value) => educationLabel(t, value))}
           />
@@ -390,7 +431,7 @@ export function Usage({ onFail }: { onFail: (cause: unknown) => void }) {
           note={t('admin.usage.sourcesNote')}
           title={t('admin.usage.sources')}
         >
-          <Bars
+          <Split
             empty={t('admin.usage.sourcesEmpty')}
             rows={toRows(
               report.sources,
@@ -465,7 +506,7 @@ export function Usage({ onFail }: { onFail: (cause: unknown) => void }) {
           note={t('admin.usage.channelsNote')}
           title={t('admin.usage.channels')}
         >
-          <Bars
+          <Split
             empty={t('admin.usage.channelsEmpty')}
             rows={toRows(report.services.channels, (value) => value)}
           />
@@ -474,9 +515,7 @@ export function Usage({ onFail }: { onFail: (cause: unknown) => void }) {
 
       <SearchConsole days={days} onFail={onFail} />
 
-      <p className="mt-4 text-[0.6875rem] text-muted">
-        {t('admin.usage.privacy')}
-      </p>
+      <p className="mt-4 text-caption text-muted">{t('admin.usage.privacy')}</p>
     </>
   )
 }

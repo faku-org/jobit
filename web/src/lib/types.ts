@@ -41,12 +41,30 @@ export interface DuplicateRef {
   apply_url: string
 }
 
+/** Cómo se postula en la fuente original. */
+export type ApplyMode = 'email' | 'url' | 'presencial' | 'internal'
+
+/** Pregunta de filtro que la empresa pide antes de postular. */
+export interface SourceQuestion {
+  label: string
+  required: boolean
+  options: string[]
+  multiple?: boolean
+}
+
 export interface Job {
   id: string
   source: string
   source_id: string
   title: string
   company: string | null
+  company_url?: string | null
+  company_logo_url?: string | null
+  apply_mode?: ApplyMode | null
+  external_apply_url?: string | null
+  source_questions?: SourceQuestion[]
+  contact_email?: string | null
+  contact_email_source?: string | null
   department: string | null
   city: string | null
   category: string
@@ -92,6 +110,8 @@ export interface Facet {
 export interface Meta {
   count: number
   scraped_at: string
+  /** País activo de la instancia (ISO 3166-1 alfa-2, UY por defecto). */
+  country: string
   sources: string[]
   categories: Facet[]
   departments: Facet[]
@@ -178,6 +198,7 @@ export type View =
   | 'changelog'
   | 'salary'
   | 'postulaciones'
+  | 'business'
 
 /** Las dos listas que viven bajo Guardadas. */
 export type SavedTab = 'saved' | 'tracking'
@@ -188,6 +209,14 @@ export type Sort = 'recent' | 'match' | 'closing' | 'first-job'
 
 /** The job board that publishes the public-sector calls. */
 export const STATE_SOURCE = 'uruguayconcursa'
+
+/** Rectángulo del mapa: oeste, sur, este y norte. */
+export interface MapBounds {
+  west: number
+  south: number
+  east: number
+  north: number
+}
 
 export interface Filters {
   q: string

@@ -86,6 +86,9 @@ tampoco abre (503).
 - El uso que sale del navegador va sin identificador, en lote y con el día y
   nunca la hora. La API lo recorta contra vocabularios antes de escribirlo, así
   que un archivo no puede terminar guardando texto libre.
+- La búsqueda por significado manda el texto buscado (y nada más: ni IP ni
+  cuenta) a Cloudflare Workers AI para convertirlo en vector. Los vectores de
+  las ofertas se calculan en la PC que scrapea.
 - El email y el secreto TOTP se cifran en reposo. El sync entre navegadores es
   un JSON opaco que el servidor no interpreta. El sync **entre dispositivos sin
   cuenta** va cifrado en el navegador con una clave que el servidor nunca ve
@@ -102,6 +105,10 @@ tampoco abre (503).
 - Las imágenes subidas (logo y banner de empresa, y el logo que se baja solo de
   su sitio) pierden todos los metadatos al recodificarse: nada de EXIF, GPS ni
   datos de cámara sale publicado; ver [`docs/imagenes.md`](docs/imagenes.md).
+- La clave propia de IA de quien busca trabajo (BYOK) vive solo en el
+  navegador y viaja en un header por pedido para esa llamada; la API no la
+  guarda ni la registra en logs. Las claves de empresa van cifradas en la base.
+  Ver «BYOK» en [`docs/ia-empresas.md`](docs/ia-empresas.md).
 
 ## Correo
 

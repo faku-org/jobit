@@ -25,13 +25,14 @@ export function employerSlug(name: string): string {
     .replace(/^-+|-+$/g, '')
 }
 
-interface EmployerGroup {
+export interface EmployerGroup {
   slug: string
   names: Map<string, number>
   jobs: Job[]
 }
 
-function groupEmployers(jobs: Job[]): EmployerGroup[] {
+/** Agrupa las ofertas por empresa en una sola pasada sobre el tablero. */
+export function groupEmployers(jobs: Job[]): EmployerGroup[] {
   const groups = new Map<string, EmployerGroup>()
 
   for (const job of jobs) {
@@ -81,11 +82,7 @@ export function employerFacets(
   const needle = query ? employerKey(query) : ''
 
   return groupEmployers(scoped)
-    .map((entry) => ({
-      value: entry.slug,
-      label: displayName(entry.names),
-      count: entry.jobs.length,
-    }))
+    .map(facetOf)
     .filter(
       (facet) => needle === '' || employerKey(facet.label).includes(needle),
     )
@@ -98,6 +95,78 @@ export function employerFacets(
     )
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
     .slice(0, limit)
+}
+
+function facetOf(entry: EmployerGroup): EmployerFacet {
+  return {
+    value: entry.slug,
+    label: displayName(entry.names),
+    count: entry.jobs.length,
+  }
+}
+
+export interface EmployerDirectoryFacet extends EmployerFacet {
+  /** El rubro más repetido en sus ofertas, si lo hay. */
+  sector: string | null
+  /** El departamento más repetido, si lo hay. */
+  department: string | null
+}
+
+/** El rubro más repetido: en empate, el primero que apareció en las ofertas,
+ * igual que `employerProfile().categories[0]`. */
+function topCategory(jobs: Job[]): string | null {
+  const counts = new Map<string, { label: string; count: number }>()
+  for (const job of jobs) {
+    const current = counts.get(job.category)
+    if (current) current.count++
+    else counts.set(job.category, { label: job.category_label, count: 1 })
+  }
+  let best: { label: string; count: number } | null = null
+  for (const data of counts.values()) {
+    if (!best || data.count > best.count) best = data
+  }
+  return best?.label ?? null
+}
+
+/** El departamento más repetido: en empate, el primero visto, como `tally`. */
+function topDepartment(jobs: Job[]): string | null {
+  const counts = new Map<string, number>()
+  for (const job of jobs) {
+    if (job.department !== null)
+      counts.set(job.department, (counts.get(job.department) ?? 0) + 1)
+  }
+  let best: { value: string; count: number } | null = null
+  for (const [value, count] of counts) {
+    if (!best || count > best.count) best = { value, count }
+  }
+  return best?.value ?? null
+}
+
+/**
+ * Facetas del directorio de empresas en una sola pasada sobre el agrupado:
+ * slug, nombre, conteo, rubro y departamento. Antes el directorio llamaba a
+ * `employerProfile` por cada empresa y reagrupaba todo el tablero cada vez
+ * (O(n^2)); esto da exactamente lo mismo en O(n).
+ */
+export function employerDirectoryFacets(
+  groups: readonly EmployerGroup[],
+): EmployerDirectoryFacet[] {
+  /** `employerProfile` busca por slug y se queda con el primer grupo: si dos
+   * claves distintas producen el mismo slug, manda el primero. */
+  const firstBySlug = new Map<string, EmployerGroup>()
+  for (const entry of groups) {
+    if (!firstBySlug.has(entry.slug)) firstBySlug.set(entry.slug, entry)
+  }
+  return groups
+    .map((entry) => {
+      const owner = firstBySlug.get(entry.slug) ?? entry
+      return {
+        ...facetOf(entry),
+        sector: topCategory(owner.jobs),
+        department: topDepartment(owner.jobs),
+      }
+    })
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
 }
 
 export interface EmployerTally {
@@ -142,15 +211,26 @@ function tally(
     .sort((a, b) => b.count - a.count)
 }
 
+/** El grupo de una empresa dentro de un agrupado ya armado. */
+export function findEmployerGroup(
+  groups: readonly EmployerGroup[],
+  slug: string,
+): EmployerGroup | undefined {
+  return groups.find((candidate) => candidate.slug === slug)
+}
+
+/** Las ofertas de un grupo ya armado, lo más nuevo primero. */
+export function employerJobsFromGroup(entry: EmployerGroup): Job[] {
+  return [...entry.jobs].sort((a, b) =>
+    b.date_posted.localeCompare(a.date_posted),
+  )
+}
+
 /** Las ofertas del mismo grupo que arma `employerProfile`, así el listado y el
  * conteo de la ficha no se desfasan. Vacío si la empresa no existe. */
 export function employerJobs(jobs: Job[], slug: string): Job[] {
-  const entry = groupEmployers(jobs).find(
-    (candidate) => candidate.slug === slug,
-  )
-  return entry
-    ? [...entry.jobs].sort((a, b) => b.date_posted.localeCompare(a.date_posted))
-    : []
+  const entry = findEmployerGroup(groupEmployers(jobs), slug)
+  return entry ? employerJobsFromGroup(entry) : []
 }
 
 const LATEST_LIMIT = 12
@@ -160,11 +240,14 @@ export function employerProfile(
   jobs: Job[],
   slug: string,
 ): EmployerProfile | null {
-  const entry = groupEmployers(jobs).find(
-    (candidate) => candidate.slug === slug,
-  )
-  if (!entry) return null
+  const entry = findEmployerGroup(groupEmployers(jobs), slug)
+  return entry ? employerProfileFromGroup(entry) : null
+}
 
+/** La ficha de un grupo ya armado (`groupEmployers`), sin reagrupar el tablero. */
+export function employerProfileFromGroup(
+  entry: EmployerGroup,
+): EmployerProfile {
   const own = entry.jobs
   const salaries = own.flatMap((job) => {
     const pay = monthlyPayOf(job)

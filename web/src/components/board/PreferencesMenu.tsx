@@ -1,10 +1,16 @@
 import {
+  Bell,
   Check,
   ChevronRight,
+  CircleHelp,
   Download,
+  Landmark,
+  Menu,
+  MessageSquarePlus,
   SlidersHorizontal,
   Sparkles,
-} from 'lucide-react'
+  UserRound,
+} from '../../lib/icons.tsx'
 import { AnimatePresence, m } from 'motion/react'
 import type { InstallPrompt } from '../../hooks/useInstallPrompt.ts'
 import { useT } from '../../hooks/useLocale.ts'
@@ -17,7 +23,7 @@ import type { Theme } from '../../lib/types.ts'
 
 interface PreferencesButtonProps {
   open: boolean
-  /** La página de Configuración está abierta: el botón se ve encendido. */
+  /** La página abierta vive en el menú: el botón se ve encendido. */
   active: boolean
   /** Hay una versión que esta persona todavía no vio: el punto en el botón. */
   unseen: boolean
@@ -42,8 +48,8 @@ export function PreferencesButton({
       aria-current={active ? 'page' : undefined}
       aria-expanded={open}
       aria-haspopup="menu"
-      aria-label={t('island.preferences')}
-      className={`inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full text-xs font-medium transition-colors sm:px-3 w-8 sm:w-auto ${
+      aria-label={t('island.menuLabel')}
+      className={`inline-flex h-8 min-w-8 shrink-0 pointer-coarse:min-h-11 pointer-coarse:min-w-11 items-center justify-center gap-1.5 rounded-full text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:w-auto sm:px-3 ${
         lit
           ? 'bg-sky text-ink hover:bg-sky/80'
           : 'bg-onpanel-wash text-onpanel/80 hover:bg-onpanel/20 hover:text-onpanel'
@@ -54,8 +60,8 @@ export function PreferencesButton({
       onMouseEnter={onPrefetch}
       onPointerDown={onPrefetch}
     >
-      <SlidersHorizontal aria-hidden className="size-3.5" />
-      <span className="hidden sm:inline">{t('island.preferences')}</span>
+      <Menu aria-hidden className="size-4" />
+      <span className="hidden sm:inline">{t('island.menu')}</span>
       {unseen ? (
         <span
           aria-label={t('changelog.unseen')}
@@ -73,9 +79,18 @@ interface PreferencesPopoverProps {
   onChangeTheme: (theme: Theme) => void
   onChangeDisplay: (display: Display) => void
   onOpenSettings: () => void
+  onOpenNews: () => void
+  onOpenBusiness: () => void
+  onOpenHelp: () => void
   onOpenChangelog: () => void
+  onOpenFeedback: () => void
   unseen: boolean
+  /** Presente mientras no haya perfil: la entrada fija para armarlo. */
+  onStartProfile?: () => void
   onPrefetchSettings: () => void
+  onPrefetchNews: () => void
+  onPrefetchBusiness: () => void
+  onPrefetchHelp: () => void
   onPrefetchChangelog: () => void
   /** Instalar la app web, cuando el navegador la ofrece. */
   install: InstallPrompt
@@ -85,9 +100,10 @@ interface PreferencesPopoverProps {
 const groupLabelClass = 'px-2.5 pt-1.5 pb-1 text-xs font-semibold text-ink'
 
 /**
- * El menú de Preferencias: tema e idioma se eligen ahí mismo y Configuración
- * lleva a la página. Lo dibuja la isla fuera del `header` (que recorta lo que
- * se sale), colgado del borde derecho.
+ * El menú de la isla: tema e idioma se eligen ahí mismo; Configuración,
+ * Novedades, Emprendedores, Ayuda y Novedades de JobIt son páginas con su enlace, y feedback
+ * e instalar son acciones. Lo dibuja la isla fuera del `header` (que recorta
+ * lo que se sale), colgado del borde derecho.
  */
 export function PreferencesPopover({
   open,
@@ -96,9 +112,17 @@ export function PreferencesPopover({
   onChangeTheme,
   onChangeDisplay,
   onOpenSettings,
+  onOpenNews,
+  onOpenBusiness,
+  onOpenHelp,
   onOpenChangelog,
+  onOpenFeedback,
+  onStartProfile,
   unseen,
   onPrefetchSettings,
+  onPrefetchNews,
+  onPrefetchBusiness,
+  onPrefetchHelp,
   onPrefetchChangelog,
   install,
   onClose,
@@ -110,7 +134,8 @@ export function PreferencesPopover({
       {open ? (
         <m.div
           animate={{ opacity: 1, y: 0 }}
-          className={`${popoverClass} pointer-events-auto top-full right-0 mt-2 w-60`}
+          aria-label={t('island.menu')}
+          className={`${popoverClass} pointer-events-auto top-full right-0 mt-2 max-h-[min(75svh,42rem)] w-60 overflow-y-auto overscroll-contain`}
           exit={{ opacity: 0, y: -4 }}
           initial={{ opacity: 0, y: -4 }}
           role="menu"
@@ -169,7 +194,7 @@ export function PreferencesPopover({
                 >
                   <span className="flex-1">{language.label}</span>
                   {language.beta ? (
-                    <span className="text-[0.6875rem] text-muted">
+                    <span className="text-caption text-muted">
                       {t('menu.beta')}
                     </span>
                   ) : null}
@@ -181,7 +206,39 @@ export function PreferencesPopover({
             })}
           </div>
 
-          <div className="mt-1 border-t border-line pt-1">
+          <div
+            aria-label={t('menu.pages')}
+            className="mt-1 border-t border-line pt-1"
+            role="group"
+          >
+            <p aria-hidden className={groupLabelClass}>
+              {t('menu.pages')}
+            </p>
+
+            {onStartProfile ? (
+              <button
+                className={menuItemClass}
+                role="menuitem"
+                type="button"
+                onClick={() => {
+                  onClose()
+                  onStartProfile()
+                }}
+              >
+                <UserRound
+                  aria-hidden
+                  className="size-3.5 shrink-0 text-brand"
+                />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span>{t('onboarding.reminder.start')}</span>
+                  <span className="truncate text-caption font-normal text-muted">
+                    {t('onboarding.reminder.title')}
+                  </span>
+                </span>
+                <ChevronRight aria-hidden className="size-3.5 text-muted" />
+              </button>
+            ) : null}
+
             <button
               className={menuItemClass}
               role="menuitem"
@@ -194,17 +251,88 @@ export function PreferencesPopover({
               onMouseEnter={onPrefetchSettings}
               onPointerDown={onPrefetchSettings}
             >
+              <SlidersHorizontal
+                aria-hidden
+                className="size-3.5 shrink-0 text-brand"
+              />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span>{t('menu.settings')}</span>
-                <span className="truncate text-[0.6875rem] font-normal text-muted">
+                <span className="truncate text-caption font-normal text-muted">
                   {t('menu.settingsHint')}
                 </span>
               </span>
               <ChevronRight aria-hidden className="size-3.5 text-muted" />
             </button>
-          </div>
 
-          <div className="mt-1 border-t border-line pt-1">
+            <button
+              className={menuItemClass}
+              role="menuitem"
+              type="button"
+              onClick={() => {
+                onClose()
+                onOpenNews()
+              }}
+              onFocus={onPrefetchNews}
+              onMouseEnter={onPrefetchNews}
+              onPointerDown={onPrefetchNews}
+            >
+              <Bell aria-hidden className="size-3.5 shrink-0 text-brand" />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span>{t('island.news')}</span>
+                <span className="truncate text-caption font-normal text-muted">
+                  {t('menu.newsHint')}
+                </span>
+              </span>
+              <ChevronRight aria-hidden className="size-3.5 text-muted" />
+            </button>
+
+            <button
+              className={menuItemClass}
+              role="menuitem"
+              type="button"
+              onClick={() => {
+                onClose()
+                onOpenBusiness()
+              }}
+              onFocus={onPrefetchBusiness}
+              onMouseEnter={onPrefetchBusiness}
+              onPointerDown={onPrefetchBusiness}
+            >
+              <Landmark aria-hidden className="size-3.5 shrink-0 text-brand" />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span>{t('menu.business')}</span>
+                <span className="truncate text-caption font-normal text-muted">
+                  {t('menu.businessHint')}
+                </span>
+              </span>
+              <ChevronRight aria-hidden className="size-3.5 text-muted" />
+            </button>
+
+            <button
+              className={menuItemClass}
+              role="menuitem"
+              type="button"
+              onClick={() => {
+                onClose()
+                onOpenHelp()
+              }}
+              onFocus={onPrefetchHelp}
+              onMouseEnter={onPrefetchHelp}
+              onPointerDown={onPrefetchHelp}
+            >
+              <CircleHelp
+                aria-hidden
+                className="size-3.5 shrink-0 text-brand"
+              />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span>{t('island.help')}</span>
+                <span className="truncate text-caption font-normal text-muted">
+                  {t('menu.helpHint')}
+                </span>
+              </span>
+              <ChevronRight aria-hidden className="size-3.5 text-muted" />
+            </button>
+
             <button
               className={menuItemClass}
               role="menuitem"
@@ -220,12 +348,12 @@ export function PreferencesPopover({
               <Sparkles aria-hidden className="size-3.5 shrink-0 text-brand" />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span>{t('changelog.title')}</span>
-                <span className="truncate text-[0.6875rem] font-normal text-muted">
+                <span className="truncate text-caption font-normal text-muted">
                   {t('changelog.lead')}
                 </span>
               </span>
               {unseen ? (
-                <span className="rounded-full bg-brand/10 px-1.5 py-0.5 text-[0.625rem] font-semibold text-brand">
+                <span className="rounded-full bg-brand/10 px-1.5 py-0.5 text-caption font-semibold text-brand">
                   {t('changelog.new')}
                 </span>
               ) : (
@@ -234,8 +362,38 @@ export function PreferencesPopover({
             </button>
           </div>
 
-          {install.canInstall ? (
-            <div className="mt-1 border-t border-line pt-1">
+          <div
+            aria-label={t('menu.more')}
+            className="mt-1 border-t border-line pt-1"
+            role="group"
+          >
+            <p aria-hidden className={groupLabelClass}>
+              {t('menu.more')}
+            </p>
+
+            <button
+              className={menuItemClass}
+              role="menuitem"
+              type="button"
+              onClick={() => {
+                onClose()
+                onOpenFeedback()
+              }}
+            >
+              <MessageSquarePlus
+                aria-hidden
+                className="size-3.5 shrink-0 text-brand"
+              />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span>{t('menu.feedback')}</span>
+                <span className="truncate text-caption font-normal text-muted">
+                  {t('menu.feedbackHint')}
+                </span>
+              </span>
+              <ChevronRight aria-hidden className="size-3.5 text-muted" />
+            </button>
+
+            {install.canInstall ? (
               <button
                 className={menuItemClass}
                 role="menuitem"
@@ -251,13 +409,13 @@ export function PreferencesPopover({
                 />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span>{t('menu.install')}</span>
-                  <span className="truncate text-[0.6875rem] font-normal text-muted">
+                  <span className="truncate text-caption font-normal text-muted">
                     {t('menu.installHint')}
                   </span>
                 </span>
               </button>
-            </div>
-          ) : null}
+            ) : null}
+          </div>
         </m.div>
       ) : null}
     </AnimatePresence>

@@ -132,6 +132,9 @@ export interface UsageReport {
   roles: Labelled[]
   emptyRoles: Labelled[]
   filters: Count[]
+  /** Secciones principales abiertas: nombres de la lista cerrada
+   * (`SECTION_VIEWS` en `events.ts`), sin URL ni filtros. */
+  sections: Count[]
   categories: Labelled[]
   jobs: JobClicks[]
   daily: DayPoint[]
@@ -319,6 +322,11 @@ export function buildUsageReport(
   const used = events.filter((event) => inWindow(event.day))
   const searches = used.filter((event) => event.kind === 'search')
   const applies = used.filter((event) => event.kind === 'apply')
+  const knownSections = new Set<string>(SECTION_VIEWS)
+  const sectionViews = used.filter(
+    (event): event is Extract<EventLine, { kind: 'section_view' }> =>
+      event.kind === 'section_view' && knownSections.has(event.section),
+  )
 
   const daily = new Map<string, DayPoint>()
   for (let index = 0; index < days; index += 1) {
@@ -372,6 +380,7 @@ export function buildUsageReport(
       ROLE_LABEL,
     ),
     filters: ranked(tally(searches.flatMap((event) => event.filters))),
+    sections: ranked(tally(sectionViews.map((event) => event.section))),
     categories: labelled(
       tally(applies.map((event) => event.category)),
       CATEGORY_LABEL,
@@ -606,7 +615,6 @@ export function buildAnalyticsExport(
     byDayKind.set(key, (byDayKind.get(key) ?? 0) + 1)
   }
 
-  const knownSections = new Set<string>(SECTION_VIEWS)
   const serviceSearches = used.filter(
     (event) => event.kind === 'service_search',
   )
@@ -644,15 +652,7 @@ export function buildAnalyticsExport(
         (a, b) => a.day.localeCompare(b.day) || a.kind.localeCompare(b.kind),
       ),
     by_kind: ranked(tally(used.map((event) => event.kind))),
-    sections: ranked(
-      tally(
-        used.flatMap((event) =>
-          event.kind === 'section_view' && knownSections.has(event.section)
-            ? [event.section]
-            : [],
-        ),
-      ),
-    ),
+    sections: report.sections,
     test_done_minutes: ranked(
       tally(
         testDone.flatMap((event) =>

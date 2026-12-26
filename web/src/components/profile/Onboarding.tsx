@@ -15,9 +15,10 @@ import {
   Target,
   UserRound,
   Wallet,
-} from 'lucide-react'
-import { m } from 'motion/react'
+} from '../../lib/icons.tsx'
+import { m, useReducedMotion } from 'motion/react'
 import {
+  type FormEvent,
   type ReactNode,
   useEffect,
   useEffectEvent,
@@ -25,7 +26,9 @@ import {
   useState,
 } from 'react'
 import type { DeviceSync } from '../../hooks/useDeviceSync.ts'
+import { useMotionReduced } from '../../hooks/useDisplay.ts'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
+import { useEtherCue } from '../../hooks/useEtherCue.ts'
 import { useTestDuration } from '../../hooks/useTestDuration.ts'
 import { COURSES, DEGREES } from '../../lib/catalog.ts'
 import {
@@ -35,11 +38,21 @@ import {
 } from '../../lib/detect.ts'
 import {
   fadeUpTransition,
+  heightTransition,
   islandTransition,
+  press,
   stagger,
 } from '../../lib/motion.ts'
 import { htmlLang, type MessageKey } from '../../lib/i18n.ts'
 import { EDUCATION_KEY } from '../../lib/education.ts'
+import {
+  type EtherPhase,
+  etherContext,
+  etherCue,
+  etherWordReaction,
+  isStepAnswered,
+} from '../../lib/etherOnboarding.ts'
+import type { EtherSignal } from '../ether/EtherCompanion.tsx'
 import { addedCourses, bridgeCourses } from '../../lib/languages.ts'
 import {
   EDUCATION_LEVELS,
@@ -49,7 +62,12 @@ import {
 } from '../../lib/profile.ts'
 import { SERVICES_ENABLED } from '../../lib/features.ts'
 import { type Privacy, withZdr } from '../../lib/privacy.ts'
-import type { Resume } from '../../lib/resume.ts'
+import { mergeReading, type Resume } from '../../lib/resume.ts'
+import {
+  SECTION_COUNT,
+  completedSections,
+  readTest,
+} from '../../lib/selfTest.ts'
 import { testMinutes } from '../../lib/selfTestTime.ts'
 import type {
   Facet,
@@ -74,8 +92,10 @@ import { ExperienceField } from './ExperienceField.tsx'
 import { PanelChip, PanelGroup, StanceChips } from './PanelControls.tsx'
 import { PriorityList } from './PriorityList.tsx'
 import { SalaryRange } from './SalaryRange.tsx'
+import { EtherGuide } from './onboarding/EtherGuide.tsx'
 import { PerfilStep } from './onboarding/PerfilStep.tsx'
 import { SelfTestStep } from './onboarding/SelfTestStep.tsx'
+import { StepMap } from './onboarding/StepMap.tsx'
 import { rubroLabel } from '../../lib/rubros.ts'
 
 interface OnboardingProps {
@@ -163,7 +183,7 @@ const answeredSteps = (profile: Profile, preferences: Preferences): string[] =>
  * different questions: "qué es esto y adónde va lo que cargo" comes first and
  * once, "cómo querés arrancar" comes every time the configuration is redone.
  */
-type Phase = 'welcome' | 'setup' | 'steps' | 'done'
+type Phase = EtherPhase
 
 /** Long enough to read one line, short enough that nobody waits for it. */
 const HANDOVER_MS = 1100
@@ -244,62 +264,98 @@ function WaitingForBoard() {
 /**
  * The body of a step, which says so when it holds more than it can show. A
  * phone draws no scrollbar, so a control below this fold is a control nobody
- * knows is there: the fade and the line are the only thing that gives it away.
+ * knows is there: the blurred veil and the masked fade are the only thing that
+ * gives it away.
+ *
+ * The alto se mide del contenido y se limita con el viewport (`svh` en
+ * teléfono y escritorio), así el contenedor es responsive sin alturas fijas; al
+ * cambiar de paso o al aparecer una respuesta, la altura nueva se anima con
+ * `heightTransition` en vez de saltar en seco (con «Reducir movimiento»,
+ * directo).
  */
-function StepBody({ children, step }: { children: ReactNode; step: string }) {
+export function StepBody({
+  children,
+  step,
+}: {
+  children: ReactNode
+  step: string
+}) {
   const t = useT()
   const view = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
+  const checkRef = useRef<() => void>(() => {})
   const [more, setMore] = useState(false)
+  const [height, setHeight] = useState<number | undefined>(undefined)
+  const preferred = useMotionReduced()
+  const system = useReducedMotion()
+  const quiet = preferred || system === true
 
   useEffect(() => {
     const box = view.current
     const inner = content.current
     if (!box || !inner) return
 
-    const check = () =>
-      setMore(box.scrollHeight - box.scrollTop - box.clientHeight > 8)
+    const check = () => {
+      const raw = Number.parseFloat(window.getComputedStyle(box).maxHeight)
+      const limit = Number.isFinite(raw) ? raw : inner.offsetHeight
+      const next = Math.min(inner.offsetHeight, limit)
+      /* Se compara contra el alto final, no contra el que anima: si no, el
+         aviso «Seguí bajando» parpadearía mientras la tarjeta crece. */
+      setMore(inner.offsetHeight - box.scrollTop - next > 8)
+      setHeight(next)
+    }
+    checkRef.current = check
     check()
     box.addEventListener('scroll', check, { passive: true })
+    window.addEventListener('resize', check, { passive: true })
     /** Answers change the height as they are given, not only on arrival. */
     const observer = new ResizeObserver(check)
     observer.observe(inner)
 
     return () => {
       box.removeEventListener('scroll', check)
+      window.removeEventListener('resize', check)
       observer.disconnect()
     }
   }, [step])
 
   return (
-    <div className="relative">
-      <div
+    <div>
+      <m.div
         ref={view}
-        className="max-h-[60svh] overflow-y-auto px-5 py-4 sm:max-h-[58svh]"
+        animate={height === undefined ? undefined : { height }}
+        className="max-h-[48svh] overflow-x-hidden overflow-y-auto xl:max-h-[58svh]"
+        initial={false}
+        transition={quiet ? { duration: 0 } : heightTransition}
+        onAnimationComplete={() => checkRef.current()}
       >
         <m.div
           key={step}
           ref={content}
           animate={{ opacity: 1, x: 0 }}
+          className="px-5 py-4"
           initial={{ opacity: 0, x: 12 }}
           transition={fadeUpTransition}
         >
           {children}
         </m.div>
-      </div>
+      </m.div>
 
-      {more ? (
-        <m.div
-          animate={{ opacity: 1 }}
-          className="pointer-events-none absolute inset-x-0 bottom-0 flex h-16 items-end justify-center bg-gradient-to-t from-panel via-panel to-transparent pb-2"
-          initial={{ opacity: 0 }}
-        >
-          <span className="flex items-center gap-1 rounded-full bg-panel px-2.5 py-1 text-[0.6875rem] font-medium text-onpanel/75 ring-1 ring-onpanel/15">
-            <ChevronDown aria-hidden className="size-3.5" />
-            {t('onboarding.step.more')}
-          </span>
-        </m.div>
-      ) : null}
+      <m.div
+        animate={{
+          gridTemplateRows: more ? '1fr' : '0fr',
+          opacity: more ? 1 : 0,
+        }}
+        aria-hidden={!more}
+        className="backdrop-glass scroll-hint grid overflow-hidden"
+        initial={false}
+        transition={quiet ? { duration: 0 } : heightTransition}
+      >
+        <div className="flex min-h-0 items-end justify-center gap-1 overflow-hidden px-3 pt-6 pb-2 text-caption font-medium text-onpanel/80">
+          <ChevronDown aria-hidden className="size-3.5 shrink-0" />
+          {t('onboarding.step.more')}
+        </div>
+      </m.div>
     </div>
   )
 }
@@ -331,11 +387,29 @@ export function Onboarding({
   const [phase, setPhase] = useState<Phase>(showWelcome ? 'welcome' : 'setup')
   const [leaving, setLeaving] = useState(false)
   const [index, setIndex] = useState(0)
-  /** A CV that gave nothing away is not worth a screen of its own: the
-   * questions start, and this is the one line that explains why. */
+  /** A CV that gave nothing away skips its own screen: the questions start,
+   * and this is the one line that explains why. */
   const [cvMissed, setCvMissed] = useState(false)
   /** Los pasos que la lectura del CV dejó contestados, sacados del recorrido. */
   const [skipped, setSkipped] = useState<string[]>([])
+  /** El último "Siguiente" dejó la pregunta sin contestar: Ether lo comenta en
+   * el paso que sigue, una vez, y se apaga al moverse de otra forma. */
+  const [skippedPrevious, setSkippedPrevious] = useState(false)
+  /** Cuántas secciones del test hay hechas en este navegador. Se lee al abrir:
+   * hacer el test saca de este recorrido. */
+  const [testProgress] = useState(() => ({
+    done: completedSections(readTest().answers).length,
+    total: SECTION_COUNT,
+  }))
+  /** El título de la pantalla que está a la vista: recibe el foco al cambiar. */
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const arrived = useRef(false)
+  /** Palabras escritas en el recorrido que disparan un gesto de Ether. */
+  const [wordSignal, setWordSignal] = useState<EtherSignal | null>(null)
+  const wordSeen = useRef<{ field: EventTarget | null; id: string }>({
+    field: null,
+    id: '',
+  })
   /**
    * Si la persona ya tocó los pasos de rubros o de zona (o ya traía una
    * elección guardada): la preselección de lo detectado es una sugerencia
@@ -697,8 +771,8 @@ export function Onboarding({
       hint: t('onboarding.devices.hint'),
       body: (
         <div className="space-y-5">
-          <DeviceSyncSection privacy={privacy} sync={deviceSync} />
-          <p className="text-[0.6875rem] leading-relaxed text-onpanel/60">
+          <DeviceSyncSection centerQr privacy={privacy} sync={deviceSync} />
+          <p className="text-caption leading-relaxed text-onpanel/60">
             {t('onboarding.devices.later')}
           </p>
         </div>
@@ -741,15 +815,29 @@ export function Onboarding({
    * leaves what was already saved exactly as it was. */
   const skip = () => onFinish(profile, preferences, resume)
   /** Avanza, o cierra el recorrido si era el último paso. */
-  const goNext = () =>
-    isLast ? setPhase('done') : setIndex((current) => current + 1)
+  const goNext = () => {
+    setSkippedPrevious(
+      step !== undefined &&
+        !isStepAnswered(step.id, draftProfile, draftPreferences, draftResume),
+    )
+    if (isLast) setPhase('done')
+    else setIndex((current) => current + 1)
+  }
   /** Guarda lo contestado y abre el test; el onboarding no vuelve a mostrarse. */
   const takeTest = () => {
     onFinish(draftProfile, draftPreferences, draftResume)
     onOpenTest()
   }
-  const back = () =>
-    index === 0 ? setPhase('setup') : setIndex((current) => current - 1)
+  const back = () => {
+    setSkippedPrevious(false)
+    if (index === 0) setPhase('setup')
+    else setIndex((current) => current - 1)
+  }
+  /** Salta a otra pregunta desde el mapa: nada de lo contestado se toca. */
+  const jumpTo = (position: number) => {
+    setSkippedPrevious(false)
+    setIndex(position)
+  }
 
   /** Read once: what the welcome says does not change, and somebody who ya
    * pasó por acá no está pidiendo que se lo presenten de nuevo. */
@@ -770,292 +858,394 @@ export function Onboarding({
     setPhase('steps')
   }
 
+  /* Ether: qué dice según la pantalla, el paso y lo contestado. Todo sale del
+     diccionario y de estas respuestas, nada se manda a ningún lado. */
+  const cue = useEtherCue(
+    etherCue(
+      etherContext({
+        phase,
+        step: phase === 'steps' ? (step?.id ?? null) : null,
+        index,
+        total: steps.length,
+        zdr: privacy.zdr,
+        cvMissed,
+        cvAnswered: skipped.length,
+        skippedPrevious,
+        profile: draftProfile,
+        preferences: draftPreferences,
+        resume: draftResume,
+        test: testProgress,
+        summaryLines: lines.length,
+      }),
+      t,
+    ),
+    phase === 'steps' ? `steps:${step?.id ?? ''}` : phase,
+  )
+  /** Ether acompaña desde la izquierda, y en las preguntas se corre a la
+   * derecha para dejarle la izquierda al mapa. */
+  const side = phase === 'steps' ? 'right' : 'left'
+
+  /** Al cambiar de pantalla o de paso el foco va al título, para que el lector
+   * de pantalla lea dónde está y el teclado siga desde ahí. No se mueve al
+   * abrir, porque nadie pidió nada todavía. */
+  useEffect(() => {
+    if (!arrived.current) {
+      arrived.current = true
+      return
+    }
+    headingRef.current?.focus({ preventScroll: true })
+  }, [phase, step?.id])
+
+  /** Cualquier campo de texto del recorrido: una palabra conocida hace
+   * reaccionar a Ether una sola vez mientras siga escrita. */
+  const handleWords = (event: FormEvent<HTMLDivElement>) => {
+    const field = event.target
+    if (
+      !(field instanceof HTMLInputElement) &&
+      !(field instanceof HTMLTextAreaElement)
+    )
+      return
+    const reaction = etherWordReaction(field.value)
+    if (!reaction) {
+      wordSeen.current = { field, id: '' }
+      return
+    }
+    if (wordSeen.current.field === field && wordSeen.current.id === reaction.id)
+      return
+    wordSeen.current = { field, id: reaction.id }
+    setWordSignal((current) => ({
+      id: (current?.id ?? 0) + 1,
+      reaction: reaction.reaction,
+      intensity: reaction.intensity,
+    }))
+  }
+
   return (
     <m.div
       animate={{ opacity: leaving ? 0 : 1 }}
       className="fixed inset-0 z-[60] overflow-y-auto bg-mist"
+      data-onboarding
       transition={{ duration: leaving ? FAREWELL_MS / 1000 : 0 }}
+      onInput={handleWords}
     >
-      <div className="mx-auto flex min-h-svh max-w-lg items-center px-5 py-7 sm:py-10">
-        {phase === 'welcome' ? (
-          <m.section
-            key="welcome"
-            animate={{ opacity: 1, y: 0 }}
-            className="w-full"
-            initial={{ opacity: 0, y: 16 }}
-            transition={fadeUpTransition}
-          >
-            <m.img
-              alt=""
-              animate={{ scale: 1, opacity: 1 }}
-              className="size-12 rounded-2xl shadow-[var(--shadow-match)] sm:size-14"
-              initial={{ scale: 0.8, opacity: 0 }}
-              src="/logo.png"
-              transition={islandTransition}
-              width={56}
-              height={56}
-            />
+      <div className="mx-auto grid min-h-svh w-full max-w-lg content-center gap-4 pt-[max(1.5rem,env(safe-area-inset-top))] pr-[max(1.25rem,env(safe-area-inset-right))] pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1.25rem,env(safe-area-inset-left))] sm:pt-10 sm:pb-10 xl:max-w-none xl:grid-cols-[16rem_32rem_16rem] xl:justify-center xl:gap-x-8">
+        <EtherGuide
+          className={`xl:row-start-1 ${
+            side === 'right'
+              ? 'xl:col-start-3 xl:self-start'
+              : 'xl:col-start-1 xl:self-center'
+          }`}
+          cue={cue}
+          side={side}
+          signal={wordSignal}
+        />
 
-            <h1 className="mt-4 text-2xl leading-tight font-semibold tracking-tight text-ink sm:mt-5 sm:text-[1.75rem]">
-              {t('onboarding.welcome.title')}
-            </h1>
-            <p className="mt-2 text-sm leading-relaxed text-soft">
-              {t('onboarding.welcome.lead')}
-            </p>
-
-            <div className="mt-5 flex gap-2.5 rounded-2xl border border-sky/60 bg-surface px-4 py-3 sm:mt-6">
-              <ShieldCheck
-                aria-hidden
-                className="mt-0.5 size-4 shrink-0 text-brand"
+        <div className="min-w-0 xl:col-start-2 xl:row-start-1 xl:self-center">
+          {phase === 'welcome' ? (
+            <m.section
+              key="welcome"
+              animate={{ opacity: 1, y: 0 }}
+              className="w-full"
+              initial={{ opacity: 0, y: 16 }}
+              transition={fadeUpTransition}
+            >
+              <m.img
+                alt=""
+                animate={{ scale: 1, opacity: 1 }}
+                className="size-12 rounded-2xl shadow-[var(--shadow-match)] sm:size-14"
+                initial={{ scale: 0.8, opacity: 0 }}
+                src="/logo.png"
+                transition={islandTransition}
+                width={56}
+                height={56}
               />
-              <p className="text-sm leading-relaxed text-soft">
-                {t('onboarding.welcome.privacyLead')}{' '}
-                <strong className="font-semibold">
-                  {t('onboarding.welcome.privacyStrong')}
-                </strong>
-                {t('onboarding.welcome.privacyRest')}
-                {SERVICES_ENABLED
-                  ? t('onboarding.welcome.privacyService')
-                  : null}
+
+              <h1
+                ref={headingRef}
+                className="mt-4 text-2xl leading-tight font-semibold tracking-tight text-ink outline-none sm:mt-5 sm:text-display"
+                tabIndex={-1}
+              >
+                {t('onboarding.welcome.title')}
+              </h1>
+              <p className="mt-2 text-sm leading-relaxed text-soft">
+                {t('onboarding.welcome.lead')}
               </p>
-            </div>
 
-            <div className="mt-3 rounded-2xl border border-sky/60 bg-surface px-4 py-3">
-              <Switch
-                checked={privacy.zdr}
-                hint={t('onboarding.welcome.zdrHint')}
-                label={t('onboarding.welcome.zdr')}
-                onChange={(on) => onChangePrivacy(withZdr(privacy, on))}
-                tone="surface"
-              />
-            </div>
+              <div className="mt-5 flex gap-2.5 rounded-2xl border border-sky/60 bg-surface px-5 py-3 sm:mt-6">
+                <ShieldCheck
+                  aria-hidden
+                  className="mt-0.5 size-4 shrink-0 text-brand"
+                />
+                <p className="text-sm leading-relaxed text-soft">
+                  {t('onboarding.welcome.privacyLead')}{' '}
+                  <strong className="font-semibold">
+                    {t('onboarding.welcome.privacyStrong')}
+                  </strong>
+                  {t('onboarding.welcome.privacyRest')}
+                  {SERVICES_ENABLED
+                    ? t('onboarding.welcome.privacyService')
+                    : null}
+                </p>
+              </div>
 
-            <div className="mt-6 sm:mt-7">
-              <m.button
-                className="inline-flex items-center gap-2 rounded-2xl bg-panel px-5 py-3 text-sm font-semibold text-onpanel shadow-[var(--shadow-panel)] transition-opacity hover:opacity-90"
-                type="button"
-                whileTap={{ scale: 0.97 }}
-                onClick={leaveWelcome}
-              >
-                {t('onboarding.welcome.cta')}
-                <ArrowRight aria-hidden className="size-4" />
-              </m.button>
-            </div>
-          </m.section>
-        ) : phase === 'setup' ? (
-          <m.section
-            key="setup"
-            animate={{ opacity: 1, y: 0 }}
-            className="w-full"
-            initial={{ opacity: 0, y: 16 }}
-            transition={fadeUpTransition}
-          >
-            <h1 className="text-2xl leading-tight font-semibold tracking-tight text-ink sm:text-[1.75rem]">
-              {t('onboarding.setup.title')}
-            </h1>
-            <p className="mt-2 text-sm leading-relaxed text-soft">
-              {t('onboarding.setup.lead')}
-            </p>
+              <div className="mt-3 rounded-2xl border border-sky/60 bg-surface px-5 py-3">
+                <Switch
+                  checked={privacy.zdr}
+                  hint={t('onboarding.welcome.zdrHint')}
+                  label={t('onboarding.welcome.zdr')}
+                  onChange={(on) => onChangePrivacy(withZdr(privacy, on))}
+                  tone="surface"
+                />
+              </div>
 
-            <ul className="mt-5 space-y-2 sm:mt-6 sm:space-y-2.5">
-              {PROMISE_KEYS.map((key, position) => (
-                <m.li
-                  key={key}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="flex gap-2.5 text-sm leading-relaxed text-soft"
-                  initial={{ opacity: 0, y: 8 }}
-                  transition={{
-                    ...fadeUpTransition,
-                    delay: stagger(position + 1, 0.07, 0.3),
-                  }}
+              <div className="mt-6 sm:mt-7">
+                <m.button
+                  className="inline-flex items-center gap-2 rounded-2xl bg-panel px-5 py-3 text-sm font-semibold text-onpanel shadow-[var(--shadow-panel)] transition-opacity hover:opacity-90"
+                  type="button"
+                  whileTap={press}
+                  onClick={leaveWelcome}
                 >
-                  <Check
-                    aria-hidden
-                    className="mt-0.5 size-4 shrink-0 text-brand"
-                  />
-                  {t(key)}
-                </m.li>
-              ))}
-            </ul>
+                  {t('onboarding.welcome.cta')}
+                  <ArrowRight aria-hidden className="size-4" />
+                </m.button>
+              </div>
+            </m.section>
+          ) : phase === 'setup' ? (
+            <m.section
+              key="setup"
+              animate={{ opacity: 1, y: 0 }}
+              className="w-full"
+              initial={{ opacity: 0, y: 16 }}
+              transition={fadeUpTransition}
+            >
+              <h1
+                ref={headingRef}
+                className="text-2xl leading-tight font-semibold tracking-tight text-ink outline-none sm:text-display"
+                tabIndex={-1}
+              >
+                {t('onboarding.setup.title')}
+              </h1>
+              <p className="mt-2 text-sm leading-relaxed text-soft">
+                {t('onboarding.setup.lead')}
+              </p>
 
-            {/* El atajo: las dos primeras preguntas ya están contestadas en el
+              <ul className="mt-5 space-y-2 sm:mt-6 sm:space-y-2.5">
+                {PROMISE_KEYS.map((key, position) => (
+                  <m.li
+                    key={key}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="flex gap-2.5 text-sm leading-relaxed text-soft"
+                    initial={{ opacity: 0, y: 8 }}
+                    transition={{
+                      ...fadeUpTransition,
+                      delay: stagger(position + 1, 0.07, 0.3),
+                    }}
+                  >
+                    <Check
+                      aria-hidden
+                      className="mt-0.5 size-4 shrink-0 text-brand"
+                    />
+                    {t(key)}
+                  </m.li>
+                ))}
+              </ul>
+
+              {/* El atajo: las dos primeras preguntas ya están contestadas en el
                 CV de quien lo tiene a mano. */}
-            <div className="mt-5 rounded-[22px] bg-panel px-4 py-4 text-onpanel shadow-[var(--shadow-panel)] sm:mt-6">
-              <CvImport
-                categories={categories}
-                preferences={draftPreferences}
-                profile={draftProfile}
-                title={t('onboarding.setup.cvTitle')}
-                withResume={false}
-                onApply={(profile, preferences) => {
-                  setDraftProfile(profile)
-                  setDraftPreferences(preferences)
-                  setTouchedAreas(
-                    preferences.categories.length > 0 ||
-                      preferences.hiddenCategories.length > 0,
-                  )
-                  setTouchedWhere(
-                    preferences.departments.length > 0 ||
-                      preferences.hiddenDepartments.length > 0,
-                  )
-                  startSteps(
-                    answeredSteps(profile, preferences),
-                    profile.courses,
-                  )
-                }}
-                onEmpty={() => {
-                  setCvMissed(true)
-                  startSteps([], draftProfile.courses)
-                }}
-              />
-            </div>
+              <div className="mt-5 rounded-[22px] bg-panel px-5 py-4 text-onpanel shadow-[var(--shadow-panel)] sm:mt-6">
+                <CvImport
+                  categories={categories}
+                  existingPhoto={draftResume.photo}
+                  preferences={draftPreferences}
+                  profile={draftProfile}
+                  title={t('onboarding.setup.cvTitle')}
+                  withResume={false}
+                  onApply={(profile, preferences, found) => {
+                    setDraftProfile(profile)
+                    setDraftPreferences(preferences)
+                    if (found.photo) {
+                      setDraftResume((current) => mergeReading(current, found))
+                    }
+                    setTouchedAreas(
+                      preferences.categories.length > 0 ||
+                        preferences.hiddenCategories.length > 0,
+                    )
+                    setTouchedWhere(
+                      preferences.departments.length > 0 ||
+                        preferences.hiddenDepartments.length > 0,
+                    )
+                    startSteps(
+                      answeredSteps(profile, preferences),
+                      profile.courses,
+                    )
+                  }}
+                  onEmpty={() => {
+                    setCvMissed(true)
+                    startSteps([], draftProfile.courses)
+                  }}
+                />
+              </div>
 
-            <div className="mt-6 flex flex-wrap items-center gap-2 sm:mt-7">
-              <m.button
-                className="inline-flex items-center gap-2 rounded-2xl bg-panel px-5 py-3 text-sm font-semibold text-onpanel shadow-[var(--shadow-panel)] transition-opacity hover:opacity-90"
-                type="button"
-                whileTap={{ scale: 0.97 }}
-                onClick={() => setPhase('steps')}
+              <div className="mt-6 flex flex-wrap items-center gap-2 sm:mt-7">
+                <m.button
+                  className="inline-flex items-center gap-2 rounded-2xl bg-panel px-5 py-3 text-sm font-semibold text-onpanel shadow-[var(--shadow-panel)] transition-opacity hover:opacity-90"
+                  type="button"
+                  whileTap={press}
+                  onClick={() => setPhase('steps')}
+                >
+                  {t('onboarding.setup.answerMyself')}
+                  <ArrowRight aria-hidden className="size-4" />
+                </m.button>
+                <button
+                  className="inline-flex items-center rounded-xl px-3 py-2.5 text-sm font-medium text-muted transition-colors hover:bg-surface hover:text-ink pointer-coarse:min-h-11"
+                  type="button"
+                  onClick={skip}
+                >
+                  {t('onboarding.setup.skip')}
+                </button>
+              </div>
+            </m.section>
+          ) : phase === 'done' ? (
+            <m.section
+              key="done"
+              animate={{ opacity: 1, y: 0 }}
+              className="w-full text-center"
+              initial={{ opacity: 0, y: 16 }}
+              transition={fadeUpTransition}
+            >
+              <m.span
+                animate={{ scale: 1 }}
+                className="mx-auto grid size-14 place-items-center rounded-full bg-panel text-onpanel shadow-[var(--shadow-match)]"
+                initial={{ scale: 0.7 }}
+                transition={islandTransition}
               >
-                {t('onboarding.setup.answerMyself')}
-                <ArrowRight aria-hidden className="size-4" />
-              </m.button>
-              <button
-                className="rounded-xl px-3 py-2.5 text-sm font-medium text-muted transition-colors hover:bg-surface hover:text-ink"
-                type="button"
-                onClick={skip}
+                <Check aria-hidden className="size-7" />
+              </m.span>
+
+              <h2
+                ref={headingRef}
+                className="mt-5 text-xl font-semibold tracking-tight text-ink outline-none"
+                tabIndex={-1}
               >
-                {t('onboarding.setup.skip')}
-              </button>
-            </div>
-          </m.section>
-        ) : phase === 'done' ? (
-          <m.section
-            key="done"
-            animate={{ opacity: 1, y: 0 }}
-            className="w-full text-center"
-            initial={{ opacity: 0, y: 16 }}
-            transition={fadeUpTransition}
-          >
-            <m.span
-              animate={{ scale: 1 }}
-              className="mx-auto grid size-14 place-items-center rounded-full bg-brand text-white shadow-[var(--shadow-match)]"
-              initial={{ scale: 0.7 }}
+                {answered
+                  ? t('onboarding.done.answered')
+                  : t('onboarding.done.empty')}
+              </h2>
+              <p className="mt-1.5 text-sm text-muted">
+                {lines.length > 0 ? lines[0] : t('onboarding.done.allOffers')}
+              </p>
+            </m.section>
+          ) : step ? (
+            <m.section
+              key="steps"
+              animate={{ opacity: 1, y: 0 }}
+              aria-labelledby="onboarding-title"
+              className="w-full overflow-hidden rounded-[26px] bg-panel text-onpanel shadow-[var(--shadow-panel)] ring-1 ring-onpanel/10"
+              initial={{ opacity: 0, y: 16 }}
               transition={islandTransition}
             >
-              <Check aria-hidden className="size-7" />
-            </m.span>
+              <div className="flex items-center gap-3 px-5 pt-5">
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-onpanel-wash text-onpanel">
+                  <step.icon aria-hidden className="size-4" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-caption font-medium text-onpanel-muted tabular-nums">
+                    {t('onboarding.step.counter', {
+                      index: index + 1,
+                      total: steps.length,
+                    })}
+                  </p>
+                  <h2
+                    ref={headingRef}
+                    className="text-title leading-tight font-semibold tracking-tight text-balance outline-none sm:truncate"
+                    id="onboarding-title"
+                    tabIndex={-1}
+                  >
+                    {step.title}
+                  </h2>
+                </div>
+                <button
+                  className="-mr-2 inline-flex shrink-0 items-center justify-center rounded-lg px-2 py-1 text-caption font-medium text-onpanel-muted transition-colors hover:bg-onpanel-wash hover:text-onpanel pointer-coarse:min-h-11 pointer-coarse:min-w-11"
+                  type="button"
+                  onClick={skip}
+                >
+                  {t('onboarding.step.skip')}
+                </button>
+              </div>
 
-            <h2 className="mt-5 text-xl font-semibold tracking-tight text-ink">
-              {answered
-                ? t('onboarding.done.answered')
-                : t('onboarding.done.empty')}
-            </h2>
-            <p className="mt-1.5 text-sm text-muted">
-              {lines.length > 0 ? lines[0] : t('onboarding.done.allOffers')}
-            </p>
-          </m.section>
-        ) : step ? (
-          <m.section
-            key="steps"
-            animate={{ opacity: 1, y: 0 }}
-            aria-labelledby="onboarding-title"
-            className="w-full overflow-hidden rounded-[26px] bg-panel text-onpanel shadow-[var(--shadow-panel)] ring-1 ring-onpanel/10"
-            initial={{ opacity: 0, y: 16 }}
-            transition={islandTransition}
-          >
-            <div className="flex items-center gap-3 px-5 pt-5">
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-white">
-                <step.icon aria-hidden className="size-4" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-[0.6875rem] font-medium text-onpanel-muted tabular-nums">
-                  {t('onboarding.step.counter', {
-                    index: index + 1,
-                    total: steps.length,
+              <div className="mt-3 flex gap-1 px-5">
+                {steps.map((entry, position) => (
+                  <span
+                    key={entry.id}
+                    className={`h-1 flex-1 rounded-full transition-colors ${
+                      position <= index ? 'bg-sky' : 'bg-onpanel/15'
+                    }`}
+                  />
+                ))}
+              </div>
+
+              <p className="px-5 pt-3 text-xs leading-relaxed text-onpanel/60">
+                {step.hint}
+              </p>
+
+              {cvMissed && index === 0 ? (
+                <p className="mx-5 mt-2 rounded-lg bg-onpanel-wash px-3 py-2 text-caption leading-relaxed text-onpanel/70">
+                  {t('onboarding.cv.missed')}
+                </p>
+              ) : null}
+
+              {skipped.length > 0 && index === 0 ? (
+                <p className="mx-5 mt-2 rounded-lg bg-onpanel-wash px-3 py-2 text-caption leading-relaxed text-onpanel/70">
+                  {t('onboarding.cv.answered', {
+                    questions:
+                      skipped.length === 1
+                        ? t('onboarding.cv.one')
+                        : t('onboarding.cv.many', { n: skipped.length }),
                   })}
                 </p>
-                <h2
-                  className="text-[1.0625rem] leading-tight font-semibold tracking-tight text-balance sm:truncate"
-                  id="onboarding-title"
+              ) : null}
+
+              <StepBody step={step.id}>{step.body}</StepBody>
+
+              <div className="flex items-center gap-2 border-t border-onpanel/10 px-5 py-3.5">
+                <button
+                  className="-ml-3 inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium text-onpanel/60 transition-colors hover:bg-onpanel-wash hover:text-onpanel pointer-coarse:min-h-11"
+                  type="button"
+                  onClick={back}
                 >
-                  {step.title}
-                </h2>
+                  <ArrowLeft aria-hidden className="size-3.5" />
+                  {t('onboarding.step.back')}
+                </button>
+
+                <m.button
+                  className="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-sky px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-sky/85 pointer-coarse:min-h-11"
+                  type="button"
+                  whileTap={press}
+                  onClick={goNext}
+                >
+                  {isLast
+                    ? answered
+                      ? t('onboarding.step.seeMine')
+                      : t('onboarding.step.seeOffers')
+                    : t('onboarding.step.next')}
+                  {isLast ? (
+                    <Check aria-hidden className="size-4" />
+                  ) : (
+                    <ArrowRight aria-hidden className="size-4" />
+                  )}
+                </m.button>
               </div>
-              <button
-                className="shrink-0 rounded-lg px-2 py-1 text-[0.6875rem] font-medium text-onpanel-muted transition-colors hover:bg-onpanel-wash hover:text-onpanel"
-                type="button"
-                onClick={skip}
-              >
-                {t('onboarding.step.skip')}
-              </button>
-            </div>
+            </m.section>
+          ) : null}
+        </div>
 
-            <div className="mt-3 flex gap-1 px-5">
-              {steps.map((entry, position) => (
-                <span
-                  key={entry.id}
-                  className={`h-1 flex-1 rounded-full transition-colors ${
-                    position <= index ? 'bg-sky' : 'bg-onpanel/15'
-                  }`}
-                />
-              ))}
-            </div>
-
-            <p className="px-5 pt-3 text-xs leading-relaxed text-onpanel/60">
-              {step.hint}
-            </p>
-
-            {cvMissed && index === 0 ? (
-              <p className="mx-5 mt-2 rounded-lg bg-onpanel-wash px-2.5 py-2 text-[0.6875rem] leading-relaxed text-onpanel/70">
-                {t('onboarding.cv.missed')}
-              </p>
-            ) : null}
-
-            {skipped.length > 0 && index === 0 ? (
-              <p className="mx-5 mt-2 rounded-lg bg-onpanel-wash px-2.5 py-2 text-[0.6875rem] leading-relaxed text-onpanel/70">
-                {t('onboarding.cv.answered', {
-                  questions:
-                    skipped.length === 1
-                      ? t('onboarding.cv.one')
-                      : t('onboarding.cv.many', { n: skipped.length }),
-                })}
-              </p>
-            ) : null}
-
-            <StepBody step={step.id}>{step.body}</StepBody>
-
-            <div className="mt-3 flex items-center gap-2 border-t border-onpanel/10 px-5 py-3.5">
-              <button
-                className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium text-onpanel/60 transition-colors hover:bg-onpanel-wash hover:text-onpanel"
-                type="button"
-                onClick={back}
-              >
-                <ArrowLeft aria-hidden className="size-3.5" />
-                {t('onboarding.step.back')}
-              </button>
-
-              <m.button
-                className="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-sky px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-sky/85"
-                type="button"
-                whileTap={{ scale: 0.97 }}
-                onClick={() =>
-                  isLast ? setPhase('done') : setIndex((current) => current + 1)
-                }
-              >
-                {isLast
-                  ? answered
-                    ? t('onboarding.step.seeMine')
-                    : t('onboarding.step.seeOffers')
-                  : t('onboarding.step.next')}
-                {isLast ? (
-                  <Check aria-hidden className="size-4" />
-                ) : (
-                  <ArrowRight aria-hidden className="size-4" />
-                )}
-              </m.button>
-            </div>
-          </m.section>
+        {phase === 'steps' ? (
+          <StepMap
+            className="no-scrollbar hidden xl:col-start-1 xl:row-start-1 xl:block xl:max-h-[min(32rem,calc(100svh-8rem))] xl:self-start xl:overflow-y-auto xl:pr-1"
+            index={index}
+            steps={steps}
+            onSelect={jumpTo}
+          />
         ) : null}
       </div>
     </m.div>

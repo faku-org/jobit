@@ -3,10 +3,11 @@ import {
   Brain,
   Compass,
   Lock,
+  Palette,
   ShieldCheck,
   UserRound,
-} from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+} from '../../lib/icons.tsx'
+import type { IconComponent } from '../../lib/icons.tsx'
 import {
   type MouseEvent,
   useEffect,
@@ -26,6 +27,7 @@ import {
   ProfileSection,
 } from '../profile/ProfileSections.tsx'
 import { Switch } from '../ui/Switch.tsx'
+import { SectionTransition } from '../ui/SectionTransition.tsx'
 import { Tabs } from '../ui/Tabs.tsx'
 import { ConfigPanel } from './ConfigPanel.tsx'
 import {
@@ -35,8 +37,10 @@ import {
   type AppSectionId,
   type GroupId,
   type Place,
+  type SectionEdge,
   type SectionId,
   SECTIONS,
+  activeSectionAt,
   groupOfSection,
   hashOf,
   placeFromHash,
@@ -51,22 +55,24 @@ type SettingsPageProps = ProfileProps & {
   onBack: () => void
 }
 
-const GROUP_ICONS: Record<GroupId, LucideIcon> = {
+const GROUP_ICONS: Record<GroupId, IconComponent> = {
   'sobre-vos': UserRound,
   'que-buscas': Compass,
   autoconocimiento: Brain,
   'cuenta-y-privacidad': Lock,
+  'esta-app': Palette,
 }
 
 const isAppSection = (id: SectionId): id is AppSectionId =>
   APP_SECTION_IDS.includes(id)
 
 /**
- * Configuración: cuatro grupos (Sobre vos, Qué buscás, Autoconocimiento,
- * Cuenta y privacidad) en lugar de dos filas de pestañas. Cada grupo es una
- * columna de tarjetas sobre fondo claro y la página scrollea normal. En
+ * Configuración: cinco grupos (Sobre vos, Qué buscás, Autoconocimiento,
+ * Cuenta y privacidad, Esta app) en lugar de dos filas de pestañas. Cada grupo
+ * es una columna de tarjetas sobre fondo claro y la página scrollea normal. En
  * escritorio, un índice fijo a la izquierda lista los grupos y, bajo el
- * abierto, sus tarjetas; en el teléfono, una fila de cuatro pestañas.
+ * abierto, sus tarjetas; la tarjeta marcada sigue el scroll. En el teléfono,
+ * una fila de cinco pestañas.
  *
  * Dónde se está va en el ancla (`?view=settings#cv`, `#que-buscas`) con
  * `replaceState`, para que Atrás siga volviendo al listado. Un ancla de tarjeta
@@ -90,6 +96,9 @@ export function SettingsPage({
     takePendingCode() !== null
       ? { group: 'cuenta-y-privacidad', section: 'dispositivos' }
       : (placeFromHash(window.location.hash) ?? DEFAULT_PLACE),
+  )
+  const [activeSection, setActiveSection] = useState<SectionId>(
+    () => place.section ?? sectionsOfGroup(place.group)[0] ?? 'perfil',
   )
   const opened = useRef(place)
   const handled = useRef<Place | null>(null)
@@ -122,6 +131,57 @@ export function SettingsPage({
   }, [place])
 
   useEffect(() => {
+    setActiveSection(
+      place.section ?? sectionsOfGroup(place.group)[0] ?? 'perfil',
+    )
+  }, [place])
+
+  /* La tarjeta marcada en el índice sigue el scroll: la última cuyo borde ya
+     cruzó su línea de anclaje (donde la deja `scrollIntoView`). Al final de
+     la página manda la última. */
+  useEffect(() => {
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const ids = sectionsOfGroup(place.group)
+      if (ids.length === 0) return
+      const root = getComputedStyle(document.documentElement)
+      const scrollPadding = parseFloat(root.scrollPaddingTop) || 0
+      const edges: SectionEdge[] = []
+      for (const id of ids) {
+        const element = document.getElementById(id)
+        if (!element) continue
+        const scrollMargin =
+          parseFloat(getComputedStyle(element).scrollMarginTop) || 0
+        edges.push({
+          id,
+          top: element.getBoundingClientRect().top,
+          anchor: scrollPadding + scrollMargin,
+        })
+      }
+      if (edges.length === 0) return
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 2
+      const next = activeSectionAt(edges, atBottom)
+      if (next === null) return
+      setActiveSection((previous) => (previous === next ? previous : next))
+    }
+    const onScroll = () => {
+      if (frame) return
+      frame = window.requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (frame) window.cancelAnimationFrame(frame)
+    }
+  }, [place.group])
+
+  useEffect(() => {
     const onHashChange = () =>
       setPlace((current) => placeFromHash(window.location.hash) ?? current)
     window.addEventListener('hashchange', onHashChange)
@@ -152,8 +212,6 @@ export function SettingsPage({
     )
 
   const sections = sectionsOfGroup(place.group)
-  const own = sections.filter((id) => !isAppSection(id))
-  const app = sections.filter(isAppSection)
   const titleOf = (id: SectionId): string => {
     const entry = SECTIONS.find((section) => section.id === id)
     return entry ? t(entry.title) : id
@@ -163,8 +221,8 @@ export function SettingsPage({
     <div className="mt-2 flex flex-col gap-4 md:gap-6">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <button
-          aria-label="Volver a las ofertas"
-          className="grid size-8 shrink-0 place-items-center rounded-full bg-surface text-muted shadow-[var(--shadow-hairline)] transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          aria-label={t('settings.back')}
+          className="grid size-8 pointer-coarse:size-11 shrink-0 place-items-center rounded-full bg-surface text-muted shadow-[var(--shadow-hairline)] transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           type="button"
           onClick={onBack}
         >
@@ -172,7 +230,7 @@ export function SettingsPage({
         </button>
         <h1
           ref={heading}
-          className="text-xl font-semibold tracking-tight text-ink outline-none"
+          className="text-xl font-semibold tracking-tight text-ink"
           tabIndex={-1}
         >
           {t('settings.title')}
@@ -214,17 +272,12 @@ export function SettingsPage({
                     >
                       {group.sections.map((id) => (
                         <li key={id}>
-                          {id === 'apariencia' ? (
-                            <p className="mt-2 mb-0.5 text-xs font-medium text-faint">
-                              {t('settings.app.title')}
-                            </p>
-                          ) : null}
                           <a
                             aria-current={
-                              place.section === id ? 'location' : undefined
+                              activeSection === id ? 'location' : undefined
                             }
                             className={`block rounded-lg py-1.5 text-xs transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
-                              place.section === id
+                              activeSection === id
                                 ? 'font-medium text-ink'
                                 : 'text-muted'
                             }`}
@@ -265,29 +318,9 @@ export function SettingsPage({
             />
           </div>
 
-          <div className="flex flex-col gap-5">
-            {own.map(renderSection)}
-            {app.length > 0 ? (
-              <div
-                aria-labelledby="settings-app-title"
-                className="mt-3 flex flex-col gap-5"
-                role="group"
-              >
-                <div>
-                  <p
-                    className="text-sm font-semibold tracking-tight text-ink"
-                    id="settings-app-title"
-                  >
-                    {t('settings.app.title')}
-                  </p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-muted">
-                    {t('settings.app.hint')}
-                  </p>
-                </div>
-                {app.map(renderSection)}
-              </div>
-            ) : null}
-          </div>
+          <SectionTransition className="flex flex-col gap-5" id={place.group}>
+            {sections.map(renderSection)}
+          </SectionTransition>
         </div>
       </div>
     </div>
@@ -346,6 +379,25 @@ function AppCard({
               {t('settings.scale.hint')}
             </p>
           </div>
+          <div>
+            <PanelGroup title={t('settings.corners.group')}>
+              <PanelChip
+                active={display.corners === 'round'}
+                onClick={() => set('corners', 'round')}
+              >
+                {t('settings.corners.round')}
+              </PanelChip>
+              <PanelChip
+                active={display.corners === 'apple'}
+                onClick={() => set('corners', 'apple')}
+              >
+                {t('settings.corners.apple')}
+              </PanelChip>
+            </PanelGroup>
+            <p className="mt-2 text-xs leading-relaxed text-onpanel-muted">
+              {t('settings.corners.hint')}
+            </p>
+          </div>
         </ConfigPanel>
       )
     case 'idioma':
@@ -365,7 +417,7 @@ function AppCard({
               >
                 <span lang={language.lang}>{language.label}</span>
                 {language.beta ? (
-                  <span className="text-[0.6875rem] font-normal">
+                  <span className="text-caption font-normal">
                     · {t('menu.beta')}
                   </span>
                 ) : null}

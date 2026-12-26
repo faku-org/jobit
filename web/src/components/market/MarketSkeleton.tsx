@@ -7,7 +7,7 @@ const BAR_WIDTHS = ['92%', '74%', '61%', '48%', '35%', '24%'] as const
 
 function FigureSkeleton({ width }: { width: string }) {
   return (
-    <div className="animate-pulse rounded-2xl border border-sky/50 bg-surface px-4 py-3.5">
+    <div className="skeleton-pulse rounded-2xl border border-sky/50 bg-surface px-4 py-3.5">
       <div className={`h-5 ${width} rounded-full bg-sky/60`} />
       <div className="mt-2 h-3 w-24 rounded-full bg-mist" />
     </div>
@@ -34,7 +34,7 @@ export function MarketPanelSkeleton() {
         ))}
       </div>
 
-      <section className="animate-pulse rounded-2xl border border-sky/50 bg-surface p-5">
+      <section className="skeleton-pulse rounded-2xl border border-sky/50 bg-surface p-6">
         <div className="h-4 w-44 rounded-full bg-sky/60" />
         <div className="mt-2 h-3 w-64 max-w-full rounded-full bg-mist" />
         <div className="mt-5 space-y-4">
@@ -68,8 +68,8 @@ export function MarketSkeleton() {
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <div className="h-11 w-full max-w-xs animate-pulse rounded-xl bg-mist" />
-        <div className="h-3 w-72 max-w-full animate-pulse rounded-full bg-mist" />
+        <div className="h-11 w-full max-w-xs skeleton-pulse rounded-xl bg-mist" />
+        <div className="h-3 w-72 max-w-full skeleton-pulse rounded-full bg-mist" />
       </div>
       <MarketPanelSkeleton />
     </div>

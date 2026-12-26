@@ -6,7 +6,10 @@ export type SourceId =
   | 'gallito'
   | 'uruguayconcursa'
   | 'empleo'
+  | 'computrabajo'
+  | 'randstad'
   | 'treg'
+  | 'jsearch'
   | 'sitio_propio'
 
 export interface Salary {
@@ -18,6 +21,18 @@ export interface Salary {
 export interface DuplicateRef {
   source: SourceId
   apply_url: string
+}
+
+/** Cómo se postula en la fuente original. */
+export type ApplyMode = 'email' | 'url' | 'presencial' | 'internal'
+
+/** Pregunta de filtro que la empresa pide antes de postular. */
+export interface SourceQuestion {
+  label: string
+  required: boolean
+  options: string[]
+  /** Varias opciones se pueden marcar a la vez. */
+  multiple?: boolean
 }
 
 /**
@@ -33,6 +48,9 @@ export interface Geo {
   source: 'places' | 'address'
   /** Identificador de Google Places (se puede guardar sin límite). */
   place_id: string
+  /** Cuándo se consultaron las coordenadas. Con esto una corrida que no puede
+   * consultar conserva las de la anterior sin pasarse de los 28 días. */
+  checked_at?: string
 }
 
 export interface Job {
@@ -68,6 +86,20 @@ export interface Job {
   requirements: string | null
   apply_url: string
   duplicates: DuplicateRef[]
+  /** Sitio de la empresa, cuando la fuente lo publica. */
+  company_url?: string | null
+  /** Logo publicado por la fuente (URL cruda). */
+  company_logo_url?: string | null
+  /** Cómo postula la fuente original: correo, URL externa, presencial o interna. */
+  apply_mode?: ApplyMode | null
+  /** URL de postulación externa (ATS) cuando la fuente la publica. */
+  external_apply_url?: string | null
+  /** Preguntas de filtro que la empresa pide antes de postular. */
+  source_questions?: SourceQuestion[]
+  /** Correo de la empresa para postular, resuelto por el worker o la fuente. */
+  contact_email?: string | null
+  /** Dónde salió el correo: `offer` o la URL de la página donde se encontró. */
+  contact_email_source?: string | null
   /** Ubicación del local; la completa `geo.ts` al final de la corrida. */
   geo?: Geo | null
 }
@@ -98,6 +130,15 @@ export interface JobStub {
 /** The extra fields only the detail page carries. */
 export interface JobDetail {
   description: string
+  /** Set when the detail knows the company better than the listing did. */
+  company?: string | null
+  company_url?: string | null
+  company_logo_url?: string | null
+  apply_mode?: ApplyMode | null
+  external_apply_url?: string | null
+  source_questions?: SourceQuestion[]
+  contact_email?: string | null
+  contact_email_source?: string | null
   /** Set when the detail knows the location better than the listing did. */
   department?: string | null
   requirements: string | null

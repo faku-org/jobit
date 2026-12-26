@@ -27,32 +27,47 @@
   padding: 0.625rem;
   border-radius: 26px;
   color: var(--onpanel);
-  background: color-mix(in srgb, var(--panel) 80%, transparent);
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   backdrop-filter: blur(18px) saturate(1.4);
   box-shadow:
     var(--sh-panel),
     0 0 0 1px color-mix(in srgb, var(--onpanel) 10%, transparent);
 }
+/* Tinte en el pseudo-elemento: en Safari de iOS 18 el background en la misma
+   capa que -webkit-backdrop-filter deja de desenfocar. */
+.isl-in::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--panel);
+  background: color-mix(in srgb, var(--panel) 80%, transparent);
+}
 @supports not
 ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .isl-in {
+  .isl-in::before {
     background: var(--panel);
   }
 }
 @media (prefers-reduced-transparency: reduce) {
   .isl-in {
-    background: var(--panel);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+  .isl-in::before {
+    background: var(--panel);
   }
 }
 @media (forced-colors: active) {
   .isl-in {
-    background: Canvas;
     border: 1px solid CanvasText;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+  .isl-in::before {
+    background: Canvas;
   }
 }
 .site-header a,
@@ -113,7 +128,7 @@
   border-radius: 999px;
   background: var(--isl-wash);
   color: color-mix(in srgb, var(--onpanel) 70%, transparent);
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.025em;
   text-transform: uppercase;

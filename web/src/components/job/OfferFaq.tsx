@@ -1,4 +1,8 @@
-import { Loader2, MessageCircleQuestion, SendHorizontal } from 'lucide-react'
+import {
+  Loader2,
+  MessageCircleQuestion,
+  SendHorizontal,
+} from '../../lib/icons.tsx'
 import { useEffect, useState } from 'react'
 import {
   type FaqAnswer,
@@ -6,21 +10,27 @@ import {
   askFaq,
   getFaqInfo,
 } from '../../lib/faq.ts'
+import { isValidAiKey } from '../../lib/byok.ts'
+import { useAiKey } from '../../hooks/useAiKey.ts'
 import { useT } from '../../hooks/useLocale.ts'
 import type { Job } from '../../lib/types.ts'
 
 /** Solo las ofertas propias de JobIt tienen asistente: el id es el de la oferta. */
 const OWN_SOURCE = 'jobit'
+const TEXT_PROVIDER = 'anthropic'
+const OWN_PROVIDER = 'Anthropic'
 
 /**
- * Preguntas sobre una oferta, para empresas con el asistente activo. Contesta
- * solo con las publicaciones de esa empresa y cita de cuál sale. Antes de la
- * primera pregunta dice qué tercero la procesa y pide aceptarlo; la pregunta
- * no se guarda. Si la oferta no lo ofrece, no se muestra nada.
+ * Preguntas sobre una oferta. Sin clave propia usa el proveedor de la empresa
+ * cuando lo tiene; con la clave de Anthropic guardada en este navegador, esa
+ * clave reemplaza a la de JobIt para esa pregunta y no se guarda ni se registra
+ * en el servidor. Antes de la primera pregunta se avisa qué tercero procesa y
+ * se pide aceptarlo. La pregunta no se guarda en el navegador.
  */
 export function OfferFaq({ job }: { job: Job }) {
   const t = useT()
   const own = job.source === OWN_SOURCE
+  const ownKey = useAiKey(TEXT_PROVIDER)
   const [info, setInfo] = useState<FaqInfo | null>(null)
   const [accepted, setAccepted] = useState(false)
   const [question, setQuestion] = useState('')
@@ -43,7 +53,8 @@ export function OfferFaq({ job }: { job: Job }) {
     return () => controller.abort()
   }, [job.id, own])
 
-  if (!own || !info?.available) return null
+  const usingOwn = ownKey !== '' && isValidAiKey(ownKey)
+  if (!own || !info || (!info.available && !usingOwn)) return null
 
   const clean = question.trim()
   const ready =
@@ -51,8 +62,11 @@ export function OfferFaq({ job }: { job: Job }) {
     !busy &&
     clean.length >= info.min_question &&
     clean.length <= info.max_question
-  const provider = info.provider ?? t('ai.providerFallback')
-  const who = info.model ? `${provider} (${info.model})` : provider
+  const provider =
+    (usingOwn ? (info.own?.provider ?? OWN_PROVIDER) : info.provider) ??
+    t('ai.providerFallback')
+  const model = usingOwn ? (info.own?.model ?? null) : info.model
+  const who = model ? `${provider} (${model})` : provider
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault()
@@ -60,7 +74,7 @@ export function OfferFaq({ job }: { job: Job }) {
     setBusy(true)
     setError('')
     setAnswer(null)
-    askFaq(job.id, clean)
+    askFaq(job.id, clean, usingOwn ? { key: ownKey } : undefined)
       .then(setAnswer)
       .catch((cause: unknown) =>
         setError(cause instanceof Error ? cause.message : t('ai.faq.failed')),
@@ -82,6 +96,11 @@ export function OfferFaq({ job }: { job: Job }) {
         <p className="text-xs leading-snug text-muted">
           {t('ai.faq.intro', { company: info.company, who })}
         </p>
+        {usingOwn ? (
+          <p className="mt-1 text-xs leading-snug text-muted">
+            {t('ai.faq.ownKey', { provider })}
+          </p>
+        ) : null}
 
         <label className="mt-2 flex items-start gap-2 text-xs text-soft">
           <input
@@ -91,13 +110,15 @@ export function OfferFaq({ job }: { job: Job }) {
             onChange={(event) => setAccepted(event.target.checked)}
           />
           {t('ai.faq.accept', {
-            provider: info.provider ?? t('ai.thirdPartyFallback'),
+            provider: usingOwn
+              ? provider
+              : (info.provider ?? t('ai.thirdPartyFallback')),
           })}
         </label>
 
         <div className="mt-2 flex items-center gap-2">
           <input
-            className="min-w-0 flex-1 rounded-lg border border-sky/70 bg-mist px-2.5 py-2 text-sm text-ink outline-none focus:border-brand disabled:opacity-60"
+            className="min-w-0 flex-1 rounded-lg border border-sky/70 bg-mist px-2.5 py-2 text-sm text-ink focus:border-brand disabled:opacity-60"
             disabled={!accepted}
             maxLength={info.max_question}
             placeholder={t('ai.faq.placeholder')}
@@ -106,7 +127,7 @@ export function OfferFaq({ job }: { job: Job }) {
           />
           <button
             aria-label={t('ai.faq.send')}
-            className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-panel text-onpanel disabled:opacity-60"
+            className="inline-flex size-9 pointer-coarse:size-11 shrink-0 items-center justify-center rounded-lg bg-panel text-onpanel disabled:opacity-60"
             disabled={!ready}
             type="submit"
           >
@@ -118,7 +139,7 @@ export function OfferFaq({ job }: { job: Job }) {
           </button>
         </div>
 
-        {error ? <p className="mt-2 text-xs text-red-600">{error}</p> : null}
+        {error ? <p className="mt-2 text-xs text-danger">{error}</p> : null}
 
         {answer ? (
           <div

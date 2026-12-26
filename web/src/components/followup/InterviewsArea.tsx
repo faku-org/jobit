@@ -7,9 +7,9 @@ import {
   Trash2,
   TriangleAlert,
   UserRound,
-} from 'lucide-react'
+} from '../../lib/icons.tsx'
 import { useId, useState } from 'react'
-import { useT } from '../../hooks/useLocale.ts'
+import { useLocale, useT } from '../../hooks/useLocale.ts'
 import {
   type CalendarErrorKind,
   type CalendarProvider,
@@ -68,7 +68,7 @@ const ERROR_KEY: Record<CalendarErrorKind, MessageKey> = {
 }
 
 const primaryClass =
-  'rounded-xl bg-panel px-3.5 py-2 text-sm font-medium text-onpanel transition-colors hover:bg-brand focus:ring-4 focus:ring-brand/25 focus:outline-none'
+  'rounded-xl bg-panel px-3.5 py-2 text-sm font-medium text-onpanel transition-colors hover:bg-brand focus:ring-4 focus:ring-brand/25 '
 
 const quietClass =
   'rounded-xl px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-mist hover:text-ink'
@@ -79,10 +79,10 @@ const secondaryClass =
 const rowButtonClass =
   'inline-flex size-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-mist hover:text-ink'
 
-const FIELD_LABEL: Record<InterviewField, string> = {
-  date: 'el día',
-  time: 'la hora',
-  link: 'el enlace',
+const FIELD_KEY: Record<InterviewField, MessageKey> = {
+  date: 'followup.interview.field.date',
+  time: 'followup.interview.field.time',
+  link: 'followup.interview.field.link',
 }
 
 interface Values {
@@ -113,6 +113,7 @@ function InterviewForm({
   onCancel: () => void
 }) {
   const base = useId()
+  const t = useT()
   const [values, setValues] = useState<Values>(
     existing
       ? {
@@ -147,18 +148,24 @@ function InterviewForm({
   const errorOf = (field: InterviewField): string | null => {
     if (!shown(field)) return null
     if (issues.missing.includes(field)) {
-      return field === 'date' ? 'Elegí el día.' : 'Elegí la hora.'
+      return field === 'date'
+        ? t('followup.interview.pickDate')
+        : t('followup.interview.pickTime')
     }
     if (issues.invalid.includes(field)) {
       return field === 'link'
-        ? 'El enlace tiene que empezar con https://.'
-        : 'No es un valor válido.'
+        ? t('followup.interview.invalidLink')
+        : t('followup.interview.invalidValue')
     }
     return null
   }
 
+  const fieldLabel = (field: InterviewField) => t(FIELD_KEY[field])
+  const joinFields = (fields: InterviewField[]) =>
+    fields.map(fieldLabel).join(` ${t('followup.interview.and')} `)
+
   const fieldClassFor = (field: InterviewField) =>
-    `${fieldClass} mt-1 px-3 py-2 ${errorOf(field) ? 'border-red-600' : ''}`
+    `${fieldClass} mt-1 px-3 py-2 ${errorOf(field) ? 'border-danger' : ''}`
 
   return (
     <form
@@ -181,7 +188,9 @@ function InterviewForm({
       }}
     >
       <p className="text-sm font-medium text-ink">
-        {existing ? 'Editar entrevista' : 'Nueva entrevista'}
+        {existing
+          ? t('followup.interview.editTitle')
+          : t('followup.interview.newTitle')}
       </p>
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -190,11 +199,11 @@ function InterviewForm({
             className="block text-xs font-medium text-soft"
             htmlFor={fieldId('date')}
           >
-            Día
+            {t('followup.interview.dateLabel')}
           </label>
           <input
             aria-describedby={`${fieldId('date')}-error`}
-            aria-label="Día"
+            aria-label={t('followup.interview.dateLabel')}
             aria-invalid={errorOf('date') ? true : undefined}
             className={fieldClassFor('date')}
             id={fieldId('date')}
@@ -204,7 +213,7 @@ function InterviewForm({
             onChange={(event) => set('date')(event.target.value)}
           />
           <p
-            className="mt-1 min-h-4 text-[0.6875rem] text-red-600"
+            className="mt-1 min-h-4 text-caption text-danger"
             id={`${fieldId('date')}-error`}
           >
             {errorOf('date')}
@@ -216,11 +225,11 @@ function InterviewForm({
             className="block text-xs font-medium text-soft"
             htmlFor={fieldId('time')}
           >
-            Hora
+            {t('followup.interview.timeLabel')}
           </label>
           <input
             aria-describedby={`${fieldId('time')}-error`}
-            aria-label="Hora"
+            aria-label={t('followup.interview.timeLabel')}
             aria-invalid={errorOf('time') ? true : undefined}
             className={fieldClassFor('time')}
             id={fieldId('time')}
@@ -230,7 +239,7 @@ function InterviewForm({
             onChange={(event) => set('time')(event.target.value)}
           />
           <p
-            className="mt-1 min-h-4 text-[0.6875rem] text-red-600"
+            className="mt-1 min-h-4 text-caption text-danger"
             id={`${fieldId('time')}-error`}
           >
             {errorOf('time')}
@@ -243,11 +252,11 @@ function InterviewForm({
           className="block text-xs font-medium text-soft"
           htmlFor={fieldId('place')}
         >
-          Lugar
+          {t('followup.interview.placeLabel')}
         </label>
         <input
           aria-describedby={`${fieldId('place')}-help`}
-          aria-label="Lugar"
+          aria-label={t('followup.interview.placeLabel')}
           className={`${fieldClass} mt-1 px-3 py-2`}
           id={fieldId('place')}
           maxLength={MAX_PLACE}
@@ -256,10 +265,10 @@ function InterviewForm({
           onChange={(event) => set('place')(event.target.value)}
         />
         <p
-          className="mt-1 text-[0.6875rem] text-muted"
+          className="mt-1 text-caption text-muted"
           id={`${fieldId('place')}-help`}
         >
-          Dirección o sala. Si es a distancia, dejalo vacío.
+          {t('followup.interview.placeHelp')}
         </p>
       </div>
 
@@ -268,7 +277,7 @@ function InterviewForm({
           className="block text-xs font-medium text-soft"
           htmlFor={fieldId('link')}
         >
-          Enlace de la videollamada
+          {t('followup.interview.linkLabel')}
         </label>
         <input
           aria-describedby={`${fieldId('link')}-help`}
@@ -278,18 +287,17 @@ function InterviewForm({
           id={fieldId('link')}
           inputMode="url"
           maxLength={MAX_LINK}
-          placeholder="https://"
+          placeholder={t('followup.interview.linkPlaceholder')}
           type="url"
           value={values.link}
           onBlur={() => touch('link')}
           onChange={(event) => set('link')(event.target.value)}
         />
         <p
-          className={`mt-1 text-[0.6875rem] ${errorOf('link') ? 'text-red-600' : 'text-muted'}`}
+          className={`mt-1 text-caption ${errorOf('link') ? 'text-danger' : 'text-muted'}`}
           id={`${fieldId('link')}-help`}
         >
-          {errorOf('link') ??
-            'Meet, Zoom, Teams. Si es presencial, dejalo vacío.'}
+          {errorOf('link') ?? t('followup.interview.linkHelp')}
         </p>
       </div>
 
@@ -298,11 +306,11 @@ function InterviewForm({
           className="block text-xs font-medium text-soft"
           htmlFor={fieldId('contact')}
         >
-          Con quién
+          {t('followup.interview.contactLabel')}
         </label>
         <input
           aria-describedby={`${fieldId('contact')}-help`}
-          aria-label="Con quién"
+          aria-label={t('followup.interview.contactLabel')}
           className={`${fieldClass} mt-1 px-3 py-2`}
           id={fieldId('contact')}
           maxLength={MAX_CONTACT}
@@ -311,24 +319,28 @@ function InterviewForm({
           onChange={(event) => set('contact')(event.target.value)}
         />
         <p
-          className="mt-1 text-[0.6875rem] text-muted"
+          className="mt-1 text-caption text-muted"
           id={`${fieldId('contact')}-help`}
         >
-          El nombre y el cargo de quien te entrevista, para tenerlo a mano.
+          {t('followup.interview.contactHelp')}
         </p>
       </div>
 
-      <div aria-live="polite" className="text-xs text-red-600">
+      <div aria-live="polite" className="text-xs text-danger">
         {problems.length > 0 ? (
           <div className="flex gap-1.5">
             <TriangleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
             <p>
               {[
                 missingShown.length > 0
-                  ? `Falta ${missingShown.map((field) => FIELD_LABEL[field]).join(' y ')}.`
+                  ? t('followup.interview.missing', {
+                      fields: joinFields(missingShown),
+                    })
                   : '',
                 invalidShown.length > 0
-                  ? `No cierra ${invalidShown.map((field) => FIELD_LABEL[field]).join(' y ')}.`
+                  ? t('followup.interview.invalid', {
+                      fields: joinFields(invalidShown),
+                    })
                   : '',
               ]
                 .filter(Boolean)
@@ -340,7 +352,7 @@ function InterviewForm({
                   type="button"
                   onClick={() => focusField(field)}
                 >
-                  Ir a {FIELD_LABEL[field]}
+                  {t('followup.interview.goTo', { field: fieldLabel(field) })}
                 </button>
               ))}
             </p>
@@ -350,10 +362,10 @@ function InterviewForm({
 
       <div className="flex gap-2">
         <button className={primaryClass} type="submit">
-          Guardar entrevista
+          {t('followup.interview.save')}
         </button>
         <button className={quietClass} type="button" onClick={onCancel}>
-          Cancelar
+          {t('confirm.cancel')}
         </button>
       </div>
     </form>
@@ -377,6 +389,7 @@ function InterviewRow({
   onAddDirect?: (interview: Interview) => Promise<CalendarResult>
 }) {
   const t = useT()
+  const locale = useLocale()
   const [asking, setAsking] = useState(false)
   const [downloaded, setDownloaded] = useState(false)
   const [calendarMsg, setCalendarMsg] = useState<MessageKey | null>(null)
@@ -388,7 +401,7 @@ function InterviewRow({
         <div className="min-w-0 space-y-1">
           <p className="flex items-center gap-1.5 text-sm font-medium text-ink first-letter:uppercase">
             <CalendarClock aria-hidden className="size-4 shrink-0 text-brand" />
-            {formatInterviewWhen(interview.date, interview.time)}
+            {formatInterviewWhen(interview.date, interview.time, locale)}
           </p>
           {interview.place ? (
             <p className="flex items-start gap-1.5 text-xs text-soft">
@@ -407,7 +420,7 @@ function InterviewRow({
                 rel="noopener noreferrer"
                 target="_blank"
               >
-                Entrar a la videollamada
+                {t('followup.interview.joinCall')}
               </a>
             </p>
           ) : null}
@@ -423,7 +436,7 @@ function InterviewRow({
 
         <div className="flex shrink-0 gap-1">
           <button
-            aria-label="Editar la entrevista"
+            aria-label={t('followup.interview.edit')}
             className={rowButtonClass}
             type="button"
             onClick={onEdit}
@@ -432,7 +445,7 @@ function InterviewRow({
           </button>
           <button
             aria-expanded={asking}
-            aria-label="Borrar la entrevista"
+            aria-label={t('followup.interview.delete')}
             className={rowButtonClass}
             type="button"
             onClick={() => setAsking((current) => !current)}
@@ -453,7 +466,7 @@ function InterviewRow({
           }}
         >
           <CalendarPlus aria-hidden className="size-4" />
-          Agregar al calendario
+          {t('followup.interview.addCalendar')}
         </button>
         {directLabel && onAddDirect ? (
           <button
@@ -476,13 +489,13 @@ function InterviewRow({
             {directLabel}
           </button>
         ) : null}
-        <p aria-live="polite" className="text-[0.6875rem] text-muted">
+        <p aria-live="polite" className="text-caption text-muted">
           {downloaded
-            ? 'Se bajó el archivo. Abrilo y se suma a tu calendario.'
-            : 'Baja un archivo .ics, con un aviso el día anterior.'}
+            ? t('followup.interview.downloaded')
+            : t('followup.interview.icsHelp')}
         </p>
         {calendarMsg ? (
-          <p aria-live="polite" className="text-[0.6875rem] text-muted">
+          <p aria-live="polite" className="text-caption text-muted">
             {t(calendarMsg)}
           </p>
         ) : null}
@@ -490,7 +503,7 @@ function InterviewRow({
 
       {asking ? (
         <ConfirmDelete
-          question="¿Borrar esta entrevista? No se puede deshacer."
+          question={t('followup.interview.deleteQuestion')}
           onCancel={() => setAsking(false)}
           onConfirm={() => onRemove(interview.id)}
         />
@@ -558,7 +571,7 @@ export function InterviewsArea({
           onClick={() => setEditing('new')}
         >
           <CalendarPlus aria-hidden className="size-4" />
-          Agendar entrevista
+          {t('followup.interview.add')}
         </button>
       )}
 
@@ -606,7 +619,7 @@ export function InterviewsArea({
             </div>
           )}
           {connectError ? (
-            <p aria-live="polite" className="text-xs text-red-600">
+            <p aria-live="polite" className="text-xs text-danger">
               {t(connectError)}
             </p>
           ) : null}
@@ -615,8 +628,7 @@ export function InterviewsArea({
 
       {interviews.length === 0 ? (
         <p className="rounded-xl border border-dashed border-sky px-4 py-5 text-center text-xs text-muted">
-          Sin entrevistas todavía. Cuando te llamen, anotá el día y la hora acá
-          y llevala a tu calendario con un aviso el día anterior.
+          {t('followup.interview.empty')}
         </p>
       ) : (
         <ul className="divide-y divide-line">

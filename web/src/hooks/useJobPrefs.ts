@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { isCourseId, isDegreeId } from '../lib/catalog.ts'
 import { DEFAULT_DISPLAY, type Display, readDisplay } from '../lib/display.ts'
+import { ETHER_CONSENT_KEY } from '../lib/ether.ts'
 import { type CustomFeed, MAX_FEEDS, isFeedUrl } from '../lib/feed.ts'
 import { addedCourses, bridgeCourses } from '../lib/languages.ts'
 import {
@@ -18,6 +19,11 @@ import {
   type Profile,
 } from '../lib/profile.ts'
 import { EMPTY_RESUME, type Resume, sanitizeResume } from '../lib/resume.ts'
+import {
+  clearSessionVisit,
+  snoozeOnboardingUntil,
+} from '../lib/onboardingGate.ts'
+import { clearSalarySettings } from '../lib/salary/settings.ts'
 import { clearTest } from '../lib/selfTest.ts'
 import { MAX_SKILLS, isSkillSlug } from '../lib/skills.ts'
 import {
@@ -70,6 +76,11 @@ export interface Stored {
    * Borrar todos mis datos takes it with everything else, which is what it
    * promises: después de borrar, la bienvenida vuelve a aparecer. */
   introSeenAt: string
+  /** Visitas a la app antes de completar el onboarding, una por sesión. */
+  onboardingVisits: number
+  /** Hasta cuándo no se muestra el recordatorio ni se abre el onboarding
+   * (ISO, vacío si no está pospuesto). */
+  onboardingSnoozedUntil: string
   /** Si al confirmar una postulación se abre el modal para practicar. Es de
    * este navegador, como el tema: no viaja por la cuenta. */
   practiceAlways: boolean
@@ -99,6 +110,8 @@ const EMPTY: Stored = {
   resume: EMPTY_RESUME,
   statsSentAt: '',
   introSeenAt: '',
+  onboardingVisits: 0,
+  onboardingSnoozedUntil: '',
   practiceAlways: true,
   languagesBridged: true,
   changelogSeen: '',
@@ -305,6 +318,8 @@ function parseStored(parsed: Record<string, unknown>): Stored {
           ),
     statsSentAt: text(parsed.statsSentAt),
     introSeenAt: text(parsed.introSeenAt),
+    onboardingVisits: bounded(parsed.onboardingVisits, 999) ?? 0,
+    onboardingSnoozedUntil: text(parsed.onboardingSnoozedUntil),
     practiceAlways: parsed.practiceAlways !== false,
     languagesBridged: true,
     changelogSeen: text(parsed.changelogSeen),
@@ -366,6 +381,8 @@ export interface JobPrefs {
   resume: Resume
   statsSentAt: string
   introSeenAt: string
+  onboardingVisits: number
+  onboardingSnoozedUntil: string
   /** Si al confirmar una postulación se abre el modal para practicar. */
   practiceAlways: boolean
   /** La última versión del changelog que esta persona ya miró. */
@@ -403,6 +420,10 @@ export interface JobPrefs {
   /** Records that the welcome was read, so quien vuelve a mitad del alta cae
    * directo en las preguntas. */
   markIntroSeen: () => void
+  /** Suma una visita para decidir cuándo proponer el onboarding. */
+  noteOnboardingVisit: () => void
+  /** «Ahora no»: pospone el recordatorio y el disparo automático. */
+  snoozeOnboarding: () => void
   /** Records the last version the person read in the changelog. */
   markChangelogSeen: (version: string) => void
   /** Records that the person did send the application, keeping a snapshot. */
@@ -563,6 +584,8 @@ export function useJobPrefs(): JobPrefs {
         ...current,
         preferences,
         profile: { ...profile, onboardedAt: new Date().toISOString() },
+        onboardingVisits: 0,
+        onboardingSnoozedUntil: '',
         resume: bridgeCourses(
           resume,
           addedCourses(current.profile.courses, profile.courses),
@@ -574,8 +597,11 @@ export function useJobPrefs(): JobPrefs {
 
   const eraseEverything = useCallback(() => {
     clearTest()
+    clearSalarySettings()
+    clearSessionVisit()
     try {
       localStorage.removeItem(STORAGE_KEY)
+      localStorage.removeItem(ETHER_CONSENT_KEY)
     } catch {
       /** A browser that refuses storage has nothing to erase either. */
     }
@@ -609,6 +635,22 @@ export function useJobPrefs(): JobPrefs {
         ? { ...current, introSeenAt: new Date().toISOString() }
         : current,
     )
+  }, [])
+
+  const noteOnboardingVisit = useCallback(() => {
+    setStored((current) =>
+      current.profile.onboardedAt !== ''
+        ? current
+        : { ...current, onboardingVisits: current.onboardingVisits + 1 },
+    )
+  }, [])
+
+  const snoozeOnboarding = useCallback(() => {
+    setStored((current) => ({
+      ...current,
+      onboardingVisits: 0,
+      onboardingSnoozedUntil: snoozeOnboardingUntil(),
+    }))
   }, [])
 
   const addApplication = useCallback((job: Job) => {
@@ -657,6 +699,8 @@ export function useJobPrefs(): JobPrefs {
     resume: stored.resume,
     statsSentAt: stored.statsSentAt,
     introSeenAt: stored.introSeenAt,
+    onboardingVisits: stored.onboardingVisits,
+    onboardingSnoozedUntil: stored.onboardingSnoozedUntil,
     practiceAlways: stored.practiceAlways,
     changelogSeen: stored.changelogSeen,
     privacy,
@@ -680,6 +724,8 @@ export function useJobPrefs(): JobPrefs {
     eraseEverything,
     markStatsSent,
     markIntroSeen,
+    noteOnboardingVisit,
+    snoozeOnboarding,
     markChangelogSeen,
     addApplication,
     setApplicationStatus,

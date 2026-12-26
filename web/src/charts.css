@@ -1,0 +1,61 @@
+/* Puente entre los tokens de JobIt y las gráficas de `@wefaber/ui`. No se
+   importa `@wefaber/tokens/theme.css`: pisaría la letra, el fondo y los radios
+   de la app. Acá está solo lo que piden `DonutChart` y `FlowChart`; si se usa
+   otra gráfica del kit, agregar lo que le falte. */
+@source '../node_modules/@wefaber/ui/src/charts';
+
+@theme {
+  --text-meta: 0.75rem;
+  --text-h2: 1.25rem;
+
+  --animate-chart-rise: chart-rise 480ms ease-out both;
+  --animate-chart-spin: chart-spin 640ms ease-out both;
+
+  @keyframes chart-rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scaleY(0.72);
+    }
+  }
+
+  @keyframes chart-spin {
+    from {
+      opacity: 0;
+      transform: rotate(-50deg) scale(0.88);
+    }
+  }
+}
+
+/* Las series son el mismo azul en escalones, de más a menos contraste: el orden
+   es lo único que dice el color. */
+:root {
+  --chart-1: var(--color-brand-900);
+  --chart-2: var(--color-brand-700);
+  --chart-3: var(--color-brand-500);
+  --chart-4: var(--color-brand-300);
+  --chart-5: var(--color-brand-200);
+  --chart-track: var(--color-wash);
+}
+
+/* En oscuro los escalones bajos casi se pierden contra la tarjeta. */
+[data-theme='dark'] {
+  --chart-4: var(--color-brand-400);
+  --chart-5: var(--color-brand-300);
+}
+
+/* Alto contraste: los escalones de marca no cambian ahí, así que las series
+   salen de los tokens que sí. Dos vecinas del anillo no comparten tono. */
+[data-contrast='more'] {
+  --chart-1: var(--color-ink);
+  --chart-2: var(--color-sky);
+  --chart-3: var(--color-brand);
+  --chart-4: color-mix(in srgb, var(--color-brand) 50%, var(--color-ink));
+  --chart-5: color-mix(in srgb, var(--color-ink) 55%, #fff);
+}
+
+[data-contrast='more'][data-theme='dark'] {
+  --chart-2: var(--color-brand);
+  --chart-3: var(--color-brand-400);
+  --chart-4: var(--color-faint);
+  --chart-5: var(--color-brand-500);
+}

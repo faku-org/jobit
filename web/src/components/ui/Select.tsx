@@ -1,4 +1,4 @@
-import { Check, ChevronDown } from 'lucide-react'
+import { Check, ChevronDown } from '../../lib/icons.tsx'
 import { AnimatePresence, m } from 'motion/react'
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
 import { useDismissable } from '../../hooks/useDismissable.ts'

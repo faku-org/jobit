@@ -1,4 +1,4 @@
-import { HelpCircle, Search, X } from 'lucide-react'
+import { HelpCircle, Search, X } from '../../lib/icons.tsx'
 import { m } from 'motion/react'
 import { useEffect, useEffectEvent, useState } from 'react'
 import { useBelowMd } from '../../hooks/useBelowMd.ts'
@@ -31,9 +31,10 @@ function ShortcutHelp({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-70 flex items-end justify-center sm:items-center sm:p-6">
-      <div
-        aria-hidden
-        className="absolute inset-0 bg-[var(--scrim)]"
+      <button
+        type="button"
+        aria-label={t('search.close')}
+        className="absolute inset-0 cursor-default bg-[var(--scrim)]"
         onClick={onClose}
       />
       <m.div
@@ -46,7 +47,7 @@ function ShortcutHelp({ onClose }: { onClose: () => void }) {
       >
         <header className="flex items-center justify-between gap-3 border-b border-sky/40 px-5 py-4">
           <h2
-            className="text-[1.0625rem] font-semibold tracking-tight text-ink"
+            className="text-title font-semibold tracking-tight text-ink"
             id="search-help-title"
           >
             {t('search.shortcuts')}
@@ -219,7 +220,7 @@ export function SearchField({
       {text ? (
         <button
           aria-label={t('search.clear')}
-          className="absolute top-1/2 right-9 -translate-y-1/2 rounded-md p-0.5 text-faint transition-colors hover:text-ink"
+          className="absolute top-1/2 right-9 -translate-y-1/2 rounded-lg p-0.5 text-faint transition-colors hover:text-ink"
           type="button"
           onClick={clear}
         >
@@ -229,7 +230,7 @@ export function SearchField({
 
       <button
         aria-label={t('search.shortcuts')}
-        className="absolute top-1/2 right-3 -translate-y-1/2 rounded-md p-0.5 text-faint transition-colors hover:text-ink"
+        className="absolute top-1/2 right-3 -translate-y-1/2 rounded-lg p-0.5 text-faint transition-colors hover:text-ink"
         type="button"
         onClick={() => setHelpOpen(true)}
       >

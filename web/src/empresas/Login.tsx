@@ -7,7 +7,7 @@ import {
   ShieldAlert,
   TriangleAlert,
   WifiOff,
-} from 'lucide-react'
+} from '../lib/icons.tsx'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import type { MessageKey } from '../lib/i18n.ts'
@@ -49,7 +49,7 @@ import { TotpQr } from './TotpQr.tsx'
 /* Con `aria-invalid` el borde pasa al token de error (`danger`): el rojo bajo
    el campo solo no se ve como campo marcado. */
 const field =
-  'mt-1.5 w-full rounded-xl border border-sky/70 bg-mist px-3 py-2.5 text-sm text-ink outline-none focus:border-brand aria-invalid:border-danger'
+  'mt-1.5 w-full rounded-xl border border-sky/70 bg-mist px-3 py-2.5 text-sm text-ink focus:border-brand aria-invalid:border-danger'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -521,7 +521,7 @@ export function Login({
     fields.length > 0 ? (
       <div
         aria-live="polite"
-        className="mt-3 flex gap-1.5 text-xs leading-relaxed text-red-600"
+        className="mt-3 flex gap-1.5 text-xs leading-relaxed text-danger"
         id={summaryId}
       >
         <TriangleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
@@ -553,7 +553,7 @@ export function Login({
         className={`w-full ${step === 'register' ? 'max-w-sm sm:max-w-2xl' : 'max-w-sm'}`}
       >
         {notice ? (
-          <p className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs leading-relaxed text-emerald-800">
+          <p className="mb-4 rounded-xl border border-sky/70 bg-wash px-3.5 py-2.5 text-xs leading-relaxed text-ink">
             {notice}
           </p>
         ) : null}
@@ -562,7 +562,7 @@ export function Login({
           className="rounded-2xl border border-sky/60 bg-surface p-6 shadow-[var(--shadow-card)]"
           onSubmit={submit}
         >
-          <span className="grid size-10 place-items-center rounded-full bg-brand text-white">
+          <span className="grid size-10 place-items-center rounded-full bg-panel text-onpanel">
             <Building2 aria-hidden className="size-5" />
           </span>
 
@@ -657,9 +657,9 @@ export function Login({
                         >
                           <span
                             aria-hidden
-                            className={`grid size-4 shrink-0 place-items-center rounded-full text-[10px] ${
+                            className={`grid size-4 shrink-0 place-items-center rounded-full text-caption ${
                               done
-                                ? 'bg-emerald-100 text-emerald-700'
+                                ? 'bg-wash text-ink'
                                 : active
                                   ? 'bg-onpanel/20 text-onpanel'
                                   : 'bg-sky/40 text-ink'
@@ -685,7 +685,7 @@ export function Login({
 
               <div
                 aria-labelledby={`register-${registerSection.id}`}
-                className="mt-5 focus:outline-none"
+                className="mt-5 "
                 ref={panelRef}
                 role="group"
                 tabIndex={-1}
@@ -797,7 +797,7 @@ export function Login({
                         onExpand={() => {}}
                       />
                     </div>
-                    <p className="mt-3 text-[11px] leading-relaxed text-muted">
+                    <p className="mt-3 text-caption leading-relaxed text-muted">
                       {t('panel.security.totp.manual')}
                     </p>
                     <p className="rounded-lg bg-mist px-2 py-1.5 font-mono text-xs tracking-wide text-ink">
@@ -861,12 +861,12 @@ export function Login({
 
           {step === 'no-totp' ? (
             <>
-              <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3">
-                <p className="flex items-center gap-1.5 text-sm font-semibold text-amber-900">
+              <div className="mt-4 rounded-xl border border-sky/70 bg-wash px-3.5 py-3">
+                <p className="flex items-center gap-1.5 text-sm font-semibold text-ink">
                   <ShieldAlert aria-hidden className="size-4 shrink-0" />
                   {t('panel.login.noTotpTitle')}
                 </p>
-                <p className="mt-1.5 text-xs leading-relaxed text-amber-900">
+                <p className="mt-1.5 text-xs leading-relaxed text-ink">
                   {t('panel.login.noTotpBody')}
                 </p>
               </div>
@@ -923,7 +923,7 @@ export function Login({
               </div>
 
               {error ? (
-                <p className="mt-3 text-xs leading-relaxed text-red-600">
+                <p className="mt-3 text-xs leading-relaxed text-danger">
                   {error}
                 </p>
               ) : null}
@@ -995,8 +995,8 @@ export function Login({
           ) : null}
 
           {(duplicate?.email || duplicate?.website) && step === 'register' ? (
-            <div className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3">
-              <p className="flex items-center gap-1.5 text-xs leading-relaxed text-red-800">
+            <div className="mt-3 rounded-xl border border-danger/30 bg-danger/10 px-3.5 py-3">
+              <p className="flex items-center gap-1.5 text-xs leading-relaxed text-danger">
                 <TriangleAlert
                   aria-hidden
                   className="mt-0.5 size-3.5 shrink-0"
@@ -1006,7 +1006,7 @@ export function Login({
                   : t('panel.login.dupWebsite')}
               </p>
               <button
-                className="mt-2 inline-flex items-center gap-1.5 rounded-lg text-xs font-medium text-red-800 underline underline-offset-2 hover:text-ink"
+                className="mt-2 inline-flex items-center gap-1.5 rounded-lg text-xs font-medium text-danger underline underline-offset-2 hover:text-ink"
                 type="button"
                 onClick={() => {
                   setRecoverIdentifier(email.trim())
@@ -1022,7 +1022,7 @@ export function Login({
 
           {/* En recuperar el error va junto a su botón, dentro del paso. */}
           {error && step !== 'recover' ? (
-            <p className="mt-3 text-xs leading-relaxed text-red-600">{error}</p>
+            <p className="mt-3 text-xs leading-relaxed text-danger">{error}</p>
           ) : null}
 
           {step === 'register' ? (
@@ -1182,14 +1182,14 @@ function Field({
       />
       {error ? (
         <p
-          className="mt-1 text-[11px] leading-relaxed text-red-600"
+          className="mt-1 text-caption leading-relaxed text-danger"
           id={messageId}
         >
           {error}
         </p>
       ) : hint ? (
         <p
-          className="mt-1 text-[11px] leading-relaxed text-faint"
+          className="mt-1 text-caption leading-relaxed text-faint"
           id={messageId}
         >
           {hint}
@@ -1265,7 +1265,7 @@ function PasswordFields({
               />
             ))}
           </div>
-          <p className="mt-1 text-[11px] text-faint" aria-live="polite">
+          <p className="mt-1 text-caption text-faint" aria-live="polite">
             {t('panel.login.strength', { level: t(strength.levelKey) })}
           </p>
         </div>
@@ -1274,7 +1274,7 @@ function PasswordFields({
         {rules.map((rule) => (
           <li
             key={rule.key}
-            className={`flex items-center gap-1.5 text-[11px] ${rule.ok ? 'text-emerald-700' : 'text-faint'}`}
+            className={`flex items-center gap-1.5 text-caption ${rule.ok ? 'text-ink' : 'text-faint'}`}
           >
             <span aria-hidden>{rule.ok ? '✓' : '•'}</span>
             {t(rule.key, { n: MIN_PASSWORD })}
@@ -1299,11 +1299,11 @@ function PasswordFields({
         onChange={(event) => onRepeat(event.target.value)}
       />
       {shownRepeatError ? (
-        <p className="mt-1 text-[11px] text-red-600" id="repeat-error">
+        <p className="mt-1 text-caption text-danger" id="repeat-error">
           {shownRepeatError}
         </p>
       ) : null}
-      <p className="mt-1 text-[11px] text-faint">
+      <p className="mt-1 text-caption text-faint">
         {t('panel.login.minimum', { n: MIN_PASSWORD })}
       </p>
     </>
@@ -1393,12 +1393,12 @@ export function ResetAccess({
           onRepeat={setRepeat}
         />
         {error ? (
-          <p className="mt-3 text-xs leading-relaxed text-red-600">{error}</p>
+          <p className="mt-3 text-xs leading-relaxed text-danger">{error}</p>
         ) : null}
         {shownMissing.length > 0 ? (
           <div
             aria-live="polite"
-            className="mt-3 flex gap-1.5 text-xs leading-relaxed text-red-600"
+            className="mt-3 flex gap-1.5 text-xs leading-relaxed text-danger"
           >
             <TriangleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
             <p>

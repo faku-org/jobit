@@ -41,7 +41,7 @@ export function BrandLockup({
           className={
             onPanel
               ? ISLAND_BETA
-              : 'rounded-full bg-panel/10 px-1.5 py-0.5 text-[0.625rem] font-semibold tracking-wide text-muted uppercase'
+              : 'rounded-full bg-panel/10 px-1.5 py-0.5 text-caption font-semibold tracking-wide text-muted uppercase'
           }
           title={t('island.beta')}
         >

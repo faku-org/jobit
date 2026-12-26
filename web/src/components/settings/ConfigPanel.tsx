@@ -27,7 +27,7 @@ export function ConfigPanel({
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className="on-card scroll-mt-28 rounded-2xl border border-sky/50 bg-surface p-5 text-ink shadow-[var(--shadow-card)] sm:p-6"
+      className="on-card scroll-mt-28 rounded-2xl border border-sky/50 bg-surface p-6 text-ink shadow-[var(--shadow-card)] sm:p-6"
       id={id}
     >
       <header>

@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import { resolve } from 'node:path'
 import babel from '@rolldown/plugin-babel'
 import tailwindcss from '@tailwindcss/vite'
+import { annotate } from '@wefaber/annotate'
 import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import { type Plugin, defineConfig } from 'vite'
 
@@ -32,6 +33,7 @@ const PROXY = {
       '/api',
       '/empleo',
       '/mercado',
+      '/emprendedores',
       '/publicar',
       '/rubro',
       '/departamento',
@@ -45,6 +47,16 @@ const PROXY = {
       '/press',
       '/investors',
       '/contacto',
+      '/que-es-jobit',
+      '/precios',
+      '/pricing',
+      '/donde-buscar-trabajo-en-uruguay',
+      '/comparativas',
+      '/trabajo-sin-experiencia',
+      '/primer-empleo',
+      '/trabajo-para-estudiantes',
+      '/trabajo-part-time',
+      '/llamados-publicos',
       '/pages.css',
     ].map((route) => [route, { target: API_TARGET, changeOrigin: true }]),
   ),
@@ -164,6 +176,22 @@ export default defineConfig(({ command }) => ({
     tailwindcss(),
     pageRoutes(),
     cliRoutes(),
+    /** Anotaciones de UI (solo dev), con los tokens de JobIt. */
+    annotate({
+      tokens: {
+        bg: '--color-mist',
+        surface: '--color-surface',
+        'surface-2': '--color-wash',
+        border: '--color-line',
+        text: '--color-ink',
+        'text-muted': '--color-muted',
+        accent: '--color-accent',
+        ring: '--color-brand',
+        danger: '--color-danger',
+        'font-ui': '--font-sans',
+        'elev-float': '--shadow-panel',
+      },
+    }),
   ],
   /** El panel es su propia entrada: nadie que entra a buscar trabajo tiene por
    * qué bajarse el código de administrar empresas. Las dos legales son html y

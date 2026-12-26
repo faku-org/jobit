@@ -1,6 +1,6 @@
 import { CATEGORIES } from '@jobit/worker/categories'
 import { DEPARTMENTS } from '@jobit/worker/departments'
-import { Loader2, Plus, Trash2 } from 'lucide-react'
+import { Loader2, Plus, Trash2 } from '../../lib/icons.tsx'
 import { useState } from 'react'
 import {
   type ServiceInput,
@@ -210,7 +210,7 @@ export function ServiceForm({ service, onSaved, onCancel }: ServiceFormProps) {
         experience.trim() === '' || !Number.isFinite(years) ? null : years,
       availability_note: availability.trim(),
       /** Lo que la API valida contra una lista cerrada viaja solo si se
-       * eligió: vacío no es una opción de la lista, es no haber elegido. */
+       * eligió: vacío indica que no se eligió ninguna opción de la lista. */
       ...(responseTime ? { response_time: responseTime } : {}),
       status,
       skills: skills
@@ -240,13 +240,13 @@ export function ServiceForm({ service, onSaved, onCancel }: ServiceFormProps) {
 
   return (
     <form
-      className="rounded-2xl border border-sky/50 bg-surface p-5 shadow-[var(--shadow-hairline)]"
+      className="rounded-2xl border border-sky/50 bg-surface p-6 shadow-[var(--shadow-hairline)]"
       onSubmit={(event) => {
         event.preventDefault()
         save('pending')
       }}
     >
-      <h2 className="text-[0.9375rem] font-semibold text-ink">
+      <h2 className="text-lead font-semibold text-ink">
         {service ? t('svc.form.editTitle') : t('svc.form.newTitle')}
       </h2>
       <p className="mt-1 text-sm text-soft">{t('svc.form.lead')}</p>

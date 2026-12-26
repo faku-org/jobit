@@ -306,6 +306,8 @@ export interface ResumeFound {
   languages: ResumeLanguage[]
   links: ResumeLink[]
   place?: { department: string; city: string } | null
+  /** Foto extraída del PDF en el navegador, ya recortada y comprimida. */
+  photo?: string | null
 }
 
 /** Suma lo que leyó un CV sin pisar lo que la persona ya cargó. */
@@ -329,6 +331,7 @@ export function mergeReading(resume: Resume, found: ResumeFound): Resume {
     ...resume,
     languages,
     links,
+    photo: resume.photo === '' && found.photo ? found.photo : resume.photo,
     department: emptyPlace && place ? place.department : resume.department,
     city: emptyPlace && place ? place.city : resume.city,
   })

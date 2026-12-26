@@ -1,4 +1,11 @@
-import { ArrowUpRight, Check, Clock3, Copy, Mail } from 'lucide-react'
+import {
+  ArrowUpRight,
+  Check,
+  Clock3,
+  Copy,
+  Mail,
+  TriangleAlert,
+} from '../../lib/icons.tsx'
 import type { Ref } from 'react'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { opensOn } from '../../lib/format.ts'
@@ -9,9 +16,9 @@ import type { Job } from '../../lib/types.ts'
 const actionClass =
   'float-pill-action inline-flex flex-1 items-center justify-center gap-1.5 px-3.5 py-2.5 text-sm font-medium transition-colors sm:flex-none sm:py-2'
 
-const primaryClass = `${actionClass} bg-panel text-onpanel hover:bg-brand focus:ring-4 focus:ring-brand/25 focus:outline-none`
+const primaryClass = `${actionClass} bg-panel text-onpanel hover:bg-brand focus:ring-4 focus:ring-brand/25 `
 
-const quietClass = `${actionClass} border border-sky/70 bg-surface text-ink hover:border-brand hover:bg-mist focus:ring-4 focus:ring-brand/25 focus:outline-none`
+const quietClass = `${actionClass} border border-sky/70 bg-surface text-ink hover:border-brand hover:bg-mist focus:ring-4 focus:ring-brand/25 `
 
 interface SendBarProps {
   job: Job
@@ -20,6 +27,10 @@ interface SendBarProps {
   mailto: string | null
   /** Hay nombre: sin él los botones piden el nombre en vez de mandar. */
   ready: boolean
+  /** Preguntas obligatorias de la empresa sin responder; 0 si no falta ninguna. */
+  missingAnswers: number
+  /** Lleva el foco a la primera pregunta obligatoria sin responder. */
+  onAskAnswers: () => void
   /** Lo que dice el pie (aviso en vivo), o null si lo que falta es el nombre. */
   status: string | null
   copied: boolean
@@ -35,6 +46,8 @@ function SendAction({
   email,
   mailto,
   ready,
+  missingAnswers,
+  onAskAnswers,
   onAskName,
   onCopy,
   onSend,
@@ -56,6 +69,14 @@ function SendAction({
   if (!ready) {
     return (
       <button className={primaryClass} type="button" onClick={onAskName}>
+        {content}
+      </button>
+    )
+  }
+  /* Nunca deshabilitado: apretarlo dice qué falta y lleva el foco ahí. */
+  if (missingAnswers > 0) {
+    return (
+      <button className={primaryClass} type="button" onClick={onAskAnswers}>
         {content}
       </button>
     )
@@ -92,6 +113,8 @@ export function SendBar({
   email,
   mailto,
   ready,
+  missingAnswers,
+  onAskAnswers,
   status,
   copied,
   onAskName,
@@ -118,10 +141,11 @@ export function SendBar({
       >
         {status ?? (
           <button
-            className="font-medium text-red-600 underline underline-offset-2 dark:text-red-400"
+            className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-danger/40 bg-danger/10 px-2.5 py-1 text-left font-medium text-danger transition-colors hover:bg-danger/15 focus:ring-4 focus:ring-brand/25"
             type="button"
             onClick={onAskName}
           >
+            <TriangleAlert aria-hidden className="size-3.5 shrink-0" />
             {t('message.send.missingName')}
           </button>
         )}
@@ -141,7 +165,9 @@ export function SendBar({
             email={email}
             job={job}
             mailto={mailto}
+            missingAnswers={missingAnswers}
             ready={ready}
+            onAskAnswers={onAskAnswers}
             onAskName={onAskName}
             onCopy={onCopy}
             onSend={onSend}

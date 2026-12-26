@@ -321,6 +321,7 @@ export interface UsageReport {
   roles: UsageLabelled[]
   emptyRoles: UsageLabelled[]
   filters: UsageCount[]
+  sections: UsageCount[]
   categories: UsageLabelled[]
   jobs: UsageJob[]
   daily: UsageDay[]
@@ -329,6 +330,110 @@ export interface UsageReport {
 
 export const getUsage = (days: number): Promise<UsageReport> =>
   send(`/usage?days=${days}`)
+
+export interface FeedbackAction {
+  at: string
+  kind: string
+  label: string
+  path?: string
+}
+
+export interface FeedbackContext {
+  title?: string
+  viewport?: { width: number; height: number }
+  scroll?: { x: number; y: number }
+  actions?: FeedbackAction[]
+}
+
+export interface FeedbackComment {
+  id: string
+  feedback_id: string
+  author: string
+  body: string
+  created_at: string
+}
+
+export interface FeedbackDevice {
+  label: string
+  browser: string
+  os: string
+  country: string
+  created_at: string
+  last_seen: string
+}
+
+export interface FeedbackActivity {
+  last_seen: string | null
+  devices: FeedbackDevice[]
+  services: { total: number; published: number }
+  reviews: number
+  applications: number
+  feedback: number
+  synced_at: string | null
+}
+
+export interface FeedbackUser {
+  id: string
+  handle: string
+  display_name: string
+  status: string
+  created_at: string
+  email_verified: boolean
+  has_email: boolean
+  totp_enabled: boolean
+  activity: FeedbackActivity
+}
+
+export type FeedbackStatus = 'open' | 'in_progress' | 'resolved' | 'dismissed'
+
+export const FEEDBACK_STATUSES: readonly FeedbackStatus[] = [
+  'open',
+  'in_progress',
+  'resolved',
+  'dismissed',
+]
+
+export interface AdminFeedback {
+  id: string
+  kind: 'bug' | 'idea' | 'other' | 'report'
+  message: string
+  contact: string
+  url: string
+  selector: string
+  element: string
+  role: string
+  tag: string
+  text: string
+  rect: string
+  status: FeedbackStatus
+  created_at: string
+  user_id: string | null
+  context: FeedbackContext
+  screenshot_url: string | null
+  comments: FeedbackComment[]
+  user: FeedbackUser | null
+}
+
+export const getFeedback = (): Promise<{ feedback: AdminFeedback[] }> =>
+  send('/feedback')
+
+export const addFeedbackComment = (
+  id: string,
+  body: string,
+): Promise<{ comment: FeedbackComment }> =>
+  send(`/feedback/${encodeURIComponent(id)}/comments`, {
+    method: 'POST',
+    body: JSON.stringify({ body }),
+  })
+
+export const setFeedbackStatus = (
+  id: string,
+  status: AdminFeedback['status'],
+): Promise<{ status: string }> =>
+  send(`/feedback/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
+  })
 
 /** El corte de inversores: agregados de las fuentes que ya existen, sin
  * datos personales. Ver `docs/metricas-admin.md`. */
@@ -426,12 +531,68 @@ export interface AdminMetricsReport {
 export const getAdminMetrics = (days: number): Promise<AdminMetricsReport> =>
   send(`/metrics?days=${days}`)
 
+export interface AdminAssumptions {
+  monthlyPriceUsd: number
+  hiringSharePct: number
+  reachSharePct: number
+  grossMarginPct: number
+  monthlyChurnPct: number
+  acquisitionSpendUsd: number
+  newPayingCompanies: number
+}
+
+export interface AdminMarketTier {
+  companies: number
+  annualUsd: number
+}
+
+export interface AdminEconomics {
+  source: { companies: number; label: string; asOf: string; url: string }
+  assumptions: AdminAssumptions
+  /** Supuestos que hoy salen de la base y le ganan al valor guardado. */
+  fromData: Partial<AdminAssumptions>
+  measured: {
+    registeredCompanies: number
+    proCompanies: number
+    premiumUsers: number
+    hasPayments: boolean
+    payingCustomers: number
+    newPayingCustomers: number
+    revenueUyu: number
+    revenueUsd: number
+    churnPct: number | null
+  }
+  tam: AdminMarketTier
+  sam: AdminMarketTier
+  som: AdminMarketTier
+  ltvUsd: number | null
+  cacUsd: number | null
+  ltvToCac: number | null
+  paybackMonths: number | null
+}
+
+export const getAdminEconomics = (): Promise<AdminEconomics> =>
+  send('/economics')
+
+export const saveAdminEconomics = (
+  assumptions: AdminAssumptions,
+): Promise<AdminEconomics> =>
+  send('/economics', { method: 'PUT', body: JSON.stringify(assumptions) })
+
 /** La URL del CSV del mismo corte; el navegador descarga con la cookie. */
 export const adminMetricsCsvUrl = (days: number): string =>
   `/api/admin/metrics.csv?days=${days}`
 
 export interface SearchConsoleRow {
   query: string
+  clicks: number
+  impressions: number
+  ctr: number
+  position: number
+}
+
+export interface SearchConsolePageRow {
+  page: string
   clicks: number
   impressions: number
   ctr: number
@@ -447,6 +608,7 @@ export type SearchConsoleReport =
       to: string
       totals: { clicks: number; impressions: number }
       rows: SearchConsoleRow[]
+      pages: SearchConsolePageRow[]
     }
 
 export const getSearchConsole = (days: number): Promise<SearchConsoleReport> =>
@@ -622,6 +784,35 @@ export const grantBoost = (
 
 export const revokeBoost = (id: string): Promise<{ status: string }> =>
   send(`/services/${id}/boost`, { method: 'DELETE' })
+
+/** Plan premium de una cuenta de usuario (#265): cupo alto de la clave de
+ * Treg compartida. Se otorga a mano hasta que exista cobro. */
+export interface TregPlan {
+  user_id: string
+  handle: string
+  display_name: string
+  until: string
+  active: boolean
+}
+
+export interface TregPlansReport {
+  plans: TregPlan[]
+  max_days: number
+}
+
+export const listTregPlans = (): Promise<TregPlansReport> => send('/user-plans')
+
+export const grantTregPlan = (
+  user: string,
+  days: number,
+): Promise<{ user_id: string; until: string }> =>
+  send(`/users/${encodeURIComponent(user)}/plan`, {
+    method: 'POST',
+    body: JSON.stringify({ days }),
+  })
+
+export const revokeTregPlan = (user: string): Promise<{ status: string }> =>
+  send(`/users/${encodeURIComponent(user)}/plan`, { method: 'DELETE' })
 
 /** Bajar la calificación o dejarla: en las dos la denuncia queda atendida. */
 export const decideReview = (

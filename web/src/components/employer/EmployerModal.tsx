@@ -1,12 +1,21 @@
-import { Briefcase, Check, ExternalLink, MapPin, Target, X } from 'lucide-react'
+import {
+  Briefcase,
+  Check,
+  ExternalLink,
+  MapPin,
+  Target,
+  X,
+} from '../../lib/icons.tsx'
 import { m } from 'motion/react'
 import { useCallback, useEffect, useState } from 'react'
+import { useLocale, useT } from '../../hooks/useLocale.ts'
 import {
   type EmployerProfile,
   employerPagePath,
   fetchEmployer,
 } from '../../lib/employers.ts'
-import { islandTransition } from '../../lib/motion.ts'
+import { formatPesos, WORK_MODE_KEY } from '../../lib/format.ts'
+import { islandTransition, press } from '../../lib/motion.ts'
 import { chipClass, iconButtonClass, mutedChip } from '../../lib/styles.ts'
 
 interface EmployerModalProps {
@@ -19,14 +28,6 @@ interface EmployerModalProps {
   onFilter: () => void
   onClose: () => void
 }
-
-const MODE_LABEL: Record<string, string> = {
-  onsite: 'Presencial',
-  remote: 'Remoto',
-  hybrid: 'Híbrido',
-}
-
-const pesos = (value: number): string => `$ ${value.toLocaleString('es-UY')}`
 
 function Row({ items }: { items: { label: string; count: number }[] }) {
   if (items.length === 0) return null
@@ -56,9 +57,16 @@ export function EmployerModal({
   onFilter,
   onClose,
 }: EmployerModalProps) {
+  const t = useT()
+  const locale = useLocale()
   const [profile, setProfile] = useState<EmployerProfile | null>(null)
   const [closing, setClosing] = useState(false)
   const close = useCallback(() => setClosing(true), [])
+
+  const modeLabel = (value: string): string => {
+    const key = WORK_MODE_KEY[value as keyof typeof WORK_MODE_KEY]
+    return key ? t(key) : value
+  }
 
   useEffect(() => {
     const controller = new AbortController()
@@ -118,22 +126,24 @@ export function EmployerModal({
           </span>
           <div className="min-w-0 flex-1">
             <h2
-              className="text-[1.0625rem] leading-snug font-semibold tracking-tight text-ink"
+              className="text-title leading-snug font-semibold tracking-tight text-ink"
               id="employer-modal-title"
             >
               {profile?.label ?? label}
             </h2>
             <p className="mt-0.5 text-xs text-muted">
               {profile
-                ? `${profile.count} oferta${profile.count === 1 ? '' : 's'} publicada${profile.count === 1 ? '' : 's'}`
-                : 'Cargando…'}
+                ? profile.count === 1
+                  ? t('employer.offersOne')
+                  : t('employer.offersMany', { count: profile.count })
+                : t('employer.loading')}
             </p>
           </div>
           <m.button
-            aria-label="Cerrar"
+            aria-label={t('employer.close')}
             className={iconButtonClass}
             type="button"
-            whileTap={{ scale: 0.9 }}
+            whileTap={press}
             onClick={close}
           >
             <X aria-hidden className="size-4" />
@@ -150,7 +160,7 @@ export function EmployerModal({
                 </span>
                 {profile.modes.map((mode) => (
                   <span key={mode.value} className={mutedChip}>
-                    {MODE_LABEL[mode.value] ?? mode.value}
+                    {modeLabel(mode.value)}
                     <span className="tabular-nums opacity-60">
                       {mode.count}
                     </span>
@@ -158,7 +168,7 @@ export function EmployerModal({
                 ))}
                 {profile.noExperience > 0 ? (
                   <span className={mutedChip}>
-                    Sin experiencia
+                    {t('card.noExperience')}
                     <span className="tabular-nums opacity-60">
                       {profile.noExperience}
                     </span>
@@ -169,17 +179,24 @@ export function EmployerModal({
               {salary ? (
                 <section>
                   <h3 className="text-sm font-semibold text-ink">
-                    Sueldo publicado
+                    {t('employer.salaryTitle')}
                   </h3>
                   <p className="mt-1 text-sm text-ink">
-                    mediana{' '}
+                    {t('employer.median')}{' '}
                     <strong className="font-semibold">
-                      {pesos(salary.median)}
+                      {formatPesos(salary.median, locale)}
                     </strong>
                     <span className="text-muted">
                       {' '}
-                      · {pesos(salary.min)} a {pesos(salary.max)} ·{' '}
-                      {salary.count} {salary.count === 1 ? 'aviso' : 'avisos'}
+                      ·{' '}
+                      {t('employer.salaryRange', {
+                        min: formatPesos(salary.min, locale),
+                        max: formatPesos(salary.max, locale),
+                      })}{' '}
+                      ·{' '}
+                      {salary.count === 1
+                        ? t('employer.noticeOne')
+                        : t('employer.notices', { count: salary.count })}
                     </span>
                   </p>
                 </section>
@@ -188,7 +205,7 @@ export function EmployerModal({
               {profile.roles.length > 0 ? (
                 <section>
                   <h3 className="text-sm font-semibold text-ink">
-                    Puestos más pedidos
+                    {t('employer.rolesTitle')}
                   </h3>
                   <div className="mt-2">
                     <Row
@@ -203,7 +220,9 @@ export function EmployerModal({
 
               {profile.categories.length > 1 ? (
                 <section>
-                  <h3 className="text-sm font-semibold text-ink">Rubros</h3>
+                  <h3 className="text-sm font-semibold text-ink">
+                    {t('employer.categoriesTitle')}
+                  </h3>
                   <div className="mt-2">
                     <Row
                       items={profile.categories.map((entry) => ({
@@ -215,25 +234,22 @@ export function EmployerModal({
                 </section>
               ) : null}
 
-              <p className="text-[0.6875rem] leading-relaxed text-faint">
-                Es lo que JobIt ve en sus ofertas; no hay dato de empleados ni
-                de la empresa por fuera del tablero.
+              <p className="text-caption leading-relaxed text-faint">
+                {t('employer.note')}
               </p>
 
               <a
                 className="inline-flex items-center gap-1.5 text-xs font-medium text-link hover:underline"
                 href={employerPagePath(slug)}
-                rel="noopener"
+                rel="noopener noreferrer"
                 target="_blank"
               >
                 <ExternalLink aria-hidden className="size-3.5" />
-                Página pública de la empresa
+                {t('employer.publicPage')}
               </a>
             </>
           ) : (
-            <p className="text-sm text-muted">
-              Buscando las ofertas de esta empresa…
-            </p>
+            <p className="text-sm text-muted">{t('employer.searching')}</p>
           )}
         </div>
 
@@ -248,7 +264,7 @@ export function EmployerModal({
             onClick={onToggleWorked}
           >
             <Check aria-hidden className="size-4" />
-            {worked ? 'Ya trabajé acá' : '¿Trabajaste acá?'}
+            {worked ? t('employer.worked') : t('employer.workedAsk')}
           </button>
           <button
             className="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-panel px-3.5 py-2 text-sm font-medium text-onpanel transition-colors hover:bg-brand"
@@ -256,7 +272,7 @@ export function EmployerModal({
             onClick={onFilter}
           >
             <Target aria-hidden className="size-4" />
-            Ver solo sus ofertas
+            {t('employer.onlyOffers')}
           </button>
         </div>
       </m.div>

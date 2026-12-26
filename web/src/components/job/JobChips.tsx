@@ -11,9 +11,9 @@ import {
   Star,
   Tag as TagIcon,
   Wallet,
-} from 'lucide-react'
+} from '../../lib/icons.tsx'
 import { AnimatePresence, m } from 'motion/react'
-import { useState } from 'react'
+import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { useDismissable } from '../../hooks/useDismissable.ts'
 import { useLocale, useT } from '../../hooks/useLocale.ts'
 import { durationOf } from '../../lib/duration.ts'
@@ -31,7 +31,7 @@ import { htmlLang } from '../../lib/i18n.ts'
 import { rubroLabel } from '../../lib/rubros.ts'
 import { formatWeeklyHours, jobWeeklyHours } from '../../lib/schedule.ts'
 import { type Profile, meetsEducation } from '../../lib/profile.ts'
-import { fadeUpTransition } from '../../lib/motion.ts'
+import { fadeUpTransition, press } from '../../lib/motion.ts'
 import {
   chipClass,
   menuItemClass,
@@ -99,19 +99,59 @@ function TagChip({ tag, actions, icon: Icon, tone = mutedChip }: TagChipProps) {
   const t = useT()
   const [open, setOpen] = useState(false)
   const container = useDismissable<HTMLSpanElement>(open, () => setOpen(false))
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
   const preferred = isPreferredTag(tag, actions.preferences)
+
+  useEffect(() => {
+    if (!open) return
+    menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
+  }, [open])
+
+  const onMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const items = [
+      ...(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ??
+        []),
+    ]
+    if (items.length === 0) return
+    const index = items.indexOf(document.activeElement as HTMLElement)
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      items[(index + 1) % items.length]?.focus()
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      items[(index - 1 + items.length) % items.length]?.focus()
+    } else if (event.key === 'Home') {
+      event.preventDefault()
+      items[0]?.focus()
+    } else if (event.key === 'End') {
+      event.preventDefault()
+      items[items.length - 1]?.focus()
+    } else if (event.key === 'Escape') {
+      event.preventDefault()
+      setOpen(false)
+      triggerRef.current?.focus()
+    }
+  }
 
   return (
     <span ref={container} className="relative inline-flex">
       <m.button
+        ref={triggerRef}
         aria-expanded={open}
         aria-haspopup="menu"
-        className={`${tone} transition-colors hover:text-ink ${
-          preferred ? 'ring-1 ring-brand' : ''
-        } ${open ? 'ring-1 ring-brand' : ''}`}
+        className={`${tone} transition-colors hover:text-ink max-md:min-h-10 ${
+          preferred ? 'outline-1 -outline-offset-1 outline-brand' : ''
+        } ${open ? 'outline-1 -outline-offset-1 outline-brand' : ''}`}
         type="button"
-        whileTap={{ scale: 0.95 }}
+        whileTap={press}
         onClick={() => setOpen((current) => !current)}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowDown' && !open) {
+            event.preventDefault()
+            setOpen(true)
+          }
+        }}
       >
         {Icon ? <Icon aria-hidden className="size-3.5" /> : null}
         {tag.label.charAt(0).toUpperCase() + tag.label.slice(1)}
@@ -123,12 +163,14 @@ function TagChip({ tag, actions, icon: Icon, tone = mutedChip }: TagChipProps) {
       <AnimatePresence>
         {open ? (
           <m.div
+            ref={menuRef}
             animate={{ opacity: 1, y: 0 }}
             className={`${popoverClass} top-full left-0 mt-1 w-52`}
             exit={{ opacity: 0, y: -4 }}
             initial={{ opacity: 0, y: -4 }}
             role="menu"
             transition={fadeUpTransition}
+            onKeyDown={onMenuKeyDown}
           >
             <MenuItem
               icon={ListFilter}

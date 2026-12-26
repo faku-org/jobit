@@ -14,18 +14,35 @@ import {
   sortEmployerDirectory,
   type DirectorySort,
 } from './employer-directory.ts'
-import { employerJobs, employerProfile } from './employers.ts'
+import {
+  employerJobsFromGroup,
+  employerProfileFromGroup,
+  findEmployerGroup,
+  groupEmployers,
+} from './employers.ts'
 import { loadFeed, lookupJob } from './feed.ts'
 import { islandSrc } from './island.ts'
 import { buildMarketReport } from './market.ts'
 import {
   type SitemapEntry,
+  BUYER_GUIDES,
+  COMPARISONS,
+  PORTALS_PATH,
+  aboutPageHtml,
+  buyerGuide,
+  buyerGuidePageHtml,
   categoryPageHtml,
   categorySlugs,
+  businessPageHtml,
+  comparison,
+  comparisonPageHtml,
+  comparisonsIndexHtml,
   contactPageHtml,
   departmentPageHtml,
   designPageHtml,
   htmlResponse,
+  portalsPageHtml,
+  pricingPageHtml,
   interviewPageHtml,
   jobPageHtml,
   jobsByCategory,
@@ -45,6 +62,7 @@ import {
 } from './pages.ts'
 import * as services from './services.ts'
 import type { ContentItem, ContentKind } from '@jobit/worker/content/types'
+import { departmentOf } from '@jobit/worker/departments'
 import { loadContent, queryContent } from './content.ts'
 import {
   resourceCategories,
@@ -59,6 +77,14 @@ import { roleGuides, roleInterviewPageHtml } from './interview.ts'
  * delante de la app por nginx. Son documentos HTML sueltos: el navegador que
  * entra a una los lee, y desde ahí salta a la app para la experiencia completa.
  */
+async function renderBuyerGuide(slug: string): Promise<Response> {
+  const guide = buyerGuide(slug)
+  if (!guide) return htmlResponse(notFoundPage(), 404)
+  const feed = await loadFeed()
+  const jobs = feed.ok ? feed.value.jobs.filter(guide.filter) : []
+  return htmlResponse(buyerGuidePageHtml(guide, jobs))
+}
+
 export const site = new Elysia()
   // La cabecera (conteo) y el pie (arte) salen de las ofertas de hoy: el
   // tablero se carga antes de cada página, también las que no lo usan.
@@ -93,6 +119,8 @@ export const site = new Elysia()
       marketPageHtml(buildMarketReport(feed.value.jobs, feed.value.scraped_at)),
     )
   })
+  /** Indicadores para emprendedores; el dólar y el mercado viven en la app. */
+  .get('/emprendedores', () => htmlResponse(businessPageHtml()))
   /** La puerta indexable para quien publica; el ingreso al panel vive en /empresas/entrar. */
   .get('/publicar', () => htmlResponse(publishPageHtml()))
   /** Las páginas de marca: diseño, prensa, inversores y contacto. */
@@ -100,6 +128,34 @@ export const site = new Elysia()
   .get('/press', () => htmlResponse(pressPageHtml()))
   .get('/investors', () => htmlResponse(investorsPageHtml()))
   .get('/contacto', () => htmlResponse(contactPageHtml()))
+  .get('/que-es-jobit', () => htmlResponse(aboutPageHtml()))
+  .get('/precios', () => htmlResponse(pricingPageHtml()))
+  .get(
+    '/pricing',
+    () =>
+      new Response(null, { status: 301, headers: { location: '/precios' } }),
+  )
+  /** Dónde buscar trabajo: con cuántas ofertas enlaza JobIt de cada fuente. */
+  .get(PORTALS_PATH, async () => {
+    const feed = await loadFeed()
+    return htmlResponse(portalsPageHtml(feed.ok ? feed.value : null))
+  })
+  .get('/comparativas', () => htmlResponse(comparisonsIndexHtml()))
+  .get('/comparativas/:slug', ({ params }) => {
+    const item = comparison(params.slug)
+    return item
+      ? htmlResponse(comparisonPageHtml(item))
+      : htmlResponse(notFoundPage(), 404)
+  })
+  .get('/trabajo-sin-experiencia', () =>
+    renderBuyerGuide('trabajo-sin-experiencia'),
+  )
+  .get('/primer-empleo', () => renderBuyerGuide('primer-empleo'))
+  .get('/trabajo-para-estudiantes', () =>
+    renderBuyerGuide('trabajo-para-estudiantes'),
+  )
+  .get('/trabajo-part-time', () => renderBuyerGuide('trabajo-part-time'))
+  .get('/llamados-publicos', () => renderBuyerGuide('llamados-publicos'))
   .get('/rubro/:slug', async ({ params, status }) => {
     const feed = await loadFeed()
     if (!feed.ok)
@@ -110,14 +166,26 @@ export const site = new Elysia()
       ? htmlResponse(categoryPageHtml(params.slug, jobs))
       : htmlResponse(notFoundPage(), 404)
   })
-  .get('/departamento/:slug', async ({ params, status }) => {
+  .get('/departamento/:slug', async ({ params, request, status }) => {
+    const canonical = departmentOf(params.slug)
+    if (!canonical) return htmlResponse(notFoundPage(), 404)
+    if (canonical !== params.slug) {
+      const url = new URL(request.url)
+      return new Response(null, {
+        status: 301,
+        headers: {
+          location: `/departamento/${encodeURIComponent(canonical)}${url.search}`,
+        },
+      })
+    }
+
     const feed = await loadFeed()
     if (!feed.ok)
       return status(503, { error: 'las ofertas no están disponibles' })
 
-    const jobs = jobsByDepartment(feed.value, params.slug)
+    const jobs = jobsByDepartment(feed.value, canonical)
     return jobs.length > 0
-      ? htmlResponse(departmentPageHtml(params.slug, jobs))
+      ? htmlResponse(departmentPageHtml(canonical, jobs))
       : htmlResponse(notFoundPage(), 404)
   })
   .get('/puesto/:slug', async ({ params, status }) => {
@@ -219,8 +287,14 @@ export const site = new Elysia()
     if (!feed.ok)
       return status(503, { error: 'las ofertas no están disponibles' })
 
-    const profile = employerProfile(feed.value.jobs, params.slug)
-    const jobs = employerJobs(feed.value.jobs, params.slug)
+    /** Un solo agrupado para la ficha y sus ofertas: antes cada una recorría
+     * todo el tablero por su cuenta. */
+    const group = findEmployerGroup(
+      groupEmployers(feed.value.jobs),
+      params.slug,
+    )
+    const profile = group ? employerProfileFromGroup(group) : null
+    const jobs = group ? employerJobsFromGroup(group) : []
     if (!profile || jobs.length === 0) return htmlResponse(notFoundPage(), 404)
 
     const account = companies
@@ -254,12 +328,27 @@ export const site = new Elysia()
     const entries: SitemapEntry[] = [
       { path: '/', changefreq: 'daily', priority: 1 },
       { path: '/mercado', changefreq: 'daily', priority: 0.8 },
+      { path: '/emprendedores', changefreq: 'monthly', priority: 0.7 },
       { path: '/publicar', changefreq: 'monthly', priority: 0.6 },
       { path: '/empresas', changefreq: 'daily', priority: 0.7 },
       { path: '/design', changefreq: 'monthly', priority: 0.5 },
       { path: '/press', changefreq: 'monthly', priority: 0.5 },
       { path: '/investors', changefreq: 'monthly', priority: 0.6 },
       { path: '/contacto', changefreq: 'yearly', priority: 0.4 },
+      { path: '/que-es-jobit', changefreq: 'monthly', priority: 0.7 },
+      { path: '/precios', changefreq: 'monthly', priority: 0.6 },
+      { path: PORTALS_PATH, changefreq: 'daily', priority: 0.8 },
+      { path: '/comparativas', changefreq: 'monthly', priority: 0.6 },
+      ...COMPARISONS.map((item) => ({
+        path: `/comparativas/${item.slug}`,
+        changefreq: 'monthly' as const,
+        priority: 0.6,
+      })),
+      ...BUYER_GUIDES.map((guide) => ({
+        path: `/${guide.slug}`,
+        changefreq: 'weekly' as const,
+        priority: 0.7,
+      })),
       { path: '/terminos', changefreq: 'yearly', priority: 0.2 },
       { path: '/privacidad', changefreq: 'yearly', priority: 0.2 },
       ...services.list({ status: 'published' }).map((service) => ({

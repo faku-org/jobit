@@ -1,4 +1,4 @@
-import { ListChecks, Loader2, Plus, Trash2, X } from 'lucide-react'
+import { ListChecks, Loader2, Plus, Trash2, X } from '../lib/icons.tsx'
 import { useEffect, useState } from 'react'
 import { useT } from '../hooks/useLocale.ts'
 import {
@@ -15,7 +15,7 @@ import {
 import { getQuestions, saveQuestions } from './api.ts'
 
 const field =
-  'w-full rounded-lg border border-sky/70 bg-mist px-2.5 py-2 text-sm text-ink outline-none focus:border-brand'
+  'w-full rounded-lg border border-sky/70 bg-mist px-2.5 py-2 text-sm text-ink focus:border-brand'
 
 /**
  * El editor de preguntas y requisitos de una oferta. Controlado: quien lo monta
@@ -92,7 +92,7 @@ export function OfferQuestions({
             </select>
             <button
               aria-label={t('panel.q.removeQuestion')}
-              className="ml-auto rounded-lg p-1.5 text-muted hover:bg-red-50 hover:text-red-600"
+              className="ml-auto rounded-lg p-1.5 text-muted hover:bg-danger/10 hover:text-danger"
               type="button"
               onClick={() =>
                 onChange(value.filter((current) => current.id !== question.id))
@@ -103,6 +103,7 @@ export function OfferQuestions({
           </div>
 
           <input
+            aria-label={t('panel.q.questionPlaceholder')}
             className={field}
             maxLength={200}
             placeholder={t('panel.q.questionPlaceholder')}
@@ -117,6 +118,7 @@ export function OfferQuestions({
               {question.options.map((option, at) => (
                 <div key={at} className="flex items-center gap-2">
                   <input
+                    aria-label={t('panel.q.optionPlaceholder', { n: at + 1 })}
                     className={field}
                     maxLength={80}
                     placeholder={t('panel.q.optionPlaceholder', { n: at + 1 })}

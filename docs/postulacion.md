@@ -33,7 +33,7 @@ página.
    separalos con coma, `;`, " y " o " e ").
 4. Editá la plantilla si querés. La vista previa se actualiza sola.
 5. Mandalo desde el pie flotante:
-   - La oferta trae un mail: "Abrir en mi correo" arma un `mailto:` con asunto
+   - La oferta trae un mail: "Enviar con mi correo" arma un `mailto:` con asunto
      y cuerpo.
    - No trae mail: "Copiar y abrir el aviso" copia el mensaje y abre la oferta.
    - "Copiar" copia sin salir.
@@ -85,11 +85,37 @@ fábrica (`lib/message.ts`, `DEFAULT_TEMPLATES`).
 `findContactEmail` (`lib/message.ts`) usa sólo lo que la oferta ya trae, no
 inventa nada:
 
-1. Un `mailto:` en el enlace de postulación gana siempre. Si está roto, no se
-   adivina en el texto.
-2. Si no, busca en la descripción y los requisitos. Ignora `noreply`, archivos
+1. Un `contact_email` válido ya resuelto en el scraping (de la oferta o del
+   sitio de la empresa) gana siempre. Si no tiene forma de mail o es de las
+   que no leen (`noreply`, ejemplo), se ignora y sigue la lista de siempre.
+2. Un `mailto:` en el enlace de postulación. Si está roto, no se adivina en el
+   texto.
+3. Si no, busca en la descripción y los requisitos. Ignora `noreply`, archivos
    (`logo@2x.png`) y dominios de ejemplo.
-3. Con más de una dirección distinta devuelve nada: la persona usa "Copiar".
+4. Con más de una dirección distinta devuelve nada: la persona usa "Copiar".
+
+De dónde salió lo dice `contactEmailSource`: el aviso o el sitio de la empresa
+(con su dominio). La tarjeta y la ficha lo muestran junto al correo, y el
+compositor con un chip junto al "Para".
+
+## Postular por correo en ofertas scrapeadas
+
+Cuando una oferta abierta tiene un correo resoluble, el "Postularme" de la
+tarjeta y de la ficha abre el compositor directo —sin salir a la fuente— y el
+correo de la empresa se ve en una línea sutil sobre los botones. Recién al
+enviar (`mailto:`) cuenta la salida a postular, como siempre. Sin un correo
+verificado queda el flujo de siempre: enlace externo a la oferta y "Copiar y
+abrir el aviso" si se arma el mensaje.
+
+Si la empresa pide preguntas de filtro (`source_questions`, las de la fuente),
+el compositor las muestra en una tarjeta "Preguntas de la empresa" (radio en
+las simples, casillas en las múltiples). Las respuestas viven sólo en el
+compositor, aparecen en vivo en la vista previa y se pegan al final del
+cuerpo (`Preguntas de la empresa:` numeradas), sin tocar la plantilla. Las
+obligatorias hay que responderlas: el botón de enviar nunca se deshabilita;
+al apretarlo, el pie dice cuántas faltan, las preguntas faltantes se marcan y
+el foco va a la primera. Respondidas, se envía como siempre. Con preguntas y
+sin correo rige el mismo armado y el fallback de copiar y abrir el aviso.
 
 ## Largo del `mailto`
 

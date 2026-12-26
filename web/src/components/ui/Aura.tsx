@@ -14,7 +14,7 @@ interface AuraProps {
   className?: string
   /** The corner a plain rounded box would have (`radius-2xl` on a surface,
    * `radius-xl` on the panel). It goes in as `--aura-radius`, never as a
-   * `border-radius`: the aura works out the squircle and the inner curve. */
+   * `border-radius`: the aura works out the inner curve from it. */
   radius?: 'xl' | '2xl'
   /** False skips the opening busy beat, for a result that should arrive calm. */
   intro?: boolean

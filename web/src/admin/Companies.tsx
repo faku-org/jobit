@@ -63,11 +63,27 @@ export function Companies({ onFail, onCount }: Props) {
 
   const create = (input: CompanyInput) => createCompany(input).then(refresh)
 
+  /** La nota se guarda sola al salir de la fila; un error se informa y se
+   * puede reintentar desde el estado del campo. */
+  const setNotes = async (id: string, notes: string) => {
+    setBusyId(id)
+    try {
+      await updateCompany(id, { notes })
+      await refresh()
+    } catch (cause) {
+      onFail(cause)
+      throw cause
+    } finally {
+      setBusyId(null)
+    }
+  }
+
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
         <button
-          className={`rounded-lg px-2.5 py-1.5 text-xs font-medium ${status === '' ? 'bg-panel text-onpanel' : 'border border-sky/70 text-ink hover:bg-mist'}`}
+          aria-pressed={status === ''}
+          className={`rounded-lg px-2.5 py-1.5 text-xs font-medium max-md:min-h-10 ${status === '' ? 'bg-panel text-onpanel' : 'border border-sky/70 text-ink hover:bg-mist'}`}
           type="button"
           onClick={() => setStatus('')}
         >
@@ -76,7 +92,8 @@ export function Companies({ onFail, onCount }: Props) {
         {COMPANY_STATUSES.map((value) => (
           <button
             key={value}
-            className={`rounded-lg px-2.5 py-1.5 text-xs font-medium ${status === value ? 'bg-panel text-onpanel' : 'border border-sky/70 text-ink hover:bg-mist'}`}
+            aria-pressed={status === value}
+            className={`rounded-lg px-2.5 py-1.5 text-xs font-medium max-md:min-h-10 ${status === value ? 'bg-panel text-onpanel' : 'border border-sky/70 text-ink hover:bg-mist'}`}
             type="button"
             onClick={() => setStatus(value)}
           >
@@ -88,8 +105,10 @@ export function Companies({ onFail, onCount }: Props) {
         ))}
 
         <input
-          className="ml-auto w-44 rounded-lg border border-sky/70 bg-surface px-2.5 py-1.5 text-xs text-ink outline-none focus:border-brand"
+          aria-label={t('admin.search')}
+          className="ml-auto w-44 rounded-lg border border-sky/70 bg-surface px-2.5 py-1.5 text-xs text-ink focus:border-brand"
           placeholder={t('admin.search')}
+          type="search"
           value={q}
           onChange={(event) => setQ(event.target.value)}
         />
@@ -113,9 +132,7 @@ export function Companies({ onFail, onCount }: Props) {
               busy={busyId === company.id}
               company={company}
               onRemove={() => act(company.id, () => deleteCompany(company.id))}
-              onSetNotes={(notes) =>
-                act(company.id, () => updateCompany(company.id, { notes }))
-              }
+              onSetNotes={(notes) => setNotes(company.id, notes)}
               onSetStatus={(next) =>
                 act(company.id, () =>
                   updateCompany(company.id, { status: next }),

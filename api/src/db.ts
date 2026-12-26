@@ -537,6 +537,69 @@ CREATE TABLE IF NOT EXISTS payment_orders (
 
 CREATE INDEX IF NOT EXISTS payment_orders_external ON payment_orders (provider, external_id);
 CREATE INDEX IF NOT EXISTS payment_orders_service ON payment_orders (service_id);
+
+/* Feedback de quien usa la app: bugs, ideas u otras cosas, opcionalmente con
+   el elemento de la página señalado. Lo escribe la persona a propósito (no
+   es una categoría de privacidad) y no guarda IP ni user agent. Tabla nueva:
+   alcanza con CREATE TABLE IF NOT EXISTS. */
+CREATE TABLE IF NOT EXISTS feedback (
+  id         TEXT PRIMARY KEY,
+  kind       TEXT NOT NULL,
+  message    TEXT NOT NULL,
+  contact    TEXT NOT NULL DEFAULT '',
+  url        TEXT NOT NULL DEFAULT '',
+  selector   TEXT NOT NULL DEFAULT '',
+  element    TEXT NOT NULL DEFAULT '',
+  role       TEXT NOT NULL DEFAULT '',
+  tag        TEXT NOT NULL DEFAULT '',
+  text       TEXT NOT NULL DEFAULT '',
+  rect       TEXT NOT NULL DEFAULT '',
+  status     TEXT NOT NULL DEFAULT 'open',
+  created_at TEXT NOT NULL,
+  user_id    TEXT REFERENCES users(id) ON DELETE SET NULL,
+  context    TEXT NOT NULL DEFAULT '',
+  screenshot TEXT NOT NULL DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS feedback_status ON feedback (status, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS feedback_comments (
+  id          TEXT PRIMARY KEY,
+  feedback_id TEXT NOT NULL REFERENCES feedback(id) ON DELETE CASCADE,
+  author      TEXT NOT NULL,
+  body        TEXT NOT NULL,
+  created_at  TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS feedback_comments_feedback
+  ON feedback_comments (feedback_id, created_at);
+
+/* Clave de Treg por defecto (#265). user_plans guarda hasta qué día vale el
+   plan premium de una cuenta de usuario (misma idea que company_ai.plan_until,
+   pero atada a la identidad de usuario, no a la del panel ni a la empresa).
+   treg_usage cuenta cuántas búsquedas con la clave compartida hizo una cuenta
+   en el día (YYYY-MM-DD): nunca guarda la hora ni el texto de la consulta.
+   Tablas nuevas: alcanza con CREATE TABLE IF NOT EXISTS. */
+CREATE TABLE IF NOT EXISTS user_plans (
+  user_id    TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  plan_until TEXT NOT NULL DEFAULT '',
+  updated_at TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS treg_usage (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  day     TEXT NOT NULL,
+  count   INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, day)
+);
+
+CREATE INDEX IF NOT EXISTS treg_usage_day ON treg_usage (day);
+
+/* Supuestos de la economía unitaria del admin (#374): una sola fila JSON. */
+CREATE TABLE IF NOT EXISTS economics_assumptions (
+  id   INTEGER PRIMARY KEY CHECK (id = 1),
+  data TEXT NOT NULL
+);
 `
 
 /**
@@ -623,6 +686,14 @@ function migrate(database: Database): void {
   add('users', 'email_code_hash', "TEXT NOT NULL DEFAULT ''")
   add('users', 'email_code_expires', "TEXT NOT NULL DEFAULT ''")
   add('users', 'email_code_tries', 'INTEGER NOT NULL DEFAULT 0')
+
+  /* El feedback puede venir de una cuenta iniciada y traer contexto y captura. */
+  add('feedback', 'user_id', 'TEXT REFERENCES users(id) ON DELETE SET NULL')
+  add('feedback', 'context', "TEXT NOT NULL DEFAULT ''")
+  add('feedback', 'screenshot', "TEXT NOT NULL DEFAULT ''")
+  /* El índice va acá y no en el SCHEMA: en una base vieja la columna todavía
+     no existe cuando corre el SCHEMA, y crearlo ahí haría fallar el arranque. */
+  database.run('CREATE INDEX IF NOT EXISTS feedback_user ON feedback (user_id)')
 
   add('company_accounts', 'totp_secret_enc', 'TEXT')
   add('company_accounts', 'totp_enabled', 'INTEGER NOT NULL DEFAULT 0')

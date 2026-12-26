@@ -1,4 +1,4 @@
-import { Download, Share2 } from 'lucide-react'
+import { Download, Share2 } from '../../lib/icons.tsx'
 import { useEffect, useRef, useState } from 'react'
 import { type Translate, useT } from '../../hooks/useLocale.ts'
 import type { MessageKey } from '../../lib/i18n.ts'

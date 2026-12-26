@@ -1,15 +1,21 @@
 import {
   type PlaceState,
+  commuteFareNote,
   directionsUrl,
   placeState,
   uberUrl,
 } from '../place.ts'
 import type { Job, JobsFile } from '../types.ts'
+import { DEV_REFRESH_PREAMBLE, isDevEntry } from './dev.ts'
 import { escapeHtml, publicOrigin } from './html.ts'
 import { ICON, icon } from './icons.ts'
 import { requirementsHtml, richText } from './job-text.ts'
 import { type PageMeta, layout } from './layout.ts'
-import { normalizeDescription } from '@jobit/worker/description-text'
+import {
+  cleanLostSymbols,
+  normalizeDescription,
+} from '@jobit/worker/description-text'
+import { companyDisplayName } from '@jobit/worker/company'
 import {
   JOB_TYPE_LABEL,
   LEVEL_LABEL,
@@ -70,11 +76,13 @@ export function jobPostingLd(job: Job): Record<string, unknown> | null {
     '@context': 'https://schema.org',
     '@type': 'JobPosting',
     title: job.title,
-    description: job.description || job.requirements || job.title,
+    description: cleanLostSymbols(
+      job.description || job.requirements || job.title,
+    ),
     datePosted: job.date_posted.slice(0, 10),
     hiringOrganization: {
       '@type': 'Organization',
-      name: job.company ?? 'JobIt',
+      name: companyDisplayName(job.company) ?? 'JobIt',
       ...(job.company_url ? { sameAs: job.company_url } : {}),
     },
     jobLocation: { '@type': 'Place', address },
@@ -235,11 +243,11 @@ function keepSearching(job: Job, similar: Job[]): string {
   const role = roleOf(job.title)
   const links = [
     role
-      ? `<li><a href="/puesto/${encodeURIComponent(role.slug)}">${icon('next', 14)}${escapeHtml(role.label)}</a></li>`
+      ? `<li><a href="/puesto/${encodeURIComponent(role.slug)}">${icon('chevronRight', 14)}${escapeHtml(role.label)}</a></li>`
       : '',
-    `<li><a href="/rubro/${encodeURIComponent(job.category)}">${icon('next', 14)}${escapeHtml(job.category_label)}</a></li>`,
+    `<li><a href="/rubro/${encodeURIComponent(job.category)}">${icon('chevronRight', 14)}${escapeHtml(job.category_label)}</a></li>`,
     job.department
-      ? `<li><a href="/departamento/${encodeURIComponent(job.department)}">${icon('next', 14)}${escapeHtml(job.department)}</a></li>`
+      ? `<li><a href="/departamento/${encodeURIComponent(job.department)}">${icon('chevronRight', 14)}${escapeHtml(job.department)}</a></li>`
       : '',
   ].filter(Boolean)
 
@@ -251,7 +259,7 @@ function keepSearching(job: Job, similar: Job[]): string {
       ? `<section class="similar" aria-labelledby="similar-title"><h2 id="similar-title">Ofertas parecidas</h2><ul>${similar
           .map(
             (other) =>
-              `<li><a href="/empleo/${encodeURIComponent(other.id)}"><strong>${escapeHtml(other.title)}</strong><span>${escapeHtml(other.company ?? 'JobIt')} · ${escapeHtml(whereOf(other))}</span></a></li>`,
+              `<li><a href="/empleo/${encodeURIComponent(other.id)}"><strong>${escapeHtml(other.title)}</strong><span>${escapeHtml(companyDisplayName(other.company) ?? 'JobIt')} · ${escapeHtml(whereOf(other))}</span></a></li>`,
           )
           .join('')}</ul></section>`
       : ''
@@ -271,14 +279,15 @@ const EXTERNAL = 'rel="noopener noreferrer" target="_blank"'
 /**
  * "Dónde se trabaja": la dirección, el horario de atención y qué se puede hacer
  * con ella. Todo lo que sale de acá a un tercero es un enlace que la persona
- * toca: la página no pide nada hasta entonces. El mapa propio solo se ofrece
- * con coordenadas y con la isla (`mapReady`); el clic lo carga (`islands/job.ts`).
+ * toca: la página no pide nada hasta entonces. El mapa y la estimación de
+ * tiempo y costo con la ubicación propia solo se ofrecen con coordenadas y con
+ * la isla; el clic los carga (`islands/job.ts`).
  */
 function placeFact(
   job: Job,
   state: PlaceState,
   hours: string | null,
-  mapReady: boolean,
+  islandReady: boolean,
 ): string {
   if (state.kind === 'region') return ''
   const head = `<div class="fact place">${icon('pin', 20)}<dl><dt>Dónde se trabaja</dt>`
@@ -296,21 +305,54 @@ function placeFact(
     ? `https://www.openstreetmap.org/?mlat=${geo.lat}&mlon=${geo.lng}#map=17/${geo.lat}/${geo.lng}`
     : mapUrl(text, job)
   const showMap =
-    geo && mapReady
+    geo && islandReady
       ? `<button type="button" class="act" data-map-open aria-expanded="false" aria-controls="place-map" data-open-label="Ver en el mapa" data-close-label="Ocultar el mapa">${icon('pin', 14)}<span data-map-label>Ver en el mapa</span></button>`
       : link(openMap, 'Ver en el mapa')
+
+  const commute =
+    geo && islandReady
+      ? `<button type="button" class="act" data-commute-open aria-expanded="false" aria-controls="place-commute" data-open-label="Tiempo y costo desde tu ubicación" data-close-label="Ocultar la estimación">${icon('clock', 14)}<span data-commute-label>Tiempo y costo</span></button>`
+      : ''
 
   const acts = [
     showMap,
     link(directionsUrl(destination, 'transit'), 'Cómo llegar'),
     link(directionsUrl(destination, 'driving'), 'En auto'),
     geo ? link(uberUrl(geo, text), 'Pedir un Uber') : '',
+    commute,
   ]
     .filter(Boolean)
     .join('')
 
-  return `${head}<dd>${escapeHtml(text)}${hours ? `<small>Atención: ${escapeHtml(hours)}</small>` : ''}<span class="acts">${acts}</span>${geo && mapReady ? '<small data-map-note>El mapa se carga desde CARTO/OpenStreetMap solo si lo abrís.</small>' : ''}</dd></dl>${geo && mapReady ? `<div class="place-map" id="place-map" data-map-slot data-lat="${geo.lat}" data-lng="${geo.lng}" hidden></div>` : ''}</div>`
+  const fares = `<small class="commute-fares">${escapeHtml(commuteFareNote())}. Estimación para Montevideo; los tiempos son aproximados.</small>`
+  const mapNote =
+    geo && islandReady
+      ? '<small data-map-note>El mapa se carga desde CARTO/OpenStreetMap solo si lo abrís.</small>'
+      : ''
+  const mapSlot =
+    geo && islandReady
+      ? `<div class="place-map" id="place-map" data-map-slot data-lat="${geo.lat}" data-lng="${geo.lng}" hidden></div>`
+      : ''
+  const commuteSlot =
+    geo && islandReady
+      ? '<div class="place-commute" id="place-commute" data-commute-slot hidden></div>'
+      : ''
+
+  return `${head}<dd>${escapeHtml(text)}${hours ? `<small>Atención: ${escapeHtml(hours)}</small>` : ''}<span class="acts">${acts}</span>${fares}${mapNote}</dd></dl>${mapSlot}${commuteSlot}</div>`
 }
+
+/**
+ * En desarrollo la isla la sirve Vite como entrada del dev server
+ * (`/src/islands/job.ts`). Ahí React corre con Fast Refresh y el módulo exige
+ * el preámbulo que Vite normalmente inyecta en `index.html`; esta ficha no pasa
+ * por ese HTML, así que se agrega acá, solo cuando la isla es de desarrollo.
+ * En el build la isla es `/assets/job-island-….js` y no lleva preámbulo.
+ * El preámbulo vive en `dev.ts` porque el layout también lo usa para la
+ * herramienta de anotaciones.
+ */
+export { DEV_REFRESH_PREAMBLE } from './dev.ts'
+
+const isDevIsland = isDevEntry
 
 /** Los datos de la oferta para la isla, dentro de un `<script>` que no se
  * ejecuta: el `<` y los separadores de línea escapados no pueden cerrarlo. */
@@ -330,12 +372,14 @@ export function jobPageHtml(
   similar: Job[] = [],
   island: string | null = null,
 ): string {
-  const title = job.company
-    ? `${job.title} · ${job.company}`
-    : `${job.title} · JobIt`
+  const company = companyDisplayName(job.company)
+  const title = company ? `${job.title} · ${company}` : `${job.title} · JobIt`
   const where = whereOf(job)
   const pay = salaryLabel(job)
-  const description = job.description.replace(/\s+/g, ' ').trim().slice(0, 155)
+  const description = cleanLostSymbols(job.description)
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 155)
   const inApp = `/?job=${encodeURIComponent(job.id)}`
   const meta: PageMeta = {
     title,
@@ -373,7 +417,7 @@ export function jobPageHtml(
 <article class="sheet">
 <header>
 <h1>${escapeHtml(job.title)}</h1>
-<p class="byline"><span>${icon('building')}${escapeHtml(job.company ?? 'JobIt')}</span><span>${icon('pin')}${escapeHtml(where)}</span>${job.date_posted ? `<span>${icon('clock')}Publicada el ${dateLabel(job.date_posted)}</span>` : ''}</p>
+<p class="byline"><span>${icon('building')}${escapeHtml(company ?? 'JobIt')}</span><span>${icon('pin')}${escapeHtml(where)}</span>${job.date_posted ? `<span>${icon('clock')}Publicada el ${dateLabel(job.date_posted)}</span>` : ''}</p>
 </header>
 ${jobChips(job)}
 ${facts.length > 0 ? `<div class="facts">${facts.join('')}</div>` : ''}
@@ -394,7 +438,7 @@ ${requirementsHtml(requirementsText)}
 <div class="apply">
 ${
   upcoming
-    ? `<span class="btn main" aria-disabled="true">${escapeHtml(upcoming)}</span>`
+    ? `<span class="apply-opens" aria-disabled="true">${icon('clock', 16)}${escapeHtml(upcoming)}</span>`
     : job.apply_url
       ? `<a class="btn main" href="${escapeHtml(job.apply_url)}" rel="noopener nofollow" target="_blank">Postularme en el aviso original${icon('out')}</a>`
       : `<a class="btn main" href="${inApp}">Abrir en JobIt y postularme${icon('out')}</a>`
@@ -407,7 +451,7 @@ ${keepSearching(job, similar)}${
     island
       ? `
 ${islandData(job)}
-<script type="module" src="${escapeHtml(island)}"></script>`
+${isDevIsland(island) ? `${DEV_REFRESH_PREAMBLE}\n` : ''}<script type="module" src="${escapeHtml(island)}"></script>`
       : ''
   }`
 

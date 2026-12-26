@@ -142,7 +142,7 @@ export function BrandColorPicker({
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-label={t('panel.identity.brandColorOpen')}
-        className="block h-10.5 w-12 shrink-0 cursor-pointer rounded-xl border border-sky/70 p-1 outline-none focus:border-brand"
+        className="block h-10.5 w-12 shrink-0 cursor-pointer rounded-xl border border-sky/70 p-1 focus:border-brand"
         style={
           valid
             ? { backgroundColor: hex }
@@ -173,7 +173,7 @@ export function BrandColorPicker({
             aria-valuemin={0}
             aria-valuenow={Math.round(hsv.saturation)}
             aria-valuetext={`${svText} · ${hex}`}
-            className="relative block h-36 w-full touch-none rounded-xl outline-none focus:border-brand focus:ring-2 focus:ring-brand/40"
+            className="relative block h-36 w-full touch-none rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/40"
             ref={padRef}
             role="slider"
             tabIndex={0}
@@ -209,7 +209,7 @@ export function BrandColorPicker({
             aria-valuemin={0}
             aria-valuenow={Math.round(hsv.hue)}
             aria-valuetext={`${hueText} · ${hex}`}
-            className="relative mt-3 block h-4 w-full touch-none rounded-full outline-none focus:ring-2 focus:ring-brand/40"
+            className="relative mt-3 block h-4 w-full touch-none rounded-full focus:ring-2 focus:ring-brand/40"
             ref={hueRef}
             role="slider"
             tabIndex={0}
@@ -261,7 +261,7 @@ export function BrandColorPicker({
                       color,
                     })}
                     aria-pressed={valid && color === hex}
-                    className="size-8 rounded-lg border border-sky/70 outline-none focus:ring-2 focus:ring-brand/40"
+                    className="size-8 pointer-coarse:size-11 rounded-lg border border-sky/70 focus:ring-2 focus:ring-brand/40"
                     key={color}
                     style={{ backgroundColor: color }}
                     title={color}
