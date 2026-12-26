@@ -117,6 +117,49 @@ export const ROLE_GUIDES: RoleGuide[] = [
     ],
   },
   {
+    role: 'repositor',
+    category: 'ventas',
+    name: 'Repositor/a',
+    query: 'repositor',
+    questions: [
+      [
+        '¿Cómo ordenás la mercadería que tiene fecha de vencimiento?',
+        'Lo que vence antes va adelante y lo nuevo atrás, y al reponer se revisa lo que ya estaba. Lo vencido o dañado se saca de la góndola y se avisa: no se esconde atrás ni se tira sin registrar.',
+        ['vencimientos', 'rotacion'],
+      ],
+      [
+        'Hay un hueco en la góndola y en el depósito no queda ese producto. ¿Qué hacés?',
+        'Confirmás que de verdad no haya, avisás al encargado para que se pida y preguntás cómo cubrir el espacio. No lo tapás con otro producto sobre el precio equivocado, porque el reclamo aparece después en la caja.',
+        ['faltantes', 'precios'],
+      ],
+      [
+        'Estás reponiendo apurado y un cliente te pregunta dónde está algo. ¿Cómo seguís?',
+        'Parás un momento y lo ayudás: lo acompañás o le indicás bien el pasillo. Si no sabés, buscás a quien sepa. Antes de irte, dejás el carro y las cajas donde nadie se tropiece.',
+        ['clientes', 'prioridades'],
+      ],
+      [
+        '¿Cómo levantás y movés cajas pesadas sin lastimarte?',
+        'Doblando las rodillas, con la carga pegada al cuerpo y usando el carro o la transpaleta si te enseñaron a manejarla. Si pesa demasiado, pedís ayuda. Mostrar que te cuidás suma más que mostrar fuerza.',
+        ['seguridad', 'esfuerzo fisico'],
+      ],
+      [
+        '¿Podés trabajar temprano, de noche o los fines de semana?',
+        'Contestá con tus horarios reales y con cómo vas a llegar si el turno empieza o termina cuando hay pocos ómnibus. Conviene preguntar cómo rotan los turnos y los libres antes de aceptar, no después.',
+        ['turnos', 'disponibilidad'],
+      ],
+    ],
+    topics: [
+      [
+        'Orden que se ve',
+        'Producto de frente, precio en su lugar y pasillo libre. Es un trabajo que cualquiera puede revisar de un vistazo, y se nota rápido quién lo cuida.',
+      ],
+      [
+        'Para quién repondrías',
+        'Algunos repositores trabajan para el comercio y otros para una marca o proveedor que los manda a varios locales. Preguntá cuál es el caso: cambian los recorridos, los horarios y a quién le respondés.',
+      ],
+    ],
+  },
+  {
     role: 'atencion-cliente',
     category: 'atencion-cliente',
     name: 'Atención al cliente',
@@ -242,6 +285,49 @@ export const ROLE_GUIDES: RoleGuide[] = [
       [
         'Confidencialidad',
         'Se maneja información de la empresa y de las personas. La discreción es condición, no mérito extra.',
+      ],
+    ],
+  },
+  {
+    role: 'encargado',
+    category: 'administracion',
+    name: 'Encargado/a',
+    query: 'encargado',
+    questions: [
+      [
+        'Dos personas de tu equipo no se hablan y el trabajo se resiente. ¿Qué hacés?',
+        'Hablás con cada una por separado, escuchás los hechos y después las juntás para acordar cómo van a trabajar. No hace falta que se lleven bien, sí que el trabajo salga. Si no alcanza, lo subís a tu superior.',
+        ['conflictos', 'equipo'],
+      ],
+      [
+        'Faltan dos personas y el turno arranca en media hora. ¿Cómo lo resolvés?',
+        'Decidís qué no puede esperar, repartís a la gente en eso y buscás reemplazo. Avisás a tu superior qué va a quedar sin hacer. Tapar todo vos aguanta un día, no una semana.',
+        ['turnos', 'prioridades'],
+      ],
+      [
+        '¿Cómo le marcás un error a alguien que trabaja con vos?',
+        'En privado, pronto y sobre algo concreto: qué pasó, qué consecuencia tuvo y qué esperás la próxima vez. También preguntás qué falló, porque a veces el problema es la indicación y no la persona.',
+        ['devoluciones', 'equipo'],
+      ],
+      [
+        'Te ascienden y pasás a dirigir a quienes eran tus compañeros. ¿Qué cambia?',
+        'Cambia que ahora decidís y respondés por el resultado. Conviene hablarlo el primer día, repartir con el mismo criterio para todos y no guardar favores. Fingir que nada cambió suele traer problemas.',
+        ['liderazgo'],
+      ],
+      [
+        'Nunca tuviste gente a cargo. ¿Por qué podrías con el puesto?',
+        'Con un ejemplo real en el que otros dependieron de vos: enseñarle a alguien nuevo, abrir o cerrar el local, coordinar un trabajo de estudio o un cuadro de fútbol. Contá qué decidiste y qué harías distinto.',
+        ['primer cargo', 'ejemplos'],
+      ],
+    ],
+    topics: [
+      [
+        'Hacerse cargo',
+        'Quien está a cargo responde también por lo que hizo mal el equipo. En la entrevista se nota cuando alguien cuenta un problema sin culpar a los demás.',
+      ],
+      [
+        'Saber qué incluye el cargo',
+        '«Encargado» puede ser de un turno, de un local o de un área. Preguntá cuánta gente tendrías, qué decidís vos y qué hay que consultar: ahí está la diferencia entre un aviso y otro.',
       ],
     ],
   },
@@ -586,6 +672,49 @@ export const ROLE_GUIDES: RoleGuide[] = [
       [
         'Prolijidad y rotulado',
         'Una instalación ordenada y rotulada se mantiene y se repara. Es lo que distingue a un buen profesional.',
+      ],
+    ],
+  },
+  {
+    role: 'mantenimiento',
+    category: 'oficios',
+    name: 'Mantenimiento',
+    query: 'mantenimiento',
+    questions: [
+      [
+        'Se rompen tres cosas a la vez. ¿Por cuál empezás?',
+        'Por la que pone en riesgo a alguien, después por la que frena el trabajo y al final por la que solo molesta. A quien queda esperando le decís cuándo vas a ir, así no insiste ni lo arregla por su cuenta.',
+        ['prioridades', 'seguridad'],
+      ],
+      [
+        '¿Qué hacés antes de abrir un equipo o tocar un tablero?',
+        'Cortás la energía, te asegurás de que nadie la vuelva a dar mientras trabajás y comprobás que no haya tensión. Si la tarea pide a alguien habilitado y no sos vos, no la hacés: decirlo es una buena respuesta.',
+        ['seguridad', 'electricidad'],
+      ],
+      [
+        '¿Qué diferencia hay entre mantenimiento preventivo y correctivo?',
+        'El preventivo se hace antes de que falle: limpiar, ajustar, cambiar lo gastado según un calendario. El correctivo es arreglar lo que ya se rompió. Sirve dar un ejemplo tuyo de cada uno, aunque sea de tu casa.',
+        ['preventivo', 'correctivo'],
+      ],
+      [
+        'Arreglaste algo y a los pocos días vuelve a fallar. ¿Cómo seguís?',
+        'Dejás de repetir el mismo arreglo y buscás la causa: qué cambió, cuándo falla, qué se hizo antes. Si necesita un repuesto o un especialista, lo explicás con lo que probaste para que la decisión sea fácil.',
+        ['diagnostico'],
+      ],
+      [
+        '¿Qué sabés hacer solo y para qué pedirías ayuda?',
+        'Conviene hacer la lista antes de ir: electricidad básica, sanitaria, pintura, herrería, máquinas. Decí qué hiciste de verdad y qué estás aprendiendo. Exagerar acá se descubre en la primera semana y puede lastimar a alguien.',
+        ['oficios', 'honestidad'],
+      ],
+    ],
+    topics: [
+      [
+        'Dejar registro',
+        'Anotar qué se arregló, cuándo y con qué repuesto evita empezar de cero la próxima vez y muestra qué equipo ya conviene cambiar.',
+      ],
+      [
+        'Edificio o planta',
+        'Mantener un edificio no es lo mismo que mantener máquinas de producción. Fijate cuál pide el aviso, preguntá si hay guardias y llevá ejemplos de ese tipo de trabajo.',
       ],
     ],
   },

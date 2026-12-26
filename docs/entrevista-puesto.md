@@ -18,7 +18,7 @@ rubro"). El nivel rubro (`/entrevista/<rubro>`) ya estaba; esto baja un nivel.
 - Cada puesto vive bajo **un solo rubro**: una URL, sin contenido duplicado.
   `cajero` está bajo `ventas` aunque las fuentes lo clasifiquen mayormente como
   administración; el rubro de la guía es editorial, no el de la fuente.
-- Entran al `sitemap.xml` (16 entradas hoy), calculadas del contenido: lo que
+- Entran al `sitemap.xml` (19 entradas hoy), calculadas del contenido: lo que
   sume la ingesta con `roles` aparece solo.
 - En la ficha de la oferta, el panel "Para prepararte" suma "Ver la guía de
   entrevista para este puesto" cuando el puesto del título (`roleOf`) tiene guía.
@@ -59,11 +59,13 @@ de Ventas en la ficha y en el tablero filtrado. Por eso:
 
 ## Contenido curado
 
-16 puestos, elegidos por cuántas ofertas tienen en el tablero (jobs.json del
-2026-09-29, 2.336 ofertas): vendedor, cajero, atención al cliente,
+19 puestos. Los primeros 16 se eligieron por cuántas ofertas tienen en el
+tablero (jobs.json del 2026-09-29, 2.336 ofertas): vendedor, cajero, atención al cliente,
 recepcionista, administrativo, administrativo contable, contador, depósito,
 chofer, operario, cocinero, mecánico, electricista, docente, enfermería y
-desarrollador. Cada uno tiene 5 preguntas con respuesta sugerida y 2 temas.
+desarrollador. Después se sumaron repositor, encargado y mantenimiento, que
+estaban entre los 15 puestos con más ofertas de `/mercado` (23/12/2026) y no
+tenían guía. Cada uno tiene 5 preguntas con respuesta sugerida y 2 temas.
 
 Criterio editorial:
 
@@ -76,6 +78,12 @@ Criterio editorial:
   nombrar categorías.
 - El texto dice "las preguntas que **suelen** hacerse", no "las más repetidas":
   son preguntas típicas curadas, no un conteo de entrevistas reales.
+- Repositor, encargado y mantenimiento se redactaron con IA y no salen de
+  entrevistas reales. Conviene cambiar sus preguntas por las que cuente gente
+  que pasó por esas entrevistas (#372).
+- `encargado` agrupa títulos muy distintos (jefe, gerente, coordinador). Por eso
+  la guía habla de tener gente a cargo, no de un oficio, y vive en
+  `administracion`.
 - `desarrollador` cubre el puesto entero (frontend, backend, full stack): el
   catálogo de roles no los separa y el contenido es del oficio, no de un stack.
 
@@ -89,8 +97,8 @@ Criterio editorial:
 
 ## Pendiente (no incluido)
 
-- Más puestos: faltan seguridad, limpieza, asesor comercial, repositor, médico y
-  los genéricos de alto volumen (encargado, auxiliar, asistente), que piden un
+- Más puestos: faltan seguridad, limpieza, asesor comercial, médico y los
+  genéricos de alto volumen (auxiliar, asistente, técnico), que piden un
   enfoque distinto porque no nombran un oficio.
 - Guías por **nivel** (`level`: entry/mid/senior) dentro de un puesto.
 - Las guías no están en el tablero filtrado por puesto (`RubroPrep` sigue siendo
