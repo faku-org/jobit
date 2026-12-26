@@ -1,0 +1,101 @@
+name: Contenedores
+
+# Instala los contenedores de deploy/podman/ como dice docs/contenedores.md, con
+# systemd y la API de verdad, en una máquina descartable de GitHub. No toca el
+# VPS ni usa secretos.
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/contenedores.yml'
+      - 'deploy/podman/**'
+      - 'api/**'
+      - 'mcp/**'
+      - 'worker/src/**'
+      - 'bun.lock'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  podman:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+
+      # Igual que en el VPS: usuario de sistema, código en /srv/jobit y las
+      # unidades de systemd corriendo antes del cambio.
+      - name: Servidor como el de hoy
+        run: |
+          sudo useradd --system --home /srv/jobit --shell /usr/sbin/nologin jobit
+          sudo mkdir -p /srv/jobit/data /srv/jobit/worker/output /var/www/jobs.wefaber.net /opt/bun
+          sudo cp "$(readlink -f "$(command -v bun)")" /opt/bun/bun
+          sudo chmod 755 /opt/bun /opt/bun/bun
+          sudo rsync -rltO --exclude .git --exclude node_modules ./ /srv/jobit/
+          sudo chown -R "$USER" /srv/jobit
+          (cd /srv/jobit && bun install --frozen-lockfile --production)
+          echo 'MAIL_FROM=JobIt <no-reply@example.com>' > /srv/jobit/api/.env
+          echo 'NADA=1' > /srv/jobit/worker/.env
+          sudo chown -R jobit:jobit /srv/jobit
+          sudo chmod 600 /srv/jobit/api/.env /srv/jobit/worker/.env
+          sudo cp deploy/jobit-api.service deploy/jobit-mcp.service /etc/systemd/system/
+          sudo systemctl daemon-reload
+          sudo systemctl enable --now jobit-api jobit-mcp
+          curl -fsS --retry 10 --retry-delay 2 --retry-all-errors http://127.0.0.1:3200/ready
+
+      - name: Paso 1, preparar el usuario
+        run: |
+          sudo systemctl stop jobit-mcp jobit-api
+          sudo install -d -o jobit -g jobit -m 700 /var/lib/jobit
+          sudo usermod -d /var/lib/jobit jobit
+          sudo chmod o-rwx /srv/jobit/data
+          sudo systemctl start jobit-api jobit-mcp
+          sudo usermod --add-subuids 300000-365535 --add-subgids 300000-365535 jobit
+
+      - name: Paso 2, instalar los contenedores
+        run: |
+          sudo loginctl enable-linger jobit
+          dir=/etc/containers/systemd/users/$(id -u jobit)
+          sudo mkdir -p "$dir"
+          sudo cp /srv/jobit/deploy/podman/*.container /srv/jobit/deploy/podman/*.network "$dir/"
+          imagen=$(sudo sed -n 's/^Image=//p' "$dir/jobit-api.container")
+          cd / && sudo -u jobit env HOME=/var/lib/jobit XDG_RUNTIME_DIR=/run/user/$(id -u jobit) podman pull -q "$imagen"
+          sudo systemctl --user -M jobit@ daemon-reload
+
+      - name: Paso 3, pasar de uno a otro y comprobar
+        run: |
+          sudo systemctl disable --now jobit-mcp jobit-api
+          sudo systemctl --user -M jobit@ start jobit-api jobit-mcp
+          curl -fsS --retry 10 --retry-delay 2 --retry-all-errors http://127.0.0.1:3200/ready
+          curl -fsS --retry 10 --retry-delay 2 --retry-all-errors http://127.0.0.1:3301/health
+          sudo /srv/jobit/deploy/podman/verificar.sh
+
+      # Lo que hace deploy.yml en cada despliegue.
+      - name: Reiniciar como el deploy
+        run: |
+          sudo systemctl --user -M jobit@ restart jobit-api
+          curl -fsS --retry 10 --retry-delay 2 --retry-all-errors http://127.0.0.1:3200/ready
+          sudo systemctl --user -M jobit@ restart jobit-mcp
+          curl -fsS --retry 10 --retry-delay 2 --retry-all-errors http://127.0.0.1:3301/health
+
+      - name: Volver atrás
+        run: |
+          sudo systemctl --user -M jobit@ stop jobit-mcp jobit-api
+          sudo rm /etc/containers/systemd/users/$(id -u jobit)/jobit-*
+          sudo systemctl --user -M jobit@ daemon-reload
+          sudo systemctl enable --now jobit-api jobit-mcp
+          curl -fsS --retry 10 --retry-delay 2 --retry-all-errors http://127.0.0.1:3200/ready
+
+      - name: Registro si algo falló
+        if: failure()
+        run: |
+          podman --version
+          sudo systemctl --user -M jobit@ status jobit-api jobit-mcp --no-pager || true
+          sudo journalctl _UID="$(id -u jobit)" --no-pager -n 150 || true
