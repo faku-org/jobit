@@ -96,7 +96,7 @@
                 <path d="m6 9 6 6 6-6" />
               </svg>
               Secciones
-              <span>15</span>
+              <span>18</span>
             </summary>
 
             <nav aria-label="Secciones de la política" data-toc>
@@ -117,8 +117,11 @@
               <a href="#politica"
                 ><span>13</span> La política, punto por punto</a
               >
-              <a href="#cambios"><span>14</span> Cambios</a>
-              <a href="#contacto"><span>15</span> Contacto</a>
+              <a href="#para-que"><span>14</span> Para qué se usa cada dato</a>
+              <a href="#empresas"><span>15</span> Las empresas y tus datos</a>
+              <a href="#planes"><span>16</span> Lo que está planeado</a>
+              <a href="#cambios"><span>17</span> Cambios</a>
+              <a href="#contacto"><span>18</span> Contacto</a>
             </nav>
           </details>
         </aside>
@@ -163,18 +166,15 @@
               JobIt (<a href="https://jobs.wefaber.net/">jobs.wefaber.net</a>)
               es un proyecto personal hecho en Uruguay. El responsable de la
               base de datos y de su tratamiento es
-              <strong>la persona que lo creó y lo administra</strong>. WeFaber
-              (<a href="https://wefaber.net">wefaber.net</a>) es la marca con la
-              que lo publica.
+              <strong>Facundo Presa</strong>, la persona que lo creó y lo
+              administra. WeFaber (<a href="https://wefaber.net">wefaber.net</a
+              >) es la marca con la que lo publica: todavía no es una sociedad.
+              Qué pasa cuando lo sea está en el punto 16.
             </p>
-            <!-- Faku: el artículo 13 de la ley 18.331 pide informar la identidad y el
-            domicilio del responsable. Antes de publicar, decidí qué va acá: nombre
-            completo y domicilio (o un domicilio de contacto). -->
             <p>
-              Para cualquier consulta sobre privacidad, para saber quién es el
-              responsable y su domicilio, o para ejercer tus derechos (punto
-              10), escribinos a
-              <a href="mailto:hola@wefaber.net">hola@wefaber.net</a>. Nos
+              Para cualquier consulta sobre privacidad, para pedir el domicilio
+              del responsable o para ejercer tus derechos (punto 10), escribinos
+              a <a href="mailto:hola@wefaber.net">hola@wefaber.net</a>. Nos
               regimos por la ley 18.331 de protección de datos personales de
               Uruguay y su reglamentación.
             </p>
@@ -854,8 +854,8 @@
               consulta del ranking: viaja en la query, y la query no se
               registra, así que <strong>no queda</strong> junto a ninguna IP. El
               registro sirve para diagnosticar fallas y frenar abusos, se rota
-              semanalmente y se conserva hasta cuatro semanas, y no se cruza con
-              lo del punto 5 ni con tu cuenta.
+              todos los días y se conserva dos semanas, y no se cruza con lo del
+              punto 5 ni con tu cuenta.
             </p>
             <p>
               La API también lleva una cuenta de peticiones por dirección IP
@@ -923,11 +923,11 @@
                 Uruguay.
               </li>
               <li>
-                <strong>El correo</strong> sale por un proveedor externo:
-                Cloudflare Email Service o Resend. Recibe la dirección de
-                destino y el contenido del mensaje. A una empresa le llegan
-                verificaciones, recuperación y avisos; a una cuenta de persona,
-                solo el código para confirmar su email.
+                <strong>El correo</strong> sale por <strong>Resend</strong>, un
+                proveedor externo. Recibe la dirección de destino y el contenido
+                del mensaje. A una empresa le llegan verificaciones,
+                recuperación y avisos; a una cuenta de persona, solo el código
+                para confirmar su email.
               </li>
               <li>
                 <strong>Cuando salís a una oferta</strong> (BuscoJobs, Uruguay
@@ -1003,7 +1003,7 @@
             <h3>Datos fuera de Uruguay</h3>
             <p>
               Varios de estos proveedores procesan datos fuera de Uruguay:
-              Cloudflare, el correo, Anthropic, ElevenLabs, CARTO, treg.to,
+              Cloudflare, Resend, Anthropic, ElevenLabs, CARTO, treg.to,
               RapidAPI, Google y Microsoft. A cada uno le llega solo lo que dice
               su punto.
             </p>
@@ -1134,8 +1134,8 @@
                 tener identificador, no son datos de una persona.
               </li>
               <li>
-                <strong>Los registros del servidor:</strong> se rotan cada
-                semana y se conservan hasta cuatro semanas.
+                <strong>Los registros del servidor:</strong> se rotan todos los
+                días y se conservan dos semanas.
               </li>
               <li>
                 <strong>Copias de respaldo de la base:</strong> si existen, se
@@ -1302,8 +1302,187 @@
             </div>
           </section>
 
+          <section id="para-que">
+            <h2>14. Para qué se usa cada dato</h2>
+            <p>
+              Cada dato se usa para lo que dice esta lista y para nada más.
+              <strong
+                >JobIt no vende tus datos ni los usa para mostrarte
+                publicidad</strong
+              >, y no entrena modelos de inteligencia artificial con ellos.
+            </p>
+            <ul>
+              <li>
+                <strong>Handle, nombre visible y contraseña:</strong> para que
+                entres a tu cuenta y para que se sepa quién publica un servicio,
+                quién escribe una reseña y quién se postula.
+              </li>
+              <li>
+                <strong>Email, si lo cargás:</strong> para confirmar que esa
+                casilla es tuya. Hoy no se usa para nada más.
+              </li>
+              <li>
+                <strong>Segundo paso y códigos de respaldo:</strong> para
+                proteger tu cuenta y para que puedas volver a entrar.
+              </li>
+              <li>
+                <strong>Sesiones abiertas:</strong> para no pedirte la
+                contraseña en cada visita y para que veas desde dónde está
+                abierta tu cuenta y puedas cerrarla.
+              </li>
+              <li>
+                <strong>Servicios y reseñas:</strong> para mostrarlos en el
+                sitio. Antes de publicarse, un servicio se revisa para frenar
+                engaños.
+              </li>
+              <li>
+                <strong>Tus respuestas y mensajes en una postulación:</strong>
+                para que la empresa de esa oferta evalúe tu postulación y te
+                conteste (punto 15).
+              </li>
+              <li>
+                <strong>Lo sincronizado,</strong> con la cuenta o por QR: para
+                que lo tengas en tus otros dispositivos.
+              </li>
+              <li>
+                <strong>Datos de una empresa:</strong> para revisar el alta,
+                publicar sus ofertas, avisarle cómo rinden y que recupere el
+                acceso.
+              </li>
+              <li>
+                <strong>Estadísticas anónimas:</strong> para saber qué se busca
+                y qué le falta al catálogo, y para mostrarle a quien publica
+                cuántas veces se vio su aviso.
+              </li>
+              <li>
+                <strong>Lo que escribís en el buscador:</strong> para devolverte
+                resultados. No se guarda.
+              </li>
+              <li>
+                <strong
+                  >Lo que le preguntás a Ether o al asistente de una
+                  oferta:</strong
+                >
+                para responderte. No se guarda, salvo en la memoria temporal del
+                punto 5.
+              </li>
+              <li>
+                <strong>Feedback:</strong> para arreglar y mejorar JobIt y, si
+                dejaste un contacto, para contestarte.
+              </li>
+              <li>
+                <strong>Registros del servidor:</strong> para encontrar fallas y
+                frenar abusos.
+              </li>
+            </ul>
+            <h3>Servicios que conectás vos</h3>
+            <p>
+              Si conectás Google Calendar u Outlook, el permiso se usa solo para
+              crear en tu calendario el evento de la entrevista que elegiste
+              agendar. El permiso que piden Google y Microsoft es más amplio
+              (ver y editar eventos), pero JobIt no lee, no cambia y no borra
+              los que ya tenés. Todo pasa entre tu navegador y ese servicio: el
+              servidor de JobIt no recibe el permiso ni nada de tu calendario,
+              así que tampoco lo guarda ni lo comparte. Podés quitar el permiso
+              cuando quieras desde tu cuenta de Google o de Microsoft.
+            </p>
+            <p>
+              El uso que hace JobIt de la información que recibe de las APIs de
+              Google cumple la
+              <a
+                href="https://developers.google.com/terms/api-services-user-data-policy"
+                >Política de Datos del Usuario de los Servicios de API de
+                Google</a
+              >, incluidos los requisitos de uso limitado.
+            </p>
+          </section>
+
+          <section id="empresas">
+            <h2>15. Las empresas y tus datos</h2>
+            <p>
+              Cuando te postulás desde JobIt, la empresa de esa oferta ve tu
+              handle, tu nombre visible, tus respuestas, tu mensaje y lo que le
+              escribas en la conversación. No ve tu email, tu CV ni tu perfil,
+              salvo lo que vos le escribas. Ninguna otra empresa ve esa
+              postulación.
+            </p>
+            <p>
+              Al usar JobIt, la empresa se compromete a cumplir las reglas del
+              <a href="/terminos#empresas">punto 9 de los términos</a>. En
+              resumen: usar tus datos solo para evaluar esa postulación y
+              contestarte, no pasárselos a nadie, no pedirte claves, plata ni
+              datos que no hagan falta para el puesto, y borrar sus copias
+              cuando termina la selección. La ley 18.331 también la obliga a
+              ella.
+            </p>
+            <h3>Si una empresa no cumple</h3>
+            <ul>
+              <li>
+                <strong>Cortá el acceso:</strong> retirá la postulación desde
+                "Mis postulaciones". Eso borra del servidor tus respuestas y la
+                conversación, así que si vas a reclamar, guardá antes una copia
+                de las dos.
+              </li>
+              <li>
+                <strong>Avisanos:</strong> escribinos a
+                <a href="mailto:hola@wefaber.net">hola@wefaber.net</a> con el
+                nombre de la empresa, la oferta y qué pasó. También podés
+                reportar un mensaje desde la conversación, pero ese reporte no
+                dice quién sos ni qué empresa es: si querés que actuemos sobre
+                una empresa, escribinos.
+              </li>
+              <li>
+                <strong>Qué hacemos:</strong> lo revisamos y, según lo que
+                encontremos, damos de baja la oferta, suspendemos la cuenta de
+                la empresa o la cerramos.
+              </li>
+              <li>
+                <strong>Reclamá:</strong> podés pedirle directamente a la
+                empresa que te muestre, corrija o borre tus datos, y reclamar
+                ante la
+                <a
+                  href="https://www.gub.uy/unidad-reguladora-control-datos-personales/"
+                  >URCDP</a
+                >. No hace falta que nos escribas antes.
+              </li>
+            </ul>
+            <div class="legal-note">
+              <p>
+                <strong>Lo que no podemos hacer:</strong> borrar lo que una
+                empresa ya copió fuera de JobIt. Eso se le pide a la empresa. Y
+                si te postulaste en otro portal o en el sitio de la empresa,
+                JobIt no tiene esos datos: rigen las reglas de ese sitio.
+              </p>
+            </div>
+          </section>
+
+          <section id="planes">
+            <h2>16. Lo que está planeado</h2>
+            <p>
+              Esto <strong>todavía no pasa</strong>. Lo contamos antes para que
+              no te enteres después. Cuando algo de esta lista cambie, se
+              actualiza esta política y, si cambia quién tiene tus datos, lo
+              avisamos también dentro de la app antes de hacerlo.
+            </p>
+            <ul>
+              <li>
+                <strong>El responsable va a ser WeFaber.</strong> Cuando WeFaber
+                sea una SAS, la base de datos y la responsabilidad sobre ella
+                pasan de Facundo Presa a esa sociedad. Los datos y para qué se
+                usan siguen siendo los mismos, y acá van a figurar su nombre
+                legal y su domicilio.
+              </li>
+              <li>
+                <strong>El correo va a cambiar de proveedor.</strong> Hoy es
+                Resend. La idea es pasar a Cloudflare o a otro equivalente, que
+                recibiría lo mismo: la dirección de destino y el contenido del
+                mensaje.
+              </li>
+            </ul>
+          </section>
+
           <section id="cambios">
-            <h2>14. Cambios</h2>
+            <h2>17. Cambios</h2>
             <p>
               Si esta política cambia, la versión nueva queda publicada acá con
               su fecha arriba. Los cambios que afecten qué sale del navegador se
@@ -1312,7 +1491,7 @@
           </section>
 
           <section id="contacto">
-            <h2>15. Contacto</h2>
+            <h2>18. Contacto</h2>
             <p>
               <a href="mailto:hola@wefaber.net">hola@wefaber.net</a>. Escribinos
               también si encontrás algo en el sitio que no coincida con lo que
