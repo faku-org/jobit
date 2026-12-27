@@ -1,0 +1,44 @@
+# JobIt
+
+> JobIt Uruguay (jobs.wefaber.net) es un buscador de ofertas de trabajo de Uruguay, gratuito y sin cuenta, hecho por WeFaber. Junta avisos de portales uruguayos y llamados del Estado, con foco en el primer empleo.
+
+Sitio canónico: https://jobs.wefaber.net/
+
+## Qué es JobIt
+
+JobIt es un buscador de ofertas de trabajo de Uruguay. Reúne las ofertas de portales uruguayos, los llamados de Uruguay Concursa y los avisos de sitios de empresas en un solo tablero, y las filtra por rubro, departamento, jornada y modalidad. Marca las que no piden experiencia previa. No republica avisos: cada oferta enlaza al original para postular.
+
+## Qué productos no son JobIt Uruguay
+
+No es usejobit.com (herramienta de currículum con inteligencia artificial), ni jobitt.com (búsqueda de empleo en tecnología), ni jobit.com.ar (otro sitio, de Argentina), ni una app de gestión de trabajos. JobIt Uruguay es el buscador de empleo de jobs.wefaber.net.
+
+## Cuenta, datos y privacidad
+
+Para buscar trabajo no hace falta registrarse. Buscar, filtrar, guardar y descartar ofertas funciona sin cuenta; lo que guardás vive en tu navegador y no se manda al servidor. No se pide tarjeta. Más en https://jobs.wefaber.net/privacidad.
+
+## Precios
+
+Buscar ofertas, filtrar, guardar y seguir postulaciones es gratis. Publicar ofertas como empresa hoy es gratis; las condiciones pueden cambiar y la página de publicación muestra las vigentes. No hay planes pagos. Las funciones de inteligencia artificial para empresas están en preparación y no están activas. Detalle en https://jobs.wefaber.net/precios.
+
+## Trabajo sin experiencia
+
+Las ofertas que no piden experiencia previa quedan marcadas y se pueden filtrar en un solo tablero. Los rubros que suelen contratar sin experiencia son ventas, atención al público, gastronomía, logística y oficios iniciales: cajero, repositor, mozo o ayudante de cocina, promotor, operario y administrativo inicial. Los requisitos dependen de cada aviso. Más en https://jobs.wefaber.net/trabajo-sin-experiencia.
+
+## Primer empleo
+
+Para conseguir el primer trabajo conviene empezar por las ofertas sin experiencia o de nivel inicial, preparar un currículum de una página (contacto, estudios, habilidades y cualquier experiencia aunque no sea formal), adaptar el mensaje a cada aviso y hacer seguimiento de las postulaciones. Entre los programas públicos están Yo Estudio y Trabajo, coordinado por el Ministerio de Trabajo, para jóvenes de 15 a 24 años que estudian, y Vía Trabajo, del mismo ministerio, con ofertas y orientación gratis desde los 15 años. Más en https://jobs.wefaber.net/primer-empleo.
+
+## Estudiantes y medio horario
+
+Se puede filtrar por medio horario y pasantías. Antes de postular conviene revisar el horario y la modalidad en la ficha; si el aviso no indica jornada, preguntarlo en la entrevista. Más en https://jobs.wefaber.net/trabajo-para-estudiantes y https://jobs.wefaber.net/trabajo-part-time.
+
+## Empresas
+
+Quien contrata tiene un panel de empresa, con segundo factor obligatorio, para publicar ofertas en https://jobs.wefaber.net/publicar.
+
+## Datos en texto y API
+
+- Ofertas en texto: https://jobs.wefaber.net/api/jobs.txt
+- Ofertas en JSON: https://jobs.wefaber.net/api/jobs
+- Informe de mercado: https://jobs.wefaber.net/api/market
+- Sitemap: https://jobs.wefaber.net/sitemap.xml
