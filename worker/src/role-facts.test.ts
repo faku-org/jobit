@@ -162,6 +162,22 @@ Requisitos:
     expect(sizes).toEqual([2, 1])
   })
 
+  test('los títulos de la lista no cuentan como frases', () => {
+    const tasks = `¿Cuáles serán tus desafíos?
+Principales responsabilidades
+- Manejo de caja.
+- Tareas de limpieza`
+    const companies = ['farmacia', 'ferretería', 'librería'].map((shop) =>
+      job({ description: `Somos una ${shop} de barrio.\n${tasks}` }),
+    )
+    const { phrases, texts } = reportOf(companies, role('cajero'))
+    expect(texts).toBe(3)
+    expect(phrases).toEqual([
+      { label: 'manejo de caja', texts: 3 },
+      { label: 'tareas de limpieza', texts: 3 },
+    ])
+  })
+
   test('el informe da el total detrás de cada conteo', () => {
     const report = reportOf(jobs, role('cajero'))
     expect(report).toMatchObject({ found: 4, offers: 3, texts: 2 })

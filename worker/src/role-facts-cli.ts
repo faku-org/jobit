@@ -142,7 +142,11 @@ if (!Number.isInteger(examples) || examples < 0) {
   die('--ejemplos espera un número entero')
 }
 
-const jobs = await readJobs(resolve(values.archivo))
 const [slug] = positionals
+if (examples > 0 && !slug) {
+  die('--ejemplos va con un puesto: bun run patrones cajero --ejemplos 5')
+}
+
+const jobs = await readJobs(resolve(values.archivo))
 if (slug) printRole(jobs, slug, examples)
 else printRoles(jobs)

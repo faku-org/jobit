@@ -377,6 +377,11 @@ const EDUCATIONS: [Education | null, string][] = [
 const LIGHT =
   /^(..?|con|del|ella|entre|las|los|mas|otr[ao]s?|para|por|que|segun|sin|sus|una)$/
 
+/** El título de la lista ("¿Cuáles serán tus desafíos?"), no una tarea. "Tareas
+ * de limpieza" sí es una tarea, y por eso no alcanza con mirar el largo. */
+const TITLE =
+  /[:?]\s*$|^((las|tus|sus|principales|del|puesto|cargo|a|realizar|y|tareas|funciones|responsabilidades|actividades|desafios)\b[\s.]*)+$/
+
 /** Lo que se repite en la parte de tareas, tal cual está escrito: muestra las
  * tareas de un puesto que todavía no tienen regla en `TASKS`. */
 function phrasesOf(groups: Job[][], limit: number): RoleReport['phrases'] {
@@ -387,7 +392,7 @@ function phrasesOf(groups: Job[][], limit: number): RoleReport['phrases'] {
     if (!first) continue
     const phrases = new Set<string>()
     for (const { text, section } of segmentsOf(bodyOf(first).body)) {
-      if (section !== 'tasks') continue
+      if (section !== 'tasks' || TITLE.test(text)) continue
       const words = text.split(/[^a-z0-9]+/).filter(Boolean)
       for (const size of [2, 3]) {
         for (let i = 0; i + size <= words.length; i++) {
