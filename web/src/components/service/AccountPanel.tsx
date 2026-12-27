@@ -8,6 +8,7 @@ import {
   submitTotp,
 } from '../../lib/account.ts'
 import { useT } from '../../hooks/useLocale.ts'
+import { TermsConsent } from '../account/TermsConsent.tsx'
 import { fieldClass } from '../../lib/styles.ts'
 
 interface AccountPanelProps {
@@ -64,6 +65,7 @@ export function AccountPanel({ reason, onReady, onCancel }: AccountPanelProps) {
   const [displayName, setDisplayName] = useState('')
   const [password, setPassword] = useState('')
   const [email, setEmail] = useState('')
+  const [accepted, setAccepted] = useState(false)
   const [code, setCode] = useState('')
   const [codes, setCodes] = useState<string[]>([])
   const [pending, setPending] = useState<Account | null>(null)
@@ -100,6 +102,7 @@ export function AccountPanel({ reason, onReady, onCancel }: AccountPanelProps) {
           handle,
           display_name: displayName,
           password,
+          accept_terms: accepted,
           ...(email.trim() ? { email: email.trim() } : {}),
         })
         setCodes(created.recovery_codes)
@@ -223,6 +226,14 @@ export function AccountPanel({ reason, onReady, onCancel }: AccountPanelProps) {
                 type="email"
                 value={email}
                 onChange={setEmail}
+              />
+            ) : null}
+
+            {mode === 'register' ? (
+              <TermsConsent
+                checked={accepted}
+                className="text-xs text-soft"
+                onChange={setAccepted}
               />
             ) : null}
           </>

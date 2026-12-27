@@ -39,6 +39,7 @@ async function sesion(handle = 'juana'): Promise<string> {
       handle,
       display_name: 'Juana Pérez',
       password: 'una clave larga',
+      accept_terms: true,
     }),
   )
   return cookieOf(response)

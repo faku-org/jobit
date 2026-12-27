@@ -329,6 +329,8 @@ export const register = (input: {
   password: string
   recovery_email?: string
   idempotency_key?: string
+  /** Los Términos y la Política: sin esto la API no crea la cuenta. */
+  accept_terms: boolean
 }): Promise<Challenge> =>
   send('/auth/register', { method: 'POST', body: JSON.stringify(input) })
 

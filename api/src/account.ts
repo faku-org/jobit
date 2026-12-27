@@ -1,6 +1,8 @@
 import { Elysia, t } from 'elysia'
 import { encryptionEnabled, sign, verifySignature } from './crypto.ts'
 import { describeClient } from './device.ts'
+import { exportUser } from './account-export.ts'
+import { TERMS_REQUIRED } from './legal.ts'
 import { mailEnabled, sendMail } from './mail.ts'
 import { codeMail } from './mail-layout.ts'
 import * as sync from './sync.ts'
@@ -115,6 +117,8 @@ const registerBody = t.Object({
   display_name: t.String({ maxLength: 120 }),
   password: t.String({ minLength: 10, maxLength: 200 }),
   email: t.Optional(t.String({ maxLength: 300 })),
+  /** Opcional en la forma para contestar con un error que se entienda. */
+  accept_terms: t.Optional(t.Boolean()),
 })
 
 const loginBody = t.Object({
@@ -144,6 +148,9 @@ export const account = new Elysia({ prefix: '/api' })
   .post(
     '/auth/register',
     async ({ body, cookie, request, status }) => {
+      if (body.accept_terms !== true)
+        return status(422, { error: TERMS_REQUIRED })
+
       const created = await users.create(body)
       if (!created.ok) return status(422, { error: created.error })
 
@@ -317,6 +324,27 @@ export const account = new Elysia({ prefix: '/api' })
       users.remove(user.id)
       cookie[SESSION_COOKIE]?.remove()
       return { status: 'ok' }
+    },
+    { body: passwordBody },
+  )
+  /**
+   * Todo lo que el servidor guarda de la cuenta. Pide la contraseña como el
+   * borrado: una sesión olvidada en otra máquina no alcanza para llevárselo.
+   */
+  .post(
+    '/me/export',
+    async ({ body, cookie, set, status }) => {
+      const token = tokenOf(cookie[SESSION_COOKIE]?.value)
+      const user = users.sessionUser(token)
+      if (!user) return status(401, { error: 'sesión vencida' })
+      if (!(await users.verifyPassword(user, body.password))) {
+        return status(401, { error: 'la contraseña no coincide' })
+      }
+
+      set.headers['cache-control'] = 'no-store'
+      set.headers['content-disposition'] =
+        `attachment; filename="jobit-${user.handle}.json"`
+      return exportUser(user, token)
     },
     { body: passwordBody },
   )

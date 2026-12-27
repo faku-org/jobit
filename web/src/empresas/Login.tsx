@@ -9,6 +9,7 @@ import {
   WifiOff,
 } from '../lib/icons.tsx'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { TermsConsent } from '../components/account/TermsConsent.tsx'
 import { useT } from '../hooks/useLocale.ts'
 import type { MessageKey } from '../lib/i18n.ts'
 import {
@@ -74,6 +75,7 @@ type RegisterField =
   | 'recovery'
   | 'password'
   | 'repeat'
+  | 'terms'
 
 const REGISTER_SECTIONS: {
   id: RegisterSectionId
@@ -101,7 +103,7 @@ const REGISTER_SECTIONS: {
 const SECTION_FIELDS: Record<RegisterSectionId, RegisterField[]> = {
   empresa: ['name', 'website'],
   contacto: ['email', 'phone', 'recovery'],
-  seguridad: ['password', 'repeat'],
+  seguridad: ['password', 'repeat', 'terms'],
 }
 
 /** El id del control en el DOM, para poder llevar el foco al primer error. */
@@ -113,6 +115,7 @@ const FIELD_DOM_ID: Record<RegisterField, string> = {
   recovery: 'recovery-email',
   password: 'password',
   repeat: 'repeat',
+  terms: 'accept-terms',
 }
 
 export function Login({
@@ -148,6 +151,7 @@ export function Login({
 
   const [password, setPassword] = useState('')
   const [repeat, setRepeat] = useState('')
+  const [accepted, setAccepted] = useState(false)
   const [code, setCode] = useState('')
 
   /** El paso visible del alta. */
@@ -402,6 +406,7 @@ export function Login({
       ? ''
       : t('panel.login.weakPassword'),
     repeat: repeat !== password ? t('panel.security.password.mismatch') : '',
+    terms: accepted ? '' : t('account.terms.missing'),
   }
 
   /** El primer error de una sección, en el orden en que se muestra. */
@@ -486,6 +491,7 @@ export function Login({
           password,
           recovery_email: recoveryEmail.trim() || undefined,
           idempotency_key: idempotencyKey.current ?? undefined,
+          accept_terms: accepted,
         }),
       ),
     )
@@ -767,15 +773,25 @@ export function Login({
                 ) : null}
 
                 {registerSection.id === 'seguridad' ? (
-                  <PasswordFields
-                    password={password}
-                    repeat={repeat}
-                    context={{ companyName: name, email }}
-                    passwordError={touched.password ? errors.password : ''}
-                    repeatError={touched.repeat ? errors.repeat : ''}
-                    onPassword={setPassword}
-                    onRepeat={setRepeat}
-                  />
+                  <>
+                    <PasswordFields
+                      password={password}
+                      repeat={repeat}
+                      context={{ companyName: name, email }}
+                      passwordError={touched.password ? errors.password : ''}
+                      repeatError={touched.repeat ? errors.repeat : ''}
+                      onPassword={setPassword}
+                      onRepeat={setRepeat}
+                    />
+                    <div className="mt-4">
+                      <TermsConsent
+                        checked={accepted}
+                        className="text-xs text-soft"
+                        error={touched.terms ? errors.terms : ''}
+                        onChange={setAccepted}
+                      />
+                    </div>
+                  </>
                 ) : null}
               </div>
             </>

@@ -2853,7 +2853,20 @@ export const en: Partial<Messages> = {
 
   'account.delete': 'Delete my account',
 
+  'account.export': 'Download my account data',
+
   'account.policy': 'Privacy policy',
+
+  'account.terms.accept': 'I have read and accept the',
+
+  'account.terms.terms': 'Terms',
+
+  'account.terms.and': 'and the',
+
+  'account.terms.privacy': 'Privacy Policy',
+
+  'account.terms.missing':
+    'To create the account you need to accept the Terms and the Privacy Policy.',
 
   'account.view.register.title': 'Create account',
 
@@ -2897,6 +2910,11 @@ export const en: Partial<Messages> = {
 
   'account.view.totpOff.hint':
     'It asks for your password. Afterwards you can sign in with just that.',
+
+  'account.view.export.title': 'Download my account data',
+
+  'account.view.export.hint':
+    'A JSON file with what the server keeps about your account.',
 
   'account.view.delete.title': 'Delete my account',
 
@@ -2947,6 +2965,9 @@ export const en: Partial<Messages> = {
   'account.generating': 'Generating your key…',
 
   'account.field.yourPassword': 'your password',
+
+  'account.exportBody':
+    'It includes your account and email, your devices, what you synced, your services and reviews, your applications with their conversations, and the feedback you sent. It does not include passwords or codes. What lives only in this browser is downloaded from your profile. Keep it somewhere safe: it is not encrypted.',
 
   'account.deleteBody':
     'Your account, your sessions, your recovery codes and everything you published on the server are deleted. What you saved in this browser is untouched.',

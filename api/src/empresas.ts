@@ -8,6 +8,7 @@ import type { Company } from './companies.ts'
 import { keyConfigured, sign, verifySignature } from './crypto.ts'
 import { matches } from './http-cache.ts'
 import { publicOrigin, sendMail } from './mail.ts'
+import { TERMS_REQUIRED } from './legal.ts'
 import { autoLogoEnabled, fillLogo } from './logo.ts'
 import { codeMail, linkMail } from './mail-layout.ts'
 import * as media from './media.ts'
@@ -326,6 +327,8 @@ const registerBody = t.Object({
   /** Reintento del mismo envío (se cortó la conexión y volvió): la segunda
    * vez con la misma clave no crea otra empresa. */
   idempotency_key: t.Optional(t.String({ maxLength: 100 })),
+  /** Opcional en la forma para contestar con un error que se entienda. */
+  accept_terms: t.Optional(t.Boolean()),
 })
 
 const loginBody = t.Object({
@@ -456,6 +459,9 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
   .post(
     '/auth/register',
     async ({ body, cookie, status }) => {
+      if (body.accept_terms !== true)
+        return status(422, { error: TERMS_REQUIRED })
+
       pruneRegisterKeys()
       const idem = body.idempotency_key?.trim()
       if (idem) {
@@ -512,6 +518,7 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
         body.password,
         new Date(),
         context,
+        true,
       )
       if (!account.ok) {
         /** Sin cuenta no queda media empresa colgando. */
