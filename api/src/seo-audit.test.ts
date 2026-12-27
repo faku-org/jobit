@@ -258,4 +258,16 @@ describe('auditoría SEO del sitemap', () => {
         new RegExp(`User-agent: ${bot}\\s+Disallow: /\\s`),
       )
   })
+
+  test('los crawlers de IA estan nombrados y hay texto completo', async () => {
+    const dir = join(import.meta.dir, '../../web/public')
+    const robots = await Bun.file(join(dir, 'robots.txt')).text()
+    for (const bot of ['GPTBot', 'Claude-User', 'PerplexityBot', 'CCBot'])
+      expect(robots).toContain(`User-agent: ${bot}\n`)
+    expect(robots).not.toContain('User-agent: Google-Extended')
+    expect(robots.match(/Disallow: \/api\//g)).toHaveLength(2)
+    const full = await Bun.file(join(dir, 'llms-full.txt')).text()
+    expect(full.startsWith('# ')).toBe(true)
+    expect(full.length).toBeGreaterThan(2000)
+  })
 })

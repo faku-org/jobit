@@ -25,6 +25,8 @@
 - [Términos del servicio](https://jobs.wefaber.net/terminos)
 - [Política de privacidad](https://jobs.wefaber.net/privacidad)
 
+- [Texto completo](https://jobs.wefaber.net/llms-full.txt): qué es, cómo funciona y preguntas frecuentes en un solo archivo
+
 ## API
 
 - [Ofertas en JSON](https://jobs.wefaber.net/api/jobs)
