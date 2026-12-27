@@ -170,7 +170,9 @@ describe('auditoría SEO del sitemap', () => {
       '/que-es-jobit',
       '/precios',
       '/donde-buscar-trabajo-en-uruguay',
-      '/emprendedores',
+      '/emprender',
+      '/emprender/comercio',
+      '/emprender/gastronomia-y-alojamiento',
       '/comparativas',
       '/comparativas/jobit-vs-buscojobs',
       '/trabajo-sin-experiencia',
@@ -201,6 +203,27 @@ describe('auditoría SEO del sitemap', () => {
       expect(await Bun.file(join(root, file)).text()).toContain(
         'donde-buscar-trabajo-en-uruguay',
       )
+  })
+
+  test('nginx y Vite mandan /emprender y /servicios a la API', async () => {
+    const root = join(import.meta.dir, '../..')
+    for (const file of [
+      'deploy/nginx.conf',
+      'deploy/selfhost/nginx.conf.template',
+    ]) {
+      const nginx = await Bun.file(join(root, file)).text()
+      for (const location of [
+        '= /emprender',
+        '^~ /emprender/',
+        '= /emprendedores',
+        '= /servicios',
+        '^~ /servicios/',
+      ])
+        expect(nginx, file).toContain(`location ${location} {`)
+    }
+    const vite = await Bun.file(join(root, 'web/vite.config.ts')).text()
+    expect(vite).toContain("'/emprender'")
+    expect(vite).toContain("'/servicios'")
   })
 
   test('la portada en texto es solo para quien no acepta HTML', async () => {

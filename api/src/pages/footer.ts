@@ -31,9 +31,9 @@ const COLUMNS: {
     links: [
       { path: '/empresas', label: 'Directorio' },
       { path: '/publicar', label: 'Publicar ofertas' },
-      { path: '/emprendedores', label: 'Emprendedores' },
+      { path: '/emprender', label: 'Emprender en Uruguay' },
       { path: '/empresas/entrar', label: 'Entrar al panel' },
-      { path: '/?view=services', label: 'Servicios y oficios' },
+      { path: '/servicios', label: 'Servicios y oficios' },
     ],
   },
   {

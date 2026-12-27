@@ -47,7 +47,7 @@ export const serviceLocation = (service: Service): string =>
 const formatAmount = (amount: number): string =>
   new Intl.NumberFormat('es-UY').format(amount)
 
-const priceText = (price: Service['prices'][number]): string => {
+export const priceText = (price: Service['prices'][number]): string => {
   const unit = price.unit
     ? ` ${PRICE_UNIT_TEXT[price.unit] ?? `por ${price.unit}`}`
     : ''

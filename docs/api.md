@@ -237,7 +237,7 @@ persona. La interfaz que lo usa está en [`ether.md`](ether.md).
 Una oferta con `closes_at` anterior al día de hoy en Uruguay no está en el tablero: su `/empleo/<id>` responde 410. La página de empresa de un aviso anónimo («Importante empresa») responde con `noindex` y no entra al sitemap.
 
 Servidas por la API y puestas delante de la app por nginx: `/empleo/<id>`,
-`/mercado`, `/emprendedores`, `/rubro/<slug>`, `/departamento/<nombre>`, `/puesto/<slug>`.
+`/mercado`, `/emprender`, `/emprender/<sector>`, `/servicios`, `/servicios/rubro/<rubro>`, `/rubro/<slug>`, `/departamento/<nombre>`, `/puesto/<slug>`.
 
 ### Cuentas de usuario
 

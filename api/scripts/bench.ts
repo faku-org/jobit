@@ -325,7 +325,7 @@ async function main(): Promise<void> {
   const entrevistaPath = oneSegment('/entrevista/')
   const entrevistaRolePath = twoSegments('/entrevista/')
   const recursoPath = after('/recursos/')
-  const servicioPath = after('/servicios/')
+  const servicioPath = oneSegment('/servicios/')
   if (
     !jobPath ||
     !rubroPath ||
@@ -345,8 +345,20 @@ async function main(): Promise<void> {
     { pattern: '/empresas', path: '/empresas', budget: 'heavy', expect: [200] },
     { pattern: '/mercado', path: '/mercado', budget: 'mercado', expect: [200] },
     {
-      pattern: '/emprendedores',
-      path: '/emprendedores',
+      pattern: '/emprender',
+      path: '/emprender',
+      budget: 'html',
+      expect: [200],
+    },
+    {
+      pattern: '/emprender/:slug',
+      path: '/emprender/comercio',
+      budget: 'html',
+      expect: [200],
+    },
+    {
+      pattern: '/servicios',
+      path: '/servicios',
       budget: 'html',
       expect: [200],
     },

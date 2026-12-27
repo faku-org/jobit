@@ -29,7 +29,7 @@ no aparece. Las notas se guardan en `fixes/annotations/jobit-web/`. Vite corre c
 `bun --bun` porque el paquete publica TypeScript.
 
 En desarrollo, `web/vite.config.ts` proxea `/api`, `/empleo`, `/mercado`,
-`/emprendedores`, `/rubro`, `/departamento` y `/puesto` hacia la API, y resuelve
+`/emprender`, `/rubro`, `/departamento` y `/puesto` hacia la API, y resuelve
 `/empresas/entrar` y `/empresas/<slug>/admin` (el panel de la empresa, antes
 del proxy de `/empresas`), `/admin`, `/terminos` y `/privacidad` igual que
 nginx en producción. `/empresas` (el directorio) y `/empresa/` (el 301 a la

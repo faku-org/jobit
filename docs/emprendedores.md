@@ -5,15 +5,19 @@ La sección para quien tiene o está por abrir un negocio (issue
 mercado visto desde quien contrata y una asesoría con IA que todavía no existe.
 
 - App: `/?view=business`, con la sección en el ancla (`#monotributo`). Se llega
-  desde el menú de la isla, la paleta (Ctrl+K) y el pie.
-- Página indexable: `/emprendedores` (`api/src/pages/business.ts`).
+  desde el menú de la isla y la paleta (Ctrl+K).
+- Páginas indexables (issue [#411](https://github.com/faku-org/jobit/issues/411)):
+  `/emprender` (`api/src/pages/business.ts`) y `/emprender/<sector>`
+  (`api/src/pages/sectors.ts`). Se llega desde el pie, `/publicar` y `/mercado`.
+  La dirección anterior, `/emprendedores`, responde 301 a `/emprender`.
 
-## Secciones
+## Secciones de la app
 
 | Ancla         | Qué muestra                                                                    |
 | ------------- | ------------------------------------------------------------------------------ |
+| `pais`        | Empresas, PIB, empleo y población; enlace a los sectores de `/emprender`.      |
 | `precios`     | IPC y cotizaciones del BCU (dólar, euro, real, peso argentino, UI).            |
-| `sueldos`     | Salario mínimo, BPC y aporte jubilatorio de Industria y Comercio.              |
+| `sueldos`     | Salario mínimo (vigente y anunciado), BPC y aporte jubilatorio.                |
 | `irpf`        | La escala mensual para dependientes; enlaza a la calculadora de sueldo.        |
 | `impuestos`   | IVA, IRAE e IVA mínimo (literal E).                                            |
 | `monotributo` | Aporte mensual de una unipersonal sin empleados y topes anuales.               |
@@ -22,6 +26,19 @@ mercado visto desde quien contrata y una asesoría con IA que todavía no existe
 
 Una sección por vez, con índice a la izquierda y pestañas en el teléfono, como
 Configuración (`web/src/components/business/`).
+
+## Páginas indexables
+
+- `/emprender`: Uruguay hoy, sectores, precios, sueldos, impuestos, monotributo,
+  contratar y preguntas. Todo el contenido viaja en el HTML y la sección visible
+  la decide el ancla con CSS (`api/src/pages/sections.ts`, `css/sections.css`).
+- `/emprender/<sector>`: empresas, evolución de diez años, actividades, las
+  ofertas del rubro más parecido (desde tres) y preguntas.
+- El desplegable de sector es un formulario: `/emprender?sector=x` redirige (302)
+  a `/emprender/x`. No hace falta JavaScript.
+- Un sector entra al sitemap y se indexa si tiene 2.000 empresas o más y algo que
+  mostrar además del total: más de una actividad o un rubro de ofertas
+  (`isIndexableSector`). Los demás se ven, con `noindex`.
 
 ## De dónde salen los números
 
@@ -32,6 +49,12 @@ lleva su enlace oficial, desde cuándo rige y el día en que se verificó.
 
 | Dato                   | Fuente                                     | Cuándo cambia                            |
 | ---------------------- | ------------------------------------------ | ---------------------------------------- |
+| Población              | INE, Censo 2023                            | Con el próximo censo                     |
+| PIB                    | BCU, Cuentas Nacionales                    | Cada trimestre                           |
+| Actividad y empleo     | INE, Encuesta Continua de Hogares          | Cada mes                                 |
+| Empresas del país      | INE, Demografía de Empresas                | Cada trimestre                           |
+| Empresas por sector    | INE, Anuario, tablas 4.1.1 y 4.1.2         | Una vez al año                           |
+| Salario mínimo 2027    | Presidencia, anuncio del 16/12/2026        | Cuando salga el decreto                  |
 | IPC                    | INE, publicación mensual                   | Cada mes, los primeros días              |
 | Tipo de cambio y UI    | BCU, servicio web de cotizaciones          | Solo: la API lo pide cada hora           |
 | Salario mínimo         | IMPO, Decreto 319/025                      | Con cada decreto (enero y julio de 2026) |
@@ -56,6 +79,17 @@ lleva su enlace oficial, desde cuándo rige y el día en que se verificó.
 fecha, la app y la página avisan solas "Puede haber un valor más nuevo". No hay
 un aviso a nosotros: el 1 de enero de 2027 vencen casi todos juntos, y el IPC
 antes, a principios de cada mes.
+
+### Actualizar los sectores
+
+`worker/src/business-sectors.ts` copia las tablas 4.1.1 (empresas, diez años) y
+4.1.2 (personas) del Anuario del INE, sumadas por sección CIIU. Con un anuario
+nuevo: bajá las dos tablas, cambiá `SECTOR_YEARS`, `SECTOR_YEAR`,
+`SECTORS_VERIFIED`, las URLs y los números. El test comprueba que las sumas den
+los totales que publica el INE.
+
+El total del directorio anual y el del informe trimestral de Demografía de
+Empresas cuentan distinto y no se comparan; la página lo dice.
 
 ### Tipo de cambio
 
@@ -82,8 +116,9 @@ Se dice en pantalla, sin número:
 - Aportes de monotributo para sociedades de hecho: el PDF de BPS no deja claro
   qué columna es cada etapa.
 
-Tampoco se muestra ningún valor de 2027: al 21/12/2026 no los encontramos en una
-fuente oficial.
+Del 2027 solo se muestra el salario mínimo anunciado por Presidencia, dicho como
+anuncio: al 26/12/2026 no encontramos el decreto publicado, ni el valor de la
+BPC de 2027.
 
 ## Cómo se obtiene el rol
 

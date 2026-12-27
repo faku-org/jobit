@@ -62,6 +62,13 @@ export function parseRates(xml: string): ExchangeRate[] {
   return BCU_CURRENCIES.flatMap(({ id }) => latest.get(id) ?? [])
 }
 
+export interface RatesReader {
+  (): Promise<Result<RatesResponse>>
+  /** Lo último que contestó el BCU, sin esperarlo: si hace falta uno nuevo lo
+   * pide para la próxima. Vacío hasta la primera respuesta. */
+  known: () => ExchangeRate[]
+}
+
 type Fetcher = (url: string, init: RequestInit) => Promise<Response>
 
 const UNAVAILABLE = 'el BCU no respondió con las cotizaciones'
@@ -73,7 +80,7 @@ const UNAVAILABLE = 'el BCU no respondió con las cotizaciones'
 export function createRatesReader(
   fetcher: Fetcher = fetch,
   clock: () => number = Date.now,
-): () => Promise<Result<RatesResponse>> {
+): RatesReader {
   let last: ExchangeRate[] | null = null
   let nextAt = 0
   let inFlight: Promise<void> | null = null
@@ -97,7 +104,7 @@ export function createRatesReader(
     }
   }
 
-  return async () => {
+  const read = async (): Promise<Result<RatesResponse>> => {
     if (clock() >= nextAt) {
       inFlight ??= refresh().finally(() => {
         inFlight = null
@@ -108,6 +115,13 @@ export function createRatesReader(
       ? { ok: true, value: { rates: last } }
       : { ok: false, error: UNAVAILABLE }
   }
+
+  return Object.assign(read, {
+    known: () => {
+      void read()
+      return last ?? []
+    },
+  })
 }
 
 export const exchangeRates = createRatesReader()

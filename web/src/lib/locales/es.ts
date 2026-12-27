@@ -58,7 +58,7 @@ export const es = {
   'footer.col.companies': 'Empresas',
   'footer.companies.directory': 'Directorio',
   'footer.companies.publish': 'Publicar ofertas',
-  'footer.companies.business': 'Emprendedores',
+  'footer.companies.business': 'Emprender en Uruguay',
   'footer.companies.panel': 'Entrar al panel',
   'footer.companies.services': 'Servicios y oficios',
   'footer.col.jobit': 'JobIt',
@@ -974,6 +974,9 @@ export const es = {
   'business.group.indicators': 'Indicadores',
   'business.group.market': 'Tu mercado',
   'business.group.advisory': 'Asesoría',
+  'business.country': 'Uruguay hoy',
+  'business.country.lead':
+    'Cuántas empresas hay, cómo viene la economía y cuánta gente trabaja.',
   'business.prices': 'Precios y dólar',
   'business.prices.lead':
     'Cuánto subieron los precios y a cuánto cotizan las monedas y la UI.',
@@ -986,16 +989,28 @@ export const es = {
   'business.mono': 'Monotributo',
   'business.mono.lead':
     'Cuánto se paga por mes y hasta cuánto se puede facturar.',
-  'business.meta.from': 'Vigente desde el {date}',
-  'business.meta.period': 'Dato de {date}',
+  'business.meta.from': 'Rige desde el {date}',
+  'business.meta.period': 'Dato: {date}',
   'business.meta.verified': 'Verificado el {date}',
   'business.meta.stale': 'Puede haber un valor más nuevo: miralo en la fuente.',
+  'business.card.companies': 'Empresas',
+  'business.card.companies.hint':
+    'Empresas activas según el informe trimestral del INE.',
+  'business.card.gdp': 'Producto Interno Bruto (PIB)',
+  'business.card.gdp.hint': 'Cuánto creció la economía.',
+  'business.card.labour': 'Mercado de trabajo',
+  'business.card.labour.hint': 'Total del país, estimación mensual del INE.',
+  'business.card.population': 'Población',
+  'business.card.population.hint': 'Personas contadas en el último censo.',
   'business.card.inflation': 'Inflación (IPC)',
   'business.card.inflation.hint':
     'Variación del Índice de Precios del Consumo.',
   'business.card.wage': 'Salario mínimo nacional',
   'business.card.wage.hint':
     'Es el piso general. Tu rubro puede tener uno más alto en su Consejo de Salarios.',
+  'business.card.wageNext': 'Salario mínimo de 2027',
+  'business.card.wageNext.hint':
+    'Lo anunció el gobierno el 16 de diciembre de 2026. Todavía no encontramos el decreto publicado.',
   'business.card.contributions': 'BPC y aporte jubilatorio',
   'business.card.contributions.hint':
     'Tasas de Industria y Comercio, sobre el sueldo nominal.',
@@ -1011,12 +1026,26 @@ export const es = {
   'business.card.monotributoCaps': 'Topes anuales',
   'business.card.monotributoCaps.hint':
     'Pasado el tope, ya no corresponde monotributo.',
+  'business.ind.population': 'Habitantes',
+  'business.ind.gdpYear': 'Contra el mismo trimestre del año anterior',
+  'business.ind.gdpQuarter':
+    'Contra el trimestre anterior, sin efecto de estación',
+  'business.ind.labourActivity': 'Tasa de actividad',
+  'business.ind.labourEmployment': 'Tasa de empleo',
+  'business.ind.labourUnemployment': 'Tasa de desempleo',
+  'business.ind.labourInformal': 'Trabajan sin registro en la seguridad social',
+  'business.ind.companiesActive': 'Empresas activas',
+  'business.ind.companiesGrowth': 'Variación en un año',
+  'business.ind.companiesBorn': 'Abrieron en el trimestre',
+  'business.ind.companiesClosed': 'Cerraron en el trimestre',
   'business.ind.ipcMonth': 'En el mes',
   'business.ind.ipcYear': 'Acumulado del año',
   'business.ind.ipc12': 'Últimos 12 meses',
   'business.ind.wageMonth': 'Por mes',
   'business.ind.wageDay': 'Por jornal',
   'business.ind.wageHour': 'Por hora',
+  'business.ind.wageNextJanuary': 'Por mes, desde el 1 de enero',
+  'business.ind.wageNextJuly': 'Por mes, desde el 1 de julio',
   'business.ind.bpc': 'BPC (base de cálculo de aportes e IRPF)',
   'business.ind.pensionWorker': 'Jubilatorio, a cargo de quien trabaja',
   'business.ind.pensionEmployer': 'Jubilatorio, a cargo de la empresa',
@@ -1032,6 +1061,10 @@ export const es = {
   'business.ind.monotributoSolo': 'Ingresos, empresa unipersonal',
   'business.ind.monotributoPartners': 'Ingresos, sociedad de hecho',
   'business.ind.monotributoAssets': 'Activos',
+  'business.sectors.title': 'Datos por sector',
+  'business.sectors.hint':
+    'Comercio, construcción, gastronomía, tecnología y más: cuántas empresas hay, cómo cambió y qué actividades tiene cada uno.',
+  'business.sectors.link': 'Elegir un sector',
   'business.rates.title': 'Tipo de cambio',
   'business.rates.hint':
     'Pesos uruguayos por unidad, según el Banco Central. Es la referencia oficial, no el precio de una casa de cambio.',

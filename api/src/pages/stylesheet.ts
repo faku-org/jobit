@@ -7,7 +7,7 @@ import { tokensCss } from './tokens.ts'
  * al arrancar y se sirve en `/pages.css` con la huella en la URL, así que el
  * navegador la guarda para siempre y la cambia solo cuando cambia el contenido.
  */
-const FILES = ['base', 'header', 'footer', 'brand', 'job'] as const
+const FILES = ['base', 'header', 'footer', 'brand', 'job', 'sections'] as const
 
 const read = (name: string): Promise<string> =>
   Bun.file(new URL(`./css/${name}.css`, import.meta.url)).text()
