@@ -13,6 +13,7 @@
     "discover:careers": "bun run src/discovery/exa-careers.ts",
     "careers:scrape": "bun run src/careers/cli.ts",
     "egress": "bun run src/egress.ts",
+    "patrones": "bun run src/role-facts-cli.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

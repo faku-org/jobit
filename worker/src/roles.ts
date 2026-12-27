@@ -284,14 +284,23 @@ export const ROLES: Role[] = [
   },
 ]
 
-const fold = (value: string): string =>
+export const fold = (value: string): string =>
   value
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase()
 
+const needleOf = (title: string): string =>
+  ` ${fold(title).replace(/[^a-z0-9/]+/g, ' ')} `
+
 /** The role a title names, or null when it names none of them. */
 export function roleOf(title: string): Role | null {
-  const needle = ` ${fold(title).replace(/[^a-z0-9/]+/g, ' ')} `
+  const needle = needleOf(title)
   return ROLES.find((role) => role.pattern.test(needle)) ?? null
+}
+
+/** Whether a title names this role, even when `roleOf` files it under another:
+ * "Vendedor/Cajero" counts for both when the question is what a role asks. */
+export function namesRole(title: string, role: Role): boolean {
+  return role.pattern.test(needleOf(title))
 }
