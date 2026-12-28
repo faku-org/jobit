@@ -69,8 +69,10 @@ export interface ExternalRef {
 
 export interface Order {
   id: string
-  /** Qué se compró. Hoy solo la visibilidad destacada de un servicio. */
-  item: { kind: 'boost'; service_id: string; days: number }
+  /** Qué se compró: la visibilidad destacada de un servicio o de una oferta. */
+  item:
+    | { kind: 'boost'; service_id: string; days: number }
+    | { kind: 'offer'; offer_id: string; days: number }
   amount: Amount
   jurisdiction: Jurisdiction
   /** El día, nunca la hora. */

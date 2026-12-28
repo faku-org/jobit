@@ -1,4 +1,4 @@
-import { type Ranking, firstJobScore, scoreJob } from './rank.ts'
+import { type Ranking, firstJobScore, scoreJob, fitsAudience } from './rank.ts'
 import { employerSlug } from './employers.ts'
 import { jobGeo } from './place.ts'
 import type {
@@ -171,7 +171,16 @@ export function filterJobs(
   now: number = Date.now(),
 ): JobsResponse {
   const found = jobs.filter((job) => matches(job, query, now))
+  /* Destacadas primero, como en servicios: pagar cambia de grupo, no el orden
+     dentro del grupo (el sort es estable). Solo para quien encaja: al resto le
+     llega como una oferta más, en su lugar y sin rótulo. */
   const matched = sortJobs(found, query, now)
+    .map((job) =>
+      job.featured && !fitsAudience(job, query.audience)
+        ? { ...job, featured: false }
+        : job,
+    )
+    .sort((a, b) => Number(b.featured ?? false) - Number(a.featured ?? false))
 
   return {
     total: matched.length,

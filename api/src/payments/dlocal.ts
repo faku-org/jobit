@@ -152,7 +152,11 @@ export function createDlocalProvider(opts: DlocalOptions): PaymentProvider {
           order_id: order.id,
           description: `Destacado JobIt: ${order.item.days} días`,
           notification_url: `${publicUrl}/api/webhooks/dlocalgo`,
-          success_url: `${publicUrl}/`,
+          /* La empresa vuelve a su panel; quien publica un servicio, al inicio. */
+          success_url:
+            order.item.kind === 'offer'
+              ? `${publicUrl}/empresas/entrar`
+              : `${publicUrl}/`,
           // Sin split_code a propósito: la venta es de la plataforma (ver arriba).
         }),
       })

@@ -1,6 +1,6 @@
 /**
  * Los indicadores públicos de la sección Emprendedores, escritos una sola vez:
- * los usan la app (`?view=business`) y la página indexable (`/emprendedores`).
+ * los usan la app (`?view=business`) y la página indexable (`/emprender`).
  *
  * Cada valor se leyó en la página oficial que figura en `source`, en la fecha
  * `verified`. Acá no entra nada de memoria ni de una nota de prensa: lo que no
@@ -13,14 +13,15 @@ export interface IndicatorSource {
   url: string
 }
 
-export type IndicatorUnit = 'pesos' | 'percent' | 'ui'
+export type IndicatorUnit = 'pesos' | 'percent' | 'ui' | 'count'
 
 export interface Indicator {
   value: number
   unit: IndicatorUnit
   /** Desde cuándo rige (AAAA-MM-DD). Null si la fuente no lo dice claro. */
   from: string | null
-  /** Para lo que mide un mes y no rige desde un día (el IPC): AAAA-MM. */
+  /** Para lo que mide un período y no rige desde un día: AAAA-MM (el IPC),
+   * AAAA-T1 a AAAA-T4 (el PIB) o AAAA (el censo). */
   period?: string
   /** Desde este día puede haber un valor más nuevo y se avisa en pantalla.
    * Null para las tasas sin fecha de ajuste. */
@@ -29,7 +30,7 @@ export interface Indicator {
 }
 
 /** El día en que se leyeron todas las fuentes de este archivo. */
-export const INDICATORS_VERIFIED = '2026-12-21'
+export const INDICATORS_VERIFIED = '2026-12-26'
 
 const YEAR_START = '2026-01-01'
 /** BPC, salario mínimo, topes y cuotas se ajustan cada 1 de enero. */
@@ -38,6 +39,26 @@ const NEXT_YEAR = '2027-01-01'
 const INE_IPC: IndicatorSource = {
   name: 'INE, IPC noviembre 2026',
   url: 'https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/indice-precios-del-consumo-ipc-noviembre-2026',
+}
+const INE_CENSUS: IndicatorSource = {
+  name: 'INE, Censo 2023',
+  url: 'https://www.gub.uy/instituto-nacional-estadistica/censos2023pvh',
+}
+const INE_ECH: IndicatorSource = {
+  name: 'INE, Mercado laboral, noviembre 2026',
+  url: 'https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Empleo/2026/Mercado_laboral_IN_SOC_MEL_2026_M_11_v1_0.html',
+}
+const INE_COMPANIES: IndicatorSource = {
+  name: 'INE, Demografía de Empresas, 3.er trimestre 2026',
+  url: 'https://www5.ine.gub.uy/documents/Estad%C3%ADsticasecon%C3%B3micas/PDF/Demograf%C3%ADa%20de%20Empresas/Boletin%20de%20Prensa_3T%20_2026.pdf',
+}
+const BCU_GDP: IndicatorSource = {
+  name: 'BCU, Cuentas Nacionales, último informe',
+  url: 'https://www.bcu.gub.uy/Estadisticas-e-Indicadores/Paginas/Ultimo-informe-disponible.aspx',
+}
+const SMN_2027: IndicatorSource = {
+  name: 'Presidencia, anuncio del salario mínimo 2027',
+  url: 'https://www.gub.uy/presidencia/comunicacion/noticias/gobierno-definio-aumento-7-para-salario-minimo-nacional-2027',
 }
 const SMN_DECREE: IndicatorSource = {
   name: 'IMPO, Decreto 319/025',
@@ -122,7 +143,60 @@ const rate = (value: number, source: IndicatorSource): Indicator => ({
   source,
 })
 
+/** La Encuesta Continua de Hogares sale cada mes, unas tres semanas después. */
+const labour = (value: number): Indicator => ({
+  value,
+  unit: 'percent',
+  from: null,
+  period: '2026-11',
+  reviewBy: '2027-01-20',
+  source: INE_ECH,
+})
+
+/** Los datos trimestrales del tercer trimestre salieron en diciembre: los del
+ * cuarto, en marzo. */
+const quarterly = (
+  value: number,
+  unit: IndicatorUnit,
+  source: IndicatorSource,
+): Indicator => ({
+  value,
+  unit,
+  from: null,
+  period: '2026-T3',
+  reviewBy: '2027-03-15',
+  source,
+})
+
+/** Anunciado y sin decreto a la vista: hay que mirarlo apenas empiece a regir. */
+const nextWage = (value: number, from: string): Indicator => ({
+  value,
+  unit: 'pesos',
+  from,
+  reviewBy: NEXT_YEAR,
+  source: SMN_2027,
+})
+
 export const INDICATORS = {
+  population: {
+    value: 3_499_451,
+    unit: 'count',
+    from: null,
+    period: '2023',
+    reviewBy: null,
+    source: INE_CENSUS,
+  },
+  gdpYear: quarterly(1.5, 'percent', BCU_GDP),
+  gdpQuarter: quarterly(1.1, 'percent', BCU_GDP),
+  labourActivity: labour(64.5),
+  labourEmployment: labour(60.1),
+  labourUnemployment: labour(6.9),
+  labourInformal: labour(21),
+  companiesActive: quarterly(210_668, 'count', INE_COMPANIES),
+  companiesGrowth: quarterly(3.76, 'percent', INE_COMPANIES),
+  companiesBorn: quarterly(10_922, 'count', INE_COMPANIES),
+  companiesClosed: quarterly(8_075, 'count', INE_COMPANIES),
+
   ipcMonth: ipc(0.3),
   ipcYear: ipc(5.14),
   ipc12: ipc(5.04),
@@ -132,6 +206,8 @@ export const INDICATORS = {
   wageMonth: wage(MINIMUM_WAGE),
   wageDay: wage(MINIMUM_WAGE / 25),
   wageHour: wage(MINIMUM_WAGE / 200),
+  wageNextJanuary: nextWage(26_300, '2027-01-01'),
+  wageNextJuly: nextWage(27_150, '2027-07-01'),
   bpc: yearly(6_864, BPS_VALUES),
   pensionWorker: rate(15, BPS_RATES),
   pensionEmployer: rate(7.5, BPS_RATES),
@@ -154,6 +230,7 @@ export const INDICATORS = {
 export type IndicatorId = keyof typeof INDICATORS
 
 export type IndicatorSection =
+  | 'pais'
   | 'precios'
   | 'sueldos'
   | 'impuestos'
@@ -163,6 +240,28 @@ export type IndicatorSection =
  * orden. Las fuentes de cada tarjeta salen de `sourcesOf`. */
 export const INDICATOR_CARDS = [
   {
+    id: 'companies',
+    section: 'pais',
+    indicators: [
+      'companiesActive',
+      'companiesGrowth',
+      'companiesBorn',
+      'companiesClosed',
+    ],
+  },
+  { id: 'gdp', section: 'pais', indicators: ['gdpYear', 'gdpQuarter'] },
+  {
+    id: 'labour',
+    section: 'pais',
+    indicators: [
+      'labourActivity',
+      'labourEmployment',
+      'labourUnemployment',
+      'labourInformal',
+    ],
+  },
+  { id: 'population', section: 'pais', indicators: ['population'] },
+  {
     id: 'inflation',
     section: 'precios',
     indicators: ['ipcMonth', 'ipcYear', 'ipc12'],
@@ -171,6 +270,11 @@ export const INDICATOR_CARDS = [
     id: 'wage',
     section: 'sueldos',
     indicators: ['wageMonth', 'wageDay', 'wageHour'],
+  },
+  {
+    id: 'wageNext',
+    section: 'sueldos',
+    indicators: ['wageNextJanuary', 'wageNextJuly'],
   },
   {
     id: 'contributions',
@@ -308,6 +412,7 @@ export function formatIndicator(
 ): string {
   if (unit === 'percent')
     return numberFormat(tag, 'percent', 0, 2).format(value / 100)
+  if (unit === 'count') return numberFormat(tag, 'decimal', 0, 0).format(value)
   if (unit === 'ui')
     return `${numberFormat(tag, 'decimal', 0, 0).format(value)}\u00a0UI`
   return formatAmount(value, tag)
@@ -317,8 +422,19 @@ export function formatIndicator(
 export const formatRate = (value: number, tag: string): string =>
   `$\u00a0${numberFormat(tag, 'decimal', 2, 4).format(value)}`
 
-/** "1 de julio de 2026" para AAAA-MM-DD; "noviembre de 2026" para AAAA-MM. */
+/** Intl no sabe de trimestres. */
+function formatQuarter(quarter: string, year: string, tag: string): string {
+  if (tag.startsWith('en')) return `Q${quarter} ${year}`
+  if (tag.startsWith('pt')) return `${quarter}º trimestre de ${year}`
+  return `${{ 1: '1.er', 2: '2.º', 3: '3.er', 4: '4.º' }[quarter] ?? quarter} trimestre de ${year}`
+}
+
+/** "1 de julio de 2026" para AAAA-MM-DD; "noviembre de 2026" para AAAA-MM;
+ * "3.er trimestre de 2026" para AAAA-T3; AAAA queda igual. */
 export function formatIndicatorDate(date: string, tag: string): string {
+  const [year = '', part = ''] = date.split('-')
+  if (part === '') return year
+  if (part.startsWith('T')) return formatQuarter(part.slice(1), year, tag)
   const month = date.length === 7
   return new Intl.DateTimeFormat(tag, {
     timeZone: 'UTC',

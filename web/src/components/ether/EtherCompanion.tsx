@@ -38,19 +38,20 @@ interface EtherCompanionProps {
   className?: string
 }
 
-type OrbState = 'idle' | 'thinking' | 'attention' | 'resting'
+/** Solo `idle`: `thinking` y `attention` repintan el cuerpo de violeta o ámbar. */
+type OrbState = 'idle'
 
 /** Lo que cada ánimo del guion le pide al orbe de `@wefaber/orb`: el estado
  * del cuerpo y la expresión que lo distinguen sin depender del movimiento. */
 export const ETHER_ORB: Record<
   EtherMood,
-  { state: OrbState; expression: Mood; reaction?: Reaction }
+  { state: OrbState; expression: Mood }
 > = {
-  greet: { state: 'idle', expression: 'happy', reaction: 'nod' },
-  think: { state: 'thinking', expression: 'curious' },
-  point: { state: 'attention', expression: 'curious' },
-  celebrate: { state: 'idle', expression: 'happy', reaction: 'excited' },
-  support: { state: 'resting', expression: 'neutral' },
+  greet: { state: 'idle', expression: 'happy' },
+  think: { state: 'idle', expression: 'curious' },
+  point: { state: 'idle', expression: 'focused' },
+  celebrate: { state: 'idle', expression: 'proud' },
+  support: { state: 'idle', expression: 'neutral' },
 }
 
 /** Direcciones de mirada (`gazeX` a la derecha, `gazeY` hacia arriba). */
@@ -82,8 +83,6 @@ interface ArcProfile {
   out: number
   back: number
 }
-
-const ORB_CLICKS: Reaction[] = ['hop', 'wink', 'laugh', 'spin']
 
 const ORB_CLICK_ARC: ArcProfile = {
   dx: 0.035,
@@ -209,13 +208,9 @@ export function EtherCompanion({
     const orb = ETHER_ORB[mood]
     applyCommand(ether, { type: 'state', state: orb.state })
     applyCommand(ether, { type: 'mood', mood: orb.expression })
-    if (orb.reaction) {
-      applyCommand(ether, {
-        type: 'react',
-        reaction: orb.reaction,
-        intensity: 0.8,
-      })
-    }
+    /* `ether.mood` solo decide el tinte (dorado, teal) y la cara ya quedó
+       puesta: se borra para que el orbe conserve su paleta. */
+    ether.mood = 'neutral'
   }, [ether, mood])
 
   /* Quieto: se frena cualquier gesto en curso y el cuerpo vuelve al centro. */
@@ -240,11 +235,6 @@ export function EtherCompanion({
     if (lastSignal.current === signal.id) return
     lastSignal.current = signal.id
     if (quiet) return
-    applyCommand(ether, {
-      type: 'react',
-      reaction: signal.reaction,
-      intensity: signal.intensity ?? 0.85,
-    })
     const arc = REACTION_ARCS[signal.reaction]
     if (arc) gesture(arc)
   }, [ether, gesture, quiet, signal])
@@ -307,10 +297,7 @@ export function EtherCompanion({
         clamp(-dy / POINTER_REACH, -1, 1) * 0.95,
       )
       if (Math.hypot(dx, dy) <= Math.max(rect.width, rect.height) * 0.9) {
-        const reaction =
-          ORB_CLICKS[orbClicks.current % ORB_CLICKS.length] ?? 'hop'
         orbClicks.current += 1
-        applyCommand(ether, { type: 'react', reaction, intensity: 0.9 })
         gesture({
           ...ORB_CLICK_ARC,
           bow:
@@ -320,7 +307,6 @@ export function EtherCompanion({
         })
         return
       }
-      applyCommand(ether, { type: 'react', reaction: 'nod', intensity: 0.45 })
       gesture({
         dx: clamp(dx / 320, -1, 1) * 0.045,
         dy: clamp(dy / 320, -1, 1) * 0.032,
@@ -357,7 +343,7 @@ export function EtherCompanion({
         className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
         ether={ether}
         height={stage}
-        intro={quiet ? 'none' : 'ignition'}
+        intro="none"
         label={false}
         meshPalette="ether"
         paused={quiet}

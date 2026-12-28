@@ -25,7 +25,7 @@ describe('EtherCompanion', () => {
     }
     const signatures = MOODS.map((mood) => {
       const orb = ETHER_ORB[mood]
-      return `${orb.state}|${orb.expression}|${orb.reaction ?? ''}`
+      return `${orb.state}|${orb.expression}`
     })
     expect(new Set(signatures).size).toBe(MOODS.length)
   })

@@ -136,6 +136,15 @@ export interface Measured {
 const daysAgo = (now: Date, days: number): string =>
   new Date(now.getTime() - days * 86_400_000).toISOString().slice(0, 10)
 
+/** Las ventas de los dos destacados. El cliente es el servicio o la empresa,
+ * con el tipo adelante para que un mismo id no se cuente como uno solo. */
+const SALES = `(SELECT 'service:' || service_id AS customer, day, amount_value,
+    currency, status
+    FROM payment_orders
+  UNION ALL
+  SELECT 'company:' || company_id, day, amount_value, currency, status
+    FROM offer_orders)`
+
 export function measureBusiness(now: Date = new Date()): Measured {
   const today = daysAgo(now, 0)
   /* Ventana de 30 días con hoy adentro, y la de 30 anterior. */
@@ -148,21 +157,21 @@ export function measureBusiness(now: Date = new Date()): Measured {
 
   const revenue = (currency: string): number =>
     count(
-      `SELECT COALESCE(SUM(amount_value), 0) AS n FROM payment_orders
+      `SELECT COALESCE(SUM(amount_value), 0) AS n FROM ${SALES}
         WHERE status = 'paid' AND currency = ? AND day >= ?`,
       currency,
       since,
     )
   const previous = count(
-    `SELECT COUNT(DISTINCT service_id) AS n FROM payment_orders
+    `SELECT COUNT(DISTINCT customer) AS n FROM ${SALES}
       WHERE status = 'paid' AND day >= ? AND day < ?`,
     before,
     since,
   )
   const lost = count(
-    `SELECT COUNT(DISTINCT service_id) AS n FROM payment_orders
+    `SELECT COUNT(DISTINCT customer) AS n FROM ${SALES}
       WHERE status = 'paid' AND day >= ? AND day < ?
-        AND service_id NOT IN (SELECT service_id FROM payment_orders
+        AND customer NOT IN (SELECT customer FROM ${SALES}
                                 WHERE status = 'paid' AND day >= ?)`,
     before,
     since,
@@ -182,16 +191,15 @@ export function measureBusiness(now: Date = new Date()): Measured {
       today,
     ),
     hasPayments:
-      count("SELECT COUNT(*) AS n FROM payment_orders WHERE status = 'paid'") >
-      0,
+      count(`SELECT COUNT(*) AS n FROM ${SALES} WHERE status = 'paid'`) > 0,
     payingCustomers: count(
-      `SELECT COUNT(DISTINCT service_id) AS n FROM payment_orders
+      `SELECT COUNT(DISTINCT customer) AS n FROM ${SALES}
         WHERE status = 'paid' AND day >= ?`,
       since,
     ),
     newPayingCustomers: count(
-      `SELECT COUNT(*) AS n FROM (SELECT MIN(day) AS first FROM payment_orders
-        WHERE status = 'paid' GROUP BY service_id) WHERE first >= ?`,
+      `SELECT COUNT(*) AS n FROM (SELECT MIN(day) AS first FROM ${SALES}
+        WHERE status = 'paid' GROUP BY customer) WHERE first >= ?`,
       since,
     ),
     revenueUyu: revenue('UYU'),

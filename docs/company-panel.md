@@ -77,7 +77,7 @@ El alta y el ingreso **no abren sesión**: devuelven un desafío firmado de diez
 minutos y piden el código TOTP.
 
 ```
-POST /api/empresas/auth/register  -> { status: "totp_setup_required" }
+POST /api/empresas/auth/register  { …, accept_terms: true } -> { status: "totp_setup_required" }
 POST /api/empresas/auth/totp/setup            (sin code) -> { secret, otpauth }
 POST /api/empresas/auth/totp/setup  { code }  -> sesión + recovery_codes
 ```

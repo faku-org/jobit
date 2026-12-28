@@ -9,6 +9,7 @@ import {
   MessageSquarePlus,
   SlidersHorizontal,
   Sparkles,
+  UserRound,
 } from '../../lib/icons.tsx'
 import { AnimatePresence, m } from 'motion/react'
 import type { InstallPrompt } from '../../hooks/useInstallPrompt.ts'
@@ -84,6 +85,8 @@ interface PreferencesPopoverProps {
   onOpenChangelog: () => void
   onOpenFeedback: () => void
   unseen: boolean
+  /** Presente mientras no haya perfil: la entrada fija para armarlo. */
+  onStartProfile?: () => void
   onPrefetchSettings: () => void
   onPrefetchNews: () => void
   onPrefetchBusiness: () => void
@@ -114,6 +117,7 @@ export function PreferencesPopover({
   onOpenHelp,
   onOpenChangelog,
   onOpenFeedback,
+  onStartProfile,
   unseen,
   onPrefetchSettings,
   onPrefetchNews,
@@ -210,6 +214,30 @@ export function PreferencesPopover({
             <p aria-hidden className={groupLabelClass}>
               {t('menu.pages')}
             </p>
+
+            {onStartProfile ? (
+              <button
+                className={menuItemClass}
+                role="menuitem"
+                type="button"
+                onClick={() => {
+                  onClose()
+                  onStartProfile()
+                }}
+              >
+                <UserRound
+                  aria-hidden
+                  className="size-3.5 shrink-0 text-brand"
+                />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span>{t('onboarding.reminder.start')}</span>
+                  <span className="truncate text-caption font-normal text-muted">
+                    {t('onboarding.reminder.title')}
+                  </span>
+                </span>
+                <ChevronRight aria-hidden className="size-3.5 text-muted" />
+              </button>
+            ) : null}
 
             <button
               className={menuItemClass}

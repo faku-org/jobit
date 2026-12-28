@@ -3,6 +3,7 @@ import type { Company } from './companies.ts'
 import { decrypt, encrypt, encryptionEnabled } from './crypto.ts'
 import { db } from './db.ts'
 import { checkPassword, type PasswordContext } from './password.ts'
+import { TERMS_VERSION } from './legal.ts'
 import type { Result } from './types.ts'
 
 /**
@@ -46,6 +47,7 @@ export async function register(
   password: string,
   now: Date = new Date(),
   context?: PasswordContext,
+  acceptTerms = false,
 ): Promise<Result<void>> {
   const clean = cleanPassword(password, context)
   if (!clean.ok) return clean
@@ -54,9 +56,17 @@ export async function register(
 
   const stamp = now.toISOString()
   db().run(
-    `INSERT INTO company_accounts (company_id, password_hash, created_at, updated_at)
-     VALUES (?, ?, ?, ?)`,
-    [companyId, await hashPassword(clean.value), stamp, stamp],
+    `INSERT INTO company_accounts
+       (company_id, password_hash, created_at, updated_at, terms_version, terms_accepted_on)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [
+      companyId,
+      await hashPassword(clean.value),
+      stamp,
+      stamp,
+      acceptTerms ? TERMS_VERSION : '',
+      acceptTerms ? stamp.slice(0, 10) : '',
+    ],
   )
   return { ok: true, value: undefined }
 }

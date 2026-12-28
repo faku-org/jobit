@@ -4,11 +4,13 @@ import { useT } from '../hooks/useLocale.ts'
 import { rubroLabel } from '../lib/rubros.ts'
 import {
   SERVICE_STATUS_LABEL,
-  type BoostableService,
   type ServiceStatus,
   grantBoost,
+  grantOfferBoost,
+  listBoostableOffers,
   listBoosts,
   revokeBoost,
+  revokeOfferBoost,
 } from './api.ts'
 
 interface Props {
@@ -16,6 +18,51 @@ interface Props {
 }
 
 const DAY_OPTIONS = [7, 30, 90] as const
+
+/** Una fila, sea de un servicio o de una oferta. */
+interface Row {
+  id: string
+  title: string
+  category: string
+  status: ServiceStatus
+  boost_until: string
+  featured: boolean
+  by: string
+}
+
+const SOURCES = {
+  services: {
+    tab: 'admin.boosts.services',
+    empty: 'admin.boosts.empty',
+    all: 'admin.boosts.allTitle',
+    list: (): Promise<Row[]> =>
+      listBoosts().then(({ services }) =>
+        services.map((service) => ({
+          ...service,
+          by: `@${service.owner_handle}`,
+        })),
+      ),
+    grant: grantBoost,
+    revoke: revokeBoost,
+  },
+  offers: {
+    tab: 'admin.boosts.offers',
+    empty: 'admin.boosts.offersEmpty',
+    all: 'admin.boosts.offersAll',
+    list: (): Promise<Row[]> =>
+      listBoostableOffers().then(({ offers }) =>
+        offers.map((offer) => ({
+          ...offer,
+          status: 'published' as const,
+          by: offer.company_name,
+        })),
+      ),
+    grant: grantOfferBoost,
+    revoke: revokeOfferBoost,
+  },
+} as const
+
+type Kind = keyof typeof SOURCES
 
 /** El estado se dice como lo dice el resto del panel: texto corto y color. */
 const STATUS_BADGE: Record<ServiceStatus, string> = {
@@ -34,25 +81,53 @@ const STATUS_BADGE: Record<ServiceStatus, string> = {
  */
 export function Boosts({ onFail }: Props) {
   const t = useT()
-  const [services, setServices] = useState<BoostableService[]>([])
+  const [kind, setKind] = useState<Kind>('services')
+
+  return (
+    <>
+      <div className="mb-3 flex gap-2">
+        {(Object.keys(SOURCES) as Kind[]).map((value) => (
+          <button
+            key={value}
+            aria-pressed={kind === value}
+            className={`rounded-lg px-2.5 py-1.5 text-xs font-medium ${kind === value ? 'bg-panel text-onpanel' : 'border border-sky/70 text-ink hover:bg-mist'}`}
+            type="button"
+            onClick={() => setKind(value)}
+          >
+            {t(SOURCES[value].tab)}
+          </button>
+        ))}
+      </div>
+      {/* La key descarta las filas del otro tipo al cambiar. */}
+      <BoostList key={kind} kind={kind} onFail={onFail} />
+    </>
+  )
+}
+
+function BoostList({ kind, onFail }: Props & { kind: Kind }) {
+  const t = useT()
+  const source = SOURCES[kind]
+  const [services, setServices] = useState<Row[]>([])
   const [loading, setLoading] = useState(true)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [daysById, setDaysById] = useState<Record<string, number>>({})
 
   const refresh = useCallback(() => {
-    listBoosts()
-      .then((data) => setServices(data.services))
+    source
+      .list()
+      .then(setServices)
       .catch(onFail)
       .finally(() => setLoading(false))
-  }, [onFail])
+  }, [onFail, source])
 
   useEffect(() => {
     void refresh()
   }, [refresh])
 
-  const grant = (service: BoostableService) => {
+  const grant = (service: Row) => {
     setBusyId(service.id)
-    grantBoost(service.id, daysById[service.id] ?? 7)
+    source
+      .grant(service.id, daysById[service.id] ?? 7)
       .then(() => {
         void refresh()
       })
@@ -60,9 +135,10 @@ export function Boosts({ onFail }: Props) {
       .finally(() => setBusyId(null))
   }
 
-  const revoke = (service: BoostableService) => {
+  const revoke = (service: Row) => {
     setBusyId(service.id)
-    revokeBoost(service.id)
+    source
+      .revoke(service.id)
       .then(() => {
         void refresh()
       })
@@ -80,7 +156,7 @@ export function Boosts({ onFail }: Props) {
         <p className="mt-6 text-xs text-muted">{t('panel.loading')}</p>
       ) : services.length === 0 ? (
         <p className="mt-6 rounded-xl border border-dashed border-sky/70 px-4 py-8 text-center text-xs text-muted">
-          {t('admin.boosts.empty')}
+          {t(source.empty)}
         </p>
       ) : (
         <>
@@ -114,7 +190,7 @@ export function Boosts({ onFail }: Props) {
           )}
 
           <h2 className="mt-5 text-xs font-semibold tracking-tight text-ink">
-            {t('admin.boosts.allTitle')}
+            {t(source.all)}
           </h2>
           <ul className="mt-2 space-y-2">
             {services.map((service) => (
@@ -122,7 +198,7 @@ export function Boosts({ onFail }: Props) {
                 key={service.id}
                 className="flex flex-wrap items-center gap-x-2 gap-y-2 rounded-xl border border-sky/60 bg-surface px-3 py-2.5"
               >
-                <span className="min-w-0 flex-1 truncate text-sm text-ink">
+                <span className="min-w-0 basis-full truncate text-sm text-ink">
                   {service.title}
                 </span>
                 <span className="text-xs text-muted">
@@ -133,9 +209,7 @@ export function Boosts({ onFail }: Props) {
                 >
                   {t(SERVICE_STATUS_LABEL[service.status])}
                 </span>
-                <span className="text-xs text-muted">
-                  @{service.owner_handle}
-                </span>
+                <span className="text-xs text-muted">{service.by}</span>
                 {service.featured ? (
                   <span className="text-xs text-muted tabular-nums">
                     {t('admin.boosts.until', { date: service.boost_until })}

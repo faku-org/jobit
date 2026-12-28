@@ -8,7 +8,8 @@ import type {
 } from './payments.ts'
 /**
  *Persistencia de órdenes de pago (#33). Una fila por intento de cobro del
- * destacado: qué se compró (`service_id`, días), por cuánto y en qué moneda,
+ * destacado, de un servicio (`payment_orders`) o de una oferta de empleo
+ * (`offer_orders`, #399): qué se compró, por cuántos días, por cuánto y en qué moneda,
  * y la jurisdicción completa al momento de la operación. Nada de quién paga:
  * eso lo sabe la pasarela.
  *
@@ -20,13 +21,16 @@ import type {
 export const ORDER_STATUSES = ['pending', 'paid', 'failed', 'refunded'] as const
 export type OrderStatus = (typeof ORDER_STATUSES)[number]
 
-export interface PaymentOrder {
+/** Qué se destaca. */
+export type OrderItem =
+  | { item_kind: 'boost'; service_id: string }
+  | { item_kind: 'offer'; offer_id: string; company_id: string }
+
+export type PaymentOrder = OrderItem & {
   id: string
   provider: ProviderId
   /** El id en la pasarela; null hasta que el checkout se crea. */
   external_id: string | null
-  service_id: string
-  item_kind: 'boost'
   days: number
   amount: Amount
   jurisdiction: Jurisdiction
@@ -39,8 +43,9 @@ interface OrderRow {
   id: string
   provider: ProviderId
   external_id: string | null
-  service_id: string
-  item_kind: string
+  service_id?: string
+  offer_id?: string
+  company_id?: string
   days: number
   amount_value: number
   currency: PaymentCurrency
@@ -59,8 +64,13 @@ const hydrate = (row: OrderRow): PaymentOrder => ({
   id: row.id,
   provider: row.provider,
   external_id: row.external_id,
-  service_id: row.service_id,
-  item_kind: 'boost',
+  ...(row.offer_id === undefined
+    ? { item_kind: 'boost', service_id: row.service_id ?? '' }
+    : {
+        item_kind: 'offer',
+        offer_id: row.offer_id,
+        company_id: row.company_id ?? '',
+      }),
   days: row.days,
   amount: {
     value: row.amount_value,
@@ -84,13 +94,20 @@ const hydrate = (row: OrderRow): PaymentOrder => ({
   day: row.day,
 })
 
-const COLUMNS = `id, provider, external_id, service_id, item_kind, days,
+const COLUMNS = `id, provider, external_id, item_kind, days,
   amount_value, currency, rate_pair, rate_value, rate_day,
   provider_country, customer_country, regime, tax_rate, status, day`
 
-export interface CreateOrderInput {
+const TABLES = [
+  { table: 'payment_orders', item: 'service_id' },
+  { table: 'offer_orders', item: 'offer_id, company_id' },
+] as const
+
+export type CreateOrderInput = (
+  | { service_id: string }
+  | { offer_id: string; company_id: string }
+) & {
   provider: ProviderId
-  service_id: string
   days: number
   amount: Amount
   jurisdiction: Jurisdiction
@@ -100,26 +117,38 @@ export function createOrder(
   input: CreateOrderInput,
   now: Date = new Date(),
 ): PaymentOrder {
+  const item: OrderItem =
+    'offer_id' in input
+      ? {
+          item_kind: 'offer',
+          offer_id: input.offer_id,
+          company_id: input.company_id,
+        }
+      : { item_kind: 'boost', service_id: input.service_id }
   const order: PaymentOrder = {
+    ...item,
     id: crypto.randomUUID(),
     provider: input.provider,
     external_id: null,
-    service_id: input.service_id,
-    item_kind: 'boost',
     days: input.days,
     amount: input.amount,
     jurisdiction: input.jurisdiction,
     status: 'pending',
     day: now.toISOString().slice(0, 10),
   }
+  const owner =
+    item.item_kind === 'offer'
+      ? [item.offer_id, item.company_id]
+      : [item.service_id]
+  const table = TABLES[item.item_kind === 'offer' ? 1 : 0]
   db().run(
-    `INSERT INTO payment_orders (${COLUMNS})
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO ${table.table} (${table.item}, ${COLUMNS})
+     VALUES (${owner.map(() => '?').join(', ')}, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
+      ...owner,
       order.id,
       order.provider,
       order.external_id,
-      order.service_id,
       order.item_kind,
       order.days,
       order.amount.value,
@@ -138,60 +167,56 @@ export function createOrder(
   return order
 }
 
-export const attachExternalId = (id: string, externalId: string): boolean =>
-  db().run('UPDATE payment_orders SET external_id = ? WHERE id = ?', [
-    externalId,
-    id,
-  ]).changes > 0
+/** Cambia la orden en la tabla donde esté: los ids son UUID, no se cruzan. */
+const change = (set: string, params: string[]): boolean =>
+  TABLES.some(
+    ({ table }) => db().run(`UPDATE ${table} SET ${set}`, params).changes > 0,
+  )
 
-export const getById = (id: string): PaymentOrder | null => {
-  const row = db()
-    .query<OrderRow, [string]>(
-      `SELECT ${COLUMNS} FROM payment_orders WHERE id = ?`,
-    )
-    .get(id)
-  return row ? hydrate(row) : null
+const find = (where: string, params: string[]): PaymentOrder | null => {
+  for (const { table, item } of TABLES) {
+    const row = db()
+      .query<OrderRow, string[]>(
+        `SELECT ${item}, ${COLUMNS} FROM ${table} WHERE ${where}`,
+      )
+      .get(...params)
+    if (row) return hydrate(row)
+  }
+  return null
 }
+
+export const attachExternalId = (id: string, externalId: string): boolean =>
+  change('external_id = ? WHERE id = ?', [externalId, id])
+
+export const getById = (id: string): PaymentOrder | null => find('id = ?', [id])
 
 export const getByExternalId = (
   provider: ProviderId,
   externalId: string,
-): PaymentOrder | null => {
-  const row = db()
-    .query<OrderRow, [ProviderId, string]>(
-      `SELECT ${COLUMNS} FROM payment_orders WHERE provider = ? AND external_id = ?`,
-    )
-    .get(provider, externalId)
-  return row ? hydrate(row) : null
-}
+): PaymentOrder | null =>
+  find('provider = ? AND external_id = ?', [provider, externalId])
 
 /**
  * La transición que otorga el destacado. Solo gana la primera: el webhook
  * puede llegar N veces y el destacado se otorga una.
  */
 export const markPaidIfPending = (id: string): boolean =>
-  db().run(
-    "UPDATE payment_orders SET status = 'paid' WHERE id = ? AND status = 'pending'",
-    [id],
-  ).changes > 0
+  change("status = 'paid' WHERE id = ? AND status = 'pending'", [id])
 
 export const markFailedIfPending = (id: string): boolean =>
-  db().run(
-    "UPDATE payment_orders SET status = 'failed' WHERE id = ? AND status = 'pending'",
-    [id],
-  ).changes > 0
+  change("status = 'failed' WHERE id = ? AND status = 'pending'", [id])
 
 /** Un reembolso no revoca el destacado en v1 (ver payments-routes.ts). */
 export const markRefundedIfPaid = (id: string): boolean =>
-  db().run(
-    "UPDATE payment_orders SET status = 'refunded' WHERE id = ? AND status = 'paid'",
-    [id],
-  ).changes > 0
+  change("status = 'refunded' WHERE id = ? AND status = 'paid'", [id])
 
-/** La `Order` que ve el proveedor: sin estado ni quién paga, como en payments.ts. */
+/** La \`Order\` que ve el proveedor: sin estado ni quién paga, como en payments.ts. */
 export const toOrder = (stored: PaymentOrder): Order => ({
   id: stored.id,
-  item: { kind: 'boost', service_id: stored.service_id, days: stored.days },
+  item:
+    stored.item_kind === 'offer'
+      ? { kind: 'offer', offer_id: stored.offer_id, days: stored.days }
+      : { kind: 'boost', service_id: stored.service_id, days: stored.days },
   amount: stored.amount,
   jurisdiction: stored.jurisdiction,
   day: stored.day,

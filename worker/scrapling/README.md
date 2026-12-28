@@ -108,3 +108,15 @@ proceso a los 120 s de la tanda. Los resultados se cachean del lado de Bun
 | `JOBIT_CONTACT_MAX`     | Sitios nuevos por corrida (default 80; `0` = sin consultas nuevas, solo caché). |
 | `JOBIT_CONTACT_PYTHON`  | Python a usar si no está el `.venv` de esta carpeta.                            |
 | `JOBIT_CONTACT_WORKERS` | Hilos del sidecar (lo pasa el worker como `--workers`).                         |
+
+## Renderizado de páginas de empleo (`render.py`)
+
+`worker/src/careers/render.ts` lo usa cuando el HTML de una página de empleo no
+trae ofertas: `python render.py <url>` devuelve `{"markdown": "..."}`. Necesita
+el navegador de Scrapling, una vez por máquina:
+
+```bash
+.venv/bin/scrapling install
+```
+
+En Windows es `.venv\Scripts\scrapling.exe install`.

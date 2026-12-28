@@ -168,9 +168,12 @@ describe('auditoría SEO del sitemap', () => {
     const paths = await sitemapPaths()
     for (const path of [
       '/que-es-jobit',
+      '/agentes',
       '/precios',
       '/donde-buscar-trabajo-en-uruguay',
-      '/emprendedores',
+      '/emprender',
+      '/emprender/comercio',
+      '/emprender/gastronomia-y-alojamiento',
       '/comparativas',
       '/comparativas/jobit-vs-buscojobs',
       '/trabajo-sin-experiencia',
@@ -201,6 +204,28 @@ describe('auditoría SEO del sitemap', () => {
       expect(await Bun.file(join(root, file)).text()).toContain(
         'donde-buscar-trabajo-en-uruguay',
       )
+  })
+
+  test('nginx y Vite mandan /emprender y /servicios a la API', async () => {
+    const root = join(import.meta.dir, '../..')
+    for (const file of [
+      'deploy/nginx.conf',
+      'deploy/selfhost/nginx.conf.template',
+    ]) {
+      const nginx = await Bun.file(join(root, file)).text()
+      for (const location of [
+        '= /agentes',
+        '= /emprender',
+        '^~ /emprender/',
+        '= /emprendedores',
+        '= /servicios',
+        '^~ /servicios/',
+      ])
+        expect(nginx, file).toContain(`location ${location} {`)
+    }
+    const vite = await Bun.file(join(root, 'web/vite.config.ts')).text()
+    expect(vite).toContain("'/emprender'")
+    expect(vite).toContain("'/servicios'")
   })
 
   test('la portada en texto es solo para quien no acepta HTML', async () => {
@@ -234,5 +259,17 @@ describe('auditoría SEO del sitemap', () => {
       expect(robots).not.toMatch(
         new RegExp(`User-agent: ${bot}\\s+Disallow: /\\s`),
       )
+  })
+
+  test('los crawlers de IA estan nombrados y hay texto completo', async () => {
+    const dir = join(import.meta.dir, '../../web/public')
+    const robots = await Bun.file(join(dir, 'robots.txt')).text()
+    for (const bot of ['GPTBot', 'Claude-User', 'PerplexityBot', 'CCBot'])
+      expect(robots).toContain(`User-agent: ${bot}\n`)
+    expect(robots).not.toContain('User-agent: Google-Extended')
+    expect(robots.match(/Disallow: \/api\//g)).toHaveLength(2)
+    const full = await Bun.file(join(dir, 'llms-full.txt')).text()
+    expect(full.startsWith('# ')).toBe(true)
+    expect(full.length).toBeGreaterThan(2000)
   })
 })

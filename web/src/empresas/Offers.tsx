@@ -5,12 +5,19 @@ import {
   Inbox,
   ListChecks,
   Loader2,
+  Megaphone,
   Pencil,
   Send,
   Trash2,
 } from '../lib/icons.tsx'
 import { useCallback, useEffect, useState } from 'react'
-import { useT } from '../hooks/useLocale.ts'
+import { useLocale, useT } from '../hooks/useLocale.ts'
+import {
+  type BoostPricing,
+  fetchBoostPricing,
+  formatServiceDay,
+} from '../lib/services.ts'
+import { chipClass } from '../lib/styles.ts'
 import {
   CATEGORIES,
   type Company,
@@ -23,6 +30,7 @@ import {
   deleteOffer,
   listOffers,
   saveQuestions,
+  startOfferBoost,
   updateOffer,
 } from './api.ts'
 import type { Translate } from '../hooks/useLocale.ts'
@@ -30,8 +38,12 @@ import type { Question } from '../lib/questions.ts'
 import { rubroLabel } from '../lib/rubros.ts'
 import { OfferApplications } from './OfferApplications.tsx'
 import { OfferForm } from './OfferForm.tsx'
+import { offerOpenForBoost } from './offerBoost.ts'
 import { OfferQuestionsPanel } from './OfferQuestions.tsx'
 import { VideoPanel } from './VideoPanel.tsx'
+
+/** Lo que se vende de a una vez desde el panel. */
+const BOOST_DAYS = 7
 
 const NO_COUNTS: Record<OfferStatus, number> = {
   draft: 0,
@@ -73,6 +85,8 @@ function Row({
   offer,
   busy,
   canPublish,
+  boostPrice,
+  onBoost,
   onSetStatus,
   onSave,
   onRemove,
@@ -81,12 +95,16 @@ function Row({
   offer: Offer
   busy: boolean
   canPublish: boolean
+  /** Lo que sale el destacado; null con el cobro apagado. */
+  boostPrice: number | null
+  onBoost: () => void
   onSetStatus: (status: OfferStatus) => void
   onSave: (input: OfferInput) => Promise<void>
   onRemove: () => void
   onFail: (cause: unknown) => void
 }) {
   const t = useT()
+  const locale = useLocale()
   /** Un borrado no se deshace, así que el botón pide una segunda vez. */
   const [confirming, setConfirming] = useState(false)
   const [editing, setEditing] = useState(false)
@@ -115,15 +133,21 @@ function Row({
 
   return (
     <li className="rounded-xl border border-sky/60 bg-surface p-4 shadow-[var(--shadow-hairline)]">
-      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <h3 className="text-sm font-semibold tracking-tight text-ink">
           {offer.title}
         </h3>
-        <span
-          className={`rounded-lg px-1.5 py-0.5 text-caption font-medium ${BADGE[offer.status]}`}
-        >
+        <span className={`${chipClass} ${BADGE[offer.status]}`}>
           {t(OFFER_STATUS_LABEL[offer.status])}
         </span>
+        {offer.featured ? (
+          <span className={`${chipClass} bg-mist text-link`}>
+            <Megaphone aria-hidden className="size-3.5" />
+            {t('panel.offers.featuredUntil', {
+              date: formatServiceDay(offer.boost_until, locale),
+            })}
+          </span>
+        ) : null}
         {busy ? (
           <Loader2 aria-hidden className="size-3.5 animate-spin text-faint" />
         ) : null}
@@ -178,6 +202,21 @@ function Row({
           >
             <Archive aria-hidden className="size-3.5" />
             {t('panel.offers.archive')}
+          </button>
+        ) : null}
+
+        {boostPrice !== null && canPublish && offerOpenForBoost(offer) ? (
+          <button
+            className="inline-flex items-center gap-1.5 rounded-lg border border-sky/70 px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-mist disabled:opacity-50"
+            disabled={busy}
+            type="button"
+            onClick={onBoost}
+          >
+            <Megaphone aria-hidden className="size-3.5" />
+            {t('panel.offers.boost', {
+              days: BOOST_DAYS,
+              price: boostPrice.toLocaleString('es-UY'),
+            })}
           </button>
         ) : null}
 
@@ -243,6 +282,27 @@ export function Offers({
   const [status, setStatus] = useState<OfferStatus | ''>('')
   const [loading, setLoading] = useState(true)
   const [busyId, setBusyId] = useState<string | null>(null)
+  const [pricing, setPricing] = useState<BoostPricing | null>(null)
+
+  useEffect(() => {
+    fetchBoostPricing()
+      .then(setPricing)
+      .catch(() => {})
+  }, [])
+
+  const boost = (id: string) => {
+    const offer = offers.find((entry) => entry.id === id)
+    if (!offer || !offerOpenForBoost(offer)) return
+    setBusyId(id)
+    startOfferBoost(id, BOOST_DAYS)
+      .then(({ url }) => {
+        window.location.href = url
+      })
+      .catch((cause: unknown) => {
+        setBusyId(null)
+        onFail(cause)
+      })
+  }
 
   const refresh = useCallback(
     () =>
@@ -321,7 +381,11 @@ export function Offers({
               key={offer.id}
               busy={busyId === offer.id}
               canPublish={canPublish}
+              boostPrice={
+                pricing?.available ? pricing.pricePerDayUyu * BOOST_DAYS : null
+              }
               offer={offer}
+              onBoost={() => boost(offer.id)}
               onRemove={() => act(offer.id, () => deleteOffer(offer.id))}
               onFail={onFail}
               onSave={(input) => updateOffer(offer.id, input).then(refresh)}

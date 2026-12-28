@@ -933,6 +933,7 @@ export default function App() {
           changeView('changelog')
         }}
         onOpenFeedback={() => setFeedbackOpen(true)}
+        onStartProfile={onboarded ? undefined : () => setIntroOpen(true)}
         onPrefetchBusiness={() => prefetchView('business')}
         onPrefetchHelp={() => void loadHelp()}
         onPrefetchNews={() => prefetchView('news')}

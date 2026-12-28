@@ -13,7 +13,7 @@ import {
 } from './business-indicators.ts'
 
 const OFFICIAL =
-  /^https:\/\/www\.(gub\.uy|bps\.gub\.uy|impo\.com\.uy|bcu\.gub\.uy)\//
+  /^https:\/\/www\.(gub\.uy|bps\.gub\.uy|impo\.com\.uy|bcu\.gub\.uy)\/|^https:\/\/www5\.ine\.gub\.uy\//
 const ENTRIES = Object.entries(INDICATORS) as [string, Indicator][]
 
 describe('indicadores para emprendedores', () => {
@@ -53,6 +53,12 @@ describe('indicadores para emprendedores', () => {
       '1 de julio de 2026',
     )
     expect(formatIndicatorDate('2026-11', 'es-UY')).toBe('noviembre de 2026')
+    expect(formatIndicatorDate('2026-T3', 'es-UY')).toBe(
+      '3.er trimestre de 2026',
+    )
+    expect(formatIndicatorDate('2026-T3', 'en')).toBe('Q3 2026')
+    expect(formatIndicatorDate('2023', 'es-UY')).toBe('2023')
+    expect(formatIndicator(INDICATORS.population, 'es-UY')).toBe('3.499.451')
   })
 
   test('jornal y hora salen del mensual como dice el decreto', () => {

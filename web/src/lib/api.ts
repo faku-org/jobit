@@ -161,17 +161,16 @@ function buildQuery(request: JobsRequest): string {
   if (filters.salaryMin !== null)
     params.set('salary_min', String(filters.salaryMin))
 
-  /** Ordenar por encaje manda el perfil en la consulta; sin permiso no se
-   * pide ese orden, que al final es solo el orden. */
-  const byFit =
-    sort === 'match' &&
+  /** El perfil viaja en la consulta para ordenar por encaje y para decidir qué
+   * destacadas corresponden; sin permiso no viaja y se ven todas. */
+  const profiled =
     ranking !== undefined &&
     !isEmptyRanking(ranking) &&
     privacy !== undefined &&
     allows(privacy, 'ranking')
 
-  if (sort && (sort !== 'match' || byFit)) params.set('sort', sort)
-  if (byFit) appendRanking(params, ranking)
+  if (sort && (sort !== 'match' || profiled)) params.set('sort', sort)
+  if (profiled) appendRanking(params, ranking)
 
   if (filters.q.trim()) params.set('q', filters.q.trim())
   if (filters.department) params.set('department', filters.department)

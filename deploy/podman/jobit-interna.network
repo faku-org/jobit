@@ -1,0 +1,9 @@
+# Red interna: los contenedores de JobIt se hablan entre ellos y nada más.
+# Internal=true saca la ruta por defecto, así que quien esté solo en esta red
+# no puede mandar nada a internet ni bajar nada de afuera.
+[Unit]
+Description=JobIt, red interna sin salida a internet
+
+[Network]
+NetworkName=jobit-interna
+Internal=true

@@ -31,11 +31,25 @@ const CARD_TEXT: Record<
   IndicatorCardId,
   { title: MessageKey; hint: MessageKey }
 > = {
+  companies: {
+    title: 'business.card.companies',
+    hint: 'business.card.companies.hint',
+  },
+  gdp: { title: 'business.card.gdp', hint: 'business.card.gdp.hint' },
+  labour: { title: 'business.card.labour', hint: 'business.card.labour.hint' },
+  population: {
+    title: 'business.card.population',
+    hint: 'business.card.population.hint',
+  },
   inflation: {
     title: 'business.card.inflation',
     hint: 'business.card.inflation.hint',
   },
   wage: { title: 'business.card.wage', hint: 'business.card.wage.hint' },
+  wageNext: {
+    title: 'business.card.wageNext',
+    hint: 'business.card.wageNext.hint',
+  },
   contributions: {
     title: 'business.card.contributions',
     hint: 'business.card.contributions.hint',
@@ -190,6 +204,24 @@ export function IndicatorCards({ section }: { section: IndicatorSection }) {
         </BusinessCard>
       ))}
     </>
+  )
+}
+
+/** Los sectores tienen su página propia, que también leen los buscadores. */
+export function SectorsCard() {
+  const t = useT()
+  return (
+    <BusinessCard
+      hint={t('business.sectors.hint')}
+      title={t('business.sectors.title')}
+    >
+      <a
+        className={`${linkClass} min-h-8 text-sm pointer-coarse:min-h-11`}
+        href="/emprender#sectores"
+      >
+        {t('business.sectors.link')}
+      </a>
+    </BusinessCard>
   )
 }
 

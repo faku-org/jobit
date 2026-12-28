@@ -13,6 +13,7 @@ import { createPortal } from 'react-dom'
 import { useT } from '../../hooks/useLocale.ts'
 import { type MessageKey } from '../../lib/i18n.ts'
 import { islandTransition, press } from '../../lib/motion.ts'
+import { TermsConsent } from './TermsConsent.tsx'
 import { MIN_PASSWORD, passwordOk, passwordRules } from '../../lib/password.ts'
 import { iconButtonClass } from '../../lib/styles.ts'
 import {
@@ -22,6 +23,7 @@ import {
   confirmTotp,
   deleteMe,
   disableTotp,
+  exportMe,
   login,
   patchMe,
   recover,
@@ -57,6 +59,7 @@ export type AccountAction =
   | 'email-code'
   | 'totp-on'
   | 'totp-off'
+  | 'export'
   | 'delete'
 
 type View = AccountAction | 'totp' | 'codes'
@@ -112,6 +115,10 @@ const HEADING: Record<View, { title: MessageKey; hint: MessageKey }> = {
     title: 'account.view.totpOff.title',
     hint: 'account.view.totpOff.hint',
   },
+  export: {
+    title: 'account.view.export.title',
+    hint: 'account.view.export.hint',
+  },
   delete: {
     title: 'account.view.delete.title',
     hint: 'account.view.delete.hint',
@@ -129,6 +136,7 @@ const SUBMIT_LABEL: Record<View, MessageKey> = {
   'email-code': 'account.confirm',
   'totp-on': 'account.enable',
   'totp-off': 'account.disable',
+  export: 'account.download',
   delete: 'account.deleteAll',
 }
 
@@ -146,14 +154,18 @@ function downloadCodes(
     t('account.file.line1'),
     t('account.file.line2'),
   ].join('\n')
-  const url = URL.createObjectURL(
-    new Blob([`${head}\n\n${codes.join('\n')}\n`], {
-      type: 'text/plain;charset=utf-8',
-    }),
+  saveFile(
+    `${head}\n\n${codes.join('\n')}\n`,
+    'text/plain;charset=utf-8',
+    `jobit-codigos-${handle || 'de-respaldo'}.txt`,
   )
+}
+
+function saveFile(content: string, type: string, name: string): void {
+  const url = URL.createObjectURL(new Blob([content], { type }))
   const link = document.createElement('a')
   link.href = url
-  link.download = `jobit-codigos-${handle || 'de-respaldo'}.txt`
+  link.download = name
   link.click()
   URL.revokeObjectURL(url)
 }
@@ -173,6 +185,7 @@ export function AccountDialog({
   const [codes, setCodes] = useState<string[]>([])
   const [setup, setSetup] = useState<TotpSetup | null>(null)
   const [confirmed, setConfirmed] = useState(false)
+  const [accepted, setAccepted] = useState(false)
 
   const [handle, setHandle] = useState('')
   const [displayName, setDisplayName] = useState('')
@@ -265,6 +278,7 @@ export function AccountDialog({
             display_name: displayName,
             password,
             email,
+            accept_terms: accepted,
           })
           if (!result.ok) return result.error
           onUser(result.value.user)
@@ -343,6 +357,17 @@ export function AccountDialog({
           close()
           return
         }
+        case 'export': {
+          const result = await exportMe(password)
+          if (!result.ok) return result.error
+          saveFile(
+            JSON.stringify(result.value, null, 2),
+            'application/json',
+            `jobit-${user?.handle ?? 'cuenta'}.json`,
+          )
+          close()
+          return
+        }
         case 'delete': {
           const result = await deleteMe(password)
           if (!result.ok) return result.error
@@ -376,7 +401,7 @@ export function AccountDialog({
                   ? code.trim().length === 6
                   : view === 'totp-on'
                     ? setup !== null && code !== ''
-                    : view === 'totp-off'
+                    : view === 'totp-off' || view === 'export'
                       ? password !== ''
                       : view === 'delete'
                         ? password !== '' && confirmed
@@ -491,6 +516,11 @@ export function AccountDialog({
                   type="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
+                />
+                <TermsConsent
+                  checked={accepted}
+                  className="text-caption text-onpanel/75"
+                  onChange={setAccepted}
                 />
               </>
             ) : null}
@@ -709,6 +739,22 @@ export function AccountDialog({
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
               />
+            ) : null}
+
+            {view === 'export' ? (
+              <>
+                <p className="text-caption leading-relaxed text-muted">
+                  {t('account.exportBody')}
+                </p>
+                <input
+                  autoComplete="current-password"
+                  className={field}
+                  placeholder={t('account.field.yourPassword')}
+                  type="password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                />
+              </>
             ) : null}
 
             {view === 'delete' ? (

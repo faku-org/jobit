@@ -81,6 +81,8 @@ La configuración va en **`api/.env`** (no en la raíz): la API arranca con
 | `CF_ACCESS_AUD` | — | Audience tag de la aplicación de Access (acepta lista por comas). Nunca va al log. |
 | `INGEST_TOKEN_FILE` | — | Token de ingesta. Sin él, `/api/ingest` da 404. |
 | `INGEST_TOKEN` | — | El token inline. |
+| `STATS_SOURCE_TOKEN_FILE` | — | Token de la fuente de estadísticas. Sin él, `/api/stats-source` da 404. |
+| `STATS_SOURCE_TOKEN` | — | El token inline. |
 | `JOBIT_SECRET_KEY_FILE` | Junto a la base (`secret.key`) | Clave de 32 bytes que cifra email, TOTP, sync, BYOK y postulaciones. Si falta y la base no tiene datos cifrados, el arranque la genera sola; con datos cifrados y clave ausente/errónea, la API no arranca (ver [`database.md`](database.md#respaldo)). |
 | `JOBIT_SECRET_KEY` | — | La clave inline (base64, base64url o hex), solo desarrollo. |
 | `MAIL_PROVIDER` | — | `cloudflare` o `resend`. Sin ella, Cloudflare si está configurado; si no, Resend. |
@@ -235,7 +237,7 @@ persona. La interfaz que lo usa está en [`ether.md`](ether.md).
 Una oferta con `closes_at` anterior al día de hoy en Uruguay no está en el tablero: su `/empleo/<id>` responde 410. La página de empresa de un aviso anónimo («Importante empresa») responde con `noindex` y no entra al sitemap.
 
 Servidas por la API y puestas delante de la app por nginx: `/empleo/<id>`,
-`/mercado`, `/emprendedores`, `/rubro/<slug>`, `/departamento/<nombre>`, `/puesto/<slug>`.
+`/mercado`, `/emprender`, `/emprender/<sector>`, `/servicios`, `/servicios/rubro/<rubro>`, `/rubro/<slug>`, `/departamento/<nombre>`, `/puesto/<slug>`.
 
 ### Cuentas de usuario
 
@@ -243,6 +245,15 @@ Servidas por la API y puestas delante de la app por nginx: `/empleo/<id>`,
 `POST /api/auth/recover`, `POST /api/auth/logout`, y con sesión
 `GET`/`PATCH`/`DELETE /api/me`, `POST`/`DELETE /api/me/totp`,
 `GET`/`PUT`/`DELETE /api/me/sync`. El login es por handle; el email es opcional.
+
+El alta de persona y la de empresa (`POST /api/empresas/auth/register`) piden
+`accept_terms: true`; sin eso contestan 422. Se guarda la versión aceptada
+(`TERMS_VERSION` en `api/src/legal.ts`) y el día.
+
+`POST /api/me/export` (`{password}`) devuelve en un JSON todo lo que el servidor
+guarda de la cuenta, en claro y sin hashes ni secretos, con `no-store`. Con la
+contraseña mal, 401. Una tabla nueva atada a `users` se suma a
+`api/src/account-export.ts`: el test falla si queda sin contemplar.
 
 El correo se confirma: `PATCH /api/me` con `email` lo deja pendiente y manda un
 código de seis cifras; `POST /api/me/email/confirm` (`{code}`) lo confirma y
@@ -324,11 +335,12 @@ ingresos.
 
 ### Ingesta y estadísticas
 
-| Ruta                    | Descripción                                                                                                                                       |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /api/ingest/jobs` | Recibe el `jobs.json` (pide token), acepta el campo opcional `embeddings` del worker y guarda o completa en segundo plano los vectores faltantes. |
-| `POST /api/stats`       | Resumen anónimo de uso.                                                                                                                           |
-| `POST /api/events`      | Lote de hasta 20 eventos anónimos.                                                                                                                |
+| Ruta                            | Descripción                                                                                                                                                                                                                                  |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/ingest/jobs`         | Recibe el `jobs.json` (pide token), acepta el campo opcional `embeddings` del worker y guarda o completa en segundo plano los vectores faltantes.                                                                                            |
+| `GET /api/stats-source?from&to` | Cuentas creadas (usuario y empresa) y feedback recibido por día, abiertos y totales, versión y versiones públicas del changelog. Solo totales, pide token propio (`STATS_SOURCE_TOKEN_FILE`). La lee el producto `stats` de mcp.wefaber.net. |
+| `POST /api/stats`               | Resumen anónimo de uso.                                                                                                                                                                                                                      |
+| `POST /api/events`              | Lote de hasta 20 eventos anónimos.                                                                                                                                                                                                           |
 
 ### Lectura de un sitio enlazado
 

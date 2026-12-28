@@ -41,8 +41,10 @@ jobs:
           VITE_SERVICES_ENABLED: ${{ vars.VITE_SERVICES_ENABLED }}
         run: bun run build
 
+      # Sin -a por lo mismo que el rsync de la API: -a intenta preservar
+      # dueño y grupo y el runner (deploy) no puede chgrp archivos ajenos.
       - name: Deploy web to /var/www/jobs.wefaber.net/
-        run: rsync -a --delete web/dist/ /var/www/jobs.wefaber.net/
+        run: rsync -rltO --delete web/dist/ /var/www/jobs.wefaber.net/
 
       # Va el repo entero porque package.json declara workspaces y bun necesita
       # verlos para resolver. Lo que el worker scrapea y lo que la API escribe
@@ -75,10 +77,27 @@ jobs:
             ./ /srv/jobit/
           cd /srv/jobit && bun install --frozen-lockfile --production
 
-      # Necesita una regla de sudoers para el usuario del runner:
-      #   <runner> ALL=(root) NOPASSWD: /bin/systemctl restart jobit-api
+      # Con contenedores (docs/contenedores.md), deploy-sudo no permite
+      # `systemctl --user`: el deploy instala esta unidad oneshot y reinicia el
+      # quadlet a través de ella.
+      - name: Install quadlet restart unit
+        run: |
+          uid=$(id -u jobit)
+          if [ -e "/etc/containers/systemd/users/$uid/jobit-api.container" ]; then
+            sudo install -m 644 deploy/podman/jobit-quadlet-restart@.service /etc/systemd/system/
+            sudo systemctl daemon-reload
+          fi
+
       - name: Restart API
-        run: sudo systemctl restart jobit-api
+        run: |
+          uid=$(id -u jobit)
+          if systemctl is-enabled --quiet jobit-api; then
+            sudo systemctl restart jobit-api
+          elif [ -e "/etc/containers/systemd/users/$uid/jobit-api.container" ]; then
+            sudo systemctl restart jobit-quadlet-restart@jobit-api.service
+          else
+            sudo systemctl --user -M jobit@ restart jobit-api
+          fi
 
       # /ready, no /health: exige base + clave de cifrado, que es lo que el
       # arranque puede negarse a dar si la clave no descifra lo existente.
@@ -96,11 +115,19 @@ jobs:
           sudo systemctl status jobit-api --no-pager || true
           exit 1
 
-      # Mismo sudoers que la API. El MCP escucha en :3301 y no en :3300
+      # Mismo camino que la API. El MCP escucha en :3301 y no en :3300
       # porque ese puerto lo ocupa wefaber-status.service en este host
       # (ver Environment=PORT en jobit-mcp.service).
       - name: Restart MCP
-        run: sudo systemctl restart jobit-mcp
+        run: |
+          uid=$(id -u jobit)
+          if systemctl is-enabled --quiet jobit-mcp; then
+            sudo systemctl restart jobit-mcp
+          elif [ -e "/etc/containers/systemd/users/$uid/jobit-mcp.container" ]; then
+            sudo systemctl restart jobit-quadlet-restart@jobit-mcp.service
+          else
+            sudo systemctl --user -M jobit@ restart jobit-mcp
+          fi
 
       - name: Check MCP
         run: |
@@ -118,14 +145,15 @@ jobs:
       # El vhost sale del repo y no a mano: las páginas indexables (/empleo/,
       # /rubro/, /sitemap.xml...) las sirve la API y sin estos location nginx
       # devuelve la app. Va después de la API porque sus rutas le apuntan.
-      # También se instala el generador de los snippets de Cloudflare y se corre
-      # antes de nginx -t para refrescar los rangos oficiales en cada deploy.
+      # También corre el generador de snippets de Cloudflare desde el repo, antes
+      # de nginx -t, para refrescar los rangos oficiales en cada deploy: el script
+      # escribe en temporales y los snippets se instalan con sudo (deploy-sudo no
+      # ejecuta scripts propios ni escribe fuera de deploy/nginx y /etc/nginx).
       # Si el script, nginx -t, la recarga o el sitemap fallan, vuelven el vhost
       # y los snippets anteriores y el job falla.
       - name: Install nginx vhost and Cloudflare snippets
         run: |
           dst=/home/hermes/deploy/nginx/jobs.wefaber.net
-          script=/home/hermes/deploy/refresh-cloudflare-ips.sh
           realip=/etc/nginx/snippets/cloudflare-realip.conf
           gate=/etc/nginx/snippets/cloudflare-edge-gate.conf
           backup() {
@@ -143,21 +171,24 @@ jobs:
             fi
           }
           backup "$dst"
-          backup "$script"
           backup "$realip"
           backup "$gate"
-          sudo install -m 755 deploy/refresh-cloudflare-ips.sh "$script"
           sudo install -m 664 deploy/nginx.conf "$dst"
           rollback() {
-            echo "$1: vuelven el script, el vhost y los snippets anteriores"
-            restore "$script"
+            echo "$1: vuelven el vhost y los snippets anteriores"
             restore "$dst"
             restore "$realip"
             restore "$gate"
             sudo nginx -t && sudo systemctl reload nginx
             exit 1
           }
-          sudo "$script" || rollback "refresh-cloudflare-ips.sh falló"
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          CLOUDFLARE_REALIP_CONF="$tmp/cloudflare-realip.conf" \
+          CLOUDFLARE_EDGE_GATE_CONF="$tmp/cloudflare-edge-gate.conf" \
+            bash deploy/refresh-cloudflare-ips.sh || rollback "refresh-cloudflare-ips.sh falló"
+          sudo install -m 644 "$tmp/cloudflare-realip.conf" "$realip" || rollback "no se pudo instalar cloudflare-realip.conf"
+          sudo install -m 644 "$tmp/cloudflare-edge-gate.conf" "$gate" || rollback "no se pudo instalar cloudflare-edge-gate.conf"
           sudo nginx -t || rollback "nginx -t falló"
           sudo systemctl reload nginx || rollback "recarga de nginx falló"
           sleep 2

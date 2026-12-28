@@ -754,6 +754,29 @@ const adminRoutes = new Elysia({ prefix: '/api/admin' })
       ? { status: 'ok' }
       : status(404, { error: 'ese servicio no existe' }),
   )
+  /** El mismo destacado, sobre una oferta de empleo (#399). La pantalla lista
+   * las publicadas con `GET /offers?status=published`. */
+  .post(
+    '/offers/:id/boost',
+    ({ body, params, status }) => {
+      const granted = boosts.grantOffer(params.id, body.kind, body.days)
+      if (granted.ok) return granted.value
+      return granted.error === 'esa oferta no existe'
+        ? status(404, { error: granted.error })
+        : status(422, { error: granted.error })
+    },
+    {
+      body: t.Object({
+        kind: t.Union(boosts.BOOST_KINDS.map((value) => t.Literal(value))),
+        days: t.Integer({ minimum: 1, maximum: boosts.MAX_GRANT_DAYS }),
+      }),
+    },
+  )
+  .delete('/offers/:id/boost', ({ params, status }) =>
+    boosts.revokeOffer(params.id)
+      ? { status: 'ok' }
+      : status(404, { error: 'esa oferta no existe' }),
+  )
   /** Claves de API pública (#9). El plan `paid` se otorga a mano desde acá,
    * igual que el plan de IA: el cobro todavía no existe (docs/pricing.md). La
    * clave en claro sale una sola vez, en la respuesta del alta. */

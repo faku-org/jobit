@@ -1,5 +1,5 @@
 import { resolve } from 'node:path'
-import { createBudget } from './firecrawl.ts'
+import { createRenderer } from './render.ts'
 import type { ScrapeOptions } from './scrape.ts'
 
 type Env = Record<string, string | undefined>
@@ -25,9 +25,10 @@ const flag = (argv: string[], name: string): string | undefined => {
 /**
  * Settings from flags and env:
  *   JOBIT_CAREERS_MAX_PAGES        pages read per run (default 60)
- *   JOBIT_FIRECRAWL_TOKEN          enables Firecrawl (FIRECRAWL_API_KEY still works); without it JS pages are only flagged
- *   JOBIT_FIRECRAWL_MAX_USD        USD cap per run (default 0.5)
- *   JOBIT_FIRECRAWL_USD_PER_CREDIT USD per Firecrawl credit (default 0.005; a JSON extraction is 5 credits)
+ *   JOBIT_LLM_URL                  OpenAI-compatible base URL (…/v1) that reads rendered pages
+ *   JOBIT_LLM_MODEL                its model; without URL and model JS pages are only flagged
+ *   JOBIT_LLM_TOKEN                its API key, if it needs one
+ *   JOBIT_RENDER_MAX_PAGES         pages rendered per run (default 40)
  */
 export function readOptions(
   env: Env = process.env,
@@ -44,10 +45,11 @@ export function readOptions(
     force: argv.includes('--force'),
     only: flag(argv, 'only') ?? null,
     status: (flag(argv, 'status') as ScrapeOptions['status']) ?? null,
-    firecrawl: createBudget(
-      env.JOBIT_FIRECRAWL_TOKEN ?? env.FIRECRAWL_API_KEY,
-      num(flag(argv, 'max-firecrawl-usd') ?? env.JOBIT_FIRECRAWL_MAX_USD, 0.5),
-      num(env.JOBIT_FIRECRAWL_USD_PER_CREDIT, 0.005),
-    ),
+    renderer: createRenderer({
+      llmUrl: env.JOBIT_LLM_URL,
+      model: env.JOBIT_LLM_MODEL,
+      token: env.JOBIT_LLM_TOKEN,
+      maxPages: num(flag(argv, 'max-render') ?? env.JOBIT_RENDER_MAX_PAGES, 40),
+    }),
   }
 }

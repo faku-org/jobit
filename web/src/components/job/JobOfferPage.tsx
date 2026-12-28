@@ -50,6 +50,7 @@ import { OfferQuestionsSection } from './OfferQuestionsSection.tsx'
 import { OfferVideo } from './OfferVideo.tsx'
 import { PrepTips } from './PrepTips.tsx'
 import { WorkedBadge } from './WorkedBadge.tsx'
+import { FeaturedBadge } from '../service/FeaturedBadge.tsx'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -142,6 +143,7 @@ function OfferHeader({
             {formatLocation(job.city, job.department)}
           </span>
           {worked ? <WorkedBadge /> : null}
+          {job.featured ? <FeaturedBadge hintKey="card.featuredHint" /> : null}
         </div>
       </div>
 

@@ -24,15 +24,16 @@ const COLUMNS: {
     links: [
       { href: '/empresas', label: 'footer.companies.directory' },
       { href: '/publicar', label: 'footer.companies.publish' },
-      { href: '/emprendedores', label: 'footer.companies.business' },
+      { href: '/emprender', label: 'footer.companies.business' },
       { href: '/empresas/entrar', label: 'footer.companies.panel' },
-      { href: '/?view=services', label: 'footer.companies.services' },
+      { href: '/servicios', label: 'footer.companies.services' },
     ],
   },
   {
     label: 'footer.col.jobit',
     links: [
       { href: '/que-es-jobit', label: 'footer.jobit.about' },
+      { href: '/agentes', label: 'footer.jobit.agents' },
       { href: '/privacidad', label: 'footer.jobit.privacy' },
       { href: '/terminos', label: 'footer.jobit.terms' },
       { href: '/contacto', label: 'footer.jobit.contact' },

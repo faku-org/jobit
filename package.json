@@ -1,6 +1,6 @@
 {
   "name": "jobit",
-  "version": "0.93.0",
+  "version": "0.94.0",
   "private": true,
   "license": "Apache-2.0",
   "workspaces": [
@@ -28,6 +28,7 @@
     "content": "bun run --cwd worker content",
     "push": "bun run --cwd worker push",
     "egress": "bun run --cwd worker egress",
+    "patrones": "bun run --cwd worker patrones",
     "mcp": "bun run --cwd mcp start",
     "scrape:push": "bun run --cwd worker scrape && bun run --cwd worker push",
     "embed": "bun run --cwd api embed",

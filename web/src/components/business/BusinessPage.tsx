@@ -6,6 +6,7 @@ import {
   Banknote,
   Calculator,
   ChartColumn,
+  Globe,
   type IconComponent,
   Landmark,
   Sparkles,
@@ -24,6 +25,7 @@ import {
   MonotributoCard,
   PendingCard,
   RatesCard,
+  SectorsCard,
 } from './Indicators.tsx'
 import {
   BUSINESS_GROUPS,
@@ -44,6 +46,7 @@ interface BusinessPageProps {
 }
 
 const SECTION_ICONS: Record<BusinessSection, IconComponent> = {
+  pais: Globe,
   precios: TrendingUp,
   sueldos: Banknote,
   irpf: Calculator,
@@ -114,6 +117,13 @@ export function BusinessPage({
 
   const content = () => {
     switch (section) {
+      case 'pais':
+        return (
+          <>
+            <IndicatorCards section="pais" />
+            <SectorsCard />
+          </>
+        )
       case 'precios':
         return (
           <>

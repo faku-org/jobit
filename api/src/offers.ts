@@ -1,4 +1,5 @@
 import { CATEGORIES, categoryLabel } from '@jobit/worker/categories'
+import { isBoosted } from './boosts.ts'
 import { db } from './db.ts'
 import type { Job, JobType, Level, Remote, Result } from './types.ts'
 
@@ -44,9 +45,15 @@ export interface Offer extends Omit<OfferRow, 'no_experience'> {
   company_name: string
   company_status: string
   company_website: string
+  /** Fuera de `OfferRow` a propósito: editar la oferta no los pisa. */
+  boost_until: string
+  boost_kind: string
+  featured: boolean
 }
 
 type OfferJoined = OfferRow & {
+  boost_until: string
+  boost_kind: string
   company_name: string
   company_status: string
   company_website: string
@@ -145,6 +152,7 @@ const SELECT = `
 const hydrate = (row: OfferJoined): Offer => ({
   ...row,
   no_experience: row.no_experience === 1,
+  featured: isBoosted(row),
 })
 
 export interface OfferQuery {
@@ -459,5 +467,6 @@ export function publishedJobs(): Job[] {
       requirements: offer.requirements || null,
       apply_url: offer.apply_url,
       duplicates: [],
+      ...(offer.featured ? { featured: true } : {}),
     }))
 }

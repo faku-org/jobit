@@ -52,11 +52,12 @@ export const en: Partial<Messages> = {
   'footer.col.companies': 'Companies',
   'footer.companies.directory': 'Directory',
   'footer.companies.publish': 'Post a job',
-  'footer.companies.business': 'Entrepreneurs',
+  'footer.companies.business': 'Start a business',
   'footer.companies.panel': 'Open the panel',
   'footer.companies.services': 'Services and trades',
   'footer.col.jobit': 'JobIt',
   'footer.jobit.about': 'What JobIt is',
+  'footer.jobit.agents': 'MCP for agents',
   'footer.jobit.privacy': 'Privacy',
   'footer.jobit.terms': 'Terms',
   'footer.jobit.contact': 'Contact',
@@ -170,11 +171,11 @@ export const en: Partial<Messages> = {
     'If you turn it off, the feeds stay saved but their offers stop showing up on the board.',
   'settings.privacy.ranking.label': 'Sort the list with your profile',
   'settings.privacy.ranking.hint':
-    'To put what suits you first, the query carries your education level, your years of experience and the salary you want. It travels without an account and without an identifier.',
+    'To put what suits you first, the query carries your preferences, your education level, your years of experience and the salary you want. It travels without an account and without an identifier.',
   'settings.privacy.ranking.sends':
     'Your education level, years and salary target travel.',
   'settings.privacy.ranking.loses':
-    'If you turn it off, the list sorts by date instead of fit. Nothing else about the search changes.',
+    'If you turn it off, the list sorts by date instead of fit, and you see every featured offer. Nothing else about the search changes.',
   'settings.privacy.links.label': 'Read the sites you link',
   'settings.privacy.links.hint':
     'If you mark a profile link with “let JobIt read it”, its public content is fetched to suggest data for you. GitHub is queried straight from your browser and sees your connection; your own site is fetched through JobIt’s API, which reads the page and stores nothing.',
@@ -971,6 +972,9 @@ export const en: Partial<Messages> = {
   'business.group.indicators': 'Indicators',
   'business.group.market': 'Your market',
   'business.group.advisory': 'Advice',
+  'business.country': 'Uruguay today',
+  'business.country.lead':
+    'How many companies there are, how the economy is doing and how many people work.',
   'business.prices': 'Prices and dollar',
   'business.prices.lead':
     'How much prices rose, and what currencies and the UI are worth.',
@@ -981,15 +985,27 @@ export const en: Partial<Messages> = {
     'The general VAT and IRAE rates, and the fixed fee for small companies.',
   'business.mono': 'Monotributo',
   'business.mono.lead': 'What you pay each month and how much you can bill.',
-  'business.meta.from': 'In force since {date}',
+  'business.meta.from': 'In force from {date}',
   'business.meta.period': 'Data for {date}',
   'business.meta.verified': 'Checked on {date}',
   'business.meta.stale': 'There may be a newer value: check the source.',
+  'business.card.companies': 'Companies',
+  'business.card.companies.hint':
+    'Active companies, from the quarterly INE report.',
+  'business.card.gdp': 'Gross Domestic Product (GDP)',
+  'business.card.gdp.hint': 'How much the economy grew.',
+  'business.card.labour': 'Labour market',
+  'business.card.labour.hint': 'Whole country, monthly INE estimate.',
+  'business.card.population': 'Population',
+  'business.card.population.hint': 'People counted in the last census.',
   'business.card.inflation': 'Inflation (CPI)',
   'business.card.inflation.hint': 'Change in the Consumer Price Index.',
   'business.card.wage': 'National minimum wage',
   'business.card.wage.hint':
     'This is the general floor. Your field may have a higher one set by its Wage Council.',
+  'business.card.wageNext': 'Minimum wage for 2027',
+  'business.card.wageNext.hint':
+    'Announced by the government on 16 December 2026. We have not found the published decree yet.',
   'business.card.contributions': 'BPC and pension contribution',
   'business.card.contributions.hint':
     'Industry and Commerce rates, on gross pay.',
@@ -1005,12 +1021,26 @@ export const en: Partial<Messages> = {
   'business.card.monotributoCaps': 'Annual caps',
   'business.card.monotributoCaps.hint':
     'Above the cap, monotributo no longer applies.',
+  'business.ind.population': 'Inhabitants',
+  'business.ind.gdpYear': 'Against the same quarter last year',
+  'business.ind.gdpQuarter':
+    'Against the previous quarter, seasonally adjusted',
+  'business.ind.labourActivity': 'Activity rate',
+  'business.ind.labourEmployment': 'Employment rate',
+  'business.ind.labourUnemployment': 'Unemployment rate',
+  'business.ind.labourInformal': 'Work without social security registration',
+  'business.ind.companiesActive': 'Active companies',
+  'business.ind.companiesGrowth': 'Change in a year',
+  'business.ind.companiesBorn': 'Opened in the quarter',
+  'business.ind.companiesClosed': 'Closed in the quarter',
   'business.ind.ipcMonth': 'In the month',
   'business.ind.ipcYear': 'Year to date',
   'business.ind.ipc12': 'Last 12 months',
   'business.ind.wageMonth': 'Per month',
   'business.ind.wageDay': 'Per day',
   'business.ind.wageHour': 'Per hour',
+  'business.ind.wageNextJanuary': 'Per month, from 1 January',
+  'business.ind.wageNextJuly': 'Per month, from 1 July',
   'business.ind.bpc': 'BPC (base unit for contributions and IRPF)',
   'business.ind.pensionWorker': 'Pension, paid by the worker',
   'business.ind.pensionEmployer': 'Pension, paid by the company',
@@ -1026,6 +1056,10 @@ export const en: Partial<Messages> = {
   'business.ind.monotributoSolo': 'Income, sole proprietorship',
   'business.ind.monotributoPartners': 'Income, de facto partnership',
   'business.ind.monotributoAssets': 'Assets',
+  'business.sectors.title': 'Data by sector',
+  'business.sectors.hint':
+    'Retail, construction, food, technology and more: how many companies there are, how that changed and what each sector does. In Spanish.',
+  'business.sectors.link': 'Choose a sector',
   'business.rates.title': 'Exchange rate',
   'business.rates.hint':
     'Uruguayan pesos per unit, from the Central Bank. It is the official reference, not an exchange house price.',
@@ -1509,6 +1543,8 @@ export const en: Partial<Messages> = {
   'card.apply': 'Apply',
 
   'card.viewPost': 'See the post',
+  'card.featuredHint':
+    'This job shows first because it is featured. Inside each group, the order is the usual one.',
 
   'card.emailFromSite': 'Company email · {email} (found on their site)',
 
@@ -2851,7 +2887,20 @@ export const en: Partial<Messages> = {
 
   'account.delete': 'Delete my account',
 
+  'account.export': 'Download my account data',
+
   'account.policy': 'Privacy policy',
+
+  'account.terms.accept': 'I have read and accept the',
+
+  'account.terms.terms': 'Terms',
+
+  'account.terms.and': 'and the',
+
+  'account.terms.privacy': 'Privacy Policy',
+
+  'account.terms.missing':
+    'To create the account you need to accept the Terms and the Privacy Policy.',
 
   'account.view.register.title': 'Create account',
 
@@ -2895,6 +2944,11 @@ export const en: Partial<Messages> = {
 
   'account.view.totpOff.hint':
     'It asks for your password. Afterwards you can sign in with just that.',
+
+  'account.view.export.title': 'Download my account data',
+
+  'account.view.export.hint':
+    'A JSON file with what the server keeps about your account.',
 
   'account.view.delete.title': 'Delete my account',
 
@@ -2945,6 +2999,9 @@ export const en: Partial<Messages> = {
   'account.generating': 'Generating your key…',
 
   'account.field.yourPassword': 'your password',
+
+  'account.exportBody':
+    'It includes your account and email, your devices, what you synced, your services and reviews, your applications with their conversations, and the feedback you sent. It does not include passwords or codes. What lives only in this browser is downloaded from your profile. Keep it somewhere safe: it is not encrypted.',
 
   'account.deleteBody':
     'Your account, your sessions, your recovery codes and everything you published on the server are deleted. What you saved in this browser is untouched.',
@@ -3621,6 +3678,8 @@ export const en: Partial<Messages> = {
   'panel.offers.publish': 'Publish',
   'panel.offers.questions': 'Questions',
   'panel.offers.applications': 'Applications',
+  'panel.offers.boost': 'Feature for {days} days ($ {price})',
+  'panel.offers.featuredUntil': 'Featured until {date}',
   'panel.apps.intro':
     'Discarding deletes the application from the server and notifies the person. Answers are stored encrypted until 30 days after the offer closes.',
   'panel.apps.any': 'Any',
@@ -4089,6 +4148,10 @@ export const en: Partial<Messages> = {
   'admin.boosts.revoke': 'Remove',
 
   'admin.boosts.revokeAria': 'Remove the feature from {title}',
+  'admin.boosts.services': 'Services',
+  'admin.boosts.offers': 'Jobs',
+  'admin.boosts.offersEmpty': 'There are no published jobs to feature.',
+  'admin.boosts.offersAll': 'Published jobs',
 
   'admin.treg.lead':
     'Premium plan for user accounts: a higher quota for Treg’s shared key. Until payments exist it is granted by hand; it expires on its own by date.',

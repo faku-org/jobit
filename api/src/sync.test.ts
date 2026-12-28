@@ -53,7 +53,12 @@ const cookieNamed = (response: Response, name: string): string =>
 async function register(handle = 'faku'): Promise<string> {
   const response = await call(
     '/api/auth/register',
-    json({ handle, display_name: 'Facu', password: 'una-clave-larga' }),
+    json({
+      handle,
+      display_name: 'Facu',
+      password: 'una-clave-larga',
+      accept_terms: true,
+    }),
   )
   return cookieNamed(response, 'jobit_session')
 }

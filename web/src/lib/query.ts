@@ -78,7 +78,7 @@ export function jobsQuery(view: View, context: BoardContext): JobsQueryOptions {
     sources: isState ? [STATE_SOURCE] : reviewing ? undefined : sources,
     myCompanies: filters.myCompanies ? context.myCompanies : undefined,
     sort,
-    ranking: sort === 'match' ? ranking : undefined,
+    ranking: isState || isEmptyRanking(ranking) ? undefined : ranking,
     privacy: context.privacy,
   }
 }

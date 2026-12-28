@@ -51,7 +51,7 @@ export function organizationLd(): Record<string, unknown> {
     description:
       'JobIt Uruguay es un buscador de ofertas de trabajo en Uruguay, gratuito y sin cuenta, con foco en el primer empleo. Es un producto de WeFaber.',
     disambiguatingDescription:
-      'JobIt Uruguay (jobs.wefaber.net) no es usejobit.com, ni jobitt.com, ni jobit.com.ar, ni una aplicación de gestión de trabajos.',
+      'JobIt Uruguay (jobs.wefaber.net) no es usejobit.com, ni jobitt.com, ni findjobit.com, ni jobit.com.ar, ni una aplicación de gestión de trabajos.',
     parentOrganization: { '@type': 'Organization', name: 'WeFaber' },
   }
 }
@@ -74,24 +74,21 @@ export function metaWith(
   return { ...base, jsonLd: blocks }
 }
 
+/** Las preguntas y sus respuestas en tarjetas, sin el título de la sección. */
+export const faqList = (items: QA[]): string =>
+  stack(
+    items.map((item) =>
+      panel(
+        `<h3>${escapeHtml(item.question)}</h3><p>${escapeHtml(item.answer)}</p>`,
+      ),
+    ),
+  )
+
 export const faqSection = (
   items: QA[],
   id = 'preguntas',
   title = 'Preguntas frecuentes',
-) =>
-  items.length > 0
-    ? section(
-        id,
-        title,
-        stack(
-          items.map((item) =>
-            panel(
-              `<h3>${escapeHtml(item.question)}</h3><p>${escapeHtml(item.answer)}</p>`,
-            ),
-          ),
-        ),
-      )
-    : ''
+) => (items.length > 0 ? section(id, title, faqList(items)) : '')
 
 /* -------------------------------------------------------------------------- */
 /* /que-es-jobit                                                              */
@@ -104,9 +101,9 @@ const ABOUT_FAQ: QA[] = [
       'JobIt es un buscador de ofertas de trabajo de Uruguay, gratuito y sin cuenta, disponible en jobs.wefaber.net. Reúne avisos de portales uruguayos y los llamados del Estado y los ordena en un solo tablero.',
   },
   {
-    question: '¿JobIt es usejobit.com o jobitt.com?',
+    question: '¿JobIt es usejobit.com, jobitt.com o Findjobit?',
     answer:
-      'No. JobIt Uruguay es jobs.wefaber.net, un buscador de empleo uruguayo creado por WeFaber. usejobit.com es una herramienta de currículum con inteligencia artificial, jobitt.com es una búsqueda de empleo de tecnología y jobit.com.ar es otro sitio; son productos distintos.',
+      'No. JobIt Uruguay es jobs.wefaber.net, un buscador de empleo uruguayo creado por WeFaber. usejobit.com es una herramienta de currículum con inteligencia artificial, jobitt.com es una búsqueda de empleo de tecnología, findjobit.com (Findjobit) es un portal de empleo de IT en Latinoamérica y jobit.com.ar es otro sitio; son productos distintos.',
   },
   {
     question: '¿JobIt pide cuenta para buscar trabajo?',
@@ -153,6 +150,7 @@ ${section(
   `<div class="card prose"><p>Hay otros productos con un nombre parecido. Para evitar confusiones:</p><ul>
 <li><strong>No es usejobit.com</strong>: esa es una herramienta de currículum con inteligencia artificial.</li>
 <li><strong>No es jobitt.com</strong>: ese es un sitio de búsqueda de empleo en tecnología.</li>
+<li><strong>No es findjobit.com (Findjobit)</strong>: ese es un portal de empleo de IT en Latinoamérica.</li>
 <li><strong>No es jobit.com.ar</strong>: ese es otro sitio, de Argentina.</li>
 <li><strong>No es una app de gestión de trabajos</strong>: JobIt Uruguay es solo el buscador de empleo de <strong>jobs.wefaber.net</strong>.</li>
 </ul><p>Si buscás JobIt Uruguay, la dirección es <a href="https://jobs.wefaber.net/">jobs.wefaber.net</a> y el producto es de WeFaber.</p></div>`,

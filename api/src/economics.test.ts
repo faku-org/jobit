@@ -76,4 +76,20 @@ describe('economicsReport', () => {
       monthlyChurnPct: 50,
     })
   })
+
+  test('un servicio y una empresa con el mismo id son dos clientes', () => {
+    closeDb()
+    db().run('PRAGMA foreign_keys = OFF')
+    pay('same', '2026-12-20')
+    db().run(
+      `INSERT INTO offer_orders (id, provider, offer_id, company_id, item_kind,
+        days, amount_value, currency, provider_country, customer_country,
+        regime, tax_rate, status, day)
+       VALUES ('offer-same', 'dlocalgo', 'offer-1', 'same', 'offer', 7, 700,
+        'UYU', 'UY', 'UY', 'x', 0, 'paid', '2026-12-20')`,
+    )
+    const report = economicsReport(cleanAssumptions({}), now)
+    expect(report.measured.payingCustomers).toBe(2)
+    expect(report.measured.revenueUyu).toBe(1400)
+  })
 })

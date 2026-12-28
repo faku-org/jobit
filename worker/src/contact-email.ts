@@ -203,7 +203,7 @@ function pythonCandidates(): string[] {
   ]
 }
 
-function resolvePython(explicit?: string): string | null {
+export function resolvePython(explicit?: string): string | null {
   const fromEnv = explicit ?? process.env.JOBIT_CONTACT_PYTHON?.trim()
   if (fromEnv) return fromEnv
   return pythonCandidates().find((candidate) => existsSync(candidate)) ?? null

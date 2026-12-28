@@ -52,11 +52,12 @@ export const pt: Partial<Messages> = {
   'footer.col.companies': 'Empresas',
   'footer.companies.directory': 'Diretório',
   'footer.companies.publish': 'Publicar vagas',
-  'footer.companies.business': 'Empreendedores',
+  'footer.companies.business': 'Empreender no Uruguai',
   'footer.companies.panel': 'Entrar no painel',
   'footer.companies.services': 'Serviços e ofícios',
   'footer.col.jobit': 'JobIt',
   'footer.jobit.about': 'O que é o JobIt',
+  'footer.jobit.agents': 'MCP para agentes',
   'footer.jobit.privacy': 'Privacidade',
   'footer.jobit.terms': 'Termos',
   'footer.jobit.contact': 'Contato',
@@ -170,11 +171,11 @@ export const pt: Partial<Messages> = {
     'Se desligar, as fontes ficam salvas mas as ofertas delas não aparecem no painel.',
   'settings.privacy.ranking.label': 'Ordenar a lista com o seu perfil',
   'settings.privacy.ranking.hint':
-    'Para colocar primeiro o que serve para você, a consulta leva seu nível de escolaridade, seus anos de experiência e o salário que procura. Vai sem conta e sem identificador.',
+    'Para colocar primeiro o que serve para você, a consulta leva suas preferências, seu nível de escolaridade, seus anos de experiência e o salário que procura. Vai sem conta e sem identificador.',
   'settings.privacy.ranking.sends':
     'Viajam o nível de escolaridade, os anos e o salário desejado.',
   'settings.privacy.ranking.loses':
-    'Se desligar, a lista é ordenada por data e não por encaixe. O resto da busca não muda.',
+    'Se desligar, a lista é ordenada por data e não por encaixe, e você vê todas as destacadas. O resto da busca não muda.',
   'settings.privacy.links.label': 'Ler os sites que você vincula',
   'settings.privacy.links.hint':
     'Se você marcar um link do perfil com “que o JobIt leia”, o conteúdo público dele é consultado para sugerir dados. O GitHub é consultado direto do seu navegador e vê a sua conexão; o seu site é pedido pela API do JobIt, que lê a página e não guarda nada.',
@@ -967,6 +968,9 @@ export const pt: Partial<Messages> = {
   'business.group.indicators': 'Indicadores',
   'business.group.market': 'Seu mercado',
   'business.group.advisory': 'Assessoria',
+  'business.country': 'Uruguai hoje',
+  'business.country.lead':
+    'Quantas empresas existem, como vai a economia e quanta gente trabalha.',
   'business.prices': 'Preços e dólar',
   'business.prices.lead':
     'Quanto os preços subiram e a quanto estão as moedas e a UI.',
@@ -978,15 +982,27 @@ export const pt: Partial<Messages> = {
     'As alíquotas gerais de IVA e IRAE, e a cota fixa para empresas pequenas.',
   'business.mono': 'Monotributo',
   'business.mono.lead': 'Quanto se paga por mês e até quanto se pode faturar.',
-  'business.meta.from': 'Em vigor desde {date}',
-  'business.meta.period': 'Dado de {date}',
+  'business.meta.from': 'Vale a partir de {date}',
+  'business.meta.period': 'Dado: {date}',
   'business.meta.verified': 'Verificado em {date}',
   'business.meta.stale': 'Pode haver um valor mais novo: confira na fonte.',
+  'business.card.companies': 'Empresas',
+  'business.card.companies.hint':
+    'Empresas ativas segundo o relatório trimestral do INE.',
+  'business.card.gdp': 'Produto Interno Bruto (PIB)',
+  'business.card.gdp.hint': 'Quanto a economia cresceu.',
+  'business.card.labour': 'Mercado de trabalho',
+  'business.card.labour.hint': 'Total do país, estimativa mensal do INE.',
+  'business.card.population': 'População',
+  'business.card.population.hint': 'Pessoas contadas no último censo.',
   'business.card.inflation': 'Inflação (IPC)',
   'business.card.inflation.hint': 'Variação do Índice de Preços ao Consumidor.',
   'business.card.wage': 'Salário mínimo nacional',
   'business.card.wage.hint':
     'É o piso geral. A sua área pode ter um mais alto no Conselho de Salários.',
+  'business.card.wageNext': 'Salário mínimo de 2027',
+  'business.card.wageNext.hint':
+    'Anunciado pelo governo em 16 de dezembro de 2026. Ainda não encontramos o decreto publicado.',
   'business.card.contributions': 'BPC e contribuição de aposentadoria',
   'business.card.contributions.hint':
     'Alíquotas de Indústria e Comércio, sobre o salário bruto.',
@@ -1002,12 +1018,25 @@ export const pt: Partial<Messages> = {
   'business.card.monotributoCaps': 'Tetos anuais',
   'business.card.monotributoCaps.hint':
     'Acima do teto, o monotributo deixa de valer.',
+  'business.ind.population': 'Habitantes',
+  'business.ind.gdpYear': 'Contra o mesmo trimestre do ano anterior',
+  'business.ind.gdpQuarter': 'Contra o trimestre anterior, com ajuste sazonal',
+  'business.ind.labourActivity': 'Taxa de atividade',
+  'business.ind.labourEmployment': 'Taxa de emprego',
+  'business.ind.labourUnemployment': 'Taxa de desemprego',
+  'business.ind.labourInformal': 'Trabalham sem registro na seguridade social',
+  'business.ind.companiesActive': 'Empresas ativas',
+  'business.ind.companiesGrowth': 'Variação em um ano',
+  'business.ind.companiesBorn': 'Abriram no trimestre',
+  'business.ind.companiesClosed': 'Fecharam no trimestre',
   'business.ind.ipcMonth': 'No mês',
   'business.ind.ipcYear': 'Acumulado do ano',
   'business.ind.ipc12': 'Últimos 12 meses',
   'business.ind.wageMonth': 'Por mês',
   'business.ind.wageDay': 'Por dia',
   'business.ind.wageHour': 'Por hora',
+  'business.ind.wageNextJanuary': 'Por mês, a partir de 1º de janeiro',
+  'business.ind.wageNextJuly': 'Por mês, a partir de 1º de julho',
   'business.ind.bpc': 'BPC (base de cálculo de contribuições e IRPF)',
   'business.ind.pensionWorker': 'Aposentadoria, a cargo de quem trabalha',
   'business.ind.pensionEmployer': 'Aposentadoria, a cargo da empresa',
@@ -1023,6 +1052,10 @@ export const pt: Partial<Messages> = {
   'business.ind.monotributoSolo': 'Receita, empresa individual',
   'business.ind.monotributoPartners': 'Receita, sociedade de fato',
   'business.ind.monotributoAssets': 'Ativos',
+  'business.sectors.title': 'Dados por setor',
+  'business.sectors.hint':
+    'Comércio, construção, gastronomia, tecnologia e mais: quantas empresas existem, como mudou e que atividades cada um tem. Em espanhol.',
+  'business.sectors.link': 'Escolher um setor',
   'business.rates.title': 'Câmbio',
   'business.rates.hint':
     'Pesos uruguaios por unidade, segundo o Banco Central. É a referência oficial, não o preço de uma casa de câmbio.',
@@ -1511,6 +1544,8 @@ export const pt: Partial<Messages> = {
   'card.apply': 'Candidatar-me',
 
   'card.viewPost': 'Ver o anúncio',
+  'card.featuredHint':
+    'Esta vaga aparece primeiro porque está em destaque. Dentro de cada grupo, a ordem é a de sempre.',
 
   'card.emailFromSite': 'E-mail da empresa · {email} (encontrado no site)',
 
@@ -2853,7 +2888,20 @@ export const pt: Partial<Messages> = {
 
   'account.delete': 'Apagar minha conta',
 
+  'account.export': 'Baixar os dados da minha conta',
+
   'account.policy': 'Política de privacidade',
+
+  'account.terms.accept': 'Li e aceito os',
+
+  'account.terms.terms': 'Termos',
+
+  'account.terms.and': 'e a',
+
+  'account.terms.privacy': 'Política de Privacidade',
+
+  'account.terms.missing':
+    'Para criar a conta é preciso aceitar os Termos e a Política de Privacidade.',
 
   'account.view.register.title': 'Criar conta',
 
@@ -2897,6 +2945,11 @@ export const pt: Partial<Messages> = {
 
   'account.view.totpOff.hint':
     'Pede sua senha. Depois você vai poder entrar só com ela.',
+
+  'account.view.export.title': 'Baixar os dados da minha conta',
+
+  'account.view.export.hint':
+    'Um arquivo JSON com o que o servidor guarda da sua conta.',
 
   'account.view.delete.title': 'Apagar minha conta',
 
@@ -2947,6 +3000,9 @@ export const pt: Partial<Messages> = {
   'account.generating': 'Gerando sua chave…',
 
   'account.field.yourPassword': 'sua senha',
+
+  'account.exportBody':
+    'Traz sua conta e seu e-mail, seus dispositivos, o que foi sincronizado, seus serviços e avaliações, suas candidaturas com as conversas e o feedback que você enviou. Não traz senhas nem códigos. O que está só neste navegador é baixado no seu perfil. Guarde em um lugar seguro: não vai cifrado.',
 
   'account.deleteBody':
     'São apagados sua conta, suas sessões, seus códigos de recuperação e tudo o que você publicou no servidor. O que você guardou neste navegador não é tocado.',
@@ -3627,6 +3683,8 @@ export const pt: Partial<Messages> = {
   'panel.offers.publish': 'Publicar',
   'panel.offers.questions': 'Perguntas',
   'panel.offers.applications': 'Candidaturas',
+  'panel.offers.boost': 'Destacar por {days} dias ($ {price})',
+  'panel.offers.featuredUntil': 'Em destaque até {date}',
   'panel.apps.intro':
     'Descartar apaga a candidatura do servidor e avisa a pessoa. As respostas ficam criptografadas até 30 dias depois do encerramento da vaga.',
   'panel.apps.any': 'Qualquer',
@@ -4096,6 +4154,10 @@ export const pt: Partial<Messages> = {
   'admin.boosts.revoke': 'Remover',
 
   'admin.boosts.revokeAria': 'Remover o destaque de {title}',
+  'admin.boosts.services': 'Serviços',
+  'admin.boosts.offers': 'Vagas',
+  'admin.boosts.offersEmpty': 'Não há vagas publicadas para destacar.',
+  'admin.boosts.offersAll': 'Vagas publicadas',
 
   'admin.treg.lead':
     'Plano premium de contas de usuário: cota maior para a chave compartilhada do Treg. Até existir cobrança ele é concedido à mão; vence sozinho por data.',

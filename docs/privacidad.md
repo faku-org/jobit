@@ -28,7 +28,7 @@ abre CORS, que van a un servidor de terceros.
 | Estado cifrado en el navegador entre dispositivos vinculados (misma lista que la cuenta) y el código de emparejamiento                                                                         | `sync`     | Al emparejar, al abrir la app y al cambiar algo, con pausa | `lib/deviceSync.ts` (`createPairing`, `claimPairing`, `pullLinked`, `pushLinked`) |
 | Pedido a la URL de cada fuente propia (el servidor de esa fuente ve la IP y el `User-Agent` del navegador)                                                                                     | `feeds`    | Al abrir el tablero                                        | `lib/feed.ts` (`fetchFeed`)                                                       |
 | Consulta a una fuente por API con la clave de la persona: JSearch va directo a RapidAPI (ve la IP y el `User-Agent`); Treg pasa por el reenvío de JobIt, que no guarda ni registra la consulta | `feeds`    | Al abrir el tablero, si está prendida y tiene clave        | `lib/sources/jsearch.ts`, `lib/sources/treg.ts`                                   |
-| `sort=match` con `rank_*`: nivel educativo, años de experiencia, sueldo objetivo y las preferencias                                                                                            | `ranking`  | Al pedir cualquier lista con encaje                        | `lib/api.ts` (`buildQuery`)                                                       |
+| `rank_*`, con cualquier orden: nivel educativo, años de experiencia, sueldo objetivo y las preferencias. Ordenan con `sort=match` y deciden qué destacadas corresponden                        | `ranking`  | Al pedir cualquier lista de ofertas, menos la de Estado    | `lib/api.ts` (`buildQuery`)                                                       |
 | Lectura de un link del perfil que la persona marcó: el usuario de GitHub (directo a `api.github.com`) o la URL del sitio (`POST /api/link-read`)                                               | `links`    | Solo al tocar "Leer ahora"                                 | `lib/linkRead.ts` (`readLink`)                                                    |
 | Conexión OAuth y creación de una entrevista en Google Calendar u Outlook, directo del navegador al proveedor; el token vive solo en `sessionStorage` y nunca pasa por la API                   | `calendar` | Solo al tocar conectar o crear, entrevista por entrevista  | `lib/calendarConnect.ts`                                                          |
 
@@ -47,7 +47,7 @@ qué se manda y qué se pierde al apagarlo.
 | `stats`    | prendido (`profile.shareStats`) | no sale el resumen ni los eventos                                         |
 | `sync`     | prendido                        | este navegador no lee ni escribe la cuenta ni los dispositivos vinculados |
 | `feeds`    | prendido                        | las fuentes quedan guardadas, no se piden                                 |
-| `ranking`  | prendido                        | la lista se ordena por fecha, no por encaje                               |
+| `ranking`  | prendido                        | la lista va por fecha, no por encaje, y se ven todas las destacadas       |
 | `links`    | prendido                        | los links quedan guardados, no se lee ninguno                             |
 | `calendar` | prendido                        | no se conecta ningún calendario; queda el `.ics` para bajar               |
 
@@ -110,7 +110,7 @@ Cada transporte pregunta antes de armar el pedido:
 | ------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------- |
 | `lib/api.ts`        | `sendStats`                                                                                  | el resumen anónimo                              |
 | `lib/api.ts`        | `sendEvents`                                                                                 | los eventos de uso                              |
-| `lib/api.ts`        | `buildQuery`                                                                                 | `sort=match` y los `rank_*`                     |
+| `lib/api.ts`        | `buildQuery`                                                                                 | los `rank_*` y, si es por encaje, `sort=match`  |
 | `lib/sync.ts`       | `pullSync`, `pushSync`                                                                       | leer y escribir la cuenta                       |
 | `lib/deviceSync.ts` | `createPairing`, `claimPairing`, `cancelPairing`, `pullLinked`, `pushLinked`, `unlinkRemote` | emparejar y sincronizar dispositivos sin cuenta |
 | `lib/feed.ts`       | `fetchFeed`                                                                                  | el pedido a la fuente de terceros               |

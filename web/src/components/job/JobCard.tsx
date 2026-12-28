@@ -18,6 +18,7 @@ import { useApplyFlow } from '../../hooks/useApplyFlow.ts'
 import { useT } from '../../hooks/useLocale.ts'
 import { ApplyFooter } from './ApplyFooter.tsx'
 import { WorkedBadge } from './WorkedBadge.tsx'
+import { FeaturedBadge } from '../service/FeaturedBadge.tsx'
 import { JobChips, type TagActions } from './JobChips.tsx'
 import { ShareMenu } from '../ui/ShareMenu.tsx'
 
@@ -202,6 +203,7 @@ export function JobCard({
             {formatLocation(job.city, job.department)}
           </span>
           {worked ? <WorkedBadge /> : null}
+          {job.featured ? <FeaturedBadge hintKey="card.featuredHint" /> : null}
         </div>
 
         {reasons.length > 0 && !isDismissed ? (

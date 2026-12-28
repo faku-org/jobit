@@ -69,6 +69,16 @@ describe('cotizaciones del BCU', () => {
     expect(calls).toBe(2)
   })
 
+  test('known no espera al BCU y trae lo pedido la próxima vez', async () => {
+    const read = createRatesReader(
+      async () => new Response(XML),
+      () => NOW,
+    )
+    expect(read.known()).toEqual([])
+    await read()
+    expect(read.known()[0]?.value).toBe(41.413)
+  })
+
   test('sin nada para mostrar lo dice, no inventa un valor', async () => {
     const read = createRatesReader(async () => {
       throw new Error('sin red')

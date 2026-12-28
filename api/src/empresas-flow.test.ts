@@ -87,6 +87,7 @@ describe('recorrido de una empresa', () => {
       name: 'Panadería La Espiga',
       email: 'rrhh@laespiga.uy',
       password: 'una-clave-larga',
+      accept_terms: true,
     })
     expect(registered.status).toBe(201)
     const { company } = (await registered.json()) as {

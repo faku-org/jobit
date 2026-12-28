@@ -62,6 +62,8 @@ export interface RegisterInput {
   display_name: string
   password: string
   email: string
+  /** Los Términos y la Política: sin esto la API no crea la cuenta. */
+  accept_terms: boolean
 }
 
 export interface Registered {
@@ -121,6 +123,12 @@ export const patchMe = (input: {
 
 export const deleteMe = (password: string): Promise<Outcome<unknown>> =>
   send('/api/me', { method: 'DELETE', body: JSON.stringify({ password }) })
+
+/** Todo lo que el servidor guarda de la cuenta, tal cual para bajarlo. */
+export const exportMe = (
+  password: string,
+): Promise<Outcome<Record<string, unknown>>> =>
+  send('/api/me/export', { method: 'POST', body: JSON.stringify({ password }) })
 
 export interface TotpSetup {
   secret: string

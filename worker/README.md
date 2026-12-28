@@ -19,7 +19,7 @@ bun run dev                                  # raíz: no levanta el worker
 ## Variables de entorno
 
 Ver [`.env.example`](.env.example): ingesta, proxy/egress, geo (Google
-Places/Serper), descubrimiento Exa/Firecrawl y la fuente treg.to. Sin
+Places/Serper), descubrimiento Exa y el renderizado de páginas y la fuente treg.to. Sin
 ninguna variable el scrapeo corre directo, sin ubicación ni descubrimiento.
 
 ## Tests y chequeos

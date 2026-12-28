@@ -58,11 +58,12 @@ export const es = {
   'footer.col.companies': 'Empresas',
   'footer.companies.directory': 'Directorio',
   'footer.companies.publish': 'Publicar ofertas',
-  'footer.companies.business': 'Emprendedores',
+  'footer.companies.business': 'Emprender en Uruguay',
   'footer.companies.panel': 'Entrar al panel',
   'footer.companies.services': 'Servicios y oficios',
   'footer.col.jobit': 'JobIt',
   'footer.jobit.about': 'Qué es JobIt',
+  'footer.jobit.agents': 'MCP para agentes',
   'footer.jobit.privacy': 'Privacidad',
   'footer.jobit.terms': 'Términos',
   'footer.jobit.contact': 'Contacto',
@@ -179,11 +180,11 @@ export const es = {
     'Si lo apagás, las fuentes quedan guardadas pero sus ofertas no aparecen en el tablero.',
   'settings.privacy.ranking.label': 'Ordenar la lista con tu perfil',
   'settings.privacy.ranking.hint':
-    'Para poner primero lo que te sirve, la consulta lleva tu nivel educativo, tus años de experiencia y el sueldo que buscás. Pasa sin cuenta y sin identificador.',
+    'Para poner primero lo que te sirve, la consulta lleva tus preferencias, tu nivel educativo, tus años de experiencia y el sueldo que buscás. Pasa sin cuenta y sin identificador.',
   'settings.privacy.ranking.sends':
     'Viajan el nivel educativo, los años y el sueldo objetivo.',
   'settings.privacy.ranking.loses':
-    'Si lo apagás, la lista se ordena por fecha y no por encaje. El resto de la búsqueda no cambia.',
+    'Si lo apagás, la lista se ordena por fecha y no por encaje, y ves todas las destacadas. El resto de la búsqueda no cambia.',
   'settings.privacy.links.label': 'Leer los sitios que enlazás',
   'settings.privacy.links.hint':
     'Si marcás un link de tu perfil con “que JobIt lo lea”, se pide su contenido público para proponerte datos. GitHub se consulta directo desde tu navegador y ve tu conexión; tu web se pide a través de la API de JobIt, que lee la página y no guarda nada.',
@@ -974,6 +975,9 @@ export const es = {
   'business.group.indicators': 'Indicadores',
   'business.group.market': 'Tu mercado',
   'business.group.advisory': 'Asesoría',
+  'business.country': 'Uruguay hoy',
+  'business.country.lead':
+    'Cuántas empresas hay, cómo viene la economía y cuánta gente trabaja.',
   'business.prices': 'Precios y dólar',
   'business.prices.lead':
     'Cuánto subieron los precios y a cuánto cotizan las monedas y la UI.',
@@ -986,16 +990,28 @@ export const es = {
   'business.mono': 'Monotributo',
   'business.mono.lead':
     'Cuánto se paga por mes y hasta cuánto se puede facturar.',
-  'business.meta.from': 'Vigente desde el {date}',
-  'business.meta.period': 'Dato de {date}',
+  'business.meta.from': 'Rige desde el {date}',
+  'business.meta.period': 'Dato: {date}',
   'business.meta.verified': 'Verificado el {date}',
   'business.meta.stale': 'Puede haber un valor más nuevo: miralo en la fuente.',
+  'business.card.companies': 'Empresas',
+  'business.card.companies.hint':
+    'Empresas activas según el informe trimestral del INE.',
+  'business.card.gdp': 'Producto Interno Bruto (PIB)',
+  'business.card.gdp.hint': 'Cuánto creció la economía.',
+  'business.card.labour': 'Mercado de trabajo',
+  'business.card.labour.hint': 'Total del país, estimación mensual del INE.',
+  'business.card.population': 'Población',
+  'business.card.population.hint': 'Personas contadas en el último censo.',
   'business.card.inflation': 'Inflación (IPC)',
   'business.card.inflation.hint':
     'Variación del Índice de Precios del Consumo.',
   'business.card.wage': 'Salario mínimo nacional',
   'business.card.wage.hint':
     'Es el piso general. Tu rubro puede tener uno más alto en su Consejo de Salarios.',
+  'business.card.wageNext': 'Salario mínimo de 2027',
+  'business.card.wageNext.hint':
+    'Lo anunció el gobierno el 16 de diciembre de 2026. Todavía no encontramos el decreto publicado.',
   'business.card.contributions': 'BPC y aporte jubilatorio',
   'business.card.contributions.hint':
     'Tasas de Industria y Comercio, sobre el sueldo nominal.',
@@ -1011,12 +1027,26 @@ export const es = {
   'business.card.monotributoCaps': 'Topes anuales',
   'business.card.monotributoCaps.hint':
     'Pasado el tope, ya no corresponde monotributo.',
+  'business.ind.population': 'Habitantes',
+  'business.ind.gdpYear': 'Contra el mismo trimestre del año anterior',
+  'business.ind.gdpQuarter':
+    'Contra el trimestre anterior, sin efecto de estación',
+  'business.ind.labourActivity': 'Tasa de actividad',
+  'business.ind.labourEmployment': 'Tasa de empleo',
+  'business.ind.labourUnemployment': 'Tasa de desempleo',
+  'business.ind.labourInformal': 'Trabajan sin registro en la seguridad social',
+  'business.ind.companiesActive': 'Empresas activas',
+  'business.ind.companiesGrowth': 'Variación en un año',
+  'business.ind.companiesBorn': 'Abrieron en el trimestre',
+  'business.ind.companiesClosed': 'Cerraron en el trimestre',
   'business.ind.ipcMonth': 'En el mes',
   'business.ind.ipcYear': 'Acumulado del año',
   'business.ind.ipc12': 'Últimos 12 meses',
   'business.ind.wageMonth': 'Por mes',
   'business.ind.wageDay': 'Por jornal',
   'business.ind.wageHour': 'Por hora',
+  'business.ind.wageNextJanuary': 'Por mes, desde el 1 de enero',
+  'business.ind.wageNextJuly': 'Por mes, desde el 1 de julio',
   'business.ind.bpc': 'BPC (base de cálculo de aportes e IRPF)',
   'business.ind.pensionWorker': 'Jubilatorio, a cargo de quien trabaja',
   'business.ind.pensionEmployer': 'Jubilatorio, a cargo de la empresa',
@@ -1032,6 +1062,10 @@ export const es = {
   'business.ind.monotributoSolo': 'Ingresos, empresa unipersonal',
   'business.ind.monotributoPartners': 'Ingresos, sociedad de hecho',
   'business.ind.monotributoAssets': 'Activos',
+  'business.sectors.title': 'Datos por sector',
+  'business.sectors.hint':
+    'Comercio, construcción, gastronomía, tecnología y más: cuántas empresas hay, cómo cambió y qué actividades tiene cada uno.',
+  'business.sectors.link': 'Elegir un sector',
   'business.rates.title': 'Tipo de cambio',
   'business.rates.hint':
     'Pesos uruguayos por unidad, según el Banco Central. Es la referencia oficial, no el precio de una casa de cambio.',
@@ -1518,6 +1552,8 @@ export const es = {
   'card.apply': 'Postularme',
 
   'card.viewPost': 'Ver el aviso',
+  'card.featuredHint':
+    'Esta oferta aparece primero porque está destacada. Dentro de cada grupo, el orden es el de siempre.',
 
   'card.emailFromSite':
     'Correo de la empresa · {email} (encontrado en su sitio)',
@@ -2865,7 +2901,20 @@ export const es = {
 
   'account.delete': 'Borrar mi cuenta',
 
+  'account.export': 'Descargar los datos de mi cuenta',
+
   'account.policy': 'Política de privacidad',
+
+  'account.terms.accept': 'Leí y acepto los',
+
+  'account.terms.terms': 'Términos',
+
+  'account.terms.and': 'y la',
+
+  'account.terms.privacy': 'Política de Privacidad',
+
+  'account.terms.missing':
+    'Para crear la cuenta hace falta aceptar los Términos y la Política de Privacidad.',
 
   'account.view.register.title': 'Crear cuenta',
 
@@ -2909,6 +2958,11 @@ export const es = {
 
   'account.view.totpOff.hint':
     'Pide tu contraseña. Después vas a poder entrar solo con ella.',
+
+  'account.view.export.title': 'Descargar los datos de mi cuenta',
+
+  'account.view.export.hint':
+    'Un archivo JSON con lo que el servidor guarda de tu cuenta.',
 
   'account.view.delete.title': 'Borrar mi cuenta',
 
@@ -2959,6 +3013,9 @@ export const es = {
   'account.generating': 'Generando tu clave…',
 
   'account.field.yourPassword': 'tu contraseña',
+
+  'account.exportBody':
+    'Trae tu cuenta y tu correo, tus dispositivos, lo sincronizado, tus servicios y reseñas, tus postulaciones con sus conversaciones y el feedback que mandaste. No trae contraseñas ni códigos. Lo que está solo en este navegador se descarga desde tu perfil. Guardalo en un lugar seguro: no va cifrado.',
 
   'account.deleteBody':
     'Se borran tu cuenta, tus sesiones, tus códigos de respaldo y todo lo que hayas publicado en el servidor. Lo que guardaste en este navegador no se toca.',
@@ -3639,6 +3696,8 @@ export const es = {
   'panel.offers.publish': 'Publicar',
   'panel.offers.questions': 'Preguntas',
   'panel.offers.applications': 'Postulaciones',
+  'panel.offers.boost': 'Destacar {days} días ($ {price})',
+  'panel.offers.featuredUntil': 'Destacada hasta el {date}',
   'panel.apps.intro':
     'Descartar borra la postulación del servidor y le avisa a la persona. Las respuestas se guardan cifradas hasta 30 días después de cerrar la oferta.',
   'panel.apps.any': 'Cualquiera',
@@ -4109,6 +4168,10 @@ export const es = {
   'admin.boosts.revoke': 'Quitar',
 
   'admin.boosts.revokeAria': 'Quitar el destacado a {title}',
+  'admin.boosts.services': 'Servicios',
+  'admin.boosts.offers': 'Empleos',
+  'admin.boosts.offersEmpty': 'No hay ofertas publicadas para destacar.',
+  'admin.boosts.offersAll': 'Ofertas publicadas',
 
   'admin.treg.lead':
     'Plan premium de cuentas de usuario: cupo alto de la clave compartida de Treg. Hasta que haya cobro se otorga a mano; vence solo por fecha.',

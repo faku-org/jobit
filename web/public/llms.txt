@@ -1,6 +1,6 @@
 # JobIt
 
-> JobIt Uruguay (jobs.wefaber.net) es un buscador de ofertas de trabajo de Uruguay, gratuito y sin cuenta, hecho por WeFaber. Junta avisos de portales uruguayos y llamados del Estado, se filtra por rubro, departamento y jornada, y marca los puestos que no piden experiencia previa. No es usejobit.com (herramienta de CV con IA), ni jobitt.com (empleo en tecnología), ni jobit.com.ar, ni una app de gestión de trabajos.
+> JobIt Uruguay (jobs.wefaber.net) es un buscador de ofertas de trabajo de Uruguay, gratuito y sin cuenta, hecho por WeFaber. Junta avisos de portales uruguayos y llamados del Estado, se filtra por rubro, departamento y jornada, y marca los puestos que no piden experiencia previa. No es usejobit.com (herramienta de CV con IA), ni jobitt.com (empleo en tecnología), ni findjobit.com (Findjobit, portal de empleo de IT en Latinoamérica), ni jobit.com.ar, ni una app de gestión de trabajos.
 
 ## Sitio
 
@@ -15,7 +15,7 @@
 - [Llamados públicos](https://jobs.wefaber.net/llamados-publicos): llamados del Estado vía Uruguay Concursa
 - [Comparativas](https://jobs.wefaber.net/comparativas): JobIt vs BuscoJobs, Computrabajo y Gallito, y alternativas a BuscoJobs
 - [Mercado laboral](https://jobs.wefaber.net/mercado): cuántas ofertas hay, sueldos publicados, rubros y departamentos, del último scrapeo
-- [Indicadores para emprendedores](https://jobs.wefaber.net/emprendedores): salario mínimo, IPC, IVA, IRAE, IVA mínimo y monotributo, con la fuente oficial de cada valor
+- [Emprender en Uruguay](https://jobs.wefaber.net/emprender): empresas por sector, PIB, empleo, salario mínimo, IPC, dólar, IVA, IRAE y monotributo, con la fuente oficial de cada valor. Cada sector tiene su página, por ejemplo [comercio](https://jobs.wefaber.net/emprender/comercio)
 - [Ofertas por departamento](https://jobs.wefaber.net/departamento/Montevideo): `/departamento/<departamento>`, por ejemplo Montevideo, Canelones, Maldonado
 - [Ofertas por rubro](https://jobs.wefaber.net/rubro/ventas): `/rubro/<rubro>`
 - [Guías de entrevista por rubro](https://jobs.wefaber.net/entrevista/ventas): `/entrevista/<rubro>`
@@ -24,6 +24,24 @@
 - [Prensa](https://jobs.wefaber.net/press): JobIt en una línea y un párrafo, datos del producto y marca
 - [Términos del servicio](https://jobs.wefaber.net/terminos)
 - [Política de privacidad](https://jobs.wefaber.net/privacidad)
+
+- [Texto completo](https://jobs.wefaber.net/llms-full.txt): qué es, cómo funciona y preguntas frecuentes en un solo archivo
+
+## Herramientas
+
+- [Calculadora de sueldo líquido](https://jobs.wefaber.net/?view=salary): del sueldo nominal al líquido por mes, con aportes BPS, FONASA, FRL e IRPF, hijos y cónyuge, y el costo del traslado al trabajo (ómnibus STM o auto por kilómetros y consumo). La cuenta se hace en el navegador; no pide cuenta.
+- [Comparador de sueldo líquido](https://jobs.wefaber.net/?view=salary): la misma calculadora, en su sección Comparador, pone lado a lado las ofertas guardadas que publican sueldo en pesos.
+- [Indicadores para emprendedores](https://jobs.wefaber.net/?view=business): salario mínimo, IPC, IVA, IRAE, IVA mínimo, IRPF, BPC, aportes, monotributo, cotizaciones del BCU y sueldos por rubro y zona, con su fuente oficial.
+- [Escala del IRPF](https://jobs.wefaber.net/?view=business#irpf): tramos, tasas y cálculo del IRPF de quien trabaja en relación de dependencia en Uruguay, con la escala de BPS.
+
+## MCP
+
+JobIt tiene un servidor MCP oficial, de solo lectura y sin cuenta ni clave de API:
+
+- Endpoint: `https://jobs.wefaber.net/mcp` (Streamable HTTP sin sesión)
+- Página: https://jobs.wefaber.net/agentes
+- Herramientas: `search_jobs` (buscar ofertas), `get_job` (una oferta completa), `market_overview` (resumen del mercado), `list_filters` (rubros, departamentos y fuentes)
+- En Claude Code: `claude mcp add --transport http jobit https://jobs.wefaber.net/mcp`
 
 ## API
 

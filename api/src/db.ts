@@ -133,7 +133,11 @@ CREATE TABLE IF NOT EXISTS users (
   email_pending_enc  TEXT,
   email_code_hash    TEXT NOT NULL DEFAULT '',
   email_code_expires TEXT NOT NULL DEFAULT '',
-  email_code_tries   INTEGER NOT NULL DEFAULT 0
+  email_code_tries   INTEGER NOT NULL DEFAULT 0,
+  /* Qué versión de los Términos y la Política aceptó al crear la cuenta y qué
+     día (ver legal.ts). Vacío en las cuentas anteriores. */
+  terms_version      TEXT NOT NULL DEFAULT '',
+  terms_accepted_on  TEXT NOT NULL DEFAULT ''
 );
 
 CREATE INDEX IF NOT EXISTS users_handle ON users (handle);
@@ -359,6 +363,9 @@ CREATE TABLE IF NOT EXISTS company_accounts (
   /** Vacío es activa. Con fecha, la cuenta está desactivada y se vuelve por el
    * correo de recuperación. */
   deactivated_at TEXT NOT NULL DEFAULT '',
+  /** Igual que en users: qué versión de los textos aceptó y qué día. */
+  terms_version TEXT NOT NULL DEFAULT '',
+  terms_accepted_on TEXT NOT NULL DEFAULT '',
   created_at    TEXT NOT NULL,
   updated_at    TEXT NOT NULL
 );
@@ -538,6 +545,32 @@ CREATE TABLE IF NOT EXISTS payment_orders (
 CREATE INDEX IF NOT EXISTS payment_orders_external ON payment_orders (provider, external_id);
 CREATE INDEX IF NOT EXISTS payment_orders_service ON payment_orders (service_id);
 
+/* Órdenes del destacado de una oferta de empleo (#399). Aparte porque
+   payment_orders exige un servicio. Sin claves foráneas a propósito: borrar la
+   oferta no puede borrar el registro de lo que se cobró. */
+CREATE TABLE IF NOT EXISTS offer_orders (
+  id               TEXT PRIMARY KEY,
+  provider         TEXT NOT NULL,
+  external_id      TEXT,
+  offer_id         TEXT NOT NULL,
+  company_id       TEXT NOT NULL,
+  item_kind        TEXT NOT NULL,
+  days             INTEGER NOT NULL,
+  amount_value     INTEGER NOT NULL,
+  currency         TEXT NOT NULL,
+  rate_pair        TEXT,
+  rate_value       REAL,
+  rate_day         TEXT,
+  provider_country TEXT NOT NULL,
+  customer_country TEXT NOT NULL,
+  regime           TEXT NOT NULL,
+  tax_rate         REAL NOT NULL,
+  status           TEXT NOT NULL DEFAULT 'pending',
+  day              TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS offer_orders_external ON offer_orders (provider, external_id);
+
 /* Feedback de quien usa la app: bugs, ideas u otras cosas, opcionalmente con
    el elemento de la página señalado. Lo escribe la persona a propósito (no
    es una categoría de privacidad) y no guarda IP ni user agent. Tabla nueva:
@@ -624,6 +657,17 @@ const ADDITIVE_COLUMNS: readonly {
     column: 'boost_kind',
     definition: "TEXT NOT NULL DEFAULT ''",
   },
+  /* Lo mismo para las ofertas de empleo (#399). */
+  {
+    table: 'offers',
+    column: 'boost_until',
+    definition: "TEXT NOT NULL DEFAULT ''",
+  },
+  {
+    table: 'offers',
+    column: 'boost_kind',
+    definition: "TEXT NOT NULL DEFAULT ''",
+  },
 ]
 
 function addMissingColumns(database: Database): void {
@@ -686,6 +730,8 @@ function migrate(database: Database): void {
   add('users', 'email_code_hash', "TEXT NOT NULL DEFAULT ''")
   add('users', 'email_code_expires', "TEXT NOT NULL DEFAULT ''")
   add('users', 'email_code_tries', 'INTEGER NOT NULL DEFAULT 0')
+  add('users', 'terms_version', "TEXT NOT NULL DEFAULT ''")
+  add('users', 'terms_accepted_on', "TEXT NOT NULL DEFAULT ''")
 
   /* El feedback puede venir de una cuenta iniciada y traer contexto y captura. */
   add('feedback', 'user_id', 'TEXT REFERENCES users(id) ON DELETE SET NULL')
@@ -699,6 +745,8 @@ function migrate(database: Database): void {
   add('company_accounts', 'totp_enabled', 'INTEGER NOT NULL DEFAULT 0')
   add('company_accounts', 'totp_pending_enc', 'TEXT')
   add('company_accounts', 'deactivated_at', "TEXT NOT NULL DEFAULT ''")
+  add('company_accounts', 'terms_version', "TEXT NOT NULL DEFAULT ''")
+  add('company_accounts', 'terms_accepted_on', "TEXT NOT NULL DEFAULT ''")
 
   /* El panel pasó de una clave única en el entorno a cuentas. Las sesiones
      abiertas antes no tienen dueño: se descartan, no se adoptan. */

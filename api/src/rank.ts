@@ -255,3 +255,24 @@ export function scoreJob(
     (recencyScore(job, now) + closingScore(job, now)) * scale.recency
   )
 }
+
+/**
+ * Si un destacado le corresponde a este perfil. Cada preferencia elegida tiene
+ * que incluir a la oferta; lo que la oferta no dice no la excluye, y lo remoto
+ * no depende del departamento. Sin perfil le corresponden todos.
+ */
+export function fitsAudience(job: Job, audience?: Ranking): boolean {
+  if (!audience) return true
+  const allows = <T>(wanted: T[], value: T | null): boolean =>
+    wanted.length === 0 || value === null || wanted.includes(value)
+  return (
+    allows(audience.categories, job.category) &&
+    allows(
+      audience.departments,
+      job.remote === 'remote' ? null : job.department,
+    ) &&
+    allows(audience.modes, job.remote ?? 'onsite') &&
+    allows(audience.levels, job.level) &&
+    allows(audience.jobTypes, job.job_type)
+  )
+}

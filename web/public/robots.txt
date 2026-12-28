@@ -7,4 +7,21 @@ Allow: /
 Allow: /api/jobs.txt
 Disallow: /api/
 
+# Crawlers de IA. Un grupo con nombre reemplaza a `*`, por eso repite las reglas.
+# Google-Extended no se nombra: con solo nombrarlo Gemini no lee el sitio.
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Applebot
+User-agent: Applebot-Extended
+User-agent: CCBot
+Allow: /
+Allow: /api/jobs.txt
+Disallow: /api/
+
 Sitemap: https://jobs.wefaber.net/sitemap.xml
