@@ -1,6 +1,6 @@
 # JobIt — instrucciones para agentes
 
-JobIt es un buscador de ofertas de trabajo de Uruguay, pensado para el primer empleo. Buscar, filtrar, guardar y descartar vive en el navegador; lo único que el servidor guarda son las cuentas que publican y las empresas. Producto principal de WeFaber.
+JobIt es un buscador de ofertas de trabajo de Uruguay, pensado para el primer empleo. Buscar, filtrar, guardar y descartar funciona sin cuenta y vive en el navegador. El servidor guarda empresas y ofertas propias, cuentas (las que publican y las de usuario, que son opcionales), postulaciones y servicios; el detalle está en "Almacenamiento" de `Architecture.md`. Producto principal de WeFaber.
 
 Extiende los estándares de la casa: `~/.claude/standards/DESIGN.md` y `~/.claude/standards/ARCHITECTURE.md`. Este archivo solo agrega lo específico de JobIt.
 
@@ -25,7 +25,7 @@ Bun (nunca npm/npx/yarn/pnpm) · TypeScript `strict` · React 19 + Vite + Tailwi
 
 ```bash
 bun install
-bun run dev          # api + web + worker, todos los workspaces
+bun run dev          # api + web (el worker va aparte: bun run scrape)
 bun run check        # typecheck + lint + format:check + test — debe pasar antes de cada commit
 bun run build        # web
 bun run format       # oxfmt
@@ -54,7 +54,7 @@ La API corre con `bun run --cwd api start`.
 - Un push a `main` dispara `.github/workflows/deploy.yml` en el runner self-hosted. Nunca desplegar a mano. Verificar el deploy con la página real y `/ready`, no con el estado del workflow.
 - Commits: `<tipo>(<alcance>): <mensaje> [v<versión>]`, la versión sale de `package.json`. Identidad: `user.name "Faku"`, `user.email "hola@facupresa.com"`, trailer `Co-authored-by: Ether <ether@wefaber.net>`.
 - Antes de commitear: `bun run check` en verde, la rama al día con `origin/develop` y la versión de `package.json` no tomada por otro PR abierto.
-- Cada PR agrega su entrada al changelog: un archivo nuevo en `web/src/lib/changelog/entries/<versión>.ts` con el texto adentro en es, en y pt y `audience` obligatorio (`'public'` si lo nota quien busca o publica, `'internal'` si es solo ops/dev/docs/admin: no sale en Novedades, ni en el punto de novedades, ni en el bundle público; sí en el repo y en la pestaña Changelog de `/admin`, con la marca «Interno»; las notas «Interno:» de una entrada pública no se muestran en público), y `bun run changelog` para regenerar los índices (el completo y el público, que es el que importa la app). No se toca `package.json`: `bun run release` pone la versión al cerrar la tanda. El check falla si falta. Ver `docs/changelog.md`.
+- Cada PR agrega su entrada al changelog: un fragmento nuevo en `web/src/lib/changelog/unreleased/<slug>.ts`, sin versión ni fecha (`bun run changelog:new` lo crea), con el texto adentro en es, en y pt y `audience` obligatorio (`'public'` si lo nota quien busca o publica, `'internal'` si es solo ops/dev/docs/admin: no sale en Novedades, ni en el punto de novedades, ni en el bundle público; sí en el repo y en la pestaña Changelog de `/admin`, con la marca «Interno»; las notas «Interno:» de una entrada pública no se muestran en público), y `bun run changelog` para regenerar los índices (el completo y el público, que es el que importa la app), que no se versionan. No se toca `package.json`: al cerrar la tanda, `bun run release` calcula la versión y mueve los fragmentos a `entries/<versión>--<slug>.ts`, en un PR a `develop` antes de promover a `main`. El check falla si falta. Ver `docs/changelog.md`.
 - Textos de la interfaz: cada zona nueva va al lado de las de su grupo en `web/src/lib/locales/*.ts`, nunca al final del archivo; lo que es de una versión va en su entrada del changelog, no en el diccionario.
 - Lotes de correcciones: `docs/fixes-<AAAA-MM-DD>-v<versión>/README.md`, con checkbox por ítem; se tilda solo lo verificado.
 - Ramas paralelas: una rama en la carpeta principal o un worktree dentro de `.claude/worktrees/`. Nunca carpetas hermanas.

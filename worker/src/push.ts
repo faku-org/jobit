@@ -1,4 +1,5 @@
 import { resolve } from 'node:path'
+import { type MarketDay, UPLOAD_DAYS, readHistory } from './history.ts'
 import {
   type PreparedEmbeddings,
   prepareEmbeddings,
@@ -16,6 +17,9 @@ import type { Job } from './types.ts'
  * 2 local (la GPU) y los manda en el campo `embeddings` del mismo JSON; si el
  * embedder local no está, sube solo `jobs.json` y la API los completa en
  * segundo plano.
+ *
+ * También viaja la serie diaria del mercado, en `market_history`: el worker la
+ * anota en esta máquina y la que muestra la web es la del servidor.
  */
 const OUTPUT_PATH = resolve(import.meta.dir, '../output/jobs.json')
 
@@ -49,6 +53,16 @@ function jobsFrom(payload: unknown): Job[] | null {
   if (typeof payload !== 'object' || payload === null) return null
   const jobs = (payload as { jobs?: unknown }).jobs
   return Array.isArray(jobs) ? (jobs as Job[]) : null
+}
+
+/** La serie es un extra: si no se puede leer, las ofertas suben igual. */
+async function recentHistory(): Promise<MarketDay[]> {
+  try {
+    return (await readHistory()).slice(-UPLOAD_DAYS)
+  } catch (cause) {
+    console.warn(`no se pudo leer el histórico de mercado: ${String(cause)}`)
+    return []
+  }
 }
 
 async function push(): Promise<void> {
@@ -90,12 +104,14 @@ async function push(): Promise<void> {
     }
   }
 
+  const history = await recentHistory()
   const upload =
-    prepared &&
-    typeof payload === 'object' &&
-    payload !== null &&
-    !Array.isArray(payload)
-      ? { ...(payload as Record<string, unknown>), embeddings: prepared.upload }
+    typeof payload === 'object' && payload !== null && !Array.isArray(payload)
+      ? {
+          ...(payload as Record<string, unknown>),
+          ...(prepared ? { embeddings: prepared.upload } : {}),
+          ...(history.length > 0 ? { market_history: history } : {}),
+        }
       : payload
   const encoded = new TextEncoder().encode(JSON.stringify(upload))
   const vectorCount = prepared ? Object.keys(prepared.upload.vectors).length : 0
@@ -104,6 +120,7 @@ async function push(): Promise<void> {
   console.log(
     `subiendo ${mb(encoded.length)} MB (${mb(body.length)} MB comprimidos)` +
       (vectorCount > 0 ? ` con ${vectorCount} embeddings` : '') +
+      (history.length > 0 ? `, ${history.length} días de histórico` : '') +
       ` a ${url}`,
   )
 

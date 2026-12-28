@@ -341,6 +341,13 @@ La ingesta rechaza un archivo sin ofertas, uno que no tiene la forma de
 `jobs.json` y uno más viejo que el publicado: las tres cosas borrarían el
 tablero por accidente.
 
+La ingesta también lleva el histórico de mercado del servidor
+(`data/market-history.jsonl`, lo que grafica la vista del analista). Anota el día
+de las ofertas que recibe y, con `bun run push`, une los últimos 180 días que
+guardó la PC (campo `market_history`). Solo agrega días que faltan o reemplaza un
+día por una corrida posterior de ese mismo día: una copia vieja o incompleta no
+borra nada. La respuesta dice cuántos días cambió en `history_days`.
+
 Cuando la ingesta cambia ofertas (nuevas, modificadas o retiradas), avisa a
 IndexNow en `api.indexnow.org` con la clave pública
 `web/public/ca3a97e0a502451280e779e2dfc94ad6.txt`; las ofertas propias publicadas,

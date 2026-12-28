@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { rename } from 'node:fs/promises'
 import { timingSafeEqual } from 'node:crypto'
 import { Elysia } from 'elysia'
+import { buildMarketDay, marketDayFrom, mergeDays } from '@jobit/worker/history'
 import { scheduleEmbeddingSync } from './embed-sync.ts'
 import { clearFeedCache } from './feed.ts'
 import { changedJobUrls, notifyIndexNow } from './indexnow.ts'
@@ -10,6 +11,7 @@ import {
   storeUploadedEmbeddings,
 } from './ingest-embeddings.ts'
 import { clearCache, jobsFilePath, loadJobs, parseJobsFile } from './store.ts'
+import type { JobsFile } from './types.ts'
 
 /**
  * Subir el resultado del scrapeo desde afuera del servidor.
@@ -89,6 +91,35 @@ interface Written {
   count: number
   scraped_at: string
   previous_count: number
+  /** Días del histórico de mercado que esta subida agregó o actualizó. */
+  history_days: number
+}
+
+/**
+ * El histórico de mercado del servidor sale de acá: el scrapeo corre en otra
+ * máquina y su archivo queda allá. El día de estas ofertas se calcula siempre, y
+ * si el worker manda su serie (`market_history`) se completan los que falten.
+ *
+ * Es un extra: una fila rota se saltea y un disco que no deja escribir se avisa,
+ * pero las ofertas ya están publicadas y la subida no falla por esto.
+ */
+async function saveHistory(raw: unknown, file: JobsFile): Promise<number> {
+  const sent: unknown =
+    typeof raw === 'object' && raw !== null && 'market_history' in raw
+      ? raw.market_history
+      : null
+  try {
+    const rows: unknown[] = [buildMarketDay(file.jobs, file.scraped_at)]
+    if (Array.isArray(sent)) rows.push(...sent)
+    return await mergeDays(
+      rows.map((row) => marketDayFrom(row)).filter((row) => row !== null),
+    )
+  } catch (cause) {
+    console.error(
+      `[jobit] no se pudo guardar el histórico de mercado: ${String(cause)}`,
+    )
+    return 0
+  }
 }
 
 /**
@@ -182,14 +213,18 @@ export const ingest = new Elysia({ prefix: '/api/ingest' })
         )
       }
 
+      const historyDays = await saveHistory(raw, parsed.value)
+
       const written: Written = {
         count: parsed.value.jobs.length,
         scraped_at: parsed.value.scraped_at,
         previous_count: previous?.jobs.length ?? 0,
+        history_days: historyDays,
       }
       console.log(
         `[jobit] ingesta: ${written.count} ofertas (antes ${written.previous_count})` +
-          ` scrapeadas ${written.scraped_at || 'sin fecha'}`,
+          ` scrapeadas ${written.scraped_at || 'sin fecha'}` +
+          `, ${historyDays} días de histórico`,
       )
       /** Si el worker no mandó los embeddings (o faltan ofertas propias), el
        * backfill los completa en segundo plano: el embedder del VPS va en CPU
