@@ -128,7 +128,7 @@ Guardadas hace `pushState`; editar filtros hace `replaceState`.
 
 Enlaces viejos: `?view=tracking` se lee como `?view=saved&tab=tracking` y
 `?view=state` como `/?source=uruguayconcursa`; `?view=profile` (el perfil pasó a
-pasó a ser Configuración) se lee como `?view=settings` y conserva
+ser Configuración) se lee como `?view=settings` y conserva
 el ancla. La barra se reescribe con
 `replaceState` al cargar. La regla de diseño está en `DESIGN.md` ("Navegación").
 

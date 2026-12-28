@@ -3,16 +3,19 @@
 ## Uso
 
 **¿Necesito cuenta para buscar trabajo?**
-No. Buscar, filtrar, guardar y descartar vive en tu navegador. Solo se pide
-cuenta para publicar (o para administrar una empresa).
+No. Buscar, filtrar, guardar y descartar vive en tu navegador. Se pide cuenta
+para postularte dentro de JobIt a una oferta con preguntas, para publicar y para
+administrar una empresa.
 
 **¿Dónde queda lo que guardé?**
 En este navegador (`localStorage`). Si prendés la sincronización en la pestaña
 Cuenta, además viaja cifrado a tu cuenta para tenerlo en otros navegadores.
 
 **¿Qué se guarda de mí en el servidor?**
-Nada, salvo que crees una cuenta. Lo anónimo que sale del navegador va sin
-identificador y con el día y nunca la hora. El detalle está en `/privacidad`.
+Si solo buscás, nada que te identifique: lo anónimo que sale del navegador va
+sin identificador y con el día y nunca la hora. Si creás una cuenta, te postulás
+dentro de JobIt, mandás un feedback o enlazás dispositivos con el QR, se guarda
+lo necesario para eso. El detalle está en `/privacidad`.
 
 ## Levantar el proyecto
 
