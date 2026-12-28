@@ -19,86 +19,44 @@ La configuración va en **`api/.env`** (no en la raíz): la API arranca con
 
 ## Variables de entorno
 
-| Variable                   | Por defecto                              | Qué hace                                                                                                        |
-| -------------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `PORT`                     | `3000`                                   | Puerto. En el VPS es `3200`.                                                                                    |
-| `HOST`                     | `127.0.0.1`                              | Interfaz. No lo abras salvo que sepas por qué.                                                                  |
-| `CORS_ORIGIN`              | `http://localhost:5173`                  | Orígenes permitidos, separados por coma.                                                                        |
-| `JOBIT_COUNTRY`            | `UY`                                     | País activo (ISO 3166-1 alfa-2); se expone en `/api/meta` y lo usa el reenvío de Treg.                          |
-| `JOBIT_COUNTRIES`          | el país activo                           | Lista permitida separada por coma para el reenvío de Treg (el país activo siempre entra).                       |
-| `JOBS_FILE`                | `worker/output/jobs.json`                | El JSON del scraper.                                                                                            |
-| `DB_FILE`                  | `data/jobit.db`                          | SQLite de empresas, ofertas y cuentas.                                                                          |
-| `STATS_FILE`               | `data/stats.jsonl`                       | Resúmenes anónimos de uso.                                                                                      |
-| `EVENTS_FILE`              | `data/events.jsonl`                      | Eventos anónimos de uso.                                                                                        |
-| `UPLOADS_DIR`              | `data/uploads`                           | Logo y banner de empresas.                                                                                      |
-| `ADMIN_SETUP_TOKEN_FILE`   | `<carpeta de DB_FILE>/admin-setup.token` | Dónde deja la API el token de la primera configuración del panel.                                               |
-| `ADMIN_PASSWORD_HASH_FILE` | —                                        | **Heredada.** Hash de la clave de antes: ya no inicia sesión, solo vale para reclamar la primera configuración. |
-| `ADMIN_PASSWORD_HASH`      | —                                        | Lo mismo, inline (hay que escapar cada `# API                                                                   |
-
-Bun + Elysia. Sirve el tablero, las cuentas, el panel de empresa, las imágenes y
-las páginas indexables. Escucha en `127.0.0.1` por defecto: en producción nginx
-es el único que llega.
-
-## Correr
-
-```bash
-bun run dev:api                 # con recarga en caliente
-bun run --cwd api start         # sin recarga
-bun run --cwd api test          # tests
-bun run --cwd api typecheck     # tipos
-```
-
-La configuración va en **`api/.env`** (no en la raíz): la API arranca con
-`bun run --cwd api start`, así que Bun carga el `.env` de ese directorio.
-`api/.env.example` tiene todo comentado.
-
-## Variables de entorno
-
-como `\# API
-
-Bun + Elysia. Sirve el tablero, las cuentas, el panel de empresa, las imágenes y
-las páginas indexables. Escucha en `127.0.0.1` por defecto: en producción nginx
-es el único que llega.
-
-## Correr
-
-```bash
-bun run dev:api                 # con recarga en caliente
-bun run --cwd api start         # sin recarga
-bun run --cwd api test          # tests
-bun run --cwd api typecheck     # tipos
-```
-
-La configuración va en **`api/.env`** (no en la raíz): la API arranca con
-`bun run --cwd api start`, así que Bun carga el `.env` de ese directorio.
-`api/.env.example` tiene todo comentado.
-
-## Variables de entorno
-
-). |
-| `ADMIN_INSECURE_COOKIES` | — | `true` saca `Secure` de las cookies. Solo desarrollo. |
-| `CF_ACCESS_TEAM_DOMAIN` | — | Dominio del equipo de Zero Trust (`<team>.cloudflareaccess.com`, con o sin `https://`). Junto con `CF_ACCESS_AUD` enciende la verificación del JWT de Access en `/api/admin`; sin ninguna, no se verifica (local). Con una sola, el panel queda cerrado. |
-| `CF_ACCESS_AUD` | — | Audience tag de la aplicación de Access (acepta lista por comas). Nunca va al log. |
-| `INGEST_TOKEN_FILE` | — | Token de ingesta. Sin él, `/api/ingest` da 404. |
-| `INGEST_TOKEN` | — | El token inline. |
-| `STATS_SOURCE_TOKEN_FILE` | — | Token de la fuente de estadísticas. Sin él, `/api/stats-source` da 404. |
-| `STATS_SOURCE_TOKEN` | — | El token inline. |
-| `JOBIT_SECRET_KEY_FILE` | Junto a la base (`secret.key`) | Clave de 32 bytes que cifra email, TOTP, sync, BYOK y postulaciones. Si falta y la base no tiene datos cifrados, el arranque la genera sola; con datos cifrados y clave ausente/errónea, la API no arranca (ver [`database.md`](database.md#respaldo)). |
-| `JOBIT_SECRET_KEY` | — | La clave inline (base64, base64url o hex), solo desarrollo. |
-| `MAIL_PROVIDER` | — | `cloudflare` o `resend`. Sin ella, Cloudflare si está configurado; si no, Resend. |
-| `CLOUDFLARE_ACCOUNT_ID` | — | Cuenta de Cloudflare Email Service (`<account_id>`). Junto con el token habilita el proveedor Cloudflare. |
-| `CLOUDFLARE_EMAIL_TOKEN` | — | Token inline de Cloudflare, con permiso Email Sending. Para desarrollo; en producción va el archivo. |
-| `CLOUDFLARE_EMAIL_TOKEN_FILE` | — | Archivo con el token de Cloudflare; gana sobre el inline. |
-| `RESEND_API_KEY` | — | Clave de Resend. Sin ningún proveedor, los correos van al log. |
-| `MAIL_FROM` | — | Remitente de los correos, con el dominio dado de alta en el proveedor (onboarded en Cloudflare o verificado en Resend). Sin ella no se manda nada. |
-| `PUBLIC_ORIGIN` | `https://jobs.wefaber.net` | Origen de los enlaces en correos y del canonical. |
-| `ADMIN_NOTIFY_EMAIL` | — | Correo que avisa de empresas nuevas y ofertas publicadas. |
-| `REDIS_URL` | — | Redis para la caché de consultas. Sin él, memoria. |
-| `GSC_SITE_URL` | — | Propiedad de Search Console (ver `search-console.md`). |
-| `GSC_SERVICE_ACCOUNT_FILE` | — | JSON de la cuenta de servicio de solo lectura. |
-| `TREG_DEFAULT_TOKEN` | — | Clave de treg.to para la búsqueda compartida (#265). Si falta, se acepta `JOBIT_TREG_TOKEN` como alias. Nunca sale al cliente; sin ella la clave por defecto queda apagada. |
-| `TREG_DEFAULT_DAILY_LIMIT` | `3` | Cupo diario por cuenta de usuario con la clave compartida de Treg. |
-| `TREG_PREMIUM_DAILY_LIMIT` | `50` | Cupo diario con el plan premium de la cuenta vigente. |
+| Variable                      | Por defecto                              | Qué hace                                                                                                                                                                                                                                                 |
+| ----------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                        | `3000`                                   | Puerto. En el VPS es `3200`.                                                                                                                                                                                                                             |
+| `HOST`                        | `127.0.0.1`                              | Interfaz. No lo abras salvo que sepas por qué.                                                                                                                                                                                                           |
+| `CORS_ORIGIN`                 | `http://localhost:5173`                  | Orígenes permitidos, separados por coma.                                                                                                                                                                                                                 |
+| `JOBIT_COUNTRY`               | `UY`                                     | País activo (ISO 3166-1 alfa-2); se expone en `/api/meta` y lo usa el reenvío de Treg.                                                                                                                                                                   |
+| `JOBIT_COUNTRIES`             | el país activo                           | Lista permitida separada por coma para el reenvío de Treg (el país activo siempre entra).                                                                                                                                                                |
+| `JOBS_FILE`                   | `worker/output/jobs.json`                | El JSON del scraper.                                                                                                                                                                                                                                     |
+| `DB_FILE`                     | `data/jobit.db`                          | SQLite de empresas, ofertas y cuentas.                                                                                                                                                                                                                   |
+| `STATS_FILE`                  | `data/stats.jsonl`                       | Resúmenes anónimos de uso.                                                                                                                                                                                                                               |
+| `EVENTS_FILE`                 | `data/events.jsonl`                      | Eventos anónimos de uso.                                                                                                                                                                                                                                 |
+| `UPLOADS_DIR`                 | `data/uploads`                           | Logo y banner de empresas.                                                                                                                                                                                                                               |
+| `ADMIN_SETUP_TOKEN_FILE`      | `<carpeta de DB_FILE>/admin-setup.token` | Dónde deja la API el token de la primera configuración del panel.                                                                                                                                                                                        |
+| `ADMIN_PASSWORD_HASH_FILE`    | —                                        | **Heredada.** Hash de la clave de antes: ya no inicia sesión, solo vale para reclamar la primera configuración.                                                                                                                                          |
+| `ADMIN_PASSWORD_HASH`         | —                                        | Lo mismo, inline (hay que escapar cada `$` como `\$`).                                                                                                                                                                                                   |
+| `ADMIN_INSECURE_COOKIES`      | —                                        | `true` saca `Secure` de las cookies. Solo desarrollo.                                                                                                                                                                                                    |
+| `CF_ACCESS_TEAM_DOMAIN`       | —                                        | Dominio del equipo de Zero Trust (`<team>.cloudflareaccess.com`, con o sin `https://`). Junto con `CF_ACCESS_AUD` enciende la verificación del JWT de Access en `/api/admin`; sin ninguna, no se verifica (local). Con una sola, el panel queda cerrado. |
+| `CF_ACCESS_AUD`               | —                                        | Audience tag de la aplicación de Access (acepta lista por comas). Nunca va al log.                                                                                                                                                                       |
+| `INGEST_TOKEN_FILE`           | —                                        | Token de ingesta. Sin él, `/api/ingest` da 404.                                                                                                                                                                                                          |
+| `INGEST_TOKEN`                | —                                        | El token inline.                                                                                                                                                                                                                                         |
+| `STATS_SOURCE_TOKEN_FILE`     | —                                        | Token de la fuente de estadísticas. Sin él, `/api/stats-source` da 404.                                                                                                                                                                                  |
+| `STATS_SOURCE_TOKEN`          | —                                        | El token inline.                                                                                                                                                                                                                                         |
+| `JOBIT_SECRET_KEY_FILE`       | Junto a la base (`secret.key`)           | Clave de 32 bytes que cifra email, TOTP, sync, BYOK y postulaciones. Si falta y la base no tiene datos cifrados, el arranque la genera sola; con datos cifrados y clave ausente/errónea, la API no arranca (ver [`database.md`](database.md#respaldo)).  |
+| `JOBIT_SECRET_KEY`            | —                                        | La clave inline (base64, base64url o hex), solo desarrollo.                                                                                                                                                                                              |
+| `MAIL_PROVIDER`               | —                                        | `cloudflare` o `resend`. Sin ella, Cloudflare si está configurado; si no, Resend.                                                                                                                                                                        |
+| `CLOUDFLARE_ACCOUNT_ID`       | —                                        | Cuenta de Cloudflare Email Service (`<account_id>`). Junto con el token habilita el proveedor Cloudflare.                                                                                                                                                |
+| `CLOUDFLARE_EMAIL_TOKEN`      | —                                        | Token inline de Cloudflare, con permiso Email Sending. Para desarrollo; en producción va el archivo.                                                                                                                                                     |
+| `CLOUDFLARE_EMAIL_TOKEN_FILE` | —                                        | Archivo con el token de Cloudflare; gana sobre el inline.                                                                                                                                                                                                |
+| `RESEND_API_KEY`              | —                                        | Clave de Resend. Sin ningún proveedor, los correos van al log.                                                                                                                                                                                           |
+| `MAIL_FROM`                   | —                                        | Remitente de los correos, con el dominio dado de alta en el proveedor (onboarded en Cloudflare o verificado en Resend). Sin ella no se manda nada.                                                                                                       |
+| `PUBLIC_ORIGIN`               | `https://jobs.wefaber.net`               | Origen de los enlaces en correos y del canonical.                                                                                                                                                                                                        |
+| `ADMIN_NOTIFY_EMAIL`          | —                                        | Correo que avisa de empresas nuevas y ofertas publicadas.                                                                                                                                                                                                |
+| `REDIS_URL`                   | —                                        | Redis para la caché de consultas. Sin él, memoria.                                                                                                                                                                                                       |
+| `GSC_SITE_URL`                | —                                        | Propiedad de Search Console (ver `search-console.md`).                                                                                                                                                                                                   |
+| `GSC_SERVICE_ACCOUNT_FILE`    | —                                        | JSON de la cuenta de servicio de solo lectura.                                                                                                                                                                                                           |
+| `TREG_DEFAULT_TOKEN`          | —                                        | Clave de treg.to para la búsqueda compartida (#265). Si falta, se acepta `JOBIT_TREG_TOKEN` como alias. Nunca sale al cliente; sin ella la clave por defecto queda apagada.                                                                              |
+| `TREG_DEFAULT_DAILY_LIMIT`    | `3`                                      | Cupo diario por cuenta de usuario con la clave compartida de Treg.                                                                                                                                                                                       |
+| `TREG_PREMIUM_DAILY_LIMIT`    | `50`                                     | Cupo diario con el plan premium de la cuenta vigente.                                                                                                                                                                                                    |
 
 ## Cloudflare Access
 

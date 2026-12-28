@@ -13,26 +13,25 @@ una red interna: los archivos están en [`podman/`](podman/) y los pasos, en
 
 ## Usuario y carpetas
 
-````bash
+```bash
 sudo useradd --system --home /srv/jobit --shell /usr/sbin/nologin jobit
 sudo mkdir -p /srv/jobit/data /srv/jobit/worker/output /var/www/jobs.wefaber.net
 sudo chown -R jobit:jobit /srv/jobit
+```
 
 El servicio corre como `jobit` con `ProtectHome=true`: necesita un bun propio,
 fuera de `/home` (el de hermes vive en `~/.bun` y jobit no puede ejecutarlo):
 
 ```bash
 sudo mkdir -p /opt/bun && sudo cp /home/hermes/.bun/bin/bun /opt/bun/bun
-````
-
-````
+```
 
 El usuario del runner necesita poder escribir en las dos rutas que sincroniza:
 
 ```bash
 sudo setfacl -R -m u:<runner>:rwx /srv/jobit /var/www/jobs.wefaber.net
 sudo setfacl -R -d -m u:<runner>:rwx /srv/jobit /var/www/jobs.wefaber.net
-````
+```
 
 ## Servicio
 
@@ -351,6 +350,11 @@ texto. Un cambio de esa lista hay que repetirlo en `web/vite.config.ts`.
 La API sirve lo que el worker haya dejado en `worker/output/jobs.json`, y ese
 archivo queda fuera del deploy a propósito. La API relee el archivo cuando le
 cambia el mtime, así que no hay que reiniciarla después de escribirlo.
+
+Hoy el scraper corre en una PC y sube el resultado por la
+[ingesta](#la-ingesta-sigue-existiendo): en el VPS no tiene que haber agenda (el
+porqué está en [`../docs/worker.md`](../docs/worker.md#agenda)). Los dos
+apartados que siguen son para cuando el scrapeo se mude al servidor.
 
 ### Desde dónde sale el scrapeo
 

@@ -27,7 +27,7 @@ cambiarlas exige reiniciar el dev o rehacer el build. Copiar a
 ```bash
 bun run --cwd web test
 bun run --cwd web typecheck
-bun run changelog        # regenera el índice desde entries/*.ts (raíz)
+bun run changelog        # regenera los índices (raíz)
 ```
 
 ## Más

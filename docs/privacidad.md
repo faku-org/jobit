@@ -6,7 +6,7 @@ que manda algo la consulta antes de mandar**: no hay permisos sueltos por
 componente.
 
 - [Qué sale hoy](#qué-sale-hoy)
-- [Los cinco interruptores](#los-cinco-interruptores)
+- [Los seis interruptores](#los-seis-interruptores)
 - [Modo privado total](#modo-privado-total)
 - [El módulo](#el-módulo)
 - [Dónde se consulta](#dónde-se-consulta)

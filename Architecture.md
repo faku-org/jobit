@@ -7,45 +7,97 @@ pieza, ver [`docs/`](docs/) y el [`README.md`](README.md).
 ## Qué es
 
 Un buscador de ofertas de trabajo de Uruguay. Se puede usar sin cuenta: buscar,
-filtrar, guardar y descartar vive en el navegador. Lo único que se guarda en el
-servidor son las cuentas que publican (usuarios) y las empresas.
+filtrar, guardar y descartar vive en el navegador. El servidor guarda lo que
+necesita quien crea una cuenta, publica, se postula dentro de JobIt o manda un
+feedback, más contadores anónimos. La lista está en
+[Privacidad](#privacidad-zero-data-policy).
+
+Qué hace cada parte del producto, por tipo de usuario, está en
+[`docs/funciones.md`](docs/funciones.md).
 
 ## Las piezas
 
 ```
 worker/   Scrapers de portales. Escribe worker/output/jobs.json.
 api/      Bun + Elysia. Sirve el tablero, las cuentas, las empresas y las páginas indexables.
-web/      React 19 + Vite + Tailwind v4. Tres entradas: la app, el panel de empresa y el panel de admin.
-data/     Lo que el servidor posee: SQLite, .jsonl de uso y las imágenes subidas.
-deploy/   nginx, systemd y las notas de puesta en producción.
+web/      React 19 + Vite + Tailwind v4. Tres apps (el tablero, el panel de empresa y el de admin) y dos páginas legales.
+mcp/      Servidor MCP de solo lectura. No toca la base: le pregunta a la API.
+data/     Lo que el servidor posee: SQLite, .jsonl de uso, la clave de cifrado y las imágenes subidas.
+deploy/   nginx, systemd, contenedores de Podman, la guía para tu propia instancia y la puesta en producción.
+scripts/  El runner de desarrollo que levanta la API y la web juntas.
 docs/     Documentación por sección, con pasos y FAQ.
 ```
 
 ## Flujo de una petición
 
 ```
-navegador ──▶ nginx ──▶ API (127.0.0.1:3200)
-                │            │
-                │            ├─ jobs.json       (ofertas scrapeadas, solo lectura)
-                │            ├─ jobit.db        (empresas, ofertas propias, cuentas, sesiones)
-                │            ├─ data/uploads/   (logo y banner de empresas)
-                │            └─ stats/events    (.jsonl anónimos)
-                │
-                └──▶ estático (index.html, /empresas/entrar y /empresas/<slug>/admin, /admin, legales)
+navegador ──▶ Cloudflare ──▶ nginx ──▶ API (127.0.0.1:3200)
+                               │         │
+                               │         ├─ jobs.json       (ofertas scrapeadas; las escribe la ingesta)
+                               │         ├─ jobit.db        (empresas, ofertas propias, cuentas, sesiones, postulaciones)
+                               │         ├─ data/uploads/   (logo y banner de empresas)
+                               │         └─ stats/events    (.jsonl anónimos)
+                               │
+                               └──▶ estático (index.html, /empresas/entrar y /empresas/<slug>/admin, /admin, legales)
 ```
 
-nginx es el único que ve internet. La API escucha en loopback y por eso el
-`x-forwarded-for` con el que se cuentan los intentos es confiable.
+nginx es el único que ve internet, y en 443 solo contesta al edge de Cloudflare
+y al propio host. La API escucha en loopback y por eso el `x-forwarded-for` con
+el que se cuentan los intentos es confiable.
+
+Un agente entra por otro lado y termina en la misma API:
+
+```
+agente ──▶ Cloudflare ──▶ nginx (/mcp) ──▶ MCP (127.0.0.1:3301) ──▶ API
+```
+
+La API y el MCP pueden correr como servicios de systemd o en contenedores de
+Podman sin root, con una red interna. Las dos formas están en
+[`deploy/README.md`](deploy/README.md) y [`docs/contenedores.md`](docs/contenedores.md).
+
+## Cómo llegan las ofertas
+
+```
+portales ──▶ worker (PC) ──▶ POST /api/ingest/jobs ──▶ jobs.json ──┐
+                                                                   ├─▶ tablero
+empresas ──▶ panel ──▶ jobit.db (offers) ──────────────────────────┘
+```
+
+1. El worker lee las fuentes, normaliza cada oferta y calcula su vector para la
+   búsqueda por significado. Hoy corre en una PC, porque algunos portales
+   rechazan la IP del servidor.
+2. `bun run scrape:push` sube el resultado con un token propio. Sin token
+   configurado en el servidor, la ruta contesta 404.
+3. La API reescribe `jobs.json` y lo relee cuando le cambia la fecha, sin
+   reiniciar. Al servir, lo junta con las ofertas propias de SQLite.
+4. Guarda los vectores que falten y, si IndexNow está encendido, avisa a los
+   buscadores qué fichas cambiaron.
+
+Las ofertas de los portales son tan nuevas como la última corrida. Las propias
+aparecen cuando se publican. Las fuentes y la agenda están en
+[`docs/worker.md`](docs/worker.md).
+
+## Búsqueda
+
+- **Texto y filtros** (`/api/jobs`): se resuelven en memoria sobre el tablero ya
+  junto (`api/src/filter.ts`), con el orden de `api/src/rank.ts`.
+- **Por significado** (`/api/search`, Ctrl+K): el texto buscado se convierte en un
+  vector y se compara contra los de `offer_embeddings`. Sin un servicio de
+  embeddings configurado contesta 503 y el resto del tablero sigue andando.
+- **Para vos**: el puntaje contra el perfil se calcula en el navegador
+  (`web/src/lib/recommend.ts`).
 
 ## Almacenamiento
 
-| Dónde                                   | Qué guarda                                                       | Lo escribe                       |
-| --------------------------------------- | ---------------------------------------------------------------- | -------------------------------- |
-| `worker/output/jobs.json`               | Las ofertas scrapeadas. Se reescribe entero en cada corrida.     | El worker, o la API por ingesta. |
-| `data/jobit.db` (SQLite)                | Empresas, ofertas propias, cuentas, sesiones, correos, miembros. | La API.                          |
-| `data/uploads/`                         | Logo y banner de cada empresa.                                   | La API.                          |
-| `data/stats.jsonl`, `data/events.jsonl` | Uso anónimo, sin identificador.                                  | La API.                          |
-| `localStorage`                          | Guardadas, descartes, perfil, preferencias, seguimiento.         | El navegador.                    |
+| Dónde                                   | Qué guarda                                                                                                                                                                        | Lo escribe                       |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| `worker/output/jobs.json`               | Las ofertas scrapeadas. Se reescribe entero en cada corrida.                                                                                                                      | El worker, o la API por ingesta. |
+| `data/jobit.db` (SQLite)                | Empresas, ofertas propias, cuentas, sesiones, correos, miembros, postulaciones, servicios, feedback y vectores. Tabla por tabla en [`docs/database.md`](docs/database.md#tablas). | La API.                          |
+| `data/secret.key`                       | La clave que cifra correos, TOTP, postulaciones y claves propias. Se respalda junto con la base.                                                                                  | La API, la primera vez.          |
+| `data/uploads/`                         | Logo y banner de cada empresa.                                                                                                                                                    | La API.                          |
+| `data/market-history.jsonl`             | Un resumen del mercado por día, para la historia del informe.                                                                                                                     | El worker, en cada corrida.      |
+| `data/stats.jsonl`, `data/events.jsonl` | Uso anónimo, sin identificador.                                                                                                                                                   | La API.                          |
+| `localStorage`                          | Guardadas, descartes, perfil, preferencias, seguimiento, test, claves de IA propias.                                                                                              | El navegador.                    |
 
 El JSON del scraper no es lugar para algo que la app edita: se reescribe entero
 y no tiene transacciones. Por eso las empresas y las ofertas propias viven en
@@ -55,11 +107,14 @@ SQLite, aparte.
 
 Hay **tres identidades que no se cruzan**, cada una con su cookie y su tabla:
 
-| Quién                     | Cookie          | Alcance         | Cómo entra                                                                                                                                             |
-| ------------------------- | --------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Panel de administración   | `jobit_admin`   | `/api/admin`    | Usuario + contraseña + **2FA obligatorio**; y, si `CF_ACCESS_*` está configurado, **Cloudflare Access** delante (JWT verificado también en el origen). |
-| Quien publica un servicio | `jobit_session` | `/api`          | Handle + contraseña; 2FA opcional.                                                                                                                     |
-| Una empresa               | `jobit_company` | `/api/empresas` | Correo o slug + contraseña; **2FA obligatorio**.                                                                                                       |
+| Quién                   | Cookie          | Alcance         | Cómo entra                                                                                                                                             |
+| ----------------------- | --------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Panel de administración | `jobit_admin`   | `/api/admin`    | Usuario + contraseña + **2FA obligatorio**; y, si `CF_ACCESS_*` está configurado, **Cloudflare Access** delante (JWT verificado también en el origen). |
+| Una persona             | `jobit_session` | `/api`          | Handle + contraseña; 2FA opcional.                                                                                                                     |
+| Una empresa             | `jobit_company` | `/api/empresas` | Correo o slug + contraseña; **2FA obligatorio**.                                                                                                       |
+
+La cuenta de una persona hace falta para postularse a una oferta con preguntas,
+publicar un servicio o sincronizar con usuario y contraseña. Para buscar, no.
 
 Reglas comunes:
 
@@ -82,7 +137,20 @@ tampoco abre (503).
 
 ## Privacidad (Zero Data Policy)
 
-- Buscar trabajo no pide cuenta ni deja nada en el servidor.
+- Buscar trabajo no pide cuenta ni deja datos personales en el servidor.
+- Lo que sí se guarda, y por qué:
+  - **Cuentas**: usuario, nombre, hash de la contraseña, correo opcional cifrado y
+    sesiones. Si se prende, también la copia sincronizada.
+  - **Empresas**: su perfil, miembros, correos y ofertas.
+  - **Postulaciones con preguntas**: respuestas y conversación, cifradas, hasta 30
+    días después de que cierra la oferta, salvo que las dos partes acepten
+    conservarlas.
+  - **Feedback**: lo que la persona escribe y, si lo manda, contacto y captura.
+  - **Dispositivos sin cuenta**: un bloque cifrado que el servidor no puede leer.
+    Se borra a los 90 días sin uso.
+  - **Uso**: contadores y eventos anónimos, 395 días.
+- La versión legal, con cada plazo, es [`web/privacidad.html`](web/privacidad.html),
+  y dónde se verifica cada frase está en [`docs/legal.md`](docs/legal.md).
 - El uso que sale del navegador va sin identificador, en lote y con el día y
   nunca la hora. La API lo recorta contra vocabularios antes de escribirlo, así
   que un archivo no puede terminar guardando texto libre.
@@ -129,6 +197,29 @@ El sitio de una empresa se verifica con un registro DNS TXT
 (`_jobit.<dominio>` con valor `jobit-verify=<token>`). La API consulta el TXT al
 guardar, a pedido y cada 24 horas: si el registro desaparece, la verificación se
 cae. Es un estado vivo, no una marca que se saca una vez.
+
+## Tareas programadas
+
+| Unidad               | Cuándo                | Qué hace                                                                                          |
+| -------------------- | --------------------- | ------------------------------------------------------------------------------------------------- |
+| `jobit-alerts.timer` | 09:30, todos los días | Manda las alertas de métricas a las empresas.                                                     |
+| `jobit-purge.timer`  | 04:10, todos los días | Borra las postulaciones vencidas.                                                                 |
+| `jobit-scrape.timer` | Cada seis horas       | Solo si el scraper se muda al servidor. Hoy no va: ver [`docs/worker.md`](docs/worker.md#agenda). |
+
+## Servicios externos
+
+Todos son opcionales: sin configurarlos, JobIt levanta y busca igual.
+
+| Servicio                          | Para qué                                           | Detalle                                                         |
+| --------------------------------- | -------------------------------------------------- | --------------------------------------------------------------- |
+| Cloudflare Email Service o Resend | Correos de verificación, recuperación y alertas    | [Correo](#correo)                                               |
+| Cloudflare Workers AI             | Convertir en vector el texto buscado               | [`docs/api.md`](docs/api.md)                                    |
+| Cloudflare Access                 | Una puerta más delante del panel de administración | [`deploy/README.md`](deploy/README.md)                          |
+| Anthropic y ElevenLabs            | IA y voz para empresas, y Ether                    | [`docs/ia-empresas.md`](docs/ia-empresas.md)                    |
+| treg.to, JSearch y Exa            | Más ofertas y páginas de empleo de empresas        | [`docs/worker.md`](docs/worker.md#fuentes)                      |
+| Google Places                     | Ubicar las ofertas en el mapa, desde el worker     | [`docs/worker.md`](docs/worker.md#ubicación-de-las-ofertas-geo) |
+| Google Search Console             | Datos de búsqueda en el panel de administración    | [`docs/search-console.md`](docs/search-console.md)              |
+| dLocal Go                         | Cobrar destacados. Apagado                         | [`docs/destacados-y-apoyo.md`](docs/destacados-y-apoyo.md)      |
 
 ## Decisiones que conviene no revertir sin pensar
 
@@ -194,12 +285,18 @@ cae. Es un estado vivo, no una marca que se saca una vez.
 
 ## Dónde mirar primero
 
-| Querés tocar…                 | Andá a                                                                       |
-| ----------------------------- | ---------------------------------------------------------------------------- |
-| El tablero, filtros o ranking | `api/src/filter.ts`, `api/src/rank.ts`, `web/src/App.tsx`                    |
-| Las cuentas                   | `api/src/users.ts`, `api/src/account.ts`, `web/src/components/account/`      |
-| El panel de empresa           | `api/src/empresas.ts`, `api/src/company-*.ts`, `web/src/empresas/`           |
-| El panel de administración    | `api/src/admin.ts`, `api/src/admins.ts`, `api/src/auth.ts`, `web/src/admin/` |
-| El scraper                    | `worker/src/`                                                                |
-| El diseño                     | [`DESIGN.md`](DESIGN.md)                                                     |
-| El despliegue                 | [`deploy/README.md`](deploy/README.md)                                       |
+| Querés tocar…                 | Andá a                                                                           |
+| ----------------------------- | -------------------------------------------------------------------------------- |
+| El tablero, filtros o ranking | `api/src/filter.ts`, `api/src/rank.ts`, `web/src/App.tsx`                        |
+| Las cuentas                   | `api/src/users.ts`, `api/src/account.ts`, `web/src/components/account/`          |
+| El panel de empresa           | `api/src/empresas.ts`, `api/src/company-*.ts`, `web/src/empresas/`               |
+| El panel de administración    | `api/src/admin.ts`, `api/src/admins.ts`, `api/src/auth.ts`, `web/src/admin/`     |
+| Las postulaciones             | `api/src/postulaciones.ts`, `api/src/applications.ts`, `api/src/conversation.ts` |
+| La búsqueda por significado   | `api/src/search.ts`, `api/src/embeddings.ts`, `api/src/embed-sync.ts`            |
+| La IA de empresas y Ether     | `api/src/ai/`, `api/src/ether.ts`                                                |
+| Las páginas indexables        | `api/src/site.ts`, `api/src/pages/`                                              |
+| La privacidad en el navegador | `web/src/lib/privacy.ts`                                                         |
+| El scraper                    | `worker/src/`                                                                    |
+| El servidor MCP               | `mcp/src/`                                                                       |
+| El diseño                     | [`DESIGN.md`](DESIGN.md)                                                         |
+| El despliegue                 | [`deploy/README.md`](deploy/README.md)                                           |
