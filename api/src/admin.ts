@@ -27,6 +27,7 @@ import * as feedback from './feedback.ts'
 import { COMPANY_STATUSES } from './companies.ts'
 import { keyConfigured, sign, verifySignature } from './crypto.ts'
 import { type Limit, clientKey, take } from './limit.ts'
+import { jobUrl, notifyIndexNow } from './indexnow.ts'
 import * as offers from './offers.ts'
 import { OFFER_STATUSES } from './offers.ts'
 import * as queue from './queue.ts'
@@ -673,6 +674,9 @@ const adminRoutes = new Elysia({ prefix: '/api/admin' })
     '/offers',
     ({ body, status }) => {
       const created = offers.create(body)
+      if (created.ok && created.value.status === 'published') {
+        notifyIndexNow([jobUrl(created.value.id)])
+      }
       return created.ok
         ? status(201, created.value)
         : status(422, { error: created.error })
@@ -682,19 +686,31 @@ const adminRoutes = new Elysia({ prefix: '/api/admin' })
   .patch(
     '/offers/:id',
     ({ params, body, status }) => {
+      const current = offers.byId(params.id)
       const updated = offers.update(params.id, body)
-      if (updated.ok) return updated.value
+      if (updated.ok) {
+        if (
+          current?.status === 'published' ||
+          updated.value.status === 'published'
+        ) {
+          notifyIndexNow([jobUrl(updated.value.id)])
+        }
+        return updated.value
+      }
       return updated.error === 'esa oferta no existe'
         ? status(404, { error: updated.error })
         : status(422, { error: updated.error })
     },
     { body: t.Partial(offerBody) },
   )
-  .delete('/offers/:id', ({ params, status }) =>
-    offers.remove(params.id)
-      ? { status: 'ok' }
-      : status(404, { error: 'esa oferta no existe' }),
-  )
+  .delete('/offers/:id', ({ params, status }) => {
+    const current = offers.byId(params.id)
+    if (!offers.remove(params.id)) {
+      return status(404, { error: 'esa oferta no existe' })
+    }
+    if (current?.status === 'published') notifyIndexNow([jobUrl(current.id)])
+    return { status: 'ok' }
+  })
   /** La cola de moderación, ordenada por lo denunciado y por el puntaje del
    * filtro: el motivo viaja al lado para que la decisión no sea a ciegas. */
   .get('/services', () => ({ queue: queue.pending(), counts: queue.counts() }))

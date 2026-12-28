@@ -2,8 +2,9 @@
 
 Bun + Elysia + SQLite. Sirve el tablero de ofertas, las cuentas, el panel de
 empresa, el panel de administración y las páginas indexables. Buscar trabajo
-no pide cuenta: lo único que guarda el servidor son cuentas, empresas y
-contadores agregados por día.
+no pide cuenta: el servidor guarda cuentas, empresas, postulaciones cifradas,
+feedback y contadores anónimos por día (ver
+[Privacidad](../Architecture.md#privacidad-zero-data-policy)).
 
 ## Local
 

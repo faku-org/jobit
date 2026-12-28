@@ -12,8 +12,10 @@ y el egress. Acá va el resumen y lo específico del panel de empresa.
   dependencias y reinicia la API.
 - La API corre como servicio `jobit-api` bajo `/srv/jobit`, escucha en
   `127.0.0.1:3200` y escribe en `/srv/jobit/data`.
-- nginx es el único que ve internet. `/admin` y `/api/admin` están limitados a
-  la VPN interna (Tailscale); `/empresas` es público porque es autoservicio.
+- nginx es el único que ve internet, y en 443 solo contesta al edge de
+  Cloudflare. `/admin` pide cuenta de admin con segundo paso y, si `CF_ACCESS_*`
+  está configurado, pasa antes por Cloudflare Access; `/empresas` es público
+  porque es autoservicio.
 
 ## Configuración que hay que tener en el servidor
 
