@@ -1,4 +1,6 @@
-# jobit
+# JobIt
+
+![jobit_banner_horizontal_alt.png](https://cdn.wefaber.net/images/jobit_banner_horizontal_alt.png)
 
 Sitio en vivo: [https://jobs.wefaber.net](https://jobs.wefaber.net)
 
