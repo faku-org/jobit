@@ -4,6 +4,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
   buildMarketDay,
+  marketDayFrom,
+  mergeDays,
   readHistory,
   recordDay,
   serializeDay,
@@ -155,5 +157,78 @@ describe('history file', () => {
     expect((await readHistory(path)).map((row) => row.day)).toEqual([
       '2026-09-02',
     ])
+  })
+})
+
+describe('mergeDays', () => {
+  const at = (day: string, hour: string, count = 7) =>
+    buildMarketDay(jobs.slice(0, count), `2026-09-${day}T${hour}:00:00.000Z`)
+
+  test('adds the missing days and keeps the ones the other copy lacks', async () => {
+    await recordDay(at('01', '10'), path)
+    await recordDay(at('04', '10'), path)
+
+    expect(await mergeDays([at('03', '10'), at('02', '10')], path)).toBe(2)
+    expect((await readHistory(path)).map((row) => row.day)).toEqual([
+      '2026-09-01',
+      '2026-09-02',
+      '2026-09-03',
+      '2026-09-04',
+    ])
+  })
+
+  test('an older run of the same day does not replace a newer one', async () => {
+    await recordDay(at('02', '22'), path)
+
+    expect(await mergeDays([at('02', '04', 5)], path)).toBe(0)
+    expect((await readHistory(path))[0]?.total).toBe(7)
+  })
+
+  test('a later run of the same day replaces the older one', async () => {
+    await recordDay(at('02', '04', 5), path)
+
+    expect(await mergeDays([at('02', '22')], path)).toBe(1)
+    expect((await readHistory(path)).map((row) => row.total)).toEqual([7])
+  })
+
+  test('merging the same series twice changes nothing', async () => {
+    const series = [at('01', '10'), at('02', '10')]
+    expect(await mergeDays(series, path)).toBe(2)
+    expect(await mergeDays(series, path)).toBe(0)
+  })
+
+  test('an empty series does not create the file', async () => {
+    expect(await mergeDays([], path)).toBe(0)
+    expect(await Bun.file(path).exists()).toBe(false)
+  })
+})
+
+describe('marketDayFrom', () => {
+  const row = buildMarketDay(jobs, '2026-09-02T10:00:00.000Z')
+
+  test('a row survives the trip through JSON', () => {
+    expect(marketDayFrom(JSON.parse(serializeDay(row)))).toEqual(row)
+  })
+
+  test('drops any field that is not a known aggregate', () => {
+    expect(marketDayFrom({ ...row, jobs: [{ title: 'Una oferta' }] })).toEqual(
+      row,
+    )
+  })
+
+  test('rejects rows with another shape', () => {
+    for (const bad of [
+      null,
+      'texto',
+      [],
+      { ...row, day: '2026-09-03' },
+      { ...row, scraped_at: 'ayer' },
+      { ...row, total: -1 },
+      { ...row, salary: { median: 'mucho' } },
+      { ...row, categories: { ventas: 3 } },
+      { ...row, roles: undefined },
+    ]) {
+      expect(marketDayFrom(bad)).toBeNull()
+    }
   })
 })

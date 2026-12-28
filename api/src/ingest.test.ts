@@ -1,14 +1,16 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const FIXTURES = join(import.meta.dir, '../../data/test-ingest')
 mkdirSync(FIXTURES, { recursive: true })
 
 const JOBS_FILE = join(FIXTURES, 'jobs.json')
+const HISTORY_FILE = join(FIXTURES, 'market-history.jsonl')
 
 process.env.DB_FILE = ':memory:'
 process.env.JOBS_FILE = JOBS_FILE
+process.env.MARKET_HISTORY_FILE = HISTORY_FILE
 
 const { closeDb } = await import('./db.ts')
 const { waitForEmbeddingSync } = await import('./embed-sync.ts')
@@ -85,6 +87,7 @@ const post = (
 let embedder: ReturnType<typeof startFakeEmbedder>
 
 beforeEach(() => {
+  rmSync(HISTORY_FILE, { recursive: true, force: true })
   closeDb()
   resetLimits()
   clearCache()
@@ -164,6 +167,7 @@ describe('cuerpo', () => {
       count: 2,
       scraped_at: '2026-09-05T00:00:00.000Z',
       previous_count: 1,
+      history_days: 1,
     })
 
     const file = await loadJobs()
@@ -318,5 +322,93 @@ describe('cuerpo', () => {
     }
 
     expect((await post(gzipped(body))).status).toBe(422)
+  })
+})
+
+describe('histórico de mercado', () => {
+  const row = (scrapedAt: string, total: number) => ({
+    day: scrapedAt.slice(0, 10),
+    scraped_at: scrapedAt,
+    total,
+    withSalary: 0,
+    salary: null,
+    roles: {},
+    categories: { ventas: { count: total, salary: null } },
+    departments: {},
+  })
+
+  const saved = (): [string, number][] =>
+    readFileSync(HISTORY_FILE, 'utf8')
+      .trimEnd()
+      .split('\n')
+      .map((line) => JSON.parse(line) as { day: string; total: number })
+      .map((entry) => [entry.day, entry.total])
+
+  test('la subida anota el día y la API lo sirve', async () => {
+    await post(gzipped(payload('2026-09-05T10:00:00.000Z', ['a', 'b'])))
+
+    const response = await app.handle(
+      new Request('http://localhost/api/market/history'),
+    )
+    expect(await response.json()).toEqual({
+      days: [
+        {
+          day: '2026-09-05',
+          total: 2,
+          withSalary: 0,
+          medianSalary: null,
+          categories: { ventas: 2 },
+        },
+      ],
+    })
+  })
+
+  test('la serie del worker completa los días que faltan sin borrar ni atrasar los que están', async () => {
+    writeFileSync(
+      HISTORY_FILE,
+      `${JSON.stringify(row('2026-09-01T10:00:00.000Z', 100))}\n` +
+        `${JSON.stringify(row('2026-09-03T22:00:00.000Z', 300))}\n`,
+      'utf8',
+    )
+
+    const response = await post(
+      gzipped({
+        ...payload('2026-09-05T10:00:00.000Z', ['a']),
+        market_history: [
+          row('2026-09-02T10:00:00.000Z', 200),
+          row('2026-09-03T04:00:00.000Z', 3),
+          { day: '2026-09-04', total: 'roto' },
+        ],
+      }),
+    )
+    expect(response.status).toBe(200)
+    expect(await response.json()).toMatchObject({ history_days: 2 })
+    expect(saved()).toEqual([
+      ['2026-09-01', 100],
+      ['2026-09-02', 200],
+      ['2026-09-03', 300],
+      ['2026-09-05', 1],
+    ])
+  })
+
+  test('una subida rechazada por vieja no toca la serie', async () => {
+    onDisk('2026-09-05T00:00:00.000Z', ['nuevo'])
+    const response = await post(
+      gzipped({
+        ...payload('2026-09-01T00:00:00.000Z', ['a']),
+        market_history: [row('2026-09-01T00:00:00.000Z', 1)],
+      }),
+    )
+    expect(response.status).toBe(409)
+    expect(() => readFileSync(HISTORY_FILE, 'utf8')).toThrow()
+  })
+
+  test('si no se puede escribir la serie, las ofertas suben igual', async () => {
+    mkdirSync(HISTORY_FILE)
+    const response = await post(
+      gzipped(payload('2026-09-05T10:00:00.000Z', ['a'])),
+    )
+    expect(response.status).toBe(200)
+    expect(await response.json()).toMatchObject({ count: 1, history_days: 0 })
   })
 })
