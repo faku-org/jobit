@@ -14,14 +14,14 @@ export const entry: ChangelogFragment = {
   },
   notes: [
     {
-      es: '/agentes explica el endpoint https://jobs.wefaber.net/mcp, sus herramientas y cómo conectarse desde Claude Code o cualquier cliente MCP. llms.txt y llms-full.txt listan el MCP, la calculadora de sueldo líquido, el traslado, los indicadores y la escala del IRPF.',
-      en: '/agentes explains the https://jobs.wefaber.net/mcp endpoint, its tools and how to connect from Claude Code or any MCP client. llms.txt and llms-full.txt list the MCP, the net salary calculator, commute costs, business indicators and the IRPF brackets.',
-      pt: '/agentes explica o endpoint https://jobs.wefaber.net/mcp, suas ferramentas e como conectar pelo Claude Code ou qualquer cliente MCP. llms.txt e llms-full.txt listam o MCP, a calculadora de salário líquido, o deslocamento, os indicadores e a escala do IRPF.',
+      es: '/agentes explica el endpoint https://jobs.wefaber.net/mcp, sus herramientas y cómo conectarse desde Claude Code o cualquier cliente MCP; queda en el pie, el sitemap y los llms, y nginx y Vite la mandan a la API. llms.txt y llms-full.txt listan el MCP, la calculadora de sueldo líquido, el traslado, los indicadores y la escala del IRPF.',
+      en: '/agentes explains the https://jobs.wefaber.net/mcp endpoint, its tools and how to connect from Claude Code or any MCP client; it is linked from the footer, the sitemap and the llms files, and nginx and Vite route it to the API. llms.txt and llms-full.txt list the MCP, the net salary calculator, commute costs, business indicators and the IRPF brackets.',
+      pt: '/agentes explica o endpoint https://jobs.wefaber.net/mcp, suas ferramentas e como conectar pelo Claude Code ou qualquer cliente MCP; fica no rodapé, no sitemap e nos llms, e nginx e Vite a enviam para a API. llms.txt e llms-full.txt listam o MCP, a calculadora de salário líquido, o deslocamento, os indicadores e a escala do IRPF.',
     },
     {
-      es: 'findjobit.com se suma a usejobit.com, jobitt.com y jobit.com.ar como un sitio que no es JobIt Uruguay.',
-      en: 'findjobit.com joins usejobit.com, jobitt.com and jobit.com.ar as a site that is not JobIt Uruguay.',
-      pt: 'findjobit.com se soma a usejobit.com, jobitt.com e jobit.com.ar como um site que não é o JobIt Uruguai.',
+      es: 'findjobit.com se suma a usejobit.com, jobitt.com y jobit.com.ar como un sitio que no es JobIt Uruguay, en /que-es-jobit, el JSON-LD de la portada y los llms.',
+      en: 'findjobit.com joins usejobit.com, jobitt.com and jobit.com.ar as a site that is not JobIt Uruguay, in /que-es-jobit, the home JSON-LD and the llms files.',
+      pt: 'findjobit.com se soma a usejobit.com, jobitt.com e jobit.com.ar como um site que não é o JobIt Uruguai, em /que-es-jobit, no JSON-LD da capa e nos llms.',
     },
   ],
   issues: [431],
