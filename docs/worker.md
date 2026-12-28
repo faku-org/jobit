@@ -341,6 +341,13 @@ La ingesta rechaza un archivo sin ofertas, uno que no tiene la forma de
 `jobs.json` y uno más viejo que el publicado: las tres cosas borrarían el
 tablero por accidente.
 
+Cuando la ingesta cambia ofertas (nuevas, modificadas o retiradas), avisa a
+IndexNow en `api.indexnow.org` con la clave pública
+`web/public/ca3a97e0a502451280e779e2dfc94ad6.txt`; las ofertas propias publicadas,
+editadas o borradas desde el panel avisan igual. En `jobs.wefaber.net` queda
+encendido; `INDEXNOW_ENABLED=0` lo apaga y `=1` lo prende en otro dominio
+(`api/src/indexnow.ts`).
+
 Antes de subir, `bun run push` (o `scrape:push`) genera en la PC los embeddings
 que falten o hayan cambiado con su EmbeddingGemma 2 local —el de la GPU en
 `127.0.0.1:8891`; `EMBEDDER_URL`, `EMBEDDER_MODEL`, `EMBEDDER_BATCH` y

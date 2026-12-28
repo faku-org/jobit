@@ -16,6 +16,7 @@ import { clientKey, type Limit, take } from './limit.ts'
 import * as metrics from './metrics.ts'
 import * as metricsExport from './metrics-export.ts'
 import { companyRegistered, offerPublished } from './notify.ts'
+import { jobUrl, notifyIndexNow } from './indexnow.ts'
 import { MAX_GRANT_DAYS } from './boosts.ts'
 import * as offers from './offers.ts'
 import { startCheckout } from './payments-routes.ts'
@@ -1448,6 +1449,7 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
       const created = offers.create({ ...body, company_id: company.id })
       if (created.ok && created.value.status === 'published') {
         offerPublished(company.name, created.value.title)
+        notifyIndexNow([jobUrl(created.value.id)])
       }
       return created.ok
         ? status(201, created.value)
@@ -1482,6 +1484,12 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
           updated.value.status === 'published'
         ) {
           offerPublished(company.name, updated.value.title)
+        }
+        if (
+          current.status === 'published' ||
+          updated.value.status === 'published'
+        ) {
+          notifyIndexNow([jobUrl(updated.value.id)])
         }
         return updated.value
       }
@@ -1541,7 +1549,9 @@ export const empresas = new Elysia({ prefix: '/api/empresas' })
     if (!current || current.company_id !== company.id) {
       return status(404, { error: 'esa oferta no existe' })
     }
-    return offers.remove(params.id)
-      ? { status: 'ok' }
-      : status(404, { error: 'esa oferta no existe' })
+    if (!offers.remove(params.id)) {
+      return status(404, { error: 'esa oferta no existe' })
+    }
+    if (current.status === 'published') notifyIndexNow([jobUrl(current.id)])
+    return { status: 'ok' }
   })

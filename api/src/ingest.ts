@@ -4,6 +4,7 @@ import { timingSafeEqual } from 'node:crypto'
 import { Elysia } from 'elysia'
 import { scheduleEmbeddingSync } from './embed-sync.ts'
 import { clearFeedCache } from './feed.ts'
+import { changedJobUrls, notifyIndexNow } from './indexnow.ts'
 import {
   parseUploadedEmbeddings,
   storeUploadedEmbeddings,
@@ -168,6 +169,10 @@ export const ingest = new Elysia({ prefix: '/api/ingest' })
         return status(503, {
           error: 'no se pudo escribir el archivo de ofertas',
         })
+      }
+
+      if (previous) {
+        notifyIndexNow(changedJobUrls(previous.jobs, parsed.value.jobs))
       }
 
       if (uploaded.value) {
