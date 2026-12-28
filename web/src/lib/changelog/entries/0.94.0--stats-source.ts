@@ -1,6 +1,8 @@
-import type { ChangelogFragment } from '../changelog.ts'
+import type { ChangelogEntry } from '../changelog.ts'
 
-export const entry: ChangelogFragment = {
+export const entry: ChangelogEntry = {
+  version: '0.94.0',
+  date: '2026-12-28',
   audience: 'internal',
   title: {
     es: 'Fuente de estadísticas para mcp.wefaber.net',

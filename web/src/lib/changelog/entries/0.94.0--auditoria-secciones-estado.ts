@@ -1,7 +1,9 @@
-import type { ChangelogFragment } from '../changelog.ts'
+import type { ChangelogEntry } from '../changelog.ts'
 
 /** La auditoría de secciones anota qué sigue abierto en develop. */
-export const entry: ChangelogFragment = {
+export const entry: ChangelogEntry = {
+  version: '0.94.0',
+  date: '2026-12-28',
   audience: 'internal',
   title: {
     es: 'La auditoría de secciones queda al día con develop',
