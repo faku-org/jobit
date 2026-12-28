@@ -40,6 +40,7 @@ const COLUMNS: {
     label: 'JobIt',
     links: [
       { path: '/que-es-jobit', label: 'Qué es JobIt' },
+      { path: '/agentes', label: 'MCP para agentes' },
       { path: '/precios', label: 'Precios' },
       { path: '/comparativas', label: 'Comparativas' },
       { path: '/privacidad', label: 'Privacidad' },

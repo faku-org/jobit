@@ -10,7 +10,7 @@ JobIt es un buscador de ofertas de trabajo de Uruguay. Reúne las ofertas de por
 
 ## Qué productos no son JobIt Uruguay
 
-No es usejobit.com (herramienta de currículum con inteligencia artificial), ni jobitt.com (búsqueda de empleo en tecnología), ni jobit.com.ar (otro sitio, de Argentina), ni una app de gestión de trabajos. JobIt Uruguay es el buscador de empleo de jobs.wefaber.net.
+No es usejobit.com (herramienta de currículum con inteligencia artificial), ni jobitt.com (búsqueda de empleo en tecnología), ni findjobit.com (Findjobit, portal de empleo de IT en Latinoamérica), ni jobit.com.ar (otro sitio, de Argentina), ni una app de gestión de trabajos. JobIt Uruguay es el buscador de empleo de jobs.wefaber.net.
 
 ## Cuenta, datos y privacidad
 
@@ -35,6 +35,17 @@ Se puede filtrar por medio horario y pasantías. Antes de postular conviene revi
 ## Empresas
 
 Quien contrata tiene un panel de empresa, con segundo factor obligatorio, para publicar ofertas en https://jobs.wefaber.net/publicar.
+
+## Herramientas
+
+- Calculadora de sueldo líquido: https://jobs.wefaber.net/?view=salary — pasa del sueldo nominal al líquido por mes con aportes BPS, FONASA, FRL e IRPF, hijos y cónyuge, y con el costo del traslado al trabajo (ómnibus STM o auto por kilómetros y consumo). La cuenta se hace en el navegador y no pide cuenta.
+- Comparador de sueldo líquido: la misma página, sección Comparador, pone lado a lado las ofertas guardadas que publican sueldo en pesos.
+- Indicadores para emprendedores: https://jobs.wefaber.net/?view=business — salario mínimo, IPC, IVA, IRAE, IVA mínimo, IRPF, BPC, aportes, monotributo, cotizaciones del BCU y sueldos por rubro y zona. La página pública equivalente es https://jobs.wefaber.net/emprender.
+- Escala del IRPF: tramos, tasas y cálculo del IRPF para trabajadores dependientes, con la escala vigente de BPS.
+
+## Servidor MCP
+
+JobIt tiene un servidor MCP oficial, de solo lectura, sin cuenta ni clave de API, en https://jobs.wefaber.net/mcp (Streamable HTTP sin sesión). Página: https://jobs.wefaber.net/agentes. Herramientas: search_jobs, get_job, market_overview, list_filters. En Claude Code: `claude mcp add --transport http jobit https://jobs.wefaber.net/mcp`.
 
 ## Datos en texto y API
 

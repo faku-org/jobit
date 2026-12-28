@@ -48,6 +48,7 @@ const PROXY = {
       '/investors',
       '/contacto',
       '/que-es-jobit',
+      '/agentes',
       '/precios',
       '/pricing',
       '/donde-buscar-trabajo-en-uruguay',

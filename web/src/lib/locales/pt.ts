@@ -57,6 +57,7 @@ export const pt: Partial<Messages> = {
   'footer.companies.services': 'Serviços e ofícios',
   'footer.col.jobit': 'JobIt',
   'footer.jobit.about': 'O que é o JobIt',
+  'footer.jobit.agents': 'MCP para agentes',
   'footer.jobit.privacy': 'Privacidade',
   'footer.jobit.terms': 'Termos',
   'footer.jobit.contact': 'Contato',

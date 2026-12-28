@@ -168,6 +168,7 @@ describe('auditoría SEO del sitemap', () => {
     const paths = await sitemapPaths()
     for (const path of [
       '/que-es-jobit',
+      '/agentes',
       '/precios',
       '/donde-buscar-trabajo-en-uruguay',
       '/emprender',
@@ -213,6 +214,7 @@ describe('auditoría SEO del sitemap', () => {
     ]) {
       const nginx = await Bun.file(join(root, file)).text()
       for (const location of [
+        '= /agentes',
         '= /emprender',
         '^~ /emprender/',
         '= /emprendedores',
