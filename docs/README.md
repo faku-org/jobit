@@ -68,6 +68,7 @@ en su `.env.example`.
 | [`fixes-2026-12-23-v0.93.0/`](fixes-2026-12-23-v0.93.0/README.md) | Embeddings fuera del VPS: PC para el lote y Workers AI en vivo.                                                                                                                            |
 | [`fixes-2026-12-26-v0.93.0/`](fixes-2026-12-26-v0.93.0/README.md) | Privacidad y términos, aceptación al crear cuenta, descarga de datos, `/emprender` y destacados.                                                                                           |
 | [`fixes-2026-12-27-v0.93.0/`](fixes-2026-12-27-v0.93.0/README.md) | robots.txt, llms-full.txt y lectores de IA.                                                                                                                                                |
+| [`fixes-2026-12-28-v0.94.0/`](fixes-2026-12-28-v0.94.0/README.md) | IndexNow: clave pública y aviso de ofertas nuevas, cambiadas o retiradas.                                                                                                                  |
 | [`aeo/`](aeo/README.md)                                           | Visibilidad en asistentes de IA: audit OpenAEO, runbook para repetirlo, plan para Gemini y outreach a listas de terceros.                                                                  |
 
 Para el panorama general ver [`../Architecture.md`](../Architecture.md) y para
