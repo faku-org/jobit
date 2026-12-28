@@ -149,10 +149,8 @@ tampoco abre (503).
   - **Dispositivos sin cuenta**: un bloque cifrado que el servidor no puede leer.
     Se borra a los 90 días sin uso.
   - **Uso**: contadores y eventos anónimos, 395 días.
-
-  La versión legal, con cada plazo, es
-  [`web/privacidad.html`](web/privacidad.html), y dónde se verifica cada frase
-  está en [`docs/legal.md`](docs/legal.md).
+- La versión legal, con cada plazo, es [`web/privacidad.html`](web/privacidad.html),
+  y dónde se verifica cada frase está en [`docs/legal.md`](docs/legal.md).
 - El uso que sale del navegador va sin identificador, en lote y con el día y
   nunca la hora. La API lo recorta contra vocabularios antes de escribirlo, así
   que un archivo no puede terminar guardando texto libre.
