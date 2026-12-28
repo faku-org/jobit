@@ -63,6 +63,7 @@ export const es = {
   'footer.companies.services': 'Servicios y oficios',
   'footer.col.jobit': 'JobIt',
   'footer.jobit.about': 'Qué es JobIt',
+  'footer.jobit.agents': 'MCP para agentes',
   'footer.jobit.privacy': 'Privacidad',
   'footer.jobit.terms': 'Términos',
   'footer.jobit.contact': 'Contacto',

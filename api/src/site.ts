@@ -31,6 +31,7 @@ import {
   COMPARISONS,
   PORTALS_PATH,
   aboutPageHtml,
+  agentsPageHtml,
   buyerGuide,
   buyerGuidePageHtml,
   categoryPageHtml,
@@ -187,6 +188,8 @@ export const site = new Elysia()
   .get('/investors', () => htmlResponse(investorsPageHtml()))
   .get('/contacto', () => htmlResponse(contactPageHtml()))
   .get('/que-es-jobit', () => htmlResponse(aboutPageHtml()))
+  /** La página pública del servidor MCP; el endpoint es `/mcp` (nginx). */
+  .get('/agentes', () => htmlResponse(agentsPageHtml()))
   .get('/precios', () => htmlResponse(pricingPageHtml()))
   .get('/pricing', () => redirectTo('/precios'))
   /** Dónde buscar trabajo: con cuántas ofertas enlaza JobIt de cada fuente. */
@@ -400,6 +403,7 @@ export const site = new Elysia()
       { path: '/investors', changefreq: 'monthly', priority: 0.6 },
       { path: '/contacto', changefreq: 'yearly', priority: 0.4 },
       { path: '/que-es-jobit', changefreq: 'monthly', priority: 0.7 },
+      { path: '/agentes', changefreq: 'monthly', priority: 0.6 },
       { path: '/precios', changefreq: 'monthly', priority: 0.6 },
       { path: PORTALS_PATH, changefreq: 'daily', priority: 0.8 },
       { path: '/comparativas', changefreq: 'monthly', priority: 0.6 },

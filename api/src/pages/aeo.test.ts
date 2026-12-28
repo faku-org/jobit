@@ -50,6 +50,7 @@ describe('páginas AEO', () => {
     expect(html).toContain('JobIt Uruguay')
     expect(html).toContain('usejobit.com')
     expect(html).toContain('jobitt.com')
+    expect(html).toContain('findjobit.com')
     expect(html).toContain('"@type":"Organization"')
     expect(html).toContain('"alternateName":["JobIt Uruguay","JobIt UY"]')
     expect(html).toContain('"@type":"FAQPage"')
@@ -146,6 +147,7 @@ describe('páginas AEO', () => {
     expect(html).toContain('"@type": "Organization"')
     expect(html).toContain('"disambiguatingDescription"')
     expect(html).toContain('usejobit.com')
+    expect(html).toContain('findjobit.com')
 
     const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? ''
     expect(title.length).toBeGreaterThanOrEqual(50)

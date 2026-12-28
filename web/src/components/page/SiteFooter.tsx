@@ -33,6 +33,7 @@ const COLUMNS: {
     label: 'footer.col.jobit',
     links: [
       { href: '/que-es-jobit', label: 'footer.jobit.about' },
+      { href: '/agentes', label: 'footer.jobit.agents' },
       { href: '/privacidad', label: 'footer.jobit.privacy' },
       { href: '/terminos', label: 'footer.jobit.terms' },
       { href: '/contacto', label: 'footer.jobit.contact' },
