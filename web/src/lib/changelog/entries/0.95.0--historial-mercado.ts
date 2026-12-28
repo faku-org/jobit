@@ -1,6 +1,8 @@
-import type { ChangelogFragment } from '../changelog.ts'
+import type { ChangelogEntry } from '../changelog.ts'
 
-export const entry: ChangelogFragment = {
+export const entry: ChangelogEntry = {
+  version: '0.95.0',
+  date: '2026-12-28',
   audience: 'public',
   title: {
     es: 'La tendencia de Mercado suma un día con cada actualización',

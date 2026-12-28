@@ -151,5 +151,8 @@
   "0.94.0--privacidad-y-brechas.ts",
   "0.94.0--readme-live-site-link.ts",
   "0.94.0--stats-source.ts",
-  "0.94.0--ubicacion-mapa.ts"
+  "0.94.0--ubicacion-mapa.ts",
+  "0.95.0--docs-funciones-arquitectura.ts",
+  "0.95.0--historial-mercado.ts",
+  "0.95.0--indexnow.ts"
 ]
