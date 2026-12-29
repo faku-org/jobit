@@ -7,9 +7,10 @@ dependencias y reinicia la API.
 
 Todo lo de acá es de una sola vez, en el VPS.
 
-La API y el MCP también pueden correr en contenedores de Podman sin root, con
-una red interna: los archivos están en [`podman/`](podman/) y los pasos, en
-[`../docs/contenedores.md`](../docs/contenedores.md).
+En producción la API y el MCP corren en contenedores de Podman sin root, con una
+red interna: los archivos están en [`podman/`](podman/) y los pasos, en
+[`../docs/contenedores.md`](../docs/contenedores.md). Las unidades de systemd de
+esta página quedan para una instalación nueva y para volver atrás.
 
 ## Usuario y carpetas
 
