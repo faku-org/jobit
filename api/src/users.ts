@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto'
 import {
   decrypt,
   encrypt,
@@ -243,10 +244,9 @@ const RECOVERY_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'
 const RECOVERY_LENGTH = 10
 
 function mintRecoveryCode(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(RECOVERY_LENGTH))
   let code = ''
-  for (const byte of bytes)
-    code += RECOVERY_ALPHABET[byte % RECOVERY_ALPHABET.length]
+  for (let i = 0; i < RECOVERY_LENGTH; i++)
+    code += RECOVERY_ALPHABET[randomInt(RECOVERY_ALPHABET.length)]
   return code
 }
 
@@ -315,9 +315,7 @@ const codeHash = (userId: string, code: string): string =>
 
 /** Deja el correo pendiente con un código nuevo y lo devuelve en claro, una vez. */
 function armEmailCode(userId: string, pendingEnc: string, now: Date): string {
-  const code = String(
-    crypto.getRandomValues(new Uint32Array(1))[0]! % 1_000_000,
-  ).padStart(6, '0')
+  const code = String(randomInt(1_000_000)).padStart(6, '0')
   db().run(
     `UPDATE users SET email_pending_enc = ?, email_code_hash = ?, email_code_expires = ?,
        email_code_tries = 0, updated_at = ? WHERE id = ?`,

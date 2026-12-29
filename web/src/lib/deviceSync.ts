@@ -67,7 +67,8 @@ const random = (length: number): Bytes =>
 export function newCode(): string {
   let code = ''
   for (const byte of random(CODE_LENGTH)) {
-    code += CODE_ALPHABET.charAt(byte % CODE_ALPHABET.length)
+    // El alfabeto tiene 32 símbolos: los 5 bits bajos de un byte son parejos.
+    code += CODE_ALPHABET.charAt(byte & 31)
   }
   return code
 }

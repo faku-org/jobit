@@ -109,9 +109,7 @@ const renderIndex = (
   subset.forEach((item, index) => {
     const raw = `raw${index}`
     const id = `entry${index}`
-    imports.push(
-      `import { entry as ${raw} } from '${item.relativePath.replace(/\.ts$/, '.ts')}'`,
-    )
+    imports.push(`import { entry as ${raw} } from '${item.relativePath}'`)
     if (item.unreleased) {
       wrappers.push(
         `const ${id}: ChangelogEntry = { ...${raw}, version: '${item.effectiveVersion}', date: '${today}' }`,

@@ -95,7 +95,14 @@ describe('collect', () => {
 
     expect(items.map((item) => item.title).sort()).toEqual(['arrays', 'basics'])
     expect(
-      items.every((item) => item.url?.startsWith('https://example.test')),
+      items.every((item) => {
+        if (!item.url) return false
+        try {
+          return new URL(item.url).origin === 'https://example.test'
+        } catch {
+          return false
+        }
+      }),
     ).toBe(true)
   })
 

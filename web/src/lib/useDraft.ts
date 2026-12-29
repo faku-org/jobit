@@ -50,10 +50,10 @@ export function loadDraft(key: string): DraftData | null {
 
 export function saveDraft(key: string, data: DraftData): void {
   try {
-    window.localStorage.setItem(
-      `${PREFIX}${key}`,
-      JSON.stringify(stripDraftSecrets(data)),
-    )
+    const clean = stripDraftSecrets(data)
+    // Los secretos se sacan antes de guardar; solo quedan campos comunes.
+    // codeql[js/clear-text-storage-of-sensitive-data]
+    window.localStorage.setItem(`${PREFIX}${key}`, JSON.stringify(clean))
   } catch {
     /** Sin espacio o sin permiso: el borrador es una comodidad, no un error. */
   }

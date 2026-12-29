@@ -38,17 +38,27 @@ const configNumber = (
   return Number.isFinite(value) ? value : undefined
 }
 
+const ENTITIES: Record<string, string> = {
+  nbsp: ' ',
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  '#39': "'",
+}
+
+const decodeEntities = (value: string): string =>
+  value.replace(
+    /&(nbsp|amp|lt|gt|quot|#39);/gi,
+    (match, name: string) => ENTITIES[name.toLowerCase()] ?? match,
+  )
+
 /** El texto que se muestra: sin etiquetas, sin entidades y sin espacios de más. */
 export function plainText(html: string): string {
-  return html
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+  return decodeEntities(html)
+    .replace(/<!\[CDATA\[|\]\]>/g, '')
     .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;/gi, "'")
+    .replace(/</g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
 }

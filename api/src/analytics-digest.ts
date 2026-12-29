@@ -140,7 +140,8 @@ const list = <T>(
     rows.length === 0 ? '- (sin datos)' : rows.slice(0, 10).map(line).join('\n')
   }`
 
-const escapeCell = (value: string): string => value.replace(/\|/g, '\\|')
+const escapeCell = (value: string): string =>
+  value.replace(/\\/g, '\\\\').replace(/\|/g, '\\|')
 
 function table(headers: string[], rows: string[][]): string {
   const head = `| ${headers.join(' | ')} |`

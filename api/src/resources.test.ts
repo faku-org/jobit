@@ -31,10 +31,18 @@ const paid = item({
   tags: ['plataforma', 'en'],
 })
 
+const isOwnHost = (href: string): boolean => {
+  try {
+    return new URL(href).origin === 'https://jobs.test'
+  } catch {
+    return false
+  }
+}
+
 /** Cada `<a ...>` que sale hacia otro sitio, con su atributo rel. */
 const externalAnchors = (html: string): { href: string; rel: string }[] =>
   [...html.matchAll(/<a [^>]*href="(https?:\/\/[^"]+)"[^>]*>/g)]
-    .filter((match) => !match[1]!.startsWith('https://jobs.test'))
+    .filter((match) => !isOwnHost(match[1]!))
     .map((match) => ({
       href: match[1]!,
       rel: /rel="([^"]*)"/.exec(match[0])?.[1] ?? '',

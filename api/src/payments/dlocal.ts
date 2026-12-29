@@ -186,9 +186,11 @@ export function createDlocalProvider(opts: DlocalOptions): PaymentProvider {
     const rawBody = await req.text()
     const header = req.headers.get('authorization') ?? ''
     const signature = /signature:\s*([0-9a-fA-F]+)/i.exec(header)?.[1] ?? ''
-    const expected = createHmac('sha256', opts.secretKey)
-      .update(opts.apiKey + rawBody)
-      .digest('hex')
+    const payload = opts.apiKey + rawBody
+    const hmac = createHmac('sha256', opts.secretKey)
+    // Firma HMAC del webhook, no un hash de contraseña.
+    // codeql[js/insufficient-password-hash]
+    const expected = hmac.update(payload).digest('hex')
     const given = Buffer.from(signature.toLowerCase(), 'hex')
     const want = Buffer.from(expected, 'hex')
     if (given.length !== want.length || !timingSafeEqual(given, want))
