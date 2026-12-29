@@ -31,6 +31,7 @@ momento, hacé primero el paso 3 y volvé. En el servidor, con `sudo -i`:
 ```bash
 D=/root/brecha-$(date +%Y%m%d-%H%M); mkdir -m 700 "$D"
 systemctl stop jobit-purge.timer
+systemctl --user -M jobit@ stop jobit-purge.timer 2>/dev/null
 cp -a /var/log/nginx/jobs.wefaber.net.* "$D"/
 journalctl --since '30 days ago' > "$D/journal.txt"
 last -F > "$D/accesos.txt"; ss -tupan > "$D/conexiones.txt"; ps auxf > "$D/procesos.txt"
@@ -128,8 +129,9 @@ avisar, escribí por qué: la URCDP lo va a pedir.
 ## 7. Cerrá
 
 Arreglá la causa, probá que ya no pasa, volvé a prender los servicios
-(`prender jobit-api jobit-mcp; systemctl start nginx jobit-purge.timer`, con las
-funciones del paso 3) y confirmá
+(`prender jobit-api jobit-mcp; systemctl start nginx`, con las funciones del
+paso 3, y la purga donde esté: `systemctl start jobit-purge.timer` o
+`prender jobit-purge.timer`) y confirmá
 `https://jobs.wefaber.net/ready`. Después mandá a la URCDP el informe final
 (plantilla D) y escribí qué cambia para que no se repita.
 
