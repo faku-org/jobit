@@ -228,7 +228,7 @@ export function JobChips({ job, actions }: JobChipsProps) {
     })
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap gap-2">
       <span className={mutedChip}>
         <Clock3 aria-hidden className="size-3.5" />
         {upcoming

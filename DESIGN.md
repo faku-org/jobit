@@ -25,17 +25,17 @@ cambian entre temas**: cambian los valores.
 
 ### Color
 
-| Token                      | Claro                 | Rol                                 |
-| -------------------------- | --------------------- | ----------------------------------- |
-| `mist`                     | `#e3f2fd`             | Fondo de la página y de los campos. |
-| `surface`                  | `#ffffff`             | Tarjetas y superficies elevadas.    |
-| `sky`                      | `#90caf9`             | Bordes y acentos suaves.            |
-| `brand`                    | `#2196f3`             | Foco, enlaces, realce.              |
-| `ink`                      | `#0d47a1`             | Texto principal y bordes fuertes.   |
-| `panel` / `onpanel`        | `#0d47a1` / `#ffffff` | La isla y los botones llenos.       |
-| `muted` / `soft` / `faint` | derivados de `ink`    | Jerarquía de texto.                 |
-| `link`                     | `#1565c0`             | Enlaces y avisos en texto (AA).     |
-| `line`                     | `ink` al 10%          | Un pelo, no un recuadro.            |
+| Token                      | Claro                 | Rol                                   |
+| -------------------------- | --------------------- | ------------------------------------- |
+| `mist`                     | `#e3f2fd`             | Fondo de la página y de los campos.   |
+| `surface`                  | `#ffffff`             | Tarjetas y superficies elevadas.      |
+| `sky`                      | `#90caf9`             | Bordes y acentos suaves.              |
+| `brand`                    | `#2196f3`             | Foco, enlaces, realce.                |
+| `ink`                      | `#0d47a1`             | Texto principal y bordes fuertes.     |
+| `panel` / `onpanel`        | `#0d47a1` / `#ffffff` | La isla; los botones llenos en claro. |
+| `muted` / `soft` / `faint` | derivados de `ink`    | Jerarquía de texto.                   |
+| `link`                     | `#1565c0`             | Enlaces y avisos en texto (AA).       |
+| `line`                     | `ink` al 10%          | Un pelo, no un recuadro.              |
 
 Reglas:
 
@@ -276,7 +276,8 @@ publicar y enviar.
 
 ### Botones
 
-- **Primario**: relleno `panel` + `onpanel`. Una sola acción primaria por área.
+- **Primario**: relleno `panel` + `onpanel` en claro; en oscuro `brand` + `mist` (`panel` se funde
+  con la tarjeta, 1,1:1). Una sola acción primaria por área.
 - **Secundario**: borde `sky`, texto `ink`, hover `mist`.
 - **Destructivo**: en rojo y con confirmación cuando borra de verdad.
 
@@ -396,7 +397,7 @@ una plantilla.
 
 ## Slop check
 
-CI corre `bunx --bun @wefaber/slop@0.6.0 . --max-slop 15` sobre todo el repo
+`bun run check` (local y CI) corre `bun run slop`, con tope 15, sobre todo el repo
 (`.github/workflows/checks.yml`). Las señales intencionales o falsos positivos
 del detector están silenciadas en `wefaber-slop.config.ts`, cada una con su
 motivo, y anotadas acá:

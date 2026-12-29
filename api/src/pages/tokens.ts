@@ -72,7 +72,7 @@ export const DARK: Record<Token, string> = {
   faint: '#9aa6b4',
   danger: '#fca5a5',
   dangerSolid: '#ef4444',
-  ondanger: '#450a0a',
+  ondanger: '#2b0505',
 }
 
 /** `#0d47a1` → `--ink:#0d47a1;` y así con cada token (`dangerSolid` → `--danger-solid`). */
@@ -84,8 +84,8 @@ const tokenVars = (tokens: Record<Token, string>): string =>
     )
     .join('')
 
-const LIGHT_VARS = `${tokenVars(LIGHT)}--line:color-mix(in srgb,var(--ink) 10%,transparent);--edge:color-mix(in srgb,var(--sky) 55%,transparent);--sh-card:0 2px 10px rgba(13,71,161,.08);--sh-panel:0 8px 30px rgba(13,71,161,.28);--sh-hairline:0 1px 2px rgba(13,71,161,.06);--sh-match:0 4px 20px rgba(33,150,243,.14);`
-const DARK_VARS = `${tokenVars(DARK)}--line:color-mix(in srgb,var(--ink) 12%,transparent);--edge:color-mix(in srgb,var(--sky) 70%,transparent);--sh-card:0 2px 10px rgba(6,16,36,.48);--sh-panel:0 8px 30px rgba(6,16,36,.58);--sh-hairline:0 1px 2px rgba(6,16,36,.4);--sh-match:0 4px 20px rgba(76,159,254,.22);`
+const LIGHT_VARS = `${tokenVars(LIGHT)}--primary:var(--panel);--onprimary:var(--onpanel);--line:color-mix(in srgb,var(--ink) 10%,transparent);--edge:color-mix(in srgb,var(--sky) 55%,transparent);--sh-card:0 2px 10px rgba(13,71,161,.08);--sh-panel:0 8px 30px rgba(13,71,161,.28);--sh-hairline:0 1px 2px rgba(13,71,161,.06);--sh-match:0 4px 20px rgba(33,150,243,.14);`
+const DARK_VARS = `${tokenVars(DARK)}--primary:var(--brand);--onprimary:var(--mist);--line:color-mix(in srgb,var(--ink) 12%,transparent);--edge:color-mix(in srgb,var(--sky) 70%,transparent);--sh-card:0 2px 10px rgba(6,16,36,.48);--sh-panel:0 8px 30px rgba(6,16,36,.58);--sh-hairline:0 1px 2px rgba(6,16,36,.4);--sh-match:0 4px 20px rgba(76,159,254,.22);`
 
 /**
  * Las propiedades de color de las páginas, para el principio de la hoja de
