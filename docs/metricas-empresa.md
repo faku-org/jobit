@@ -111,7 +111,8 @@ bun run --cwd api alerts      # una corrida a mano
 
 En producción, `deploy/jobit-alerts.service` (oneshot) más
 `deploy/jobit-alerts.timer` (todos los días 09:30, `Persistent=true`). Instalación
-en `deploy/README.md`, sección "Las alertas a empresas".
+en `deploy/README.md`, sección "Las alertas a empresas". En contenedores, ver
+"Etapa 4" en [`contenedores.md`](contenedores.md).
 
 ## Probar
 

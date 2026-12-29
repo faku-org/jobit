@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Comprueba que los contenedores de JobIt estén tan encerrados como dice
-# docs/contenedores.md. Solo lee: no cambia, no reinicia y no muestra secretos.
+# docs/contenedores.md. No cambia datos, no reinicia nada y no muestra secretos.
+# Si las tareas diarias están en contenedores, crea una copia de prueba de cada
+# una (con `sleep` en vez de la tarea), la mira por dentro y la borra.
 #
 #   sudo deploy/podman/verificar.sh
 #
@@ -10,6 +12,7 @@ set -uo pipefail
 USUARIO=jobit
 RAIZ=/srv/jobit
 fallas=0
+PERMITIDAS='MAIL_PROVIDER|MAIL_FROM|RESEND_API_KEY|CLOUDFLARE_ACCOUNT_ID|CLOUDFLARE_EMAIL_TOKEN|CLOUDFLARE_EMAIL_TOKEN_FILE|PUBLIC_ORIGIN'
 
 bien() { echo "bien   $1"; }
 mal() {
@@ -77,6 +80,73 @@ for contenedor in jobit-api jobit-mcp; do
     en "$contenedor" sh -c '! touch /srv/jobit/package.json && ! touch /usr/local/bin/x'
 done
 
+# Las tareas diarias terminan enseguida: para mirarlas por dentro se levanta una
+# copia de la unidad instalada que solo duerme.
+UNIDADES=/etc/containers/systemd/users/$uid
+de_jobit() { systemctl --user -M "$USUARIO@" "$@"; }
+pruebas=()
+sacar_pruebas() {
+  local copia
+  [ "${#pruebas[@]}" -gt 0 ] || return 0
+  for copia in "${pruebas[@]}"; do
+    de_jobit stop "$copia" 2> /dev/null
+    rm -f "${UNIDADES:?}/${copia:?}.container"
+  done
+  de_jobit daemon-reload
+  pruebas=()
+}
+trap sacar_pruebas EXIT
+
+# Los archivos de data/ y el api/.env que un contenedor puede leer con algo.
+a_la_vista() {
+  en "$1" find "$RAIZ/data" "$RAIZ/api/.env" -type f -size +0 2> /dev/null
+}
+# Los nombres de api/.env que no pueden estar en el entorno de una tarea.
+sobran() {
+  local contenedor=$1 permitidas=$2
+  comm -12 \
+    <(sed -n 's/^\([A-Z0-9_]*\)=.*/\1/p' "$RAIZ/api/.env" | grep -vxE "DB_FILE|$permitidas" | sort -u) \
+    <(en "$contenedor" env | cut -d= -f1 | sort -u)
+}
+
+for tarea in purge alerts; do
+  [ -e "$UNIDADES/jobit-$tarea.container" ] || continue
+  copia=jobit-prueba-$tarea
+  sed -e 's/^Exec=.*/Exec=sleep 120/' -e "s/^ContainerName=.*/ContainerName=$copia/" \
+    -e '/^Type=oneshot/d' "$UNIDADES/jobit-$tarea.container" > "$UNIDADES/$copia.container"
+  chmod 644 "$UNIDADES/$copia.container"
+  pruebas+=("$copia")
+  de_jobit daemon-reload
+  if ! de_jobit start "$copia"; then
+    mal "la copia de prueba de jobit-$tarea arranca"
+    continue
+  fi
+
+  vista=$(a_la_vista "$copia")
+  # Que la base esté en la lista prueba que la búsqueda anduvo.
+  comprobar "jobit-$tarea ve la base" grep -qx "$RAIZ/data/jobit.db" <<< "$vista"
+  permitido='/jobit\.db(-wal|-shm)?$'
+  [ "$tarea" = alerts ] && permitido="$permitido|/data/cloudflare-email\.token$"
+  extra=$(grep -vE "$permitido" <<< "$vista" | tr '\n' ' ')
+  comprobar "jobit-$tarea no ve la clave, los tokens ni api/.env ${extra}" test -z "${extra// /}"
+  comprobar "jobit-$tarea puede escribir la base" en "$copia" bun -e \
+    'const { Database } = require("bun:sqlite"); const d = new Database(process.env.DB_FILE, { readwrite: true }); d.run("PRAGMA busy_timeout = 5000"); d.run("BEGIN IMMEDIATE"); d.run("ROLLBACK")'
+  comprobar "jobit-$tarea no puede escribir su propio código" \
+    en "$copia" sh -c '! touch /srv/jobit/package.json && ! touch /usr/local/bin/x'
+  comprobar "jobit-$tarea corre como $USUARIO, no como root" test "$(uid_afuera "$copia")" = "$uid"
+
+  if [ "$tarea" = purge ]; then
+    comprobar "jobit-purge no tiene ninguna red" \
+      test "$(en "$copia" ls /sys/class/net | tr -d '[:space:]')" = lo
+    extra=$(sobran "$copia" NADA | tr '\n' ' ')
+  else
+    comprobar "jobit-alerts tiene internet" test "$(desde "$copia" http://1.1.1.1/)" != nada
+    comprobar "jobit-alerts no llega a la API" test "$(desde "$copia" http://jobit-api:3200/ready)" = nada
+    extra=$(sobran "$copia" "$PERMITIDAS" | tr '\n' ' ')
+  fi
+  comprobar "jobit-$tarea recibe solo sus variables ${extra}" test -z "${extra// /}"
+done
+
 # Un puerto que solo escucha en el loopback del servidor, como el de las demás
 # apps: ningún contenedor tiene que llegar.
 python3 -c '
@@ -91,7 +161,7 @@ sleep 1
 puerto=$(cat "/tmp/jobit-verificar.$$")
 rm -f "/tmp/jobit-verificar.$$"
 if [ -n "$puerto" ]; then
-  for contenedor in jobit-api jobit-mcp; do
+  for contenedor in jobit-api jobit-mcp ${pruebas[@]+"${pruebas[@]}"}; do
     for destino in 127.0.0.1 host.containers.internal; do
       comprobar "$contenedor no llega a otra app del servidor por $destino" \
         test "$(desde "$contenedor" "http://$destino:$puerto/")" = nada
@@ -101,6 +171,7 @@ else
   mal "no se pudo abrir el puerto de prueba"
 fi
 kill "$prueba" 2> /dev/null
+sacar_pruebas
 
 # Si alguien se escapa del MCP cae en un UID sin nombre: los datos no pueden
 # quedar legibles para "otros".

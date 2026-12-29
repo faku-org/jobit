@@ -441,8 +441,12 @@ sudo systemctl start jobit-alerts.service
 
 `deploy/jobit-purge.timer` corre `jobit-purge.service` una vez por día (04:10)
 y borra las postulaciones de ofertas cerradas hace más de 30 días. La política de
-privacidad lo promete (punto 11): sin este timer no se borra nada. Corre en el
-host también con la API en contenedores, porque usa la misma base.
+privacidad lo promete (punto 11): sin este timer no se borra nada.
+
+En producción la purga y las alertas pueden correr en contenedores, con los
+timers del usuario `jobit`: ver "Etapa 4" en
+[`../docs/contenedores.md`](../docs/contenedores.md). Las unidades de acá quedan
+para una instalación sin contenedores y para volver atrás.
 
 ```bash
 sudo cp deploy/jobit-purge.service deploy/jobit-purge.timer /etc/systemd/system/
