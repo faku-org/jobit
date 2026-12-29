@@ -108,8 +108,8 @@ def decode_cfemail(html: str):
 
 
 def visible_text(html: str) -> str:
-    s = re.sub(r"<script\b.*?</script>", " ", html, flags=re.I | re.S)
-    s = re.sub(r"<style\b.*?</style>", " ", s, flags=re.I | re.S)
+    s = re.sub(r"<script\b[^>]*>[\s\S]*?</script[^>]*>", " ", html, flags=re.I)
+    s = re.sub(r"<style\b[^>]*>[\s\S]*?</style[^>]*>", " ", s, flags=re.I)
     s = re.sub(r"<!--.*?-->", " ", s, flags=re.S)
     s = re.sub(r"<[^>]+>", " ", s)
     return html_lib.unescape(s)

@@ -17,7 +17,7 @@
  */
 export function cleanLostSymbols(text: string): string {
   return text
-    .replace(/[ \t]*\?{2,}[ \t]*/g, ' ')
+    .replace(/\?{2,}/g, ' ')
     .replace(/[ \t]{2,}/g, ' ')
     .replace(/^[ \t]+|[ \t]+$/gm, '')
     .trim()
@@ -76,7 +76,12 @@ const CAPITAL_START = /^[A-ZÁÉÍÓÚÑ¿¡"“(\d]/
 /** ¿El punto que cierra `before` termina una oración? */
 function endsSentence(before: string, after: string): boolean {
   if (!CAPITAL_START.test(after)) return false
-  const word = /([\p{L}\p{N}°º.]+)\.$/u.exec(before)?.[1]?.toLowerCase() ?? ''
+  let word = ''
+  if (before.endsWith('.')) {
+    let start = before.length - 1
+    while (start > 0 && /[\p{L}\p{N}°º.]/u.test(before[start - 1]!)) start--
+    word = before.slice(start, -1).toLowerCase()
+  }
   const bare = word.replace(/\.$/, '')
   if (ABBREVIATIONS.has(bare)) return false
   /* "1. PERFIL", "2. SE VALORARÁ": un numeral suelto, no el fin de una oración. */

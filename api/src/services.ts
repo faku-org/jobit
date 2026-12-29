@@ -147,12 +147,51 @@ const trim = (value: string | undefined, max: number): string =>
 const oneOf = (value: string | undefined, allowed: readonly string[]): string =>
   allowed.find((option) => option === value) ?? ''
 
+const stripTags = (value: string): string => {
+  const lower = value.toLowerCase()
+  let out = ''
+  let i = 0
+  while (i < value.length) {
+    const lt = value.indexOf('<', i)
+    if (lt === -1) {
+      out += value.slice(i)
+      break
+    }
+    out += value.slice(i, lt)
+    const gt = value.indexOf('>', lt + 1)
+    if (gt === -1) break
+    const raw = lower.slice(lt + 1, gt).trim()
+    const closing = raw.startsWith('/')
+    const name = raw.replace(/^\/+/, '').match(/^[a-z0-9]+/)?.[0] ?? ''
+    if (!closing && (name === 'script' || name === 'style')) {
+      const close = lower.indexOf(`</${name}`, gt + 1)
+      if (close === -1) break
+      const closeGt = value.indexOf('>', close)
+      if (closeGt === -1) break
+      i = closeGt + 1
+      continue
+    }
+    if (
+      closing &&
+      ['p', 'li', 'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'tr'].includes(
+        name,
+      )
+    ) {
+      out += '\n'
+    } else if (name === 'br') {
+      out += '\n'
+    } else if (!closing && name === 'li') {
+      out += '- '
+    }
+    i = gt + 1
+  }
+  return out
+}
+
 /** La descripción se muestra como texto: el HTML crudo se saca, no se escapa,
  * porque nadie lo escribió para que se leyera como etiquetas. */
 const stripHtml = (value: string): string =>
-  value
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<[^>]+>/g, '')
+  stripTags(value)
     .replace(/&nbsp;/g, ' ')
     .replace(/&amp;/g, '&')
     .replace(/\r/g, '')

@@ -1,0 +1,9 @@
+# Solo la API y el lector, sin salida a internet. El MCP no está: con el lector
+# a mano tendría internet.
+[Unit]
+Description=JobIt, de la API al lector
+
+[Network]
+NetworkName=jobit-api-lector
+Internal=true
+Options=isolate=strict

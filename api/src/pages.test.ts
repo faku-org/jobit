@@ -189,12 +189,17 @@ describe('publishPageHtml', () => {
       marketPageHtml(buildMarketReport([], '2026-09-01')),
     ]) {
       const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]!)
-      const absolute = hrefs.filter((href) =>
-        href.startsWith('https://jobs.test'),
-      )
+      const absolute = hrefs.filter((href) => {
+        try {
+          return new URL(href).origin === 'https://jobs.test'
+        } catch {
+          return false
+        }
+      })
       // El canonical es la única excepción: tiene que ser absoluto y único.
       expect(absolute.length).toBe(1)
-      expect(html).toContain(`rel="canonical" href="${absolute[0]}"`)
+      const canonical = /rel="canonical" href="([^"]*)"/.exec(html)?.[1]
+      expect(canonical).toBe(absolute[0])
       expect(html).toContain('class="site-header"')
       expect(html).toContain('href="/empresas"')
     }

@@ -9,14 +9,25 @@ alguien toma esta parte, ¿qué se lleva?**
 - [El plan completo](#el-plan-completo)
 - [Qué no protege un solo servidor](#qué-no-protege-un-solo-servidor)
 - [Etapa 1: la API y el MCP](#etapa-1-la-api-y-el-mcp)
+- [Etapa 2: cerrar la salida](#etapa-2-cerrar-la-salida)
+- [Etapa 4: las tareas diarias](#etapa-4-las-tareas-diarias)
 
 ## Dónde estamos
 
-La configuración de la etapa 1 está en [`../deploy/podman/`](../deploy/podman/)
-y **no corre en producción hasta que alguien haga el cambio a mano**. Mientras
-tanto siguen valiendo las unidades de systemd de `deploy/`: la API, el MCP, el
-scraper y las tareas diarias corren directo en el servidor, todos con el
-usuario `jobit`.
+**Las etapas 1 y 4 corren en producción**: la API y el MCP desde el 26 de
+diciembre de 2026, y la purga y las alertas desde el 28. Todos son contenedores
+del usuario `jobit`, con la configuración de
+[`../deploy/podman/`](../deploy/podman/). Las unidades de systemd de `deploy/`
+quedan para volver atrás y para instalaciones sin contenedores.
+
+**La etapa 2 está en el repo y todavía no se aplicó en el servidor**: hasta
+correr [`cambiar.sh --salida`](#aplicarla), la API sigue con salida directa.
+
+- **Alertas a empresas**: el contenedor está instalado con el timer apagado, así
+  que hoy no salen esos correos (ver
+  [etapa 4](#etapa-4-las-tareas-diarias)).
+- **Scrapeo**: corre en la PC y sube el resultado. En el servidor no se corre,
+  así que no tiene contenedor (ver "Agenda" en [`worker.md`](worker.md)).
 
 El deploy funciona con las dos formas: mira cuál está habilitada y reinicia esa.
 
@@ -52,36 +63,21 @@ flowchart LR
   scraper -. jobs.json .-> api
 ```
 
-| Contenedor      | Qué guarda                      | Con quién habla           | Internet                         | Etapa |
-| --------------- | ------------------------------- | ------------------------- | -------------------------------- | ----- |
-| `jobit-mcp`     | Nada                            | `jobit-api`               | No                               | 1     |
-| `jobit-api`     | La base, sin la clave (desde 3) | Todos los de la red       | En la 1, sí. Desde la 2, no.     | 1     |
-| `jobit-proxy`   | La lista de dominios            | Recibe de `jobit-api`     | Solo los dominios de la lista    | 2     |
-| `jobit-lector`  | Nada                            | Recibe de `jobit-api`     | Sí, salvo direcciones internas   | 2     |
-| `jobit-claves`  | La clave de cifrado             | Recibe de `jobit-api`     | No                               | 3     |
-| `jobit-scraper` | Las ofertas que trajo           | Nadie: deja `jobs.json`   | Sí, en una red aparte            | 4     |
-| Purga y alertas | Nada propio                     | La base; alertas, `proxy` | Purga, ninguna. Alertas, `proxy` | 4     |
+| Contenedor      | Qué guarda                      | Con quién habla         | Internet                       | Etapa |
+| --------------- | ------------------------------- | ----------------------- | ------------------------------ | ----- |
+| `jobit-mcp`     | Nada                            | `jobit-api`             | No                             | 1     |
+| `jobit-api`     | La base, sin la clave (desde 3) | Todos los de la red     | En la 1, sí. Desde la 2, no.   | 1     |
+| `jobit-proxy`   | La lista de dominios            | Recibe de `jobit-api`   | Solo los dominios de la lista  | 2     |
+| `jobit-lector`  | Nada                            | Recibe de `jobit-api`   | Sí, salvo direcciones internas | 2     |
+| `jobit-claves`  | La clave de cifrado             | Recibe de `jobit-api`   | No                             | 3     |
+| `jobit-scraper` | Las ofertas que trajo           | Nadie: deja `jobs.json` | Sí, en una red aparte          | 4     |
+| `jobit-purge`   | Nada propio                     | La base                 | No tiene red                   | 4     |
+| `jobit-alerts`  | Nada propio                     | La base y el correo     | Sí. Desde la 2, por `proxy`.   | 4     |
 
-**Etapa 2, cerrar la salida.** Una red interna no llega a internet, y la API
-necesita correo, IA y pagos. La salida pasa a ser un proxy que solo deja llegar
-a esta lista:
-
-- `api.cloudflare.com` y `<equipo>.cloudflareaccess.com`
-- `api.resend.com`
-- `api.anthropic.com` y `api.elevenlabs.io`
-- `api.dlocalgo.com`
-- `treg.to`
-- `oauth2.googleapis.com` y `searchconsole.googleapis.com`
-- `cotizaciones.bcu.gub.uy`
-
-`fetch` de Bun respeta `HTTPS_PROXY`, así que esos pedidos no cambian. Lo que sí
-necesita código es lo que va a cualquier sitio: el lector de enlaces
-(`link-reader.ts`), los logos (`logo.ts`) y la verificación de dominio por DNS
-(`website.ts`). El lector se conecta directo a la IP que ya revisó y no pasa por
-un proxy, así que se muda a su propio contenedor, sin datos.
-
-Una lista de dominios frena que alguien mande la base a su propio servidor. No
-frena que la mande a una cuenta suya en un servicio que sí está en la lista.
+**Etapa 2, cerrar la salida.** La API queda solo en redes internas. Lo que va a
+servicios conocidos sale por un proxy con una lista de dominios, y lo que va a
+cualquier sitio lo hace un lector sin datos (ver
+[etapa 2](#etapa-2-cerrar-la-salida)).
 
 **Etapa 3, separar los datos de la clave.** Un servicio chico guarda la clave y
 descifra de a un dato por pedido, con tope y registro. Quien se lleva la base se
@@ -91,9 +87,10 @@ empresas que alcanzó a pedir. En la misma etapa las postulaciones pasan a una
 base propia. Hoy están atadas a `offers` y `users` en la misma base, así que es
 una migración de datos reales, con respaldo y ensayo antes.
 
-**Etapa 4, el resto de los procesos.** El scraper lee páginas de terceros y no
-necesita ningún dato de JobIt: va en su contenedor, en otra red, y solo deja
-`jobs.json`.
+**Etapa 4, el resto de los procesos.** La purga y las alertas van cada una en su
+contenedor. El scraper lee páginas de terceros y no necesita ningún dato de
+JobIt: si alguna vez vuelve al servidor, va en su contenedor, en otra red, y
+solo deja `jobs.json`. Hoy corre en la PC.
 
 **Etapa 5, construir afuera del servidor.** El deploy corre con permisos del
 servidor, por encima de cualquier contenedor. Instalar dependencias, probar y
@@ -127,7 +124,7 @@ Un segundo servidor hace falta para tres cosas, en este orden:
 | Archivo                 | Qué es                                                                                                           |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `jobit-interna.network` | La red interna, sin ruta a internet.                                                                             |
-| `jobit-salida.network`  | La red con internet. Hoy, solo para la API.                                                                      |
+| `jobit-salida.network`  | La red con internet: solo para el proxy y el lector.                                                             |
 | `jobit-api.container`   | La API: código de solo lectura, escribe en `data/` y `worker/output/`. Mismo puerto que antes, `127.0.0.1:3200`. |
 | `jobit-mcp.container`   | El MCP: solo su código. Mismo puerto que antes, `127.0.0.1:3301`.                                                |
 | `verificar.sh`          | Comprueba en el servidor que el aislamiento sea el que dice esta página. Solo lee.                               |
@@ -199,3 +196,133 @@ antes:
 ```bash
 sudo deploy/podman/cambiar.sh --volver
 ```
+
+## Etapa 2: cerrar la salida
+
+### Cómo está armado
+
+| Archivo                      | Qué es                                                                       |
+| ---------------------------- | ---------------------------------------------------------------------------- |
+| `jobit-proxy.container`      | Proxy de salida: solo `CONNECT` al puerto 443 de los dominios de la lista.   |
+| `jobit-lector.container`     | Lee páginas, imágenes y registros TXT de sitios ajenos. Sin datos ni claves. |
+| `jobit-api-proxy.network`    | Red interna entre la API y el proxy.                                         |
+| `jobit-alerts-proxy.network` | Red interna entre las alertas y el proxy.                                    |
+| `jobit-api-lector.network`   | Red interna entre la API y el lector.                                        |
+
+La API y las alertas usan el proxy por `HTTPS_PROXY`, que `fetch` de Bun
+respeta. La API usa el lector por `LECTOR_URL`; sin esa variable (desarrollo, o
+sin contenedores) lee los sitios ella misma, como antes. El lector usa la misma
+protección contra SSRF que tenía la API: rechaza direcciones privadas, de
+loopback, link-local y de metadatos.
+
+El proxy y el lector corren cada uno con un UID que no es el de `jobit`, con el
+código de solo lectura, y sin ver `data/` ni `api/.env`. Del `.env` al proxy
+solo le llega `CF_ACCESS_TEAM_DOMAIN`. Los dos se reinician cuando se reinicia
+la API, así que el deploy les pasa el código nuevo.
+
+### La lista de dominios
+
+Está en [`../api/src/egress-proxy.ts`](../api/src/egress-proxy.ts):
+
+- `api.anthropic.com` y `api.elevenlabs.io`
+- `api.cloudflare.com` y `<equipo>.cloudflareaccess.com`
+- `api.dlocalgo.com` y `api-sbx.dlocalgo.com` (la de prueba, que se usa si no
+  está `DLOCALGO_BASE_URL`)
+- `api.indexnow.org`
+- `api.resend.com`
+- `cotizaciones.bcu.gub.uy`
+- `oauth2.googleapis.com` y `searchconsole.googleapis.com`
+- `treg.to`
+
+**Un servicio externo nuevo hay que sumarlo acá**; si no, en el servidor no
+contesta. `--revisar-salida` frena si `api/.env` apunta a un dominio que no está.
+Cada pedido rechazado queda en el registro del proxy.
+
+### Lo que no frena
+
+- Que alguien que tomó la API mande datos a una cuenta suya en un servicio que
+  está en la lista.
+- Que los mande a su propio servidor **a través del lector**, que visita
+  cualquier sitio público: es su trabajo. El tope de 120 pedidos por minuto lo
+  hace más lento, no lo impide.
+
+Lo que sí cambia: la API ya no abre conexiones a donde quiera, así que no se
+puede usar para una consola remota ni para volcar la base de una sola vez.
+
+### Aplicarla
+
+Primero el código tiene que estar en `/srv/jobit` (release a `main` y deploy).
+Después, desde una copia de `deploy/` entera, que no toque el deploy:
+
+```bash
+sudo deploy/podman/cambiar.sh --revisar-salida   # solo lee
+sudo deploy/podman/cambiar.sh --salida           # cambia y comprueba
+sudo deploy/podman/cambiar.sh --volver-salida    # vuelve atrás
+```
+
+`--salida` guarda las unidades actuales en `/etc/containers/jobit-antes-salida`,
+instala las nuevas, reinicia la API (unos segundos sin contestar), corre
+`verificar.sh` y **vuelve atrás solo si algo falla**. Una instalación nueva con
+`--hacer` ya queda así.
+
+```bash
+sudo journalctl _SYSTEMD_USER_UNIT=jobit-proxy.service -n 20
+```
+
+## Etapa 4: las tareas diarias
+
+| Contenedor     | Ve de `data/`                 | Red                       | Variables                  |
+| -------------- | ----------------------------- | ------------------------- | -------------------------- |
+| `jobit-purge`  | La base                       | Ninguna                   | `DB_FILE`                  |
+| `jobit-alerts` | La base y el token del correo | Solo el proxy, sin la API | `DB_FILE` y las del correo |
+
+Ninguna de las dos ve la clave de cifrado: la purga solo borra y las direcciones
+de aviso de las empresas no van cifradas. Las dos corren como `jobit`, porque
+escriben la base, con el código de solo lectura y sin capacidades.
+
+Las alertas no comparten red con la API. Si la compartieran le llegarían directo
+al puerto 3200, salteando nginx, y la API le cree el `X-Forwarded-For` a quien le
+habla, así que se podría esquivar el límite de pedidos. Por eso tienen su propia
+red hasta el proxy, con `isolate=strict`, y `verificar.sh` prueba por nombre y
+por IP.
+
+SQLite necesita la carpeta entera de la base, así que `data/` se monta y lo demás
+se **tapa** en cada unidad (`--security-opt=mask`), incluido `api/.env`, que
+viene dentro de `api/`. Es una lista: **un archivo nuevo en `data/` hay que
+sumarlo en las dos unidades**. `--revisar-tareas` y `verificar.sh` frenan si
+queda alguno a la vista, pero solo cuando se corren.
+
+Las alertas reciben las variables del correo, que cada corrida saca de `api/.env`
+a un archivo en memoria.
+
+Los timers son los mismos archivos de `deploy/`, instalados para el usuario
+`jobit`. El del servidor se apaga antes de prender el otro.
+
+### Pasar las tareas
+
+Desde una copia de `deploy/` entera, que no toque el deploy:
+
+```bash
+sudo deploy/podman/cambiar.sh --revisar-tareas   # solo lee
+sudo deploy/podman/cambiar.sh --tareas           # cambia y comprueba
+sudo deploy/podman/cambiar.sh --volver-tareas    # vuelve atrás
+```
+
+`--tareas` prende para `jobit` los timers que estaban prendidos en el servidor y
+deja apagados los demás. Con `--con-alertas` prende además las alertas, que
+mandan correos a las empresas. Para prenderlas después:
+
+```bash
+sudo systemctl --user -M jobit@ enable --now jobit-alerts.timer
+```
+
+Si algo falla, vuelve atrás solo. Corre la purga una vez para probarla (borra lo
+mismo que cada noche); las alertas no las corre.
+
+```bash
+sudo systemctl --user -M jobit@ list-timers 'jobit-*'
+sudo journalctl _SYSTEMD_USER_UNIT=jobit-purge.service -n 20
+```
+
+El deploy no instala las unidades: un cambio en un `.container` se aplica a mano,
+con `--volver-tareas` y `--tareas`.

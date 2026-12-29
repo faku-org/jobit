@@ -7,7 +7,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/contenedores.yml'
-      - 'deploy/podman/**'
+      - 'deploy/**'
       - 'api/**'
       - 'mcp/**'
       - 'worker/src/**'
@@ -20,7 +20,7 @@ permissions:
 jobs:
   podman:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -81,6 +81,80 @@ jobs:
           curl -fsS http://127.0.0.1:3200/ready
           curl -fsS http://127.0.0.1:3301/health
 
+      # Las tareas diarias como en el VPS: la purga con su timer prendido y las
+      # alertas sin instalar. Con secretos falsos para que las pruebas midan algo.
+      - name: Tareas como en el servidor
+        run: |
+          sudo cp deploy/jobit-purge.service deploy/jobit-purge.timer /etc/systemd/system/
+          sudo systemctl daemon-reload
+          sudo systemctl enable --now jobit-purge.timer
+          sudo -u jobit sh -c 'umask 077
+            cd /srv/jobit/data
+            for f in admin.hash ingest.token stats-source.token gsc-service-account.json; do echo falso > "$f"; done
+            mkdir -p uploads && echo falso > uploads/foto'
+          echo 'ANTHROPIC_API_KEY=falsa' | sudo tee -a /srv/jobit/api/.env > /dev/null
+
+      # El VPS ya tiene los contenedores de las etapas 1 y 4: se instala ese
+      # deploy, con su cambiar.sh, y desde ahí se cierra la salida.
+      - name: Los contenedores como están hoy
+        run: |
+          antes=633a86df439289505608a9bb07764785cd0a1e0e
+          git fetch --quiet --depth=1 origin "$antes"
+          mkdir /tmp/antes && git archive "$antes" deploy | tar -x -C /tmp/antes
+          sudo /tmp/antes/deploy/podman/cambiar.sh --hacer
+          sudo /tmp/antes/deploy/podman/cambiar.sh --tareas
+
+      # Una API que sigue con salida directa tiene que volver atrás.
+      - name: Un cierre de salida que falla vuelve atrás
+        run: |
+          sudo deploy/podman/cambiar.sh --revisar-salida
+          cp -r deploy /tmp/roto-salida
+          sed -i '/^Network=jobit-interna.network/a Network=jobit-salida.network' \
+            /tmp/roto-salida/podman/jobit-api.container
+          if sudo /tmp/roto-salida/podman/cambiar.sh --salida > /tmp/cambio; then exit 1; fi
+          cat /tmp/cambio
+          grep -q 'MAL    la API no sale directo a internet' /tmp/cambio
+          units=/etc/containers/systemd/users/$(id -u jobit)
+          test ! -e "$units/jobit-proxy.container"
+          test ! -e "$units/jobit-lector.container"
+          grep -q '^Network=jobit-salida.network' "$units/jobit-api.container"
+          curl -fsS http://127.0.0.1:3200/ready
+          curl -fsS http://127.0.0.1:3301/health
+
+      # verificar.sh prueba que la API no llega a internet ni por nombre ni por
+      # IP, y que los puertos publicados siguen contestando.
+      - name: Cerrar la salida y comprobar
+        run: |
+          sudo deploy/podman/cambiar.sh --salida | tee /tmp/cambio
+          test "${PIPESTATUS[0]}" = 0
+          grep -q 'bien   la API no sale directo a internet' /tmp/cambio
+          grep -q 'bien   la API no sale a una IP por el proxy' /tmp/cambio
+          grep -q 'bien   la API no sale a un dominio de fuera de la lista' /tmp/cambio
+          grep -q 'bien   jobit-alerts no sale directo a internet' /tmp/cambio
+          sudo systemctl --user -M jobit@ start jobit-alerts
+
+      # El deploy solo reinicia la API: el proxy y el lector tienen que
+      # reiniciarse con ella para tomar el código nuevo.
+      - name: El reinicio de la API arrastra al proxy y al lector
+        run: |
+          quien() { sudo systemctl --user -M jobit@ show -p InvocationID --value "$1"; }
+          proxy=$(quien jobit-proxy) lector=$(quien jobit-lector)
+          sudo systemctl --user -M jobit@ restart jobit-api
+          curl -fsS --retry 10 --retry-delay 2 --retry-all-errors http://127.0.0.1:3200/ready
+          test "$(quien jobit-proxy)" != "$proxy"
+          test "$(quien jobit-lector)" != "$lector"
+          sudo systemctl --user -M jobit@ start jobit-mcp
+          sudo deploy/podman/verificar.sh
+
+      - name: Volver la salida atrás y cerrarla otra vez
+        run: |
+          sudo deploy/podman/cambiar.sh --volver-salida
+          curl -fsS http://127.0.0.1:3200/ready
+          sudo /tmp/antes/deploy/podman/verificar.sh
+          sudo deploy/podman/cambiar.sh --salida
+          sudo deploy/podman/cambiar.sh --volver
+
+      # Lo mismo en un servidor sin contenedores, con todo de una.
       - name: Cambiar y comprobar
         run: |
           sudo deploy/podman/cambiar.sh --hacer
@@ -94,15 +168,75 @@ jobs:
           sudo systemctl --user -M jobit@ restart jobit-mcp
           curl -fsS --retry 10 --retry-delay 2 --retry-all-errors http://127.0.0.1:3301/health
 
+      - name: La revisión de las tareas frena un archivo sin tapar
+        run: |
+          sudo deploy/podman/cambiar.sh --revisar-tareas
+          echo falso | sudo -u jobit tee /srv/jobit/data/otro-secreto > /dev/null
+          if sudo deploy/podman/cambiar.sh --revisar-tareas > /tmp/revision; then exit 1; fi
+          grep -q 'data/otro-secreto' /tmp/revision
+          sudo rm /srv/jobit/data/otro-secreto
+
+      # Una tarea que ve api/.env tiene que frenar el cambio y volver atrás.
+      - name: Un cambio de tareas que falla vuelve atrás
+        run: |
+          cp -r deploy /tmp/roto-tareas
+          sed -i 's#mask=/srv/jobit/api/.env:#mask=#' /tmp/roto-tareas/podman/jobit-purge.container
+          if sudo /tmp/roto-tareas/podman/cambiar.sh --tareas > /tmp/cambio; then exit 1; fi
+          cat /tmp/cambio
+          grep -q 'MAL    jobit-purge no ve la clave' /tmp/cambio
+          systemctl is-active jobit-purge.timer
+          test ! -e "/etc/containers/systemd/users/$(id -u jobit)/jobit-purge.container"
+          test ! -e /etc/systemd/user/jobit-purge.timer
+
+      - name: Pasar las tareas y comprobar
+        run: |
+          sudo -u jobit env DB_FILE=/srv/jobit/data/jobit.db sh -c 'cd /srv/jobit && /opt/bun/bun -e "
+            const { pdb } = await import(\"/srv/jobit/api/src/postulaciones-db.ts\")
+            pdb().run(\"PRAGMA foreign_keys = OFF\")
+            pdb().run(\"INSERT INTO application_notices VALUES (1, 1, 1, 1, \x272000-01-01\x27)\")
+          "'
+          sudo deploy/podman/cambiar.sh --tareas | tee /tmp/cambio
+          test "${PIPESTATUS[0]}" = 0
+          grep -q 'bien   jobit-purge no tiene ninguna red' /tmp/cambio
+          grep -q 'bien   jobit-alerts no ve la clave' /tmp/cambio
+          # La purga borró lo vencido desde su contenedor.
+          sudo -u jobit /opt/bun/bun -e '
+            const { Database } = require("bun:sqlite")
+            const base = new Database("/srv/jobit/data/jobit.db")
+            const [n] = base.query("SELECT COUNT(*) FROM application_notices").values()[0]
+            if (n !== 0) { console.error("quedaron", n); process.exit(1) }
+          '
+          sudo systemctl --user -M jobit@ is-active jobit-purge.timer
+          if systemctl is-enabled --quiet jobit-purge.timer; then exit 1; fi
+          if sudo systemctl --user -M jobit@ is-enabled --quiet jobit-alerts.timer; then exit 1; fi
+          # Sin empresas no manda nada; prueba que la unidad de verdad arranca.
+          sudo systemctl --user -M jobit@ start jobit-alerts
+          # Tapar una ruta que no existe no la tiene que crear.
+          sudo test ! -e /srv/jobit/data/market-history.jsonl
+
+      - name: Volver las tareas atrás
+        run: |
+          sudo deploy/podman/cambiar.sh --volver-tareas
+          systemctl is-active jobit-purge.timer
+          if systemctl is-enabled --quiet jobit-alerts.timer; then exit 1; fi
+          curl -fsS http://127.0.0.1:3200/ready
+
+      # La vuelta completa de abajo también tiene que devolver los timers.
+      - name: Pasar las tareas con las alertas prendidas
+        run: |
+          sudo deploy/podman/cambiar.sh --tareas --con-alertas
+          sudo systemctl --user -M jobit@ is-active jobit-purge.timer jobit-alerts.timer
+
       - name: Volver atrás
         run: |
           sudo deploy/podman/cambiar.sh --volver
           curl -fsS http://127.0.0.1:3200/ready
-          systemctl is-active jobit-api jobit-mcp
+          systemctl is-active jobit-api jobit-mcp jobit-purge.timer
 
       - name: Registro si algo falló
         if: failure()
         run: |
           podman --version
-          sudo systemctl --user -M jobit@ status jobit-api jobit-mcp --no-pager || true
+          sudo systemctl --user -M jobit@ status jobit-api jobit-mcp jobit-proxy jobit-lector --no-pager || true
           sudo journalctl _UID="$(id -u jobit)" --no-pager -n 150 || true
+          sudo journalctl -u jobit-purge --no-pager -n 30 || true

@@ -7,9 +7,10 @@ dependencias y reinicia la API.
 
 Todo lo de acá es de una sola vez, en el VPS.
 
-La API y el MCP también pueden correr en contenedores de Podman sin root, con
-una red interna: los archivos están en [`podman/`](podman/) y los pasos, en
-[`../docs/contenedores.md`](../docs/contenedores.md).
+En producción la API, el MCP, la purga y las alertas corren en contenedores de Podman sin root, con una
+red interna: los archivos están en [`podman/`](podman/) y los pasos, en
+[`../docs/contenedores.md`](../docs/contenedores.md). Las unidades de systemd de
+esta página quedan para una instalación nueva y para volver atrás.
 
 ## Usuario y carpetas
 
@@ -440,8 +441,12 @@ sudo systemctl start jobit-alerts.service
 
 `deploy/jobit-purge.timer` corre `jobit-purge.service` una vez por día (04:10)
 y borra las postulaciones de ofertas cerradas hace más de 30 días. La política de
-privacidad lo promete (punto 11): sin este timer no se borra nada. Corre en el
-host también con la API en contenedores, porque usa la misma base.
+privacidad lo promete (punto 11): sin este timer no se borra nada.
+
+En producción la purga y las alertas corren en contenedores, con los
+timers del usuario `jobit`: ver "Etapa 4" en
+[`../docs/contenedores.md`](../docs/contenedores.md). Las unidades de acá quedan
+para una instalación sin contenedores y para volver atrás.
 
 ```bash
 sudo cp deploy/jobit-purge.service deploy/jobit-purge.timer /etc/systemd/system/

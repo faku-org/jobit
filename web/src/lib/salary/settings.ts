@@ -88,6 +88,8 @@ export function readSalarySettings(): SalarySettings {
 
 export function writeSalarySettings(settings: SalarySettings): void {
   try {
+    // Solo preferencias de cálculo (sin montos), en este navegador.
+    // codeql[js/clear-text-storage-of-sensitive-data]
     localStorage.setItem(SALARY_SETTINGS_KEY, JSON.stringify(settings))
   } catch {
     /** Sin storage la cuenta sigue andando; solo no se recuerda. */
