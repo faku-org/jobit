@@ -168,15 +168,21 @@ describe('listado del panel', () => {
     expect(asUser.status).toBe(401)
   })
 
-  test('lo que no se puede descifrar no aparece', async () => {
+  test('lo que no se puede descifrar da error, no desaparece', async () => {
     const { company, offerId } = await seeded()
     resetSecretKey()
     process.env.JOBIT_SECRET_KEY = Buffer.from(
       crypto.getRandomValues(new Uint8Array(32)),
     ).toString('base64url')
 
-    const { body } = await list(offerId, company.cookie)
-    expect(body.applications).toEqual([])
+    const response = await call(
+      `/api/empresas/offers/${offerId}/applications`,
+      { headers: { cookie: company.cookie } },
+    )
+    expect(response.status).toBe(503)
+    expect(await response.json()).toEqual({
+      error: 'no se pudo leer una postulación guardada',
+    })
   })
 })
 

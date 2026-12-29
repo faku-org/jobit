@@ -29,7 +29,7 @@ describe('encrypt y decrypt', () => {
     expect(result.ok).toBe(true)
     if (!result.ok) return
 
-    const back = await decrypt(result.value)
+    const back = await decrypt(result.value, 'sync')
     expect(back.ok && back.value).toBe('hola@ejemplo.com')
   })
 
@@ -46,7 +46,7 @@ describe('encrypt y decrypt', () => {
     process.env.JOBIT_SECRET_KEY = OTHER_KEY
     resetSecretKey()
 
-    const back = await decrypt(result.value)
+    const back = await decrypt(result.value, 'sync')
     expect(back.ok).toBe(false)
   })
 
@@ -55,7 +55,7 @@ describe('encrypt y decrypt', () => {
     if (!result.ok) return
 
     const tampered = `${result.value.slice(0, -2)}AA`
-    expect((await decrypt(tampered)).ok).toBe(false)
+    expect((await decrypt(tampered, 'sync')).ok).toBe(false)
   })
 
   test('sin clave, cifrar falla cerrado', async () => {
@@ -83,7 +83,7 @@ describe('encrypt y decrypt', () => {
     const result = await encrypt('hola')
     expect(result.ok).toBe(true)
     if (!result.ok) return
-    expect((await decrypt(result.value)).ok).toBe(true)
+    expect((await decrypt(result.value, 'sync')).ok).toBe(true)
   })
 
   test('un hex corto no alcanza', async () => {

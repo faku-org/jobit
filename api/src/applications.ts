@@ -1,4 +1,4 @@
-import { decrypt, encrypt } from './crypto.ts'
+import { CryptoError, decrypt, encrypt } from './crypto.ts'
 import * as offers from './offers.ts'
 import {
   type AnswerFilter,
@@ -64,9 +64,11 @@ const side = (value: string): '' | 'company' | 'applicant' =>
   value === 'company' || value === 'applicant' ? value : ''
 
 async function open(row: Row): Promise<Application | null> {
-  const answers = await decrypt(row.answers)
-  const message = await decrypt(row.message)
-  if (!answers.ok || !message.ok) return null
+  const answers = await decrypt(row.answers, 'postulacion')
+  const message = await decrypt(row.message, 'postulacion')
+  if (!answers.ok || !message.ok) {
+    throw new CryptoError('no se pudo leer una postulación guardada')
+  }
 
   let parsed: unknown
   try {
@@ -270,8 +272,8 @@ export interface OfferApplication {
 /**
  * Las postulaciones de una oferta, de la más nueva a la más vieja, con las
  * respuestas que no cumplen marcadas. `filter` deja solo las que contestaron
- * eso, igual que el panel. Las que no se pueden descifrar (clave distinta) se
- * omiten: mostrar basura sería peor que no mostrar.
+ * eso, igual que el panel. Si una no se puede descifrar, falla la lista entera:
+ * omitirla haría desaparecer a quien se postuló sin que nadie se entere.
  */
 export async function listForOffer(
   offerId: string,

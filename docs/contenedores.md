@@ -10,6 +10,7 @@ alguien toma esta parte, ¿qué se lleva?**
 - [Qué no protege un solo servidor](#qué-no-protege-un-solo-servidor)
 - [Etapa 1: la API y el MCP](#etapa-1-la-api-y-el-mcp)
 - [Etapa 2: cerrar la salida](#etapa-2-cerrar-la-salida)
+- [Etapa 3, paso a: la clave aparte](#etapa-3-paso-a-la-clave-aparte)
 - [Etapa 4: las tareas diarias](#etapa-4-las-tareas-diarias)
 
 ## Dónde estamos
@@ -19,7 +20,9 @@ diciembre de 2026, la purga y las alertas desde el 28, y el cierre de la salida
 de la API desde el 29. Todos son contenedores del usuario `jobit`, con la
 configuración de [`../deploy/podman/`](../deploy/podman/). Las unidades de
 systemd de `deploy/` quedan para volver atrás y para instalaciones sin
-contenedores. Falta la etapa 3, separar los datos de la clave.
+contenedores. Falta la etapa 3, separar los datos de la clave: su primer paso
+está programado y **no está aplicado** (ver
+[etapa 3, paso a](#etapa-3-paso-a-la-clave-aparte)).
 
 - **Alertas a empresas**: el contenedor está instalado con el timer apagado, así
   que hoy no salen esos correos (ver
@@ -67,7 +70,7 @@ flowchart LR
 | `jobit-api`     | La base, sin la clave (desde 3) | Todos los de la red     | En la 1, sí. Desde la 2, no.   | 1     |
 | `jobit-proxy`   | La lista de dominios            | Recibe de `jobit-api`   | Solo los dominios de la lista  | 2     |
 | `jobit-lector`  | Nada                            | Recibe de `jobit-api`   | Sí, salvo direcciones internas | 2     |
-| `jobit-claves`  | La clave de cifrado             | Recibe de `jobit-api`   | No                             | 3     |
+| `jobit-claves`  | La clave (no es un contenedor)  | Recibe de `jobit-api`   | No                             | 3     |
 | `jobit-scraper` | Las ofertas que trajo           | Nadie: deja `jobs.json` | Sí, en una red aparte          | 4     |
 | `jobit-purge`   | Nada propio                     | La base                 | No tiene red                   | 4     |
 | `jobit-alerts`  | Nada propio                     | La base y el correo     | Sí. Desde la 2, por `proxy`.   | 4     |
@@ -263,6 +266,57 @@ instala las nuevas, reinicia la API (unos segundos sin contestar), corre
 
 ```bash
 sudo journalctl _SYSTEMD_USER_UNIT=jobit-proxy.service -n 20
+```
+
+## Etapa 3, paso a: la clave aparte
+
+Hoy la clave está en `data/`, al lado de la base, y la API lee las dos. Con este
+paso la clave pasa a `jobit-claves`: un proceso con su propio usuario, sin red y
+sin ver la base. La API le pide que cifre o descifre un dato por vez, con un
+[tope por tipo](claves.md#topes-traba-y-aviso).
+
+**Qué gana:** quien tome la API ya no se lleva la clave ni puede descifrar una
+copia de la base en otro lado. **Qué no gana:** mientras esté adentro puede pedir
+datos hasta el tope. Eso lo cambian los pasos 3b a 3d.
+
+| Archivo                       | Qué es                                                  |
+| ----------------------------- | ------------------------------------------------------- |
+| `../api/src/claves-server.ts` | El servicio. Se copia a `/usr/local/lib/jobit-claves/`. |
+| `claves/jobit-claves.service` | Su unidad de systemd, encerrada.                        |
+| `claves/jobit-claves.conf`    | La carpeta del socket.                                  |
+| `claves/10-claves.conf`       | Lo que se le suma a `jobit-api.container`.              |
+
+No cambia ningún dato: es la misma clave y el mismo formato. La clave queda en
+`/var/lib/jobit-claves/secret.key` y desaparece de `data/`.
+
+### Sacar la clave de la API
+
+Antes: el código tiene que estar en producción (release y deploy). Se corre desde
+una copia del repo entero que no sea `/srv/jobit`, porque de ahí sale el código
+del servicio:
+
+```bash
+sudo deploy/podman/cambiar.sh --revisar-claves   # solo lee y dice si se puede
+sudo deploy/podman/cambiar.sh --claves           # cambia y comprueba
+sudo deploy/podman/cambiar.sh --volver-claves    # vuelve atrás
+```
+
+`--claves` hace esto, y **vuelve atrás solo si algo falla**:
+
+1. Instala el servicio con una copia de la clave.
+2. Comprueba que el servicio descifra todo lo que hay.
+3. Reinicia la API para que lo use (unos segundos sin contestar).
+4. Recién entonces borra `data/secret.key` y corre `verificar.sh`.
+
+El deploy no actualiza el código del servicio. Para cambiarlo, desde una copia
+nueva: `--volver-claves` y `--claves`.
+
+Si `jobit-claves` está caído, lo que necesita descifrar contesta con error 503,
+`/ready` falla y la API no arranca. Para mirarlo:
+
+```bash
+sudo systemctl status jobit-claves
+sudo journalctl -u jobit-claves -n 50
 ```
 
 ## Etapa 4: las tareas diarias

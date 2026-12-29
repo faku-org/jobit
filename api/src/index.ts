@@ -20,9 +20,13 @@ import { ratings } from './ratings.ts'
 import { EmbedderError } from './embeddings.ts'
 import { empresas } from './empresas.ts'
 import { ether } from './ether.ts'
-import { encryptionEnabled } from './crypto.ts'
+import { CryptoError, clavesSocket, encryptionEnabled } from './crypto.ts'
 import { db } from './db.ts'
-import { ensureSecretKeyOnStart, secretKeyReady } from './secret-key.ts'
+import {
+  checkWithClaves,
+  ensureSecretKeyOnStart,
+  secretKeyReady,
+} from './secret-key.ts'
 import {
   contentFilePath,
   isContentKind,
@@ -517,10 +521,15 @@ export const app = new Elysia()
   .mapResponse(({ request, path, response, set }) =>
     withEtag({ request, path, response, set }),
   )
+  /** Un dato cifrado que no se pudo leer se dice, con su motivo. */
+  .onError(({ error, status }) => {
+    if (error instanceof CryptoError)
+      return status(503, { error: error.message })
+  })
   .get('/health', () => ({ status: 'ok' }))
   /** Lista de verdad, para el healthcheck del deploy: la base responde y la
    * clave de cifrado está presente y descifra lo que ya hay cifrado. */
-  .get('/ready', ({ status }) => {
+  .get('/ready', async ({ status }) => {
     const checks = { database: false, secretKey: false }
     try {
       db().query<{ ok: number }, []>('SELECT 1 AS ok').get()
@@ -529,7 +538,9 @@ export const app = new Elysia()
       /** Abajo contesta 503 con el detalle por chequeo. */
     }
     try {
-      checks.secretKey = secretKeyReady()
+      checks.secretKey = clavesSocket()
+        ? (await checkWithClaves()).ok
+        : secretKeyReady()
     } catch {
       /** Ídem: sin clave válida no está lista. */
     }
@@ -910,7 +921,16 @@ if (import.meta.main) {
    * vacía de ciphertext; con datos cifrados y clave ausente o errónea, no se
    * arranca (ver secret-key.ts). */
   try {
-    ensureSecretKeyOnStart((line) => console.log(line))
+    if (clavesSocket()) {
+      const found = await checkWithClaves()
+      if (!found.ok) {
+        throw new Error(
+          `el servicio de claves no descifra: ${found.failed.join(', ')}`,
+        )
+      }
+    } else {
+      ensureSecretKeyOnStart((line) => console.log(line))
+    }
   } catch (cause) {
     console.error(
       `[jobit] no arranca: ${cause instanceof Error ? cause.message : String(cause)}`,

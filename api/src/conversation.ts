@@ -1,5 +1,5 @@
 import { sha256 } from './auth.ts'
-import { decrypt, encrypt } from './crypto.ts'
+import { CryptoError, decrypt, encrypt } from './crypto.ts'
 import { dayOf, pdb } from './postulaciones-db.ts'
 import type { Result } from './types.ts'
 
@@ -55,7 +55,7 @@ const stateOf = (applicationId: string): State | null =>
     )
     .get(applicationId)
 
-/** La conversación completa, descifrada. Lo que no se puede descifrar se omite. */
+/** La conversación completa, descifrada. Si un mensaje no abre, falla entera. */
 export async function thread(applicationId: string): Promise<Thread | null> {
   const state = stateOf(applicationId)
   if (!state) return null
@@ -72,9 +72,10 @@ export async function thread(applicationId: string): Promise<Thread | null> {
 
   const messages: ChatMessage[] = []
   for (const row of rows) {
-    const opened = await decrypt(row.body)
+    const opened = await decrypt(row.body, 'postulacion')
     const from = asSide(row.side)
-    if (opened.ok && from) {
+    if (!opened.ok) throw new CryptoError('no se pudo leer un mensaje guardado')
+    if (from) {
       messages.push({
         id: row.id,
         side: from,
@@ -259,7 +260,7 @@ export async function report(
     return { ok: false, error: 'ese mensaje no existe' }
   }
 
-  const opened = await decrypt(row.body)
+  const opened = await decrypt(row.body, 'postulacion')
   if (!opened.ok) return { ok: false, error: 'ese mensaje no existe' }
 
   pdb().run(

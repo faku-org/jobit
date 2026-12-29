@@ -225,3 +225,42 @@ describe('contenedores de Podman', () => {
     }
   })
 })
+
+describe('jobit-claves', () => {
+  const lines = (file: string): string[] =>
+    readFileSync(join(dir, 'claves', file), 'utf8')
+      .split('\n')
+      .filter((line) => line !== '' && !line.startsWith('#'))
+
+  test('corre con su usuario, sin red y sin ver los datos', () => {
+    expect(lines('jobit-claves.service')).toEqual(
+      expect.arrayContaining([
+        'User=jobit-claves',
+        'PrivateNetwork=yes',
+        'RestrictAddressFamilies=AF_UNIX',
+        'ProtectSystem=strict',
+        'ReadWritePaths=/run/jobit-claves',
+        'InaccessiblePaths=-/srv/jobit -/var/lib/jobit -/var/www',
+        'NoNewPrivileges=yes',
+        'CapabilityBoundingSet=',
+      ]),
+    )
+  })
+
+  test('a la API le suma el socket y nada más', () => {
+    expect(lines('10-claves.conf')).toEqual([
+      '[Container]',
+      'Volume=/run/jobit-claves:/run/jobit-claves:ro',
+      'Environment=CLAVES_SOCKET=/run/jobit-claves/claves.sock',
+    ])
+  })
+
+  test('su código no importa nada del repo: se copia solo', () => {
+    const source = readFileSync(
+      join(dir, '../../api/src/claves-server.ts'),
+      'utf8',
+    )
+    const imports = [...source.matchAll(/from '([^']+)'/g)].map((m) => m[1])
+    expect(imports).toEqual(['node:fs'])
+  })
+})

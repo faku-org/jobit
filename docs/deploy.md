@@ -111,6 +111,9 @@ imagen nueva, así que no hay ventana de URLs rotas.
 
 ## Respaldos
 
+La clave está en `/var/lib/jobit-claves/` si se aplicó
+[la etapa 3a](contenedores.md#etapa-3-paso-a-la-clave-aparte).
+
 La base (`/srv/jobit/data/jobit.db`) y **`secret.key`**, juntos: sin la clave
 los secretos TOTP y los correos cifrados quedan ilegibles, y la API se niega
 a arrancar si la clave falta o no descifra lo existente. Verificación sin

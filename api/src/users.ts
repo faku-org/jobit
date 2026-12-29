@@ -1,5 +1,6 @@
 import { randomInt } from 'node:crypto'
 import {
+  CryptoError,
   decrypt,
   encrypt,
   encryptionEnabled,
@@ -386,7 +387,7 @@ export async function resendEmailCode(
   const wait = resendWait(user, now)
   if (wait > 0) return { ok: false, error: tooSoon(wait) }
 
-  const plain = await decrypt(enc)
+  const plain = await decrypt(enc, 'email')
   if (!plain.ok) return plain
   return {
     ok: true,
@@ -452,15 +453,17 @@ export function confirmEmail(
 /** El email en claro, solo para quien lo necesite de verdad (mandar el correo). */
 export async function emailOf(user: User): Promise<string | null> {
   if (!user.email_enc) return null
-  const plain = await decrypt(user.email_enc)
-  return plain.ok ? plain.value : null
+  const plain = await decrypt(user.email_enc, 'email')
+  if (!plain.ok) throw new CryptoError('no se pudo leer el correo guardado')
+  return plain.value
 }
 
 /** El correo que espera su código, en claro: solo para la descarga de datos. */
 export async function pendingEmailOf(user: User): Promise<string | null> {
   if (!user.email_pending_enc) return null
-  const plain = await decrypt(user.email_pending_enc)
-  return plain.ok ? plain.value : null
+  const plain = await decrypt(user.email_pending_enc, 'email')
+  if (!plain.ok) throw new CryptoError('no se pudo leer el correo guardado')
+  return plain.value
 }
 
 export function setDisplayName(
@@ -512,7 +515,7 @@ export async function setTotpSecret(
 
 export async function totpSecret(user: User): Promise<string | null> {
   if (!user.totp_secret_enc) return null
-  const plain = await decrypt(user.totp_secret_enc)
+  const plain = await decrypt(user.totp_secret_enc, 'totp')
   return plain.ok ? plain.value : null
 }
 

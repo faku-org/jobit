@@ -102,7 +102,9 @@ describe('cifrado de lo que escribe la persona', () => {
     process.env.JOBIT_SECRET_KEY = Buffer.from(
       crypto.getRandomValues(new Uint8Array(32)),
     ).toString('base64url')
-    expect(await applications.byId(sent.value.id)).toBeNull()
+    await expect(applications.byId(sent.value.id)).rejects.toThrow(
+      'no se pudo leer',
+    )
   })
 })
 

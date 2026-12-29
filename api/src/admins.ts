@@ -206,7 +206,7 @@ export async function checkCredentials(
 export async function totpSecret(adminId: string): Promise<string | null> {
   const row = rowById(adminId)
   if (!row) return null
-  const plain = await decrypt(row.totp_secret_enc)
+  const plain = await decrypt(row.totp_secret_enc, 'totp')
   return plain.ok ? plain.value : null
 }
 
@@ -232,7 +232,7 @@ export async function unseal(
   now: number = Date.now(),
 ): Promise<Pending | null> {
   if (!token) return null
-  const plain = await decrypt(token)
+  const plain = await decrypt(token, 'totp')
   if (!plain.ok) return null
 
   try {

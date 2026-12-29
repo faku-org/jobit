@@ -83,6 +83,11 @@ for contenedor in jobit-api jobit-mcp jobit-proxy jobit-lector; do
   fi
 done
 
+UNIDADES=/etc/containers/systemd/users/$uid
+# Con jobit-claves (cambiar.sh --claves) la API no tiene la clave.
+claves=
+[ -e "$UNIDADES/jobit-api.container.d/10-claves.conf" ] && claves=si
+
 comprobar "la API contesta en 127.0.0.1:3200" curl -fsS -m 5 http://127.0.0.1:3200/ready
 comprobar "el MCP contesta en 127.0.0.1:3301" curl -fsS -m 5 http://127.0.0.1:3301/health
 comprobar "el MCP llega a la API" test "$(desde jobit-mcp http://jobit-api:3200/ready)" = 200
@@ -133,9 +138,32 @@ for contenedor in jobit-api jobit-mcp jobit-proxy jobit-lector; do
     en "$contenedor" sh -c '! touch /srv/jobit/package.json && ! touch /usr/local/bin/x'
 done
 
+if [ -n "$claves" ]; then
+  socket=/run/jobit-claves/claves.sock
+  comprobar "jobit-claves está corriendo" systemctl is-active --quiet jobit-claves
+  comprobar "la clave está donde la lee jobit-claves" test -s /var/lib/jobit-claves/secret.key
+  comprobar "la clave no está en los datos" test ! -e "$RAIZ/data/secret.key"
+  comprobar "$USUARIO no puede leer la clave" \
+    sudo -u "$USUARIO" test ! -r /var/lib/jobit-claves/secret.key
+  comprobar "$USUARIO no puede cambiar el código de jobit-claves" sudo -u "$USUARIO" \
+    sh -c 'test ! -w /usr/local/lib/jobit-claves && test ! -w /usr/local/lib/jobit-claves/claves.ts'
+  comprobar "la API no ve la carpeta de la clave" en jobit-api test ! -e /var/lib/jobit-claves
+  pid=$(systemctl show -p MainPID --value jobit-claves)
+  comprobar "jobit-claves no tiene ninguna red" \
+    test "$(sed -n '3,$s/:.*//p' "/proc/$pid/net/dev" | tr -d ' \n')" = lo
+  otro=$(awk '/^Uid:/ { print $2 }' "/proc/$pid/status")
+  comprobar "jobit-claves corre con un usuario propio (${otro:-?})" \
+    test "${otro:-0}" -ne 0 -a "${otro:-0}" -ne "$uid"
+  comprobar "la API llega a jobit-claves" test "$(en jobit-api bun -e \
+    'const r = await fetch("http://claves/salud", { unix: process.argv[1], signal: AbortSignal.timeout(4000) }).catch(() => null); console.log(r ? r.status : "nada")' \
+    "$socket" 2> /dev/null)" = 200
+  for contenedor in jobit-mcp jobit-proxy jobit-lector; do
+    comprobar "$contenedor no ve jobit-claves" en "$contenedor" test ! -e /run/jobit-claves
+  done
+fi
+
 # Las tareas diarias terminan enseguida: para mirarlas por dentro se levanta una
 # copia de la unidad instalada que solo duerme.
-UNIDADES=/etc/containers/systemd/users/$uid
 de_jobit() { systemctl --user -M "$USUARIO@" "$@"; }
 pruebas=()
 sacar_pruebas() {
@@ -187,6 +215,9 @@ for tarea in purge alerts; do
   comprobar "jobit-$tarea no puede escribir su propio código" \
     en "$copia" sh -c '! touch /srv/jobit/package.json && ! touch /usr/local/bin/x'
   comprobar "jobit-$tarea corre como $USUARIO, no como root" test "$(uid_afuera "$copia")" = "$uid"
+
+  [ -z "$claves" ] ||
+    comprobar "jobit-$tarea no ve jobit-claves" en "$copia" test ! -e /run/jobit-claves
 
   if [ "$tarea" = purge ]; then
     comprobar "jobit-purge no tiene ninguna red" \

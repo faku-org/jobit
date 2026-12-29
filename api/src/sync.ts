@@ -27,7 +27,7 @@ export async function pull(
 
   if (!row) return { ok: true, value: null }
 
-  const plain = await decrypt(row.payload_enc)
+  const plain = await decrypt(row.payload_enc, 'sync')
   if (!plain.ok) return plain
   return {
     ok: true,

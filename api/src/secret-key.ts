@@ -9,7 +9,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import { decodeSecretKey, resetSecretKey } from './crypto.ts'
+import { askClaves, decodeSecretKey, resetSecretKey } from './crypto.ts'
 import { IN_MEMORY, db, dbFilePath } from './db.ts'
 
 /**
@@ -313,4 +313,35 @@ export function ensureSecretKeyOnStart(
   const checked = verifySecretKey(database)
   if (!checked.ok) throw new Error(checked.error)
   return checked
+}
+
+/**
+ * Con `jobit-claves` la API no tiene la clave: le pregunta si lo guardado abre,
+ * sin traerlo y sin gastar tope. `all` revisa cada valor; sin él, una muestra
+ * por columna.
+ */
+export async function checkWithClaves(
+  database = db(),
+  all = false,
+): Promise<{ ok: boolean; checked: number; failed: string[] }> {
+  let checked = 0
+  const failed: string[] = []
+  for (const { table, column, sample } of encryptedSamples(database)) {
+    const values = all
+      ? database
+          .query<{ value: string }, []>(
+            `SELECT ${column} AS value FROM ${table} WHERE ${column} IS NOT NULL AND ${column} <> ''`,
+          )
+          .all()
+          .map((row) => row.value)
+      : [sample]
+    let bad = 0
+    for (const value of values) {
+      const out = await askClaves('/comprobar', { dato: value })
+      checked += 1
+      if (out.status !== 200 || !out.ok) bad += 1
+    }
+    if (bad > 0) failed.push(`${table}.${column} (${bad})`)
+  }
+  return { ok: failed.length === 0, checked, failed }
 }

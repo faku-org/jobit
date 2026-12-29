@@ -18,8 +18,15 @@
 #   sudo deploy/podman/cambiar.sh --salida
 #   sudo deploy/podman/cambiar.sh --volver-salida
 #
-# Si algo falla en --hacer, --tareas o --salida, vuelve atrás solo. No muestra
-# secretos.
+# Con los contenedores ya instalados, sacar la clave de la API (jobit-claves).
+# Se corre desde una copia del repo que no sea /srv/jobit:
+#
+#   sudo deploy/podman/cambiar.sh --revisar-claves
+#   sudo deploy/podman/cambiar.sh --claves
+#   sudo deploy/podman/cambiar.sh --volver-claves
+#
+# Si algo falla en --hacer, --tareas, --salida o --claves, vuelve atrás solo. No
+# muestra secretos.
 set -uo pipefail
 # Si se corta la conexión mientras escribe, que siga: a medio camino es peor.
 trap '' PIPE
@@ -46,6 +53,13 @@ TIMERS_USUARIO=/etc/systemd/user
 # Las unidades de antes de --salida, para volver. Fuera de UNIDADES: Quadlet
 # también lee las subcarpetas.
 ANTES=/etc/containers/jobit-antes-salida
+# La clave: la lee la API (CLAVE) o solo jobit-claves (CLAVES_CASA), nunca las dos.
+CLAVE=$RAIZ/data/secret.key
+CLAVES_CASA=/var/lib/jobit-claves
+CLAVES_LIB=/usr/local/lib/jobit-claves
+CLAVES_SOCKET=/run/jobit-claves/claves.sock
+CLAVES_UNIDAD=/etc/systemd/system/jobit-claves.service
+DROPIN=$UNIDADES/jobit-api.container.d/10-claves.conf
 cd / || exit 2
 
 paso() { echo && echo "== $1"; }
@@ -390,7 +404,190 @@ hacer_tareas() {
   echo "Listo. Para volver atrás: sudo $AQUI/cambiar.sh --volver-tareas"
 }
 
+# key:check como jobit, con la clave que se le diga por el entorno.
+revisar_datos() {
+  como_jobit env DB_FILE="$RAIZ/data/jobit.db" "$@" \
+    /opt/bun/bun run "$RAIZ/api/src/secret-key-check.ts"
+}
+
+revisar_claves() {
+  local malas=0 version otras
+  no() {
+    echo "NO     $1"
+    malas=$((malas + 1))
+  }
+  si() { echo "bien   $1"; }
+
+  version=$(podman version --format '{{.Client.Version}}' 2> /dev/null)
+  if [ -n "$version" ] && printf '5.0.0\n%s\n' "$version" | sort -VC; then
+    si "Podman $version"
+  else
+    no "hace falta Podman 5 o más (hay: ${version:-ninguno})"
+  fi
+  if [ -e "$UNIDADES/jobit-api.container" ] && de_jobit is-active --quiet jobit-api; then
+    si "la API corre en su contenedor"
+  else
+    no "primero la API y el MCP tienen que estar en contenedores (--hacer)"
+  fi
+  [ ! -e "$DROPIN" ] || no "la clave ya está en jobit-claves"
+
+  # jobit-claves corre una copia de este código: no puede salir de una carpeta
+  # que escriben jobit o el deploy.
+  case $AQUI/ in
+    "$RAIZ"/*) no "correrlo desde otra copia del repo, no desde $RAIZ" ;;
+    *) si "el código de jobit-claves sale de $AQUI" ;;
+  esac
+  if [ -f "$AQUI/../../api/src/claves-server.ts" ]; then
+    si "esta copia trae el código de jobit-claves"
+  else
+    no "a esta copia le falta api/src/claves-server.ts"
+  fi
+  if grep -qs CLAVES_SOCKET "$RAIZ/api/src/crypto.ts"; then
+    si "el servidor tiene el código que habla con jobit-claves"
+  else
+    no "falta el código nuevo en $RAIZ: primero el release y el deploy"
+  fi
+  if [ -z "$(find -H /opt/bun /opt/bun/bun -maxdepth 0 \( ! -user root -o -perm /022 \) 2> /dev/null)" ] &&
+    [ -x /opt/bun/bun ]; then
+    si "solo root puede cambiar /opt/bun/bun"
+  else
+    no "/opt/bun/bun tiene que ser de root y sin escritura para otros"
+  fi
+  if [ "$(id -gn "$USUARIO")" = "$USUARIO" ]; then
+    si "$USUARIO tiene su propio grupo"
+  else
+    no "el grupo principal de $USUARIO tiene que llamarse $USUARIO"
+  fi
+
+  if [ -f "$CLAVE" ] && [ ! -L "$CLAVE" ] && [ -s "$CLAVE" ]; then
+    si "la clave está en data/secret.key"
+  else
+    no "no hay un archivo de clave en $CLAVE"
+  fi
+  if [ -e "$CLAVES_CASA/secret.key" ] && ! cmp -s "$CLAVE" "$CLAVES_CASA/secret.key"; then
+    no "en $CLAVES_CASA hay otra clave distinta: revisarlo antes"
+  fi
+  # Otra copia de la clave al alcance de la API anula el cambio.
+  if grep -qE '^JOBIT_SECRET_KEY(_FILE)?=' "$ENTORNO" 2> /dev/null; then
+    no "api/.env trae JOBIT_SECRET_KEY o JOBIT_SECRET_KEY_FILE: hay que sacarlas"
+  else
+    si "api/.env no trae la clave ni su ruta"
+  fi
+  otras=$(find "$RAIZ/data" \( -iname '*secret*' -o -iname '*.key*' \) \
+    ! -path "$CLAVE" -printf '%P ' 2> /dev/null)
+  if [ -z "$otras" ]; then
+    si "no hay otras copias de la clave en data/"
+  else
+    no "esto en data/ parece otra copia de la clave: $otras"
+  fi
+  if revisar_datos JOBIT_SECRET_KEY_FILE="$CLAVE" > /dev/null; then
+    si "la clave de ahora descifra lo que hay"
+  else
+    no "la clave de ahora no descifra los datos (bun run --cwd api key:check)"
+  fi
+
+  echo
+  if [ "$malas" -gt 0 ]; then
+    echo "$malas cosa(s) para resolver antes de sacar la clave."
+    return 1
+  fi
+  echo "Se puede sacar la clave."
+}
+
+api_de_vuelta() {
+  de_jobit daemon-reload && de_jobit restart jobit-api &&
+    de_jobit start jobit-mcp && contesta http://127.0.0.1:3200/ready
+}
+
+volver_claves() {
+  [ -e "$DROPIN" ] || [ -e "$CLAVES_UNIDAD" ] || [ -e "$CLAVES_CASA" ] || return 0
+  paso "Devolver la clave a la API"
+  if [ ! -e "$CLAVE" ]; then
+    install -o "$USUARIO" -g "$USUARIO" -m 600 "$CLAVES_CASA/secret.key" "$CLAVE" || {
+      echo "MAL    no se pudo devolver la clave: sigue en $CLAVES_CASA"
+      return 1
+    }
+  fi
+  # Antes de borrar la copia de jobit-claves: la de la API es un archivo aparte
+  # y es la misma.
+  if [ -L "$CLAVE" ] || { [ -e "$CLAVES_CASA/secret.key" ] && ! cmp -s "$CLAVES_CASA/secret.key" "$CLAVE"; }; then
+    echo "MAL    $CLAVE no es la clave de jobit-claves: no se toca nada"
+    return 1
+  fi
+  if [ -e "$DROPIN" ]; then
+    rm -f "${DROPIN:?}"
+    rmdir "${DROPIN%/*}" 2> /dev/null
+    api_de_vuelta || {
+      echo "MAL    la API no volvió. La clave está en $CLAVE y en $CLAVES_CASA"
+      return 1
+    }
+  fi
+  systemctl disable --now jobit-claves 2> /dev/null
+  rm -f "${CLAVES_UNIDAD:?}" /etc/tmpfiles.d/jobit-claves.conf
+  rm -rf "${CLAVES_CASA:?}" "${CLAVES_LIB:?}" /run/jobit-claves
+  systemctl daemon-reload
+  echo "La API tiene la clave, como antes."
+}
+
+fallar_claves() {
+  trap - EXIT INT TERM HUP
+  echo
+  echo "MAL    $1"
+  volver_claves
+  exit 1
+}
+
+hacer_claves() {
+  paso "Revisar"
+  revisar_claves || exit 1
+
+  trap 'fallar_claves "se cortó antes de terminar"' EXIT
+  trap 'exit 130' INT TERM HUP
+
+  paso "Instalar jobit-claves"
+  id jobit-claves > /dev/null 2>&1 ||
+    useradd --system --user-group --no-create-home --home-dir "$CLAVES_CASA" \
+      --shell /usr/sbin/nologin jobit-claves ||
+    fallar_claves "no se pudo crear el usuario jobit-claves"
+  install -d -m 755 "$CLAVES_LIB" &&
+    install -m 644 "$AQUI/../../api/src/claves-server.ts" "$CLAVES_LIB/claves.ts" &&
+    install -d -o jobit-claves -g jobit-claves -m 700 "$CLAVES_CASA" &&
+    install -o jobit-claves -g jobit-claves -m 400 "$CLAVE" "$CLAVES_CASA/secret.key" &&
+    cmp -s "$CLAVE" "$CLAVES_CASA/secret.key" &&
+    install -m 644 "$AQUI/claves/jobit-claves.conf" /etc/tmpfiles.d/ &&
+    systemd-tmpfiles --create /etc/tmpfiles.d/jobit-claves.conf &&
+    install -m 644 "$AQUI/claves/jobit-claves.service" "$CLAVES_UNIDAD" &&
+    systemctl daemon-reload && systemctl enable jobit-claves &&
+    systemctl restart jobit-claves || fallar_claves "no se pudo instalar jobit-claves"
+  como_jobit curl -fsS -m 5 --retry 15 --retry-delay 1 --retry-all-errors \
+    --unix-socket "$CLAVES_SOCKET" http://claves/salud > /dev/null 2>&1 ||
+    fallar_claves "jobit-claves no contesta"
+  revisar_datos CLAVES_SOCKET="$CLAVES_SOCKET" ||
+    fallar_claves "jobit-claves no descifra todo lo que hay"
+
+  paso "Pasar la API a jobit-claves (unos segundos sin contestar)"
+  mkdir -p "${DROPIN%/*}" && install -m 644 "$AQUI/claves/10-claves.conf" "$DROPIN" &&
+    api_de_vuelta || fallar_claves "la API no arrancó contra jobit-claves"
+  # El entorno trae secretos: solo se busca la línea, no se muestra.
+  como_jobit podman inspect --format '{{range .Config.Env}}{{println .}}{{end}}' jobit-api |
+    grep -xF "CLAVES_SOCKET=$CLAVES_SOCKET" > /dev/null ||
+    fallar_claves "la API no tomó CLAVES_SOCKET: no se saca la clave"
+
+  paso "Sacar la clave de los datos"
+  rm -f "${CLAVE:?}"
+  contesta http://127.0.0.1:3200/ready || fallar_claves "la API no contesta sin la clave"
+
+  paso "Comprobar el encierro"
+  bash "$AQUI/verificar.sh" || fallar_claves "el encierro no es el esperado"
+
+  trap - EXIT INT TERM HUP
+  echo
+  echo "Listo. La clave está en $CLAVES_CASA/secret.key: respaldarla desde ahí."
+  echo "Para volver atrás: sudo $AQUI/cambiar.sh --volver-claves"
+}
+
 volver() {
+  volver_claves || return 1
   volver_tareas
   paso "Volver a systemd"
   de_jobit stop jobit-mcp jobit-api jobit-proxy jobit-lector 2> /dev/null
@@ -619,8 +816,11 @@ case ${1:-} in
   --revisar-salida) revisar_salida ;;
   --salida) hacer_salida ;;
   --volver-salida) volver_salida ;;
+  --revisar-claves) revisar_claves ;;
+  --claves) hacer_claves ;;
+  --volver-claves) volver_claves ;;
   *)
-    sed -n '2,23s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"
+    sed -n '2,31s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"
     exit 2
     ;;
 esac
