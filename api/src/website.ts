@@ -1,4 +1,5 @@
 import { resolveTxt } from 'node:dns/promises'
+import { askLector, lectorUrl } from './lector-client.ts'
 
 /**
  * La verificación del dominio de la empresa, por registro DNS TXT.
@@ -94,6 +95,17 @@ async function withTimeout<T>(
   }
 }
 
+/** En contenedores la API no resuelve nombres de afuera: lo hace el lector. */
+const systemTxt: TxtResolver = async (name) => {
+  if (!lectorUrl()) return resolveTxt(name)
+  const read = await askLector<{ records: string[][] }>(
+    'txt',
+    { name },
+    TIMEOUT_MS,
+  )
+  return read?.records ?? []
+}
+
 /**
  * ¿Existe el TXT con el valor esperado? Un dominio que no resuelve, un resolver
  * caído o un registro que no está dan lo mismo: no verificado.
@@ -101,7 +113,7 @@ async function withTimeout<T>(
 export async function hasRecord(
   hostname: string,
   token: string,
-  resolver: TxtResolver = resolveTxt,
+  resolver: TxtResolver = systemTxt,
 ): Promise<boolean> {
   if (!hostname || !token) return false
   const expected = challengeValue(token)

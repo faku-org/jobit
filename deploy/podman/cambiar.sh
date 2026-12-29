@@ -12,7 +12,14 @@
 #   sudo deploy/podman/cambiar.sh --tareas [--con-alertas]
 #   sudo deploy/podman/cambiar.sh --volver-tareas
 #
-# Si algo falla en --hacer o en --tareas, vuelve atrás solo. No muestra secretos.
+# Con los contenedores ya instalados, cerrar la salida de la API (proxy y lector):
+#
+#   sudo deploy/podman/cambiar.sh --revisar-salida
+#   sudo deploy/podman/cambiar.sh --salida
+#   sudo deploy/podman/cambiar.sh --volver-salida
+#
+# Si algo falla en --hacer, --tareas o --salida, vuelve atrás solo. No muestra
+# secretos.
 set -uo pipefail
 # Si se corta la conexión mientras escribe, que siga: a medio camino es peor.
 trap '' PIPE
@@ -36,6 +43,9 @@ UNIDADES=/etc/containers/systemd/users/$uid
 # Quadlet ignora los archivos que no son unidades.
 REGISTRO=$UNIDADES/tareas-antes
 TIMERS_USUARIO=/etc/systemd/user
+# Las unidades de antes de --salida, para volver. Fuera de UNIDADES: Quadlet
+# también lee las subcarpetas.
+ANTES=/etc/containers/jobit-antes-salida
 cd / || exit 2
 
 paso() { echo && echo "== $1"; }
@@ -81,6 +91,47 @@ variables_distintas() {
   done
   systemctl show -p EnvironmentFiles --value jobit-api jobit-mcp |
     awk -v conocido="$ENTORNO" 'NF && $1 != conocido { print $1 }'
+}
+
+# Usa no() y si() de quien la llama.
+revisar_salida_codigo() {
+  local lista nombre valor host fuera= cerrado=
+  if [ -e "$RAIZ/api/src/egress-proxy.ts" ] && [ -e "$RAIZ/api/src/lector.ts" ]; then
+    si "el servidor tiene el código del proxy y del lector"
+  else
+    no "falta el código del proxy y del lector en $RAIZ: primero el release y el deploy"
+    return
+  fi
+  lista=$(sed -n "/^export const DOMAINS = \[/,/^]/s/^  '\(.*\)',\$/\1/p" \
+    "$RAIZ/api/src/egress-proxy.ts")
+  for nombre in EMBEDDER_URL ANTHROPIC_BASE_URL ELEVENLABS_BASE_URL DLOCALGO_BASE_URL; do
+    valor=$(valor_en "$ENTORNO" "$nombre")
+    [ -z "$valor" ] && continue
+    host=$(sed -nE 's#^https://([^/:?]+)(:443)?([/?].*)?$#\1#p' <<< "$valor")
+    [ -n "$host" ] && grep -qxF "$host" <<< "$lista" || fuera="$fuera $nombre"
+  done
+  if [ -z "$fuera" ]; then
+    si "lo que configura api/.env está en la lista del proxy"
+  else
+    no "el proxy no dejaría llegar a lo que dicen:$fuera"
+  fi
+  if [ -n "$(valor_en "$ENTORNO" REDIS_URL)" ]; then
+    no "REDIS_URL está puesta: la API ya no llega a un Redis de afuera"
+  fi
+  valor=$(valor_en "$ENTORNO" CF_ACCESS_TEAM_DOMAIN)
+  if [ -n "$valor" ] && ! grep -qiE '^(https://)?[a-z0-9-]+\.cloudflareaccess\.com/*$' <<< "$valor"; then
+    no "CF_ACCESS_TEAM_DOMAIN no es <equipo>.cloudflareaccess.com: el proxy no lo dejaría"
+  fi
+  # El proxy y el lector corren con UIDs propios: leen como "otros".
+  for nombre in api/src api/node_modules; do
+    [ -z "$(find -H "$RAIZ/$nombre" -maxdepth 0 ! -perm -o=rx)" ] || cerrado="$cerrado $nombre"
+  done
+  [ -z "$(find "$RAIZ/api/src" ! -perm -o=r -print -quit)" ] || cerrado="$cerrado api/src/*"
+  if [ -z "$cerrado" ]; then
+    si "el proxy y el lector pueden leer su código"
+  else
+    no "no son legibles para otros:$cerrado (sudo chmod -R o+rX)"
+  fi
 }
 
 revisar() {
@@ -157,6 +208,8 @@ revisar() {
     fi
   done
 
+  revisar_salida_codigo
+
   echo "dato   carpeta de $USUARIO: $(casa_actual)"
   if grep -q "^$USUARIO:" /etc/subuid; then
     echo "dato   $USUARIO ya tiene un rango de usuarios"
@@ -190,6 +243,8 @@ revisar_tareas() {
   else
     no "primero la API y el MCP tienen que estar en contenedores (--hacer)"
   fi
+  [ -e "$UNIDADES/jobit-proxy.container" ] ||
+    no "falta el proxy: las alertas salen por él (--salida)"
   if [ -e "$UNIDADES/jobit-purge.container" ] || [ -e "$UNIDADES/jobit-alerts.container" ]; then
     no "las tareas ya están en contenedores"
   fi
@@ -301,7 +356,7 @@ hacer_tareas() {
   done
   mkdir -p "$TIMERS_USUARIO" &&
     install -m 644 "$AQUI/jobit-purge.container" "$AQUI/jobit-alerts.container" \
-      "$AQUI/jobit-tareas.network" "$UNIDADES/" &&
+      "$UNIDADES/" &&
     install -m 644 "$AQUI/../jobit-purge.timer" "$AQUI/../jobit-alerts.timer" \
       "$TIMERS_USUARIO/" &&
     de_jobit daemon-reload || fallar_tareas "no se pudieron instalar las unidades"
@@ -338,8 +393,8 @@ hacer_tareas() {
 volver() {
   volver_tareas
   paso "Volver a systemd"
-  de_jobit stop jobit-mcp jobit-api 2> /dev/null
-  rm -f "$UNIDADES"/jobit-*
+  de_jobit stop jobit-mcp jobit-api jobit-proxy jobit-lector 2> /dev/null
+  rm -f "$UNIDADES"/jobit-* "${ANTES:?}"/jobit-*
   de_jobit daemon-reload 2> /dev/null
   # Si la unidad era un enlace al repo, `disable` lo borró. Se copia y no se
   # enlaza: root no puede leer su unidad de una carpeta que escribe `jobit`.
@@ -419,6 +474,7 @@ hacer() {
   imagen=$(sed -n 's/^Image=//p' "$AQUI/jobit-api.container")
   como_jobit podman pull -q "$imagen" || fallar "no se pudo bajar la imagen"
   install -m 644 "$AQUI"/jobit-api.container "$AQUI"/jobit-mcp.container \
+    "$AQUI"/jobit-proxy.container "$AQUI"/jobit-lector.container \
     "$AQUI"/*.network "$UNIDADES/" &&
     de_jobit daemon-reload || fallar "no se pudieron instalar las unidades"
 
@@ -437,6 +493,116 @@ hacer() {
   echo "Listo. Para volver atrás: sudo $AQUI/cambiar.sh --volver"
 }
 
+revisar_salida() {
+  local malas=0 tarea
+  no() {
+    echo "NO     $1"
+    malas=$((malas + 1))
+  }
+  si() { echo "bien   $1"; }
+
+  if [ -e "$UNIDADES/jobit-api.container" ] && de_jobit is-active --quiet jobit-api; then
+    si "la API corre en su contenedor"
+  else
+    no "primero la API y el MCP tienen que estar en contenedores (--hacer)"
+  fi
+  if [ -e "$UNIDADES/jobit-proxy.container" ]; then
+    no "la salida ya pasa por el proxy"
+  fi
+  for tarea in jobit-alerts jobit-purge; do
+    case $(de_jobit is-active "$tarea" 2> /dev/null) in
+      active | activating) no "$tarea está corriendo: esperar a que termine" ;;
+    esac
+  done
+  revisar_salida_codigo
+
+  echo
+  if [ "$malas" -gt 0 ]; then
+    echo "$malas cosa(s) para resolver antes de cerrar la salida."
+    return 1
+  fi
+  echo "Se puede cerrar la salida."
+}
+
+volver_salida() {
+  local tarea
+  paso "Volver a la salida directa"
+  if [ ! -e "$ANTES/jobit-api.container" ]; then
+    echo "No hay nada guardado de antes de --salida."
+    return 1
+  fi
+  for tarea in purge alerts; do
+    if [ ! -e "$UNIDADES/jobit-$tarea.container" ]; then
+      # Se volvió atrás después de --salida: no la reinstala.
+      rm -f "${ANTES:?}/jobit-$tarea.container"
+    elif [ ! -e "$ANTES/jobit-$tarea.container" ]; then
+      echo "MAL    jobit-$tarea se instaló después: primero --volver-tareas"
+      return 1
+    fi
+  done
+  de_jobit stop jobit-proxy jobit-lector 2> /dev/null
+  rm -f "${UNIDADES:?}"/jobit-proxy.container "${UNIDADES:?}"/jobit-lector.container \
+    "${UNIDADES:?}"/jobit-*.network
+  install -m 644 "$ANTES"/jobit-* "$UNIDADES/" && de_jobit daemon-reload &&
+    de_jobit restart jobit-api && de_jobit start jobit-mcp &&
+    contesta http://127.0.0.1:3200/ready || {
+    echo "MAL    la API no volvió: las unidades de antes están en $ANTES"
+    return 1
+  }
+  rm -f "${ANTES:?}"/jobit-*
+  echo "La API contesta, con la salida como antes."
+}
+
+fallar_salida() {
+  trap - EXIT INT TERM HUP
+  echo
+  echo "MAL    $1"
+  volver_salida
+  exit 1
+}
+
+hacer_salida() {
+  local tarea imagen
+  paso "Revisar"
+  revisar_salida || exit 1
+
+  paso "Guardar las unidades de ahora"
+  install -d -m 755 "$ANTES" && rm -f "${ANTES:?}"/jobit-* &&
+    cp -p "$UNIDADES"/jobit-*.container "$UNIDADES"/jobit-*.network "$ANTES/" ||
+    { echo "MAL    no se pudieron guardar en $ANTES" && exit 1; }
+  imagen=$(sed -n 's/^Image=//p' "$AQUI/jobit-proxy.container")
+  como_jobit podman pull -q "$imagen" || { echo "MAL    no se pudo bajar la imagen" && exit 1; }
+
+  trap 'fallar_salida "se cortó antes de terminar"' EXIT
+  trap 'exit 130' INT TERM HUP
+
+  paso "Instalar el proxy y el lector"
+  install -m 644 "$AQUI"/jobit-api.container "$AQUI"/jobit-proxy.container \
+    "$AQUI"/jobit-lector.container "$AQUI"/*.network "$UNIDADES/" ||
+    fallar_salida "no se pudieron instalar las unidades"
+  for tarea in purge alerts; do
+    [ ! -e "$UNIDADES/jobit-$tarea.container" ] ||
+      install -m 644 "$AQUI/jobit-$tarea.container" "$UNIDADES/" ||
+      fallar_salida "no se pudo instalar jobit-$tarea"
+  done
+  rm -f "${UNIDADES:?}/jobit-tareas.network"
+  de_jobit daemon-reload || fallar_salida "systemd no tomó las unidades"
+
+  paso "Reiniciar la API (unos segundos sin contestar)"
+  de_jobit start jobit-proxy jobit-lector || fallar_salida "el proxy o el lector no arrancaron"
+  de_jobit restart jobit-api || fallar_salida "la API no arrancó"
+  de_jobit start jobit-mcp || fallar_salida "el MCP no arrancó"
+  contesta http://127.0.0.1:3200/ready || fallar_salida "la API no contesta"
+  contesta http://127.0.0.1:3301/health || fallar_salida "el MCP no contesta"
+
+  paso "Comprobar el encierro"
+  bash "$AQUI/verificar.sh" || fallar_salida "el encierro no es el esperado"
+
+  trap - EXIT INT TERM HUP
+  echo
+  echo "Listo. Para volver atrás: sudo $AQUI/cambiar.sh --volver-salida"
+}
+
 case ${1:-} in
   --revisar) revisar ;;
   --hacer) hacer ;;
@@ -450,8 +616,11 @@ case ${1:-} in
     esac
     ;;
   --volver-tareas) volver_tareas ;;
+  --revisar-salida) revisar_salida ;;
+  --salida) hacer_salida ;;
+  --volver-salida) volver_salida ;;
   *)
-    sed -n '2,16s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"
+    sed -n '2,23s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"
     exit 2
     ;;
 esac

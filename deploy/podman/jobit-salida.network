@@ -1,8 +1,5 @@
-# Red de salida: hoy la usa solo la API, que necesita llegar al correo, la IA,
-# los pagos y los sitios que las personas enlazan. Está separada de la interna
-# para que tener internet sea una decisión por contenedor y no lo normal.
-# La etapa 2 de docs/contenedores.md la reemplaza por un proxy con lista de
-# dominios permitidos.
+# Red con internet: solo el proxy y el lector. La API y las alertas no están:
+# salen por el proxy, a la lista de dominios.
 [Unit]
 Description=JobIt, red con salida a internet
 

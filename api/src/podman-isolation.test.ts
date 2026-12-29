@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, test } from 'bun:test'
+import { DOMAINS } from './egress-proxy'
 
 /**
  * Guardarraíles del encierro de docs/contenedores.md.
@@ -28,11 +29,13 @@ function values(file: string, key: string): string[] {
 }
 
 describe('contenedores de Podman', () => {
-  test('están los de las etapas 1 y 4', () => {
+  test('están los de las etapas 1, 2 y 4', () => {
     expect(containers.sort()).toEqual([
       'jobit-alerts.container',
       'jobit-api.container',
+      'jobit-lector.container',
       'jobit-mcp.container',
+      'jobit-proxy.container',
       'jobit-purge.container',
     ])
   })
@@ -42,11 +45,11 @@ describe('contenedores de Podman', () => {
     expect(values(file, 'DropCapability')).toEqual(['all'])
     expect(values(file, 'NoNewPrivileges')).toEqual(['true'])
     expect(values(file, 'AddCapability')).toEqual([])
-    // PodmanArgs puede abrir cualquier cosa: solo tapar rutas y, en las
-    // alertas, sus variables.
+    // PodmanArgs puede abrir cualquier cosa: solo tapar rutas y pasar las
+    // variables que cada unidad recorta de api/.env.
     for (const arg of values(file, 'PodmanArgs')) {
       expect(arg).toMatch(
-        /^--security-opt=mask=\/srv\/jobit\/[^ ]+$|^--env-file=%t\/jobit-alerts\.env$/,
+        /^--security-opt=mask=\/srv\/jobit\/[^ ]+$|^--env-file=%t\/jobit-(alerts|proxy)\.env$/,
       )
     }
   })
@@ -131,18 +134,75 @@ describe('contenedores de Podman', () => {
     },
   )
 
-  test('la purga no tiene red y las alertas no están con la API', () => {
+  test('la purga no tiene red', () => {
     expect(values('jobit-purge.container', 'Network')).toEqual(['none'])
-    expect(values('jobit-alerts.container', 'Network')).toEqual([
-      'jobit-tareas.network',
-    ])
-    expect(values('jobit-tareas.network', 'Options')).toEqual([
-      'isolate=strict',
-    ])
-    const inThatNetwork = containers.filter((file) =>
-      values(file, 'Network').includes('jobit-tareas.network'),
+  })
+
+  test('solo el proxy y el lector tienen salida a internet', () => {
+    const outside = containers.filter((file) =>
+      values(file, 'Network').includes('jobit-salida.network'),
     )
-    expect(inThatNetwork).toEqual(['jobit-alerts.container'])
+    expect(outside.sort()).toEqual([
+      'jobit-lector.container',
+      'jobit-proxy.container',
+    ])
+  })
+
+  // Dos contenedores en una red se alcanzan: cada par tiene la suya.
+  test.each([
+    ['jobit-api-proxy.network', ['api', 'proxy']],
+    ['jobit-alerts-proxy.network', ['alerts', 'proxy']],
+    ['jobit-api-lector.network', ['api', 'lector']],
+    ['jobit-interna.network', ['api', 'mcp']],
+  ])('%s no tiene internet y junta solo a los suyos', (network, members) => {
+    expect(values(network, 'Internal')).toEqual(['true'])
+    expect(
+      containers
+        .filter((file) => values(file, 'Network').includes(network))
+        .sort(),
+    ).toEqual(members.map((name) => `jobit-${name}.container`))
+    if (network !== 'jobit-interna.network') {
+      expect(values(network, 'Options')).toEqual(['isolate=strict'])
+    }
+  })
+
+  test.each([
+    ['jobit-proxy.container', '0:20000:4096'],
+    ['jobit-lector.container', '0:30000:4096'],
+  ])('%s no ve datos ni secretos', (file, map) => {
+    for (const volume of values(file, 'Volume')) {
+      const [path, , mode] = volume.split(':')
+      expect(path).not.toMatch(/\/data\b|\.env/)
+      expect(mode).toBe('ro')
+    }
+    expect(values(file, 'EnvironmentFile')).toEqual([])
+    expect(values(file, 'Secret')).toEqual([])
+    expect(values(file, 'UIDMap')).toEqual([map])
+    expect(values(file, 'GIDMap')).toEqual([map])
+  })
+
+  test('la API y las alertas salen por el proxy', () => {
+    for (const file of ['jobit-api.container', 'jobit-alerts.container']) {
+      expect(values(file, 'Environment')).toContain(
+        'HTTPS_PROXY=http://jobit-proxy:3128',
+      )
+    }
+    expect(values('jobit-api.container', 'Environment')).toContain(
+      'LECTOR_URL=http://jobit-lector:3310',
+    )
+  })
+
+  // cambiar.sh lee la lista con sed para avisar antes de tocar nada.
+  test('cambiar.sh puede leer la lista de dominios', () => {
+    const lines = readFileSync(
+      join(dir, '../../api/src/egress-proxy.ts'),
+      'utf8',
+    )
+      .split('\n')
+      .flatMap(
+        (line) => /^ {2}'([a-z0-9.-]+)',$/.exec(line.trimEnd())?.[1] ?? [],
+      )
+    expect(lines).toEqual([...DOMAINS])
   })
 
   // Las alertas reciben solo las variables de una lista. Si el correo empieza a
