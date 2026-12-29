@@ -39,11 +39,17 @@ const isHttpUrl = (value: string): boolean => {
   }
 }
 
+const ENTITIES: Record<string, string> = {
+  amp: '&',
+  quot: '"',
+  '#39': "'",
+}
+
 const decode = (value: string): string =>
-  value
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
+  value.replace(
+    /&(amp|quot|#39);/g,
+    (match, name: string) => ENTITIES[name] ?? match,
+  )
 
 /** Departamentos como slugs de la portada: Treinta y Tres -> treinta-y-tres. */
 export function departmentSlugs(): string[] {

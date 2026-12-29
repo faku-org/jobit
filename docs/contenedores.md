@@ -13,16 +13,15 @@ alguien toma esta parte, ¿qué se lleva?**
 
 ## Dónde estamos
 
-**La etapa 1 corre en producción desde el 26 de diciembre de 2026**: la API y el
-MCP son contenedores del usuario `jobit`, con la configuración de
-[`../deploy/podman/`](../deploy/podman/). Sus unidades de systemd de `deploy/`
+**Las etapas 1 y 4 corren en producción**: la API y el MCP desde el 26 de
+diciembre de 2026, y la purga y las alertas desde el 28. Todos son contenedores
+del usuario `jobit`, con la configuración de
+[`../deploy/podman/`](../deploy/podman/). Las unidades de systemd de `deploy/`
 quedan para volver atrás y para instalaciones sin contenedores.
 
-Lo demás sigue fuera de los contenedores:
-
-- **Tareas diarias** (purga y alertas): corren directo en el servidor como
-  `jobit`, con los timers de `deploy/`, hasta que alguien haga el cambio de la
-  [etapa 4](#etapa-4-las-tareas-diarias).
+- **Alertas a empresas**: el contenedor está instalado con el timer apagado, así
+  que hoy no salen esos correos (ver
+  [etapa 4](#etapa-4-las-tareas-diarias)).
 - **Scrapeo**: corre en la PC y sube el resultado. En el servidor no se corre,
   así que no tiene contenedor (ver "Agenda" en [`worker.md`](worker.md)).
 

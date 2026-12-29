@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto'
 import * as companies from './companies.ts'
 import type { Company } from './companies.ts'
 import { decrypt, encrypt, encryptionEnabled } from './crypto.ts'
@@ -367,10 +368,9 @@ const RECOVERY_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'
 const RECOVERY_LENGTH = 10
 
 function mintRecoveryCode(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(RECOVERY_LENGTH))
   let code = ''
-  for (const byte of bytes)
-    code += RECOVERY_ALPHABET[byte % RECOVERY_ALPHABET.length]
+  for (let i = 0; i < RECOVERY_LENGTH; i++)
+    code += RECOVERY_ALPHABET[randomInt(RECOVERY_ALPHABET.length)]
   return code
 }
 

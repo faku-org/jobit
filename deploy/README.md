@@ -7,7 +7,7 @@ dependencias y reinicia la API.
 
 Todo lo de acá es de una sola vez, en el VPS.
 
-En producción la API y el MCP corren en contenedores de Podman sin root, con una
+En producción la API, el MCP, la purga y las alertas corren en contenedores de Podman sin root, con una
 red interna: los archivos están en [`podman/`](podman/) y los pasos, en
 [`../docs/contenedores.md`](../docs/contenedores.md). Las unidades de systemd de
 esta página quedan para una instalación nueva y para volver atrás.
@@ -443,7 +443,7 @@ sudo systemctl start jobit-alerts.service
 y borra las postulaciones de ofertas cerradas hace más de 30 días. La política de
 privacidad lo promete (punto 11): sin este timer no se borra nada.
 
-En producción la purga y las alertas pueden correr en contenedores, con los
+En producción la purga y las alertas corren en contenedores, con los
 timers del usuario `jobit`: ver "Etapa 4" en
 [`../docs/contenedores.md`](../docs/contenedores.md). Las unidades de acá quedan
 para una instalación sin contenedores y para volver atrás.
