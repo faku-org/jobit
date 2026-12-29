@@ -3,8 +3,9 @@ import { type Job, type JobsFile } from '../types.ts'
 import { button, hero, section, webPage } from './components.ts'
 import { escapeHtml, publicOrigin } from './html.ts'
 import { icon } from './icons.ts'
-import { dateLabel } from './job.ts'
+import { dateLabel, salaryLabel } from './job.ts'
 import { layout } from './layout.ts'
+import { MIN_COMBO_OFFERS, postedDay } from './sitemap.ts'
 import { CATEGORIES, categoryLabel } from '@jobit/worker/categories'
 import { companyDisplayName } from '@jobit/worker/company'
 import { departmentOf } from '@jobit/worker/departments'
@@ -14,13 +15,30 @@ import { ROLES, roleOf } from '@jobit/worker/roles'
 const rowLink = (href: string | null, label: string): string =>
   href ? `<a href="${href}">${escapeHtml(label)}</a>` : escapeHtml(label)
 
+/** Lo que la fuente publica de una oferta: fecha, sueldo y requisitos. */
+const jobFacts = (job: Job): string => {
+  const posted = dateLabel(postedDay(job.date_posted) ?? null)
+  const facts = [posted && `Publicado el ${posted}`, salaryLabel(job)]
+    .filter(Boolean)
+    .join(' · ')
+  const requirements = job.requirements?.replace(/\s+/g, ' ').trim() ?? ''
+  const short =
+    requirements.length > 160
+      ? `${requirements.slice(0, 160).trimEnd()}…`
+      : requirements
+  return [facts, short && `Requisitos: ${short}`]
+    .filter(Boolean)
+    .map((line) => `<div class="where">${escapeHtml(line as string)}</div>`)
+    .join('')
+}
+
 export const jobListHtml = (jobs: Job[]): string =>
   jobs
     .slice(0, 100)
     .map((job) => {
       const where =
         [job.city, job.department].filter(Boolean).join(', ') || 'Uruguay'
-      return `<li><a href="/empleo/${encodeURIComponent(job.id)}">${escapeHtml(job.title)}</a><div class="where"><span>${icon('building', 14)}${escapeHtml(companyDisplayName(job.company) ?? 'JobIt')}</span><span>${icon('pin', 14)}${escapeHtml(where)}</span></div></li>`
+      return `<li><a href="/empleo/${encodeURIComponent(job.id)}">${escapeHtml(job.title)}</a><div class="where"><span>${icon('building', 14)}${escapeHtml(companyDisplayName(job.company) ?? 'JobIt')}</span><span>${icon('pin', 14)}${escapeHtml(where)}</span></div>${jobFacts(job)}</li>`
     })
     .join('')
 
@@ -57,6 +75,10 @@ export function listPageHtml(options: {
   featured?: { id: string; title: string; jobs: Job[] }
   /** Rótulo de la sección con todas las ofertas; por defecto «Ofertas abiertas». */
   jobsTitle?: string
+  /** Cuándo se juntaron las ofertas (`scraped_at` del feed). */
+  updated: string
+  /** Secciones extra debajo del listado. */
+  after?: string
 }): string {
   const { jobs } = options
   const featured = options.featured
@@ -73,22 +95,18 @@ export function listPageHtml(options: {
 ${hero(
   escapeHtml(options.eyebrow),
   escapeHtml(options.title),
-  escapeHtml(options.intro),
+  `${escapeHtml(options.intro)} Actualizado el ${dateLabel(options.updated)}.`,
   [
     button(`/${options.appQuery}`, 'Ver y filtrar en JobIt'),
     button('/mercado', 'Ver el mercado laboral', 'ghost'),
   ],
 )}
-${featuredHtml}${section('ofertas', options.jobsTitle ?? 'Ofertas abiertas', `<ul class="jobs">${jobListHtml(jobs)}</ul>`, jobCountNote(jobs.length))}`
+${featuredHtml}${section('ofertas', options.jobsTitle ?? 'Ofertas abiertas', `<ul class="jobs">${jobListHtml(jobs)}</ul>`, jobCountNote(jobs.length))}${options.after ?? ''}`
 
   const base = webPage(options.title, options.description, options.path)
   const itemList = jobItemListLd(jobs)
   const jsonLd = [
-    ...(Array.isArray(base.jsonLd)
-      ? base.jsonLd
-      : base.jsonLd
-        ? [base.jsonLd]
-        : []),
+    { ...(base.jsonLd as object), dateModified: options.updated },
     ...(itemList ? [itemList] : []),
   ]
   return layout({ ...base, jsonLd }, body, { wide: true })
@@ -213,39 +231,62 @@ export const jobsByDepartment = (feed: JobsFile, department: string): Job[] => {
 export const jobsByRole = (feed: JobsFile, slug: string): Job[] =>
   feedJobs(feed, (job) => roleOf(job.title)?.slug === slug)
 
-export const categoryPageHtml = (slug: string, jobs: Job[]): string =>
+const MONTH = new Intl.DateTimeFormat('es-UY', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'America/Montevideo',
+})
+
+/** El título que alguien escribe en un buscador, con la cantidad y el mes. */
+const listingTitle = (what: string, count: number, updated: string): string =>
+  `Ofertas de trabajo ${what}: ${count} ${count === 1 ? 'aviso' : 'avisos'} (${MONTH.format(new Date(updated))})`
+
+const roleLabel = (slug: string): string =>
+  ROLES.find((role) => role.slug === slug)?.label ?? slug
+
+export const categoryPageHtml = (
+  slug: string,
+  jobs: Job[],
+  updated: string,
+): string =>
   listPageHtml({
-    title: `Ofertas en ${categoryLabel(slug)}`,
+    title: listingTitle(`en ${categoryLabel(slug)}`, jobs.length, updated),
     eyebrow: 'Rubro',
-    description: `Todas las ofertas de ${categoryLabel(slug)} publicadas en JobIt, actualizadas con cada scrapeo.`,
+    description: `Todas las ofertas de ${categoryLabel(slug)} en Uruguay publicadas en JobIt, actualizadas con cada scrapeo.`,
     path: `/rubro/${encodeURIComponent(slug)}`,
     intro: `Estas son las ofertas de ${categoryLabel(slug)} que hay hoy en el tablero.`,
     jobs,
+    updated,
     appQuery: `?category=${encodeURIComponent(slug)}`,
   })
 
-export const departmentPageHtml = (department: string, jobs: Job[]): string => {
+export const departmentPageHtml = (
+  department: string,
+  jobs: Job[],
+  updated: string,
+): string => {
   const noExperience = jobs.filter((job) => job.no_experience)
-  const path = `/departamento/${encodeURIComponent(department)}`
+  const common = {
+    title: listingTitle(`en ${department}`, jobs.length, updated),
+    eyebrow: 'Departamento',
+    path: `/departamento/${encodeURIComponent(department)}`,
+    jobs,
+    updated,
+  }
   if (noExperience.length === 0)
     return listPageHtml({
-      title: `Ofertas de trabajo en ${department}`,
-      eyebrow: 'Departamento',
+      ...common,
       description: `Ofertas de trabajo en ${department}, Uruguay, reunidas en JobIt y actualizadas con cada scrapeo.`,
-      path,
       intro: `Estas son las ofertas publicadas para ${department}.`,
-      jobs,
       appQuery: `?department=${encodeURIComponent(department)}`,
     })
 
   const count = noExperience.length
+  const phrase = `${count} ${count === 1 ? 'oferta que no pide' : 'ofertas que no piden'} experiencia previa`
   return listPageHtml({
-    title: `Trabajo sin experiencia en ${department}`,
-    eyebrow: 'Departamento',
-    description: `Ofertas de trabajo sin experiencia en ${department}, Uruguay: ${count} ${count === 1 ? 'oferta que no pide' : 'ofertas que no piden'} experiencia previa y el resto de las ofertas del departamento, actualizadas en JobIt.`,
-    path,
-    intro: `En ${department} hay ${count} ${count === 1 ? 'oferta que no pide' : 'ofertas que no piden'} experiencia previa. Abajo están primero esas ofertas y después todas las del departamento.`,
-    jobs,
+    ...common,
+    description: `Ofertas de trabajo en ${department}, Uruguay: ${phrase} y el resto de las ofertas del departamento, actualizadas en JobIt.`,
+    intro: `En ${department} hay ${phrase}. Abajo están primero esas ofertas y después todas las del departamento.`,
     jobsTitle: `Todas las ofertas en ${department}`,
     appQuery: `?department=${encodeURIComponent(department)}&no_experience=true`,
     featured: {
@@ -256,16 +297,61 @@ export const departmentPageHtml = (department: string, jobs: Job[]): string => {
   })
 }
 
-export const rolePageHtml = (slug: string, jobs: Job[]): string => {
-  const label = ROLES.find((role) => role.slug === slug)?.label ?? slug
+/** Enlaces a las páginas del puesto en cada departamento que llega al piso. */
+const roleDepartmentLinks = (slug: string, jobs: Job[]): string => {
+  const counts = new Map<string, number>()
+  for (const job of jobs) {
+    const department = departmentOf(job.department ?? undefined)
+    if (department) counts.set(department, (counts.get(department) ?? 0) + 1)
+  }
+  const entries = [...counts]
+    .filter(([, count]) => count >= MIN_COMBO_OFFERS)
+    .sort((a, b) => b[1] - a[1])
+    .map(([department, count]) => ({
+      label: department,
+      count,
+      href: `/puesto/${encodeURIComponent(slug)}/${encodeURIComponent(department)}`,
+    }))
+  return entries.length
+    ? section('por-departamento', 'Por departamento', rankList(entries))
+    : ''
+}
+
+export const rolePageHtml = (
+  slug: string,
+  jobs: Job[],
+  updated: string,
+): string => {
+  const label = roleLabel(slug)
   return listPageHtml({
-    title: `Ofertas de ${label}`,
+    title: listingTitle(`de ${label} en Uruguay`, jobs.length, updated),
     eyebrow: 'Puesto',
     description: `Ofertas de ${label} en Uruguay, reunidas en JobIt.`,
     path: `/puesto/${encodeURIComponent(slug)}`,
     intro: `Estas son las ofertas para ${label} que hay hoy.`,
     jobs,
+    updated,
     appQuery: `?q=${encodeURIComponent(label)}`,
+    after: roleDepartmentLinks(slug, jobs),
+  })
+}
+
+export const roleDepartmentPageHtml = (
+  slug: string,
+  department: string,
+  jobs: Job[],
+  updated: string,
+): string => {
+  const label = roleLabel(slug)
+  return listPageHtml({
+    title: listingTitle(`de ${label} en ${department}`, jobs.length, updated),
+    eyebrow: 'Puesto y departamento',
+    description: `Ofertas de ${label} en ${department}, Uruguay, con fecha, sueldo y requisitos cuando la fuente los publica.`,
+    path: `/puesto/${encodeURIComponent(slug)}/${encodeURIComponent(department)}`,
+    intro: `Estas son las ofertas para ${label} en ${department} que hay hoy.`,
+    jobs,
+    updated,
+    appQuery: `?q=${encodeURIComponent(label)}&department=${encodeURIComponent(department)}`,
   })
 }
 

@@ -141,6 +141,13 @@ describe('páginas indexables', () => {
     expect(response.headers.get('location')).toBe('/departamento/Montevideo')
   })
 
+  test('puesto y departamento con pocas ofertas da 404', async () => {
+    expect((await call('/puesto/vendedor/Montevideo')).status).toBe(404)
+    expect((await call('/puesto/vendedor/Uruguay')).status).toBe(404)
+    const response = await call('/puesto/vendedor/montevideo')
+    expect(response.headers.get('location')).toBe('/puesto/vendedor/Montevideo')
+  })
+
   test('un país que no es departamento da 404', async () => {
     expect((await call('/departamento/Uruguay')).status).toBe(404)
   })

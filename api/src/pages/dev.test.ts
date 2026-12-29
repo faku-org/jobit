@@ -87,7 +87,11 @@ describe('páginas SSR: anotaciones solo en desarrollo', () => {
     expect(ficha).toContain(`<script src="${DEV_ANNOTATE_SRC}"></script>`)
     expect(ficha.split('@react-refresh').length - 1).toBe(1)
 
-    const listado = categoryPageHtml('ventas', [job()])
+    const listado = categoryPageHtml(
+      'ventas',
+      [job()],
+      '2026-12-29T12:00:00.000Z',
+    )
     expect(listado).toContain(`<script src="${DEV_ANNOTATE_SRC}"></script>`)
 
     const page = layout(
@@ -100,7 +104,11 @@ describe('páginas SSR: anotaciones solo en desarrollo', () => {
   test('en producción no hay script de anotaciones ni preámbulo', () => {
     process.env.ISLAND_SRC = '/assets/job-island-abc.js'
     const ficha = jobPageHtml(job(), [], '/assets/job-island-abc.js')
-    const listado = categoryPageHtml('ventas', [job()])
+    const listado = categoryPageHtml(
+      'ventas',
+      [job()],
+      '2026-12-29T12:00:00.000Z',
+    )
     const page = layout(
       { title: 'Prensa', description: 'Marca', path: '/press' },
       '<h1>Prensa</h1>',

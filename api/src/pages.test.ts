@@ -28,6 +28,7 @@ import {
   opensLabel,
   pressPageHtml,
   publishPageHtml,
+  roleDepartmentPageHtml,
   rolePageHtml,
   serviceJsonLd,
   servicePageHtml,
@@ -908,10 +909,16 @@ describe('marketPageHtml', () => {
 
 describe('páginas de listado con la estética nueva', () => {
   test('el rubro abre con la isla, los botones y las ofertas como tarjetas con enlace', () => {
-    const html = categoryPageHtml('ventas', [job(), job({ id: 'job-2' })])
+    const html = categoryPageHtml(
+      'ventas',
+      [job(), job({ id: 'job-2' })],
+      '2026-12-29T12:00:00.000Z',
+    )
     expect(html).toContain('<section class="island">')
     expect(html).toContain('<p class="eyebrow">Rubro</p>')
-    expect(html).toContain('<h1>Ofertas en Ventas y comercial</h1>')
+    expect(html).toContain(
+      '<h1>Ofertas de trabajo en Ventas y comercial: 2 avisos (diciembre de 2026)</h1>',
+    )
     expect(html).toContain('class="btn" href="/?category=ventas"')
     expect(html).toContain('class="btn ghost" href="/mercado"')
     expect(html).toContain('<ul class="jobs">')
@@ -922,29 +929,38 @@ describe('páginas de listado con la estética nueva', () => {
   })
 
   test('departamento y puesto usan el mismo molde y su propio rótulo', () => {
-    expect(departmentPageHtml('Montevideo', [job()])).toContain(
-      '<p class="eyebrow">Departamento</p>',
-    )
-    expect(rolePageHtml('vendedor', [job()])).toContain(
-      '<p class="eyebrow">Puesto</p>',
-    )
+    expect(
+      departmentPageHtml('Montevideo', [job()], '2026-12-29T12:00:00.000Z'),
+    ).toContain('<p class="eyebrow">Departamento</p>')
+    expect(
+      rolePageHtml('vendedor', [job()], '2026-12-29T12:00:00.000Z'),
+    ).toContain('<p class="eyebrow">Puesto</p>')
   })
 
   test('un departamento sin ofertas sin experiencia mantiene el listado simple', () => {
-    const html = departmentPageHtml('Salto', [job({ no_experience: false })])
-    expect(html).toContain('<h1>Ofertas de trabajo en Salto</h1>')
+    const html = departmentPageHtml(
+      'Salto',
+      [job({ no_experience: false })],
+      '2026-12-29T12:00:00.000Z',
+    )
+    expect(html).toContain(
+      '<h1>Ofertas de trabajo en Salto: 1 aviso (diciembre de 2026)</h1>',
+    )
     expect(html).not.toContain('sin-experiencia')
   })
 
   test('un departamento con ofertas sin experiencia las destaca primero', () => {
-    const html = departmentPageHtml('Montevideo', [
-      job(),
-      job({ id: 'job-2', no_experience: false }),
-    ])
-    expect(html).toContain(
-      '<title>Trabajo sin experiencia en Montevideo</title>',
+    const html = departmentPageHtml(
+      'Montevideo',
+      [job(), job({ id: 'job-2', no_experience: false })],
+      '2026-12-29T12:00:00.000Z',
     )
-    expect(html).toContain('<h1>Trabajo sin experiencia en Montevideo</h1>')
+    expect(html).toContain(
+      '<title>Ofertas de trabajo en Montevideo: 2 avisos (diciembre de 2026)</title>',
+    )
+    expect(html).toContain(
+      '<h1>Ofertas de trabajo en Montevideo: 2 avisos (diciembre de 2026)</h1>',
+    )
     expect(html).toContain('id="sin-experiencia"')
     expect(html).toContain('href="/?department=Montevideo&no_experience=true"')
     expect(html.indexOf('id="sin-experiencia"')).toBeLessThan(
@@ -953,19 +969,23 @@ describe('páginas de listado con la estética nueva', () => {
   })
 
   test('un solo aviso va en singular y más de cien dicen cuántas se muestran', () => {
-    expect(categoryPageHtml('ventas', [job()])).toContain('1 oferta<')
+    expect(
+      categoryPageHtml('ventas', [job()], '2026-12-29T12:00:00.000Z'),
+    ).toContain('1 oferta<')
     const many = Array.from({ length: 101 }, (_, index) =>
       job({ id: `job-${index}` }),
     )
-    const html = categoryPageHtml('ventas', many)
+    const html = categoryPageHtml('ventas', many, '2026-12-29T12:00:00.000Z')
     expect(html).toContain('101 ofertas (mostrando las primeras 100)')
     expect(html.match(/href="\/empleo\//g)).toHaveLength(100)
   })
 
   test('el nombre de la empresa y de la oferta salen escapados', () => {
-    const html = categoryPageHtml('ventas', [
-      job({ title: '<b>Cajero</b>', company: 'A & B' }),
-    ])
+    const html = categoryPageHtml(
+      'ventas',
+      [job({ title: '<b>Cajero</b>', company: 'A & B' })],
+      '2026-12-29T12:00:00.000Z',
+    )
     expect(html).toContain('&lt;b&gt;Cajero&lt;/b&gt;')
     expect(html).toContain('A &amp; B')
     expect(html).not.toContain('<b>Cajero</b>')
@@ -1133,5 +1153,37 @@ describe('interviewPageHtml', () => {
     const html = interviewPageHtml('tecnologia', [], [content()])
     expect(html).toContain('Preguntas de entrevista de Tecnología')
     expect(html).not.toContain('Ofertas de Tecnología')
+  })
+})
+
+describe('puesto y departamento', () => {
+  const updated = '2026-12-29T12:00:00.000Z'
+  const many = Array.from({ length: 5 }, (_, index) =>
+    job({
+      id: `v-${index}`,
+      title: 'Vendedor',
+      department: 'Montevideo',
+      requirements: 'Secundaria <completa>',
+    }),
+  )
+
+  test('la página muestra cantidad, mes, fecha y requisitos escapados', () => {
+    const html = roleDepartmentPageHtml('vendedor', 'Montevideo', many, updated)
+    expect(html).toContain('en Montevideo: 5 avisos (diciembre de 2026)')
+    expect(html).toContain('Actualizado el 29 de diciembre de 2026')
+    expect(html).toContain('Publicado el')
+    expect(html).toContain('Requisitos: Secundaria &lt;completa&gt;')
+  })
+
+  test('entra al sitemap y se enlaza desde el puesto recién con cinco', () => {
+    const paths = (jobs: typeof many) =>
+      listingSitemapEntries({ scraped_at: updated, jobs } as never).map(
+        (entry) => entry.path,
+      )
+    const link = '/puesto/vendedor/Montevideo'
+    expect(paths(many)).toContain(link)
+    expect(paths(many.slice(1))).not.toContain(link)
+    expect(rolePageHtml('vendedor', many, updated)).toContain(link)
+    expect(rolePageHtml('vendedor', many.slice(1), updated)).not.toContain(link)
   })
 })
