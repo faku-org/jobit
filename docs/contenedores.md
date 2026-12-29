@@ -79,11 +79,8 @@ cualquier sitio lo hace un lector sin datos (ver
 
 **Etapa 3, separar los datos de la clave.** Un servicio chico guarda la clave y
 descifra de a un dato por pedido, con tope y registro. Quien se lleva la base se
-lleva texto cifrado; quien toma la API tiene que pedir de a uno, y eso se ve y
-se corta. Con una clave por empresa, además, un robo queda acotado a las
-empresas que alcanzó a pedir. En la misma etapa las postulaciones pasan a una
-base propia. Hoy están atadas a `offers` y `users` en la misma base, así que es
-una migración de datos reales, con respaldo y ensayo antes.
+lleva texto cifrado; quien toma la API tiene que pedir de a uno, y eso se corta.
+El diseño, con lo que no protege, está en [`claves.md`](claves.md).
 
 **Etapa 4, el resto de los procesos.** La purga y las alertas van cada una en su
 contenedor. El scraper lee páginas de terceros y no necesita ningún dato de
