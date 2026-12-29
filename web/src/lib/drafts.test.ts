@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { stripDraftSecrets } from './useDraft.ts'
+import { cleanDraft } from './useDraft.ts'
 import {
   isNetworkFailure,
   retryDelayMs,
@@ -8,7 +8,7 @@ import {
 
 describe('borradores sin secretos', () => {
   test('saca contraseñas, códigos y tokens aunque vengan en el objeto', () => {
-    const clean = stripDraftSecrets({
+    const clean = cleanDraft({
       name: 'Acme',
       email: 'rrhh@acme.com',
       password: 'una-clave',

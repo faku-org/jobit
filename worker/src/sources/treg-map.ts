@@ -1,5 +1,6 @@
 import { DEFAULT_COUNTRY, mentionsCountry } from '../countries.ts'
 import { DEPARTMENTS, fold, singleDepartment } from '../departments.ts'
+import { stripTags } from '../html-text.ts'
 import type { JobDetail, JobStub, Remote } from '../types.ts'
 
 /**
@@ -99,20 +100,27 @@ function isRemoteText(value: string): Remote | null {
   return null
 }
 
+const ENTITIES: Record<string, string> = {
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  '#39': "'",
+  '#x27': "'",
+  amp: '&',
+  nbsp: ' ',
+}
+
+const decodeEntities = (value: string): string =>
+  value.replace(
+    /&(lt|gt|quot|#39|#x27|amp|nbsp);/gi,
+    (match, name: string) => ENTITIES[name.toLowerCase()] ?? match,
+  )
+
 function stripHtml(value: string): string {
-  // Greenhouse entrega el HTML escapado (&lt;p&gt;): se desescapa antes de limpiar.
-  const unescaped = value
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&#x27;/g, "'")
-    .replace(/&amp;/g, '&')
-  return unescaped
-    .replace(/<\s*(br|\/p|\/li|\/h[1-6]|\/div)\s*\/?>/gi, '\n')
-    .replace(/<li[^>]*>/gi, '- ')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
+  // Greenhouse entrega el HTML (a veces doblemente) escapado: se desescapa por
+  // pasadas de una sola vuelta y se sacan las etiquetas al final.
+  const decoded = decodeEntities(decodeEntities(value))
+  return stripTags(decoded)
     .replace(/[ \t]+\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim()

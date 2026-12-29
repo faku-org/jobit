@@ -144,7 +144,7 @@ describe('searchReport', () => {
     const seen: string[] = []
     const fetcher = (async (url: string, init?: RequestInit) => {
       seen.push(url)
-      if (url.startsWith('https://oauth2.googleapis.com')) {
+      if (new URL(url).origin === 'https://oauth2.googleapis.com') {
         expect(String(init?.body)).toContain('jwt-bearer')
         return Response.json({ access_token: 'tok' })
       }
@@ -198,7 +198,7 @@ describe('searchReport', () => {
   it('un 403 de Search Console se explica sin filtrar detalles', async () => {
     configure()
     const fetcher = (async (url: string) =>
-      url.startsWith('https://oauth2.googleapis.com')
+      new URL(url).origin === 'https://oauth2.googleapis.com'
         ? Response.json({ access_token: 'tok' })
         : new Response('no', { status: 403 })) as unknown as typeof fetch
 

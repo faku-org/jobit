@@ -1,4 +1,5 @@
 import { uruguayconcursaCategory } from '../categories.ts'
+import { stripTags } from '../html-text.ts'
 import { singleDepartment } from '../departments.ts'
 import { fetchJson } from '../http.ts'
 import type { JobDetail, JobStub, JobType, Salary, Source } from '../types.ts'
@@ -72,9 +73,7 @@ const isSparse = (llamado: RawLlamado): boolean =>
 
 /** Those records carry HTML in fields the UI renders as plain text. */
 function stripHtml(value: string): string {
-  return value
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<[^>]+>/g, '')
+  return stripTags(value)
     .replace(/&nbsp;/g, ' ')
     .replace(/&amp;/g, '&')
     .replace(/\r/g, '')

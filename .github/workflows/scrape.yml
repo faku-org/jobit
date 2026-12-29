@@ -3,6 +3,8 @@ name: Scrape
 on:
   workflow_dispatch:
 
+permissions: {}
+
 concurrency:
   group: scrape-jobit
   cancel-in-progress: false
