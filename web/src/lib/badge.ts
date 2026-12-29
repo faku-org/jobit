@@ -80,7 +80,7 @@ export function badgeModel(
 }
 
 const FONT_FALLBACK =
-  'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+  'Onest, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
 
 type Ctx = CanvasRenderingContext2D
 

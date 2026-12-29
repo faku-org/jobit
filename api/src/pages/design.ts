@@ -190,7 +190,7 @@ ${section(
 ${section(
   'tipografia',
   'Tipografía',
-  `<p class="prose">La pila del sistema, sin fuentes que descargar. Los tamaños van en <code>rem</code> para que la escala de Preferencias agrande la interfaz entera. Los números que se comparan van con <code>tabular-nums</code>.</p>
+  `<p class="prose">Onest en una sola familia, servida desde el propio sitio. Pesa 21 KB, se descarga una vez y hasta que llega se lee la del sistema. La I lleva remates para que JobIt no se confunda con una ele. Los tamaños van en <code>rem</code> para que la escala de Preferencias agrande la interfaz entera. Los números que se comparan van con <code>tabular-nums</code>.</p>
 <div class="card">
 <div class="spec-row"><span class="meta">Título · 1.5rem · 700</span><span style="font-size:1.5rem;line-height:1.25;font-weight:700;letter-spacing:-.02em">Buscar trabajo no pide nada</span></div>
 <div class="spec-row"><span class="meta">Subtítulo · 1.1rem · 600</span><span style="font-size:1.1rem;line-height:1.3;font-weight:600">Principios de la interfaz</span></div>

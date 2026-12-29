@@ -26,10 +26,25 @@
   inherits: true;
 }
 
+/* Onest, servida desde el propio sitio: ningún tercero se entera de quién
+   entra. Un solo archivo variable (400 a 700, latino) con la I de remates como
+   I por defecto, para que «JobIt» no se lea con una ele. Vive en
+   `public/assets/` para tener la misma URL acá y en las páginas de la API
+   (`api/src/pages/css/base.css`); si el archivo cambia, cambia el `-v1`. */
+@font-face {
+  font-family: 'Onest';
+  src: url('/assets/onest-v1.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme {
+  /* Detrás de Onest queda la pila del sistema: es lo que se ve hasta que baja
+     y lo que cubre los caracteres que el archivo no trae. */
   --font-sans:
-    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui,
-    sans-serif;
+    'Onest', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI',
+    system-ui, sans-serif;
 
   /* Escala de letra: los pasos que no trae Tailwind, con nombre, en rem para
      que sigan la escala de `<html>`. Se suman a `text-xs` (12), `text-sm` (14)

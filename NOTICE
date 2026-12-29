@@ -11,3 +11,7 @@ project.
 
 The JobIt name, logo and visual identity are trademarks of Faber and
 are not licensed under Apache 2.0.
+
+The Onest font (web/public/assets/onest-v1.woff2) is a modified version
+of Onest, Copyright 2021 The Onest Project Authors, licensed under the
+SIL Open Font License 1.1. See web/public/assets/onest-OFL.txt.
