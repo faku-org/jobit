@@ -138,6 +138,7 @@ Un segundo servidor hace falta para tres cosas, en este orden:
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `jobit-interna.network` | La red interna, sin ruta a internet.                                                                             |
 | `jobit-salida.network`  | La red con internet. Hoy, solo para la API.                                                                      |
+| `jobit-tareas.network`  | La red de las alertas: con internet y aislada de las demás.                                                      |
 | `jobit-api.container`   | La API: código de solo lectura, escribe en `data/` y `worker/output/`. Mismo puerto que antes, `127.0.0.1:3200`. |
 | `jobit-mcp.container`   | El MCP: solo su código. Mismo puerto que antes, `127.0.0.1:3301`.                                                |
 | `verificar.sh`          | Comprueba en el servidor que el aislamiento sea el que dice esta página. Solo lee.                               |
@@ -220,6 +221,11 @@ sudo deploy/podman/cambiar.sh --volver
 Ninguna de las dos ve la clave de cifrado: la purga solo borra y las direcciones
 de aviso de las empresas no van cifradas. Las dos corren como `jobit`, porque
 escriben la base, con el código de solo lectura y sin capacidades.
+
+Las alertas no comparten red con la API. Con `jobit-salida` le llegarían directo
+al puerto 3200, salteando nginx, y la API le cree el `X-Forwarded-For` a quien le
+habla, así que se podría esquivar el límite de pedidos. Por eso `jobit-tareas`
+lleva `isolate=strict`, y `verificar.sh` prueba por nombre y por IP.
 
 SQLite necesita la carpeta entera de la base, así que `data/` se monta y lo demás
 se **tapa** en cada unidad (`--security-opt=mask`), incluido `api/.env`, que

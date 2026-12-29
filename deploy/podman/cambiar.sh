@@ -253,6 +253,7 @@ volver_tareas() {
   de_jobit stop jobit-purge jobit-alerts 2> /dev/null
   rm -f "${UNIDADES:?}/jobit-purge.container" "${UNIDADES:?}/jobit-alerts.container" \
     "${UNIDADES:?}/jobit-prueba-purge.container" "${UNIDADES:?}/jobit-prueba-alerts.container" \
+    "${UNIDADES:?}/jobit-tareas.network" \
     "${TIMERS_USUARIO:?}/jobit-purge.timer" "${TIMERS_USUARIO:?}/jobit-alerts.timer"
   de_jobit daemon-reload 2> /dev/null
   [ -e "$REGISTRO" ] || return 0
@@ -300,7 +301,7 @@ hacer_tareas() {
   done
   mkdir -p "$TIMERS_USUARIO" &&
     install -m 644 "$AQUI/jobit-purge.container" "$AQUI/jobit-alerts.container" \
-      "$AQUI/jobit-salida.network" "$UNIDADES/" &&
+      "$AQUI/jobit-tareas.network" "$UNIDADES/" &&
     install -m 644 "$AQUI/../jobit-purge.timer" "$AQUI/../jobit-alerts.timer" \
       "$TIMERS_USUARIO/" &&
     de_jobit daemon-reload || fallar_tareas "no se pudieron instalar las unidades"

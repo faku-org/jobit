@@ -112,8 +112,15 @@ describe('contenedores de Podman', () => {
   test('la purga no tiene red y las alertas no están con la API', () => {
     expect(values('jobit-purge.container', 'Network')).toEqual(['none'])
     expect(values('jobit-alerts.container', 'Network')).toEqual([
-      'jobit-salida.network',
+      'jobit-tareas.network',
     ])
+    expect(values('jobit-tareas.network', 'Options')).toEqual([
+      'isolate=strict',
+    ])
+    const inThatNetwork = containers.filter((file) =>
+      values(file, 'Network').includes('jobit-tareas.network'),
+    )
+    expect(inThatNetwork).toEqual(['jobit-alerts.container'])
   })
 
   // Las alertas reciben solo las variables de una lista. Si el correo empieza a

@@ -141,7 +141,13 @@ for tarea in purge alerts; do
     extra=$(sobran "$copia" NADA | tr '\n' ' ')
   else
     comprobar "jobit-alerts tiene internet" test "$(desde "$copia" http://1.1.1.1/)" != nada
-    comprobar "jobit-alerts no llega a la API" test "$(desde "$copia" http://jobit-api:3200/ready)" = nada
+    # Por nombre no alcanza: sin aislar las redes, por IP llega igual.
+    ips=$(como_jobit podman inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}' jobit-api)
+    [ -n "${ips// /}" ] || mal "se sabe la IP de la API"
+    for destino in jobit-api $ips; do
+      comprobar "jobit-alerts no llega a la API por $destino" \
+        test "$(desde "$copia" "http://$destino:3200/ready")" = nada
+    done
     extra=$(sobran "$copia" "$PERMITIDAS" | tr '\n' ' ')
   fi
   comprobar "jobit-$tarea recibe solo sus variables ${extra}" test -z "${extra// /}"
