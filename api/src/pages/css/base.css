@@ -1,3 +1,11 @@
+/* La misma Onest de la app (`web/src/theme.css`): el archivo lo sirve la web. */
+@font-face {
+  font-family: 'Onest';
+  src: url('/assets/onest-v1.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
 /* Alto contraste de Preferencias (o prefers-contrast: more). Mismos nombres, valores más fuertes. */
 [data-contrast='more'] {
   --ink: #06265f;
@@ -50,7 +58,8 @@ body {
   background: var(--mist);
   color: var(--ink);
   font:
-    1rem/1.6 -apple-system,
+    1rem/1.6 'Onest',
+    -apple-system,
     BlinkMacSystemFont,
     'SF Pro Text',
     'Segoe UI',

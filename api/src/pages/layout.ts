@@ -70,6 +70,7 @@ export function layout(
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="${escapeHtml(meta.title)}"/>
 <meta name="twitter:description" content="${escapeHtml(meta.description)}"/>
+<link rel="preload" href="/assets/onest-v1.woff2" as="font" type="font/woff2" crossorigin/>
 <link rel="icon" type="image/png" href="/logo.png"/>
 ${THEME_SCRIPT}
 ${jsonLd}

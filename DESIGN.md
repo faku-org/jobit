@@ -93,8 +93,18 @@ reserva abajo el alto de la pastilla flotante más el safe-area, para que el
 
 ### Tipografía
 
-`--font-sans` es la pila del sistema. Los tamaños son nombres de la escala, nunca
-un valor suelto (`text-[13px]` no pasa el test de `lib/display.test.ts`):
+`--font-sans` es **Onest** (SIL OFL 1.1), con la pila del sistema detrás. Una sola
+familia, pesos 400, 500, 600 y 700, sin cursiva propia. Se sirve desde
+`web/public/assets/onest-v1.woff2` (21 KB, se descarga una vez): nunca desde un
+CDN, porque un tercero vería quién entra. El archivo es Onest variable recortada
+a 400–700 y al alfabeto latino, con la variante `I_alt` como I por defecto: sin
+esos remates, «JobIt» se lee con una ele. Si se regenera, hay que conservar esa I
+y las cifras tabulares, y subir el número del nombre, porque `/assets/` se guarda
+para siempre. Los correos siguen con la pila del sistema: muchos programas de
+correo no cargan fuentes.
+
+Los tamaños son nombres de la escala, nunca un valor suelto (`text-[13px]` no pasa
+el test de `lib/display.test.ts`):
 
 | Clase             | Tamaño | Para qué                        |
 | ----------------- | ------ | ------------------------------- |
