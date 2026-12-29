@@ -12,11 +12,18 @@ alguien toma esta parte, ¿qué se lleva?**
 
 ## Dónde estamos
 
-La configuración de la etapa 1 está en [`../deploy/podman/`](../deploy/podman/)
-y **no corre en producción hasta que alguien haga el cambio a mano**. Mientras
-tanto siguen valiendo las unidades de systemd de `deploy/`: la API, el MCP, el
-scraper y las tareas diarias corren directo en el servidor, todos con el
-usuario `jobit`.
+**La etapa 1 corre en producción desde el 26 de diciembre de 2026**: la API y el
+MCP son contenedores del usuario `jobit`, con la configuración de
+[`../deploy/podman/`](../deploy/podman/). Sus unidades de systemd de `deploy/`
+quedan para volver atrás y para instalaciones sin contenedores.
+
+Lo demás sigue fuera de los contenedores:
+
+- **Tareas diarias** (purga y alertas): donde están habilitadas, corren directo
+  en el servidor como `jobit`, con los timers de `deploy/`.
+- **Scrapeo**: hoy corre en la PC y sube el resultado; en el servidor no tiene
+  agenda (ver "Agenda" en [`worker.md`](worker.md)). El disparo manual de
+  [`scrape.yml`](../.github/workflows/scrape.yml) corre directo en el servidor.
 
 El deploy funciona con las dos formas: mira cuál está habilitada y reinicia esa.
 

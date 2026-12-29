@@ -1,7 +1,7 @@
-# La API en un contenedor de Podman sin root. Reemplaza a ../jobit-api.service
-# cuando se haga el cambio descripto en docs/contenedores.md; hasta entonces no
-# corre en ningún lado. Escucha en el mismo 127.0.0.1:3200, así que nginx no
-# cambia, y el estado sigue en /srv/jobit/data: no se mueve ni se copia nada.
+# La API en un contenedor de Podman sin root. Reemplaza a ../jobit-api.service,
+# que queda para volver atrás (docs/contenedores.md). Escucha en el mismo
+# 127.0.0.1:3200, así que nginx no cambia, y el estado sigue en /srv/jobit/data:
+# no se mueve ni se copia nada.
 [Unit]
 Description=JobIt API (contenedor)
 Documentation=https://github.com/faku-org/jobit/blob/develop/docs/contenedores.md
