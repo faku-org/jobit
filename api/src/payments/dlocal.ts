@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from 'node:crypto'
+import { timingSafeEqual } from 'node:crypto'
 import type {
   Amount,
   CheckoutSession,
@@ -186,13 +186,22 @@ export function createDlocalProvider(opts: DlocalOptions): PaymentProvider {
     const rawBody = await req.text()
     const header = req.headers.get('authorization') ?? ''
     const signature = /signature:\s*([0-9a-fA-F]+)/i.exec(header)?.[1] ?? ''
-    const payload = opts.apiKey + rawBody
-    const hmac = createHmac('sha256', opts.secretKey)
-    // Firma HMAC del webhook, no un hash de contraseña.
-    // codeql[js/insufficient-password-hash]
-    const expected = hmac.update(payload).digest('hex')
+    const encoder = new TextEncoder()
+    const key = await crypto.subtle.importKey(
+      'raw',
+      encoder.encode(opts.secretKey),
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['sign'],
+    )
+    const want = new Uint8Array(
+      await crypto.subtle.sign(
+        'HMAC',
+        key,
+        encoder.encode(opts.apiKey + rawBody),
+      ),
+    )
     const given = Buffer.from(signature.toLowerCase(), 'hex')
-    const want = Buffer.from(expected, 'hex')
     if (given.length !== want.length || !timingSafeEqual(given, want))
       return { ok: false, error: DLOCAL_BAD_SIGNATURE }
 

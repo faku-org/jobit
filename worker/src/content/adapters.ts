@@ -1,3 +1,4 @@
+import { stripTags } from '../html-text.ts'
 import { contentId, type ContentItem, type ContentSource } from './types.ts'
 
 /**
@@ -55,12 +56,8 @@ const decodeEntities = (value: string): string =>
 
 /** El texto que se muestra: sin etiquetas, sin entidades y sin espacios de más. */
 export function plainText(html: string): string {
-  return decodeEntities(html)
-    .replace(/<!\[CDATA\[|\]\]>/g, '')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/</g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
+  const decoded = decodeEntities(html).replace(/<!\[CDATA\[|\]\]>/g, '')
+  return stripTags(decoded, ' ').replace(/\s+/g, ' ').trim()
 }
 
 const clamp = (value: string, max: number): string =>

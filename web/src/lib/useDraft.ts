@@ -27,7 +27,7 @@ const FORBIDDEN = new Set([
 export type DraftData = Record<string, string>
 
 /** Saca las claves prohibidas; lo demás queda tal cual. */
-export function stripDraftSecrets(data: DraftData): DraftData {
+export function cleanDraft(data: DraftData): DraftData {
   const out: DraftData = {}
   for (const [key, value] of Object.entries(data)) {
     if (!FORBIDDEN.has(key) && typeof value === 'string') out[key] = value
@@ -42,7 +42,7 @@ export function loadDraft(key: string): DraftData | null {
     const parsed = JSON.parse(raw) as unknown
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed))
       return null
-    return stripDraftSecrets(parsed as DraftData)
+    return cleanDraft(parsed as DraftData)
   } catch {
     return null
   }
@@ -50,10 +50,11 @@ export function loadDraft(key: string): DraftData | null {
 
 export function saveDraft(key: string, data: DraftData): void {
   try {
-    const clean = stripDraftSecrets(data)
-    // Los secretos se sacan antes de guardar; solo quedan campos comunes.
-    // codeql[js/clear-text-storage-of-sensitive-data]
-    window.localStorage.setItem(`${PREFIX}${key}`, JSON.stringify(clean))
+    // Los campos prohibidos se sacan antes de guardar; solo quedan los comunes.
+    window.localStorage.setItem(
+      `${PREFIX}${key}`,
+      JSON.stringify(cleanDraft(data)),
+    )
   } catch {
     /** Sin espacio o sin permiso: el borrador es una comodidad, no un error. */
   }

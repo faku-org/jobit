@@ -1,5 +1,6 @@
 import { DEFAULT_COUNTRY, mentionsCountry } from '../countries.ts'
 import { DEPARTMENTS, fold, singleDepartment } from '../departments.ts'
+import { stripTags } from '../html-text.ts'
 import type { JobDetail, JobStub, Remote } from '../types.ts'
 
 /**
@@ -118,13 +119,8 @@ const decodeEntities = (value: string): string =>
 function stripHtml(value: string): string {
   // Greenhouse entrega el HTML (a veces doblemente) escapado: se desescapa por
   // pasadas de una sola vuelta y se sacan las etiquetas al final.
-  const once = decodeEntities(value)
-    .replace(/<\s*(br|\/p|\/li|\/h[1-6]|\/div)\s*\/?>/gi, '\n')
-    .replace(/<li[^>]*>/gi, '- ')
-    .replace(/<[^>]+>/g, '')
-  return decodeEntities(once)
-    .replace(/<[^>]+>/g, '')
-    .replace(/</g, '')
+  const decoded = decodeEntities(decodeEntities(value))
+  return stripTags(decoded)
     .replace(/[ \t]+\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim()

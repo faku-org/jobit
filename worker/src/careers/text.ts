@@ -1,3 +1,5 @@
+import { stripTags } from '../html-text.ts'
+
 const ENTITIES: Record<string, string> = {
   amp: '&',
   lt: '<',
@@ -38,15 +40,9 @@ function decodeEntities(value: string): string {
 export function htmlToText(value: string | null | undefined): string {
   if (!value) return ''
   // Some APIs (Greenhouse) deliver the markup escaped (sometimes twice): each
-  // pass decodes entities once, and the final strip removes any markup left.
-  const once = decodeEntities(value)
-    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, '')
-    .replace(/<\s*(br|\/p|\/li|\/h[1-6]|\/div|\/tr)\s*\/?>/gi, '\n')
-    .replace(/<li[^>]*>/gi, '- ')
-    .replace(/<[^>]+>/g, '')
-  return decodeEntities(once)
-    .replace(/<[^>]+>/g, '')
-    .replace(/</g, '')
+  // pass decodes entities once, and the tag strip runs on the final text.
+  const decoded = decodeEntities(decodeEntities(value))
+  return stripTags(decoded)
     .replace(/[ \t]+\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
