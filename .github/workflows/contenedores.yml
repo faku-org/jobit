@@ -239,7 +239,11 @@ jobs:
           }
           if (statuses.join() !== '200,429') throw new Error(statuses.join())
           FIN
+          # `restart` vuelve antes de que el servicio escuche.
+          sudo -u jobit curl -fsS --retry 15 --retry-delay 1 --retry-all-errors \
+            --unix-socket /run/jobit-claves/claves.sock http://claves/salud
           sudo -u jobit /opt/bun/bun run --bun /tmp/pedir.ts
+          sudo journalctl --sync
           sudo journalctl -u jobit-claves --no-pager | grep -q 'rechazado: tope de sync'
           sudo rm -r /etc/systemd/system/jobit-claves.service.d
           sudo systemctl daemon-reload
