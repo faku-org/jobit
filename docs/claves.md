@@ -106,14 +106,21 @@ Para que no se pueda saltear:
 
 - La API **no puede reemplazar** un 2FA o una contraseña que el servicio ya
   conoce sin mostrar el anterior.
-- **Recuperar por correo** pasa por la API, así que no puede devolver el acceso a
-  lo viejo:
+- **Recuperar por correo** pasa por la API, así que devuelve la cuenta pero no
+  lo viejo. Es automático, sin ningún comando en el servidor:
   - Persona: pone contraseña nueva y deja de ver en línea sus postulaciones y
-    mensajes anteriores. La empresa los sigue viendo. Si pide sus datos, se
-    sacan con un comando en el servidor. La descarga de la cuenta lo dice.
-  - Empresa: el enlace cambia la contraseña pero **ya no quita el 2FA**. Si
-    perdió el teléfono y los códigos, se resetea con un comando en el servidor,
-    después de confirmar quién es.
+    mensajes anteriores; la empresa los sigue viendo. La copia sincronizada se
+    vuelve a subir desde sus dispositivos. La descarga de la cuenta lo dice.
+  - Empresa: pone contraseña y 2FA nuevos, y las postulaciones que llegaron
+    antes quedan cerradas para ella. El panel las muestra como cerradas, no
+    las esconde. Quien se postuló las sigue viendo.
+
+**El riesgo se avisa antes.** Al activar el 2FA, la empresa ve que si pierde el
+teléfono y los códigos de respaldo pierde las postulaciones ya recibidas. La
+pantalla de recuperar lo repite antes de confirmar, para empresas y personas.
+
+El único caso manual: un pedido formal de datos (Ley 18.331) de alguien que
+recuperó la cuenta.
 
 ## Topes, traba y aviso
 
@@ -176,8 +183,8 @@ los datos autenticados de AES-GCM. Si la API miente sobre ellos, falla.
 | `company_ai.byok_*_enc`             | empresa                                    |
 | Secretos de 2FA                     | Salen de la base y pasan al servicio (3c). |
 
-Lo de una persona lleva además cuántas veces recuperó la cuenta: así, una
-contraseña puesta por correo no abre lo anterior.
+Cada dueño lleva además cuántas veces recuperó la cuenta: así, una
+contraseña o un 2FA puestos por correo no abren lo anterior.
 
 **Volver a cifrar** y **mudar los verificadores** se hace una sola vez, con la API
 apagada: nadie tiene que cambiar su contraseña ni su 2FA. Se vuelve a entrar una
@@ -238,11 +245,11 @@ suma nada, y se perderían el borrado en cascada y las transacciones.
 
 ## Para decidir
 
-1. **¿El pase (3c), con su costo?** Quien recupera la cuenta por correo deja de
-   ver en línea lo anterior, y una empresa sin teléfono ni códigos depende de un
-   comando en el servidor.
-2. **¿Usuario aparte `jobit-claves`?** Recomendado: si alguien se escapa del
+Decidido: el pase, con su costo. Recuperar por correo es automático, con aviso,
+y todos vuelven a iniciar sesión una vez.
+
+1. **¿Usuario aparte `jobit-claves`?** Recomendado: si alguien se escapa del
    contenedor de la API queda como `jobit`, que así no lee la clave.
-3. **¿Los topes de arranque?** Para ajustarlos hace falta contar en producción
+2. **¿Los topes de arranque?** Para ajustarlos hace falta contar en producción
    postulaciones, mensajes, personas y la oferta con más postulantes. Solo
    cantidades, sin leer ningún dato.
