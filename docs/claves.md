@@ -1,6 +1,7 @@
 # Etapa 3: separar los datos de la clave
 
-**Diseño para aprobar. No hay código todavía.** Sigue a la
+**Diseño aprobado. El paso 3a está programado; falta aplicarlo en el servidor.**
+3b, 3c y 3d no tienen código. Sigue a la
 [etapa 2 de contenedores](contenedores.md#etapa-2-cerrar-la-salida).
 
 - [Qué cambia](#qué-cambia)
@@ -12,7 +13,7 @@
 - [El cifrado nuevo](#el-cifrado-nuevo)
 - [Respaldo, ensayo, cambio y vuelta atrás](#respaldo-ensayo-cambio-y-vuelta-atrás)
 - [Qué sigue sin proteger](#qué-sigue-sin-proteger)
-- [Para decidir](#para-decidir)
+- [Pendiente](#pendiente)
 
 ## Qué cambia
 
@@ -69,8 +70,9 @@ pase posible.
 
 | Tema     | Diseño                                                                                   |
 | -------- | ---------------------------------------------------------------------------------------- |
-| Usuario  | `jobit-claves`, propio del sistema, con su Podman. No es `jobit`.                        |
-| Red      | Ninguna (`Network=none`). Habla por un socket en `/run/jobit-claves/`.                   |
+| Usuario  | `jobit-claves`, propio del sistema. No es `jobit`.                                       |
+| Cómo     | Una unidad de systemd encerrada, sin Podman: un proceso de un solo archivo.              |
+| Red      | Ninguna (`PrivateNetwork=yes`). Habla por un socket en `/run/jobit-claves/`.             |
 | Clave    | `/var/lib/jobit-claves/`, de ese usuario, modo 400. La API no la monta ni la puede leer. |
 | Estado   | En la misma carpeta: verificadores de contraseña, secretos de 2FA y códigos de respaldo. |
 | Código   | Sin dependencias, copiado a `/usr/local/lib/jobit-claves/`, de root.                     |
@@ -85,8 +87,11 @@ La API usa el servicio cuando está `CLAVES_SOCKET`; sin esa variable (desarroll
 o sin contenedores) funciona como hoy.
 
 **Las firmas de sesión usan hoy la clave de cifrado.** Los desafíos de 2FA y el
-alta de administradores firman o cifran datos de minutos con ella. Pasan
-a una clave aparte de la API (`data/sesion.key`).
+alta de administradores firman o cifran datos de minutos con ella. Con el
+servicio, las firmas usan una clave que la API inventa al arrancar y no escribe
+en ningún lado: un paso de 2FA a medias se empieza de nuevo después de un
+reinicio. El secreto de un administrador a medio dar de alta se cifra en el
+servicio, como el resto.
 
 ## El pase
 
@@ -124,7 +129,22 @@ recuperó la cuenta.
 
 ## Topes, traba y aviso
 
-Topes de arranque, a ajustar después de contar lo que hay en producción:
+**En 3a** hay un tope total por tipo, por hora y por día, y un resumen por hora
+en el journal. No hay tope por dueño, traba ni aviso:
+
+| Tipo          | Por hora | Por día |
+| ------------- | -------- | ------- |
+| `postulacion` | 2000     | 8000    |
+| `sync`        | 1000     | 5000    |
+| `email`       | 100      | 500     |
+| `totp`        | 200      | 1000    |
+| `ia`          | 600      | 2000    |
+
+El tipo lo declara la API, así que en 3a el techo real para quien la tome es la
+suma: cerca de 16500 datos por día. Con 3b el tipo y el dueño van dentro del dato
+y ya no se pueden declarar mal.
+
+Topes del diseño completo, a ajustar después de contar lo que hay en producción:
 
 | Tipo                     | Por dueño    | En total                    |
 | ------------------------ | ------------ | --------------------------- |
@@ -163,8 +183,8 @@ y por empresa. Sin ids de personas ni de filas.
 La búsqueda, las exportaciones de mercado y métricas, y el panel de
 administración no descifran nada.
 
-Hay que cambiar código antes de 3a: hoy `listForOffer`, `thread` y la descarga de
-datos **omiten en silencio** lo que no se puede descifrar.
+Desde 3a, `listForOffer`, `thread` y la descarga de datos **dan error** si algo
+no se puede descifrar. Antes lo omitían sin avisar.
 
 No hace falta paginar mientras ninguna oferta pase de unos 300 postulantes.
 
@@ -217,9 +237,9 @@ El CI ensaya los cinco pasos con datos inventados, y `verificar.sh` suma: la API
 no puede leer ninguna clave ni el estado, `jobit-claves` no tiene red, sin pase
 no se abre nada, el tope corta y la traba traba.
 
-Antes de 3a hay que actualizar [`database.md`](database.md#respaldo): la clave ya
-no está al lado de la base. Desde 3c hay que respaldar también el estado del
-servicio: sin él nadie puede entrar.
+Con 3a la clave ya no está al lado de la base (ver
+[`database.md`](database.md#respaldo)). Desde 3c hay que respaldar también el
+estado del servicio: sin él nadie puede entrar.
 
 ## Qué sigue sin proteger
 
@@ -243,13 +263,11 @@ parte de esta etapa.
 **Base propia para las postulaciones: no se hace.** Contra quien toma la API no
 suma nada, y se perderían el borrado en cascada y las transacciones.
 
-## Para decidir
+## Pendiente
 
 Decidido: el pase, con su costo. Recuperar por correo es automático, con aviso,
-y todos vuelven a iniciar sesión una vez.
+todos vuelven a iniciar sesión una vez y el servicio usa su propio usuario.
 
-1. **¿Usuario aparte `jobit-claves`?** Recomendado: si alguien se escapa del
-   contenedor de la API queda como `jobit`, que así no lee la clave.
-2. **¿Los topes de arranque?** Para ajustarlos hace falta contar en producción
+1. **¿Los topes de arranque?** Para ajustarlos hace falta contar en producción
    postulaciones, mensajes, personas y la oferta con más postulantes. Solo
    cantidades, sin leer ningún dato.

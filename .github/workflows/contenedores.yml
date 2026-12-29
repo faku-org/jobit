@@ -168,6 +168,92 @@ jobs:
           sudo systemctl --user -M jobit@ restart jobit-mcp
           curl -fsS --retry 10 --retry-delay 2 --retry-all-errors http://127.0.0.1:3301/health
 
+      # Etapa 3a: la clave pasa a jobit-claves. Con un dato cifrado de verdad,
+      # para que las pruebas midan algo.
+      - name: Un dato cifrado
+        run: |
+          cat > /tmp/cifrar.ts <<'FIN'
+          const { encrypt } = await import('/srv/jobit/api/src/crypto.ts')
+          const { db } = await import('/srv/jobit/api/src/db.ts')
+          const sealed = await encrypt('{}')
+          if (!sealed.ok) throw new Error(sealed.error)
+          db().run('PRAGMA foreign_keys = OFF')
+          db().run('INSERT INTO user_sync VALUES (?, ?, ?)', ['prueba', sealed.value, '2026-01-01'])
+          FIN
+          sudo -u jobit env DB_FILE=/srv/jobit/data/jobit.db \
+            JOBIT_SECRET_KEY_FILE=/srv/jobit/data/secret.key /opt/bun/bun run /tmp/cifrar.ts
+          sudo sha256sum /srv/jobit/data/secret.key | cut -d' ' -f1 > /tmp/clave.sha
+
+      # La API arranca sin el socket montado: el paso más delicado, con la clave
+      # todavía en su lugar.
+      - name: Un cambio de clave que falla vuelve atrás
+        run: |
+          sudo deploy/podman/cambiar.sh --revisar-claves
+          mkdir -p /tmp/roto-claves/api/src
+          cp -r deploy /tmp/roto-claves/
+          cp api/src/claves-server.ts /tmp/roto-claves/api/src/
+          sed -i '/^Volume=/d' /tmp/roto-claves/deploy/podman/claves/10-claves.conf
+          if sudo /tmp/roto-claves/deploy/podman/cambiar.sh --claves > /tmp/cambio; then exit 1; fi
+          cat /tmp/cambio
+          grep -q 'MAL    la API no arrancó contra jobit-claves' /tmp/cambio
+          test "$(sudo sha256sum /srv/jobit/data/secret.key | cut -d' ' -f1)" = "$(cat /tmp/clave.sha)"
+          sudo test ! -e /var/lib/jobit-claves
+          test ! -e "/etc/containers/systemd/users/$(id -u jobit)/jobit-api.container.d"
+          if systemctl is-active --quiet jobit-claves; then exit 1; fi
+          curl -fsS http://127.0.0.1:3200/ready
+
+      - name: Sacar la clave de la API y comprobar
+        run: |
+          sudo deploy/podman/cambiar.sh --claves | tee /tmp/cambio
+          test "${PIPESTATUS[0]}" = 0
+          grep -q '1 datos cifrados, todos se descifran' /tmp/cambio
+          grep -q 'bien   la clave no está en los datos' /tmp/cambio
+          grep -q 'bien   jobit no puede leer la clave' /tmp/cambio
+          grep -q 'bien   jobit-claves no tiene ninguna red' /tmp/cambio
+          grep -q 'bien   la API llega a jobit-claves' /tmp/cambio
+          # Lo que hace el deploy: la API vuelve a arrancar sin la clave.
+          sudo systemctl --user -M jobit@ restart jobit-api
+          curl -fsS --retry 10 --retry-delay 2 --retry-all-errors http://127.0.0.1:3200/ready
+          sudo systemctl --user -M jobit@ start jobit-mcp
+          sudo test ! -e /srv/jobit/data/secret.key
+
+      # Con un tope de un dato, el segundo pedido se rechaza y queda registrado.
+      - name: El tope corta y queda en el registro
+        run: |
+          sudo mkdir -p /etc/systemd/system/jobit-claves.service.d
+          printf '[Service]\nEnvironment=CLAVES_TOPE_SYNC=1,1\n' |
+            sudo tee /etc/systemd/system/jobit-claves.service.d/tope.conf > /dev/null
+          sudo systemctl daemon-reload
+          sudo systemctl restart jobit-claves
+          cat > /tmp/pedir.ts <<'FIN'
+          const { Database } = require('bun:sqlite')
+          const [row] = new Database('/srv/jobit/data/jobit.db').query('SELECT payload_enc FROM user_sync').values()
+          const statuses = []
+          for (let i = 0; i < 2; i++) {
+            const res = await fetch('http://claves/descifrar', {
+              unix: '/run/jobit-claves/claves.sock',
+              method: 'POST',
+              body: JSON.stringify({ tipo: 'sync', dato: row[0] }),
+            })
+            statuses.push(res.status)
+          }
+          if (statuses.join() !== '200,429') throw new Error(statuses.join())
+          FIN
+          sudo -u jobit /opt/bun/bun run --bun /tmp/pedir.ts
+          sudo journalctl -u jobit-claves --no-pager | grep -q 'rechazado: tope de sync'
+          sudo rm -r /etc/systemd/system/jobit-claves.service.d
+          sudo systemctl daemon-reload
+          sudo systemctl restart jobit-claves
+
+      - name: Devolver la clave y volver a sacarla
+        run: |
+          sudo deploy/podman/cambiar.sh --volver-claves
+          test "$(sudo sha256sum /srv/jobit/data/secret.key | cut -d' ' -f1)" = "$(cat /tmp/clave.sha)"
+          curl -fsS http://127.0.0.1:3200/ready
+          sudo deploy/podman/verificar.sh
+          # Queda puesta: las tareas de abajo se prueban con la clave afuera.
+          sudo deploy/podman/cambiar.sh --claves
+
       - name: La revisión de las tareas frena un archivo sin tapar
         run: |
           sudo deploy/podman/cambiar.sh --revisar-tareas
@@ -232,6 +318,8 @@ jobs:
           sudo deploy/podman/cambiar.sh --volver
           curl -fsS http://127.0.0.1:3200/ready
           systemctl is-active jobit-api jobit-mcp jobit-purge.timer
+          test "$(sudo sha256sum /srv/jobit/data/secret.key | cut -d' ' -f1)" = "$(cat /tmp/clave.sha)"
+          if systemctl is-active --quiet jobit-claves; then exit 1; fi
 
       - name: Registro si algo falló
         if: failure()
@@ -240,3 +328,4 @@ jobs:
           sudo systemctl --user -M jobit@ status jobit-api jobit-mcp jobit-proxy jobit-lector --no-pager || true
           sudo journalctl _UID="$(id -u jobit)" --no-pager -n 150 || true
           sudo journalctl -u jobit-purge --no-pager -n 30 || true
+          sudo journalctl -u jobit-claves --no-pager -n 50 || true

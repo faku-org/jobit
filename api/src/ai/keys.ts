@@ -81,6 +81,6 @@ export async function loadKey(
     .get(companyId)
   if (!row?.sealed) return null
 
-  const opened = await decrypt(row.sealed)
+  const opened = await decrypt(row.sealed, 'ia')
   return opened.ok ? opened.value : null
 }

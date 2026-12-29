@@ -1,4 +1,5 @@
 import * as applications from './applications.ts'
+import { CryptoError } from './crypto.ts'
 import { thread } from './conversation.ts'
 import { db } from './db.ts'
 import { screenshotFor } from './feedback.ts'
@@ -20,7 +21,8 @@ const rows = <T>(sql: string, userId: string): T[] =>
 
 async function savedSync(userId: string): Promise<unknown> {
   const found = await sync.pull(userId)
-  if (!found.ok || !found.value) return null
+  if (!found.ok) throw new CryptoError(found.error)
+  if (!found.value) return null
   try {
     return {
       updated_at: found.value.updatedAt,

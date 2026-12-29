@@ -80,9 +80,11 @@ de SQLite y no copiar el archivo a mano:
 sqlite3 data/jobit.db ".backup 'respaldo.db'"
 ```
 
-Guardá también `data/secret.key`, junto con la base: sin esa clave no se
-pueden descifrar los secretos TOTP ni los emails (ni las claves BYOK, las
-postulaciones o el sync, que van cifrados con la misma clave).
+Guardá también la clave, junto con la base: sin ella no se pueden descifrar los
+secretos TOTP ni los emails (ni las claves BYOK, las postulaciones o el sync, que
+van cifrados con la misma clave). Está en `data/secret.key`; en un servidor con
+[`jobit-claves`](contenedores.md#etapa-3-paso-a-la-clave-aparte), en
+`/var/lib/jobit-claves/secret.key`, que solo se copia como root.
 
 La clave mide 32 bytes, en base64, base64url o hex de 64 caracteres. Al
 arrancar, la API la genera sola en `JOBIT_SECRET_KEY_FILE` (por defecto,
@@ -100,6 +102,14 @@ nada):
 
 ```bash
 bun run --cwd api key:check
+```
+
+Con `jobit-claves`, el comando necesita `CLAVES_SOCKET` y le pregunta al servicio
+por todos los valores:
+
+```bash
+sudo -u jobit env CLAVES_SOCKET=/run/jobit-claves/claves.sock \
+  DB_FILE=/srv/jobit/data/jobit.db /opt/bun/bun run /srv/jobit/api/src/secret-key-check.ts
 ```
 
 ## Empezar de cero (desarrollo)

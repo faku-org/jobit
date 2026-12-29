@@ -1,0 +1,44 @@
+# jobit-claves: el único proceso que tiene la clave de cifrado (docs/claves.md).
+# No es un contenedor: es una unidad de systemd con usuario propio, sin red y sin
+# ver los datos. La instala `cambiar.sh --claves`, con una copia del código en
+# /usr/local/lib que el deploy no puede tocar.
+[Unit]
+Description=JobIt: servicio de claves
+Documentation=https://github.com/faku-org/jobit/blob/develop/docs/claves.md
+
+[Service]
+User=jobit-claves
+Group=jobit-claves
+WorkingDirectory=/usr/local/lib/jobit-claves
+ExecStart=/opt/bun/bun /usr/local/lib/jobit-claves/claves.ts
+Environment=CLAVES_KEY_FILE=/var/lib/jobit-claves/secret.key
+Environment=CLAVES_SOCKET=/run/jobit-claves/claves.sock
+# El socket nace con modo 660 y el grupo de la carpeta (jobit): la API lo abre,
+# nadie más.
+UMask=0117
+Restart=always
+RestartSec=2
+
+PrivateNetwork=yes
+IPAddressDeny=any
+RestrictAddressFamilies=AF_UNIX
+ProtectSystem=strict
+ReadWritePaths=/run/jobit-claves
+ProtectHome=yes
+InaccessiblePaths=-/srv/jobit -/var/lib/jobit -/var/www
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectProc=invisible
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryMax=256M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

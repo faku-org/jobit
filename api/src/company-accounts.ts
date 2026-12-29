@@ -149,7 +149,7 @@ export async function setTotpSecret(
 export async function totpSecret(companyId: string): Promise<string | null> {
   const row = accountRow(companyId)
   if (!row?.totp_secret_enc) return null
-  const plain = await decrypt(row.totp_secret_enc)
+  const plain = await decrypt(row.totp_secret_enc, 'totp')
   return plain.ok ? plain.value : null
 }
 
@@ -197,7 +197,7 @@ export async function pendingTotpSecret(
     )
     .get(companyId)
   if (!row?.totp_pending_enc) return null
-  const plain = await decrypt(row.totp_pending_enc)
+  const plain = await decrypt(row.totp_pending_enc, 'totp')
   return plain.ok ? plain.value : null
 }
 
