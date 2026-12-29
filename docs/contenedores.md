@@ -14,14 +14,12 @@ alguien toma esta parte, ¿qué se lleva?**
 
 ## Dónde estamos
 
-**Las etapas 1 y 4 corren en producción**: la API y el MCP desde el 26 de
-diciembre de 2026, y la purga y las alertas desde el 28. Todos son contenedores
-del usuario `jobit`, con la configuración de
-[`../deploy/podman/`](../deploy/podman/). Las unidades de systemd de `deploy/`
-quedan para volver atrás y para instalaciones sin contenedores.
-
-**La etapa 2 está en el repo y todavía no se aplicó en el servidor**: hasta
-correr [`cambiar.sh --salida`](#aplicarla), la API sigue con salida directa.
+**Las etapas 1, 2 y 4 corren en producción**: la API y el MCP desde el 26 de
+diciembre de 2026, la purga y las alertas desde el 28, y el cierre de la salida
+de la API desde el 29. Todos son contenedores del usuario `jobit`, con la
+configuración de [`../deploy/podman/`](../deploy/podman/). Las unidades de
+systemd de `deploy/` quedan para volver atrás y para instalaciones sin
+contenedores. Falta la etapa 3, separar los datos de la clave.
 
 - **Alertas a empresas**: el contenedor está instalado con el timer apagado, así
   que hoy no salen esos correos (ver
