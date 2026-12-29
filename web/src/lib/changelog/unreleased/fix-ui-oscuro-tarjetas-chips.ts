@@ -8,9 +8,9 @@ export const entry: ChangelogFragment = {
     pt: 'Botões visíveis no modo escuro',
   },
   summary: {
-    es: '«Postularme» y el resto de los botones principales ahora resaltan en oscuro. Las etiquetas de una oferta quedan parejas en el celular y las descargas de Prensa y Diseño ya no se cortan.',
-    en: '“Apply” and the other main buttons now stand out in dark mode. Offer tags line up on phones, and the Press and Design downloads are no longer cut off.',
-    pt: '«Candidatar-me» e os outros botões principais agora se destacam no escuro. As etiquetas de uma vaga ficam alinhadas no celular e os downloads de Imprensa e Design não são mais cortados.',
+    es: '«Postularme» y el resto de los botones principales ahora resaltan en oscuro. Las etiquetas de una oferta quedan parejas en el celular y las descargas de Prensa y Diseño ya no se cortan. En Prensa, las vistas previas llenan su recuadro.',
+    en: '“Apply” and the other main buttons now stand out in dark mode. Offer tags line up on phones, and the Press and Design downloads are no longer cut off. Press previews now fill their frame.',
+    pt: '«Candidatar-me» e os outros botões principais agora se destacam no escuro. As etiquetas de uma vaga ficam alinhadas no celular e os downloads de Imprensa e Design não são mais cortados. As prévias de Imprensa preenchem o quadro.',
   },
   notes: [
     {
@@ -24,7 +24,7 @@ export const entry: ChangelogFragment = {
       pt: 'Contraste corrigido na amostra de brand e no botão destrutivo de /design. bun run check agora roda slop.',
     },
   ],
-  issues: [362],
+  issues: [362, 454],
   where: {
     view: 'all',
     check: {
