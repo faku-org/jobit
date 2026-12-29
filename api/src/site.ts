@@ -52,11 +52,13 @@ import {
   jobsByDepartment,
   jobsByRole,
   listingSitemapEntries,
+  MIN_COMBO_OFFERS,
   marketPageHtml,
   investorsPageHtml,
   notFoundPage,
   pressPageHtml,
   publishPageHtml,
+  roleDepartmentPageHtml,
   rolePageHtml,
   sectorPageHtml,
   servicePageHtml,
@@ -220,7 +222,7 @@ export const site = new Elysia()
 
     const jobs = jobsByCategory(feed.value, params.slug)
     return jobs.length > 0
-      ? htmlResponse(categoryPageHtml(params.slug, jobs))
+      ? htmlResponse(categoryPageHtml(params.slug, jobs, feed.value.scraped_at))
       : htmlResponse(notFoundPage(), 404)
   })
   .get('/departamento/:slug', async ({ params, request, status }) => {
@@ -242,7 +244,7 @@ export const site = new Elysia()
 
     const jobs = jobsByDepartment(feed.value, canonical)
     return jobs.length > 0
-      ? htmlResponse(departmentPageHtml(canonical, jobs))
+      ? htmlResponse(departmentPageHtml(canonical, jobs, feed.value.scraped_at))
       : htmlResponse(notFoundPage(), 404)
   })
   .get('/puesto/:slug', async ({ params, status }) => {
@@ -252,7 +254,39 @@ export const site = new Elysia()
 
     const jobs = jobsByRole(feed.value, params.slug)
     return jobs.length > 0
-      ? htmlResponse(rolePageHtml(params.slug, jobs))
+      ? htmlResponse(rolePageHtml(params.slug, jobs, feed.value.scraped_at))
+      : htmlResponse(notFoundPage(), 404)
+  })
+  .get('/puesto/:slug/:department', async ({ params, request, status }) => {
+    const canonical = departmentOf(params.department)
+    if (!canonical) return htmlResponse(notFoundPage(), 404)
+    if (canonical !== params.department) {
+      const url = new URL(request.url)
+      return new Response(null, {
+        status: 301,
+        headers: {
+          location: `/puesto/${encodeURIComponent(params.slug)}/${encodeURIComponent(canonical)}${url.search}`,
+        },
+      })
+    }
+
+    const feed = await loadFeed()
+    if (!feed.ok)
+      return status(503, { error: 'las ofertas no están disponibles' })
+
+    const jobs = jobsByDepartment(
+      { ...feed.value, jobs: jobsByRole(feed.value, params.slug) },
+      canonical,
+    )
+    return jobs.length >= MIN_COMBO_OFFERS
+      ? htmlResponse(
+          roleDepartmentPageHtml(
+            params.slug,
+            canonical,
+            jobs,
+            feed.value.scraped_at,
+          ),
+        )
       : htmlResponse(notFoundPage(), 404)
   })
   /** El directorio de servicios publicados, entero y por rubro. */

@@ -35,6 +35,9 @@ export function sitemapXml(entries: SitemapEntry[]): string {
  * página es casi vacía y un buscador la trata como contenido flaco. */
 export const MIN_LISTING_OFFERS = 3
 
+/** Puesto y departamento juntos parten más fino: piden más ofertas. */
+export const MIN_COMBO_OFFERS = 5
+
 /**
  * El día de publicación, nunca uno futuro. Una fuente publica con fecha de
  * mañana y Google, al toparse con una fecha que todavía no pasó, descarta el
@@ -53,11 +56,14 @@ export function postedDay(value: string | undefined): string | undefined {
  * oferta con la fecha en que se publicó.
  */
 export function listingSitemapEntries(feed: JobsFile): SitemapEntry[] {
-  const tally = (keys: (string | null | undefined)[]): string[] => {
+  const tally = (
+    keys: (string | null | undefined)[],
+    min = MIN_LISTING_OFFERS,
+  ): string[] => {
     const counts = new Map<string, number>()
     for (const key of keys) if (key) counts.set(key, (counts.get(key) ?? 0) + 1)
     return [...counts]
-      .filter(([, count]) => count >= MIN_LISTING_OFFERS)
+      .filter(([, count]) => count >= min)
       .map(([key]) => key)
       .sort()
   }
@@ -75,6 +81,20 @@ export function listingSitemapEntries(feed: JobsFile): SitemapEntry[] {
     ...tally(feed.jobs.map((job) => roleOf(job.title)?.slug)).map(
       listing('/puesto', 0.6),
     ),
+    ...tally(
+      feed.jobs.map((job) => {
+        const role = roleOf(job.title)?.slug
+        const department = departmentOf(job.department ?? undefined)
+        return role && department
+          ? `${encodeURIComponent(role)}/${encodeURIComponent(department)}`
+          : null
+      }),
+      MIN_COMBO_OFFERS,
+    ).map((path) => ({
+      path: `/puesto/${path}`,
+      changefreq: 'daily' as const,
+      priority: 0.6,
+    })),
     ...feed.jobs.map((job) => ({
       path: `/empleo/${encodeURIComponent(job.id)}`,
       lastmod: postedDay(job.date_posted),
