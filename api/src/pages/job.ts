@@ -35,14 +35,14 @@ export const dateLabel = (value: string | null): string => {
   })
 }
 
-const salaryLabel = (job: Job): string => {
+export const salaryLabel = (job: Job): string => {
   if (!job.salary) return ''
   const { min, max, currency } = job.salary
   if (min === null && max === null) return ''
   const format = (value: number): string =>
     new Intl.NumberFormat('es-UY').format(value)
   const range =
-    min !== null && max !== null
+    min !== null && max !== null && min !== max
       ? `${format(min)} – ${format(max)}`
       : format((min ?? max) as number)
   return `${range} ${currency} por mes`

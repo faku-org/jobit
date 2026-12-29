@@ -10,7 +10,7 @@ desarrollo).
 | Ruta                                                                                                                  | Para quién                                               | JSON-LD                                                  |
 | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------- |
 | `/empleo/<id>`                                                                                                        | Quien busca: ficha de una oferta                         | `JobPosting`, solo en ofertas propias sin enlace externo |
-| `/rubro/<slug>`, `/departamento/<d>`, `/puesto/<slug>`                                                                | Quien busca: listados                                    | `WebPage`, `ItemList`                                    |
+| `/rubro/<slug>`, `/departamento/<d>`, `/puesto/<slug>`, `/puesto/<slug>/<d>`                                          | Quien busca: listados                                    | `WebPage`, `ItemList`                                    |
 | `/mercado`                                                                                                            | Quien busca                                              | —                                                        |
 | `/emprender` (y `/emprendedores` → 301)                                                                               | Quien tiene o abre un negocio: indicadores con su fuente | `WebPage`, `ItemList`, `FAQPage`                         |
 | `/emprender/<sector>`                                                                                                 | Quien abre un negocio en ese sector (datos del INE)      | `WebPage`, `BreadcrumbList`, `FAQPage`                   |
@@ -34,6 +34,10 @@ diecinueve departamentos oficiales con su nombre canónico
 (`departmentOf()` de `worker/src/departments.ts`): una variante con otra
 capitalización responde 301 a la canónica y un valor que no es departamento
 (como `Uruguay`) da 404 y no entra al sitemap.
+
+Los listados se titulan «Ofertas de trabajo …: N avisos (mes de año)» y dicen
+la fecha del último scrapeo. `/puesto/<slug>/<departamento>` existe desde 5
+avisos (`MIN_COMBO_OFFERS`); con menos da 404 y no entra al sitemap.
 
 ## Dos públicos
 
