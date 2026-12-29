@@ -109,6 +109,28 @@ describe('contenedores de Podman', () => {
     },
   )
 
+  // Un archivo nuevo de la API en data/ tiene que taparse en las tareas.
+  test.each(['jobit-purge.container', 'jobit-alerts.container'])(
+    '%s tapa todo lo que api/.env.example pone en data/',
+    (file) => {
+      const example = readFileSync(join(dir, '../../api/.env.example'), 'utf8')
+      const paths = [...example.matchAll(/^# ([A-Z_]+)=\.\.\/data\/(\S+)$/gm)]
+        .filter(([, name]) => name !== 'DB_FILE')
+        // Las alertas mandan correo: necesitan su token.
+        .filter(
+          ([, name]) =>
+            name !== 'CLOUDFLARE_EMAIL_TOKEN_FILE' ||
+            file !== 'jobit-alerts.container',
+        )
+        .map(([, , path]) => `/srv/jobit/data/${path}`)
+      expect(paths).toContain('/srv/jobit/data/stats-source.token')
+      const masked = values(file, 'PodmanArgs').flatMap((arg) =>
+        arg.replace('--security-opt=mask=', '').split(':'),
+      )
+      expect(masked).toEqual(expect.arrayContaining(paths))
+    },
+  )
+
   test('la purga no tiene red y las alertas no están con la API', () => {
     expect(values('jobit-purge.container', 'Network')).toEqual(['none'])
     expect(values('jobit-alerts.container', 'Network')).toEqual([

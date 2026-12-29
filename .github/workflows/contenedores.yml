@@ -103,7 +103,7 @@ jobs:
           sudo systemctl enable --now jobit-purge.timer
           sudo -u jobit sh -c 'umask 077
             cd /srv/jobit/data
-            for f in admin.hash ingest.token gsc-service-account.json; do echo falso > "$f"; done
+            for f in admin.hash ingest.token stats-source.token gsc-service-account.json; do echo falso > "$f"; done
             mkdir -p uploads && echo falso > uploads/foto'
           echo 'ANTHROPIC_API_KEY=falsa' | sudo tee -a /srv/jobit/api/.env > /dev/null
 

@@ -24,7 +24,7 @@ Volume=/srv/jobit/data:/srv/jobit/data
 # Todo lo que no es la base queda tapado. Una ruta que no existe se ignora y no
 # se crea. Un archivo nuevo en data/ tiene que sumarse acá: cambiar.sh y
 # verificar.sh frenan si queda alguno a la vista.
-PodmanArgs=--security-opt=mask=/srv/jobit/api/.env:/srv/jobit/data/secret.key:/srv/jobit/data/admin.hash:/srv/jobit/data/admin-setup.token:/srv/jobit/data/ingest.token:/srv/jobit/data/gsc-service-account.json:/srv/jobit/data/stats.jsonl:/srv/jobit/data/events.jsonl:/srv/jobit/data/market-history.jsonl:/srv/jobit/data/uploads:/srv/jobit/data/feedback:/srv/jobit/data/cloudflare-email.token
+PodmanArgs=--security-opt=mask=/srv/jobit/api/.env:/srv/jobit/data/secret.key:/srv/jobit/data/admin.hash:/srv/jobit/data/admin-setup.token:/srv/jobit/data/ingest.token:/srv/jobit/data/stats-source.token:/srv/jobit/data/gsc-service-account.json:/srv/jobit/data/stats.jsonl:/srv/jobit/data/events.jsonl:/srv/jobit/data/market-history.jsonl:/srv/jobit/data/uploads:/srv/jobit/data/feedback:/srv/jobit/data/cloudflare-email.token
 
 Environment=HOME=/tmp
 Environment=DB_FILE=/srv/jobit/data/jobit.db
