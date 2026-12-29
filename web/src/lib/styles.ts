@@ -2,7 +2,7 @@
  * chips, fields and icon buttons cannot drift apart. */
 
 export const chipClass =
-  'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium'
+  'inline-flex items-center gap-1.5 rounded-full px-2.5 max-md:px-4 py-1 text-xs font-medium'
 
 export const mutedChip = `${chipClass} bg-wash text-muted`
 

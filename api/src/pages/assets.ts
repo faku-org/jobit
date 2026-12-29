@@ -1,6 +1,12 @@
 import { icon } from './icons.ts'
 
-const ASSETS: { file: string; title: string; use: string; alt: string }[] = [
+const ASSETS: {
+  file: string
+  title: string
+  use: string
+  alt: string
+  cutout?: true
+}[] = [
   {
     file: 'logo.png',
     title: 'Logo',
@@ -42,12 +48,14 @@ const ASSETS: { file: string; title: string; use: string; alt: string }[] = [
     title: 'Logo de marca',
     use: 'El logo de la carpeta de marca, sin fondo. Para prensa y redes.',
     alt: 'Logo de JobIt de la carpeta de marca',
+    cutout: true,
   },
   {
     file: 'brand/JobIt_Logo_Alt.png',
     title: 'Logo alternativo',
     use: 'La variante alternativa del logo, sin fondo.',
     alt: 'Logo alternativo de JobIt',
+    cutout: true,
   },
   {
     file: 'brand/JobIt_Logo_Fondo.png',
@@ -79,6 +87,6 @@ const ASSETS: { file: string; title: string; use: string; alt: string }[] = [
 export const assetTiles = (): string => {
   return `<div class="assets">${ASSETS.map(
     (asset) =>
-      `<figure class="asset"><div class="frame"><img src="/${asset.file}" alt="${asset.alt}" loading="lazy"></div><figcaption><b>${asset.title}</b><span>${asset.use}</span><a href="/${asset.file}" download>${icon('download', 16)}Descargar ${asset.file}</a></figcaption></figure>`,
+      `<figure class="asset"><div class="frame${asset.cutout ? ' frame--cutout' : ''}"><img src="/${asset.file}" alt="${asset.alt}" loading="lazy"></div><figcaption><b>${asset.title}</b><span>${asset.use}</span><a href="/${asset.file}" download>${icon('download', 16)}Descargar ${asset.file.replaceAll('_', '_<wbr>')}</a></figcaption></figure>`,
   ).join('')}</div>`
 }
