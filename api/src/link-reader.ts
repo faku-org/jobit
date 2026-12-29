@@ -457,7 +457,7 @@ function isPerson(node: unknown): node is Person & { '@type': unknown } {
 }
 
 function findPerson(node: unknown, depth = 0): Person | null {
-  if (depth > 4 || typeof node !== 'object' || node === null) return null
+  if (depth > 4 || !node || typeof node !== 'object') return null
   if (isPerson(node)) return node
   const children = Array.isArray(node)
     ? node

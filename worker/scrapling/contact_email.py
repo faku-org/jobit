@@ -102,8 +102,8 @@ def decode_cfemail(html: str):
             email = "".join(chr(int(hexstr[i:i + 2], 16) ^ key) for i in range(2, len(hexstr), 2))
             if "@" in email:
                 out.append(email)
-        except Exception:
-            pass
+        except ValueError:
+            continue  # hex mal formado: se saltea esa dirección
     return out
 
 
