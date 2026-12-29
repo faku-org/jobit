@@ -1,6 +1,8 @@
-import type { ChangelogFragment } from '../changelog.ts'
+import type { ChangelogEntry } from '../changelog.ts'
 
-export const entry: ChangelogFragment = {
+export const entry: ChangelogEntry = {
+  version: '0.96.0',
+  date: '2026-12-29',
   audience: 'internal',
   title: {
     es: 'Estado de los contenedores al día',

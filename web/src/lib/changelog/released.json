@@ -154,5 +154,9 @@
   "0.94.0--ubicacion-mapa.ts",
   "0.95.0--docs-funciones-arquitectura.ts",
   "0.95.0--historial-mercado.ts",
-  "0.95.0--indexnow.ts"
+  "0.95.0--indexnow.ts",
+  "0.96.0--contenedores-estado.ts",
+  "0.96.0--contenedores-salida.ts",
+  "0.96.0--contenedores-tareas.ts",
+  "0.96.0--fix-codeql-alerts.ts"
 ]
