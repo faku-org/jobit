@@ -320,8 +320,8 @@
   background: var(--sky);
 }
 .isl-sheet nav a.isl-cta {
-  background: var(--panel);
-  color: var(--onpanel);
+  background: var(--primary);
+  color: var(--onprimary);
   font-weight: 600;
 }
 .isl-sheet-count {

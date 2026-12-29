@@ -107,7 +107,7 @@ export function designPageHtml(): string {
       LIGHT.brand,
       DARK.brand,
       'Foco, íconos y rellenos. Nunca letra.',
-      `<p class="sample" style="background:var(--surface);color:var(--brand)">${icon('circleCheck', 16)} Foco e ícono</p>`,
+      `<p class="sample" style="background:var(--surface);color:var(--ink)"><span style="color:var(--brand)">${icon('circleCheck', 16)}</span> Foco e ícono</p>`,
     ),
     swatch(
       'ink',
@@ -120,7 +120,7 @@ export function designPageHtml(): string {
       'panel',
       LIGHT.panel,
       DARK.panel,
-      'La isla de cabecera y los botones llenos.',
+      'La isla de cabecera y, en claro, los botones llenos.',
       `<p class="sample" style="background:var(--panel);color:var(--onpanel)">Botón lleno</p>`,
     ),
     swatch(
