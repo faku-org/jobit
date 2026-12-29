@@ -28,13 +28,6 @@ const IS_WINDOWS = process.platform === 'win32'
 
 export type LogLevel = 'error' | 'warn' | 'info' | 'debug'
 
-const LEVELS: Record<LogLevel, number> = {
-  error: 0,
-  warn: 1,
-  info: 2,
-  debug: 3,
-}
-
 /** Nivel pedido por entorno; lo que no se reconoce cae a `warn` en el runner. */
 export function parseLevel(raw: string | undefined): LogLevel {
   const value = raw?.toLowerCase()

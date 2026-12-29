@@ -16,11 +16,14 @@
  * legítimos quedan como están.
  */
 export function cleanLostSymbols(text: string): string {
-  return text
-    .replace(/\?{2,}/g, ' ')
-    .replace(/[ \t]{2,}/g, ' ')
-    .replace(/^[ \t]+|[ \t]+$/gm, '')
-    .trim()
+  return (
+    text
+      .replace(/\?{2,}/g, ' ')
+      .replace(/[ \t]{2,}/g, ' ')
+      // Tras la línea de arriba no quedan corridas: uno por punta alcanza.
+      .replace(/^[ \t]|[ \t]$/gm, '')
+      .trim()
+  )
 }
 
 /** Abreviaturas después de las que un punto NO termina la oración. */

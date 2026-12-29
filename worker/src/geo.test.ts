@@ -50,12 +50,7 @@ const job = (over: Partial<Job> = {}): Job => ({
   ...over,
 })
 
-const places = (
-  name: string,
-  lat: number,
-  lng: number,
-  id = 'ChIJabc',
-): Fetcher => {
+const places = (name: string, lat: number, lng: number, id = 'ChIJabc') => {
   const fn = async () =>
     Response.json({
       places: [
@@ -183,7 +178,7 @@ describe('Places', () => {
         headers: init.headers as Record<string, string>,
         body: JSON.parse(String(init.body)),
       }
-      return places('Tienda Inglesa Pocitos', -34.91, -56.15)(_url, init)
+      return places('Tienda Inglesa Pocitos', -34.91, -56.15)()
     })
     expect(await g.resolve(job())).toEqual({
       lat: -34.91,
@@ -201,7 +196,7 @@ describe('Places', () => {
   test('caché: la segunda vez no consulta', async () => {
     let calls = 0
     const f = places('Tienda Inglesa', -34.9, -56.1)
-    const { g } = geocoder(async (u, i) => (calls++, f(u, i)))
+    const { g } = geocoder(async () => (calls++, f()))
     await g.resolve(job())
     expect((await g.resolve(job()))?.place_id).toBe('ChIJabc')
     expect(calls).toBe(1)
@@ -212,7 +207,7 @@ describe('Places', () => {
     const f = places('Tienda Inglesa', -34.9, -56.1)
     let t = Date.parse('2026-01-01')
     const { g } = geocoder(
-      async (u, i) => (calls++, f(u, i)),
+      async () => (calls++, f()),
       'k',
       () => t,
     )
@@ -268,7 +263,7 @@ describe('Places', () => {
     const f = places('Acme', -34.9, -56.1)
     const cache = new GeoCache(join(dir, 'geo.json'))
     const g = new Geocoder({
-      provider: googlePlaces('k', async (u, i) => (calls++, f(u, i))),
+      provider: googlePlaces('k', async () => (calls++, f())),
       cache,
       budget: 1,
     })
@@ -284,7 +279,7 @@ const serperHit = (
   latitude: number,
   longitude: number,
   extra: Record<string, unknown> = { placeId: 'ChIJser' },
-): Fetcher => {
+) => {
   const fn = async () =>
     Response.json({ places: [{ title, latitude, longitude, ...extra }] })
   return fn
@@ -308,7 +303,7 @@ describe('Serper', () => {
         headers: init.headers as Record<string, string>,
         body: JSON.parse(String(init.body)),
       }
-      return serperHit('Tienda Inglesa Pocitos', -34.91, -56.15)(url, init)
+      return serperHit('Tienda Inglesa Pocitos', -34.91, -56.15)()
     })
     expect(await g.resolve(job())).toEqual({
       lat: -34.91,

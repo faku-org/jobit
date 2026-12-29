@@ -406,7 +406,6 @@ async function collect(
         sinceSave = 0
       }
     }
-    if (!raw) continue
     if (rawBySourceId.has(raw.source_id)) continue
     rawBySourceId.set(raw.source_id, raw)
     stubs.push(stubOf(raw))

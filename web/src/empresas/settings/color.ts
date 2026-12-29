@@ -68,7 +68,7 @@ export const hsvToHex = ({ hue, saturation, value }: Hsv): string => {
   const c = v * s
   const x = c * (1 - Math.abs((h % 2) - 1))
   const m = v - c
-  let rgb: [number, number, number] = [0, 0, 0]
+  let rgb: [number, number, number]
   if (h < 1) rgb = [c, x, 0]
   else if (h < 2) rgb = [x, c, 0]
   else if (h < 3) rgb = [0, c, x]

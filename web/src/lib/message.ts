@@ -129,7 +129,7 @@ const isContact = (address: string): boolean =>
 function resolvedContactEmail(job: Job): string | null {
   const raw = job.contact_email?.trim() ?? ''
   if (raw === '') return null
-  let address = raw
+  let address: string
   try {
     address = decodeURIComponent(
       raw.replace(/^mailto:/i, '').split('?')[0] ?? '',
