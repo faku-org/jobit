@@ -1,0 +1,9 @@
+# Solo las alertas y el proxy, sin salida a internet. Separada de la de la API:
+# las alertas no le tienen que llegar al puerto 3200.
+[Unit]
+Description=JobIt, de las alertas al proxy
+
+[Network]
+NetworkName=jobit-alerts-proxy
+Internal=true
+Options=isolate=strict

@@ -2,6 +2,7 @@ import { lookup as dnsLookup } from 'node:dns/promises'
 import http from 'node:http'
 import https from 'node:https'
 import { Elysia, t } from 'elysia'
+import { askLector, lectorUrl } from './lector-client.ts'
 import {
   type Address,
   BlockedError,
@@ -276,17 +277,24 @@ export type ReadResult =
   | { ok: true; page: Page }
   | { ok: false; reason: Failure }
 
+const direct: Deps = { lookup: systemLookup, request: pinnedRequest }
+
 export async function readPage(
   raw: string,
-  deps: Deps = { lookup: systemLookup, request: pinnedRequest },
+  deps?: Deps,
   budget: number = TOTAL_TIMEOUT_MS,
 ): Promise<ReadResult> {
+  if (!deps && lectorUrl()) {
+    const read = await askLector<ReadResult>('page', { url: raw }, budget)
+    return read ?? { ok: false, reason: 'network' }
+  }
+
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), budget)
 
   try {
     const fetched = await race(
-      fetchResource(raw, deps, controller.signal, budget, HTML),
+      fetchResource(raw, deps ?? direct, controller.signal, budget, HTML),
       controller.signal,
     )
     return {
@@ -336,15 +344,17 @@ export type ImageResult =
 /** Lo mismo que `readPage`, para una imagen: mismas defensas, otro tipo y otro tope. */
 export async function readImage(
   raw: string,
-  deps: Deps = { lookup: systemLookup, request: pinnedRequest },
+  deps?: Deps,
   budget: number = TOTAL_TIMEOUT_MS,
 ): Promise<ImageResult> {
+  if (!deps && lectorUrl()) return remoteImage(raw, budget)
+
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), budget)
 
   try {
     const fetched = await race(
-      fetchResource(raw, deps, controller.signal, budget, IMAGE),
+      fetchResource(raw, deps ?? direct, controller.signal, budget, IMAGE),
       controller.signal,
     )
     return { ok: true, bytes: fetched.body, url: fetched.url }
@@ -357,6 +367,16 @@ export async function readImage(
     clearTimeout(timer)
     controller.abort()
   }
+}
+
+async function remoteImage(raw: string, budget: number): Promise<ImageResult> {
+  const read = await askLector<
+    { ok: true; url: string; base64: string } | { ok: false; reason: Failure }
+  >('image', { url: raw }, budget)
+  if (!read) return { ok: false, reason: 'network' }
+  if (!read.ok) return read
+  const bytes = new Uint8Array(Buffer.from(read.base64, 'base64'))
+  return { ok: true, url: read.url, bytes }
 }
 
 /* ── Extracción: de la página a unos pocos campos, nada más ───────────────── */

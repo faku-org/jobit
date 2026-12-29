@@ -5,6 +5,8 @@
 [Unit]
 Description=JobIt API (contenedor)
 Documentation=https://github.com/faku-org/jobit/blob/develop/docs/contenedores.md
+Wants=jobit-proxy.service jobit-lector.service
+After=jobit-proxy.service jobit-lector.service
 
 [Container]
 ContainerName=jobit-api
@@ -18,8 +20,11 @@ WorkingDir=/srv/jobit
 # el dueño de ningún archivo.
 UserNS=keep-id
 
+# Las tres son redes sin internet. Lo de afuera sale por jobit-proxy, y los
+# sitios ajenos los lee jobit-lector.
 Network=jobit-interna.network
-Network=jobit-salida.network
+Network=jobit-api-proxy.network
+Network=jobit-api-lector.network
 PublishPort=127.0.0.1:3200:3200
 
 # Lo único del servidor que existe para este contenedor. El código va de solo
@@ -52,6 +57,8 @@ Environment=DB_FILE=/srv/jobit/data/jobit.db
 Environment=ADMIN_PASSWORD_HASH_FILE=/srv/jobit/data/admin.hash
 Environment=INGEST_TOKEN_FILE=/srv/jobit/data/ingest.token
 Environment=JOBIT_SECRET_KEY_FILE=/srv/jobit/data/secret.key
+Environment=HTTPS_PROXY=http://jobit-proxy:3128
+Environment=LECTOR_URL=http://jobit-lector:3310
 
 # Sin un init, Bun queda como PID 1 y no atiende el SIGTERM: cada reinicio
 # esperaría diez segundos hasta el SIGKILL.
