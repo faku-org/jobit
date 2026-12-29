@@ -14,9 +14,9 @@ export const entry: ChangelogFragment = {
   },
   notes: [
     {
-      es: 'docs/claves.md: servicio de claves, topes, cambio de datos y vuelta atrás.',
-      en: 'docs/claves.md: key service, limits, data migration and rollback.',
-      pt: 'docs/claves.md: serviço de chaves, limites, migração e reversão.',
+      es: 'docs/claves.md: servicio de claves, pase del dueño, topes, cambio de datos y vuelta atrás.',
+      en: 'docs/claves.md: key service, owner pass, limits, data migration and rollback.',
+      pt: 'docs/claves.md: serviço de chaves, passe do dono, limites, migração e reversão.',
     },
   ],
   issues: [444],

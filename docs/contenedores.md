@@ -78,9 +78,10 @@ cualquier sitio lo hace un lector sin datos (ver
 [etapa 2](#etapa-2-cerrar-la-salida)).
 
 **Etapa 3, separar los datos de la clave.** Un servicio chico guarda la clave y
-descifra de a un dato por pedido, con tope y registro. Quien se lleva la base se
-lleva texto cifrado; quien toma la API tiene que pedir de a uno, y eso se corta.
-El diseño, con lo que no protege, está en [`claves.md`](claves.md).
+solo abre las postulaciones con un pase que sale del segundo paso o la contraseña
+del dueño; además pone topes, se traba y avisa. Tomar la API deja de alcanzar
+para leer lo guardado. El diseño, con lo que no protege, está en
+[`claves.md`](claves.md).
 
 **Etapa 4, el resto de los procesos.** La purga y las alertas van cada una en su
 contenedor. El scraper lee páginas de terceros y no necesita ningún dato de
